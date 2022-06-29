@@ -15,7 +15,12 @@ import ExportJsonExcel from "js-export-excel";
 import { IconFontSymbol } from "../common/IconFontComponent";
 import AddNotes from "../common/AddNotes";
 import ProjectManageFiles from "../common/ProjectManageFiles";
-import { handleFetchGet, handleFetchPost } from "../../request/request";
+import { EditEmailComponent } from "./../common/plotCommon/PlotComponent";
+import {
+  handleFetchGet,
+  handleFetchPost,
+  handleFetchPostJson
+} from "../../request/request";
 import FilterComponent from "../common/FilterComponent";
 import { colorStatus } from "../../utils/utils";
 import { history } from "../../App";
@@ -108,7 +113,7 @@ const columns = [
     dataIndex: "project_user"
   },
   {
-    width: 200,
+    width: 230,
     title: "邮箱",
     dataIndex: "email"
   },
@@ -308,7 +313,10 @@ export default class TecMange extends Component {
     order_regulation: "",
     order_fileds: "",
     searchBtn: false,
-    tableHeight: 300
+    tableHeight: 300,
+
+    projectInfo: {},
+    emailVisible: false
   };
   timer = null;
 
@@ -379,7 +387,18 @@ export default class TecMange extends Component {
           product_class: item.product_class,
           project_name: item.project_name,
           project_user: item.project_user,
-          email: item.email,
+          email: (
+            <span>
+              {item.email}
+              <Icon
+                type="edit"
+                onClick={() => this.editEmail(true, item, "email")}
+                className={`technical-manage-email ${
+                  item.is_supply ? "" : " hide"
+                }`}
+              />
+            </span>
+          ),
           tech_support: item.tech_support,
           project_createtime: item.project_createtime,
           check_time: item.check_time ? item.check_time : "--",
@@ -540,6 +559,55 @@ export default class TecMange extends Component {
       loading: false,
       total: res.count
     });
+  };
+
+  // 邮箱编辑
+  editEmail = (visible, value, type) => {
+    let {
+      searchBtn,
+      content,
+      range,
+      page,
+      page_size,
+      order_fileds,
+      order_regulation
+    } = this.state;
+    let obj = {};
+    if (type === "email") {
+      obj.projectInfo = value;
+    }
+    this.setState({
+      ...obj,
+      emailVisible: visible
+    });
+
+    if ((type === "cancel" && !visible) || type === "email") return;
+    handleFetchPostJson(api.update, {
+      email: value,
+      username: this.state.projectInfo.project_user,
+      project_id: this.state.projectInfo.project_id
+    })
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          let params = searchBtn
+            ? {
+                content,
+                range
+              }
+            : {};
+
+          this.supportList({
+            ...params,
+            page,
+            page_size,
+            order_fileds,
+            order_regulation
+          });
+        } else {
+          message.error(data.message);
+        }
+      })
+      .catch(() => {});
   };
 
   // 导出全部
@@ -937,7 +1005,14 @@ export default class TecMange extends Component {
       onChange: this.onSelectChange,
       selectedRowKeys: this.state.selectedRowKeys
     };
-    let { contract_id, iproject_id, product_class, tableHeight } = this.state;
+    let {
+      contract_id,
+      iproject_id,
+      product_class,
+      tableHeight,
+      projectInfo,
+      emailVisible
+    } = this.state;
     return (
       <div className="analyse-project item-wrap-common" style={{ padding: 0 }}>
         <div
@@ -1085,6 +1160,11 @@ export default class TecMange extends Component {
             ""
           )}
         </Fragment>
+        <EditEmailComponent
+          value={projectInfo.email}
+          visible={emailVisible}
+          callback={this.editEmail}
+        />
       </div>
     );
   }

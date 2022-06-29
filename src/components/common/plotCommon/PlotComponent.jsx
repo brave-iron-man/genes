@@ -3479,13 +3479,6 @@ class MultiEmailComponent extends Component {
       tooltipStatus,
       inputValue
     } = this.state;
-    // const inputValueObj = inputDefaultBool
-    //   ? {
-    //       defaultValue: inputValue
-    //     }
-    //   : {
-    //       value: inputValue
-    //     };
 
     return (
       <div className="multi-email-component" style={{ ...boxStyle }}>
@@ -3538,6 +3531,74 @@ class MultiEmailComponent extends Component {
     );
   }
 }
+
+// 修改邮箱
+class EditEmailComponent extends Component {
+  state = {
+    inputValue: "",
+    inputValueErr: "",
+    inputStatus: true
+  };
+
+  static getDerivedStateFromProps(props, state) {
+    if (props.visible && state.inputStatus) {
+      return {
+        inputStatus: false,
+        inputValue: props.value
+      };
+    }
+    return null;
+  }
+
+  inputChange = e => {
+    let inputValueErr = "";
+    let value = e.target.value;
+    if (!emailRe.test(value)) {
+      inputValueErr = value ? "请输入正确的邮箱！" : "请输入邮箱！";
+    } else {
+      inputValueErr = "";
+    }
+    this.setState({
+      inputValueErr,
+      inputValue: value
+    });
+  };
+
+  handleOkCancel = (value, type) => {
+    let { inputValue, inputValueErr } = this.state;
+    if (type === "ok" && (!inputValue || inputValueErr)) return;
+    this.props.callback(value, inputValue, type);
+    this.setState({
+      inputValue: "",
+      inputValueErr: "",
+      inputStatus: true
+    });
+  };
+
+  render() {
+    let { title, placeholder, visible } = this.props;
+    let { inputValue, inputValueErr } = this.state;
+    return (
+      <Modal
+        width={300}
+        visible={visible}
+        title={title || "修改邮箱"}
+        placeholder={placeholder || "修改邮箱"}
+        className="edit-email-component"
+        onOk={() => this.handleOkCancel(false, "ok")}
+        onCancel={() => this.handleOkCancel(false, "cancel")}
+      >
+        <Input
+          value={inputValue}
+          onChange={this.inputChange}
+          className="edit-email-input"
+        />
+        <div className="edit-email-err">{inputValueErr}</div>
+      </Modal>
+    );
+  }
+}
+
 export {
   MultiCheckedIconOtherComponent,
   MultiCheckedSvgIconComponent,
@@ -3568,6 +3629,7 @@ export {
   ChartWidthComponent,
   ChartTypeComponent,
   LineStyleComponent,
+  EditEmailComponent,
   ThemeSetComponent,
   discreteColorsArr,
   gradientColorsArr,
