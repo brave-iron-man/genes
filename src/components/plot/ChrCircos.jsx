@@ -943,7 +943,7 @@ export default class ChrCircos extends Component {
                   header={
                     <TooltipComponent content="图表设置" status={updateState} />
                   }
-                  // disabled={storageFn("token") && updateState ? false : true}
+                  disabled={storageFn("token") && updateState ? false : true}
                   style={{
                     paddingTop: 0
                   }}
@@ -1036,7 +1036,7 @@ export default class ChrCircos extends Component {
                         />
                       </div>
                     </Panel>
-                    <Panel className="collapse2" header="图层设置" key="2">
+                    <Panel  forceRender={true} className="collapse2" header="图层设置" key="2">
                       {plotData.map((item, index) => (
                         <Fragment key={index}>
                           <SwitchComponnet

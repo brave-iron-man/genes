@@ -2,7 +2,7 @@ import React, { Component } from "react";
 import { Link } from "react-router-dom";
 import { Menu } from "antd";
 import { IconFont } from "../common/IconFontComponent";
-import { fontTransform, fontFatherArr } from "../../utils/utils";
+import { fontTransform, fontFatherArr, fontFamilyImgArr, fontFamilyImgObj, width } from "../../utils/utils";
 import "../../style/leftNav";
 
 const { SubMenu } = Menu;
@@ -34,7 +34,7 @@ class LeftNav extends Component {
       defaultOpenKeys;
     let keys =
       props.props.location.pathname.split("/")[
-        props.props.location.pathname.split("/").length - 1
+      props.props.location.pathname.split("/").length - 1
       ];
     props.data.forEach(item => {
       if (keys == item.plot_en_name) {
@@ -84,7 +84,7 @@ class LeftNav extends Component {
     let { chartArr } = this.state;
     let path_key =
       props.props.location.pathname.split("/")[
-        props.props.location.pathname.split("/").length - 1
+      props.props.location.pathname.split("/").length - 1
       ];
     if (path_key == "chartOverview") {
       this.setState({
@@ -177,7 +177,7 @@ class LeftNav extends Component {
           theme="dark"
           selectedKeys={[
             this.props.props.location.pathname.split("/")[
-              this.props.props.location.pathname.split("/").length - 1
+            this.props.props.location.pathname.split("/").length - 1
             ]
           ]}
           openKeys={this.state.openKeysArr}
@@ -215,14 +215,19 @@ class LeftNav extends Component {
                       color: "#fff"
                     }}
                   >
-                    <IconFont
-                      icon={fontFatherArr[val.key]}
-                      style={{
-                        fontSize: 26,
-                        marginRight: 10
-                      }}
-                    />
-                    {val.name}
+                    {
+                      fontFamilyImgArr.indexOf(val.key) !== -1 ? <img src={fontFamilyImgObj[val.key]} style={{ width: 25, marginRight:10 }} /> :
+                        (
+                          <IconFont
+                            icon={fontFatherArr[val.key]}
+                            style={{
+                              fontSize: 26,
+                              marginRight: 10
+                            }}
+                          />
+                        )
+                    }
+                    {val.name} 
                   </div>
                 }
                 inlineCollapsed={true}

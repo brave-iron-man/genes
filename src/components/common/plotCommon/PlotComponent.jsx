@@ -1601,7 +1601,7 @@ class SelectComponent extends Component {
           style={{ ...selectStyle }}
           className="cs-component-style-wrap"
         >
-          {selectArr.map((item, index) => (
+          {(selectArr || []).map((item, index) => (
             <Select.Option
               className="csc-style-wrap-option"
               key={typeof item === "object" ? item.value : item}
