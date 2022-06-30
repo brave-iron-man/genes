@@ -618,8 +618,15 @@ export const fontFatherArr = {
   注释类: "icon-annotation",
   富集分析: "icon-enrichment1",
   降维分析: "icon-cca",
-  韦恩图: "icon-venn"
+  韦恩图: "icon-venn",
+  Circos图: ""
+
 };
+
+export const fontFamilyImgArr = ['Circos图'];
+export const fontFamilyImgObj = {
+  Circos图: require('./../image/circos.svg')
+}
 
 // 匹配h1、h2标签、属性、内容
 export const h12 = /<h[12].*>.*<\/h[12]>/g;

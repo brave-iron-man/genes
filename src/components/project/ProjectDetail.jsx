@@ -184,7 +184,8 @@ const plotRoute = [
   "ProvincialBubbleMap",
   "StackAreaPlot",
   "VerticalGroupBarPlot",
-  "HorizontalGroupBarPlot"
+  "HorizontalGroupBarPlot",
+  "ChrCircos",
 ];
 // 绘图、云分析回退
 const goObj = {
