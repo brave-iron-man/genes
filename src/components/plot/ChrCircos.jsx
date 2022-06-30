@@ -15,18 +15,13 @@ import {
 import {
   TableModal,
   VerticalMultiChecked,
-  CloudTitleComponent,
   TooltipComponent,
   SwitchComponnet,
   CustomColorComponent,
   LineStyleComponent,
   NodeSizeInput,
-  SwitchComponnet,
   SelectComponent,
-  TooltipComponent,
-  LineStyleComponent,
   CloudTitleComponent,
-  CustomColorComponent,
   TableSubmitComponent,
   PureFileUploadComponent,
   MultiCheckedSvgIconComponent
