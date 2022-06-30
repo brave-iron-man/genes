@@ -1036,16 +1036,12 @@ export default class ChrCircos extends Component {
                         />
                       </div>
                     </Panel>
-<<<<<<< HEAD
                     <Panel
                       forceRender={true}
                       className="collapse2"
                       header="图层设置"
                       key="2"
                     >
-=======
-                    <Panel  forceRender={true} className="collapse2" header="图层设置" key="2">
->>>>>>> 77fc60d5ec1dfa067f31cf20fc97356ba7ced377
                       {plotData.map((item, index) => (
                         <Fragment key={index}>
                           <SwitchComponnet
