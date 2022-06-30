@@ -14,15 +14,15 @@ import {
 } from "../../request/request";
 import {
   TableModal,
-  CloudTitleComponent,
-  TooltipComponent,
-  SwitchComponnet,
-  CustomColorComponent,
-  LineStyleComponent,
   NodeSizeInput,
+  SwitchComponnet,
   SelectComponent,
-  PureFileUploadComponent,
+  TooltipComponent,
+  LineStyleComponent,
+  CloudTitleComponent,
+  CustomColorComponent,
   TableSubmitComponent,
+  PureFileUploadComponent,
   MultiCheckedSvgIconComponent
 } from "../common/plotCommon/PlotComponent";
 

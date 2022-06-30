@@ -1,5 +1,3 @@
-import ChrCircos from "../components/plot/ChrCircos";
-
 // ChrCircos图图表类型列表
 export const chrCircosChartType = [
   {
