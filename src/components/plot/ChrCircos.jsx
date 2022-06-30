@@ -253,7 +253,7 @@ export default class ChrCircos extends Component {
     chr_margin: "5", //染色体间距
     track_margin: "10", //轨道间距
     track_color: "#4CBAD4", //轨道背景色 环形
-    track_color_sector: "seventh_color",//轨道背景色 扇形
+    // track_color_sector: "seventh_color",//轨道背景色 扇形
 
     shading_model: "1",
     space_model: "track_margin",
@@ -693,7 +693,17 @@ export default class ChrCircos extends Component {
     console.log(value);
     console.log(name);
     let obj = {};
-    obj[name] = name === 'show_text' ? showTextReverse[value]: value;
+    if (name === 'shading_model') {
+      obj[name] = value;
+      obj.track_color = value === '1' ? '#4CBAD4' : 'NPG'
+    } else if (name === 'show_text') {
+      obj[name] =  showTextReverse[value]
+    } else if (name === 'track_color') {
+      obj[name] = colorValue[value]
+    } else {
+      obj[name] = value;
+    }
+    // obj[name] = name === 'show_text' ? showTextReverse[value] : name === 'track_color' ? colorValue[value] : value;
     this.setState(obj);
   };
 
@@ -788,7 +798,7 @@ export default class ChrCircos extends Component {
 
       ...other
     } = this.state;
-   
+
     let plot_data = [];
     this.state.switchStatusList.forEach((checked, index) => {
       if (checked) {
@@ -798,7 +808,7 @@ export default class ChrCircos extends Component {
     let obj = {};
     if (this.state.show_text === 'FALSE') {
       obj = {
-        chr_facing: 'chr_facing',
+        chr_facing: 'clockwise',
         chr_color: '#000000'
       }
     }
@@ -986,7 +996,7 @@ export default class ChrCircos extends Component {
                         }
                         switchBoxStyle={{
                           marginTop: 24,
-                          marginBottom:20
+                          marginBottom: 20
                         }}
                         labelNameStyle={{
                           fontWeight: 600,
@@ -1087,11 +1097,11 @@ export default class ChrCircos extends Component {
                           {switchStatusList[index] &&
                             item.type === "heatmap" ? (
                             <Fragment>
-                              <VerticalMultiChecked 
-                              labelName="数据"
-                              checkboxList={item.value}
-                              plainOptions={dataValue}
-                              checkboxChange={value => this.multiSelectChange(value, index, 'plotData', 'value')}
+                              <VerticalMultiChecked
+                                labelName="数据"
+                                checkboxList={item.value}
+                                plainOptions={dataValue}
+                                checkboxChange={value => this.multiSelectChange(value, index, 'plotData', 'value')}
 
                               />
                               <SelectIconColumnStyle
@@ -1478,11 +1488,11 @@ export default class ChrCircos extends Component {
 
                       />
                       <SelectIconColumnStyle
-                        value={this.state.track_color_sector}
+                        value={colorIcon[track_color]}
                         labelName=" "
                         colorBool={true}
                         selectChartChange={value =>
-                          this.selectChange(value, "track_color_sector")
+                          this.selectChange(value, "track_color")
                         }
                         selectBoxStyle={{
                           display: trackColorDisplay[shading_model][1],
