@@ -527,6 +527,7 @@ export default class CirHeatmap extends Component {
         } = this.state;
     };
 
+
     render() {
         const {
             tab,
