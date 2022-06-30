@@ -694,29 +694,29 @@ export default class ArcDiagram extends Component {
           margin.left + margin.right + this.textObj.width + this.pathObj.width
         );
 
-      if (
-        this.state.width >
-          margin.left +
-            margin.right +
-            this.textObj.width +
-            this.pathObj.width &&
-        this.state.height > height
-      ) {
-        this.svg
-          .style("left", "50%")
-          .style("top", "50%")
-          .style("transform", "translate(-50%, -50%)");
-      } else {
-        if (
-          this.state.width >
-          margin.left + margin.right + this.textObj.width + this.pathObj.width
-        ) {
-          this.svg.style("left", "50%").style("transform", "translateX(-50%)");
-        }
-        if (this.state.height > height) {
-          this.svg.style("top", "50%").style("transform", "translateY(-50%)");
-        }
-      }
+      // if (
+      //   this.state.width >
+      //     margin.left +
+      //       margin.right +
+      //       this.textObj.width +
+      //       this.pathObj.width &&
+      //   this.state.height > height
+      // ) {
+      //   this.svg
+      //     .style("left", "50%")
+      //     .style("top", "50%")
+      //     .style("transform", "translate(-50%, -50%)");
+      // } else {
+      //   if (
+      //     this.state.width >
+      //     margin.left + margin.right + this.textObj.width + this.pathObj.width
+      //   ) {
+      //     this.svg.style("left", "50%").style("transform", "translateX(-50%)");
+      //   }
+      //   if (this.state.height > height) {
+      //     this.svg.style("top", "50%").style("transform", "translateY(-50%)");
+      //   }
+      // }
     } else {
       this.overlay
         .attr(
@@ -734,26 +734,26 @@ export default class ArcDiagram extends Component {
           margin.top + margin.bottom + this.textObj.height + this.pathObj.height
         );
 
-      if (
-        this.state.width > width &&
-        this.state.height >
-          margin.top + margin.bottom + this.textObj.height + this.pathObj.height
-      ) {
-        this.svg
-          .style("left", "50%")
-          .style("top", "50%")
-          .style("transform", "translate(-50%, -50%)");
-      } else {
-        if (this.state.width > width) {
-          this.svg.style("left", "50%").style("transform", "translateX(-50%)");
-        }
-        if (
-          this.state.height >
-          margin.top + margin.bottom + this.textObj.height + this.pathObj.height
-        ) {
-          this.svg.style("top", "50%").style("transform", "translateY(-50%)");
-        }
-      }
+      // if (
+      //   this.state.width > width &&
+      //   this.state.height >
+      //     margin.top + margin.bottom + this.textObj.height + this.pathObj.height
+      // ) {
+      //   this.svg
+      //     .style("left", "50%")
+      //     .style("top", "50%")
+      //     .style("transform", "translate(-50%, -50%)");
+      // } else {
+      //   if (this.state.width > width) {
+      //     this.svg.style("left", "50%").style("transform", "translateX(-50%)");
+      //   }
+      //   if (
+      //     this.state.height >
+      //     margin.top + margin.bottom + this.textObj.height + this.pathObj.height
+      //   ) {
+      //     this.svg.style("top", "50%").style("transform", "translateY(-50%)");
+      //   }
+      // }
     }
   };
 
@@ -994,6 +994,9 @@ export default class ArcDiagram extends Component {
                 id="pc-img-box-diagram"
                 className="pc-img-box-diagram"
                 style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
                   position: "absolute",
                   top: 40,
                   width: "100%",
