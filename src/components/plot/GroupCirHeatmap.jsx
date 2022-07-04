@@ -18,6 +18,9 @@ import {
     PureFileUploadComponent,
     MultiCheckedIconComponent
 } from "../common/plotCommon/PlotComponent";
+
+import { history } from "../../App";
+
 export default class CirHeatmap extends Component {
     state = {
         downloadUrl: {},//标题部分 下载..格式

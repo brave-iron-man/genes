@@ -13,6 +13,8 @@ import {
 import { storageFn, columnsData, fontSizeStaticArr } from "../../utils/utils";
 import {
     TableModal,
+    SliderComponent,
+    SingleCheckbox,
     CloudTitleComponent,
     TooltipComponent,
     SwitchComponnet,
@@ -35,12 +37,17 @@ import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
 import cloudApi from "../../fetch/newCloudPlot";
 import fetch from "../../fetch/fetch";
 
+import { history } from "../../App";
+
+
 import $ from "jquery";
-import { containStroke } from "echarts-gl";
+
 
 const { Panel } = Collapse;
 
 let timer = null;
+let timerInput = null;
+
 
 const imageArr = [
     { img: "straigh_line", value: "0" },
@@ -58,6 +65,128 @@ imageArr.forEach(item => {
     obj.value = item.value;
     lineShapeArr.push(obj);
 });
+
+const colorIcon = {
+    AAAS: "first_color",
+    NPG: "seventh_color",
+    NEJM: "third_color",
+    JAMA: "fourth_color",
+    report: "fifth_color",
+    DEF: "sixth_color",
+    Lancet: "second_color",
+    BrBG: "eighth_color",
+    PiYG: "ninth_color",
+    RdBu: "tenth_color",
+    bl2rd: "eleventh_color",
+    gnbu: "twelfth_color",
+    Gwr: "thirteenth_color",
+    matlablike: "fourteenth_color",
+    Bwr: "fifteenth_color"
+};
+const bpColor = {
+    first_color: "AAAS",
+    seventh_color: "NPG",
+    third_color: "NEJM",
+    fourth_color: "JAMA",
+    fifth_color: "report",
+    sixth_color: "DEF",
+    second_color: "Lancet",
+    eighth_color: "BrBG",
+    ninth_color: "PiYG",
+    tenth_color: "RdBu",
+    eleventh_color: "bl2rd",
+    twelfth_color: "gnbu",
+    thirteenth_color: "Gwr",
+    fourteenth_color: "matlablike",
+    fifteenth_color: "Bwr"
+};
+
+const showText = {
+    TRUE: true,
+    FALSE: false
+};
+
+const showTextReverse = {
+    true: "TRUE",
+    false: "FALSE"
+};
+
+const clusterMethods = [
+    "row",
+    "col",
+    "none"
+];
+
+const clusterWays = [
+    "single",
+    "complete",
+    "ward.D",
+    "ward.D2",
+    "average",
+    "centroid",
+    "median"
+];
+
+const distanceArrs = [
+    "euclidean",
+    "maximum",
+    "manhattan",
+    "canberra",
+    "minkowski"
+];
+
+const colorWayModel = [
+    {
+        name: "单色",
+        value: "1"
+    },
+    {
+        name: "主题色",
+        value: "0"
+    }
+];
+// 聚类树设置 颜色
+const trackColorDisplay = {
+    1: ["flex", "none"],
+    0: ["none", "flex"]
+};
+// 聚类树设置 方向
+const dirArr = [
+    {
+        name: "外侧",
+        value: "outside"
+    },
+    {
+        name: "内侧",
+        value: "inside"
+    }
+];
+
+const legendDirectiontArr = [
+    {
+        name: "垂直",
+        value: "vertical"
+    },
+    {
+        name: "水平",
+        value: "horizontal"
+    }
+];
+
+const legendLocatArr = [
+    {
+        name: "中心",
+        value: "center"
+    },
+    {
+        name: "左下",
+        value: "left-bottom"
+    },
+    {
+        name: "右下",
+        value: "right-top"
+    }
+];
 
 export default class CirHeatmap extends Component {
     state = {
@@ -81,12 +210,42 @@ export default class CirHeatmap extends Component {
         plotImg: "",
         downloadUrl: {},
         submitStatus: true,
+
+        heatmap_color: "NPG",//图表颜色
+        heatmap_border: "#FFFFFF",//边框颜色
+        gap: 45,//圆环缺口
+        heatmap_height: 45,//圆环半径 热图高度
+        cluster: "row",//聚类方式
+        cluster_method: "complete",//聚类方法
+        distance_method: "euclidean",//距离计算
+        scale: "TRUE",//是否标准化
+        rowtree_color: "#000000",//聚类树颜色
+        rowtree_side: "inside",//聚类树位置
+        rowtree_height: 10,//聚类树高度
+        show_rownames: "TRUE",//是否显示行名
+        rownames_fontcolor: "#000000",//行标签颜色
+        rownames_fontsize: 15,//行名字号
+        rownames_side: "outside",//行名位置
+        show_colnames: "TRUE",//是否显示列名
+        colnames_fontcolor: "#000000",//列标签颜色
+        colnames_fontsize: 15,//列名字号
+        show_legend: "TRUE",//是否显示图例
+        legend_title: "",//图例标题
+        legend_direction: "vertical",//图例方向
+        legend_height: 30,//图例高度
+        legend_location: "center",//图例位置
+
+
+
+
+        shading_model: "1",
+
     };
 
     componentDidMount() {
         const { state } = this.props.location;
         if (state && state.project_id) {
-            console.log(111);
+            console.log(111111);   //项目中心进入详情
             this.sampleFn("preview");
             this.resultPreview(state.project_id);
             this.setState({
@@ -100,7 +259,8 @@ export default class CirHeatmap extends Component {
         } else {
             this.sampleFn("default");
         }
-        this.collapseChange(["1"]);
+
+        this.collapseChange(["chartSet", "dataSet","clusterTreeSet","labelSet","legendSet"]);
     }
 
     componentDidUpdate() {
@@ -120,6 +280,8 @@ export default class CirHeatmap extends Component {
 
     componentWillUnmount() {
         clearTimeout(timer);
+        clearTimeout(timerInput);
+
         sessionStorage.removeItem("CirHeatmap");
     }
 
@@ -132,35 +294,55 @@ export default class CirHeatmap extends Component {
 
     // 图表展开折叠
     collapseChange = key => {
-        if (key.includes("1")) {
-            this.setState({}, () => {
-                this.bindColpickMethods("#chartSet-map-chr-color", "1", "chr_color");
-            });
-        }
-        if (key.includes("2")) {
+        if (key.includes("chartSet")) {
             this.setState({}, () => {
                 this.bindColpickMethods(
-                    "#themeSet-title-color",
-                    "themeSet",
-                    "title_color"
+                    "#chartSet-heatmap-border-color",
+                    "chartSet",
+                    "heatmap_border",
+                    // "heatmap_border",
                 );
             });
         }
-        if (key.includes("xAxisSet")) {
+        if (key.includes("dataSet")) {
             this.setState({}, () => {
                 this.bindColpickMethods(
-                    "#xAxisSet-title-color",
-                    "xAxisSet",
-                    "x_title_color"
+                    // "#themeSet-title-color",
+                    "dataSet",
+                    // "main_title_color"
                 );
             });
         }
-        if (key.includes("yAxisSet")) {
+        if (key.includes("clusterTreeSet")) {
             this.setState({}, () => {
                 this.bindColpickMethods(
-                    "#yAxisSet-title-color",
-                    "yAxisSet",
-                    "y_title_color"
+                    "#cluster-tree-color",
+                    "clusterTreeSet",
+                    "rowtree_color",
+                );
+              
+            });
+        }
+        if (key.includes("labelSet")) {
+            this.setState({}, () => {
+                this.bindColpickMethods(
+                    "#rlabelSet-title-color",
+                    "labelSet",
+                    "rownames_fontcolor"
+                );
+                this.bindColpickMethods(
+                    "#clabelSet-title-color",
+                    "labelSet",
+                    "colnames_fontcolor"  //行列的class不可相同 会影响
+                );
+            });
+        }
+        if (key.includes("legendSet")) {
+            this.setState({}, () => {
+                this.bindColpickMethods(
+                    "#legendSet-text-color",
+                    "legendSet",
+                    "legend_label_color"
                 );
             });
         }
@@ -168,7 +350,6 @@ export default class CirHeatmap extends Component {
 
     bindColpickMethods = (type, obj_name, name) => {
         const obj = this.state;
-        console.log($(type).colpick);
         $(type).colpick({
             layout: "rgbhex",
             livePreview: true,
@@ -333,7 +514,7 @@ export default class CirHeatmap extends Component {
 
     // 提交分析
     submitImg = () => {
-        const { loading, plot_data, group_show, submitState, plot_file_path } =
+        const { loading, submitState, plot_file_path } =
             this.state;
         if (!storageFn("token")) {
             this.props.args.showPopup(1);
@@ -366,12 +547,11 @@ export default class CirHeatmap extends Component {
                         downloadUrl: {
                             ...data.plot_data
                         },
-                        groupShow: group_show,
                         project_id: data.project_id,
                         plotImg:
                             data.plot_data.png.preview + "?random=" + new Date().getTime(),
-                        submitStatus:
-                            plot_data.length && plot_data[0].length !== 2 ? true : false
+                        // submitStatus:
+                        //     plot_data.length && plot_data[0].length !== 2 ? true : false
                     };
                     message.success("绘图成功！");
                 } else {
@@ -395,7 +575,8 @@ export default class CirHeatmap extends Component {
                 message.error("提交失败！");
                 this.setState({
                     submitState: 0,
-                    loading: false
+                    loading: false,
+                    submitTxt: "提交绘图"
                 });
             });
     };
@@ -478,22 +659,43 @@ export default class CirHeatmap extends Component {
 
     // 选择类
     selectChange = (value, name, type) => {
-        // if (name === "x_bins") {
-        //     if (!xRe.test(value)) return;
-        // }
+        let obj = {};
+
+        if (name === 'shading_model') {
+            obj[name] = value;
+            obj.rowtree_color = value === '1' ? '#000000' : 'NPG'
+        } else if (name === "heatmap_color") {
+            obj[name] = bpColor[value];
+        } else if (name === "scale" || name === "show_rownames" || name === "show_colnames" || name === "show_legend") {
+            obj[name] = showTextReverse[value]
+        } else if (name === "rowtree_color") {
+            obj[name] = bpColor[value]
+        } else {
+            obj[name] = value
+        }
+
+
         this.setState({
-            [name]: name === "ci" ? JSON.parse(value) : value
+            // [name]: name === "heatmap_color" ? bpColor[value] : name === 'scale' ? showTextReverse[value] : value,
+            ...obj
         });
     };
 
+    // 图标类型
+    selectChartChange = (bool, index) => {
+        let { iconArr } = this.state;
+        iconArr.forEach(item => {
+            item.checked = false;
+        });
+        iconArr[index].checked = true;
+        this.setState({
+            iconArr,
+            type: iconArr[index].type
+        });
+    };
+
+
     inputChange = (value, name) => {
-        // if (name === "s") {
-        //     if (!sRe.test(value)) return;
-        // } else if (name === "linewidth") {
-        //     if (!lRe.test(value)) return;
-        // } else if (name === "alpha") {
-        //     if (!opacityRe.test(value)) return;
-        // }
         this.setState({
             [name]: value
         });
@@ -517,14 +719,18 @@ export default class CirHeatmap extends Component {
             plot_file_path,
             plotImg,
             groupShow,
-            submitStatus,         
+            submitStatus,
             error,
             submitState,
+            updateState,
             columns,
             submitTxt,
             dataSource,
             ...other
         } = this.state;
+        return {
+            ...other
+        };
     };
 
 
@@ -532,19 +738,46 @@ export default class CirHeatmap extends Component {
         const {
             tab,
             loading,
+            updateState,
             uploadState,
             sample_path,
             isFontweight,
             plot_file_path,
             plotImg,
-            groupShow,
-            submitStatus,         
+            submitStatus,
+            updateTxt,
             error,
             submitState,
             columns,
             submitTxt,
             dataSource,
-           
+
+            heatmap_color,
+            heatmap_border,
+            heatmap_height,
+            gap,
+            scale,
+            cluster,
+            cluster_method,
+            distance_method,
+            shading_model,
+            rowtree_color,
+            rowtree_side,
+            rowtree_height,
+            show_rownames,
+            rownames_fontcolor,
+            rownames_fontsize,
+            show_colnames,
+            colnames_fontcolor,
+            colnames_fontsize,
+            rownames_side,
+            show_legend,
+            legend_title,
+            legend_direction,
+            legend_height,
+            legend_location,
+
+
         } = this.state;
 
         return (
@@ -584,7 +817,7 @@ export default class CirHeatmap extends Component {
                                     <Zmage
                                         src={plotImg}
                                         style={{
-                                            width: submitStatus ? (groupShow ? "80%" : "65%") : "65%"
+                                            width: "65%"
                                         }}
                                         className="pcii-diagram-zmage"
                                     />
@@ -629,13 +862,579 @@ export default class CirHeatmap extends Component {
                         {/* 图表调整 */}
                         <AdjustmentContainer tab={tab}>
                             <Collapse
-                                className="chart-adjust-collapse-style"
+                                className="chart-adjust-collapse-style chr-circos-collapse-style"
                                 expandIcon={({ isActive }) => (
                                     <Icon type="caret-right" rotate={isActive ? 90 : 0} />
                                 )}
                             >
+                                <Panel
+                                    key="chartSet"
+                                    forceRender={true}
+                                    header={
+                                        <TooltipComponent content="热图设置" status={updateState} />
+                                    }
+                                    // disabled={storageFn("token") && updateState ? false : true}
+                                    style={{
+                                        paddingTop: 0
+                                    }}
+                                >
+                                    <SelectIconColumnStyle
+                                        value={colorIcon[heatmap_color]}
+                                        labelName="图表颜色"
+                                        colorBool={true}
+                                        selectChartChange={value =>
+                                            this.selectChange(value, "heatmap_color")
+                                        }
+                                        selectBoxStyle={{
+                                            marginTop: 25,
+                                            paddingLeft: 25
+                                        }}
+                                        selectStyle={{
+                                            width: 190
+                                        }}
+                                        labelNameStyle={{
+                                            marginRight: 30
+                                        }}
+                                    />
+                                    <CustomColorComponent
+                                        colorBg={heatmap_border}
+                                        labelName="边框颜色"
+                                        colorClass="chartSet-heatmap-border-color"
+                                        customColorStyle={{
+                                            marginTop: 25,
+                                            paddingLeft: 25,
+                                            marginBottom: 25
+                                        }}
+                                        labelNameStyle={{
+                                            display: "block",
+                                            width: 86,
+                                            marginRight: 0
+                                        }}
+                                        customTemplatStyle={{
+                                            width: 210,
+                                            background: "#fff"
+                                        }}
+                                    />
+                                    <NodeSizeInput
+                                        iconType="symbol"
+                                        labelName="圆环半径"
+                                        sliderMax={50}
+                                        endMax={50}
+                                        iconLeft="icon-small_diameter"
+                                        iconRight="icon-large_diameter"
+                                        sliderValue={Number(heatmap_height)}
+                                        sliderChange={value =>
+                                            this.selectChange(value, "heatmap_height", "slider")
+                                        }
+                                        inputValue={heatmap_height.toString()}
+                                        inputChange={e =>
+                                            this.selectChange(e.target.value, "heatmap_height", "input")
+                                        }
+                                        labelNameStyle={{
+                                            marginRight: 0
+                                        }}
+                                        nodeSizeStyle={{
+                                            marginTop: 25
+                                        }}
+                                        radioStyle={{
+                                            display: "none"
+                                        }}
+                                        nodeSizeWrap={{
+                                            marginTop: -7
+                                        }}
+                                    />
+                                    <NodeSizeInput
+                                        iconType="symbol"
+                                        labelName="圆环缺口"
+                                        sliderMax={360}
+                                        endMax={360}
+                                        iconLeft="icon-small_diameter"
+                                        iconRight="icon-big_gap"
+                                        sliderValue={Number(gap)}
+                                        sliderChange={value =>
+                                            this.selectChange(value, "gap", "slider")
+                                        }
+                                        inputValue={gap.toString()}
+                                        inputChange={e =>
+                                            this.selectChange(e.target.value, "gap", "input")
+                                        }
+                                        labelNameStyle={{
+                                            marginRight: 0
+                                        }}
+                                        nodeSizeStyle={{
+                                            marginTop: 25,
+                                            marginBottom: 25,
+                                        }}
+                                        radioStyle={{
+                                            display: "none"
+                                        }}
+                                        nodeSizeWrap={{
+                                            marginTop: -7
+                                        }}
+                                    />
+
+                                </Panel>
+                                <Panel
+                                    key="dataSet"
+                                    forceRender={true}
+                                    header={
+                                        <TooltipComponent content="数据处理" status={updateState} />
+                                    }
+                                    // disabled={storageFn("token") && updateState ? false : true}
+                                    style={{
+                                        paddingTop: 0
+                                    }}
+                                >
+                                    <SingleCheckbox
+                                        labelName="标准化"
+                                        checkedName="显示"
+                                        checked={showText[scale]}
+                                        labelNameStyle={{
+                                            marginRight: 10
+                                        }}
+                                        singleBoxStyle={{
+                                            marginTop: 25,
+                                            marginBottom: 25
+                                        }}
+                                        checkedChange={e =>
+                                            this.selectChange(e.target.checked, "scale")
+                                        }
+                                    />
+                                    <div className={`${showText[scale] ? "" : " hide"}`}>
+                                        <SelectComponent
+                                            labelName="聚类方式"
+                                            value={cluster}
+                                            selectArr={clusterMethods}
+                                            selectBox={{
+                                                paddingLeft: 25
+                                            }}
+                                            selectStyle={{
+                                                width: 230,
+                                                height: 32,
+                                                marginBottom: 24
+                                            }}
+                                            labelNameStyle={{
+                                                display: "block",
+                                                width: 86,
+                                                marginRight: 20,
+                                                marginBottom: 28
+                                            }}
+                                            selectChange={value => this.selectChange(value, "cluster")}
+                                        />
+                                        <SelectComponent
+                                            labelName="聚类方法"
+                                            value={cluster_method}
+                                            selectArr={clusterWays}
+                                            selectBox={{
+                                                paddingLeft: 25
+                                            }}
+                                            selectStyle={{
+                                                width: 230,
+                                                height: 32,
+                                                marginBottom: 24
+                                            }}
+                                            labelNameStyle={{
+                                                display: "block",
+                                                width: 86,
+                                                marginRight: 20,
+                                                marginBottom: 28
+                                            }}
+                                            selectChange={value => this.selectChange(value, "cluster_method")}
+                                        />
+                                        <SelectComponent
+                                            labelName="距离算法"
+                                            value={distance_method}
+                                            selectArr={distanceArrs}
+                                            selectBox={{
+                                                paddingLeft: 25
+                                            }}
+                                            selectStyle={{
+                                                width: 230,
+                                                height: 32,
+                                                marginBottom: 24
+                                            }}
+                                            labelNameStyle={{
+                                                display: "block",
+                                                width: 86,
+                                                marginRight: 20,
+                                                marginBottom: 28
+                                            }}
+                                            selectChange={value => this.selectChange(value, "distance_method")}
+                                        />
+                                    </div>
+                                </Panel>
+                                <Panel
+                                    key="clusterTreeSet"
+                                    forceRender={true}
+                                    header={
+                                        <TooltipComponent content="聚类树设置" status={updateState} />
+                                    }
+                                    // disabled={storageFn("token") && updateState ? false : true}
+                                    style={{
+                                        paddingTop: 0
+                                    }}
+                                >
+                                    <RadioWordwrap
+                                        value={shading_model}
+                                        labelName="颜色"
+                                        radioArr={colorWayModel}
+                                        radioStyle={{
+                                            paddingLeft: 25,
+                                            marginBottom: 25,
+                                            marginTop: 25
+                                        }}
+                                        labelNameStyle={{
+                                            display: "block",
+                                            width: 86,
+                                            marginRight: 0
+                                        }}
+                                        radioChange={value =>
+                                            this.selectChange(value, "shading_model")
+                                        }
+                                    />
+                                    <CustomColorComponent
+                                        colorBg={rowtree_color}
+                                        labelName=" "
+                                        colorClass="cluster-tree-color"
+                                        customColorStyle={{
+                                            display: trackColorDisplay[shading_model][0],
+                                            marginTop: 25,
+                                            paddingLeft: 25,
+                                            marginBottom: 25
+                                        }}
+                                        labelNameStyle={{
+                                            display: "block",
+                                            width: 86,
+                                            marginRight: 0
+                                        }}
+                                        customTemplatStyle={{
+                                            width: 210,
+                                            background: "#fff"
+                                        }}
+                                    />
+                                    <SelectIconColumnStyle
+                                        value={colorIcon[rowtree_color]}
+                                        labelName=" "
+                                        colorBool={true}
+                                        selectChartChange={value =>
+                                            this.selectChange(value, "rowtree_color")
+                                        }
+                                        selectBoxStyle={{
+                                            display: trackColorDisplay[shading_model][1],
+                                            marginTop: 25,
+                                            marginBottom: 25,
+                                            paddingLeft: 84
+                                        }}
+                                        selectStyle={{
+                                            width: 190
+                                        }}
+                                        labelNameStyle={{
+                                            marginRight: 30
+                                        }}
+                                    />
+                                    <RadioWordwrap
+                                        value={rowtree_side}
+                                        labelName="位置"
+                                        radioArr={dirArr}
+                                        radioStyle={{
+                                            paddingLeft: 25,
+                                            marginTop: 25,
+                                            marginBottom: 25
+                                        }}
+                                        labelNameStyle={{
+                                            display: "block",
+                                            width: 86,
+                                            marginRight: 0
+                                        }}
+                                        radioChange={value =>
+                                            this.selectChange(value, "rowtree_side")
+                                        }
+                                    />
+                                    <InputAddonComponent
+                                        labelName="高度"
+                                        value={rowtree_height}
+                                        inputAddonStyle={{
+                                            paddingLeft: 25,
+                                            marginTop: 25,
+                                            marginBottom: 25
+                                        }}
+                                        inputStyle={{
+                                            width: 210,
+                                            marginLeft: 0
+                                        }}
+                                        labelNameStyle={{
+                                            display: "block",
+                                            width: 86
+                                        }}
+                                        placeholder="取值范围[0-15]，默认值10"
+                                        onChange={e =>
+                                            this.inputChange(e.target.value, "rowtree_height")
+                                        }
+                                    />
+                                </Panel>
+                                <Panel
+                                    key="labelSet"
+                                    forceRender={true}
+                                    header={
+                                        <TooltipComponent content="标签设置" status={updateState} />
+                                    }
+                                    // disabled={storageFn("token") && updateState ? false : true}
+                                    style={{
+                                        paddingTop: 0
+                                    }}
+                                >
+                                    <SingleCheckbox
+                                        labelName="行标签"
+                                        checkedName="显示"
+                                        checked={showText[show_rownames]}
+                                        labelNameStyle={{
+                                            marginRight: 10
+                                        }}
+                                        singleBoxStyle={{
+                                            marginTop: 25,
+                                            marginBottom: 25
+                                        }}
+                                        checkedChange={e =>
+                                            this.selectChange(e.target.checked, "show_rownames")
+                                        }
+                                    />
+                                    <div className={`${showText[show_rownames] ? "" : " hide"}`}>
+                                        <CustomColorComponent
+                                            colorBg={rownames_fontcolor}
+                                            labelName="颜色"
+                                            colorClass="rlabelSet-title-color"
+                                            customColorStyle={{
+                                                marginTop: 25,
+                                                paddingLeft: 25
+                                            }}
+                                            labelNameStyle={{
+                                                display: "block",
+                                                width: 86,
+                                                marginRight: 0
+                                            }}
+                                            customTemplatStyle={{
+                                                width: 210,
+                                                background: "#fff"
+                                            }}
+                                        />
+                                        <InputAddonComponent
+                                            labelName="字号"
+                                            value={rownames_fontsize}
+                                            inputAddonStyle={{
+                                                paddingLeft: 25,
+                                                marginTop: 25,
+                                                marginBottom: 25
+                                            }}
+                                            inputStyle={{
+                                                width: 210,
+                                                marginLeft: 0
+                                            }}
+                                            labelNameStyle={{
+                                                display: "block",
+                                                width: 86
+                                            }}
+                                            placeholder="取值范围[5-50]，默认值15"
+                                            onChange={e =>
+                                                this.inputChange(e.target.value, "rownames_fontsize")
+                                            }
+                                        />
+                                        <RadioWordwrap
+                                            value={rownames_side}
+                                            labelName="位置"
+                                            radioArr={dirArr}
+                                            radioStyle={{
+                                                paddingLeft: 25,
+                                                marginTop: 25,
+                                                marginBottom: 25
+                                            }}
+                                            labelNameStyle={{
+                                                display: "block",
+                                                width: 86,
+                                                marginRight: 0
+                                            }}
+                                            radioChange={value =>
+                                                this.selectChange(value, "rownames_side")
+                                            }
+                                        />
+                                    </div>
+
+
+                                    <SingleCheckbox
+                                        labelName="列标签"
+                                        checkedName="显示"
+                                        checked={showText[show_colnames]}
+                                        labelNameStyle={{
+                                            marginRight: 10
+                                        }}
+                                        singleBoxStyle={{
+                                            marginTop: 25,
+                                            marginBottom: 25,
+                                            borderTop: "1px solid rgba(0, 0, 0, 0.1)",
+                                            paddingTop: 25
+                                        }}
+                                        checkedChange={e =>
+                                            this.selectChange(e.target.checked, "show_colnames")
+                                        }
+                                    />
+                                    <div className={`${showText[show_colnames] ? "" : " hide"}`}>
+                                        <CustomColorComponent
+                                            colorBg={colnames_fontcolor}
+                                            labelName="颜色"
+                                            colorClass="clabelSet-title-color"
+                                            customColorStyle={{
+                                                marginTop: 25,
+                                                paddingLeft: 25
+                                            }}
+                                            labelNameStyle={{
+                                                display: "block",
+                                                width: 86,
+                                                marginRight: 0
+                                            }}
+                                            customTemplatStyle={{
+                                                width: 210,
+                                                background: "#fff"
+                                            }}
+                                        />
+                                        <InputAddonComponent
+                                            labelName="字号"
+                                            value={colnames_fontsize}
+                                            inputAddonStyle={{
+                                                paddingLeft: 25,
+                                                marginTop: 25,
+                                                marginBottom: 25
+                                            }}
+                                            inputStyle={{
+                                                width: 210,
+                                                marginLeft: 0
+                                            }}
+                                            labelNameStyle={{
+                                                display: "block",
+                                                width: 86
+                                            }}
+                                            placeholder="取值范围[5-50]，默认值15"
+                                            onChange={e =>
+                                                this.inputChange(e.target.value, "colnames_fontsize")
+                                            }
+                                        />
+                                    </div>
+
+                                </Panel>
+                                <Panel
+                                    key="legendSet"
+                                    forceRender={true}
+                                    header={
+                                        <TooltipComponent content="图例设置" status={updateState} />
+                                    }
+                                    // disabled={storageFn("token") && updateState ? false : true}
+                                    style={{
+                                        paddingTop: 0
+                                    }}
+                                >
+                                    <SingleCheckbox
+                                        labelName="图例"
+                                        checkedName="显示"
+                                        checked={showText[show_legend]}
+                                        labelNameStyle={{
+                                            marginRight: 10
+                                        }}
+                                        singleBoxStyle={{
+                                            marginTop: 25,
+                                            marginBottom: 25
+                                        }}
+                                        checkedChange={e =>
+                                            this.selectChange(e.target.checked, "show_legend")
+                                        }
+                                    />
+                                    <div className={`${showText[show_legend] ? "" : " hide"}`}>
+                                        <InputAddonComponent
+                                            labelName="标题"
+                                            value={legend_title}
+                                            inputAddonStyle={{
+                                                paddingLeft: 25,
+                                                marginTop: 25,
+                                                marginBottom: 25
+                                            }}
+                                            inputStyle={{
+                                                width: 210,
+                                                marginLeft: 0
+                                            }}
+                                            labelNameStyle={{
+                                                display: "block",
+                                                width: 86
+                                            }}
+                                            placeholder="请输入图例的标题"
+                                            onChange={e =>
+                                                this.inputChange(e.target.value, "legend_title")
+                                            }
+                                        />
+                                        <InputAddonComponent
+                                            labelName="高度"
+                                            value={legend_height}
+                                            inputAddonStyle={{
+                                                paddingLeft: 25,
+                                                marginTop: 25,
+                                                marginBottom: 25
+                                            }}
+                                            inputStyle={{
+                                                width: 210,
+                                                marginLeft: 0
+                                            }}
+                                            labelNameStyle={{
+                                                display: "block",
+                                                width: 86
+                                            }}
+                                            placeholder="取值范围[30-60]，默认值30"
+                                            onChange={e =>
+                                                this.inputChange(e.target.value, "legend_height")
+                                            }
+                                        />
+                                        <RadioWordwrap
+                                            value={legend_direction}
+                                            labelName="方向"
+                                            radioArr={legendDirectiontArr}
+                                            radioStyle={{
+                                                paddingLeft: 25,
+                                                marginTop: 25,
+                                                marginBottom: 25
+                                            }}
+                                            labelNameStyle={{
+                                                display: "block",
+                                                width: 86,
+                                                marginRight: 0
+                                            }}
+                                            radioChange={value =>
+                                                this.selectChange(value, "legend_direction")
+                                            }
+                                        />
+                                        <RadioWordwrap
+                                            value={legend_location}
+                                            labelName="位置"
+                                            radioArr={legendLocatArr}
+                                            radioStyle={{
+                                                paddingLeft: 25,
+                                                marginTop: 25,
+                                                marginBottom: 25
+                                            }}
+                                            labelNameStyle={{
+                                                display: "block",
+                                                width: 86,
+                                                marginRight: 0
+                                            }}
+                                            radioChange={value =>
+                                                this.selectChange(value, "legend_location")
+                                            }
+                                        />
+                                    </div>
+                                </Panel>
                             </Collapse>
                         </AdjustmentContainer>
+                        {tab === 1 && (
+                            <UpdateComponent
+                                updateImg={this.updateFn}
+                                updateState={updateState}
+                                updateTxt={updateTxt}
+                            />
+                        )}
                     </div>
                 </div>
             </div>

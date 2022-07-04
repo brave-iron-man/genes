@@ -6,6 +6,97 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "30263916",
+      "name": "big_gap",
+      "font_class": "big_gap",
+      "unicode": "e983",
+      "unicode_decimal": 59779
+    },
+    {
+      "icon_id": "30263917",
+      "name": "freed",
+      "font_class": "freed",
+      "unicode": "e984",
+      "unicode_decimal": 59780
+    },
+    {
+      "icon_id": "30263918",
+      "name": "large_diameter",
+      "font_class": "large_diameter",
+      "unicode": "e985",
+      "unicode_decimal": 59781
+    },
+    {
+      "icon_id": "30263919",
+      "name": "histogram",
+      "font_class": "histogram1",
+      "unicode": "e986",
+      "unicode_decimal": 59782
+    },
+    {
+      "icon_id": "30263920",
+      "name": "g_histogram",
+      "font_class": "g_histogram1",
+      "unicode": "e987",
+      "unicode_decimal": 59783
+    },
+    {
+      "icon_id": "30263921",
+      "name": "g_polyline",
+      "font_class": "g_polyline1",
+      "unicode": "e988",
+      "unicode_decimal": 59784
+    },
+    {
+      "icon_id": "30263922",
+      "name": "polyline",
+      "font_class": "polyline1",
+      "unicode": "e989",
+      "unicode_decimal": 59785
+    },
+    {
+      "icon_id": "30263923",
+      "name": "small_diameter",
+      "font_class": "small_diameter",
+      "unicode": "e98a",
+      "unicode_decimal": 59786
+    },
+    {
+      "icon_id": "30263924",
+      "name": "heatmap",
+      "font_class": "heatmap2",
+      "unicode": "e98b",
+      "unicode_decimal": 59787
+    },
+    {
+      "icon_id": "30263925",
+      "name": "g_scatter",
+      "font_class": "g_scatter2",
+      "unicode": "e98c",
+      "unicode_decimal": 59788
+    },
+    {
+      "icon_id": "30263926",
+      "name": "g_heatmap",
+      "font_class": "g_heatmap",
+      "unicode": "e98d",
+      "unicode_decimal": 59789
+    },
+    {
+      "icon_id": "30263927",
+      "name": "circos",
+      "font_class": "circos",
+      "unicode": "e98e",
+      "unicode_decimal": 59790
+    },
+    {
+      "icon_id": "30263929",
+      "name": "scatter",
+      "font_class": "scatter1",
+      "unicode": "e990",
+      "unicode_decimal": 59792
+    },
+    {
       "icon_id": "29667337",
       "name": "queue",
       "font_class": "queue",
@@ -1700,13 +1791,6 @@
       "unicode_decimal": 59544
     },
     {
-      "icon_id": "22866584",
-      "name": "g_map",
-      "font_class": "g_map",
-      "unicode": "e899",
-      "unicode_decimal": 59545
-    },
-    {
       "icon_id": "22866585",
       "name": "g_flask",
       "font_class": "g_flask",
@@ -1796,13 +1880,6 @@
       "font_class": "flower1",
       "unicode": "e88e",
       "unicode_decimal": 59534
-    },
-    {
-      "icon_id": "22865326",
-      "name": "map",
-      "font_class": "map",
-      "unicode": "e88f",
-      "unicode_decimal": 59535
     },
     {
       "icon_id": "22717300",
