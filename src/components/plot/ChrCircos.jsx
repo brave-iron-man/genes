@@ -688,13 +688,13 @@ export default class ChrCircos extends Component {
     console.log(value);
     console.log(name);
     let obj = {};
-    if (name === 'shading_model') {
+    if (name === "shading_model") {
       obj[name] = value;
-      obj.track_color = value === '1' ? '#4CBAD4' : 'NPG'
-    } else if (name === 'show_text') {
-      obj[name] =  showTextReverse[value]
-    } else if (name === 'track_color') {
-      obj[name] = colorValue[value]
+      obj.track_color = value === "1" ? "#4CBAD4" : "NPG";
+    } else if (name === "show_text") {
+      obj[name] = showTextReverse[value];
+    } else if (name === "track_color") {
+      obj[name] = colorValue[value];
     } else {
       obj[name] = value;
     }
@@ -802,9 +802,9 @@ export default class ChrCircos extends Component {
     let obj = {};
     if (this.state.show_text === "FALSE") {
       obj = {
-        chr_facing: 'clockwise',
-        chr_color: '#000000'
-      }
+        chr_facing: "clockwise",
+        chr_color: "#000000"
+      };
     }
 
     return {
@@ -1036,7 +1036,12 @@ export default class ChrCircos extends Component {
                         />
                       </div>
                     </Panel>
-                    <Panel  forceRender={true} className="collapse2" header="图层设置" key="2">
+                    <Panel
+                      forceRender={true}
+                      className="collapse2"
+                      header="图层设置"
+                      key="2"
+                    >
                       {plotData.map((item, index) => (
                         <Fragment key={index}>
                           <SwitchComponnet
@@ -1094,8 +1099,14 @@ export default class ChrCircos extends Component {
                                 labelName="数据"
                                 checkboxList={item.value}
                                 plainOptions={dataValue}
-                                checkboxChange={value => this.multiSelectChange(value, index, 'plotData', 'value')}
-
+                                checkboxChange={value =>
+                                  this.multiSelectChange(
+                                    value,
+                                    index,
+                                    "plotData",
+                                    "value"
+                                  )
+                                }
                               />
                               <SelectIconColumnStyle
                                 value={colorIcon[item.color_name]}
