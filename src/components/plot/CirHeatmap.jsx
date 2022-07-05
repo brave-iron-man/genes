@@ -2,7 +2,6 @@ import React, { Component } from "react";
 import { Collapse, Icon, message, Spin, Select } from "antd";
 import Zmage from "react-zmage";
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
-import { IconFont } from "../common/IconFontComponent";
 
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import {
@@ -12,14 +11,10 @@ import {
 } from "../../request/request";
 import { storageFn, columnsData, fontSizeStaticArr } from "../../utils/utils";
 import {
-    TableModal,
-    SliderComponent,
     SingleCheckbox,
     CloudTitleComponent,
     TooltipComponent,
-    SwitchComponnet,
     CustomColorComponent,
-    LineStyleComponent,
     NodeSizeInput,
     SelectComponent,
     PureFileUploadComponent,
@@ -873,7 +868,7 @@ export default class CirHeatmap extends Component {
                                     header={
                                         <TooltipComponent content="热图设置" status={updateState} />
                                     }
-                                    // disabled={storageFn("token") && updateState ? false : true}
+                                    disabled={storageFn("token") && updateState ? false : true}
                                     style={{
                                         paddingTop: 0
                                     }}
@@ -980,7 +975,7 @@ export default class CirHeatmap extends Component {
                                     header={
                                         <TooltipComponent content="数据处理" status={updateState} />
                                     }
-                                    // disabled={storageFn("token") && updateState ? false : true}
+                                    disabled={storageFn("token") && updateState ? false : true}
                                     style={{
                                         paddingTop: 0
                                     }}
@@ -1069,7 +1064,7 @@ export default class CirHeatmap extends Component {
                                     header={
                                         <TooltipComponent content="聚类树设置" status={updateState} />
                                     }
-                                    // disabled={storageFn("token") && updateState ? false : true}
+                                    disabled={storageFn("token") && updateState ? false : true}
                                     style={{
                                         paddingTop: 0
                                     }}
@@ -1178,7 +1173,7 @@ export default class CirHeatmap extends Component {
                                     header={
                                         <TooltipComponent content="标签设置" status={updateState} />
                                     }
-                                    // disabled={storageFn("token") && updateState ? false : true}
+                                    disabled={storageFn("token") && updateState ? false : true}
                                     style={{
                                         paddingTop: 0
                                     }}
@@ -1325,7 +1320,7 @@ export default class CirHeatmap extends Component {
                                     header={
                                         <TooltipComponent content="图例设置" status={updateState} />
                                     }
-                                    // disabled={storageFn("token") && updateState ? false : true}
+                                    disabled={storageFn("token") && updateState ? false : true}
                                     style={{
                                         paddingTop: 0
                                     }}
