@@ -2109,6 +2109,7 @@ class ChartColorsOtherComponent extends Component {
       labelName,
       selectArr,
       selectValue,
+      selectStyle,
       selectChange,
       chartColorsBox,
       labelNameStyle,
@@ -2136,6 +2137,7 @@ class ChartColorsOtherComponent extends Component {
           {...valueObj}
           onChange={selectChange}
           className="cc-component-style-select"
+          style={{...selectStyle}}
         >
           {(selectArr || discreteColorsArr).map((item, index) => (
             <Select.Option value={item.value} key={item.value}>
@@ -2257,7 +2259,8 @@ class LineStyleComponent extends Component {
       lineShapeArr,
       selectChange,
       lineStyleBox,
-      labelNameStyle
+      labelNameStyle,
+      selectImgStyle
     } = this.props;
     let valueObj = defaulBool ? { defaultValue: value } : { value: value };
     return (
@@ -2278,7 +2281,7 @@ class LineStyleComponent extends Component {
           >
             {(lineShapeArr || arr).map((item, index) => (
               <Select.Option key={item.value}>
-                <img src={item.img} style={{ width: 190 }} />
+                <img src={item.img} style={{ width: 190, ...selectImgStyle }} />
               </Select.Option>
             ))}
           </Select>

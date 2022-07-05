@@ -154,15 +154,120 @@ export default class CirHeatmap extends Component {
 
 
 
-    // 下载
-    downloadButton = type => {
-        let { downloadUrl } = this.state;
-        if (!downloadUrl[type]) {
-            message.warning("暂无数据！");
-            return;
-        }
-        location.href = downloadUrl[type].down_url;
+      // 右侧图表数据、图表调整
+      tabFn = index => {
+        this.setState({
+            tab: index
+        });
     };
+
+    // 图表展开折叠
+    collapseChange = key => {
+        if (key.includes("chartSet")) {
+            this.setState({}, () => {
+                this.bindColpickMethods(
+                    "#chartSet-heatmap-border-color",
+                    "chartSet",
+                    "heatmap_border",
+                    // "heatmap_border",
+                );
+            });
+        }
+        if (key.includes("dataSet")) {
+            this.setState({}, () => {
+                this.bindColpickMethods(
+                    // "#themeSet-title-color",
+                    "dataSet",
+                    // "main_title_color"
+                );
+            });
+        }
+        if (key.includes("clusterTreeSet")) {
+            this.setState({}, () => {
+                this.bindColpickMethods(
+                    "#cluster-tree-color",
+                    "clusterTreeSet",
+                    "rowtree_color",
+                );
+              
+            });
+        }
+        if (key.includes("labelSet")) {
+            this.setState({}, () => {
+                this.bindColpickMethods(
+                    "#rlabelSet-title-color",
+                    "labelSet",
+                    "rownames_fontcolor"
+                );
+                this.bindColpickMethods(
+                    "#clabelSet-title-color",
+                    "labelSet",
+                    "colnames_fontcolor"  //行列的class不可相同 会影响
+                );
+            });
+        }
+        if (key.includes("legendSet")) {
+            this.setState({}, () => {
+                this.bindColpickMethods(
+                    "#legendSet-text-color",
+                    "legendSet",
+                    "legend_label_color"
+                );
+            });
+        }
+    };
+
+    bindColpickMethods = (type, obj_name, name) => {
+        const obj = this.state;
+        $(type).colpick({
+            layout: "rgbhex",
+            livePreview: true,
+            color: obj[name],
+            onSubmit: (hsb, hex, rgb, el) => {
+                if (this.state.loading) {
+                    message.warning("正在加载中，请稍后再试！");
+                    return;
+                }
+                this.setState({
+                    [name]: "#" + hex
+                });
+                $(el).colpickHide();
+            }
+        });
+    };
+
+    // 示例接口
+    sampleFn = type => {
+        handleFetchGet(cloudApi.GroupCirHeatmap)
+            .then(({ data }) => {
+                if (data.code === 2000) {
+                    let obj = {};
+                    if (type === "default") {
+                        const tableObj = columnsData(data.data);
+                        obj = {
+                            downloadUrl: {
+                                ...data.sample_data
+                            },
+                            columns: tableObj.columns,
+                            dataSource: tableObj.data,
+                            plot_file_path: data.data.data_path,
+                            plotImg:
+                                data.sample_data.png.preview + "?random=" + new Date().getTime()
+                        };
+                    }
+                    obj.submitState = 0;
+                    obj.sample_path = data.data.data_path;
+                    this.setState(obj);
+                } else {
+                    message.error(data.message);
+                }
+            })
+            .catch(err => {
+                message.error("获取数据失败！");
+            });
+    };
+
+   
     saveArg = () => {
         const {
             downloadUrl,

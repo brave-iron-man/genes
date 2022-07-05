@@ -18,7 +18,8 @@ import {
     NodeSizeInput,
     SelectComponent,
     PureFileUploadComponent,
-    TableSubmitComponent
+    TableSubmitComponent,
+    ChartColorsOtherComponent
 } from "../common/plotCommon/PlotComponent";
 
 import {
@@ -96,6 +97,18 @@ const bpColor = {
     fifteenth_color: "Bwr"
 };
 
+
+// 是否标准化
+const scaleArr = [
+    {
+        name: "是",
+        value: true
+    },
+    {
+        name: "否",
+        value: false
+    }
+]
 const showText = {
     TRUE: true,
     FALSE: false
@@ -179,7 +192,7 @@ const legendLocatArr = [
     },
     {
         name: "右下",
-        value: "right-top"
+        value: "right-bottom"
     }
 ];
 
@@ -213,7 +226,7 @@ export default class CirHeatmap extends Component {
         cluster: "row",//聚类方式
         cluster_method: "complete",//聚类方法
         distance_method: "euclidean",//距离计算
-        scale: "TRUE",//是否标准化
+        scale: true,//是否标准化
         rowtree_color: "#000000",//聚类树颜色
         rowtree_side: "inside",//聚类树位置
         rowtree_height: 10,//聚类树高度
@@ -255,7 +268,7 @@ export default class CirHeatmap extends Component {
             this.sampleFn("default");
         }
 
-        this.collapseChange(["chartSet", "dataSet","clusterTreeSet","labelSet","legendSet"]);
+        this.collapseChange(["chartSet", "dataSet", "clusterTreeSet", "labelSet", "legendSet"]);
     }
 
     componentDidUpdate() {
@@ -315,7 +328,7 @@ export default class CirHeatmap extends Component {
                     "clusterTreeSet",
                     "rowtree_color",
                 );
-              
+
             });
         }
         if (key.includes("labelSet")) {
@@ -654,6 +667,7 @@ export default class CirHeatmap extends Component {
 
     // 选择类
     selectChange = (value, name, type) => {
+        console.log(value, name)
         let obj = {};
 
         if (name === 'shading_model') {
@@ -661,14 +675,15 @@ export default class CirHeatmap extends Component {
             obj.rowtree_color = value === '1' ? '#000000' : 'NPG'
         } else if (name === "heatmap_color") {
             obj[name] = bpColor[value];
-        } else if (name === "scale" || name === "show_rownames" || name === "show_colnames" || name === "show_legend") {
+        } else if (name === "show_rownames" || name === "show_colnames" || name === "show_legend") {
             obj[name] = showTextReverse[value]
-        } else if (name === "rowtree_color") {
-            obj[name] = bpColor[value]
-        } else {
-            obj[name] = value
         }
-
+        // else if (name === "rowtree_color") {
+        //     obj[name] = bpColor[value]
+        // } 
+        else {
+            obj[name] = value;
+        }
 
         this.setState({
             // [name]: name === "heatmap_color" ? bpColor[value] : name === 'scale' ? showTextReverse[value] : value,
@@ -868,7 +883,7 @@ export default class CirHeatmap extends Component {
                                     header={
                                         <TooltipComponent content="热图设置" status={updateState} />
                                     }
-                                    disabled={storageFn("token") && updateState ? false : true}
+                                    // disabled={storageFn("token") && updateState ? false : true}
                                     style={{
                                         paddingTop: 0
                                     }}
@@ -975,88 +990,91 @@ export default class CirHeatmap extends Component {
                                     header={
                                         <TooltipComponent content="数据处理" status={updateState} />
                                     }
-                                    disabled={storageFn("token") && updateState ? false : true}
+                                    // disabled={storageFn("token") && updateState ? false : true}
                                     style={{
                                         paddingTop: 0
                                     }}
                                 >
-                                    <SingleCheckbox
+                                    <RadioWordwrap
+                                        value={scale}
                                         labelName="标准化"
-                                        checkedName="显示"
-                                        checked={showText[scale]}
-                                        labelNameStyle={{
-                                            marginRight: 10
-                                        }}
-                                        singleBoxStyle={{
+                                        radioArr={scaleArr}
+                                        radioStyle={{
+                                            paddingLeft: 25,
                                             marginTop: 25,
                                             marginBottom: 25
                                         }}
-                                        checkedChange={e =>
-                                            this.selectChange(e.target.checked, "scale")
+                                        labelNameStyle={{
+                                            display: "block",
+                                            width: 86,
+                                            marginRight: 0
+                                        }}
+                                        radioChange={value =>
+                                            this.selectChange(value, "scale")
                                         }
                                     />
-                                    <div className={`${showText[scale] ? "" : " hide"}`}>
-                                        <SelectComponent
-                                            labelName="聚类方式"
-                                            value={cluster}
-                                            selectArr={clusterMethods}
-                                            selectBox={{
-                                                paddingLeft: 25
-                                            }}
-                                            selectStyle={{
-                                                width: 230,
-                                                height: 32,
-                                                marginBottom: 24
-                                            }}
-                                            labelNameStyle={{
-                                                display: "block",
-                                                width: 86,
-                                                marginRight: 20,
-                                                marginBottom: 28
-                                            }}
-                                            selectChange={value => this.selectChange(value, "cluster")}
-                                        />
-                                        <SelectComponent
-                                            labelName="聚类方法"
-                                            value={cluster_method}
-                                            selectArr={clusterWays}
-                                            selectBox={{
-                                                paddingLeft: 25
-                                            }}
-                                            selectStyle={{
-                                                width: 230,
-                                                height: 32,
-                                                marginBottom: 24
-                                            }}
-                                            labelNameStyle={{
-                                                display: "block",
-                                                width: 86,
-                                                marginRight: 20,
-                                                marginBottom: 28
-                                            }}
-                                            selectChange={value => this.selectChange(value, "cluster_method")}
-                                        />
-                                        <SelectComponent
-                                            labelName="距离算法"
-                                            value={distance_method}
-                                            selectArr={distanceArrs}
-                                            selectBox={{
-                                                paddingLeft: 25
-                                            }}
-                                            selectStyle={{
-                                                width: 230,
-                                                height: 32,
-                                                marginBottom: 24
-                                            }}
-                                            labelNameStyle={{
-                                                display: "block",
-                                                width: 86,
-                                                marginRight: 20,
-                                                marginBottom: 28
-                                            }}
-                                            selectChange={value => this.selectChange(value, "distance_method")}
-                                        />
-                                    </div>
+
+                                    <SelectComponent
+                                        labelName="聚类方式"
+                                        value={cluster}
+                                        selectArr={clusterMethods}
+                                        selectBox={{
+                                            paddingLeft: 25
+                                        }}
+                                        selectStyle={{
+                                            width: 230,
+                                            height: 32,
+                                            marginBottom: 24
+                                        }}
+                                        labelNameStyle={{
+                                            display: "block",
+                                            width: 86,
+                                            marginRight: 20,
+                                            marginBottom: 28
+                                        }}
+                                        selectChange={value => this.selectChange(value, "cluster")}
+                                    />
+                                    <SelectComponent
+                                        labelName="聚类方法"
+                                        value={cluster_method}
+                                        selectArr={clusterWays}
+                                        selectBox={{
+                                            paddingLeft: 25
+                                        }}
+                                        selectStyle={{
+                                            width: 230,
+                                            height: 32,
+                                            marginBottom: 24
+                                        }}
+                                        labelNameStyle={{
+                                            display: "block",
+                                            width: 86,
+                                            marginRight: 20,
+                                            marginBottom: 28
+                                        }}
+                                        selectChange={value => this.selectChange(value, "cluster_method")}
+                                    />
+                                    <SelectComponent
+                                        labelName="距离算法"
+                                        value={distance_method}
+                                        selectArr={distanceArrs}
+                                        selectBox={{
+                                            paddingLeft: 25
+                                        }}
+                                        selectStyle={{
+                                            width: 230,
+                                            height: 32,
+                                            marginBottom: 24
+                                        }}
+                                        labelNameStyle={{
+                                            display: "block",
+                                            width: 86,
+                                            marginRight: 20,
+                                            marginBottom: 28
+                                        }}
+                                        selectChange={value => this.selectChange(value, "distance_method")}
+                                    />
+
                                 </Panel>
                                 <Panel
                                     key="clusterTreeSet"
@@ -1064,7 +1082,7 @@ export default class CirHeatmap extends Component {
                                     header={
                                         <TooltipComponent content="聚类树设置" status={updateState} />
                                     }
-                                    disabled={storageFn("token") && updateState ? false : true}
+                                    // disabled={storageFn("token") && updateState ? false : true}
                                     style={{
                                         paddingTop: 0
                                     }}
@@ -1107,7 +1125,7 @@ export default class CirHeatmap extends Component {
                                             background: "#fff"
                                         }}
                                     />
-                                    <SelectIconColumnStyle
+                                    {/* <SelectIconColumnStyle
                                         value={colorIcon[rowtree_color]}
                                         labelName=" "
                                         colorBool={true}
@@ -1126,7 +1144,27 @@ export default class CirHeatmap extends Component {
                                         labelNameStyle={{
                                             marginRight: 30
                                         }}
+                                    /> */}
+                                    <ChartColorsOtherComponent
+                                        selectValue={rowtree_color}
+                                        // selectValue={colorIcon[rowtree_color]}
+                                        labelName=" "
+                                        selectChange={value =>
+                                            this.selectChange(value, "rowtree_color")
+                                        }
+                                        labelNameStyle={{
+                                            whiteSpace: "nowrap"
+                                        }}
+                                        selectStyle={{
+                                            width: 190,
+                                            marginLeft:55
+                                        }}
+                                        chartColorsBox={{
+                                            display: trackColorDisplay[shading_model][1],
+                                        }}
+
                                     />
+
                                     <RadioWordwrap
                                         value={rowtree_side}
                                         labelName="位置"
@@ -1173,7 +1211,7 @@ export default class CirHeatmap extends Component {
                                     header={
                                         <TooltipComponent content="标签设置" status={updateState} />
                                     }
-                                    disabled={storageFn("token") && updateState ? false : true}
+                                    // disabled={storageFn("token") && updateState ? false : true}
                                     style={{
                                         paddingTop: 0
                                     }}
@@ -1233,24 +1271,7 @@ export default class CirHeatmap extends Component {
                                                 this.inputChange(e.target.value, "rownames_fontsize")
                                             }
                                         />
-                                        <RadioWordwrap
-                                            value={rownames_side}
-                                            labelName="位置"
-                                            radioArr={dirArr}
-                                            radioStyle={{
-                                                paddingLeft: 25,
-                                                marginTop: 25,
-                                                marginBottom: 25
-                                            }}
-                                            labelNameStyle={{
-                                                display: "block",
-                                                width: 86,
-                                                marginRight: 0
-                                            }}
-                                            radioChange={value =>
-                                                this.selectChange(value, "rownames_side")
-                                            }
-                                        />
+
                                     </div>
 
 
@@ -1320,7 +1341,7 @@ export default class CirHeatmap extends Component {
                                     header={
                                         <TooltipComponent content="图例设置" status={updateState} />
                                     }
-                                    disabled={storageFn("token") && updateState ? false : true}
+                                    // disabled={storageFn("token") && updateState ? false : true}
                                     style={{
                                         paddingTop: 0
                                     }}
