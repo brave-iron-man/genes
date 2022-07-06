@@ -513,6 +513,7 @@ export default class ChrCircos extends Component {
               ...data.param_data,
               columns: dataObj.columns,
               dataSource: dataObj.data,
+              dataValue: data.data_colnames,
               plot_file_path: data.data_file.path,
               plotImg:
                 data.plot_data.png.preview + "?random=" + new Date().getTime()
@@ -625,7 +626,8 @@ export default class ChrCircos extends Component {
             // plotImg:
             //   data.plot_data.png.preview + "?random=" + new Date().getTime()
           });
-          message.success("更新成功！");
+          // message.success("更新成功！");
+          cloudPlotMsgSuccess(data.project_id);
         } else {
           message.error(data.message);
         }
@@ -949,7 +951,7 @@ export default class ChrCircos extends Component {
                   header={
                     <TooltipComponent content="图表设置" status={updateState} />
                   }
-                  // disabled={storageFn("token") && updateState ? false : true}
+                  disabled={storageFn("token") && updateState ? false : true}
                   style={{
                     paddingTop: 0
                   }}
@@ -968,7 +970,7 @@ export default class ChrCircos extends Component {
                         <TooltipComponent content="外圈设置" status={updateState} />
                       }
                       key="1"
-                    // disabled={storageFn("token") && updateState ? false : true}
+                    disabled={storageFn("token") && updateState ? false : true}
                     >
                       <RadioWordwrap
                         value={show_axis}
@@ -1051,7 +1053,7 @@ export default class ChrCircos extends Component {
                         <TooltipComponent content="图层设置" status={updateState} />
                       }
                       key="2"
-                    // disabled={storageFn("token") && updateState ? false : true}
+                    disabled={storageFn("token") && updateState ? false : true}
                     >
                       {plotData.map((item, index) => (
                         <Fragment key={index}>
@@ -1473,7 +1475,7 @@ export default class ChrCircos extends Component {
                       header={
                         <TooltipComponent content="背景设置" status={updateState} />
                       }
-                    // disabled={storageFn("token") && updateState ? false : true}
+                    disabled={storageFn("token") && updateState ? false : true}
                     >
                       <RadioWordwrap
                         value={shading_model}
@@ -1540,7 +1542,7 @@ export default class ChrCircos extends Component {
                       }
                       style={{ border: "none" }}
                       key="4"
-                    // disabled={storageFn("token") && updateState ? false : true}
+                    disabled={storageFn("token") && updateState ? false : true}
                     >
                       <RadioWordwrap
                         value={space_model}

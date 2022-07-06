@@ -120,9 +120,18 @@ const showTextReverse = {
 };
 
 const clusterMethods = [
-    "row",
-    "col",
-    "none"
+    {
+        name: 'row',
+        value: 'row'
+    },
+    {
+        name: 'column',
+        value: 'col'
+    },
+    {
+        name: 'none',
+        value: 'none'
+    },
 ];
 
 const clusterWays = [
@@ -207,7 +216,6 @@ export default class CirHeatmap extends Component {
         sample_path: "",
         cloudFile: false,
         plot_file_path: "",
-        tableVisible: false,
         uploadState: false,
         isFontweight: false,
         submitTxt: "提交绘图",
@@ -724,6 +732,7 @@ export default class CirHeatmap extends Component {
             tab,
             loading,
             uploadState,
+            cloudFile,
             sample_path,
             isFontweight,
             plot_file_path,
@@ -736,6 +745,9 @@ export default class CirHeatmap extends Component {
             columns,
             submitTxt,
             dataSource,
+            downloadUrl,
+            project_id,
+            updateTxt,
             ...other
         } = this.state;
         return {
@@ -883,7 +895,7 @@ export default class CirHeatmap extends Component {
                                     header={
                                         <TooltipComponent content="热图设置" status={updateState} />
                                     }
-                                    // disabled={storageFn("token") && updateState ? false : true}
+                                    disabled={storageFn("token") && updateState ? false : true}
                                     style={{
                                         paddingTop: 0
                                     }}
@@ -990,7 +1002,7 @@ export default class CirHeatmap extends Component {
                                     header={
                                         <TooltipComponent content="数据处理" status={updateState} />
                                     }
-                                    // disabled={storageFn("token") && updateState ? false : true}
+                                    disabled={storageFn("token") && updateState ? false : true}
                                     style={{
                                         paddingTop: 0
                                     }}
@@ -1082,7 +1094,7 @@ export default class CirHeatmap extends Component {
                                     header={
                                         <TooltipComponent content="聚类树设置" status={updateState} />
                                     }
-                                    // disabled={storageFn("token") && updateState ? false : true}
+                                    disabled={storageFn("token") && updateState ? false : true}
                                     style={{
                                         paddingTop: 0
                                     }}
@@ -1211,7 +1223,7 @@ export default class CirHeatmap extends Component {
                                     header={
                                         <TooltipComponent content="标签设置" status={updateState} />
                                     }
-                                    // disabled={storageFn("token") && updateState ? false : true}
+                                    disabled={storageFn("token") && updateState ? false : true}
                                     style={{
                                         paddingTop: 0
                                     }}
@@ -1341,7 +1353,7 @@ export default class CirHeatmap extends Component {
                                     header={
                                         <TooltipComponent content="图例设置" status={updateState} />
                                     }
-                                    // disabled={storageFn("token") && updateState ? false : true}
+                                    disabled={storageFn("token") && updateState ? false : true}
                                     style={{
                                         paddingTop: 0
                                     }}
