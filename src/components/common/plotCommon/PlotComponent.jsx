@@ -2109,6 +2109,7 @@ class ChartColorsOtherComponent extends Component {
       labelName,
       selectArr,
       selectValue,
+      selectStyle,
       selectChange,
       chartColorsBox,
       labelNameStyle,
@@ -2136,6 +2137,7 @@ class ChartColorsOtherComponent extends Component {
           {...valueObj}
           onChange={selectChange}
           className="cc-component-style-select"
+          style={{...selectStyle}}
         >
           {(selectArr || discreteColorsArr).map((item, index) => (
             <Select.Option value={item.value} key={item.value}>
@@ -2257,7 +2259,8 @@ class LineStyleComponent extends Component {
       lineShapeArr,
       selectChange,
       lineStyleBox,
-      labelNameStyle
+      labelNameStyle,
+      selectImgStyle
     } = this.props;
     let valueObj = defaulBool ? { defaultValue: value } : { value: value };
     return (
@@ -2278,7 +2281,7 @@ class LineStyleComponent extends Component {
           >
             {(lineShapeArr || arr).map((item, index) => (
               <Select.Option key={item.value}>
-                <img src={item.img} style={{ width: 190 }} />
+                <img src={item.img} style={{ width: 190, ...selectImgStyle }} />
               </Select.Option>
             ))}
           </Select>
@@ -2692,6 +2695,9 @@ class NodeSizeInput extends Component {
   render() {
     const {
       labelName,
+      title,
+      placement,
+      tooltipStatus,
 
       radioArr,
       radioBool,
@@ -2727,7 +2733,9 @@ class NodeSizeInput extends Component {
       iconLeft,
       iconRight,
       iconStyle,
-      step
+      step,
+      iconLeftStyle,
+      iconRightStyle
     } = this.props;
     let radioObj = radioBool
       ? {
@@ -2759,6 +2767,9 @@ class NodeSizeInput extends Component {
           }}
         >
           {labelName || "节点大小"}
+          {
+            tooltipStatus ? <Tooltip title={title} placement={placement || 'top'}><Icon type="info-circle" className="nsi-label-icon"/></Tooltip>: ""
+          }
         </div>
         <div className="ns-input-style-wrap" style={{ ...nodeSizeWrap }}>
           <div className="nsi-style-wrap-radio" style={{ ...radioStyle }}>
@@ -2785,12 +2796,12 @@ class NodeSizeInput extends Component {
             {iconType === "symbol" ? (
               <IconFontSymbol
                 icon={iconLeft || "icon-small1"}
-                style={{ marginTop: 2, fontSize: 27, ...iconStyle }}
+                style={{ marginTop: 2, fontSize: 27, ...iconStyle, ...iconLeftStyle }}
               />
             ) : (
               <IconFont
                 icon={iconLeft || "icon-small1"}
-                style={{ fontSize: 18, color: "#ccc", ...iconStyle }}
+                style={{ fontSize: 18, color: "#ccc", ...iconStyle, ...iconLeftStyle }}
               />
             )}
             <Slider
@@ -2806,12 +2817,12 @@ class NodeSizeInput extends Component {
             {iconType === "symbol" ? (
               <IconFontSymbol
                 icon={iconRight || "icon-big1"}
-                style={{ marginTop: 2, fontSize: 27, ...iconStyle }}
+                style={{ marginTop: 2, fontSize: 27, ...iconStyle, ...iconRightStyle }}
               />
             ) : (
               <IconFont
                 icon={iconRight || "icon-big1"}
-                style={{ fontSize: 18, color: "#ccc", ...iconStyle }}
+                style={{ fontSize: 18, color: "#ccc", ...iconStyle, ...iconRightStyle }}
               />
             )}
           </div>

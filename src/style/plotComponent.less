@@ -386,6 +386,7 @@
     margin-left: 20px;
     cursor: pointer;
     color: rgba(0, 0, 0, 0.4);
+    border-radius: 2px;
     background: #f0f0f0;
 
     &:hover {
@@ -821,6 +822,11 @@
     .plot-component-label--width;
   }
 
+  .nsi-label-icon {
+    margin-left: 5px;
+    color: #999999;
+  }
+
   .nsi-style-wrap-radio {
     display: flex;
     flex-wrap: wrap;
@@ -1209,19 +1215,22 @@
     .ant-checkbox-group {
       width: 100%;
     }
+
     // .ant-checkbox-group{
-      .ant-checkbox-group-item{
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        display: block;
-        width: 100%;
-        padding-top: 12px;
-        // padding-left: 12px;
-      }
+    .ant-checkbox-group-item {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: block;
+      width: 100%;
+      padding-top: 12px;
+      // padding-left: 12px;
+    }
+
     // }
   }
 }
+
 .edit-email-component {
   .ant-modal-body {
     padding-bottom: 0 !important;

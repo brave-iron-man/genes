@@ -1973,7 +1973,7 @@ export const gpsTargetRegionGeneKegg_data = [
         "因子图：横坐标为rich factor（候选区域注释到Pathway的基因个数/注释到该Pathway的总基因数），纵坐标为Pathway，图中点的大小表示相应Pathway中注释到的基因数目，颜色的深浅表示显著性水平高低；"
       ],
       table_notes: [
-        "PathwayID：KEGG Pathway编号",
+        "PathwayID：KEGG Pathway编号；",
         "Pathway：Pathway描述；",
         "level1/level2：Pathway在level1或level2水平的分类；",
         "Target：候选区域内富集到该GO条目的基因数；",
@@ -1997,10 +1997,10 @@ export const mutMapCalculation_data = [
     content: {
       graphic_annotation: "无",
       table_notes: [
-        "Chr：染色体编号",
-        "Pos：在染色体上的位置；",
-        "F2DP：F2样本在该SNP位点上的总测序深度；",
-        "F2index：F2样本在该位点与野生亲本不一样的等位基因频率；"
+        "Chr：SNP位点所在染色体上的编号；",
+        "Pos：SNP位点所在染色体上的物理位置（bp）；",
+        "F2DP：突变体混池在该SNP位点上的总测序深度；",
+        "F2index：突变体混池在该位点的与野生型亲本不一样的等位基因的频率；"
       ]
     }
   }
