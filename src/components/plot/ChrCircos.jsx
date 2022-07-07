@@ -428,6 +428,7 @@ export default class ChrCircos extends Component {
           let dataObj = columnsData({
             show_data: data.show_data
           });
+          this.plotDataFn(data.show_data[0].slice(3));
           stateObj = {
             submitState: 0,
             uploadState: true,
@@ -468,6 +469,7 @@ export default class ChrCircos extends Component {
     } else {
       if (data.code === 2000) {
         const tableObj = columnsData(data);
+        this.plotDataFn(data.show_data[0].slice(3));
         this.setState(
           {
             submitState: 0,

@@ -27,7 +27,8 @@ import {
     ChartColorsOtherComponent,
     ThemeSetRotateComponent,
     PureFileUploadComponent,
-    MultiCheckedIconComponent
+    MultiCheckedIconComponent,
+    TitleTooltipFnComponent
 } from "../common/plotCommon/PlotComponent";
 import {
     RadioWordwrap,
@@ -596,7 +597,7 @@ export default class CirHeatmap extends Component {
                         ...obj,
                         loading: false,
                         submitTxt: "提交绘图",
-                        // submitState: data.code === 2000 ? 2 : 0
+                        submitState: data.code === 2000 ? 2 : 0
                     },
                     () => {
                         if (data.code === 2000) {
@@ -901,7 +902,7 @@ export default class CirHeatmap extends Component {
                                     header={
                                         <TooltipComponent content="热图设置" status={updateState} />
                                     }
-                                    // disabled={storageFn("token") && updateState ? false : true}
+                                    disabled={storageFn("token") && updateState ? false : true}
                                     style={{
                                         paddingTop: 0
                                     }}
@@ -943,9 +944,11 @@ export default class CirHeatmap extends Component {
                                             background: "#fff"
                                         }}
                                     />
+
                                     <NodeSizeInput
                                         iconType="symbol"
                                         labelName="圆环半径"
+                                        inputDisabled={true}
                                         sliderMax={50}
                                         endMax={50}
                                         iconLeft="icon-small_diameter"
@@ -968,16 +971,19 @@ export default class CirHeatmap extends Component {
                                             display: "none"
                                         }}
                                         nodeSizeWrap={{
-                                            marginTop: -7
+                                            marginTop: -5
                                         }}
                                     />
                                     <NodeSizeInput
+                                        tooltipStatus={true}
+                                        title="缺口度数＜360°/组数"
+                                        inputDisabled={true}
                                         iconType="symbol"
                                         labelName="圆环缺口"
                                         sliderMax={360}
                                         endMax={360}
                                         iconLeft="icon-small_diameter"
-                                        iconRight="icon-big_gap"
+                                        iconRight="icon-big_gap1"
                                         sliderValue={Number(gap)}
                                         sliderChange={value =>
                                             this.selectChange(value, "gap", "slider")
@@ -987,7 +993,9 @@ export default class CirHeatmap extends Component {
                                             this.selectChange(e.target.value, "gap", "input")
                                         }
                                         labelNameStyle={{
-                                            marginRight: 0
+                                            width: 'auto',
+                                            marginRight: 10
+
                                         }}
                                         nodeSizeStyle={{
                                             marginTop: 25,
@@ -997,7 +1005,10 @@ export default class CirHeatmap extends Component {
                                             display: "none"
                                         }}
                                         nodeSizeWrap={{
-                                            marginTop: -7
+                                            marginTop: -5
+                                        }}
+                                        iconRightStyle={{
+                                            fontSize: 35
                                         }}
                                     />
                                 </Panel>
@@ -1007,7 +1018,7 @@ export default class CirHeatmap extends Component {
                                     header={
                                         <TooltipComponent content="数据处理" status={updateState} />
                                     }
-                                    // disabled={storageFn("token") && updateState ? false : true}
+                                    disabled={storageFn("token") && updateState ? false : true}
                                     style={{
                                         paddingTop: 0
                                     }}
@@ -1063,7 +1074,7 @@ export default class CirHeatmap extends Component {
                                         labelNameStyle={{
                                             display: "block",
                                             width: 86,
-                                            marginRight: 20,
+                                            marginRight: 0,
                                             marginBottom: 28
                                         }}
                                         selectChange={value => this.selectChange(value, "cluster_method")}
@@ -1083,7 +1094,7 @@ export default class CirHeatmap extends Component {
                                         labelNameStyle={{
                                             display: "block",
                                             width: 86,
-                                            marginRight: 20,
+                                            marginRight: 0,
                                             marginBottom: 28
                                         }}
                                         selectChange={value => this.selectChange(value, "distance_method")}
@@ -1095,7 +1106,7 @@ export default class CirHeatmap extends Component {
                                     header={
                                         <TooltipComponent content="聚类树设置" status={updateState} />
                                     }
-                                    // disabled={storageFn("token") && updateState ? false : true}
+                                    disabled={storageFn("token") && updateState ? false : true}
                                     style={{
                                         paddingTop: 0
                                     }}
@@ -1203,7 +1214,7 @@ export default class CirHeatmap extends Component {
                                     header={
                                         <TooltipComponent content="标签设置" status={updateState} />
                                     }
-                                    // disabled={storageFn("token") && updateState ? false : true}
+                                    disabled={storageFn("token") && updateState ? false : true}
                                     style={{
                                         paddingTop: 0
                                     }}
@@ -1411,7 +1422,7 @@ export default class CirHeatmap extends Component {
                                     header={
                                         <TooltipComponent content="图例设置" status={updateState} />
                                     }
-                                    // disabled={storageFn("token") && updateState ? false : true}
+                                    disabled={storageFn("token") && updateState ? false : true}
                                     style={{
                                         paddingTop: 0
                                     }}

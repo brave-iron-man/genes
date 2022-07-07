@@ -187,6 +187,7 @@ const plotRoute = [
   "HorizontalGroupBarPlot",
   "ChrCircos",
   "CirHeatmap",
+  "GroupCirHeatmap",
 ];
 // 绘图、云分析回退
 const goObj = {

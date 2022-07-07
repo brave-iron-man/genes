@@ -940,6 +940,7 @@ export default class CirHeatmap extends Component {
                                     <NodeSizeInput
                                         iconType="symbol"
                                         labelName="圆环半径"
+                                        inputDisabled={true}
                                         sliderMax={50}
                                         endMax={50}
                                         iconLeft="icon-small_diameter"
@@ -964,10 +965,12 @@ export default class CirHeatmap extends Component {
                                         nodeSizeWrap={{
                                             marginTop: -7
                                         }}
+                                       
                                     />
                                     <NodeSizeInput
                                         iconType="symbol"
                                         labelName="圆环缺口"
+                                        inputDisabled={true}
                                         sliderMax={360}
                                         endMax={360}
                                         iconLeft="icon-small_diameter"
@@ -1041,8 +1044,8 @@ export default class CirHeatmap extends Component {
                                         labelNameStyle={{
                                             display: "block",
                                             width: 86,
-                                            marginRight: 20,
-                                            marginBottom: 28
+                                            marginBottom: 28,
+                                            marginRight:0
                                         }}
                                         selectChange={value => this.selectChange(value, "cluster")}
                                     />
@@ -1061,8 +1064,9 @@ export default class CirHeatmap extends Component {
                                         labelNameStyle={{
                                             display: "block",
                                             width: 86,
-                                            marginRight: 20,
-                                            marginBottom: 28
+                                            marginBottom: 28,
+                                            marginRight:0
+
                                         }}
                                         selectChange={value => this.selectChange(value, "cluster_method")}
                                     />
@@ -1081,8 +1085,8 @@ export default class CirHeatmap extends Component {
                                         labelNameStyle={{
                                             display: "block",
                                             width: 86,
-                                            marginRight: 20,
-                                            marginBottom: 28
+                                            marginBottom: 28,
+                                            marginRight:0
                                         }}
                                         selectChange={value => this.selectChange(value, "distance_method")}
                                     />
@@ -1137,26 +1141,7 @@ export default class CirHeatmap extends Component {
                                             background: "#fff"
                                         }}
                                     />
-                                    {/* <SelectIconColumnStyle
-                                        value={colorIcon[rowtree_color]}
-                                        labelName=" "
-                                        colorBool={true}
-                                        selectChartChange={value =>
-                                            this.selectChange(value, "rowtree_color")
-                                        }
-                                        selectBoxStyle={{
-                                            display: trackColorDisplay[shading_model][1],
-                                            marginTop: 25,
-                                            marginBottom: 25,
-                                            paddingLeft: 84
-                                        }}
-                                        selectStyle={{
-                                            width: 190
-                                        }}
-                                        labelNameStyle={{
-                                            marginRight: 30
-                                        }}
-                                    /> */}
+                                 
                                     <ChartColorsOtherComponent
                                         selectValue={rowtree_color}
                                         // selectValue={colorIcon[rowtree_color]}
@@ -1169,7 +1154,7 @@ export default class CirHeatmap extends Component {
                                         }}
                                         selectStyle={{
                                             width: 190,
-                                            marginLeft:55
+                                            marginLeft: 70
                                         }}
                                         chartColorsBox={{
                                             display: trackColorDisplay[shading_model][1],

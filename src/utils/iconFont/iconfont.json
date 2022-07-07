@@ -6,6 +6,48 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "30412589",
+      "name": "big_gap",
+      "font_class": "big_gap1",
+      "unicode": "e995",
+      "unicode_decimal": 59797
+    },
+    {
+      "icon_id": "30409322",
+      "name": "notes",
+      "font_class": "notes",
+      "unicode": "e994",
+      "unicode_decimal": 59796
+    },
+    {
+      "icon_id": "30389294",
+      "name": "ring_width",
+      "font_class": "ring_width",
+      "unicode": "e98f",
+      "unicode_decimal": 59791
+    },
+    {
+      "icon_id": "30389295",
+      "name": "annular_narrow",
+      "font_class": "annular_narrow",
+      "unicode": "e991",
+      "unicode_decimal": 59793
+    },
+    {
+      "icon_id": "30389296",
+      "name": "Species_s_narrow",
+      "font_class": "Species_s_narrow",
+      "unicode": "e992",
+      "unicode_decimal": 59794
+    },
+    {
+      "icon_id": "30389297",
+      "name": "Species_s_width",
+      "font_class": "Species_s_width",
+      "unicode": "e993",
+      "unicode_decimal": 59795
+    },
+    {
       "icon_id": "30263916",
       "name": "big_gap",
       "font_class": "big_gap",
