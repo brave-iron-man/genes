@@ -971,7 +971,7 @@ export default class CirHeatmap extends Component {
                                             display: "none"
                                         }}
                                         nodeSizeWrap={{
-                                            marginTop: -5
+                                            marginTop: -6
                                         }}
                                     />
                                     <NodeSizeInput
@@ -1005,7 +1005,7 @@ export default class CirHeatmap extends Component {
                                             display: "none"
                                         }}
                                         nodeSizeWrap={{
-                                            marginTop: -5
+                                            marginTop: -7
                                         }}
                                         iconRightStyle={{
                                             fontSize: 35
