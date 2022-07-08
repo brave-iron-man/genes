@@ -45,6 +45,9 @@ import $ from "jquery";
 
 const { Panel } = Collapse;
 
+const orderRe = /^(([1-3][0-9]?)?|[1-9]|40)$/;
+
+
 
 let timer = null;
 let timerInput = null;
@@ -721,6 +724,10 @@ export default class CirHeatmap extends Component {
 
 
     inputChange = (value, name) => {
+        if (name==="rownames_fontsize"||name==="colnames_fontsize"||name==="group_fontsize") {
+            if (!orderRe.test(value)) return;
+
+        }
         this.setState({
             [name]: value
         });
@@ -1269,9 +1276,9 @@ export default class CirHeatmap extends Component {
                                                 display: "block",
                                                 width: 86
                                             }}
-                                            placeholder="取值范围[5-50]，默认值25"
+                                            placeholder="取值范围[5-40]，默认值25"
                                             onChange={e =>
-                                                this.inputChange(e.target.value, "rownames_fontsize")
+                                                this.inputChange(e.target.value, "group_fontsize")
                                             }
                                         />
                                         <RadioWordwrap
@@ -1347,7 +1354,7 @@ export default class CirHeatmap extends Component {
                                                 display: "block",
                                                 width: 86
                                             }}
-                                            placeholder="取值范围[5-50]，默认值15"
+                                            placeholder="取值范围[5-40]，默认值15"
                                             onChange={e =>
                                                 this.inputChange(e.target.value, "rownames_fontsize")
                                             }
@@ -1408,7 +1415,7 @@ export default class CirHeatmap extends Component {
                                                 display: "block",
                                                 width: 86
                                             }}
-                                            placeholder="取值范围[5-50]，默认值15"
+                                            placeholder="取值范围[5-40]，默认值15"
                                             onChange={e =>
                                                 this.inputChange(e.target.value, "colnames_fontsize")
                                             }

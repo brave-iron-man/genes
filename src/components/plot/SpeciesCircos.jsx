@@ -5,9 +5,9 @@ import UpdateComponent from "../common/plotCommon/UpdateComponent";
 
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import {
-    handleFetchGet,
-    handleFetchPut,
-    handleFetchPostJson
+   handleFetchGet,
+   handleFetchPut,
+   handleFetchPostJson
 } from "../../request/request";
 import { storageFn, columnsData, fontSizeStaticArr } from "../../utils/utils";
 
@@ -25,7 +25,8 @@ import {
    DownloadMenuComponent,
    ThemeSetRotateComponent,
    PureFileUploadComponent,
-   MultiCheckedIconComponent
+   MultiCheckedIconComponent,
+   ChartColorsOtherComponent
 } from "../common/plotCommon/PlotComponent";
 import {
    RadioWordwrap,
@@ -39,6 +40,7 @@ import fetch from "../../fetch/fetch";
 import { history } from "../../App";          //忘记这个会导致提交失败
 import $ from "jquery";
 
+const { Panel } = Collapse;
 
 
 let timer = null;
@@ -66,7 +68,8 @@ export default class CirHeatmap extends Component {
       downloadUrl: {},
       submitStatus: true,
 
-
+      species_color: "NEJM",//物种主题配色
+      sample_color: "DEF",//样本主题配色
 
    }
    componentDidMount() {
@@ -123,21 +126,20 @@ export default class CirHeatmap extends Component {
 
    // 图表展开折叠
    collapseChange = key => {
-      if (key.includes("chartSet")) {
+      if (key.includes("colorSet")) {
          this.setState({}, () => {
             this.bindColpickMethods(
-               "#chartSet-heatmap-border-color",
-               "chartSet",
-               "heatmap_border",
+               "#header-new-location-set",
+               "colorSet",
                // "heatmap_border",
             );
          });
       }
-      if (key.includes("dataSet")) {
+      if (key.includes("spaceSet")) {
          this.setState({}, () => {
             this.bindColpickMethods(
-               // "#themeSet-title-color",
-               "dataSet",
+               "#header-new-location-set",
+               "spaceSet",
                // "main_title_color"
             );
          });
@@ -577,6 +579,9 @@ export default class CirHeatmap extends Component {
          columns,
          submitTxt,
          dataSource,
+
+         species_color,
+         sample_color,
       } = this.state
       return (
          <div className="plot">
@@ -590,7 +595,139 @@ export default class CirHeatmap extends Component {
                      downloadState={true}
                      downloadButton={this.downloadButton}
                   />
+
+                  {/* 表格数据 */}
+                  <div className="pc-item1-img">
+                     <div
+                        id="pci-img-diagram"
+                        className="pci-img-diagram"
+                        style={{
+                           position: "absolute",
+                           width: "100%",
+                           height: "100%",
+                           textAlign: "center"
+                        }}
+                     >
+                        <Spin
+                           tip="正在加载中..."
+                           spinning={loading}
+                           wrapperClassName="spin-loading-lollipop"
+                        >
+                           <Zmage
+                              src={plotImg}
+                              style={{
+                                 width: "65%"
+                              }}
+                              className="pcii-diagram-zmage"
+                           />
+                        </Spin>
+                     </div>
+                  </div>
                </div>
+               <div className="plot-content-item2">
+                  {/* 表头 */}
+                  <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
+                  {/* 文件上传 */}
+                  <PureFileUploadComponent
+                     tab={tab}
+                     error={error}
+                     fileTab={this.fileTab}
+                     uploadState={uploadState}
+                     sample_path={sample_path}
+                     isFontweight={isFontweight}
+                     plot_file_path={plot_file_path}
+                     uploadCallback={this.localUpload}
+                  />
+                  {/* 表格数据 */}
+                  <TableSubmitComponent
+                     tab={tab}
+                     columns={columns}
+                     textareaHide={true}
+                     tooltipVisible={true}
+                     submitTxt={submitTxt}
+                     dataSource={dataSource}
+                     dataSourceTitle="数据预览"
+                     submitImg={this.submitImg}
+                     submitState={submitState}
+                     onCancelBtn={false}
+                     tooltipStyle={{
+                        marginBottom: 10
+                     }}
+                     tableBoxStyle={{
+                        marginTop: 0
+                     }}
+                     tooltipTxt="下框仅展示部分上传数据"
+                  />
+                  {/* 图表调整 */}
+                  <AdjustmentContainer tab={tab}>
+                     <Collapse
+                        className="chart-adjust-collapse-style"
+                        expandIcon={({ isActive }) => (
+                           <Icon type="caret-right" rotate={isActive ? 90 : 0} />
+                        )}
+                     >
+                        <Panel
+                           className="header-new-location-set"
+                           key="colorSet"
+                           forceRender={true}
+                           header={
+                              <TooltipComponent content="颜色设置" status={updateState} />
+                           }
+                           // disabled={storageFn("token") && updateState ? false : true}
+                           style={{
+                              paddingTop: 0
+                           }}
+                        >
+                           <ChartColorsOtherComponent
+                              selectValue={species_color}
+                              labelName="物种颜色"
+                              selectChange={value =>
+                                 this.selectChange(value, "species_color")
+                              }
+                              labelNameStyle={{
+                                 whiteSpace: "nowrap"
+                              }}
+                              selectStyle={{
+                                 width: 210,
+                                 marginLeft: 30
+                              }}
+                           />
+                           <ChartColorsOtherComponent
+                              selectValue={sample_color}
+                              labelName="样本颜色"
+                              selectChange={value =>
+                                 this.selectChange(value, "sample_color")
+                              }
+                              labelNameStyle={{
+                                 whiteSpace: "nowrap",
+                                 marginTop: 20
+                              }}
+                              selectStyle={{
+                                 width: 210,
+                                 marginLeft: 30,
+                                 marginTop: 25
+                              }}
+                           />
+                        </Panel>
+
+                        <Panel
+                           className="header-new-location-set"
+                           key="spaceSet"
+                           forceRender={true}
+                           header={
+                              <TooltipComponent content="间距设置" status={updateState} />
+                           }
+                           // disabled={storageFn("token") && updateState ? false : true}
+                           style={{
+                              paddingTop: 0
+                           }}
+                        >
+                           
+                        </Panel>
+                     </Collapse>
+                  </AdjustmentContainer>
+               </div>
+
             </div>
 
          </div>
