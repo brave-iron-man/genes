@@ -944,6 +944,8 @@ export default class CirHeatmap extends Component {
                                         iconType="symbol"
                                         labelName="圆环半径"
                                         inputDisabled={true}
+                                        startMin={1}
+                                        sliderMin={1}
                                         sliderMax={50}
                                         endMax={50}
                                         iconLeft="icon-small_diameter"
