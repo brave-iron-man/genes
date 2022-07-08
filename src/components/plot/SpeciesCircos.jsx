@@ -70,6 +70,8 @@ export default class CirHeatmap extends Component {
 
       species_color: "NEJM",//物种主题配色
       sample_color: "DEF",//样本主题配色
+      gap: "5",//物种——样本
+      small_gap: "1",//环状色块
 
    }
    componentDidMount() {
@@ -582,6 +584,9 @@ export default class CirHeatmap extends Component {
 
          species_color,
          sample_color,
+         gap,
+         small_gap,
+
       } = this.state
       return (
          <div className="plot">
@@ -722,7 +727,35 @@ export default class CirHeatmap extends Component {
                               paddingTop: 0
                            }}
                         >
-                           
+                           <NodeSizeInput
+                              iconType="symbol"
+                              labelName="物种—样本"
+                              inputDisabled={true}
+                              sliderMax={360}
+                              endMax={360}
+                              iconLeft="icon-Species_s_narrow"
+                              iconRight="icon-Species_s_width"
+                              sliderValue={Number(gap)}
+                              sliderChange={value =>
+                                 this.selectChange(value, "gap", "slider")
+                              }
+                              inputValue={gap.toString()}
+                              inputChange={e =>
+                                 this.selectChange(e.target.value, "gap", "input")
+                              }
+                              labelNameStyle={{
+                                 marginRight: 0
+                              }}
+                              nodeSizeStyle={{
+                                 marginTop: 25
+                              }}
+                              radioStyle={{
+                                 display: "none"
+                              }}
+                              nodeSizeWrap={{
+                                 marginTop: -6
+                              }}
+                           />
                         </Panel>
                      </Collapse>
                   </AdjustmentContainer>
