@@ -138,4 +138,6 @@ export default {
   CircosPlot:"plottool/ChrCircos",
   CirHeatmap:"plottool/CirHeatmap",
   GroupCirHeatmap:"plottool/GroupCirHeatmap",
+  SpeciesCircos:"plottool/SpeciesCircos",
+  
 };
