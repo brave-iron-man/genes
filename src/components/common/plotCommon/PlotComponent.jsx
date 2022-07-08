@@ -711,10 +711,11 @@ class FileUploadComponent extends Component {
           defaultAcceptType;
 
         const strArr = file.name.split(".");
-        if (strArr.length !== 2) {
-          uploadCallback("error", "文件名格式不正确！");
-          return false;
-        } else if (arr.indexOf("." + strArr[strArr.length - 1]) === -1) {
+        // if (strArr.length !== 2) {
+        //   uploadCallback("error", "文件名格式不正确！");
+        //   return false;
+        // } else 
+        if (arr.indexOf("." + strArr[strArr.length - 1]) === -1) {
           uploadCallback("error", "文件格式不正确！");
           return false;
         } else if (file.size / 1024 / 1024 > 2) {
