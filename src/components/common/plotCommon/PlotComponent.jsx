@@ -17,7 +17,7 @@ import {
   InputNumber
 } from "antd";
 import { Link } from "react-router-dom";
-import $ from "jquery";
+import $, { data } from "jquery";
 
 import { handleFetchPostJson, handleFetchGet } from "../../../request/request";
 import {
@@ -1190,12 +1190,13 @@ class PureFileUploadComponent extends Component {
         const arr =
           (acceptTypeArr && acceptTypeArr.length && acceptTypeArr) ||
           defaultAcceptType;
-
         const strArr = file.name.split(".");
-        if (strArr.length !== 2) {
-          uploadCallback("error", "文件名格式不正确！");
-          return false;
-        } else if (arr.indexOf("." + strArr[strArr.length - 1]) === -1) {
+        // if (strArr.length !== 2) {
+        //   uploadCallback("error", "文件名格式不正确！");
+        //   return false;
+        // } else
+
+        if (arr.indexOf("." + strArr[strArr.length - 1]) === -1) {
           uploadCallback("error", "文件格式不正确！");
           return false;
         } else if (file.size / 1024 / 1024 > 2) {
@@ -2137,7 +2138,7 @@ class ChartColorsOtherComponent extends Component {
           {...valueObj}
           onChange={selectChange}
           className="cc-component-style-select"
-          style={{...selectStyle}}
+          style={{ ...selectStyle }}
         >
           {(selectArr || discreteColorsArr).map((item, index) => (
             <Select.Option value={item.value} key={item.value}>
@@ -2767,9 +2768,13 @@ class NodeSizeInput extends Component {
           }}
         >
           {labelName || "节点大小"}
-          {
-            tooltipStatus ? <Tooltip title={title} placement={placement || 'top'}><Icon type="info-circle" className="nsi-label-icon"/></Tooltip>: ""
-          }
+          {tooltipStatus ? (
+            <Tooltip title={title} placement={placement || "top"}>
+              <Icon type="info-circle" className="nsi-label-icon" />
+            </Tooltip>
+          ) : (
+            ""
+          )}
         </div>
         <div className="ns-input-style-wrap" style={{ ...nodeSizeWrap }}>
           <div className="nsi-style-wrap-radio" style={{ ...radioStyle }}>
@@ -2796,12 +2801,22 @@ class NodeSizeInput extends Component {
             {iconType === "symbol" ? (
               <IconFontSymbol
                 icon={iconLeft || "icon-small1"}
-                style={{ marginTop: 2, fontSize: 27, ...iconStyle, ...iconLeftStyle }}
+                style={{
+                  marginTop: 2,
+                  fontSize: 27,
+                  ...iconStyle,
+                  ...iconLeftStyle
+                }}
               />
             ) : (
               <IconFont
                 icon={iconLeft || "icon-small1"}
-                style={{ fontSize: 18, color: "#ccc", ...iconStyle, ...iconLeftStyle }}
+                style={{
+                  fontSize: 18,
+                  color: "#ccc",
+                  ...iconStyle,
+                  ...iconLeftStyle
+                }}
               />
             )}
             <Slider
@@ -2817,12 +2832,22 @@ class NodeSizeInput extends Component {
             {iconType === "symbol" ? (
               <IconFontSymbol
                 icon={iconRight || "icon-big1"}
-                style={{ marginTop: 2, fontSize: 27, ...iconStyle, ...iconRightStyle }}
+                style={{
+                  marginTop: 2,
+                  fontSize: 27,
+                  ...iconStyle,
+                  ...iconRightStyle
+                }}
               />
             ) : (
               <IconFont
                 icon={iconRight || "icon-big1"}
-                style={{ fontSize: 18, color: "#ccc", ...iconStyle, ...iconRightStyle }}
+                style={{
+                  fontSize: 18,
+                  color: "#ccc",
+                  ...iconStyle,
+                  ...iconRightStyle
+                }}
               />
             )}
           </div>
