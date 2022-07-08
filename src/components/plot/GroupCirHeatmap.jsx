@@ -46,6 +46,10 @@ import $ from "jquery";
 const { Panel } = Collapse;
 
 const orderRe = /^(([1-3][0-9]?)?|[1-9]|40)$/;
+const scatterRe = /^(([1][0-5]?)|[1-5]|15|0)?$/;
+const heiRe = /^(([3-5][0-9]?)?|[1-9]|60)$/;
+
+
 
 
 
@@ -724,9 +728,14 @@ export default class CirHeatmap extends Component {
 
 
     inputChange = (value, name) => {
-        if (name==="rownames_fontsize"||name==="colnames_fontsize"||name==="group_fontsize") {
+        if (name === "rownames_fontsize" || name === "colnames_fontsize" || name === "group_fontsize") {
             if (!orderRe.test(value)) return;
-
+        }
+        else if (name === "rowtree_height") {
+            if (!scatterRe.test(value)) return;
+        }
+        else if (name === "legend_height") {
+            if (!heiRe.test(value)) return;
         }
         this.setState({
             [name]: value
