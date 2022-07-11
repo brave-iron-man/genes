@@ -1,8 +1,8 @@
 import React, { Component } from "react";
 import { Link } from "react-router-dom";
 import { Menu } from "antd";
-import { IconFont } from "../common/IconFontComponent";
-import { fontTransform, fontFatherArr, fontFamilyImgArr, fontFamilyImgObj, width } from "../../utils/utils";
+import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
+import { fontTransform, fontFatherArr, fontFamilyImgArr, fontFamilyImgObj, width, fontIconSymbolArr } from "../../utils/utils";
 import "../../style/leftNav";
 
 const { SubMenu } = Menu;
@@ -217,7 +217,15 @@ class LeftNav extends Component {
                   >
                     {
                       fontFamilyImgArr.indexOf(val.key) !== -1 ? <img src={fontFamilyImgObj[val.key]} style={{ width: 25, marginRight:10 }} /> :
-                        (
+                      fontIconSymbolArr.indexOf(val.key) !== -1 ? 
+                      <IconFontSymbol 
+                      icon={fontFatherArr[val.key]}
+                      style={{
+                        fontSize: 26,
+                        marginRight: 10
+                      }}
+                      />:   
+                      (
                           <IconFont
                             icon={fontFatherArr[val.key]}
                             style={{

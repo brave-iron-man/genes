@@ -527,13 +527,8 @@ class UniaxBubblePlot extends Component {
   };
 
   createChart = () => {
-    const {
-      chartParam,
-      themeParam,
-      xaxisParam,
-      yaxisParam,
-      plot_data
-    } = this.state;
+    const { chartParam, themeParam, xaxisParam, yaxisParam, plot_data } =
+      this.state;
     let category = [],
       xAxis_arr = [],
       data_value = [],
@@ -588,6 +583,13 @@ class UniaxBubblePlot extends Component {
         containLabel: true
       },
       color: chartParam.color,
+      // visualMap: {
+      //   min: 50,
+      //   max: 510,
+      //   inRange: {
+      //     color: ["rgba(0, 0, 255, 0)", "rgba(0, 0, 255, 1)"]
+      //   }
+      // },
       xAxis: {
         type: "category",
         data: new_xAxis_arr,

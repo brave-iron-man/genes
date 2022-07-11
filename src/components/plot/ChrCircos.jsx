@@ -4,6 +4,8 @@ import Zmage from "react-zmage";
 import $ from "jquery";
 
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
+import { cloudPlotMsgSuccess } from "../../utils/utils";
+
 import { IconFont } from "../common/IconFontComponent";
 
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
@@ -197,21 +199,20 @@ const dirArr = [
   }
 ];
 const imageArr = [
-  { img: "straigh_line", value: "0" },
-  { img: "short_straight_line", value: "10 10" },
-  { img: "point", value: "2 2" },
-  { img: "dash_dot", value: "10 10 2 2" },
-  { img: "long_dash", value: "2 10 2 2" }
+  { img: "straigh_line", value: "solid" },
+  { img: "short_straight_line", value: "dashed" },
+  { img: "point", value: "dotted" },
+  { img: "dash_dot", value: "dotdash" },
+  { img: "long_dash", value: "longdash" }
 ];
 const lineShapeArr = [];
 imageArr.forEach(item => {
   let obj = {};
-  obj.name = (
-    <img src={require(`../../image/${item.img}.png`)} style={{ width: 180 }} />
-  );
+  obj.img = require(`../../image/${item.img}.png`)
   obj.value = item.value;
   lineShapeArr.push(obj);
 });
+
 
 const switchTitle = [
   "第一层",
@@ -427,6 +428,7 @@ export default class ChrCircos extends Component {
           let dataObj = columnsData({
             show_data: data.show_data
           });
+          this.plotDataFn(data.show_data[0].slice(3));
           stateObj = {
             submitState: 0,
             uploadState: true,
@@ -467,6 +469,7 @@ export default class ChrCircos extends Component {
     } else {
       if (data.code === 2000) {
         const tableObj = columnsData(data);
+        this.plotDataFn(data.show_data[0].slice(3));
         this.setState(
           {
             submitState: 0,
@@ -512,6 +515,7 @@ export default class ChrCircos extends Component {
               ...data.param_data,
               columns: dataObj.columns,
               dataSource: dataObj.data,
+              dataValue: data.data_colnames,
               plot_file_path: data.data_file.path,
               plotImg:
                 data.plot_data.png.preview + "?random=" + new Date().getTime()
@@ -557,19 +561,22 @@ export default class ChrCircos extends Component {
         let obj = {};
         if (data.code === 2000) {
           history.replace(location.pathname);
+          cloudPlotMsgSuccess(data.project_id);
+
           obj = {
-            tab: 1,
-            updateState: 2,
-            downloadUrl: {
-              ...data.plot_data
-            },
+            // tab: 1,
+            updateState: 0,
+            submitState: 0,
+            // downloadUrl: {
+            //   ...data.plot_data
+            // },
             project_id: data.project_id,
-            plotImg:
-              data.plot_data.png.preview + "?random=" + new Date().getTime()
+            // plotImg:
+            //   data.plot_data.png.preview + "?random=" + new Date().getTime()
             // submitStatus:
             //   plot_data.length && plot_data[0].length !== 2 ? true : false
           };
-          message.success("绘图成功！");
+          // message.success("绘图成功！");
         } else {
           message.error(data.message);
         }
@@ -578,7 +585,7 @@ export default class ChrCircos extends Component {
             ...obj,
             loading: false,
             submitTxt: "提交绘图",
-            submitState: data.code === 2000 ? 2 : 0
+            // submitState: data.code === 2000 ? 2 : 0
           },
           () => {
             if (data.code === 2000) {
@@ -615,13 +622,14 @@ export default class ChrCircos extends Component {
         if (data.code === 2000) {
           history.replace(location.pathname);
           this.setState({
-            downloadUrl: {
-              ...data.plot_data
-            },
-            plotImg:
-              data.plot_data.png.preview + "?random=" + new Date().getTime()
+            // downloadUrl: {
+            //   ...data.plot_data
+            // },
+            // plotImg:
+            //   data.plot_data.png.preview + "?random=" + new Date().getTime()
           });
-          message.success("更新成功！");
+          // message.success("更新成功！");
+          cloudPlotMsgSuccess(data.project_id);
         } else {
           message.error(data.message);
         }
@@ -864,6 +872,7 @@ export default class ChrCircos extends Component {
               helpBool={true}
               title="染色体Circos图"
               helpTitle="查看帮助"
+              resultBool={true}
               downloadState={true}
               downloadButton={this.downloadButton}
             />
@@ -932,6 +941,7 @@ export default class ChrCircos extends Component {
             {/* 图表调整 */}
             <AdjustmentContainer tab={tab}>
               <Collapse
+                defaultActiveKey={["chartSet"]}
                 className="chart-adjust-collapse-style chr-circos-collapse-style"
                 expandIcon={({ isActive }) => (
                   <Icon type="caret-right" rotate={isActive ? 90 : 0} />
@@ -949,7 +959,6 @@ export default class ChrCircos extends Component {
                   }}
                 >
                   <Collapse
-                    defaultActiveKey={["1"]}
                     expandIcon={({ isActive }) => (
                       <Icon type="caret-right" rotate={isActive ? 90 : 0} />
                     )}
@@ -959,8 +968,11 @@ export default class ChrCircos extends Component {
                     <Panel
                       forceRender={true}
                       className="collapse2"
-                      header="外圈设置"
+                      header={
+                        <TooltipComponent content="外圈设置" status={updateState} />
+                      }
                       key="1"
+                    disabled={storageFn("token") && updateState ? false : true}
                     >
                       <RadioWordwrap
                         value={show_axis}
@@ -1039,8 +1051,11 @@ export default class ChrCircos extends Component {
                     <Panel
                       forceRender={true}
                       className="collapse2"
-                      header="图层设置"
+                      header={
+                        <TooltipComponent content="图层设置" status={updateState} />
+                      }
                       key="2"
+                    disabled={storageFn("token") && updateState ? false : true}
                     >
                       {plotData.map((item, index) => (
                         <Fragment key={index}>
@@ -1093,7 +1108,7 @@ export default class ChrCircos extends Component {
 
                           {/* 第一层 */}
                           {switchStatusList[index] &&
-                          item.type === "heatmap" ? (
+                            item.type === "heatmap" ? (
                             <Fragment>
                               <VerticalMultiChecked
                                 labelName="数据"
@@ -1155,7 +1170,7 @@ export default class ChrCircos extends Component {
 
                           {/* 第二、三、四层公共部分 */}
                           {switchStatusList[index] &&
-                          item.type !== "heatmap" ? (
+                            item.type !== "heatmap" ? (
                             <SelectComponent
                               labelName="数据"
                               value={item.value}
@@ -1188,7 +1203,7 @@ export default class ChrCircos extends Component {
 
                           {/* 第二、三层公共部分 */}
                           {switchStatusList[index] &&
-                          scatterLine.indexOf(item.type) !== -1 ? (
+                            scatterLine.indexOf(item.type) !== -1 ? (
                             <CustomColorComponent
                               labelName="颜色"
                               colorBg={item.color_name}
@@ -1213,7 +1228,7 @@ export default class ChrCircos extends Component {
 
                           {/* 第二层 */}
                           {switchStatusList[index] &&
-                          item.type === "scatter" ? (
+                            item.type === "scatter" ? (
                             <Fragment>
                               <SelectComponent
                                 labelName="形状"
@@ -1275,6 +1290,7 @@ export default class ChrCircos extends Component {
                           {switchStatusList[index] && item.type === "line" ? (
                             <Fragment>
                               <LineStyleComponent
+                              lineShapeArr={lineShapeArr}
                                 value={item.line_dash}
                                 selectChange={value =>
                                   this.multiSelectChange(
@@ -1290,6 +1306,7 @@ export default class ChrCircos extends Component {
                                 selectStyle={{
                                   width: 210
                                 }}
+                                selectImgStyle={{width: 180}}
                               />
                               <NodeSizeInput
                                 endMax={10}
@@ -1308,7 +1325,7 @@ export default class ChrCircos extends Component {
                                 }
                                 inputValue={item.line_width.toString()}
                                 radioStyle={{
-                                  display: "none"
+                                  display: "none",
                                 }}
                                 iconStyle={{
                                   display: "none"
@@ -1324,7 +1341,10 @@ export default class ChrCircos extends Component {
                                 labelNameStyle={{
                                   marginRight: 0
                                 }}
-                                inputStyle={{ width: 62 }}
+                                inputStyle={{
+                                  width: 62,
+                                  marginBottom: 25
+                                }}
                                 sliderStyle={{
                                   width: 225
                                 }}
@@ -1339,7 +1359,7 @@ export default class ChrCircos extends Component {
 
                           {/* 第四层 */}
                           {switchStatusList[index] &&
-                          item.type === "barplot" ? (
+                            item.type === "barplot" ? (
                             <Fragment>
                               <SelectIconColumnStyle
                                 value={colorIcon[item.color_name]}
@@ -1372,7 +1392,7 @@ export default class ChrCircos extends Component {
                                   // display: group_status ? "flex" : "none",
                                   paddingLeft: 25,
                                   marginBottom: 25,
-                                  paddingTop: 25
+                                  paddingTop: 25,
                                 }}
                                 labelNameStyle={{
                                   display: "block",
@@ -1425,7 +1445,8 @@ export default class ChrCircos extends Component {
                                   display:
                                     barplotWidthDisplay[barplot_width_type][1],
                                   paddingLeft: 25,
-                                  marginTop: 25
+                                  marginTop: 25,
+                                  marginBottom: 25
                                 }}
                                 selectStyle={{
                                   width: 230,
@@ -1452,7 +1473,12 @@ export default class ChrCircos extends Component {
                         </Fragment>
                       ))}
                     </Panel>
-                    <Panel className="collapse2" header="背景设置" key="3">
+                    <Panel className="collapse2" key="3"
+                      header={
+                        <TooltipComponent content="背景设置" status={updateState} />
+                      }
+                    disabled={storageFn("token") && updateState ? false : true}
+                    >
                       <RadioWordwrap
                         value={shading_model}
                         labelName="着色方式"
@@ -1513,9 +1539,12 @@ export default class ChrCircos extends Component {
                     </Panel>
                     <Panel
                       className="collapse2"
-                      header="间距设置"
+                      header={
+                        <TooltipComponent content="间距设置" status={updateState} />
+                      }
                       style={{ border: "none" }}
                       key="4"
+                    disabled={storageFn("token") && updateState ? false : true}
                     >
                       <RadioWordwrap
                         value={space_model}
