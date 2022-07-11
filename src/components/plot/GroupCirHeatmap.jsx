@@ -243,7 +243,7 @@ export default class CirHeatmap extends Component {
         cluster_method: "complete",//聚类方法
         distance_method: "euclidean",//距离计算
 
-        scale: true,//是否标准化
+        scale: false,//是否标准化
         rowtree_color: "#000000",//聚类树颜色
         rowtree_side: "inside",//聚类树位置
         rowtree_height: 10,//聚类树高度
