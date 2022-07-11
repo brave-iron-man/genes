@@ -2140,7 +2140,7 @@ self.__precacheManifest = (self.__precacheManifest || []).concat([
     "url": "/images/空页面.png"
   },
   {
-    "revision": "1c4286d7dbb54342b972d8c60a4087d8",
+    "revision": "e31f66eac206e8efa627025d305a67bd",
     "url": "/index.html"
   },
   {
