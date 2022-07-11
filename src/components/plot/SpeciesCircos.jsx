@@ -46,6 +46,50 @@ const { Panel } = Collapse;
 let timer = null;
 let timerInput = null;
 
+const directionArr = [
+   {
+      name: "物种到样本",
+      value: 1
+   },
+   {
+      name: "双方向",
+      value: 2
+   },
+   {
+      name: "样本到物种",
+      value: -1
+   },
+   {
+      name: "无方向",
+      value: 0
+   }
+]
+
+const direction_typeArr = [
+   {
+      name: "色块",
+      value: "diffHeight"
+   },
+   {
+      name: "箭头",
+      value: "arrows"
+   },
+]
+
+const link_sortArr = [
+   {
+      name: "不排序",
+      value: "none"
+   },
+   {
+      name: "升序",
+      value: "asc"
+   },
+   {
+      name: "降序",
+      value: "dec"
+   },
+]
 export default class CirHeatmap extends Component {
    state = {
       tab: 0,
@@ -73,6 +117,10 @@ export default class CirHeatmap extends Component {
       gap: "5",//物种——样本
       small_gap: "1",//环状色块
 
+      link_directional: 2,//连线方向
+      direction_type: "diffHeight",//方向样式
+      link_sort: "none",//排序方式
+      link_opacity: 0.5,//透明度
    }
    componentDidMount() {
       const { state } = this.props.location;
@@ -587,6 +635,11 @@ export default class CirHeatmap extends Component {
          gap,
          small_gap,
 
+         link_directional,
+         direction_type,
+         link_sort,
+         link_opacity,
+
       } = this.state
       return (
          <div className="plot">
@@ -744,7 +797,7 @@ export default class CirHeatmap extends Component {
                                  this.selectChange(e.target.value, "gap", "input")
                               }
                               labelNameStyle={{
-                                 marginRight: 0
+                                 marginRight: 18
                               }}
                               nodeSizeStyle={{
                                  marginTop: 25
@@ -754,6 +807,197 @@ export default class CirHeatmap extends Component {
                               }}
                               nodeSizeWrap={{
                                  marginTop: -6
+                              }}
+                           />
+                           <NodeSizeInput
+                              iconType="symbol"
+                              labelName="环状色块"
+                              inputDisabled={true}
+                              startMin={1}
+                              sliderMin={1}
+                              sliderMax={30}
+                              endMax={30}
+                              iconLeft="icon-annular_narrow"
+                              iconRight="icon-ring_width"
+                              sliderValue={Number(small_gap)}
+                              sliderChange={value =>
+                                 this.selectChange(value, "small_gap", "slider")
+                              }
+                              inputValue={small_gap.toString()}
+                              inputChange={e =>
+                                 this.selectChange(e.target.value, "small_gap", "input")
+                              }
+                              labelNameStyle={{
+                                 marginRight: 18
+                              }}
+                              nodeSizeStyle={{
+                                 marginTop: 25
+                              }}
+                              radioStyle={{
+                                 display: "none"
+                              }}
+                              nodeSizeWrap={{
+                                 marginTop: -6
+                              }}
+                           />
+                        </Panel>
+                        <Panel
+                           className="header-new-location-set"
+                           key="spaceSet"
+                           forceRender={true}
+                           header={
+                              <TooltipComponent content="连线设置" status={updateState} />
+                           }
+                           // disabled={storageFn("token") && updateState ? false : true}
+                           style={{
+                              paddingTop: 0
+                           }}
+                        >
+                           <SelectComponent
+                              labelName="方向"
+                              value={link_directional}
+                              selectArr={directionArr}
+                              selectChange={value =>
+                                 this.selectChange(value, "link_directional")
+                              }
+                              selectStyle={{
+                                 width: 210
+                              }}
+                              selectBox={{
+                                 paddingLeft: 5
+                              }}
+                              labelNameStyle={{
+                                 marginRight: 70
+                              }}
+                           />
+                           <RadioWordwrap
+                              value={direction_type}
+                              labelName="方向样式"
+                              radioArr={direction_typeArr}
+                              radioStyle={{
+                                 paddingLeft: 5,
+                                 marginTop: 25,
+                                 marginBottom: 25
+                              }}
+                              labelNameStyle={{
+                                 display: "block",
+                                 width: 86,
+                                 marginRight: 10
+                              }}
+                              radioChange={value =>
+                                 this.selectChange(value, "direction_type")
+                              }
+                           />
+
+                           <RadioWordwrap
+                              value={link_sort}
+                              labelName="排序方式"
+                              radioArr={link_sortArr}
+                              radioStyle={{
+                                 paddingLeft: 5,
+                                 marginTop: 25,
+                                 marginBottom: 25
+                              }}
+                              labelNameStyle={{
+                                 display: "block",
+                                 width: 86,
+                                 marginRight: 10
+                              }}
+                              radioChange={value =>
+                                 this.selectChange(value, "link_sort")
+                              }
+                           />
+
+                           {/* <NodeSizeInput
+                              inputDisabled={true}
+                              endMax={1}
+                              step={0.1}
+                              sliderMax={1}
+                              labelName="透明度"
+                              sliderValue={Number(link_opacity)}
+                              sliderChange={value =>
+                                 this.multiSelectChange(
+                                    value,
+                                    index,
+                                    "plotData",
+                                    "line_width",
+                                    "slider"
+                                 )
+                              }
+                              inputValue={item.link_opacity.toString()}
+                              radioStyle={{
+                                 display: "none",
+                              }}
+                              iconStyle={{
+                                 display: "none"
+                              }}
+                              nodeSizeStyle={{
+                                 marginTop: 30,
+                                 paddingLeft: 25
+                              }}
+                              nodeSizeWrap={{
+                                 marginTop: -7,
+                                 marginLeft: -10
+                              }}
+                              labelNameStyle={{
+                                 marginRight: 0
+                              }}
+                              inputStyle={{
+                                 width: 62,
+                                 marginBottom: 25
+                              }}
+                              sliderStyle={{
+                                 width: 225
+                              }}
+                              inputWrapStyle={{
+                                 width: 225
+                              }}
+                           /> */}
+                           <NodeSizeInput
+                              step={0.1}
+                              startMin={0}
+                              sliderMin={0}
+                              sliderMax={1}
+                              endMax={1}
+                              labelName="透明度"
+                              sliderValue={Number(link_opacity)}
+                              sliderChange={value =>
+                                 this.selectChange(value, "link_opacity", "slider")
+                              }
+                              inputValue={link_opacity.toString()}
+                              inputBlur={e =>
+                                 this.inputBlur(e.target.value, "link_opacity")
+                              }
+                              inputChange={e =>
+                                 this.inputChange(
+                                    e.target.value,
+                                    "link_opacity",
+                                    "input"
+                                 )
+                              }
+                              radioStyle={{
+                                 display: "none"
+                              }}
+                              iconStyle={{
+                                 display: "none"
+                              }}
+                              nodeSizeStyle={{
+                                 marginTop: 30,
+                                 paddingLeft: 25
+                              }}
+                              nodeSizeWrap={{
+                                 marginTop: -7,
+                                 marginLeft: -10
+                              }}
+                              labelNameStyle={{
+                                 marginRight: 15
+                              }}
+                              inputStyle={{ width: 62 }}
+                              sliderStyle={{
+                                 width: 225
+                              }}
+                              inputWrapStyle={{
+                                 width: 225
                               }}
                            />
                         </Panel>

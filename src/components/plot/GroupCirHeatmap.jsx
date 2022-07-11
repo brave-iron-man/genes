@@ -46,7 +46,7 @@ import $ from "jquery";
 const { Panel } = Collapse;
 
 const orderRe = /^(([1-3][0-9]?)?|[1-9]|40)$/;
-const scatterRe = /^(([1][0-5]?)|[1-5]|15|0)?$/;
+const scatterRe = /^(([1][0-5]?)|[1-5]|15|1)?$/;
 const heiRe = /^(([3-5][0-9]?)?|[1-9]|60)$/;
 
 
@@ -234,7 +234,7 @@ export default class CirHeatmap extends Component {
         downloadUrl: {},
         submitStatus: true,
 
-        heatmap_color: "NPG",//图表颜色
+        heatmap_color: "RdBu",//图表颜色
         heatmap_border: "#FFFFFF",//边框颜色
         gap: 20,//圆环缺口
         heatmap_height: 45,//圆环半径 热图高度

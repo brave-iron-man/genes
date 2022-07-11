@@ -15,7 +15,6 @@ import {
   handleFetchPostJson
 } from "../../request/request";
 import {
-  TableModal,
   VerticalMultiChecked,
   TooltipComponent,
   SwitchComponnet,
@@ -253,7 +252,7 @@ export default class ChrCircos extends Component {
     track_margin: "10", //轨道间距
     chr_margin: "5", //染色体间距
     track_margin: "10", //轨道间距
-    track_color: "#4CBAD4", //轨道背景色 环形
+    track_color: "#91abff", //轨道背景色 环形
     // track_color_sector: "seventh_color",//轨道背景色 扇形
 
     shading_model: "1",
