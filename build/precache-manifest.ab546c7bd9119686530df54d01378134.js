@@ -2140,7 +2140,7 @@ self.__precacheManifest = (self.__precacheManifest || []).concat([
     "url": "/images/空页面.png"
   },
   {
-    "revision": "e31f66eac206e8efa627025d305a67bd",
+    "revision": "8eabaa0ace06276097890743e874b7be",
     "url": "/index.html"
   },
   {
@@ -3076,7 +3076,7 @@ self.__precacheManifest = (self.__precacheManifest || []).concat([
     "url": "/static/css/99.6ba8006d.chunk.css"
   },
   {
-    "revision": "edb195e1012983e3e900",
+    "revision": "524612058df161b86b4e",
     "url": "/static/css/main.f812a35b.chunk.css"
   },
   {
@@ -4612,8 +4612,8 @@ self.__precacheManifest = (self.__precacheManifest || []).concat([
     "url": "/static/js/99.ecf602dc.chunk.js"
   },
   {
-    "revision": "edb195e1012983e3e900",
-    "url": "/static/js/main.ae109f47.chunk.js"
+    "revision": "524612058df161b86b4e",
+    "url": "/static/js/main.4d7ed152.chunk.js"
   },
   {
     "revision": "566df38ec007e445b88b",
