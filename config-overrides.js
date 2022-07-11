@@ -27,7 +27,7 @@ module.exports = override(
       {
         loader: "url-loader",
         options: {
-          limit: 1,
+          limit: 0,
           outputPath: "images/",
           name: "[name].[ext]"
         }
