@@ -3,7 +3,8 @@ const {
   fixBabelImports,
   addLessLoader,
   addWebpackResolve,
-  disableEsLint
+  disableEsLint,
+  addWebpackModuleRule
 } = require("customize-cra");
 
 process.env.GENERATE_SOURCEMAP = "false";
@@ -19,6 +20,19 @@ module.exports = override(
   }),
   addWebpackResolve({
     extensions: [".js", ".jsx", ".json", ".less", ".css", ".scss"]
+  }),
+  addWebpackModuleRule({
+    test: /\.(gif|png|jpg|woff|svg|ttf|eot)$/,
+    use: [
+      {
+        loader: "url-loader",
+        options: {
+          limit: 1,
+          outputPath: "images/",
+          name: "[name].[ext]"
+        }
+      }
+    ]
   }),
   disableEsLint()
 );
