@@ -41,9 +41,9 @@ import $ from "jquery";
 
 const { Panel } = Collapse;
 
-const orderRe = /^(([1-3][0-9]?)?|[1-9]|40)$/;
-const scatterRe = /^(([1][0-5]?)|[1-9]|15|1)?$/;
-const heiRe = /^(([3-5][0-9]?)?|[1-9]|60)$/;
+const fontSizeRe = /^(([1-3][0-9]?)?|[1-9]|40)$/;
+const rowtreeHeightRe = /^(([1][0-5]?)|[1-9]|15|1)?$/;
+const legendHeightRe = /^(([3-5][0-9]?)?|[1-9]|60)$/;
 
 
 
@@ -210,6 +210,13 @@ const legendLocatArr = [
         value: "right-bottom"
     }
 ];
+
+const blurValueObj = {
+    rownames_fontsize: 15,
+    colnames_fontsize: 15,
+    rowtree_height: 10,
+    legend_height: 30
+};
 
 export default class CirHeatmap extends Component {
     state = {
@@ -692,9 +699,6 @@ export default class CirHeatmap extends Component {
         } else if (name === "show_rownames" || name === "show_colnames" || name === "show_legend") {
             obj[name] = showTextReverse[value]
         }
-        // else if (name === "rowtree_color") {
-        //     obj[name] = bpColor[value]
-        // } 
         else {
             obj[name] = value;
         }
@@ -706,28 +710,38 @@ export default class CirHeatmap extends Component {
     };
 
 
-
-
     inputChange = (value, name) => {
+        // console.log(value, name)
         if (name === "rownames_fontsize" || name === "colnames_fontsize") {
-            if (!orderRe.test(value)) return;
+            if (!fontSizeRe.test(value)) return;
         } else if (name === "rowtree_height") {
-            if (!scatterRe.test(value)) return;
-        }
-        else if (name === "legend_height") {
-            if (!heiRe.test(value)) return;
+            if (!rowtreeHeightRe.test(value)) return;
+        } else if (name === "legend_height") {
+            if (!legendHeightRe.test(value)) return;
         }
         this.setState({
             [name]: value
         });
     };
 
-    inputBlur = (value, type) => {
-        if (!this.state[type]) {
-            this.setState({
-                [type]: blurObj[type]
-            });
+
+
+    blurChange = (value, key) => {
+        console.log(value, key);
+        if (key === "rownames_fontsize" || key === "colnames_fontsize") {
+            if (!(value && fontSizeRe.test(value) && value > 4)) {
+                value = blurValueObj[key]
+            }
+        } else if (key === "rowtree_height" && !(value && rowtreeHeightRe.test(value))) {
+            value = blurValueObj[key]
+        } else if (key === "legend_height") {
+            if (!(value && legendHeightRe.test(value) && value > 29)) {
+                value = blurValueObj[key]
+            }
         }
+        this.setState({
+            [key]: value
+        });
     };
     // 保存参数
     saveArg = () => {
@@ -1205,6 +1219,9 @@ export default class CirHeatmap extends Component {
                                         onChange={e =>
                                             this.inputChange(e.target.value, "rowtree_height")
                                         }
+                                        onBlur={e =>
+                                            this.blurChange(e.target.value, "rowtree_height")
+                                        }
                                     />
                                 </Panel>
                                 <Panel
@@ -1272,6 +1289,9 @@ export default class CirHeatmap extends Component {
                                             onChange={e =>
                                                 this.inputChange(e.target.value, "rownames_fontsize")
                                             }
+                                            onBlur={e =>
+                                                this.blurChange(e.target.value, "rownames_fontsize")
+                                            }
                                         />
 
                                     </div>
@@ -1332,6 +1352,9 @@ export default class CirHeatmap extends Component {
                                             placeholder="取值范围[5-40]，默认值15"
                                             onChange={e =>
                                                 this.inputChange(e.target.value, "colnames_fontsize")
+                                            }
+                                            onBlur={e =>
+                                                this.blurChange(e.target.value, "colnames_fontsize")
                                             }
                                         />
                                     </div>
@@ -1404,6 +1427,9 @@ export default class CirHeatmap extends Component {
                                             placeholder="取值范围[30-60]，默认值30"
                                             onChange={e =>
                                                 this.inputChange(e.target.value, "legend_height")
+                                            }
+                                            onBlur={e =>
+                                                this.blurChange(e.target.value, "legend_height")
                                             }
                                         />
                                         <RadioWordwrap

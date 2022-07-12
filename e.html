@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Document</title>
+    <script
+      type="text/javascript"
+      src="../node_modules/echarts/dist/echarts.min.js"
+    ></script>
+  </head>
+  <body>
+    <div id="line" style="height: 200px; width: 450px"></div>
+    <script>
+      var dom = document.getElementById("line");
+      var myChart = echarts.init(dom);
+      option = {
+        xAxis: {
+          type: "category",
+          data: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+          show: false,
+        },
+        yAxis: {
+          type: "value",
+          data: ["3", "6", "9", "12", "15"],
+          show: false,
+        },
+        series: [
+          {
+            data: [3, 2, 4, 6, 9, 7, 6],
+            type: "line",
+          },
+        ],
+        tooltip: {
+          trigger: "axis",
+          textStyle: {
+            color: "pink",
+            fontSize: "12",
+          },
+          axisPointer: {
+            type: "cross",
+          },
+        },
+
+        title: {
+          text: "哈哈哈",
+          left: "40%",
+          padding:[35,10,5,5],
+          textStyle: {
+            color: "pink",
+            fontSize: 14,
+          },
+        },
+
+      };
+      myChart.setOption(option);
+    </script>
+  </body>
+</html>
