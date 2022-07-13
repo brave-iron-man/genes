@@ -54,9 +54,9 @@ const downloadClick = value => {
 const dataSource = [
   {
     key: "1",
-    name: "2021微生物组投稿选刊推荐",
+    name: "最新微生物组投稿选刊推荐",
     downloads: [
-      "https://genescloud.cn/data/public/ref_data/mdiv_ad/2021%E5%BE%AE%E7%94%9F%E7%89%A9%E7%BB%84%E6%8A%95%E7%A8%BF%E9%80%89%E5%88%8A%E6%8E%A8%E8%8D%90.pdf"
+      "https://genescloud.cn/data/public/ref_data/mdiv_ad/%E6%9C%80%E6%96%B0%E5%BE%AE%E7%94%9F%E7%89%A9%E7%BB%84%E6%8A%95%E7%A8%BF%E9%80%89%E5%88%8A%E6%8E%A8%E8%8D%90.pdf"
     ]
   },
   {
@@ -96,16 +96,14 @@ const dataSource = [
   },
   {
     key: "5",
-    name:
-      "《中国科学基金》：从国家自然科学基金申请和评审程序探讨如何提高申请书质量",
+    name: "《中国科学基金》：从国家自然科学基金申请和评审程序探讨如何提高申请书质量",
     downloads: [
       "https://genescloud.cn/data/public/ref_data/mdiv_ad/%E4%B8%AD%E5%9B%BD%E7%A7%91%E5%AD%A6%E5%9F%BA%E9%87%91-%E4%BB%8E%E5%9B%BD%E5%AE%B6%E8%87%AA%E7%84%B6%E7%A7%91%E5%AD%A6%E5%9F%BA%E9%87%91%E7%94%B3%E8%AF%B7%E5%92%8C%E8%AF%84%E5%AE%A1%E7%A8%8B%E5%BA%8F%E6%8E%A2%E8%AE%A8%E5%A6%82%E4%BD%95%E6%8F%90%E9%AB%98%E7%94%B3%E8%AF%B7%E4%B9%A6%E8%B4%A8%E9%87%8F.pdf"
     ]
   },
   {
     key: "6",
-    name:
-      "《中国科学基金》：从形式审查角度谈如何撰写国家自然科学基金项目申请书",
+    name: "《中国科学基金》：从形式审查角度谈如何撰写国家自然科学基金项目申请书",
     downloads: [
       "https://genescloud.cn/data/public/ref_data/mdiv_ad/%E4%B8%AD%E5%9B%BD%E7%A7%91%E5%AD%A6%E5%9F%BA%E9%87%91-%E4%BB%8E%E5%BD%A2%E5%BC%8F%E5%AE%A1%E6%9F%A5%E8%A7%92%E5%BA%A6%E8%B0%88%E5%A6%82%E4%BD%95%E6%92%B0%E5%86%99%E5%9B%BD%E5%AE%B6%E8%87%AA%E7%84%B6%E7%A7%91%E5%AD%A6%E5%9F%BA%E9%87%91%E9%A1%B9%E7%9B%AE%E7%94%B3%E8%AF%B7%E4%B9%A6.pdf"
     ]
@@ -119,8 +117,7 @@ const dataSource = [
   },
   {
     key: "8",
-    name:
-      "《中国科学基金》：国家自然科学基金管理类面上项目申请书撰写中的注意事项",
+    name: "《中国科学基金》：国家自然科学基金管理类面上项目申请书撰写中的注意事项",
     downloads: [
       "https://genescloud.cn/data/public/ref_data/mdiv_ad/%E4%B8%AD%E5%9B%BD%E7%A7%91%E5%AD%A6%E5%9F%BA%E9%87%91-%E5%9B%BD%E5%AE%B6%E8%87%AA%E7%84%B6%E7%A7%91%E5%AD%A6%E5%9F%BA%E9%87%91%E7%AE%A1%E7%90%86%E7%B1%BB%E9%9D%A2%E4%B8%8A%E9%A1%B9%E7%9B%AE%E7%94%B3%E8%AF%B7%E4%B9%A6%E6%92%B0%E5%86%99%E4%B8%AD%E7%9A%84%E6%B3%A8%E6%84%8F%E4%BA%8B%E9%A1%B9.pdf"
     ]
@@ -171,8 +168,7 @@ const dataSource = [
   },
   {
     key: "15",
-    name:
-      "《Nature Protocol》：人类肠道微生物组的高分子量DNA提取、纳米孔测序和宏基因组组装方法",
+    name: "《Nature Protocol》：人类肠道微生物组的高分子量DNA提取、纳米孔测序和宏基因组组装方法",
     downloads: [
       "https://genescloud.cn/data/public/ref_data/mdiv_ad/Nature_Protocol_%E4%BA%BA%E7%B1%BB%E8%82%A0%E9%81%93%E5%BE%AE%E7%94%9F%E7%89%A9%E7%BB%84%E7%9A%84%E9%AB%98%E5%88%86%E5%AD%90%E9%87%8FDNA%E6%8F%90%E5%8F%96%E3%80%81%E7%BA%B3%E7%B1%B3%E5%AD%94%E6%B5%8B%E5%BA%8F%E5%92%8C%E5%AE%8F%E5%9F%BA%E5%9B%A0%E7%BB%84%E7%BB%84%E8%A3%85%E6%96%B9%E6%B3%95.pdf",
       ""
