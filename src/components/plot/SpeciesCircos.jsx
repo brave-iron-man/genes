@@ -9,23 +9,18 @@ import {
    handleFetchPut,
    handleFetchPostJson
 } from "../../request/request";
-import { storageFn, columnsData, fontSizeStaticArr } from "../../utils/utils";
+import { storageFn, columnsData} from "../../utils/utils";
 
 
 import {
-   TableModal,
    NodeSizeInput,
+   SingleCheckbox,
    SelectComponent,
    TooltipComponent,
-   ThemeSetComponent,
    CloudTitleComponent,
    CustomColorComponent,
-   SelectInputComponent,
    TableSubmitComponent,
-   DownloadMenuComponent,
-   ThemeSetRotateComponent,
    PureFileUploadComponent,
-   MultiCheckedIconComponent,
    ChartColorsOtherComponent
 } from "../common/plotCommon/PlotComponent";
 import {
@@ -42,9 +37,23 @@ import $ from "jquery";
 
 const { Panel } = Collapse;
 
+const axisFontsizeRe = /^([1-9]|10)?$/;
+const fontSizeRe = /^(([1-3][0-9]?)?|[1-9]|40)$/;
+
+
 
 let timer = null;
 let timerInput = null;
+
+const showText = {
+   TRUE: true,
+   FALSE: false
+};
+
+const showTextReverse = {
+   true: "TRUE",
+   false: "FALSE"
+};
 
 const directionArr = [
    {
@@ -90,6 +99,26 @@ const link_sortArr = [
       value: "dec"
    },
 ]
+
+const blurValueObj = {
+   axis_fontsize: 8,
+   label_fontsize: 10
+}
+
+const labelArr = [
+   {
+      name: '顺时针',
+      value: 'clockwise'
+   },
+   {
+      name: '环绕',
+      value: 'inside'
+   },
+   {
+      name: '水平',
+      value: 'downward'
+   },
+];
 export default class CirHeatmap extends Component {
    state = {
       tab: 0,
@@ -120,7 +149,16 @@ export default class CirHeatmap extends Component {
       link_directional: 2,//连线方向
       direction_type: "diffHeight",//方向样式
       link_sort: "none",//排序方式
-      link_opacity: 0.5,//透明度
+      link_opacity: 0.5,//透明度 
+
+      show_axis: "TRUE",//绝对丰度
+      show_percent_axis: "TRUE",//相对丰度
+      axis_fontsize: 8,//刻度标签字号
+
+      show_label: "TRUE",//外圈标签
+      label_fontcolor: "#000000",//标签颜色
+      label_fontsize: 10,//字号
+      label_facing: "clockwise",//位置
    }
    componentDidMount() {
       const { state } = this.props.location;
@@ -140,7 +178,7 @@ export default class CirHeatmap extends Component {
          this.sampleFn("default");
       }
 
-      this.collapseChange(["chartSet", "dataSet", "clusterTreeSet", "labelSet", "legendSet"]);
+      this.collapseChange(["chartSet", "spaceSet", "lineSet", "outlabelSet", "scaleSet"]);
    }
 
    componentDidUpdate() {
@@ -194,17 +232,17 @@ export default class CirHeatmap extends Component {
             );
          });
       }
-      if (key.includes("clusterTreeSet")) {
+      if (key.includes("lineSet")) {
          this.setState({}, () => {
             this.bindColpickMethods(
                "#cluster-tree-color",
-               "clusterTreeSet",
+               "lineSet",
                "rowtree_color",
             );
 
          });
       }
-      if (key.includes("labelSet")) {
+      if (key.includes("scaleSet")) {
          this.setState({}, () => {
             this.bindColpickMethods(
                "#glabelSet-title-color",
@@ -213,22 +251,22 @@ export default class CirHeatmap extends Component {
             );
             this.bindColpickMethods(
                "#rlabelSet-title-color",
-               "labelSet",
+               "scaleSet",
                "rownames_fontcolor"
             );
             this.bindColpickMethods(
                "#clabelSet-title-color",
-               "labelSet",
+               "scaleSet",
                "colnames_fontcolor"  //行列的class不可相同 会影响
             );
          });
       }
-      if (key.includes("legendSet")) {
+      if (key.includes("outlabelSet")) {
          this.setState({}, () => {
             this.bindColpickMethods(
-               "#legendSet-text-color",
-               "legendSet",
-               "legend_label_color"
+               "#speciesSet-label-color",
+               "outlabelSet",
+               "label_fontcolor"
             );
          });
       }
@@ -548,17 +586,15 @@ export default class CirHeatmap extends Component {
       console.log(value, name)
       let obj = {};
 
-      if (name === 'shading_model') {
-         obj[name] = value;
-         obj.rowtree_color = value === '1' ? '#000000' : 'NPG'
-      } else if (name === "heatmap_color") {
-         obj[name] = bpColor[value];
-      } else if (name === "show_rownames" || name === "show_colnames" || name === "show_legend" || name === "show_group") {
+      // if (name === 'shading_model') {
+      //    obj[name] = value;
+      //    obj.rowtree_color = value === '1' ? '#000000' : 'NPG'
+      // } else if (name === "heatmap_color") {
+      //    obj[name] = bpColor[value];
+      // } else 
+      if (name === "show_axis" || name === "show_percent_axis" || name === "show_label") {
          obj[name] = showTextReverse[value]
       }
-      // else if (name === "rowtree_color") {
-      //     obj[name] = bpColor[value]
-      // } 
       else {
          obj[name] = value;
       }
@@ -569,21 +605,37 @@ export default class CirHeatmap extends Component {
       });
    };
 
-
-
    inputChange = (value, name) => {
+      // console.log(value, name)
+      if (name === "axis_fontsize") {
+         if (!axisFontsizeRe.test(value)) return;
+      } else if (name === "label_fontsize") {
+         if (!fontSizeRe.test(value)) return;
+      }
       this.setState({
          [name]: value
       });
    };
 
-   inputBlur = (value, type) => {
-      if (!this.state[type]) {
-         this.setState({
-            [type]: blurObj[type]
-         });
+
+
+   blurChange = (value, key) => {
+      console.log(value, key);
+      if (key === "axis_fontsize") {
+         if (!(value && axisFontsizeRe.test(value) && value > 4)) {
+            value = blurValueObj[key]
+         }
+      } else if (key === "label_fontsize" && !(value && fontSizeRe.test(value) && value > 4)) {
+         value = blurValueObj[key]
       }
+
+      this.setState({
+         [key]: value
+      });
    };
+
+
+
    // 保存参数
    saveArg = () => {
       const {
@@ -639,6 +691,15 @@ export default class CirHeatmap extends Component {
          direction_type,
          link_sort,
          link_opacity,
+
+         show_axis,
+         show_percent_axis,
+         axis_fontsize,
+
+         show_label,
+         label_fontcolor,
+         label_fontsize,
+         label_facing,
 
       } = this.state
       return (
@@ -843,7 +904,7 @@ export default class CirHeatmap extends Component {
                         </Panel>
                         <Panel
                            className="header-new-location-set"
-                           key="spaceSet"
+                           key="lineSet"
                            forceRender={true}
                            header={
                               <TooltipComponent content="连线设置" status={updateState} />
@@ -882,7 +943,7 @@ export default class CirHeatmap extends Component {
                               labelNameStyle={{
                                  display: "block",
                                  width: 86,
-                                 marginRight: 10
+                                 marginRight: 15
                               }}
                               radioChange={value =>
                                  this.selectChange(value, "direction_type")
@@ -901,63 +962,18 @@ export default class CirHeatmap extends Component {
                               labelNameStyle={{
                                  display: "block",
                                  width: 86,
-                                 marginRight: 10
+                                 marginRight: 15
                               }}
                               radioChange={value =>
                                  this.selectChange(value, "link_sort")
                               }
                            />
-
-                           {/* <NodeSizeInput
-                              inputDisabled={true}
-                              endMax={1}
-                              step={0.1}
-                              sliderMax={1}
-                              labelName="透明度"
-                              sliderValue={Number(link_opacity)}
-                              sliderChange={value =>
-                                 this.multiSelectChange(
-                                    value,
-                                    index,
-                                    "plotData",
-                                    "line_width",
-                                    "slider"
-                                 )
-                              }
-                              inputValue={item.link_opacity.toString()}
-                              radioStyle={{
-                                 display: "none",
-                              }}
-                              iconStyle={{
-                                 display: "none"
-                              }}
-                              nodeSizeStyle={{
-                                 marginTop: 30,
-                                 paddingLeft: 25
-                              }}
-                              nodeSizeWrap={{
-                                 marginTop: -7,
-                                 marginLeft: -10
-                              }}
-                              labelNameStyle={{
-                                 marginRight: 0
-                              }}
-                              inputStyle={{
-                                 width: 62,
-                                 marginBottom: 25
-                              }}
-                              sliderStyle={{
-                                 width: 225
-                              }}
-                              inputWrapStyle={{
-                                 width: 225
-                              }}
-                           /> */}
                            <NodeSizeInput
                               step={0.1}
                               startMin={0}
                               sliderMin={0}
                               sliderMax={1}
+                              inputDisabled={true}
                               endMax={1}
                               labelName="透明度"
                               sliderValue={Number(link_opacity)}
@@ -1001,8 +1017,171 @@ export default class CirHeatmap extends Component {
                               }}
                            />
                         </Panel>
+                        <Panel
+                           className="header-new-location-set"
+                           key="scaleSet"
+                           forceRender={true}
+                           header={
+                              <TooltipComponent content="刻度设置" status={updateState} />
+                           }
+                           // disabled={storageFn("token") && updateState ? false : true}
+                           style={{
+                              paddingTop: 0
+                           }}
+                        >
+                           <SingleCheckbox
+                              labelName="绝对丰度"
+                              checkedName="显示"
+                              checked={showText[show_axis]}
+                              labelNameStyle={{
+                                 marginRight: 20
+                              }}
+                              singleBoxStyle={{
+                                 marginTop: 10,
+                                 marginBottom: 25
+                              }}
+                              checkedChange={e =>
+                                 this.selectChange(e.target.checked, "show_axis")
+                              }
+                           />
+                           <SingleCheckbox
+                              labelName="相对丰度(%)"
+                              checkedName="显示"
+                              checked={showText[show_percent_axis]}
+                              labelNameStyle={{
+                                 marginRight: 20
+                              }}
+                              singleBoxStyle={{
+                                 marginTop: 15,
+                                 marginBottom: 25
+                              }}
+                              checkedChange={e =>
+                                 this.selectChange(e.target.checked, "show_percent_axis")
+                              }
+                           />
+                           <InputAddonComponent
+                              labelName="标签字号"
+                              value={axis_fontsize}
+                              inputAddonStyle={{
+                                 paddingLeft: 5,
+                                 marginTop: 25,
+                                 marginBottom: 25
+                              }}
+                              inputStyle={{
+                                 width: 210,
+                                 marginLeft: 20
+                              }}
+                              labelNameStyle={{
+                                 display: "block",
+                                 width: 86
+                              }}
+                              placeholder="取值范围[5-10]，默认值8"
+                              onChange={e =>
+                                 this.inputChange(e.target.value, "axis_fontsize")
+                              }
+                              onBlur={e =>
+                                 this.blurChange(e.target.value, "axis_fontsize")
+                              }
+                           />
+                        </Panel>
+                        <Panel
+                           className="header-new-location-set"
+                           key="outlabelSet"
+                           forceRender={true}
+                           header={
+                              <TooltipComponent content="外圈标签设置" status={updateState} />
+                           }
+                           // disabled={storageFn("token") && updateState ? false : true}
+                           style={{
+                              paddingTop: 0
+                           }}
+                        >
+                           <SingleCheckbox
+                              labelName="标签"
+                              checkedName="显示"
+                              checked={showText[show_label]}
+                              labelNameStyle={{
+                                 marginRight: 10
+                              }}
+                              singleBoxStyle={{
+                                 marginTop: 10,
+                                 marginBottom: 25
+                              }}
+                              checkedChange={e =>
+                                 this.selectChange(e.target.checked, "show_label")
+                              }
+                           />
+                           <CustomColorComponent
+                              colorBg={label_fontcolor}
+                              labelName="颜色"
+                              colorClass="speciesSet-label-color"
+                              customColorStyle={{
+                                 marginTop: 25,
+                                 paddingLeft: 5,
+                                 marginBottom: 25
+                              }}
+                              labelNameStyle={{
+                                 display: "block",
+                                 width: 86,
+                                 marginRight: 10
+                              }}
+                              customTemplatStyle={{
+                                 width: 210,
+                                 background: "#fff"
+                              }}
+                           />
+                           <InputAddonComponent
+                              labelName="字号"
+                              value={label_fontsize}
+                              inputAddonStyle={{
+                                 paddingLeft: 5,
+                                 marginTop: 25,
+                                 marginBottom: 25
+                              }}
+                              inputStyle={{
+                                 width: 210,
+                                 marginLeft: 10
+                              }}
+                              labelNameStyle={{
+                                 display: "block",
+                                 width: 86
+                              }}
+                              placeholder="取值范围[5-40]，默认值10"
+                              onChange={e =>
+                                 this.inputChange(e.target.value, "label_fontsize")
+                              }
+                              onBlur={e =>
+                                 this.blurChange(e.target.value, "label_fontsize")
+                              }
+                           />
+                           <RadioWordwrap
+                              value={label_facing}
+                              labelName="方向"
+                              radioArr={labelArr}
+                              radioStyle={{
+                                 paddingLeft: 5,
+                                 marginTop: 25,
+                                 marginBottom: 25
+                              }}
+                              labelNameStyle={{
+                                 display: "block",
+                                 width: 86,
+                                 marginRight: 10
+                              }}
+                              radioChange={value =>
+                                 this.selectChange(value, "label_facing")
+                              }
+                           />
+                        </Panel>
                      </Collapse>
                   </AdjustmentContainer>
+                  {tab === 1 && (
+                            <UpdateComponent
+                                updateImg={this.updateFn}
+                                updateState={updateState}
+                                updateTxt={updateTxt}
+                            />
+                        )}
                </div>
 
             </div>
