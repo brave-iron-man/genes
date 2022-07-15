@@ -188,6 +188,7 @@ const plotRoute = [
   "ChrCircos",
   "CirHeatmap",
   "GroupCirHeatmap",
+  "SpeciesCircos",
 ];
 // 绘图、云分析回退
 const goObj = {

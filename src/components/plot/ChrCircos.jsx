@@ -15,7 +15,6 @@ import {
   handleFetchPostJson
 } from "../../request/request";
 import {
-  TableModal,
   VerticalMultiChecked,
   TooltipComponent,
   SwitchComponnet,
@@ -51,6 +50,9 @@ import cloudApi from "../../fetch/newCloudPlot";
 import fetch from "../../fetch/fetch";
 
 const { Panel } = Collapse;
+
+const scatterSizeRe = /^([1-9]|10)?$/;
+const barplotWidthRe = /^((0(\.[0-9]?)?)|1)?$/;
 
 let timer = null;
 
@@ -222,6 +224,11 @@ const switchTitle = [
   "第五层",
   "第六层"
 ];
+
+const blurValueObj = {
+  point_size: 5,
+  barplot_width: 0.5
+};
 export default class ChrCircos extends Component {
   state = {
     tab: 0,
@@ -253,7 +260,7 @@ export default class ChrCircos extends Component {
     track_margin: "10", //轨道间距
     chr_margin: "5", //染色体间距
     track_margin: "10", //轨道间距
-    track_color: "#4CBAD4", //轨道背景色 环形
+    track_color: "#91abff", //轨道背景色 环形
     // track_color_sector: "seventh_color",//轨道背景色 扇形
 
     shading_model: "1",
@@ -716,6 +723,12 @@ export default class ChrCircos extends Component {
     let obj = {};
     obj[data] = [...this.state[data]];
 
+    if (key === 'point_size') {
+      if (!scatterSizeRe.test(value)) return;
+    } else if (this.state.barplot_width_type === 'width' && key === 'barplot_width') {
+      if (!barplotWidthRe.test(value)) return;
+    }
+
     // 图层设置开关
     if (data === "switchStatusList") {
       obj[data][index] = value;
@@ -750,13 +763,23 @@ export default class ChrCircos extends Component {
     });
   };
 
+  multiSelectBlurChange = (value, index, data, key, type) => {
+    console.log(value, index, data, key);
+    let obj = {};
+    obj[data] = [...this.state[data]];
+    if (key === 'point_size' && !(value && scatterSizeRe.test(value))) {
+      obj[data][index][key] = blurValueObj[key]
+    } else if (key === 'barplot_width' && !(value && barplotWidthRe.test(value))) {
+      obj[data][index][key] = blurValueObj[key]
+    }
+
+    this.setState(obj)
+  };
+
   inputChange = (value, name) => {
-    if (name === "s") {
-      if (!sRe.test(value)) return;
-    } else if (name === "linewidth") {
-      if (!lRe.test(value)) return;
-    } else if (name === "alpha") {
-      if (!opacityRe.test(value)) return;
+    console.log(value, name)
+    if (name === "point_size") {
+      if (!scatterSizeRe.test(value)) return;
     }
     this.setState({
       [name]: value
@@ -972,7 +995,7 @@ export default class ChrCircos extends Component {
                         <TooltipComponent content="外圈设置" status={updateState} />
                       }
                       key="1"
-                    disabled={storageFn("token") && updateState ? false : true}
+                      disabled={storageFn("token") && updateState ? false : true}
                     >
                       <RadioWordwrap
                         value={show_axis}
@@ -1055,7 +1078,7 @@ export default class ChrCircos extends Component {
                         <TooltipComponent content="图层设置" status={updateState} />
                       }
                       key="2"
-                    disabled={storageFn("token") && updateState ? false : true}
+                      disabled={storageFn("token") && updateState ? false : true}
                     >
                       {plotData.map((item, index) => (
                         <Fragment key={index}>
@@ -1280,6 +1303,12 @@ export default class ChrCircos extends Component {
                                     "point_size"
                                   )
                                 }
+                                onBlur={e => this.multiSelectBlurChange(
+                                  e.target.value,
+                                  index,
+                                  "plotData",
+                                  "point_size"
+                                )}
                               />
                             </Fragment>
                           ) : (
@@ -1290,7 +1319,7 @@ export default class ChrCircos extends Component {
                           {switchStatusList[index] && item.type === "line" ? (
                             <Fragment>
                               <LineStyleComponent
-                              lineShapeArr={lineShapeArr}
+                                lineShapeArr={lineShapeArr}
                                 value={item.line_dash}
                                 selectChange={value =>
                                   this.multiSelectChange(
@@ -1306,7 +1335,7 @@ export default class ChrCircos extends Component {
                                 selectStyle={{
                                   width: 210
                                 }}
-                                selectImgStyle={{width: 180}}
+                                selectImgStyle={{ width: 180 }}
                               />
                               <NodeSizeInput
                                 endMax={10}
@@ -1435,6 +1464,11 @@ export default class ChrCircos extends Component {
                                     "barplot_width"
                                   )
                                 }
+                                onBlur={e => this.multiSelectBlurChange(
+                                  e.target.value,
+                                  index,
+                                  "plotData",
+                                  "barplot_width")}
                               />
 
                               <SelectComponent
@@ -1477,7 +1511,7 @@ export default class ChrCircos extends Component {
                       header={
                         <TooltipComponent content="背景设置" status={updateState} />
                       }
-                    disabled={storageFn("token") && updateState ? false : true}
+                      disabled={storageFn("token") && updateState ? false : true}
                     >
                       <RadioWordwrap
                         value={shading_model}
@@ -1544,7 +1578,7 @@ export default class ChrCircos extends Component {
                       }
                       style={{ border: "none" }}
                       key="4"
-                    disabled={storageFn("token") && updateState ? false : true}
+                      disabled={storageFn("token") && updateState ? false : true}
                     >
                       <RadioWordwrap
                         value={space_model}

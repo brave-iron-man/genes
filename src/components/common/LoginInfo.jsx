@@ -33,7 +33,8 @@ class LoginInfo extends Component {
 
   componentDidMount() {
     if (storageFn("token")) {
-      this.sbuttonFn();
+      // this.sbuttonFn();
+      this.userInfo();
     }
 
     this.infoCenterPubSub = PubSub.subscribe("infoCenter", (name, data) => {
@@ -53,7 +54,7 @@ class LoginInfo extends Component {
         localStorage.setItem("admin", res.data.is_admin);
         localStorage.setItem("role", res.data.role);
         this.setState({
-          sign: val,
+          // sign: val,
           day: res.data.user_sign_count,
           username: res.data.username,
           money: res.data.user_yunbei,
@@ -74,15 +75,15 @@ class LoginInfo extends Component {
   };
 
   // 是否签到
-  sbuttonFn = e => {
-    GETSERIALIZE(api.sbutton).then(res => {
-      if (res.data.code === 2000) {
-        this.userInfo(res.data.sign_tag);
-      } else {
-        this.userInfo(true);
-      }
-    });
-  };
+  // sbuttonFn = e => {
+  //   GETSERIALIZE(api.sbutton).then(res => {
+  //     if (res.data.code === 2000) {
+  //       this.userInfo(res.data.sign_tag);
+  //     } else {
+  //       this.userInfo(true);
+  //     }
+  //   });
+  // };
 
   //签到接口
   signApi = e => {

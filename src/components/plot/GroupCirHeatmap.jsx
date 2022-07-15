@@ -9,26 +9,19 @@ import {
     handleFetchPut,
     handleFetchPostJson
 } from "../../request/request";
-import { storageFn, columnsData, fontSizeStaticArr } from "../../utils/utils";
+import { storageFn, columnsData} from "../../utils/utils";
 
 
 import {
-    TableModal,
     NodeSizeInput,
     SingleCheckbox,
     SelectComponent,
     TooltipComponent,
-    ThemeSetComponent,
     CloudTitleComponent,
     CustomColorComponent,
-    SelectInputComponent,
     TableSubmitComponent,
-    DownloadMenuComponent,
     ChartColorsOtherComponent,
-    ThemeSetRotateComponent,
     PureFileUploadComponent,
-    MultiCheckedIconComponent,
-    TitleTooltipFnComponent
 } from "../common/plotCommon/PlotComponent";
 import {
     RadioWordwrap,
@@ -44,6 +37,13 @@ import { history } from "../../App";
 import $ from "jquery";
 
 const { Panel } = Collapse;
+
+const fontSizeRe = /^(([1-3][0-9]?)?|[1-9]|40)$/;
+const rowtreeHeightRe = /^(([1][0-5]?)|[1-9]|15|1)?$/;
+const legendHeightRe = /^(([3-5][0-9]?)?|[1-9]|60)$/;
+
+
+
 
 
 let timer = null;
@@ -204,7 +204,13 @@ const legendLocatArr = [
         value: "right-bottom"
     }
 ];
-
+const blurValueObj = {
+    rownames_fontsize: 15,
+    colnames_fontsize: 15,
+    rowtree_height: 10,
+    legend_height: 30,
+    group_fontsize: 25
+};
 export default class CirHeatmap extends Component {
     state = {
         tab: 0,
@@ -227,7 +233,7 @@ export default class CirHeatmap extends Component {
         downloadUrl: {},
         submitStatus: true,
 
-        heatmap_color: "NPG",//图表颜色
+        heatmap_color: "RdBu",//图表颜色
         heatmap_border: "#FFFFFF",//边框颜色
         gap: 20,//圆环缺口
         heatmap_height: 45,//圆环半径 热图高度
@@ -236,7 +242,7 @@ export default class CirHeatmap extends Component {
         cluster_method: "complete",//聚类方法
         distance_method: "euclidean",//距离计算
 
-        scale: true,//是否标准化
+        scale: false,//是否标准化
         rowtree_color: "#000000",//聚类树颜色
         rowtree_side: "inside",//聚类树位置
         rowtree_height: 10,//聚类树高度
@@ -721,11 +727,36 @@ export default class CirHeatmap extends Component {
 
 
     inputChange = (value, name) => {
+        // console.log(value, name)
+        if (name === "rownames_fontsize" || name === "colnames_fontsize"||name==="group_fontsize") {
+            if (!fontSizeRe.test(value)) return;
+        } else if (name === "rowtree_height") {
+            if (!rowtreeHeightRe.test(value)) return;
+        } else if (name === "legend_height") {
+            if (!legendHeightRe.test(value)) return;
+        }
         this.setState({
             [name]: value
         });
     };
 
+    blurChange = (value, key) => {
+        console.log(value, key);
+        if (key === "rownames_fontsize" || key === "colnames_fontsize"||key==="group_fontsize") {
+            if (!(value && fontSizeRe.test(value) && value > 4)) {
+                value = blurValueObj[key]
+            }
+        } else if (key === "rowtree_height" && !(value && rowtreeHeightRe.test(value))) {
+            value = blurValueObj[key]
+        } else if (key === "legend_height") {
+            if (!(value && legendHeightRe.test(value) && value > 29)) {
+                value = blurValueObj[key]
+            }
+        }
+        this.setState({
+            [key]: value
+        });
+    };
     inputBlur = (value, type) => {
         if (!this.state[type]) {
             this.setState({
@@ -949,6 +980,8 @@ export default class CirHeatmap extends Component {
                                         iconType="symbol"
                                         labelName="圆环半径"
                                         inputDisabled={true}
+                                        startMin={1}
+                                        sliderMin={1}
                                         sliderMax={50}
                                         endMax={50}
                                         iconLeft="icon-small_diameter"
@@ -1206,6 +1239,9 @@ export default class CirHeatmap extends Component {
                                         onChange={e =>
                                             this.inputChange(e.target.value, "rowtree_height")
                                         }
+                                        onBlur={e =>
+                                            this.blurChange(e.target.value, "rowtree_height")
+                                        }
                                     />
                                 </Panel>
                                 <Panel
@@ -1269,9 +1305,12 @@ export default class CirHeatmap extends Component {
                                                 display: "block",
                                                 width: 86
                                             }}
-                                            placeholder="取值范围[5-50]，默认值25"
+                                            placeholder="取值范围[5-40]，默认值25"
                                             onChange={e =>
-                                                this.inputChange(e.target.value, "rownames_fontsize")
+                                                this.inputChange(e.target.value, "group_fontsize")
+                                            }
+                                            onBlur={e =>
+                                                this.blurChange(e.target.value, "group_fontsize")
                                             }
                                         />
                                         <RadioWordwrap
@@ -1347,9 +1386,12 @@ export default class CirHeatmap extends Component {
                                                 display: "block",
                                                 width: 86
                                             }}
-                                            placeholder="取值范围[5-50]，默认值15"
+                                            placeholder="取值范围[5-40]，默认值15"
                                             onChange={e =>
                                                 this.inputChange(e.target.value, "rownames_fontsize")
+                                            }
+                                            onBlur={e =>
+                                                this.blurChange(e.target.value, "rownames_fontsize")
                                             }
                                         />
 
@@ -1408,9 +1450,12 @@ export default class CirHeatmap extends Component {
                                                 display: "block",
                                                 width: 86
                                             }}
-                                            placeholder="取值范围[5-50]，默认值15"
+                                            placeholder="取值范围[5-40]，默认值15"
                                             onChange={e =>
                                                 this.inputChange(e.target.value, "colnames_fontsize")
+                                            }
+                                            onBlur={e =>
+                                                this.blurChange(e.target.value, "colnames_fontsize")
                                             }
                                         />
                                     </div>
@@ -1483,6 +1528,9 @@ export default class CirHeatmap extends Component {
                                             placeholder="取值范围[30-60]，默认值30"
                                             onChange={e =>
                                                 this.inputChange(e.target.value, "legend_height")
+                                            }
+                                            onBlur={e =>
+                                                this.blurChange(e.target.value, "legend_height")
                                             }
                                         />
                                         <RadioWordwrap

@@ -18,13 +18,13 @@ export const chrCircosType = {
     value: "",
     type: "barplot",
     barplot_width: 0.5,
-    color_name: "NPG"
+    color_name: "Gwr"
   },
   heatmap: {
     value: [],
     type: "heatmap",
     heatmap_border: "#FFFFFF",
-    color_name: "NPG"
+    color_name: "Gwr"
   }
 };
 
