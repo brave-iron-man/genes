@@ -138,6 +138,15 @@ class HomePage extends Component {
   componentDidMount() {
     $(".carousel0").css("z-index", "99");
     homeScreen();
+
+    // let _iframe = document.getElementById("iframe");
+    // _iframe.onload = () => {
+    //   _iframe.contentWindow.postMessage(
+    //     { type: "genescloud", token: "1111" },
+    //     "http://localhost:8080/about"
+    //   );
+    //   // window.frames[0].postMessage("主页面消息", "http://192.168.2.59:8080");
+    // };
   }
 
   // 去图表总览
@@ -158,6 +167,11 @@ class HomePage extends Component {
   render() {
     return (
       <div className="home">
+        {/* <iframe
+          id="iframe"
+          src="http://localhost:8080/about"
+          style={{ display: "none", width: 0, height: 0, visibility: "hidden" }}
+        /> */}
         <HomeNav props={this.props} />
         <Modal
           centered
