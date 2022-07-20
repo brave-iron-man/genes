@@ -22,14 +22,13 @@ module.exports = override(
     extensions: [".js", ".jsx", ".json", ".less", ".css", ".scss"]
   }),
   addWebpackModuleRule({
-    test: /\.(gif|png|jpg|woff|svg|ttf|eot)$/,
+    test: /\.(gif|png|jpg)$/,
     use: [
       {
         loader: "url-loader",
         options: {
           limit: 0,
-          outputPath: "images/",
-          name: "[name].[ext]"
+          name: "static/media/[name].[hash:16].[ext]"
         }
       }
     ]
