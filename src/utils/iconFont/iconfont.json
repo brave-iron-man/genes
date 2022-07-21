@@ -6,6 +6,62 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "30691244",
+      "name": "Classic",
+      "font_class": "Classic",
+      "unicode": "e98f",
+      "unicode_decimal": 59791
+    },
+    {
+      "icon_id": "30691245",
+      "name": "Mystery",
+      "font_class": "Mystery",
+      "unicode": "e991",
+      "unicode_decimal": 59793
+    },
+    {
+      "icon_id": "30691246",
+      "name": "Nature",
+      "font_class": "Nature",
+      "unicode": "e996",
+      "unicode_decimal": 59798
+    },
+    {
+      "icon_id": "30691247",
+      "name": "Red_green",
+      "font_class": "Red_green",
+      "unicode": "e997",
+      "unicode_decimal": 59799
+    },
+    {
+      "icon_id": "30691248",
+      "name": "Summer",
+      "font_class": "Summer",
+      "unicode": "e998",
+      "unicode_decimal": 59800
+    },
+    {
+      "icon_id": "30691249",
+      "name": "Vitality",
+      "font_class": "Vitality",
+      "unicode": "e999",
+      "unicode_decimal": 59801
+    },
+    {
+      "icon_id": "30691250",
+      "name": "Refresh",
+      "font_class": "Refresh",
+      "unicode": "e99a",
+      "unicode_decimal": 59802
+    },
+    {
+      "icon_id": "30691251",
+      "name": "Funny",
+      "font_class": "Funny",
+      "unicode": "e99b",
+      "unicode_decimal": 59803
+    },
+    {
       "icon_id": "30412589",
       "name": "big_gap",
       "font_class": "big_gap1",
@@ -18,20 +74,6 @@
       "font_class": "notes",
       "unicode": "e994",
       "unicode_decimal": 59796
-    },
-    {
-      "icon_id": "30389294",
-      "name": "ring_width",
-      "font_class": "ring_width",
-      "unicode": "e98f",
-      "unicode_decimal": 59791
-    },
-    {
-      "icon_id": "30389295",
-      "name": "annular_narrow",
-      "font_class": "annular_narrow",
-      "unicode": "e991",
-      "unicode_decimal": 59793
     },
     {
       "icon_id": "30389296",

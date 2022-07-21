@@ -2,6 +2,8 @@ import React, { Component } from "react";
 import { Collapse, Icon, message, Spin, Select } from "antd";
 import Zmage from "react-zmage";
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
+import { cloudPlotMsgSuccess } from "../../utils/utils";
+
 
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import {
@@ -570,19 +572,22 @@ export default class CirHeatmap extends Component {
                 let obj = {};
                 if (data.code === 2000) {
                     history.replace(location.pathname);
+                    cloudPlotMsgSuccess(data.project_id);
                     obj = {
-                        tab: 1,
-                        updateState: 2,
-                        downloadUrl: {
-                            ...data.plot_data
-                        },
+                        // tab: 1,
+                        // updateState: 2,
+                        // downloadUrl: {
+                        //     ...data.plot_data
+                        // },
+                        updateState: 0,
+                        submitState: 0,
                         project_id: data.project_id,
-                        plotImg:
-                            data.plot_data.png.preview + "?random=" + new Date().getTime(),
+                        // plotImg:
+                        //     data.plot_data.png.preview + "?random=" + new Date().getTime(),
                         // submitStatus:
                         //     plot_data.length && plot_data[0].length !== 2 ? true : false
                     };
-                    message.success("绘图成功！");
+                    // message.success("绘图成功！");
                 } else {
                     message.error(data.message);
                 }
@@ -628,13 +633,14 @@ export default class CirHeatmap extends Component {
                 if (data.code === 2000) {
                     history.replace(location.pathname);
                     this.setState({
-                        downloadUrl: {
-                            ...data.plot_data
-                        },
-                        plotImg:
-                            data.plot_data.png.preview + "?random=" + new Date().getTime()
+                        // downloadUrl: {
+                        //     ...data.plot_data
+                        // },
+                        // plotImg:
+                        //     data.plot_data.png.preview + "?random=" + new Date().getTime()
                     });
-                    message.success("更新成功！");
+                    // message.success("更新成功！");
+                    cloudPlotMsgSuccess(data.project_id);
                 } else {
                     message.error(data.message);
                 }
@@ -833,6 +839,7 @@ export default class CirHeatmap extends Component {
                             helpBool={true}
                             title="环形热图"
                             helpTitle="查看帮助"
+                            resultBool={true}
                             downloadState={true}
                             downloadButton={this.downloadButton}
                         />

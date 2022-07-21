@@ -2,6 +2,8 @@ import React, { Component } from "react";
 import { Collapse, Icon, message, Spin } from "antd";
 import Zmage from "react-zmage";
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
+import { cloudPlotMsgSuccess } from "../../utils/utils";
+
 
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import {
@@ -9,10 +11,11 @@ import {
    handleFetchPut,
    handleFetchPostJson
 } from "../../request/request";
-import { storageFn, columnsData} from "../../utils/utils";
+import { storageFn, columnsData } from "../../utils/utils";
 
 
 import {
+   TableModal,
    NodeSizeInput,
    SingleCheckbox,
    SelectComponent,
@@ -26,19 +29,22 @@ import {
 import {
    RadioWordwrap,
    InputAddonComponent,
-   SelectIconColumnStyle
 } from "../common/analysisCommon/FormComponent";
 import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
 import cloudApi from "../../fetch/newCloudPlot";
 import fetch from "../../fetch/fetch";
 
+import { discreteColors_first, discreateColorIconSpecies } from './../../utils/colorsSet'
+
 import { history } from "../../App";          //忘记这个会导致提交失败
 import $ from "jquery";
 
 const { Panel } = Collapse;
+const speciesImg = require("./../../image/speciesImg.svg")
 
 const axisFontsizeRe = /^([1-9]|10)?$/;
 const fontSizeRe = /^(([1-3][0-9]?)?|[1-9]|40)$/;
+const abundTopRe = /^([1-9]|[1-9]\d|1\d{2}|200)?$/;
 
 
 
@@ -102,7 +108,8 @@ const link_sortArr = [
 
 const blurValueObj = {
    axis_fontsize: 8,
-   label_fontsize: 10
+   label_fontsize: 10,
+   abund_top: 10
 }
 
 const labelArr = [
@@ -119,32 +126,107 @@ const labelArr = [
       value: 'downward'
    },
 ];
-export default class CirHeatmap extends Component {
+const taxonomyArr = [
+   {
+      name: 'phylum',
+      value: 'phylum'
+   },
+   {
+      name: 'class',
+      value: 'class'
+   },
+   {
+      name: 'order',
+      value: 'order'
+   },
+   {
+      name: 'family',
+      value: 'family'
+   },
+   {
+      name: 'genus',
+      value: 'genus'
+   },
+   {
+      name: 'species',
+      value: 'species'
+   }
+];
+const caculationSample = [{
+   name: "按样本",
+   value: "sample"
+},
+// {
+//    name: "按分组",
+//    value: "group"
+// }
+]
+const caculationSampleGroup = [{
+   name: "按样本",
+   value: "sample"
+},
+{
+   name: "按分组",
+   value: "group"
+}]
+
+const discreteColorIcons = [...discreateColorIconSpecies, ...discreteColors_first];
+
+const TitleComponent = () => {
+   return <span><span style={{ color: '#FD002A' }}>*</span>数据文件</span>
+};
+
+const tableObj = {
+   0: ['columns', 'dataSource'],
+   1: ['groupColumns', 'groupDataSource']
+}
+
+const multiTableListArr = ['数据文件', '分组文件']
+export default class SpeciesCircos extends Component {
    state = {
       tab: 0,
+      tab1: 0,
       error: "",
+      error1: "",
       updateState: 0,
+      updateState1: 0,
       loading: false,
       project_id: "",
       submitState: 0,
       sample_path: "",
+      sample_path1: "",
       cloudFile: false,
+      cloudFile1: false,
       plot_file_path: "",
+      plot_file_path1: "",
       uploadState: false,
+      uploadState1: false,
       isFontweight: false,
+      isFontweight1: false,
       submitTxt: "提交绘图",
       updateTxt: "更新绘图",
+      tableVisible: false,
+      multiTableActive: 0,
+
 
       columns: [],
       dataSource: [],
+      groupColumns: [],
+      dataSource: [],
+      groupDataSource: [],
       plotImg: "",
       downloadUrl: {},
       submitStatus: true,
 
-      species_color: "NEJM",//物种主题配色
-      sample_color: "DEF",//样本主题配色
-      gap: "5",//物种——样本
-      small_gap: "1",//环状色块
+      taxonomy: "phylum",//分类水平
+      abund_top: 10,//丰度数目
+      caculation: "sample",//均值计算
+      caculationStatus: true,
+
+      tax_color: "Classic",//物种主题配色
+      sample_color: "Vitality",//样本主题配色
+      gap: 5,//物种——样本
+
 
       link_directional: 2,//连线方向
       direction_type: "diffHeight",//方向样式
@@ -155,7 +237,7 @@ export default class CirHeatmap extends Component {
       show_percent_axis: "TRUE",//相对丰度
       axis_fontsize: 8,//刻度标签字号
 
-      show_label: "TRUE",//外圈标签
+      show_tax_label: "TRUE",//外圈标签
       label_fontcolor: "#000000",//标签颜色
       label_fontsize: 10,//字号
       label_facing: "clockwise",//位置
@@ -172,13 +254,15 @@ export default class CirHeatmap extends Component {
       } else if (sessionStorage.getItem("SpeciesCircos")) {
          this.setState({
             loading: false,
-            ...JSON.parse(sessionStorage.getItem("SpeciesCircos"))
+            ...JSON.parse(sessionStorage.getItem("SpeciesCircos")),
+            tableVisible: false
+
          });
       } else {
          this.sampleFn("default");
       }
 
-      this.collapseChange(["chartSet", "spaceSet", "lineSet", "outlabelSet", "scaleSet"]);
+      this.collapseChange(["dataSet", "chartSet", "spaceSet", "lineSet", "outlabelSet", "scaleSet"]);
    }
 
    componentDidUpdate() {
@@ -191,6 +275,18 @@ export default class CirHeatmap extends Component {
             },
             () => {
                this.cloudFileFn(this.props.args.path);
+            }
+         );
+      }
+      if (this.state.cloudFile1 && this.props.args.path) {
+         this.setState(
+            {
+               submitState: 0,
+               cloudFile1: false,
+               plot_file_path1: this.props.args.path
+            },
+            () => {
+               this.cloudFile1Fn(this.props.args.path);
             }
          );
       }
@@ -208,12 +304,21 @@ export default class CirHeatmap extends Component {
    // 右侧图表数据、图表调整
    tabFn = index => {
       this.setState({
-         tab: index
+         tab: index,
+         tab1: index
       });
    };
 
    // 图表展开折叠
    collapseChange = key => {
+      if (key.includes("dataSet")) {
+         this.setState({}, () => {
+            this.bindColpickMethods(
+               "#header-new-location-set",
+               "dataSet",
+            );
+         });
+      }
       if (key.includes("colorSet")) {
          this.setState({}, () => {
             this.bindColpickMethods(
@@ -298,20 +403,25 @@ export default class CirHeatmap extends Component {
             if (data.code === 2000) {
                let obj = {};
                if (type === "default") {
-                  const tableObj = columnsData(data.data);
+                  const tableObj1 = columnsData(data.data);
+                  const tableObj2 = columnsData(data.group_data);
                   obj = {
                      downloadUrl: {
                         ...data.sample_data
                      },
-                     columns: tableObj.columns,
-                     dataSource: tableObj.data,
+                     columns: tableObj1.columns,
+                     dataSource: tableObj1.data,
+                     groupColumns: tableObj2.columns,
+                     groupDataSource: tableObj2.data,
                      plot_file_path: data.data.data_path,
+                     plot_file_path1: data.group_data.data_path,
                      plotImg:
                         data.sample_data.png.preview + "?random=" + new Date().getTime()
                   };
                }
                obj.submitState = 0;
                obj.sample_path = data.data.data_path;
+               obj.sample_path1 = data.group_data.data_path;
                this.setState(obj);
             } else {
                message.error(data.message);
@@ -364,6 +474,48 @@ export default class CirHeatmap extends Component {
             message.error("获取失败！");
          });
    };
+   // 分组 云端
+   cloudFile1Fn = path => {
+      handleFetchPostJson(fetch.select_pdata, {
+         select_path: path
+      })
+         .then(({ data }) => {
+            let stateObj1 = {};
+            let disappear1 = {};
+            if (data.code === 2000) {
+               let dataObj1 = columnsData({
+                  show_data: data.show_data
+               });
+               stateObj1 = {
+                  submitState: 0,
+                  uploadState1: true,
+                  isFontweight1: true,
+                  error1: "文件上传成功！",
+                  groupColumns: dataObj1.columns,
+                  groupDataSource: dataObj1.data,
+                  plot_file_path1: data.data_path
+               };
+               disappear1 = {
+                  error1: "",
+                  uploadState1: false
+               };
+            } else {
+               stateObj1 = {
+                  uploadState1: false,
+                  error1: data.message
+               };
+            }
+            this.setState(stateObj1, () => {
+               if (data.code !== 2000) return;
+               timer = setTimeout(() => {
+                  this.setState(disappear1);
+               }, 3000);
+            });
+         })
+         .catch(err => {
+            message.error("获取失败！");
+         });
+   };
 
    // 本地上传
    localUpload = (type, data) => {
@@ -400,6 +552,41 @@ export default class CirHeatmap extends Component {
          }
       }
    };
+   //分组文件 本地上传
+   localUpload1 = (type, data) => {
+      if (type === "error1") {
+         this.setState({
+            error1: data
+         });
+      } else {
+         if (data.code === 2000) {
+            const tableObj = columnsData(data);
+            this.setState(
+               {
+                  submitState: 0,
+                  uploadState1: true,
+                  isFontweight1: true,
+                  error1: "文件上传成功！",
+                  groupColumns: tableObj.columns,
+                  groupDataSource: tableObj.data,
+                  plot_file_path1: data.file_save_path
+               },
+               () => {
+                  timer = setTimeout(() => {
+                     this.setState({
+                        error1: "",
+                        uploadState1: false
+                     });
+                  }, 3000);
+               }
+            );
+         } else {
+            this.setState({
+               error1: data.message
+            });
+         }
+      }
+   };
 
    // 结果预览
    resultPreview = id => {
@@ -407,9 +594,12 @@ export default class CirHeatmap extends Component {
          .then(({ data }) => {
             if (data.code === 2000) {
                const dataObj = columnsData(data.data_file);
+               const dataObj1 = columnsData(group_data.data_file);
+
                this.setState(
                   {
                      tab: 1,
+                     tab1: 1,
                      project_id: id,
                      updateState: 2,
                      submitState: 2,
@@ -419,7 +609,10 @@ export default class CirHeatmap extends Component {
                      ...data.param_data,
                      columns: dataObj.columns,
                      dataSource: dataObj.data,
+                     groupColumns: dataObj1.columns,
+                     groupDataSource: dataObj.data,
                      plot_file_path: data.data_file.path,
+                     plot_file_path1: group_data.data_file.path,
                      plotImg:
                         data.plot_data.png.preview + "?random=" + new Date().getTime()
                   },
@@ -438,7 +631,7 @@ export default class CirHeatmap extends Component {
 
    // 提交分析
    submitImg = () => {
-      const { loading, submitState, plot_file_path } = this.state;
+      const { loading, submitState, plot_file_path, plot_file_path1 } = this.state;
       if (!storageFn("token")) {
          this.props.args.showPopup(1);
          return;
@@ -456,6 +649,7 @@ export default class CirHeatmap extends Component {
       });
       handleFetchPostJson(cloudApi.SpeciesCircos, {
          data_file: plot_file_path,
+         group_data_file: plot_file_path1,
          plot_param: {
             ...this.saveArg()
          }
@@ -464,20 +658,25 @@ export default class CirHeatmap extends Component {
             let obj = {};
             if (data.code === 2000) {
                history.replace(location.pathname);
+               cloudPlotMsgSuccess(data.project_id);
 
                obj = {
-                  tab: 1,
-                  updateState: 2,
-                  downloadUrl: {
-                     ...data.plot_data
-                  },
+                  // tab: 1,
+                  // tab1: 1,
+                  // updateState: 2,
+                  updateState: 0,
+                  submitState: 0,
+                  caculationStatus: !!plot_file_path1,
+                  // downloadUrl: {
+                  //    ...data.plot_data
+                  // },
                   project_id: data.project_id,
-                  plotImg:
-                     data.plot_data.png.preview + "?random=" + new Date().getTime()
+                  // plotImg:
+                  //    data.plot_data.png.preview + "?random=" + new Date().getTime()
                   // submitStatus:
                   //   plot_data.length && plot_data[0].length !== 2 ? true : false
                };
-               message.success("绘图成功！");
+               // message.success("绘图成功！");
             } else {
                message.error(data.message);
             }
@@ -486,7 +685,7 @@ export default class CirHeatmap extends Component {
                   ...obj,
                   loading: false,
                   submitTxt: "提交绘图",
-                  submitState: data.code === 2000 ? 2 : 0
+                  // submitState: data.code === 2000 ? 2 : 0
                },
                () => {
                   if (data.code === 2000) {
@@ -523,13 +722,14 @@ export default class CirHeatmap extends Component {
             if (data.code === 2000) {
                history.replace(location.pathname);
                this.setState({
-                  downloadUrl: {
-                     ...data.plot_data
-                  },
-                  plotImg:
-                     data.plot_data.png.preview + "?random=" + new Date().getTime()
+                  // downloadUrl: {
+                  //    ...data.plot_data
+                  // },
+                  // plotImg:
+                  //    data.plot_data.png.preview + "?random=" + new Date().getTime()
                });
-               message.success("更新成功！");
+               // message.success("更新成功！");
+               cloudPlotMsgSuccess(data.project_id);
             } else {
                message.error(data.message);
             }
@@ -574,6 +774,17 @@ export default class CirHeatmap extends Component {
          this.sampleFn("default");
       }
    };
+   // 分组
+   fileTab1 = index => {
+      if (index === 2) {
+         this.setState({
+            cloudFile1: true
+         });
+         this.props.args.cloudFile(1);
+      } else if (index === 3) {
+         this.sampleFn("default");
+      }
+   };
    onChange = e => {
       console.log("radio checked", e.target.value);
       this.setState({
@@ -592,7 +803,8 @@ export default class CirHeatmap extends Component {
       // } else if (name === "heatmap_color") {
       //    obj[name] = bpColor[value];
       // } else 
-      if (name === "show_axis" || name === "show_percent_axis" || name === "show_label") {
+
+      if (name === "show_axis" || name === "show_percent_axis" || name === "show_tax_label") {
          obj[name] = showTextReverse[value]
       }
       else {
@@ -611,6 +823,8 @@ export default class CirHeatmap extends Component {
          if (!axisFontsizeRe.test(value)) return;
       } else if (name === "label_fontsize") {
          if (!fontSizeRe.test(value)) return;
+      } else if (name === "abund_top") {
+         if (!abundTopRe.test(value)) return;
       }
       this.setState({
          [name]: value
@@ -627,6 +841,8 @@ export default class CirHeatmap extends Component {
          }
       } else if (key === "label_fontsize" && !(value && fontSizeRe.test(value) && value > 4)) {
          value = blurValueObj[key]
+      } else if (key === "abund_top" && !(value && abundTopRe.test(value))) {
+         value = blurValueObj[key]
       }
 
       this.setState({
@@ -640,24 +856,35 @@ export default class CirHeatmap extends Component {
    saveArg = () => {
       const {
          tab,
+         tab1,
          loading,
          uploadState,
          cloudFile,
+         cloudFile1,
          sample_path,
+         sample_path1,
+         isFontweight1,
          isFontweight,
          plot_file_path,
+         plot_file_path1,
          plotImg,
          groupShow,
          submitStatus,
          error,
+         error1,
          submitState,
          updateState,
+         updateState1,
          columns,
          submitTxt,
          dataSource,
          downloadUrl,
          project_id,
          updateTxt,
+         tableVisible,
+         groupColumns,
+         groupDataSource,
+         uploadState1,
          ...other
       } = this.state;
       return {
@@ -667,22 +894,38 @@ export default class CirHeatmap extends Component {
    render() {
       const {
          tab,
+         tab1,
          loading,
          updateState,
+         updateState1,
          uploadState,
+         uploadState1,
          sample_path,
+         sample_path1,
+
          isFontweight,
+         isFontweight1,
          plot_file_path,
+         plot_file_path1,
+
          plotImg,
          submitStatus,
+         tableVisible,
          updateTxt,
          error,
+         error1,
          submitState,
          columns,
+         groupColumns,
          submitTxt,
          dataSource,
+         groupDataSource,
 
-         species_color,
+         taxonomy,
+         abund_top,
+         caculation,
+
+         tax_color,
          sample_color,
          gap,
          small_gap,
@@ -696,12 +939,16 @@ export default class CirHeatmap extends Component {
          show_percent_axis,
          axis_fontsize,
 
-         show_label,
+         show_tax_label,
          label_fontcolor,
          label_fontsize,
          label_facing,
 
-      } = this.state
+         multiTableActive,
+         caculationStatus
+
+
+      } = this.state;
       return (
          <div className="plot">
             <div className="plot-content">
@@ -711,6 +958,7 @@ export default class CirHeatmap extends Component {
                      helpBool={true}
                      title="物种关系circos图"
                      helpTitle="查看帮助"
+                     resultBool={true}
                      downloadState={true}
                      downloadButton={this.downloadButton}
                   />
@@ -750,32 +998,76 @@ export default class CirHeatmap extends Component {
                   <PureFileUploadComponent
                      tab={tab}
                      error={error}
+                     uploadSubtitle={<TitleComponent />}
                      fileTab={this.fileTab}
                      uploadState={uploadState}
                      sample_path={sample_path}
                      isFontweight={isFontweight}
                      plot_file_path={plot_file_path}
                      uploadCallback={this.localUpload}
+                     boxStyle={{
+                        marginTop: 20,
+                     }}
+                     titleStyle={{
+                        marginBottom: 10
+                     }}
+
                   />
+                  <PureFileUploadComponent
+                     tab={tab1}
+                     error={error1}
+                     inputEnable={true}
+                     uploadTitleHide={true}
+                     uploadSubtitle="分组文件（选填）"
+                     fileTab={this.fileTab1}
+                     uploadState={uploadState1}
+                     sample_path={sample_path1}
+                     isFontweight={isFontweight1}
+                     plot_file_path={plot_file_path1}
+                     uploadCallback={this.localUpload1}
+                     inputChange={e => this.selectChange(e.target.value, 'plot_file_path1')}
+
+                     boxStyle={{
+                        marginTop: 0
+                     }}
+                  />
+
+
                   {/* 表格数据 */}
                   <TableSubmitComponent
                      tab={tab}
-                     columns={columns}
+                     columns={this.state[tableObj[multiTableActive][0]]}
+                     multiTableActive={multiTableActive}
+                     multiTableClick={(value, index) => this.selectChange(index, 'multiTableActive')}
+                     multiTableList={multiTableListArr}
                      textareaHide={true}
                      tooltipVisible={true}
                      submitTxt={submitTxt}
-                     dataSource={dataSource}
+                     dataSource={this.state[tableObj[multiTableActive][1]]}
                      dataSourceTitle="数据预览"
                      submitImg={this.submitImg}
                      submitState={submitState}
-                     onCancelBtn={false}
+                     onCancelBtn={true}
                      tooltipStyle={{
                         marginBottom: 10
                      }}
                      tableBoxStyle={{
                         marginTop: 0
                      }}
+                     tabStyle={{
+                        marginTop: 0
+                     }}
                      tooltipTxt="下框仅展示部分上传数据"
+                     onCancel={() => this.selectChange(true, "tableVisible")}
+                  />
+                  <TableModal
+                     title="示例数据"
+                     modalStyle={{
+                        marginBottom: 15
+                     }}
+                     img={speciesImg}
+                     visible={tableVisible}
+                     onCancel={() => this.selectChange(false, "tableVisible")}
                   />
                   {/* 图表调整 */}
                   <AdjustmentContainer tab={tab}>
@@ -785,6 +1077,81 @@ export default class CirHeatmap extends Component {
                            <Icon type="caret-right" rotate={isActive ? 90 : 0} />
                         )}
                      >
+                        <Panel
+                           className="header-new-location-set"
+                           key="dataSet"
+                           forceRender={true}
+                           header={
+                              <TooltipComponent content="数据设置" status={updateState} />
+                           }
+                           // disabled={storageFn("token") && updateState ? false : true}
+                           style={{
+                              paddingTop: 0
+                           }}
+                        >
+                           <SelectComponent
+                              labelName="分类水平"
+                              value={taxonomy}
+                              selectArr={taxonomyArr}
+                              selectChange={value =>
+                                 this.selectChange(value, "taxonomy")
+                              }
+                              selectStyle={{
+                                 marginLeft: 15,
+                                 width: 210
+                              }}
+                              selectBox={{
+                                 paddingLeft: 5
+                              }}
+                              labelNameStyle={{
+                                 marginRight: 30
+                              }}
+                           />
+                           <InputAddonComponent
+                              labelName="丰度数目"
+                              value={abund_top}
+                              inputAddonStyle={{
+                                 paddingLeft: 5,
+                                 marginTop: 25,
+                                 marginBottom: 25
+                              }}
+                              inputStyle={{
+                                 width: 210,
+                                 marginLeft: 15
+                              }}
+                              labelNameStyle={{
+                                 display: "block",
+                                 width: 86,
+                                 marginRight: 0
+                              }}
+                              placeholder="取值范围[1-200],默认值10"
+                              onChange={e =>
+                                 this.inputChange(e.target.value, "abund_top")
+                              }
+                              onBlur={e =>
+                                 this.blurChange(e.target.value, "abund_top")
+                              }
+                           />
+                           <RadioWordwrap
+                              value={caculation}
+                              labelName="均值计算"
+                              radioArr={caculationStatus ? caculationSampleGroup: caculationSample}
+                              radioStyle={{
+                                 paddingLeft: 5,
+                                 marginTop: 25,
+                                 // marginBottom: 25
+                              }}
+                              labelNameStyle={{
+                                 display: "block",
+                                 width: 86,
+                                 marginRight: 15
+                              }}
+                              radioChange={value =>
+                                 this.selectChange(value, "caculation")
+                              }
+                           />
+
+                        </Panel>
                         <Panel
                            className="header-new-location-set"
                            key="colorSet"
@@ -798,10 +1165,11 @@ export default class CirHeatmap extends Component {
                            }}
                         >
                            <ChartColorsOtherComponent
-                              selectValue={species_color}
+                              selectValue={tax_color}
                               labelName="物种颜色"
+                              selectArr={discreteColorIcons}
                               selectChange={value =>
-                                 this.selectChange(value, "species_color")
+                                 this.selectChange(value, "tax_color")
                               }
                               labelNameStyle={{
                                  whiteSpace: "nowrap"
@@ -814,6 +1182,7 @@ export default class CirHeatmap extends Component {
                            <ChartColorsOtherComponent
                               selectValue={sample_color}
                               labelName="样本颜色"
+                              selectArr={discreteColorIcons}
                               selectChange={value =>
                                  this.selectChange(value, "sample_color")
                               }
@@ -870,37 +1239,7 @@ export default class CirHeatmap extends Component {
                                  marginTop: -6
                               }}
                            />
-                           <NodeSizeInput
-                              iconType="symbol"
-                              labelName="环状色块"
-                              inputDisabled={true}
-                              startMin={1}
-                              sliderMin={1}
-                              sliderMax={30}
-                              endMax={30}
-                              iconLeft="icon-annular_narrow"
-                              iconRight="icon-ring_width"
-                              sliderValue={Number(small_gap)}
-                              sliderChange={value =>
-                                 this.selectChange(value, "small_gap", "slider")
-                              }
-                              inputValue={small_gap.toString()}
-                              inputChange={e =>
-                                 this.selectChange(e.target.value, "small_gap", "input")
-                              }
-                              labelNameStyle={{
-                                 marginRight: 18
-                              }}
-                              nodeSizeStyle={{
-                                 marginTop: 25
-                              }}
-                              radioStyle={{
-                                 display: "none"
-                              }}
-                              nodeSizeWrap={{
-                                 marginTop: -6
-                              }}
-                           />
+
                         </Panel>
                         <Panel
                            className="header-new-location-set"
@@ -1099,7 +1438,7 @@ export default class CirHeatmap extends Component {
                            <SingleCheckbox
                               labelName="标签"
                               checkedName="显示"
-                              checked={showText[show_label]}
+                              checked={showText[show_tax_label]}
                               labelNameStyle={{
                                  marginRight: 10
                               }}
@@ -1108,7 +1447,7 @@ export default class CirHeatmap extends Component {
                                  marginBottom: 25
                               }}
                               checkedChange={e =>
-                                 this.selectChange(e.target.checked, "show_label")
+                                 this.selectChange(e.target.checked, "show_tax_label")
                               }
                            />
                            <CustomColorComponent
@@ -1176,12 +1515,12 @@ export default class CirHeatmap extends Component {
                      </Collapse>
                   </AdjustmentContainer>
                   {tab === 1 && (
-                            <UpdateComponent
-                                updateImg={this.updateFn}
-                                updateState={updateState}
-                                updateTxt={updateTxt}
-                            />
-                        )}
+                     <UpdateComponent
+                        updateImg={this.updateFn}
+                        updateState={updateState}
+                        updateTxt={updateTxt}
+                     />
+                  )}
                </div>
 
             </div>

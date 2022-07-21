@@ -15,7 +15,7 @@
 
 // 云图汇上传组件
 .file-upload-component-style {
-  margin-top: 40px;
+  margin-top: 20px;
 
   // 标题
   .fu-component-style-title {
@@ -26,9 +26,10 @@
     color: rgba(41, 36, 35, 1);
   }
 
+
   .fu-component-style-subtile {
     margin-bottom: 10px;
-    font-size: 12px;
+    font-size: 14px;
     font-family: "PingFang";
     color: rgba(0, 0, 0, 0.6);
   }
@@ -231,6 +232,34 @@
       height: 308px;
       overflow: auto;
       resize: none;
+    }
+  }
+
+  .fu-component-style-tab {
+    display: flex;
+    align-items: center;
+    margin: 10px 0;
+
+    .fuc-style-tab-li {
+      padding: 0 10px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: bold;
+      color: rgba(0, 0, 0, .6);
+      border-right: 1px solid #EAE9E9;
+      &:hover {
+        color: #53A9FF;
+      }
+      &:first-child {
+        padding-left: 0;
+      }
+
+      &:last-child {
+        border: none;
+      }
+      &--active {
+        color: #53A9FF;
+      }
     }
   }
 

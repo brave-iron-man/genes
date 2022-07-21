@@ -182,10 +182,83 @@ const mapColorsIcon = [
   }
 ];
 
+
+const discreateColorIconSpecies = [
+  {
+    name: "Classic",
+    value: "Classic",
+    icon: "icon-Classic"
+  },
+  {
+    name: "Mystery",
+    value: "Mystery",
+    icon: "icon-Mystery"
+  },
+  {
+    name: "Nature",
+    value: "Nature",
+    icon: "icon-Nature"
+  },
+  {
+    name: "Red_green",
+    value: "Red_green",
+    icon: "icon-Red_green"
+  },
+  {
+    name: "Summer",
+    value: "Summer",
+    icon: "icon-Summer"
+  },
+  {
+    name: "Vitality",
+    value: "Vitality",
+    icon: "icon-Vitality"
+  },
+  {
+    name: "Refresh",
+    value: "Refresh",
+    icon: "icon-Refresh"
+  },
+  {
+    name: "Funny",
+    value: "Funny",
+    icon: "icon-Funny"
+  },
+];
+const discreateColorSpecies = {
+  Classic: [
+    "#2E8AE6", "#36aee4", "#17D8E6", "#3DCC9C", "#8ADD7A", "#C0E673", "#FEDF66", "#FEB266", "#FA7D64", "#e7688f,#b45fbb", "#717cdc"
+  ],
+  Mystery: [
+    "#3369FF", "#36D2B8", "#7258F3", "#DB8D76", "#47B359", "#8545E6", "#E0B18B", "#0095FF", "#52CC8F", "#6675FF", "#CC516E", "#5CA9E6"
+  ],
+  Nature: [
+    "#0F8299", "#12B3B3", "#6CD99F", "#ACE673", "#FFDB4D", "#4C993D", "#91B362", "#40886A", "#84C2B7", "#278C78", "#35CF80", "#99B3CC"
+  ],
+  Red_green: [
+    "#187679", "#E6382E", "#FFD119", "#C27F35", "#FE685F", "#887A81", "#CC525C", "#FA9A4B", "#44BBA4", "#A7A09F", "#5C9966", "#86BF8B"
+  ],
+  Summer: [
+    "#FF735A", "#5BCCB6", "#4782B3", "#EB7BC0", "#FFAA33", "#FED840", "#AB80F5", "#EACC93", "#5C9966", "#A0C896", "#EB8D8E", "#CEAFAF"
+  ],
+  Vitality: [
+    "#FF6A00", "#FFD11A", "#99A7FF", "#5FC6FF", "#ABDF67", "#56D6B6", "#80B3FF", "#C06CEB", "#FF6262", "#815293", "#FFCA80", "#FF9933"
+  ],
+  Refresh: [
+    "#F3C625", "#439A60", "#6DBDF2", "#4670C2", "#FF9139", "#D1A7A7", "#F35F25", "#ECBA82", "#8F6DD0", "#C24664", "#CF8395", "#A69374"
+  ],
+  Funny: [
+    "#7C54FF", "#FED840", "#2D928F", "#69DFDC", "#FFA367", "#BDB6E4", "#5AA4C9", "#98D9AD", "#5490DE", "#C574D5", "#FF5C5C", "#8FC5CC"
+  ]
+
+};
+
 export {
   gradientColor_first,
   discreteColors_first,
   discreteColors_second,
+  discreateColorSpecies,
+  discreateColorIconSpecies,
   mapColors,
   mapColorsIcon
 };
