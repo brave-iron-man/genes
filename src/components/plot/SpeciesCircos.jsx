@@ -606,13 +606,15 @@ export default class SpeciesCircos extends Component {
                      downloadUrl: {
                         ...data.plot_data
                      },
+
                      ...data.param_data,
                      columns: dataObj.columns,
                      dataSource: dataObj.data,
                      groupColumns: dataObj1.columns,
                      groupDataSource: dataObj1.data,
                      plot_file_path: data.data_file.path,
-                     plot_file_path1: data.group_data_file.data_path,
+                     caculationStatus: !!data.param_data.plot_file_path1,
+                     // plot_file_path1: data.group_data_file.data_path,
                      plotImg:
                         data.plot_data.png.preview + "?random=" + new Date().getTime()
                   },
@@ -803,12 +805,15 @@ export default class SpeciesCircos extends Component {
       // } else if (name === "heatmap_color") {
       //    obj[name] = bpColor[value];
       // } else 
-
+     
       if (name === "show_axis" || name === "show_percent_axis" || name === "show_tax_label") {
          obj[name] = showTextReverse[value]
-      }
+      } 
       else {
          obj[name] = value;
+         if (name === 'plot_file_path1') {
+            obj.submitState = 0
+         }
       }
 
       this.setState({
@@ -866,7 +871,7 @@ export default class SpeciesCircos extends Component {
          isFontweight1,
          isFontweight,
          plot_file_path,
-         plot_file_path1,
+         // plot_file_path1,
          plotImg,
          groupShow,
          submitStatus,
@@ -1084,7 +1089,7 @@ export default class SpeciesCircos extends Component {
                            header={
                               <TooltipComponent content="数据设置" status={updateState} />
                            }
-                           // disabled={storageFn("token") && updateState ? false : true}
+                           disabled={storageFn("token") && updateState ? false : true}
                            style={{
                               paddingTop: 0
                            }}
@@ -1159,7 +1164,7 @@ export default class SpeciesCircos extends Component {
                            header={
                               <TooltipComponent content="颜色设置" status={updateState} />
                            }
-                           // disabled={storageFn("token") && updateState ? false : true}
+                           disabled={storageFn("token") && updateState ? false : true}
                            style={{
                               paddingTop: 0
                            }}
@@ -1205,7 +1210,7 @@ export default class SpeciesCircos extends Component {
                            header={
                               <TooltipComponent content="间距设置" status={updateState} />
                            }
-                           // disabled={storageFn("token") && updateState ? false : true}
+                           disabled={storageFn("token") && updateState ? false : true}
                            style={{
                               paddingTop: 0
                            }}
@@ -1248,7 +1253,7 @@ export default class SpeciesCircos extends Component {
                            header={
                               <TooltipComponent content="连线设置" status={updateState} />
                            }
-                           // disabled={storageFn("token") && updateState ? false : true}
+                           disabled={storageFn("token") && updateState ? false : true}
                            style={{
                               paddingTop: 0
                            }}
@@ -1363,7 +1368,7 @@ export default class SpeciesCircos extends Component {
                            header={
                               <TooltipComponent content="刻度设置" status={updateState} />
                            }
-                           // disabled={storageFn("token") && updateState ? false : true}
+                           disabled={storageFn("token") && updateState ? false : true}
                            style={{
                               paddingTop: 0
                            }}
@@ -1430,7 +1435,7 @@ export default class SpeciesCircos extends Component {
                            header={
                               <TooltipComponent content="外圈标签设置" status={updateState} />
                            }
-                           // disabled={storageFn("token") && updateState ? false : true}
+                           disabled={storageFn("token") && updateState ? false : true}
                            style={{
                               paddingTop: 0
                            }}
