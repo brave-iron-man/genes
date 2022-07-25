@@ -156,10 +156,10 @@ const caculationSample = [{
    name: "按样本",
    value: "sample"
 },
-// {
-//    name: "按分组",
-//    value: "group"
-// }
+   // {
+   //    name: "按分组",
+   //    value: "group"
+   // }
 ]
 const caculationSampleGroup = [{
    name: "按样本",
@@ -610,7 +610,7 @@ export default class SpeciesCircos extends Component {
                      columns: dataObj.columns,
                      dataSource: dataObj.data,
                      groupColumns: dataObj1.columns,
-                     groupDataSource: dataObj.data, 
+                     groupDataSource: dataObj1.data,
                      plot_file_path: data.data_file.path,
                      plot_file_path1: data.group_data_file.data_path,
                      plotImg:
@@ -1135,7 +1135,7 @@ export default class SpeciesCircos extends Component {
                            <RadioWordwrap
                               value={caculation}
                               labelName="均值计算"
-                              radioArr={caculationStatus ? caculationSampleGroup: caculationSample}
+                              radioArr={caculationStatus ? caculationSampleGroup : caculationSample}
                               radioStyle={{
                                  paddingLeft: 5,
                                  marginTop: 25,
@@ -1450,67 +1450,70 @@ export default class SpeciesCircos extends Component {
                                  this.selectChange(e.target.checked, "show_tax_label")
                               }
                            />
-                           <CustomColorComponent
-                              colorBg={label_fontcolor}
-                              labelName="颜色"
-                              colorClass="speciesSet-label-color"
-                              customColorStyle={{
-                                 marginTop: 25,
-                                 paddingLeft: 5,
-                                 marginBottom: 25
-                              }}
-                              labelNameStyle={{
-                                 display: "block",
-                                 width: 86,
-                                 marginRight: 10
-                              }}
-                              customTemplatStyle={{
-                                 width: 210,
-                                 background: "#fff"
-                              }}
-                           />
-                           <InputAddonComponent
-                              labelName="字号"
-                              value={label_fontsize}
-                              inputAddonStyle={{
-                                 paddingLeft: 5,
-                                 marginTop: 25,
-                                 marginBottom: 25
-                              }}
-                              inputStyle={{
-                                 width: 210,
-                                 marginLeft: 10
-                              }}
-                              labelNameStyle={{
-                                 display: "block",
-                                 width: 86
-                              }}
-                              placeholder="取值范围[5-40]，默认值10"
-                              onChange={e =>
-                                 this.inputChange(e.target.value, "label_fontsize")
-                              }
-                              onBlur={e =>
-                                 this.blurChange(e.target.value, "label_fontsize")
-                              }
-                           />
-                           <RadioWordwrap
-                              value={label_facing}
-                              labelName="方向"
-                              radioArr={labelArr}
-                              radioStyle={{
-                                 paddingLeft: 5,
-                                 marginTop: 25,
-                                 marginBottom: 25
-                              }}
-                              labelNameStyle={{
-                                 display: "block",
-                                 width: 86,
-                                 marginRight: 10
-                              }}
-                              radioChange={value =>
-                                 this.selectChange(value, "label_facing")
-                              }
-                           />
+                           <div className={`${showText[show_tax_label] ? "" : " hide"}`}>
+
+                              <CustomColorComponent
+                                 colorBg={label_fontcolor}
+                                 labelName="颜色"
+                                 colorClass="speciesSet-label-color"
+                                 customColorStyle={{
+                                    marginTop: 25,
+                                    paddingLeft: 5,
+                                    marginBottom: 25
+                                 }}
+                                 labelNameStyle={{
+                                    display: "block",
+                                    width: 86,
+                                    marginRight: 10
+                                 }}
+                                 customTemplatStyle={{
+                                    width: 210,
+                                    background: "#fff"
+                                 }}
+                              />
+                              <InputAddonComponent
+                                 labelName="字号"
+                                 value={label_fontsize}
+                                 inputAddonStyle={{
+                                    paddingLeft: 5,
+                                    marginTop: 25,
+                                    marginBottom: 25
+                                 }}
+                                 inputStyle={{
+                                    width: 210,
+                                    marginLeft: 10
+                                 }}
+                                 labelNameStyle={{
+                                    display: "block",
+                                    width: 86
+                                 }}
+                                 placeholder="取值范围[5-40]，默认值10"
+                                 onChange={e =>
+                                    this.inputChange(e.target.value, "label_fontsize")
+                                 }
+                                 onBlur={e =>
+                                    this.blurChange(e.target.value, "label_fontsize")
+                                 }
+                              />
+                              <RadioWordwrap
+                                 value={label_facing}
+                                 labelName="方向"
+                                 radioArr={labelArr}
+                                 radioStyle={{
+                                    paddingLeft: 5,
+                                    marginTop: 25,
+                                    marginBottom: 25
+                                 }}
+                                 labelNameStyle={{
+                                    display: "block",
+                                    width: 86,
+                                    marginRight: 10
+                                 }}
+                                 radioChange={value =>
+                                    this.selectChange(value, "label_facing")
+                                 }
+                              />
+                           </div>
                         </Panel>
                      </Collapse>
                   </AdjustmentContainer>
