@@ -594,7 +594,7 @@ export default class SpeciesCircos extends Component {
          .then(({ data }) => {
             if (data.code === 2000) {
                const dataObj = columnsData(data.data_file);
-               const dataObj1 = columnsData(group_data.data_file);
+               const dataObj1 = columnsData(data.group_data_file);
 
                this.setState(
                   {
@@ -610,9 +610,9 @@ export default class SpeciesCircos extends Component {
                      columns: dataObj.columns,
                      dataSource: dataObj.data,
                      groupColumns: dataObj1.columns,
-                     groupDataSource: dataObj.data,
+                     groupDataSource: dataObj.data, 
                      plot_file_path: data.data_file.path,
-                     plot_file_path1: group_data.data_file.path,
+                     plot_file_path1: data.group_data_file.data_path,
                      plotImg:
                         data.plot_data.png.preview + "?random=" + new Date().getTime()
                   },
