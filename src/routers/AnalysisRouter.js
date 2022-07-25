@@ -19,6 +19,9 @@ const AnyncAnalysisSet = asyncAnalysisComponent(() =>
 const AnyncBsaAnalysis = asyncAnalysisComponent(() =>
   import("../components/analysis/BsaAnalysis")
 );
+const AnyncUnicellularAnalysis = asyncAnalysisComponent(() =>
+  import("../components/analysis/UnicellularAnalysis")
+);
 
 class AnalysisRouter extends React.Component {
   render() {
@@ -48,6 +51,11 @@ class AnalysisRouter extends React.Component {
           path="/analysis/diversityAnalysis/analysisSet"
           exact
           component={AnyncAnalysisSet}
+        />
+        <Route
+          path="/analysis/unicellularAnalysis"
+          exact
+          component={AnyncUnicellularAnalysis}
         />
       </Switch>
     );
