@@ -2,6 +2,8 @@ import React, { Component } from "react";
 import { Collapse, Icon, message, Spin } from "antd";
 import Zmage from "react-zmage";
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
+import { cloudPlotMsgSuccess } from "../../utils/utils";
+
 
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import {
@@ -9,7 +11,7 @@ import {
     handleFetchPut,
     handleFetchPostJson
 } from "../../request/request";
-import { storageFn, columnsData} from "../../utils/utils";
+import { storageFn, columnsData } from "../../utils/utils";
 
 
 import {
@@ -581,20 +583,22 @@ export default class CirHeatmap extends Component {
                 let obj = {};
                 if (data.code === 2000) {
                     history.replace(location.pathname);
-
+                    cloudPlotMsgSuccess(data.project_id);
                     obj = {
-                        tab: 1,
-                        updateState: 2,
-                        downloadUrl: {
-                            ...data.plot_data
-                        },
+                        // tab: 1,
+                        // updateState: 2,
+                        // downloadUrl: {
+                        //     ...data.plot_data
+                        // },
+                        updateState: 0,
+                        submitState: 0,
                         project_id: data.project_id,
-                        plotImg:
-                            data.plot_data.png.preview + "?random=" + new Date().getTime()
+                        // plotImg:
+                        //     data.plot_data.png.preview + "?random=" + new Date().getTime()
                         // submitStatus:
                         //   plot_data.length && plot_data[0].length !== 2 ? true : false
                     };
-                    message.success("绘图成功！");
+                    // message.success("绘图成功！");
                 } else {
                     message.error(data.message);
                 }
@@ -640,13 +644,15 @@ export default class CirHeatmap extends Component {
                 if (data.code === 2000) {
                     history.replace(location.pathname);
                     this.setState({
-                        downloadUrl: {
-                            ...data.plot_data
-                        },
-                        plotImg:
-                            data.plot_data.png.preview + "?random=" + new Date().getTime()
+                        // downloadUrl: {
+                        //     ...data.plot_data
+                        // },
+                        // plotImg:
+                        //     data.plot_data.png.preview + "?random=" + new Date().getTime()
                     });
-                    message.success("更新成功！");
+                    // message.success("更新成功！");
+                    cloudPlotMsgSuccess(data.project_id);
+
                 } else {
                     message.error(data.message);
                 }
@@ -728,7 +734,7 @@ export default class CirHeatmap extends Component {
 
     inputChange = (value, name) => {
         // console.log(value, name)
-        if (name === "rownames_fontsize" || name === "colnames_fontsize"||name==="group_fontsize") {
+        if (name === "rownames_fontsize" || name === "colnames_fontsize" || name === "group_fontsize") {
             if (!fontSizeRe.test(value)) return;
         } else if (name === "rowtree_height") {
             if (!rowtreeHeightRe.test(value)) return;
@@ -742,7 +748,7 @@ export default class CirHeatmap extends Component {
 
     blurChange = (value, key) => {
         console.log(value, key);
-        if (key === "rownames_fontsize" || key === "colnames_fontsize"||key==="group_fontsize") {
+        if (key === "rownames_fontsize" || key === "colnames_fontsize" || key === "group_fontsize") {
             if (!(value && fontSizeRe.test(value) && value > 4)) {
                 value = blurValueObj[key]
             }
@@ -854,6 +860,7 @@ export default class CirHeatmap extends Component {
                             helpBool={true}
                             title="分组环形热图"
                             helpTitle="查看帮助"
+                            resultBool={true}
                             downloadState={true}
                             downloadButton={this.downloadButton}
                         />

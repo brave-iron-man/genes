@@ -141,6 +141,13 @@ const AnalysisRoutes = [
     icon_symbol: "icon-BSA",
     selected: false
   }
+  // {
+  //   path: "/unicellularAnalysis",
+  //   name: "单细胞浏览器",
+  //   key: "unicellularAnalysis",
+  //   icon_symbol: "icon-BSA",
+  //   selected: false
+  // }
 ];
 
 const BsaAnalysisProcessRouters = [
