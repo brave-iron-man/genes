@@ -805,10 +805,10 @@ export default class SpeciesCircos extends Component {
       // } else if (name === "heatmap_color") {
       //    obj[name] = bpColor[value];
       // } else 
-     
+
       if (name === "show_axis" || name === "show_percent_axis" || name === "show_tax_label") {
          obj[name] = showTextReverse[value]
-      } 
+      }
       else {
          obj[name] = value;
          if (name === 'plot_file_path1') {
@@ -1114,6 +1114,9 @@ export default class SpeciesCircos extends Component {
                            />
                            <InputAddonComponent
                               labelName="丰度数目"
+                              addonBefore="top"
+                              tooltipStatus={true}
+                              title="展示相对丰度最高的n个物种"
                               value={abund_top}
                               inputAddonStyle={{
                                  paddingLeft: 5,
@@ -1217,7 +1220,9 @@ export default class SpeciesCircos extends Component {
                         >
                            <NodeSizeInput
                               iconType="symbol"
-                              labelName="物种—样本"
+                              tooltipStatus={true}
+                              title="360°/（物种数目+样品 or 分组数目）"
+                              labelName="物种-样本"
                               inputDisabled={true}
                               sliderMax={360}
                               endMax={360}
