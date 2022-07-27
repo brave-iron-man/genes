@@ -1221,7 +1221,7 @@ export default class SpeciesCircos extends Component {
                            <NodeSizeInput
                               iconType="symbol"
                               tooltipStatus={true}
-                              title="360°/（物种数目+样品 or 分组数目）"
+                              title="≤360°/（物种数目+样品 or 分组数目）"
                               labelName="物种-样本"
                               inputDisabled={true}
                               sliderMax={360}
