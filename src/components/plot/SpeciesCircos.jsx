@@ -26,6 +26,8 @@ import {
    PureFileUploadComponent,
    ChartColorsOtherComponent
 } from "../common/plotCommon/PlotComponent";
+import YunbeiCountContainer from "./../common/plotCommon/YunbeiCountContainer";
+
 import {
    RadioWordwrap,
    InputAddonComponent,
@@ -181,7 +183,13 @@ const tableObj = {
    1: ['groupColumns', 'groupDataSource']
 }
 
-const multiTableListArr = ['数据文件', '分组文件']
+const multiTableListArr = ['数据文件', '分组文件'];
+
+const submitClass = {
+   2: " fuc-style-submit--disable",
+   0: " linear-gradient-btn-hover",
+   1: " linear-gradient-btn"
+};
 export default class SpeciesCircos extends Component {
    state = {
       tab: 0,
@@ -996,84 +1004,98 @@ export default class SpeciesCircos extends Component {
                      </div>
                   </div>
                </div>
-               <div className="plot-content-item2">
+               <div className="plot-content-item2" style={{ height: 'inherit', overflow: 'inherit' }}>
                   {/* 表头 */}
                   <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
                   {/* 文件上传 */}
-                  <PureFileUploadComponent
-                     tab={tab}
-                     error={error}
-                     uploadSubtitle={<TitleComponent />}
-                     fileTab={this.fileTab}
-                     uploadState={uploadState}
-                     sample_path={sample_path}
-                     isFontweight={isFontweight}
-                     plot_file_path={plot_file_path}
-                     uploadCallback={this.localUpload}
-                     boxStyle={{
-                        marginTop: 20,
-                     }}
-                     titleStyle={{
-                        marginBottom: 10
-                     }}
+                  <div style={{ maxHeight: 'calc(100vh - 278px)', overflow: 'auto' }}>
+                     <PureFileUploadComponent
+                        tab={tab}
+                        error={error}
+                        uploadSubtitle={<TitleComponent />}
+                        fileTab={this.fileTab}
+                        uploadState={uploadState}
+                        sample_path={sample_path}
+                        isFontweight={isFontweight}
+                        plot_file_path={plot_file_path}
+                        uploadCallback={this.localUpload}
+                        boxStyle={{
+                           marginTop: 20,
+                        }}
+                        titleStyle={{
+                           marginBottom: 10
+                        }}
 
-                  />
-                  <PureFileUploadComponent
-                     tab={tab1}
-                     error={error1}
-                     inputEnable={true}
-                     uploadTitleHide={true}
-                     uploadSubtitle="分组文件（选填）"
-                     fileTab={this.fileTab1}
-                     uploadState={uploadState1}
-                     sample_path={sample_path1}
-                     isFontweight={isFontweight1}
-                     plot_file_path={plot_file_path1}
-                     uploadCallback={this.localUpload1}
-                     inputChange={e => this.selectChange(e.target.value, 'plot_file_path1')}
+                     />
+                     <PureFileUploadComponent
+                        tab={tab1}
+                        error={error1}
+                        inputEnable={true}
+                        uploadTitleHide={true}
+                        uploadSubtitle="分组文件（选填）"
+                        fileTab={this.fileTab1}
+                        uploadState={uploadState1}
+                        sample_path={sample_path1}
+                        isFontweight={isFontweight1}
+                        plot_file_path={plot_file_path1}
+                        uploadCallback={this.localUpload1}
+                        inputChange={e => this.selectChange(e.target.value, 'plot_file_path1')}
 
-                     boxStyle={{
-                        marginTop: 0
-                     }}
-                  />
+                        boxStyle={{
+                           marginTop: 0
+                        }}
+                     />
 
 
-                  {/* 表格数据 */}
-                  <TableSubmitComponent
-                     tab={tab}
-                     columns={this.state[tableObj[multiTableActive][0]]}
-                     multiTableActive={multiTableActive}
-                     multiTableClick={(value, index) => this.selectChange(index, 'multiTableActive')}
-                     multiTableList={multiTableListArr}
-                     textareaHide={true}
-                     tooltipVisible={true}
-                     submitTxt={submitTxt}
-                     dataSource={this.state[tableObj[multiTableActive][1]]}
-                     dataSourceTitle="数据预览"
-                     submitImg={this.submitImg}
-                     submitState={submitState}
-                     onCancelBtn={true}
-                     tooltipStyle={{
-                        marginBottom: 10
-                     }}
-                     tableBoxStyle={{
-                        marginTop: 0
-                     }}
-                     tabStyle={{
-                        marginTop: 0
-                     }}
-                     tooltipTxt="下框仅展示部分上传数据"
-                     onCancel={() => this.selectChange(true, "tableVisible")}
-                  />
-                  <TableModal
-                     title="示例数据"
-                     modalStyle={{
-                        marginBottom: 15
-                     }}
-                     img={speciesImg}
-                     visible={tableVisible}
-                     onCancel={() => this.selectChange(false, "tableVisible")}
-                  />
+                     {/* 表格数据 */}
+                     <TableSubmitComponent
+                        tab={tab}
+                        columns={this.state[tableObj[multiTableActive][0]]}
+                        multiTableActive={multiTableActive}
+                        multiTableClick={(value, index) => this.selectChange(index, 'multiTableActive')}
+                        multiTableList={multiTableListArr}
+                        textareaHide={true}
+                        tooltipVisible={true}
+                        submitTxt={submitTxt}
+                        dataSource={this.state[tableObj[multiTableActive][1]]}
+                        dataSourceTitle="数据预览"
+                        submitImg={this.submitImg}
+                        submitHide={true}
+                        // submitState={submitState}
+                        onCancelBtn={true}
+                        tooltipStyle={{
+                           marginBottom: 10
+                        }}
+                        tableBoxStyle={{
+                           marginTop: 0
+                        }}
+                        tabStyle={{
+                           marginTop: 0
+                        }}
+                        tooltipTxt="下框仅展示部分上传数据"
+                        onCancel={() => this.selectChange(true, "tableVisible")}
+                     />
+                     <TableModal
+                        title="示例数据"
+                        modalStyle={{
+                           marginBottom: 15
+                        }}
+                        img={speciesImg}
+                        visible={tableVisible}
+                        onCancel={() => this.selectChange(false, "tableVisible")}
+                     />
+                  </div>
+                  <div
+                     className={`fu-component-style-submit ${tab ? 'hide' : ''}`}
+                  >
+                     <YunbeiCountContainer />
+                     <div
+                        onClick={this.submitImg}
+                        className={`fuc-style-submit-btn ${submitClass[submitState]}`}
+                     >
+                        {submitTxt || "提交绘图"}
+                     </div>
+                  </div>
                   {/* 图表调整 */}
                   <AdjustmentContainer tab={tab}>
                      <Collapse
