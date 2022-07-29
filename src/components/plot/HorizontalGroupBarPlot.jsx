@@ -70,8 +70,8 @@ class HorizontalGroupBarPlot extends Component {
       maxLength_num: 6,
       chartParam: {
         color_name: "first_color",
-        cellHeight: 15,
-        bar_height: 8,
+        cellHeight: 18,
+        bar_height: 12,
         width_coefficient: 0.24,
         background_color: "#dddddd"
       },
