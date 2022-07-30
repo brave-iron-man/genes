@@ -4,7 +4,7 @@ import { handleFetchGet, handleFetchPost } from "../../request/request";
 import api from "../../fetch/manageApi";
 import { fileType } from "../../utils/utils";
 const { Option } = Select;
-const format = ["zip", "tar", "gz"];
+const format = ["zip", "xz", "gz"];
 // 转换路径
 const pathReplace = params => {
   let str;
