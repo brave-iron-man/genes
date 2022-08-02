@@ -77,7 +77,7 @@ class OverView extends Component {
               visible: false
             });
             window.open(
-              `http://www.baidu.com?project_id=${res.data.project_id}`,
+              `https://develop.genescloud.cn/scbrowser?project_id=${res.data.project_id}`,
               "_blank"
             );
           }
