@@ -4,6 +4,7 @@ import { IconFont } from "../common/IconFontComponent";
 import BreadcrumbOwn from "../common/BreadcrumbOwn";
 import { history } from "../../App";
 import { handleFetchGet } from "../../request/request";
+import { direct_obj } from "./OverView";
 import { storageFn } from "../../utils/utils";
 import "../../style/diversityAnalysis";
 const breadcrumb = ["单细胞浏览器"];
@@ -103,7 +104,7 @@ class UnicellularAnalysis extends Component {
             visible: false
           });
           window.open(
-            `https://develop.genescloud.cn/scbrowser?project_id=${res.data.project_id}`,
+            `${direct_obj.SC.url}?project_id=${res.data.project_id}`,
             "_blank"
           );
         } else {

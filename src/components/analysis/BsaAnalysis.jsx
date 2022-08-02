@@ -4,6 +4,7 @@ import { IconFont } from "../common/IconFontComponent";
 import BreadcrumbOwn from "../common/BreadcrumbOwn";
 import { history } from "../../App";
 import api from "../../fetch/bsaAnalysisApi";
+import { direct_obj } from "./OverView";
 import { handleFetchGet } from "../../request/request";
 import { storageFn } from "../../utils/utils";
 import "../../style/diversityAnalysis";
@@ -129,9 +130,9 @@ class BsaAnalysis extends Component {
       .then(res => {
         if (res.data.code === 2000 && this.state.visible) {
           history.push({
-            pathname: "/bsaAnalysisProcess/bsaAnalysisOverview",
+            pathname: direct_obj.BS.url,
             state: {
-              type: "bsaAnalysis",
+              type: direct_obj.BS.type,
               project_id: res.data.project_id
             }
           });

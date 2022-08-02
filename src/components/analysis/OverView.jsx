@@ -15,15 +15,14 @@ const api_obj = {
   BS: BSA_api.bsa_demo,
   SC: api.scb
 };
-
-const direct_obj = {
+export const direct_obj = {
   MD: { url: "/analysisProcess/projectOverview", type: "inner" },
   TR: {
     url: "/transcriptomeProcess/transcriptomeOverview",
     type: "transcriptome"
   },
   BS: { url: "/bsaAnalysisProcess/bsaAnalysisOverview", type: "bsaAnalysis" },
-  SC: ""
+  SC: { url: "https://develop.genescloud.cn/scbrowser" }
 };
 
 class OverView extends Component {
@@ -77,7 +76,7 @@ class OverView extends Component {
               visible: false
             });
             window.open(
-              `https://develop.genescloud.cn/scbrowser?project_id=${res.data.project_id}`,
+              `${direct_obj[type].url}?project_id=${res.data.project_id}`,
               "_blank"
             );
           }
@@ -115,7 +114,10 @@ class OverView extends Component {
                 </div>
                 <Tooltip placement="bottom" title={item.app_description}>
                   <div className="subtitle">
-                    {item.app_description.substr(0, 35) + "..."}
+                    {item.app_description.substr(0, 35).length !==
+                    item.app_description.length
+                      ? item.app_description.substr(0, 35) + "..."
+                      : item.app_description}
                   </div>
                 </Tooltip>
 

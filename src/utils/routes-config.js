@@ -152,7 +152,7 @@ const AnalysisRoutes = [
     path: "/unicellularAnalysis",
     name: "单细胞浏览器",
     key: "unicellularAnalysis",
-    icon_symbol: "icon-BSA",
+    icon_symbol: "icon-unicellular",
     selected: false
   }
 ];
