@@ -124,7 +124,7 @@ const AnalysisRoutes = [
     path: "/overView",
     name: "产品总览",
     key: "overView",
-    icon: "icon-project-overview",
+    icon: "icon-p_overview",
     selected: false
   },
   {

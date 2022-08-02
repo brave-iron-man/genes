@@ -135,9 +135,10 @@ export default {
   InteStripBarplot: "InteStripBarplot",
   InteStripBarplot_other: "plottool/InteStripBarplot",
 
-  CircosPlot:"plottool/ChrCircos",
-  CirHeatmap:"plottool/CirHeatmap",
-  GroupCirHeatmap:"plottool/GroupCirHeatmap",
-  SpeciesCircos:"plottool/SpeciesCircos",
-  
+  CircosPlot: "plottool/ChrCircos",
+  CirHeatmap: "plottool/CirHeatmap",
+  GroupCirHeatmap: "plottool/GroupCirHeatmap",
+  SpeciesCircos: "plottool/SpeciesCircos",
+
+  GOEnrichFactor: "plottool/GOEnrichFactor"
 };

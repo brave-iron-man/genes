@@ -270,12 +270,9 @@ const AsyncSpeciesCircos = asyncComponent(() =>
   import("../components/plot/SpeciesCircos")
 );
 
-
-
-
 const AsyncLineRegPlot = asyncComponent(() =>
-    import("../components/plot/LineRegPlot")
-  );
+  import("../components/plot/LineRegPlot")
+);
 const AsyncRingPlot = asyncComponent(() =>
   import("../components/plot/RingPlot")
 );
@@ -353,6 +350,9 @@ const AsyncHorizontalGroupBarPlot = asyncComponent(() =>
 );
 const AsyncVerticalGroupBarPlot = asyncComponent(() =>
   import("../components/plot/VerticalGroupBarPlot")
+);
+const AsyncGOEnrichFactor = asyncComponent(() =>
+  import("../components/plot/GOEnrichFactor")
 );
 
 class ChartRouter extends React.Component {
@@ -577,12 +577,18 @@ class ChartRouter extends React.Component {
         <Route exact path="/chart/GroupBoxPlot" component={AsyncGroupBoxPlot} />
         <Route exact path="/chart/LineRegPlot" component={AsyncLineRegPlot} />
 
-      
         <Route exact path="/chart/ChrCircos" component={AsyncChrCircos} />
         <Route exact path="/chart/CirHeatmap" component={AsyncCirHeatmap} />
-        <Route exact path="/chart/GroupCirHeatmap" component={AsyncGroupCirHeatmap} />  
-        <Route exact path="/chart/SpeciesCircos" component={AsyncSpeciesCircos} />  
-
+        <Route
+          exact
+          path="/chart/GroupCirHeatmap"
+          component={AsyncGroupCirHeatmap}
+        />
+        <Route
+          exact
+          path="/chart/SpeciesCircos"
+          component={AsyncSpeciesCircos}
+        />
 
         <Route exact path="/chart/RingPlot" component={AsyncRingPlot} />
         <Route
@@ -673,6 +679,11 @@ class ChartRouter extends React.Component {
           exact
           path="/chart/ProvincialBubbleMap"
           component={AsyncProvincialBubbleMap}
+        />
+        <Route
+          exact
+          path="/chart/GOEnrichFactor"
+          component={AsyncGOEnrichFactor}
         />
       </Switch>
     );
