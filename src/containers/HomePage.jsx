@@ -45,7 +45,8 @@ const routeObj = {
   cloudClassroom: "/cloudClassroom",
   analysis: "/analysis/diversityAnalysis",
   transcriptome: "/analysis/transcriptome",
-  bsaAnalysis: "/analysis/bsaAnalysis"
+  bsaAnalysis: "/analysis/bsaAnalysis",
+  analysis_all: "analysis/overView"
 };
 
 const singleCube = [
@@ -502,7 +503,7 @@ class HomePage extends Component {
             </li>
             <li
               className="h-modules-item2"
-              onClick={() => this.goChart("analysis")}
+              onClick={() => this.goChart("analysis_all")}
             >
               <div>
                 <img src={require("../image/analysis.png")} alt="" />

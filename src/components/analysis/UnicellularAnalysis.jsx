@@ -99,14 +99,13 @@ class UnicellularAnalysis extends Component {
     handleFetchGet("scb/scb_demo/")
       .then(res => {
         if (res.data.code === 2000 && this.state.visible) {
-          console.log(res.data);
-          // history.push({
-          //   pathname: "/bsaAnalysisProcess/bsaAnalysisOverview",
-          //   state: {
-          //     type: "bsaAnalysis",
-          //     project_id: res.data.project_id
-          //   }
-          // });
+          this.setState({
+            visible: false
+          });
+          window.open(
+            `http://www.baidu.com?project_id=${res.data.project_id}`,
+            "_blank"
+          );
         } else {
           message.error(res.data.message);
         }

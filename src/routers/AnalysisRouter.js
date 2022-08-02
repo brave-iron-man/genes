@@ -2,10 +2,6 @@ import React from "react";
 import { Route, Switch } from "react-router-dom";
 import { asyncAnalysisComponent } from "../components/AsyncComponent";
 
-const AsyncAnalysisOverview = asyncAnalysisComponent(() =>
-  import("../components/analysis/AnalysisOverview")
-);
-
 const AnyncDiversityAnalysis = asyncAnalysisComponent(() =>
   import("../components/analysis/DiversityAnalysis")
 );
@@ -22,16 +18,14 @@ const AnyncBsaAnalysis = asyncAnalysisComponent(() =>
 const AnyncUnicellularAnalysis = asyncAnalysisComponent(() =>
   import("../components/analysis/UnicellularAnalysis")
 );
+const AnyncOverView = asyncAnalysisComponent(() =>
+  import("../components/analysis/OverView")
+);
 
 class AnalysisRouter extends React.Component {
   render() {
     return (
       <Switch>
-        <Route
-          path="/analysis/analysisOverview"
-          exact
-          component={AsyncAnalysisOverview}
-        />
         <Route
           path="/analysis/diversityAnalysis"
           exact
@@ -57,6 +51,7 @@ class AnalysisRouter extends React.Component {
           exact
           component={AnyncUnicellularAnalysis}
         />
+        <Route path="/analysis/overView" exact component={AnyncOverView} />
       </Switch>
     );
   }

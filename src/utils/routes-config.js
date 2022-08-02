@@ -121,6 +121,13 @@ const backendRoutesAdminSource = [...backendRoutes, center, sourceMaterial];
 const backendRoutesManage = [...JSON.parse(JSON.stringify(backendRoutes))];
 const AnalysisRoutes = [
   {
+    path: "/overView",
+    name: "产品总览",
+    key: "overView",
+    icon: "icon-project-overview",
+    selected: false
+  },
+  {
     path: "/diversityAnalysis",
     name: "微生物多样性分析",
     key: "diversityAnalysis",
