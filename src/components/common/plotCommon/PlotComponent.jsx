@@ -14,7 +14,8 @@ import {
   Tooltip,
   Dropdown,
   Checkbox,
-  InputNumber
+  InputNumber,
+  Button,
 } from "antd";
 import { Link } from "react-router-dom";
 import $, { data } from "jquery";
@@ -931,8 +932,8 @@ class FileUploadComponent extends Component {
           <div className="fu-component-style-table">
             <Table
               className={`${!columns.length || columns.length > 3
-                  ? ""
-                  : this.columnsClass[columns.length]
+                ? ""
+                : this.columnsClass[columns.length]
                 }`}
               pagination={false}
               scroll={{ x: 384, y: 197 }}
@@ -1072,8 +1073,8 @@ class TableSubmitComponent extends Component {
           <div className="fu-component-style-table">
             <Table
               className={`${!columns.length || columns.length > 3
-                  ? ""
-                  : this.columnsClass[columns.length]
+                ? ""
+                : this.columnsClass[columns.length]
                 }`}
               pagination={false}
               scroll={{ x: 384, y: 197 }}
@@ -1452,7 +1453,8 @@ const CloudTitleComponent = props => {
           >
             <Tooltip placement="bottom" title={resultTitle}>
               <div className="ctc-style-icon-result">
-                <IconFont icon="icon-view_result2" />
+                <IconFontSymbol icon="icon-view_result2" />
+                <span className="view-the-project">查看项目</span>
               </div>
             </Tooltip>
           </Link>
@@ -1468,12 +1470,12 @@ const CloudTitleComponent = props => {
               hash: type || (link && "#cloudplot") || "#key"
             }}
           >
-            {/* <Tooltip placement="bottom" title={helpTitle}> */}
-            <div className="ctc-style-icon-help">
-              <IconFont icon="icon-view_help" />
-              绘图指南
-            </div>
-            {/* </Tooltip> */}
+            <Tooltip placement="bottom" title="绘图指南">
+              <div className="ctc-style-icon-help">
+                <IconFontSymbol icon="icon-view_help" />
+                {/* 绘图指南 */}
+              </div>
+            </Tooltip>
           </Link>
         )}
 
@@ -3644,6 +3646,49 @@ class EditEmailComponent extends Component {
   }
 }
 
+
+//选择节点
+class SelectNode extends Component {
+  render() {
+    const {
+      labelName,
+      labelNameStyle,
+      title,
+      placement,
+      tooltipStatus,
+      size,
+    } = this.props;
+    return (
+      <div className="select-node-component-box">
+        <div className="select-node-label-content">
+          <div className="select-node-component-title">
+            <div
+              className="select-node-title"
+              style={{
+                ...labelNameStyle
+              }}>
+              {labelName}
+              {tooltipStatus ? (
+                <Tooltip title={title} placement={placement || "top"}>
+                  <Icon type="info-circle" className="netheat-label-icon" />
+                </Tooltip>
+              ) : (
+                ""
+              )}
+            </div>
+          </div>
+          <div className="select-node-component">
+            <span><Button type="link" icon="plus" className="netheat-plus-icon" /></span>
+            <span><Button type="link" icon="delete" className="netheat-delete-icon" /></span>
+          </div>
+        </div>
+        <div className="select-node-content">
+          <span> <Button size={size} className="select-node-content-node">Node</Button></span>
+        </div>
+      </div>
+    );
+  }
+}
 export {
   MultiCheckedIconOtherComponent,
   MultiCheckedSvgIconComponent,
@@ -3669,6 +3714,7 @@ export {
   TableSubmitComponent,
   SelectInputComponent,
   FileUploadComponent,
+  VerticalMultiChecked,
   CloudTitleComponent,
   MultiEmailComponent,
   ChartWidthComponent,
@@ -3689,5 +3735,5 @@ export {
   NodeSizeInput,
   heatMapColors,
   TableModal,
-  VerticalMultiChecked
+  SelectNode,
 };

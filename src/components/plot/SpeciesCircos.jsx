@@ -970,7 +970,7 @@ export default class SpeciesCircos extends Component {
                   <CloudTitleComponent
                      helpBool={true}
                      title="物种关系circos图"
-                     helpTitle="查看帮助"
+                     helpTitle="绘图指南"
                      resultBool={true}
                      downloadState={true}
                      downloadButton={this.downloadButton}

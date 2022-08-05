@@ -253,8 +253,55 @@ const discreateColorSpecies = {
 
 };
 
+
+const gradientColor_second = [
+  {
+    name: "BrBG",
+    value: "BrBG",
+    icon: "icon-brbg"
+  },
+  {
+    name: "PiYG",
+    value: "PiYG",
+    icon: "icon-piyg"
+  },
+  {
+    name: "RdBu",
+    value: "RdBu",
+    icon: "icon-rdbu"
+  },
+  {
+    name: "bl2rd",
+    value: "bl2rd",
+    icon: "icon-blrd"
+  },
+  {
+    name: "gnbu",
+    value: "gnbu",
+    icon: "icon-gnbu"
+  },
+  {
+    name: "Gwr",
+    value: "Gwr",
+    icon: "icon-gwr"
+  },
+  {
+    name: "matlablike",
+    value: "matlablike",
+    icon: "icon-matlablike"
+  },
+  {
+    name: "Bwr",
+    value: "Bwr",
+    icon: "icon-bwr"
+  }
+]
+
+
+
 export {
   gradientColor_first,
+  gradientColor_second,
   discreteColors_first,
   discreteColors_second,
   discreateColorSpecies,

@@ -139,5 +139,6 @@ export default {
   CirHeatmap:"plottool/CirHeatmap",
   GroupCirHeatmap:"plottool/GroupCirHeatmap",
   SpeciesCircos:"plottool/SpeciesCircos",
+  NetHeatmap:"plottool/NetHeatmap",
   
 };

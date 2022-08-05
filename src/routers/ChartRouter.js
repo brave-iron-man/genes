@@ -269,6 +269,9 @@ const AsyncGroupCirHeatmap = asyncComponent(() =>
 const AsyncSpeciesCircos = asyncComponent(() =>
   import("../components/plot/SpeciesCircos")
 );
+const AsyncNetHeatmap = asyncComponent(() =>
+  import("../components/plot/NetHeatmap")
+);
 
 
 
@@ -582,6 +585,9 @@ class ChartRouter extends React.Component {
         <Route exact path="/chart/CirHeatmap" component={AsyncCirHeatmap} />
         <Route exact path="/chart/GroupCirHeatmap" component={AsyncGroupCirHeatmap} />  
         <Route exact path="/chart/SpeciesCircos" component={AsyncSpeciesCircos} />  
+        <Route exact path="/chart/NetHeatmap" component={AsyncNetHeatmap} />  
+
+
 
 
         <Route exact path="/chart/RingPlot" component={AsyncRingPlot} />
