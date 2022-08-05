@@ -139,15 +139,6 @@ class HomePage extends Component {
   componentDidMount() {
     $(".carousel0").css("z-index", "99");
     homeScreen();
-
-    // let _iframe = document.getElementById("iframe");
-    // _iframe.onload = () => {
-    //   _iframe.contentWindow.postMessage(
-    //     { type: "genescloud", token: "1111" },
-    //     "http://localhost:8080/about"
-    //   );
-    //   // window.frames[0].postMessage("主页面消息", "http://192.168.2.59:8080");
-    // };
   }
 
   // 去图表总览
@@ -168,11 +159,6 @@ class HomePage extends Component {
   render() {
     return (
       <div className="home">
-        {/* <iframe
-          id="iframe"
-          src="http://localhost:8080/about"
-          style={{ display: "none", width: 0, height: 0, visibility: "hidden" }}
-        /> */}
         <HomeNav props={this.props} />
         <Modal
           centered
@@ -332,7 +318,7 @@ class HomePage extends Component {
                     </div>
                   </div>
                 ))}
-                {moreCube.map((item, index) => (
+                {moreCube.map(item => (
                   <img
                     key={item.alt}
                     alt={item.alt}
@@ -349,7 +335,6 @@ class HomePage extends Component {
                 <div className="hc-one-left">
                   <img
                     src={require("../image/add_copy.png")}
-                    alt=""
                     className="hc-one-left-item1"
                   />
                   <div
@@ -386,7 +371,6 @@ class HomePage extends Component {
                   />
                   <img
                     src={require("../image/transcriptome_title.png")}
-                    alt="图片"
                     className="hc-one-left-item1"
                   />
                   <div className="hc-one-left-item2">
@@ -460,7 +444,6 @@ class HomePage extends Component {
                 <div className="hc-one-left">
                   <img
                     src={require("../image/school_font.png")}
-                    alt=""
                     className="hc-one-left-item1"
                   />
                   <div className="hc-one-left-item2">
@@ -588,7 +571,6 @@ class HomePage extends Component {
                           height: 80,
                           marginTop: 10,
                           marginLeft: 17
-                          // marginBottom: 10
                         }}
                       />
                     )}

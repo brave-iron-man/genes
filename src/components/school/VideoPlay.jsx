@@ -99,9 +99,6 @@ export default class VideoPlay extends Component {
     }
 
     $(document).bind("click", e => {
-      // console.log($(e.target).hasClass("outter"));
-      // console.log($(e.target).hasClass("prism-play-btn"));
-      // console.log(JSON.parse(localStorage.getItem("status")));
       if (
         !JSON.parse(sessionStorage.getItem("status")) &&
         ($(e.target).hasClass("outter") ||
@@ -321,8 +318,7 @@ export default class VideoPlay extends Component {
               });
             });
           });
-          // console.log(detailArr);
-          // console.log(activeKey);
+
           this.setState({
             activeKey,
             specialClass: detailArr
@@ -436,7 +432,6 @@ export default class VideoPlay extends Component {
                     //   : state.play_url
                   }}
                   onGetInstance={instance => {
-                    // console.log(instance);
                     this.setState({ instance });
                   }}
                 />
@@ -675,11 +670,23 @@ export default class VideoPlay extends Component {
         </div>
         <p className="video-play-introduce">内容简介：{introduce}</p>
 
-        <LeftFloatBox  
-        boxStyle={{ bottom: 120, right: 27 }} 
-        qrcodeStyle={{background: "#303030", borderColor: "#6A6A6A", color: "#fff"}} 
-        telphoneStyle={{background: "#303030", borderColor: "#6A6A6A", color: "#fff"}} 
-        feedbackStyle={{background: "#303030", borderColor: "#6A6A6A", color: "#fff"}}
+        <LeftFloatBox
+          boxStyle={{ bottom: 120, right: 27 }}
+          qrcodeStyle={{
+            background: "#303030",
+            borderColor: "#6A6A6A",
+            color: "#fff"
+          }}
+          telphoneStyle={{
+            background: "#303030",
+            borderColor: "#6A6A6A",
+            color: "#fff"
+          }}
+          feedbackStyle={{
+            background: "#303030",
+            borderColor: "#6A6A6A",
+            color: "#fff"
+          }}
         />
       </div>
     );

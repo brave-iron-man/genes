@@ -5,7 +5,6 @@ import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import { customPanelStyle, recordMsgSuccess } from "../../../utils/utils";
 import store from "../../../redux/config/Store";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
-import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
 import { history } from "../../../App";
 import { IconFoldComponent } from "../../common/analysisCommon/FormComponent";
@@ -60,7 +59,6 @@ class Krona extends Component {
       let recordParams = "origin";
       let { state } = this.props.location;
       if (data.route !== location.pathname) return;
-      // if (data.analysisType === "diversity") {
       if (
         data.operateType === "recordDelete" ||
         data.operateType === "setDelete"
@@ -90,7 +88,6 @@ class Krona extends Component {
         ...requestParams,
         project_id: this.state.project_id
       });
-      // }
     });
   }
 
@@ -136,7 +133,7 @@ class Krona extends Component {
         let index = store
           .getState()
           .paramData.param_record.findIndex(
-            (item, i) => item.record === res.data.rnumber
+            item => item.record === res.data.rnumber
           );
         if (
           res.data.is_async ||
@@ -147,7 +144,6 @@ class Krona extends Component {
           message.success(`分析成功，记录号为：${res.data.rnumber}`);
           this.setState({
             recordValue: res.data.rnumber
-            // updateing: false
           });
           this.sequence({
             project_id: this.state.project_id,
@@ -241,7 +237,6 @@ class Krona extends Component {
         <HeaderComponent
           firstTitle="物种组成分析"
           secondTitle="Krona物种组成图"
-          // detail={{ ...this.props.param_data.callbackParams }}
         />
         <div className="analysis-process-content">
           <div className="left-process-content">

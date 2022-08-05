@@ -10,7 +10,6 @@ import {
 } from "antd";
 import locale from "antd/lib/locale-provider/zh_CN";
 import "moment/locale/zh-cn";
-// import excelExport from "js-excel-export";
 import ExportJsonExcel from "js-export-excel";
 import { IconFontSymbol } from "../common/IconFontComponent";
 import AddNotes from "../common/AddNotes";
@@ -140,10 +139,6 @@ const columns = [
     title: "上传目录",
     dataIndex: "upload_dir"
   },
-  // {
-  //   title: "预览目录",
-  //   dataIndex: "preview_dir"
-  // },
   {
     width: 110,
     title: "数据状态",
@@ -290,7 +285,6 @@ export default class TecMange extends Component {
     contract_id: "",
     iproject_id: "",
     product_class: "",
-    // tableAlert: false,
     textarea: "",
     audit_id: "",
     select_id: "",
@@ -338,7 +332,7 @@ export default class TecMange extends Component {
     let isSupply = false;
     let columns = JSON.parse(JSON.stringify(this.state.columns));
     res.results.length &&
-      res.results.forEach((item, index) => {
+      res.results.forEach(item => {
         if (item.is_supply) {
           isSupply = true;
         }
@@ -351,6 +345,8 @@ export default class TecMange extends Component {
                     ? "technique"
                     : item.product_class === "真核有参转录组分析"
                     ? "tec_transcriptome"
+                    : item.product_class === "单细胞浏览器"
+                    ? "tec_scAnalysis"
                     : "tec_bsaAnalysis"
                 }/${item.project_id}`
               };
@@ -366,12 +362,6 @@ export default class TecMange extends Component {
                   message.warning("数据拷贝成功后，才可以进行结果预览！");
                   return;
                 }
-                // if (item.data_state !== "拷贝成功") {
-                //   message.warning("数据拷贝成功后，才可以进行结果预览！");
-                //   return;
-                // } else {
-                //   this.rowCell(item);
-                // }
               }}
             >
               {item.project_id}
@@ -433,11 +423,6 @@ export default class TecMange extends Component {
               <Tooltip placement="top" title="选择文件">
                 <a
                   onClick={() => {
-                    // if (
-                    //   item.data_state === "拷贝成功" ||
-                    //   item.data_state === "拷贝中"
-                    // )
-                    //   return;
                     if (item.release_state === "释放成功") return;
                     this.setState({
                       tablevisible: true,
@@ -453,11 +438,6 @@ export default class TecMange extends Component {
                       item.release_state === "释放成功"
                         ? "not-allowed"
                         : "pointer"
-                    // cursor:
-                    //   item.data_state === "拷贝成功" ||
-                    //   item.data_state === "拷贝中"
-                    //     ? "not-allowed"
-                    //     : "pointer"
                   }}
                 >
                   <IconFontSymbol icon="icon-f_new" />
@@ -586,28 +566,26 @@ export default class TecMange extends Component {
       email: value,
       username: this.state.projectInfo.project_user,
       project_id: this.state.projectInfo.project_id
-    })
-      .then(({ data }) => {
-        if (data.code === 2000) {
-          let params = searchBtn
-            ? {
-                content,
-                range
-              }
-            : {};
+    }).then(({ data }) => {
+      if (data.code === 2000) {
+        let params = searchBtn
+          ? {
+              content,
+              range
+            }
+          : {};
 
-          this.supportList({
-            ...params,
-            page,
-            page_size,
-            order_fileds,
-            order_regulation
-          });
-        } else {
-          message.error(data.message);
-        }
-      })
-      .catch(() => {});
+        this.supportList({
+          ...params,
+          page,
+          page_size,
+          order_fileds,
+          order_regulation
+        });
+      } else {
+        message.error(data.message);
+      }
+    });
   };
 
   // 导出全部
@@ -626,8 +604,7 @@ export default class TecMange extends Component {
     if (!this.state.checked) return;
     let arr = [...JSON.parse(JSON.stringify(this.state.exportSelect))];
     arr = arr.filter(
-      (item, index) =>
-        this.state.selectedRowKeys.indexOf(item.project_id) !== -1
+      item => this.state.selectedRowKeys.indexOf(item.project_id) !== -1
     );
     transformExcel(arr);
   };
@@ -654,9 +631,7 @@ export default class TecMange extends Component {
   // 单个选择checkBox
   everyChange = checkedList => {
     let arr = [];
-    arr = columns.filter(
-      (item, index) => checkedList.indexOf(item.title) !== -1
-    );
+    arr = columns.filter(item => checkedList.indexOf(item.title) !== -1);
     arr.push({
       title: "操作",
       dataIndex: "operate",
@@ -682,7 +657,6 @@ export default class TecMange extends Component {
 
   // 选择select
   selectChange = value => {
-    // console.log(`selected ${value}`);
     this.setState({
       fields: value
     });
@@ -694,11 +668,6 @@ export default class TecMange extends Component {
       order_regulation: this.state.order_regulation,
       order_fileds: this.state.order_fileds,
       range: this.state.range,
-      // range: this.state.content
-      //   ? this.state.range.length && this.state.range[0].length
-      //     ? this.state.range
-      //     : ["2020-05-01", "2020-06-01"]
-      //   : this.state.range,
       content: this.state.content,
       page: this.state.page,
       page_size: this.state.page_size
@@ -772,7 +741,6 @@ export default class TecMange extends Component {
     });
     if (page) {
       query += `page=${page}&page_size=${page_size}`;
-      // query += `page=${page}&page_size=${page_size}&fields=${this.state.fields}`;
     }
     if (range && range[0]) {
       query += `&start_time=${range[0]}&end_time=${range[1]}`;
@@ -800,7 +768,7 @@ export default class TecMange extends Component {
           this.dataFn(res.data);
         }
       })
-      .catch(err => {
+      .catch(() => {
         this.setState({
           loading: false
         });
@@ -809,8 +777,6 @@ export default class TecMange extends Component {
 
   // 分页、排序
   tecChange = (pagination, filters, sorter) => {
-    // console.log(sorter);
-    // console.log(pagination);
     let obj = {
       page: pagination.current,
       page_size: pagination.pageSize,
@@ -829,11 +795,6 @@ export default class TecMange extends Component {
       ? {
           content: this.state.content,
           range: this.state.range
-          // range: this.state.content
-          //   ? this.state.range.length && this.state.range[0].length
-          //     ? this.state.range
-          //     : ["2020-05-01", "2020-06-01"]
-          //   : this.state.range
         }
       : {};
     this.supportList({
@@ -843,7 +804,7 @@ export default class TecMange extends Component {
   };
 
   // selectedRowKeys
-  onSelectChange = (selectedRowKeys, selectedRows) => {
+  onSelectChange = selectedRowKeys => {
     this.setState({
       selectedRowKeys: selectedRowKeys,
       checked: selectedRowKeys.length ? true : false
@@ -872,32 +833,25 @@ export default class TecMange extends Component {
   checkState = params => {
     handleFetchPost(api.check_state, {
       ...params
-    })
-      .then(res => {
-        if (res.data.code === 2000) {
-          let params = this.state.searchBtn
-            ? {
-                range: this.state.range,
-                // range: this.state.content
-                //   ? this.state.range.length && this.state.range[0].length
-                //     ? this.state.range
-                //     : ["2020-05-01", "2020-06-01"]
-                //   : this.state.range,
-                content: this.state.content,
-                order_fileds: this.state.order_fileds,
-                order_regulation: this.state.order_regulation
-              }
-            : {};
-          this.supportList({
-            ...params,
-            page: this.state.page,
-            page_size: this.state.page_size
-          });
-        } else {
-          message.error("审核失败，请重新尝试！");
-        }
-      })
-      .catch(err => {});
+    }).then(res => {
+      if (res.data.code === 2000) {
+        let params = this.state.searchBtn
+          ? {
+              range: this.state.range,
+              content: this.state.content,
+              order_fileds: this.state.order_fileds,
+              order_regulation: this.state.order_regulation
+            }
+          : {};
+        this.supportList({
+          ...params,
+          page: this.state.page,
+          page_size: this.state.page_size
+        });
+      } else {
+        message.error("审核失败，请重新尝试！");
+      }
+    });
   };
 
   // 不通过弹框
@@ -918,32 +872,25 @@ export default class TecMange extends Component {
     handleFetchPost(api.support_file, {
       file_path: path,
       project_id: this.state.select_id
-    })
-      .then(res => {
-        if (res.data.code === 2000) {
-          let params = this.state.searchBtn
-            ? {
-                range: this.state.range,
-                // range: this.state.content
-                //   ? this.state.range.length && this.state.range[0].length
-                //     ? this.state.range
-                //     : ["2020-05-01", "2020-06-01"]
-                //   : this.state.range,
-                content: this.state.content,
-                order_fileds: this.state.order_fileds,
-                order_regulation: this.state.order_regulation
-              }
-            : {};
-          this.supportList({
-            ...params,
-            page: this.state.page,
-            page_size: this.state.page_size
-          });
-        } else {
-          message.error(res.data.message);
-        }
-      })
-      .catch(err => {});
+    }).then(res => {
+      if (res.data.code === 2000) {
+        let params = this.state.searchBtn
+          ? {
+              range: this.state.range,
+              content: this.state.content,
+              order_fileds: this.state.order_fileds,
+              order_regulation: this.state.order_regulation
+            }
+          : {};
+        this.supportList({
+          ...params,
+          page: this.state.page,
+          page_size: this.state.page_size
+        });
+      } else {
+        message.error(res.data.message);
+      }
+    });
   };
   // 选择文件
   tableModal = obj => {
@@ -956,7 +903,7 @@ export default class TecMange extends Component {
   };
 
   // 去详情页
-  rowCell = (val, index) => {
+  rowCell = val => {
     history.push({
       pathname: "/project/projectList/detail",
       state: {
@@ -965,6 +912,8 @@ export default class TecMange extends Component {
             ? "technique"
             : item.product_class === "真核有参转录组分析"
             ? "tec_transcriptome"
+            : item.product_class === "单细胞浏览器"
+            ? "tec_scAnalysis"
             : "tec_bsaAnalysis",
         status: val.data_state,
         project_id: val.project_id,
@@ -977,27 +926,25 @@ export default class TecMange extends Component {
   release = obj => {
     handleFetchPost(api.release, {
       ...obj
-    })
-      .then(res => {
-        if (res.data.code === 2000) {
-          let params = this.state.searchBtn
-            ? {
-                range: this.state.range,
-                content: this.state.content,
-                order_fileds: this.state.order_fileds,
-                order_regulation: this.state.order_regulation
-              }
-            : {};
-          this.supportList({
-            ...params,
-            page: this.state.page,
-            page_size: this.state.page_size
-          });
-        } else {
-          message.error(res.data.message);
-        }
-      })
-      .catch(err => {});
+    }).then(res => {
+      if (res.data.code === 2000) {
+        let params = this.state.searchBtn
+          ? {
+              range: this.state.range,
+              content: this.state.content,
+              order_fileds: this.state.order_fileds,
+              order_regulation: this.state.order_regulation
+            }
+          : {};
+        this.supportList({
+          ...params,
+          page: this.state.page,
+          page_size: this.state.page_size
+        });
+      } else {
+        message.error(res.data.message);
+      }
+    });
   };
   render() {
     // 设置rowSelection
@@ -1038,7 +985,6 @@ export default class TecMange extends Component {
               style={{
                 margin: 30,
                 display: "flex"
-                // justifyContent: "flex-end"
               }}
             >
               <FilterComponent
@@ -1076,7 +1022,7 @@ export default class TecMange extends Component {
                   total: this.state.total,
                   showSizeChanger: true,
                   showQuickJumper: true,
-                  showTotal: (total, range) => {
+                  showTotal: total => {
                     return (
                       "共有 " +
                       total +
@@ -1112,16 +1058,6 @@ export default class TecMange extends Component {
                 }
                 onChange={this.checkedFn}
               />
-              {/* <div
-              className={`delete-item2${
-                this.state.checked
-                  ? " delete-item2--acitve"
-                  : " delete-item2--gray"
-              }`}
-              onClick={this.delete}
-            >
-              删除
-            </div> */}
               <div
                 className={`delete-item2${
                   this.state.checked
@@ -1137,28 +1073,22 @@ export default class TecMange extends Component {
           {this.state.noteVisible ? (
             <AddNotes
               {...{
-                // visible: this.state.noteVisible,
                 hideModal: this.noteModal,
                 textarea: this.state.textarea
               }}
             />
-          ) : (
-            ""
-          )}
+          ) : null}
           {this.state.tablevisible ? (
             <ProjectManageFiles
               {...{
                 contract_id: contract_id,
                 iproject_id: iproject_id,
                 product_class: product_class,
-                // visible: this.state.tablevisible,
                 hideModal: this.tableModal,
                 project_id: this.state.select_id
               }}
             />
-          ) : (
-            ""
-          )}
+          ) : null}
         </Fragment>
         <EditEmailComponent
           value={projectInfo.email}

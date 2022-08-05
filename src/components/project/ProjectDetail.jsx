@@ -1,10 +1,3 @@
-/*
- * @Author: wangyao
- * @Date: 2019-09-03 21:53:56
- * @Last Modified by: wangyao
- * @Last Modified time: 2021-06-03 09:07:01
- */
-
 import React, { Component } from "react";
 import {
   Breadcrumb,
@@ -25,19 +18,15 @@ import manageApi from "../../fetch/manageApi";
 import processApi from "../../fetch/processApi";
 import traApi from "../../fetch/transcriptome";
 import bsaApi from "../../fetch/bsaAnalysisApi";
-import {
-  handleFetchGet,
-  handleFetchPostJson,
-  handleFetchPost
-} from "../../request/request";
+import { handleFetchGet, handleFetchPostJson } from "../../request/request";
 import { IconFont } from "../../components/common/IconFontComponent";
 import {
   folder,
   fileType,
   interacteRouter,
-  forbidFile,
-  columnsDataIndex
+  forbidFile
 } from "../../utils/utils";
+import { direct_obj } from "../analysis/OverView";
 import "../../style/projectDetail";
 
 const analysisType = ["inner", "common", "technique"];
@@ -47,200 +36,43 @@ const transcriptomeType = [
   "tec_transcriptome"
 ];
 const bsaType = ["bsaAnalysis", "com_bsaAnalysis", "tec_bsaAnalysis"];
+const scType = ["scAnalysis", "com_scAnalysis", "tec_scAnalysis"];
+const allType = [...analysisType, ...transcriptomeType, ...bsaType, ...scType];
 
+//项目信息的接口
 const typeApi = {
-  inner: manageApi.user_inner,
-  common: processApi.shared_project,
+  MD: manageApi.project_info,
+  TR: traApi.project_info,
+  BS: bsaApi.project_info,
+  SC: "其他 暂时没有接口",
 
-  transcriptome: traApi.project_info,
-  tec_transcriptome: manageApi.trans_inner,
-  com_transcriptome: manageApi.shared_trans,
+  MD_share: processApi.shared_project,
+  TR_share: manageApi.shared_trans,
+  BS_share: bsaApi.share_project,
+  SC_share: "其他 暂时无接口"
+};
 
-  bsaAnalysis: bsaApi.project_info,
-  tec_bsaAnalysis: bsaApi.bsa_inner,
-  com_bsaAnalysis: bsaApi.share_project
+const image_list = {
+  MD: "md_img",
+  TR: "tr_img",
+  BS: "bsa_img",
+  SC: "sc_img"
 };
 
 // 满足新建文件夹条件
-const newFolder = ["technique", "tec_transcriptome", "tec_bsaAnalysis"];
+const newFolder = [
+  "technique",
+  "tec_transcriptome",
+  "tec_bsaAnalysis",
+  "tec_scAnalysis"
+];
 
 // 面包屑内容
 const breadcrumbType = {
   plot: ["项目概况", "云图汇", "项目详情"],
-  analysis: ["项目概况", "云分析", "分析详情"],
-  inner: ["项目概况", "云分析", "分析详情"],
-  technique: ["项目概况", "云分析", "分析详情"],
-  common: ["项目概况", "云分析", "分析详情"],
-
-  transcriptome: ["项目概况", "云分析", "分析详情"],
-  com_transcriptome: ["项目概况", "云分析", "分析详情"],
-  tec_transcriptome: ["项目概况", "云分析", "分析详情"],
-
-  bsaAnalysis: ["项目概况", "云分析", "分析详情"],
-  com_bsaAnalysis: ["项目概况", "云分析", "分析详情"],
-  tec_bsaAnalysis: ["项目概况", "云分析", "分析详情"]
+  analysis: ["项目概况", "云分析", "分析详情"]
 };
 
-const routeType = ["transcriptome", "com_transcriptome", "tec_transcriptome"];
-const routerType_bsa = ["bsaAnalysis", "com_bsaAnalysis", "tec_bsaAnalysis"];
-const plotRoute = [
-  "NR",
-  "RDA",
-  "CCA",
-  "CARD",
-  "VFDB",
-  "IntePCA",
-  "Volcano",
-  "GOenrich",
-  "TDBarPlot",
-  "SwissProt",
-  "InteRadar",
-  "ArcDiagram",
-  "SankeyPlot",
-  "PCoAenvfit",
-  "InteCorMap",
-  "ViolinPlot",
-  "KEGGenrich",
-  "StreamGraph",
-  "CalendarPlot",
-  "PlateletsPie",
-  "AssoNetWorkPlot",
-  "RadarBarPlot",
-  "CircleCorPlot",
-  "HexagonHeatmap",
-  "SpiralHeatmap",
-  "CorPlot",
-  "CirclePhyTree",
-  "InteWaterfallPlot",
-  "InteAreaPlot",
-  "PolarAreaPlot",
-  "InteBreakBarplot",
-  "RaceBarplot",
-  "ActiveChordPlot",
-  "InteOriHeatmap",
-  "TraceSankeyPlot",
-  "CylinderPlot",
-  "InteWordCloud",
-  "TimeLinePlot",
-  "ErrorBarplot",
-  "ComDensityPlot",
-  "InteLayerAreaPlot",
-  "SigBoxplot",
-  "CorHeatmap",
-  "WordCloud",
-  "CloudRain",
-  "InteFunnelPlot",
-  "VerticalLollipop",
-  "MatchstickPlot",
-  "InteConfLine",
-  "DumbbellPlot",
-  "InteRingPlot",
-  "PyramidDiagram",
-  "HighBoxplot",
-  "InteSunPlot",
-  "BubblePlot",
-  "NtgaleRosePlot",
-  "RadialBarPlot",
-  "RectangleTreePlot",
-  "SectorPlot",
-  "MultiBubblePlot",
-  "BulletPlot",
-  "LineHistPlot",
-  "ParallelPlot",
-  "ROCPlot",
-  "PodsViolinPlot",
-  "Surface3DPlot",
-  "DensityPlot",
-  "SwarmPlot",
-  "UniaxBubblePlot",
-  "GroupBoxPlot",
-  "LineRegPlot",
-  "RingPlot",
-  "ErrorLinePlot",
-  "PosNegBarplot",
-  "NonLineRegPlot",
-  "LineChart",
-  "CircleStackPlot",
-  "PolarScatterPlot",
-  "ColorBubblePlot",
-  "MultiAngleRadar",
-  "StepPlot",
-  "NestBarPlot",
-  "RectangleBoxPlot",
-  "PriSecPiePlot",
-  "GanttPlot",
-  "PolarBoxPlot",
-  "RoundStackBarPlot",
-  "ParetoPlot",
-  "ColFacetPlot",
-  "WafflePlot",
-  "ParetoPlot",
-  "PriSecPiePlot",
-  "RectangleBoxPlot",
-  "RoundStackBarPlot",
-  "RingBarPlot",
-  "RadarAreaPlot",
-  "BackgroundBarplot",
-  "ProvincialBubbleMap",
-  "StackAreaPlot",
-  "VerticalGroupBarPlot",
-  "HorizontalGroupBarPlot",
-  "ChrCircos",
-  "CirHeatmap",
-  "GroupCirHeatmap",
-  "SpeciesCircos",
-  "GOEnrichFactor"
-];
-// 绘图、云分析回退
-const goObj = {
-  plot: () => {
-    history.push("/project/projectList/listCloud");
-  },
-  analysis: () => {
-    history.push("/project/projectList/listAnalysis");
-  },
-  inner: () => {
-    history.push("/project/projectList/listAnalysis");
-  },
-  common: () => {
-    history.push("/project/projectList/listAnalysis");
-  },
-  technique: () => {
-    history.push(
-      `/project/projectManage/${
-        localStorage.getItem("role") === "support" ? "technique" : "operate"
-      }`
-    );
-  },
-
-  transcriptome: () => {
-    history.push("/project/projectList/listAnalysis");
-  },
-  com_transcriptome: () => {
-    history.push("/project/projectList/listAnalysis");
-  },
-  tec_transcriptome: () => {
-    history.push(
-      `/project/projectManage/${
-        localStorage.getItem("role") === "support" ? "technique" : "operate"
-      }`
-    );
-  },
-
-  bsaAnalysis: () => {
-    history.push("/project/projectList/listAnalysis");
-  },
-  com_bsaAnalysis: () => {
-    history.push("/project/projectList/listAnalysis");
-  },
-  tec_bsaAnalysis: () => {
-    history.push(
-      `/project/projectManage/${
-        localStorage.getItem("role") === "support" ? "technique" : "operate"
-      }`
-    );
-  }
-};
 // 状态转换
 const statusInner = state => {
   let result;
@@ -426,13 +258,35 @@ class EditableTable extends Component {
       ],
       selectedRowKeys: [], // 选中keys
       sample_info_file: "",
-      analysisColumns: [], // 云分析表格columns
-      analysisData: [], // 云分析表格data
       project_state: "failed", // 绘图、云分析状态
       image: "",
       getStatus: "",
-      traColumns: [],
-      traData: []
+      para_data: [],
+      para_column: [
+        {
+          title: "name",
+          dataIndex: "name"
+        },
+        {
+          title: "detail",
+          dataIndex: "detail",
+          render: (text, record) => {
+            if (record.other) {
+              if (record.detail.methods) {
+                return (
+                  <div className="render-tip" style={{ width: "100px" }}>
+                    <div>{record.detail.methods}</div>
+                  </div>
+                );
+              } else {
+                return <span></span>;
+              }
+            } else {
+              return <span>{text}</span>;
+            }
+          }
+        }
+      ]
     };
     this.blankType = this.props.match.params.type;
     this.blankProjectId = this.props.match.params.project_id;
@@ -550,9 +404,7 @@ class EditableTable extends Component {
                                   handleFetchPostJson(api.rename_file, {
                                     new_name: row.fname,
                                     former_path: former_path
-                                  })
-                                    .then(res => {})
-                                    .catch(err => {});
+                                  });
                                 }
                               );
                             } else {
@@ -616,16 +468,8 @@ class EditableTable extends Component {
       });
     }
     if (this.blankType && this.blankProjectId) {
-      if (
-        this.blankType !== "technique" &&
-        this.blankType !== "tec_transcriptome" &&
-        this.blankType !== "tec_bsaAnalysis"
-      ) {
-        if (
-          this.blankType === "com_transcriptome" ||
-          this.blankType === "common" ||
-          this.blankType == "com_bsaAnalysis"
-        ) {
+      if (this.blankType.substr(0, 3) !== "tec") {
+        if (this.blankType.substr(0, 3) == "com") {
           this.setState({
             getStatus: "完成",
             project_state: "successed"
@@ -633,68 +477,30 @@ class EditableTable extends Component {
         } else {
           this.innerProject(this.blankProjectId);
         }
-      } else if (
-        this.blankType === "technique" ||
-        this.blankType === "tec_transcriptome" ||
-        this.blankType == "tec_bsaAnalysis"
-      ) {
+      } else if (this.blankType.substr(0, 3) == "tec") {
         this.supProject(this.blankProjectId);
       }
     }
 
-    if (state && state.type === "plot") {
-      this.projectFile();
-      this.showplotparaFn();
-    } else if (state && state.type === "analysis") {
-      this.commonDatafile();
-      this.getSampleinfo();
-    } else if (
-      this.blankType === "technique" ||
-      (state && state.type === "technique")
-    ) {
-      this.projectInfoTec();
-      this.projectAnalysisFile();
-    } else if (
-      (this.blankType &&
-        this.blankType !== "technique" &&
-        this.blankType !== "tec_transcriptome" &&
-        this.blankType !== "tec_bsaAnalysis") ||
-      (state && (state.type === "inner" || state.type === "common"))
-    ) {
-      this.commonDatafile();
-      this.userInner();
-    } else if (
-      this.blankType === "tec_transcriptome" ||
-      (state && state.type === "tec_transcriptome")
-    ) {
-      this.projectAnalysisFile();
-      this.transcriptomeFn();
-    } else if (
-      (this.blankType &&
-        this.blankType !== "technique" &&
-        this.blankType !== "tec_transcriptome" &&
-        this.blankType !== "tec_bsaAnalysis") ||
-      (state &&
-        (state.type === "transcriptome" || state.type === "com_transcriptome"))
-    ) {
-      this.commonDatafile();
-      this.transcriptomeFn();
-    } else if (
-      this.blankType == "tec_bsaAnalysis" ||
-      (state && state.type === "tec_bsaAnalysis")
-    ) {
-      this.projectAnalysisFile();
-      this.bsaAnalysisFn();
-    } else if (
-      (this.blankType &&
-        this.blankType !== "technique" &&
-        this.blankType !== "tec_transcriptome" &&
-        this.blankType !== "tec_bsaAnalysis") ||
-      (state &&
-        (state.type == "bsaAnalysis" || state.type === "com_bsaAnalysis"))
-    ) {
-      this.commonDatafile();
-      this.bsaAnalysisFn();
+    if (state) {
+      if (state.type == "plot") {
+        this.projectFile();
+        this.showplotparaFn();
+      } else {
+        this.commonDatafile();
+        //然后获取 参数设置
+        this.getProject_info();
+      }
+    } else {
+      if (this.blankType.substr(0, 3) == "tec") {
+        this.projectAnalysisFile();
+        //然后获取 参数设置
+        this.getProject_info();
+      } else {
+        this.commonDatafile();
+        //然后获取 参数设置(分为分享项目与内部项目)
+        this.getProject_info(this.blankType.substr(0, 3));
+      }
     }
   }
 
@@ -702,16 +508,14 @@ class EditableTable extends Component {
   supProject = id => {
     handleFetchPostJson(manageApi.sup_project, {
       project_id: id
-    })
-      .then(({ data }) => {
-        if (data.code === 2000) {
-          this.setState({
-            getStatus: data.project_info.data_state,
-            project_state: statusTec(data.project_info.data_state).alias
-          });
-        }
-      })
-      .catch(err => {});
+    }).then(({ data }) => {
+      if (data.code === 2000) {
+        this.setState({
+          getStatus: data.project_info.data_state,
+          project_state: statusTec(data.project_info.data_state).alias
+        });
+      }
+    });
   };
 
   // 用户单个内部项目信息获取(从/analysisProcess/projectOverview云分析跳转到此页面)
@@ -730,313 +534,79 @@ class EditableTable extends Component {
     });
   };
 
-  // 转录组参数
-  transcriptomeFn = () => {
+  getProject_info = value => {
     const { state } = this.props.location;
-    handleFetchPostJson(typeApi[this.blankType || state.type], {
-      project_id: (state && state.project_id) || this.blankProjectId
-    })
-      .then(({ data }) => {
-        if (data.code === 2000) {
-          let table = columnsDataIndex(data.para_info);
-          this.setState({
-            traColumns: table.columns,
-            traData: table.dataSource
-          });
+    let { para_data } = this.state;
+    if (
+      (state && state.project_id.substr(0, 2) == "SC") ||
+      (this.blankProjectId && this.blankProjectId.substr(0, 2) == "SC")
+    ) {
+      return;
+    } else {
+      handleFetchPostJson(
+        typeApi[
+          (state &&
+            state.project_id.substr(0, 2) + (value == "com" ? "_share" : "")) ||
+            (this.blankProjectId &&
+              this.blankProjectId.substr(0, 2) +
+                (value == "com" ? "_share" : ""))
+        ],
+        {
+          project_id: (state && state.project_id) || this.blankProjectId
         }
-      })
-      .catch(err => {});
-  };
-
-  bsaAnalysisFn = () => {
-    const { state } = this.props.location;
-    handleFetchPostJson(typeApi[this.blankType || state.type], {
-      project_id: (state && state.project_id) || this.blankProjectId
-    })
-      .then(({ data }) => {
-        if (data.code === 2000) {
-          let table = columnsDataIndex(data.para_info);
-          this.setState({
-            traColumns: table.columns,
-            traData: table.dataSource
-          });
-        }
-      })
-      .catch(err => {});
-  };
-
-  // 内部用户获取参数
-  userInner = () => {
-    const { state } = this.props.location;
-    handleFetchPost(typeApi[this.blankType || state.type], {
-      project_id: (state && state.project_id) || this.blankProjectId
-    })
-      .then(res => {
-        if (res.data.code === 2000 && res.data.para_info) {
-          let columns = [
-            {
-              title: "测序引物",
-              dataIndex: "name"
-            },
-            {
-              title: `${
-                res.data.para_info.forward_primer
-                  ? "正向：" + res.data.para_info.forward_primer
-                  : ""
-              }${
-                res.data.para_info.reverse_primer
-                  ? " 反向：" + res.data.para_info.reverse_primer
-                  : ""
-              }`,
-              dataIndex: "detail"
-            }
-          ];
-          let data = [
-            {
-              key: "1",
-              name: "测序区域",
-              detail: res.data.para_info.sequencing_region
-            },
-            {
-              key: "2",
-              name: "数据库",
-              detail: res.data.para_info.database
-            },
-            {
-              key: "3",
-              name: "主要方法",
-              detail: (
-                <div>
-                  <div>{res.data.para_info.primary_methods.methods}</div>
-                </div>
-              )
-            },
-            {
-              key: "4",
-              name: "流程版本",
-              detail: res.data.para_info.app_version
-            }
-          ];
-          this.setState({
-            analysisData: data,
-            analysisColumns: columns
-          });
-        }
-      })
-      .catch(err => {});
-  };
-  // 技术云分析参数
-  projectInfoTec = () => {
-    const { state } = this.props.location;
-    handleFetchPost(manageApi.project_info, {
-      project_id: (state && state.project_id) || this.blankProjectId
-    })
-      .then(res => {
-        if (res.data.code === 2000 && res.data.para_info) {
-          let columns = [
-            {
-              title: "测序引物",
-              dataIndex: "name"
-            },
-            {
-              title: `${
-                res.data.para_info.forward_primer
-                  ? "正向：" + res.data.para_info.forward_primer
-                  : ""
-              }${
-                res.data.para_info.reverse_primer
-                  ? " 反向：" + res.data.para_info.reverse_primer
-                  : ""
-              }`,
-              dataIndex: "detail"
-            }
-          ];
-          let data = [
-            {
-              key: "1",
-              name: "测序区域",
-              detail: res.data.para_info.sequencing_region
-            },
-            {
-              key: "2",
-              name: "合同号",
-              detail: res.data.project_info.contract_id
-            },
-            {
-              key: "3",
-              name: "开题单号",
-              detail: res.data.project_info.iproject_id
-            },
-            {
-              key: "4",
-              name: "数据库",
-              detail: res.data.para_info.database
-            },
-            {
-              key: "5",
-              name: "主要方法",
-              detail: (
-                <div>
-                  <div>{res.data.para_info.primary_methods.methods}</div>
-                  <div>
-                    {res.data.para_info.primary_methods.methods === "dada2"
-                      ? `最大预期错误碱基数：正向 ${
-                          res.data.para_info.primary_methods.maxerrorbase
-                            ? res.data.para_info.primary_methods.maxerrorbase.split(
-                                "."
-                              )[0]
-                            : "--"
-                        } 
-                       反向 ${
-                         res.data.para_info.primary_methods.maxerrorbase
-                           ? res.data.para_info.primary_methods.maxerrorbase.split(
-                               "."
-                             )[1]
-                           : "--"
-                       }`
-                      : `序列相似性阈值 ${
-                          res.data.para_info.primary_methods.maxerrorbase
-                            ? res.data.para_info.primary_methods.maxerrorbase
-                            : "--"
-                        }`}
-                  </div>
-                  <div>
-                    嵌合体子序列与父母序列比例阈值{" "}
-                    {res.data.para_info.primary_methods.ratio
-                      ? res.data.para_info.primary_methods.ratio
-                      : "--"}
-                  </div>
-                  <div>
-                    去除singleton
-                    {res.data.para_info.primary_methods.rmsingleton
-                      ? res.data.para_info.primary_methods.rmsingleton === "1"
-                        ? " 是"
-                        : " 否"
-                      : " --"}
-                  </div>
-                </div>
-              )
-            },
-            {
-              key: "6",
-              name: "流程版本",
-              detail: res.data.para_info.app_version
-                ? res.data.para_info.app_version
-                : "--"
-            }
-          ];
-          this.setState({
-            analysisData: data,
-            analysisColumns: columns
-          });
-        }
-      })
-      .catch(err => {});
-  };
-  // 获取云分析sample_info(外部项目)
-  getSampleinfo = () => {
-    const { state } = this.props.location;
-    handleFetchPostJson(api.get_sampleinfo, {
-      project_id: state && state.project_id,
-      data_source: state && state.dataSource
-    })
-      .then(res => {
+      ).then(res => {
         if (res.data.code === 2000) {
+          let para_info = res.data.para_info;
+          if (para_info != null) {
+            if (Array.isArray(para_info)) {
+              para_info.forEach(item => {
+                let obj = {};
+                obj.name = item[0];
+                obj.detail = item[1];
+                para_data.push(obj);
+              });
+            } else {
+              para_data = [
+                {
+                  name: "测序引物",
+                  detail: ""
+                },
+                {
+                  name: "测序区域",
+                  detail: ""
+                },
+                {
+                  name: "数据库",
+                  detail: ""
+                },
+                {
+                  name: "主要方法",
+                  detail: {},
+                  other: true
+                },
+                {
+                  name: "流程版本",
+                  detail: ""
+                }
+              ];
+              para_data[0]["detail"] =
+                para_info.forward_primer !== ""
+                  ? `F:${para_info.forward_primer} R:${para_info.reverse_primer}`
+                  : "";
+              para_data[1]["detail"] = para_info.sequencing_region;
+              para_data[2]["detail"] = para_info.database;
+              para_data[3]["detail"] = para_info.primary_methods;
+              para_data[4]["detail"] = para_info.app_version;
+            }
+          }
           this.setState({
-            sample_info_file: res.data.sample_file_info
+            para_data: para_data
           });
-          this.projectInfo(res.data.sample_file_info);
         }
-      })
-      .catch(err => {});
+      });
+    }
   };
 
-  // 云分析参数(外部项目)
-  projectInfo = info => {
-    const { state } = this.props.location;
-    handleFetchPostJson(processApi.projectOverviewApi, {
-      project_id: state && state.project_id,
-      data_source: state && state.dataSource,
-      sample_info_file: info
-    })
-      .then(res => {
-        if (res.data.code === 2000) {
-          let columns = [
-            {
-              title: "测序引物",
-              dataIndex: "name"
-            },
-            {
-              title: `${
-                res.data.para_info.forward_primer
-                  ? "正向：" + res.data.para_info.forward_primer
-                  : ""
-              }${
-                res.data.para_info.reverse_primer
-                  ? " 反向：" + res.data.para_info.reverse_primer
-                  : ""
-              }`,
-              dataIndex: "detail"
-            }
-          ];
-          let data = [
-            {
-              key: "1",
-              name: "测序区域",
-              detail: res.data.para_info.sequencing_region
-            },
-            {
-              key: "2",
-              name: "数据库",
-              detail: res.data.para_info.database
-            },
-            {
-              key: "3",
-              name: "主要方法",
-              detail: (
-                <div>
-                  <div>{res.data.para_info.primary_methods.methods}</div>
-                  <div>
-                    {res.data.para_info.primary_methods.methods === "dada2"
-                      ? `最大预期错误碱基数：正向 ${
-                          res.data.para_info.primary_methods.maxerrorbase.split(
-                            "."
-                          )[0]
-                        } 
-                       反向 ${
-                         res.data.para_info.primary_methods.maxerrorbase.split(
-                           "."
-                         )[1]
-                       }`
-                      : `序列相似性阈值 ${res.data.para_info.primary_methods.maxerrorbase}`}
-                  </div>
-                  <div>
-                    嵌合体子序列与父母序列比例阈值{" "}
-                    {res.data.para_info.primary_methods.ratio}
-                  </div>
-                  <div>
-                    去除singleton
-                    {res.data.para_info.primary_methods.rmsingleton === "1"
-                      ? " 是"
-                      : " 否"}
-                  </div>
-                </div>
-              )
-            },
-            {
-              key: "4",
-              name: "流程版本",
-              detail: res.data.para_info.app_version
-            }
-          ];
-          this.setState({
-            analysisData: data,
-            analysisColumns: columns
-          });
-        }
-      })
-      .catch(err => {});
-  };
   // 处理文件夹最后一个反斜杠(不去掉下载会失败)
   deleteSprit = sprit => {
     if (sprit.charAt(sprit.length - 1) === "/") {
@@ -1098,17 +668,15 @@ class EditableTable extends Component {
     let { state } = this.props.location;
     handleFetchGet(
       `${api.project_file}?project_id=${state && state.project_id}`
-    )
-      .then(res => {
-        if (res.data.code === 2000) {
-          this.dataFn(res.data.result_list, res.data.data_path);
-        } else {
-          this.setState({
-            loading: false
-          });
-        }
-      })
-      .catch(err => {});
+    ).then(res => {
+      if (res.data.code === 2000) {
+        this.dataFn(res.data.result_list, res.data.data_path);
+      } else {
+        this.setState({
+          loading: false
+        });
+      }
+    });
   };
   // 获取技术云分析项目文件
   projectAnalysisFile = () => {
@@ -1118,19 +686,17 @@ class EditableTable extends Component {
     let { state } = this.props.location;
     handleFetchPostJson(api.mdpro_datafile, {
       project_id: (state && state.project_id) || this.blankProjectId
-    })
-      .then(res => {
-        if (res.data.code === 2000) {
-          this.dataFn(res.data.result_list, res.data.data_path);
-        } else {
-          this.setState({
-            data: [],
-            uploadBool: false,
-            loading: false
-          });
-        }
-      })
-      .catch(err => {});
+    }).then(res => {
+      if (res.data.code === 2000) {
+        this.dataFn(res.data.result_list, res.data.data_path);
+      } else {
+        this.setState({
+          data: [],
+          uploadBool: false,
+          loading: false
+        });
+      }
+    });
   };
 
   // 获取普通云分析项目文件
@@ -1141,18 +707,16 @@ class EditableTable extends Component {
     let { state } = this.props.location;
     handleFetchPostJson(api.common_datafile, {
       project_id: (state && state.project_id) || this.blankProjectId
-    })
-      .then(res => {
-        if (res.data.code === 2000) {
-          this.dataFn(res.data.result_list, res.data.data_path);
-        } else {
-          this.setState({
-            data: [],
-            loading: false
-          });
-        }
-      })
-      .catch(err => {});
+    }).then(res => {
+      if (res.data.code === 2000) {
+        this.dataFn(res.data.result_list, res.data.data_path);
+      } else {
+        this.setState({
+          data: [],
+          loading: false
+        });
+      }
+    });
   };
   // 根据路径获取文件信息
   getFileinfo = () => {
@@ -1164,18 +728,16 @@ class EditableTable extends Component {
     let params = {
       file_path: this.state.path
     };
-    handleFetchPostJson(api.get_fileinfo, params)
-      .then(res => {
-        if (res.data.code === 2000) {
-          this.dataFn(res.data.result_list, res.data.data_path);
-        } else {
-          this.setState({
-            data: [],
-            loading: false
-          });
-        }
-      })
-      .catch(err => {});
+    handleFetchPostJson(api.get_fileinfo, params).then(res => {
+      if (res.data.code === 2000) {
+        this.dataFn(res.data.result_list, res.data.data_path);
+      } else {
+        this.setState({
+          data: [],
+          loading: false
+        });
+      }
+    });
   };
 
   // 删除项目文件
@@ -1185,23 +747,21 @@ class EditableTable extends Component {
       del_filepath_list: list || this.state.selectedRowKeys
     };
     const { state } = this.props.location;
-    handleFetchPostJson(api.delfile, params)
-      .then(res => {
-        if (res.data.code === 2000) {
-          if (this.state.type) {
-            this.getFileinfo();
-          } else {
-            if (state && state.type === "plot") {
-              this.projectFile();
-            } else {
-              this.projectAnalysisFile();
-            }
-          }
+    handleFetchPostJson(api.delfile, params).then(res => {
+      if (res.data.code === 2000) {
+        if (this.state.type) {
+          this.getFileinfo();
         } else {
-          message.error("项目删除失败！");
+          if (state && state.type === "plot") {
+            this.projectFile();
+          } else {
+            this.projectAnalysisFile();
+          }
         }
-      })
-      .catch(err => {});
+      } else {
+        message.error("项目删除失败！");
+      }
+    });
   };
 
   // 下载
@@ -1220,38 +780,33 @@ class EditableTable extends Component {
     let params = {
       file_list: fileList ? fileList : this.state.selectedRowKeys
     };
-    handleFetchPostJson(api.downloadfile, params)
-      .then(res => {
-        if (res.data.code === 2000) {
-          location.href = res.data.file_path;
-        } else {
-          message.error("文件下载失败！");
-        }
-        this.setState({
-          download: true
-        });
-      })
-      .catch(err => {});
+    handleFetchPostJson(api.downloadfile, params).then(res => {
+      if (res.data.code === 2000) {
+        location.href = res.data.file_path;
+      } else {
+        message.error("文件下载失败！");
+      }
+      this.setState({
+        download: true
+      });
+    });
   };
 
   // 参数(云图汇)
+  //此处是待定的问题 可能是废弃掉了 目前云图汇这块参数设置由于版本没有进行统一的情况 所以此处暂时废弃
   showplotparaFn = () => {
-    const { state } = this.props.location;
-    let params = {
-      project_id: state && state.project_id,
-      plot_type: state && state.en_name
-    };
-
-    handleFetchPostJson(api.showplotpara, params)
-      .then(res => {
-        if (res.data.code === 2000) {
-          this.setState({
-            argArr: res.data.dict_list
-          });
-        }
-      })
-      .catch(err => {});
-    // }
+    // const { state } = this.props.location;
+    // let params = {
+    //   project_id: state && state.project_id,
+    //   plot_type: state && state.en_name
+    // };
+    // handleFetchPostJson(api.showplotpara, params).then(res => {
+    //   if (res.data.code === 2000) {
+    //     this.setState({
+    //       argArr: res.data.dict_list
+    //     });
+    //   }
+    // });
   };
 
   //tab切换
@@ -1294,7 +849,7 @@ class EditableTable extends Component {
   };
 
   // 单元格事件
-  rowCell = (e, val, index) => {
+  rowCell = (e, val) => {
     e.stopPropagation();
     if (val.type !== "directory") {
       this.setState({
@@ -1320,7 +875,7 @@ class EditableTable extends Component {
     );
   };
   // 表格行事件
-  rowFn = (e, record, index) => {
+  rowFn = (e, record) => {
     let data = [...this.state.breadcrumb];
     data.push(record.key);
     this.setState(
@@ -1363,37 +918,32 @@ class EditableTable extends Component {
             message.error("暂无样本信息文件！");
             return;
           }
-          // if (
-          //   this.blankType == "bsaAnalysis" ||
-          //   (state && state.type == "bsaAnalysis")
-          // ) {
-          //   history.push({
-          //     pathname: "/bsaAnalysisProcess/bsaAnalysisOverview",
-          //     state: {
-          //       type: this.blankType || (state && state.type),
-          //       project_id: this.blankProjectId || (state && state.project_id),
-          //       sample_info_file: this.state.sample_info_file,
-          //       data_source: state && state.dataSource
-          //     }
-          //   });
-          // } else {
-          history.push({
-            pathname:
-              routeType.indexOf((state && state.type) || this.blankType) !== -1
-                ? "/transcriptomeProcess/transcriptomeOverview"
-                : routerType_bsa.indexOf(
-                    (state && state.type) || this.blankType
-                  ) !== -1
-                ? "/bsaAnalysisProcess/bsaAnalysisOverview"
-                : "/analysisProcess/projectOverview",
-            state: {
-              type: this.blankType || (state && state.type),
-              project_id: this.blankProjectId || (state && state.project_id),
-              sample_info_file: this.state.sample_info_file,
-              data_source: state && state.dataSource
-            }
-          });
-          // }
+          if (scType.indexOf((state && state.type) || this.blankType) !== -1) {
+            window.open(
+              `${direct_obj.SC.url}?project_id=${
+                this.blankProjectId || (state && state.project_id)
+              }`,
+              "_blank"
+            );
+          } else {
+            history.push({
+              pathname:
+                transcriptomeType.indexOf(
+                  (state && state.type) || this.blankType
+                ) !== -1
+                  ? "/transcriptomeProcess/transcriptomeOverview"
+                  : bsaType.indexOf((state && state.type) || this.blankType) !==
+                    -1
+                  ? "/bsaAnalysisProcess/bsaAnalysisOverview"
+                  : "/analysisProcess/projectOverview",
+              state: {
+                type: this.blankType || (state && state.type),
+                project_id: this.blankProjectId || (state && state.project_id),
+                sample_info_file: this.state.sample_info_file,
+                data_source: state && state.dataSource
+              }
+            });
+          }
         } else {
           this.startFlow();
         }
@@ -1410,32 +960,28 @@ class EditableTable extends Component {
       (!state || (state && state.project_state !== "successed"))
     )
       return;
-    // if (
-    //   this.blankType == "bsaAnalysis" ||
-    //   (state && state.type == "bsaAnalysis")
-    // ) {
-    //   history.push({
-    //     pathname: "/bsaAnalysisProcess/bsaAnalysisOverview",
-    //     state: {
-    //       type: this.blankType || (state && state.type),
-    //       project_id: this.blankProjectId || (state && state.project_id)
-    //     }
-    //   });
-    // } else {
-    history.push({
-      pathname:
-        routeType.indexOf((state && state.type) || this.blankType) !== -1
-          ? "/transcriptomeProcess/transcriptomeOverview"
-          : routerType_bsa.indexOf((state && state.type) || this.blankType) !==
-            -1
-          ? "/bsaAnalysisProcess/bsaAnalysisOverview"
-          : "/analysisProcess/projectOverview",
-      state: {
-        type: this.blankType || (state && state.type),
-        project_id: this.blankProjectId || (state && state.project_id)
-      }
-    });
-    // }
+    if (scType.indexOf((state && state.type) || this.blankType) !== -1) {
+      window.open(
+        `${direct_obj.SC.url}?project_id=${
+          this.blankProjectId || (state && state.project_id)
+        }`,
+        "_blank"
+      );
+    } else {
+      history.push({
+        pathname:
+          transcriptomeType.indexOf((state && state.type) || this.blankType) !==
+          -1
+            ? "/transcriptomeProcess/transcriptomeOverview"
+            : bsaType.indexOf((state && state.type) || this.blankType) !== -1
+            ? "/bsaAnalysisProcess/bsaAnalysisOverview"
+            : "/analysisProcess/projectOverview",
+        state: {
+          type: this.blankType || (state && state.type),
+          project_id: this.blankProjectId || (state && state.project_id)
+        }
+      });
+    }
   };
 
   // 启动云分析(外部项目)
@@ -1443,78 +989,48 @@ class EditableTable extends Component {
     const { state } = this.props.location;
     handleFetchPostJson(api.start_flow, {
       project_id: state && state.project_id
-    })
-      .then(res => {
-        if (res.data.code === 2000) {
-          this.setState({
-            project_state: "ongoing"
-          });
-        } else {
-          message.error("启动分析失败！");
-        }
-      })
-      .catch(err => {});
+    }).then(res => {
+      if (res.data.code === 2000) {
+        this.setState({
+          project_state: "ongoing"
+        });
+      } else {
+        message.error("启动分析失败！");
+      }
+    });
   };
 
   //文件预览(云图汇-调用脚本的)
   preveiwFn = () => {
     const { state } = this.props.location;
-    if (plotRoute.indexOf(state.en_name) !== -1) {
-      history.push({
-        pathname: "/chart/" + state.en_name,
-        state: {
-          project_id: state.project_id
-        }
-      });
-    } else {
-      handleFetchGet(`plottool/${cloudApi[state.en_name]}/${state.project_id}`)
-        .then(res => {
-          if (res.data.code === 2000) {
-            history.push({
-              pathname: "/chart/" + state.en_name,
-              state: {
-                img: res.data.result_list[0].png_file_path,
-                path: res.data.result_list[1].return_data_path,
-                params: res.data.result_list[2].para_list
-              }
-            });
-          } else {
-            message.warning(res.data.message);
-          }
-        })
-        .catch(err => {});
-    }
+    history.push({
+      pathname: "/chart/" + state.en_name,
+      state: {
+        project_id: state.project_id
+      }
+    });
   };
 
   //文件预览js(云图汇)
   previewjsFn = () => {
     const { state } = this.props.location;
     if (state) {
-      if (state.en_name == "InteHeatMap") {
-        history.push({
-          pathname: "/chart/" + state.en_name,
-          state: {
-            project_id: state.project_id
-          }
-        });
-      } else {
-        handleFetchGet(
-          `plottool/${cloudApi[state.en_name]}/${state.project_id}`
-        ).then(res => {
-          if (res.data.code === 2000) {
-            history.push({
-              pathname: "/chart/" + state.en_name,
-              state: {
-                project_id: state.project_id,
-                path: res.data.result_list[0].return_data_path,
-                params: res.data.result_list[1].para_list
-              }
-            });
-          } else {
-            message.warning(res.data.message);
-          }
-        });
-      }
+      handleFetchGet(
+        `plottool/${cloudApi[state.en_name]}/${state.project_id}`
+      ).then(res => {
+        if (res.data.code === 2000) {
+          history.push({
+            pathname: "/chart/" + state.en_name,
+            state: {
+              project_id: state.project_id,
+              path: res.data.result_list[0].return_data_path,
+              params: res.data.result_list[1].para_list
+            }
+          });
+        } else {
+          message.warning(res.data.message);
+        }
+      });
     }
   };
 
@@ -1525,19 +1041,13 @@ class EditableTable extends Component {
       folder_name: folder,
       folder_build_path: uploadPath || path
     };
-    handleFetchPostJson(api.buildFolder, params)
-      .then(res => {
-        let value = {
-          type: "directory",
-          path: uploadPath
-        };
-        if (type) {
-          this.getFileinfo();
-        } else {
-          this.projectAnalysisFile();
-        }
-      })
-      .catch(err => {});
+    handleFetchPostJson(api.buildFolder, params).then(() => {
+      if (type) {
+        this.getFileinfo();
+      } else {
+        this.projectAnalysisFile();
+      }
+    });
   };
 
   // 添加
@@ -1662,21 +1172,19 @@ class EditableTable extends Component {
 
   render() {
     let {
-      analysisColumns,
-      analysisData,
       uploadPath,
       data,
       uploadBool,
       image,
       getStatus,
       project_state,
-      traColumns,
-      traData
+      para_data,
+      para_column
     } = this.state;
     let { state } = this.props.location;
     // 监听checkbox变化
     const rowSelection = {
-      onChange: (selectedRowKeys, selectedRows) => {
+      onChange: selectedRowKeys => {
         this.setState({
           selectedRowKeys: selectedRowKeys
         });
@@ -1719,19 +1227,20 @@ class EditableTable extends Component {
           <PreviewInfo
             preview={{ path: this.state.previewPath, close: this.close }}
           />
-        ) : (
-          ""
-        )}
+        ) : null}
         {/* title */}
         <div className="title">
           {this.blankType || state ? (
             <BreadcrumbOwn
-              breadcrumb={breadcrumbType[this.blankType || state.type]}
-              goBack={goObj[this.blankType || state.type]}
+              breadcrumb={
+                state
+                  ? state.type == "plot"
+                    ? breadcrumbType.plot
+                    : breadcrumbType.analysis
+                  : breadcrumbType.analysis
+              }
             />
-          ) : (
-            ""
-          )}
+          ) : null}
         </div>
         {/* 项目详情img和id */}
         <div className="center">
@@ -1740,100 +1249,54 @@ class EditableTable extends Component {
               state && state.en_name ? state.en_name + " show" : " hide"
             }`}
           ></div>
-          <img
-            src={image || (state && state.img)}
-            className={`center-img${
-              image || (state && state.img) ? " show" : " hide"
-            }`}
-          />
-          <img
-            src={require("../../image/analysis_img.png")}
-            className={`center-img${
-              this.blankType === "technique" ||
-              this.blankType === "inner" ||
-              this.blankType === "common" ||
-              (state && !state.img && state.type === "technique")
-                ? " show"
-                : " hide"
-            }`}
-          />
-          <img
-            src={require("../../image/Trans.png")}
-            className={`center-img${
-              this.blankType === "tec_transcriptome" ||
-              this.blankType === "com_transcriptome" ||
-              this.blankType === "transcriptome" ||
-              (state && !state.img && state.type === "tec_transcriptome")
-                ? " show"
-                : " hide"
-            }`}
-          />
-          <img
-            src={require("../../image/BSAanalyze.png")}
-            className={`center-img${
-              this.blankType === "tec_bsaAnalysis" ||
-              this.blankType === "com_bsaAnalysis" ||
-              this.blankType === "bsaAnalysis" ||
-              (state && !state.img && state.type === "tec_bsaAnalysis")
-                ? " show"
-                : " hide"
-            }`}
-          />
+          {state && state.type == "plot" ? (
+            <img
+              src={image || (state && state.img)}
+              className={`center-img${
+                image || (state && state.img) ? " show" : " hide"
+              }`}
+            />
+          ) : (
+            <img
+              src={require(`../../image/${
+                image_list[
+                  (state && state.project_id.substr(0, 2)) ||
+                    (this.blankProjectId && this.blankProjectId.substr(0, 2))
+                ]
+              }.png`)}
+              className="center-img show"
+            />
+          )}
+
           <div className="center-item2">
             <div className="id">
               {this.blankProjectId || (state && state.project_id)}
             </div>
             <div className="status">
               <span className="status-item1">状态:</span>
-              {this.blankType === "technique" ||
-              this.blankType === "inner" ||
-              this.blankType === "common" ||
-              this.blankType === "transcriptome" ||
-              this.blankType === "com_transcriptome" ||
-              this.blankType === "tec_transcriptome" ||
-              this.blankType == "bsaAnalysis" ||
-              this.blankType === "com_bsaAnalysis" ||
-              this.blankType === "tec_bsaAnalysis" ||
-              (state &&
-                (state.type === "technique" ||
-                  state.type === "tec_transcriptome")) ? (
-                <span className={`status-item2${status[project_state].class}`}>
-                  {getStatus || (state && state.status)}
-                </span>
-              ) : state &&
-                (state.type === "bsaAnalysis" ||
-                  state.type === "tec_bsaAnalysis") ? (
-                <span className={`status-item2${status[project_state].class}`}>
-                  {getStatus || (state && state.status)}
-                </span>
-              ) : this.blankType || (state && project_state) ? (
-                <span className={`status-item2${status[project_state].class}`}>
-                  {getStatus || status[project_state].txt}
-                </span>
+              {state ? (
+                state.type == "plot" ? (
+                  <span
+                    className={`status-item2${status[project_state].class}`}
+                  >
+                    {status[project_state].txt}
+                  </span>
+                ) : (
+                  <span
+                    className={`status-item2${status[project_state].class}`}
+                  >
+                    {state.status}
+                  </span>
+                )
               ) : (
-                ""
+                <span className={`status-item2${status[project_state].class}`}>
+                  {getStatus}
+                </span>
               )}
             </div>
           </div>
-          {this.blankType === "inner" ||
-          this.blankType === "technique" ||
-          this.blankType === "common" ||
-          this.blankType === "transcriptome" ||
-          this.blankType === "com_transcriptome" ||
-          this.blankType === "tec_transcriptome" ||
-          this.blankType === "bsaAnalysis" ||
-          this.blankType === "com_bsaAnalysis" ||
-          this.blankType === "tec_bsaAnalysis" ||
-          (state &&
-            (state.type === "common" ||
-              state.type === "inner" ||
-              state.type === "technique" ||
-              state.type === "transcriptome" ||
-              state.type === "com_transcriptome" ||
-              state.type === "tec_transcriptome" ||
-              state.type === "com_bsaAnalysis" ||
-              state.type === "tec_bsaAnalysis" ||
-              state.type == "bsaAnalysis")) ? (
+          {allType.includes(this.blankType) ||
+          (state && allType.includes(state.type)) ? (
             <div
               onClick={this.resultPreviewTec}
               className={`center-item3${
@@ -1852,9 +1315,7 @@ class EditableTable extends Component {
             >
               {status[project_state].result}
             </div>
-          ) : (
-            ""
-          )}
+          ) : null}
         </div>
         {/* 项目数据、参数、励志 */}
         <div className="tab">
@@ -1916,13 +1377,8 @@ class EditableTable extends Component {
             </div>
             <div
               className={`btn-item3${
-                this.blankType === "technique" ||
-                this.blankType === "tec_transcriptome" ||
-                this.blankType == "tec_bsaAnalysis" ||
-                (state &&
-                  (state.type === "technique" ||
-                    state.type === "tec_transcriptome" ||
-                    state.type === "tec_bsaanalysis"))
+                (state && state.type.substr(0, 3) == "tec") ||
+                (this.blankType && this.blankType.substr(0, 3) == "tec")
                   ? " btn-upload"
                   : " hide"
               }`}
@@ -1940,17 +1396,7 @@ class EditableTable extends Component {
                       return false;
                     }
                   },
-                  customRequest: ({
-                    action,
-                    data,
-                    file,
-                    filename,
-                    headers,
-                    onError,
-                    onProgress,
-                    onSuccess,
-                    withCredentials
-                  }) => {
+                  customRequest: ({ file }) => {
                     let formData = new FormData();
                     formData.append(
                       "dest_diectory",
@@ -1974,7 +1420,7 @@ class EditableTable extends Component {
                           message.error(res.data.message);
                         }
                       })
-                      .catch(err => {
+                      .catch(() => {
                         message.error("上传失败，请重新上传！");
                       });
                   }
@@ -2029,91 +1475,45 @@ class EditableTable extends Component {
         </div>
         {/* 参数设置 */}
         <div className={`set${this.state.tab == 1 ? " show" : " hide"}`}>
-          <div
-            className={`set-item${
-              state && state.type === "plot" ? " show" : " hide"
-            }`}
-          >
-            {this.state.argArr.length != 0 ? (
-              this.state.argArr.map((item, index) => (
-                <div className="set-subtitle" key={item.en_name + index}>
-                  <div className="set-subtitle-item1">{item.ch_name}:</div>
-                  <div className="set-subtitle-item2">{item.value}</div>
-                </div>
-              ))
-            ) : (
+          {state && state.type == "plot" ? (
+            <div
+              className={`set-item${
+                state && state.type === "plot" ? " show" : " hide"
+              }`}
+            >
+              {/* {this.state.argArr.length != 0 ? (
+                this.state.argArr.map((item, index) => (
+                  <div className="set-subtitle" key={item.en_name + index}>
+                    <div className="set-subtitle-item1">{item.ch_name}:</div>
+                    <div className="set-subtitle-item2">{item.value}</div>
+                  </div>
+                ))
+              ) : ( */}
               <div>暂无数据</div>
-            )}
-          </div>
-          <div
-            className={`set-item${
-              (this.blankType && analysisType.indexOf(this.blankType) !== -1) ||
-              (state && analysisType.indexOf(state.type) !== -1)
-                ? " show"
-                : " hide"
-            }`}
-          >
-            {analysisData.length ? (
-              <Table
-                bordered
-                pagination={false}
-                columns={analysisColumns}
-                dataSource={analysisData}
-              />
-            ) : (
-              "暂无数据"
-            )}
-          </div>
-          <div
-            className={`set-item${
-              (this.blankType &&
-                transcriptomeType.indexOf(this.blankType) !== -1) ||
-              (state && transcriptomeType.indexOf(state.type) !== -1)
-                ? " show"
-                : " hide"
-            }`}
-          >
-            {traData.length ? (
-              <Table
-                columns={traColumns}
-                dataSource={traData}
-                bordered
-                pagination={false}
-                showHeader={false}
-                rowKey={(record, index) => `tableKey${index}`}
-              />
-            ) : (
-              "暂无数据"
-            )}
-          </div>
-
-          <div
-            className={`set-item${
-              (this.blankType && bsaType.indexOf(this.blankType) !== -1) ||
-              (state && bsaType.indexOf(state.type) !== -1)
-                ? " show"
-                : " hide"
-            }`}
-          >
-            {traData.length ? (
-              <Table
-                columns={traColumns}
-                dataSource={traData}
-                bordered
-                pagination={false}
-                showHeader={false}
-                rowKey={(record, index) => `tableKey${index}`}
-              />
-            ) : (
-              "暂无数据"
-            )}
-          </div>
+              {/* )} */}
+            </div>
+          ) : (
+            <div className="set-item show">
+              {para_data.length != 0 ? (
+                <Table
+                  bordered
+                  pagination={false}
+                  columns={para_column}
+                  dataSource={para_data}
+                  showHeader={false}
+                  rowKey={(record, index) => `tableKey${index}`}
+                />
+              ) : (
+                <div>暂无数据</div>
+              )}
+            </div>
+          )}
         </div>
         {/* 日志信息 */}
         <div className={`log${this.state.tab == 2 ? " show" : " hide"}`}>
           <div className="log-nodata">
             <div className="log-nodata-item">
-              <img src={require("../../image/nomail.png")} alt="" />
+              <img src={require("../../image/nomail.png")} />
               <div>没有任何信息！</div>
             </div>
           </div>

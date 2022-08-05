@@ -80,8 +80,7 @@ export const interacteRouter = [
   "MutuBoxPlot",
   "ScatterPlot",
   "InteAbundancePlot",
-  "InteStripBarplot",
-  "InteHeatMap"
+  "InteStripBarplot"
 ];
 
 //保留两位小数
@@ -430,56 +429,7 @@ export const getFileSuffix = name => {
 };
 
 // 复杂icon
-export const fontIconSymbolArr = [
-  'Circos图'
-  // "SwissProt",
-  // "StreamGraph",
-  // "CalendarPlot",
-  // "SunburstChart",
-  // "InteBreakBarplot",
-  // "PolarAreaPlot",
-  // "ActiveChordPlot",
-  // "InteOriHeatmap",
-  // "CylinderPlot",
-  // "ridgeline_Plot",
-  // "InteFunnelPlot",
-  // "InteConfLine",
-  // "PyramidDiagram",
-  // "HighBoxplot",
-  // "InteSunPlot",
-  // "BubblePlot",
-  // "NtgaleRosePlot",
-  // "RadialBarPlot",
-  // "SectorPlot",
-  // "RectangleTreePlot",
-  // "BulletPlot",
-  // "ParallelPlot",
-  // "PodsViolinPlot",
-  // "Surface3DPlot",
-  // "DensityPlot",
-  // "LineRegPlot",
-  // "RingPlot",
-  // "ErrorLinePlot",
-  // "PosNegBarplot",
-  // "LineChart",
-  // "NonLineRegPlot",
-  // "CircleStackPlot",
-  // "PolarScatterPlot",
-  // "ColorBubblePlot",
-  // "MultiAngleRadar",
-  // "StepPlot",
-  // "NestBarPlot",
-  // "PolarBoxPlot",
-  // "GanttPlot",
-  // "ColFacetPlot",
-  // "WafflePlot",
-  // "ParetoPlot",
-  // "PriSecPiePlot",
-  // "RectangleBoxPlot",
-  // "RoundStackBarPlot",
-  // "StackAreaPlot",
-  // "BackgroundBarplot"
-];
+export const fontIconSymbolArr = ["Circos图"];
 
 // 字体库名转换
 export const fontTransform = {
@@ -623,11 +573,10 @@ export const fontFatherArr = {
   Circos图: "icon-circos"
 };
 
-
 export const fontFamilyImgArr = [];
 export const fontFamilyImgObj = {
-  Circos图: require('./../image/circos.svg')
-}
+  Circos图: require("./../image/circos.svg")
+};
 
 // 匹配h1、h2标签、属性、内容
 export const h12 = /<h[12].*>.*<\/h[12]>/g;

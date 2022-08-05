@@ -27,17 +27,15 @@ export default class SecuritySet extends Component {
 
   //安全设置
   safePageFn = e => {
-    GETSERIALIZE(api.safePage)
-      .then(res => {
-        if (res.data.code === 2000) {
-          this.setState({
-            bind_wx: res.data.bind_wx,
-            tel: res.data.telephone,
-            email_state: res.data.email_state
-          });
-        }
-      })
-      .catch(err => {});
+    GETSERIALIZE(api.safePage).then(res => {
+      if (res.data.code === 2000) {
+        this.setState({
+          bind_wx: res.data.bind_wx,
+          tel: res.data.telephone,
+          email_state: res.data.email_state
+        });
+      }
+    });
   };
 
   //去子页面
@@ -81,7 +79,6 @@ export default class SecuritySet extends Component {
             <span className="title-item2">/</span>
             <span className="title-item3">安全设置</span>
           </div>
-          {/* <div className="title">安全设置</div>   */}
           {/* 安全程度 */}
           <div className="safe">
             <div className="safe-item1">账号安全程度</div>

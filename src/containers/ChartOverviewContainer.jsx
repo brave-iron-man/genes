@@ -86,61 +86,55 @@ class ChartOverviewContainer extends Component {
 
   // 绘图工具总览 + 筛选 + 搜索
   dashboardFn = (params, type, searchValue) => {
-    handleFetchGet(`${api.dashboard}?${params}`)
-      .then(res => {
-        let obj = {};
-        if (res.status === 200) {
-          if (type === "time") {
-            obj = {
-              data: res.data
-            };
-            this.props.showPlotToolAction(res.data);
-          } else {
-            obj = {
-              plotData: res.data,
-              dataVisible: !res.data.length
-            };
-          }
-          if (type === "search") {
-            handleFetchPostJson(api.plot_words, {
-              words: searchValue
-            })
-              .then(({ data }) => {})
-              .catch(err => {});
-          }
+    handleFetchGet(`${api.dashboard}?${params}`).then(res => {
+      let obj = {};
+      if (res.status === 200) {
+        if (type === "time") {
+          obj = {
+            data: res.data
+          };
+          this.props.showPlotToolAction(res.data);
         } else {
-          if (type === "time") {
-            this.props.showPlotToolAction([]);
-          } else {
-            dataVisible = {
-              dataVisible: false
-            };
-          }
+          obj = {
+            plotData: res.data,
+            dataVisible: !res.data.length
+          };
         }
-        this.setState(obj);
-      })
-      .catch(err => {});
+        if (type === "search") {
+          handleFetchPostJson(api.plot_words, {
+            words: searchValue
+          });
+        }
+      } else {
+        if (type === "time") {
+          this.props.showPlotToolAction([]);
+        } else {
+          dataVisible = {
+            dataVisible: false
+          };
+        }
+      }
+      this.setState(obj);
+    });
   };
 
   // 点赞
   thumbsUpFn = (params, search) => {
-    handleFetchPut(`${api.thumbs_up}?${search}`, params)
-      .then(res => {
-        let obj = {};
-        if (res.status === 200) {
-          obj = {
-            plotData: res.data,
-            dataVisible: !!res.data.length
-          };
-        } else {
-          obj = {
-            plotData: [],
-            dataVisible: false
-          };
-        }
-        this.setState(obj);
-      })
-      .catch(err => {});
+    handleFetchPut(`${api.thumbs_up}?${search}`, params).then(res => {
+      let obj = {};
+      if (res.status === 200) {
+        obj = {
+          plotData: res.data,
+          dataVisible: !!res.data.length
+        };
+      } else {
+        obj = {
+          plotData: [],
+          dataVisible: false
+        };
+      }
+      this.setState(obj);
+    });
   };
 
   //显示隐藏云端文件
@@ -248,7 +242,7 @@ class ChartOverviewContainer extends Component {
         <BackendNav props={this.props} type="chart" isShow={true} />
         {/* 侧边栏 */}
         <div className="left-nav-box">
-          {data.length ? <LeftNavChart props={this.props} data={data} /> : ""}
+          {data.length ? <LeftNavChart props={this.props} data={data} /> : null}
         </div>
         {/* 展示绘图内容 */}
         <methodsContext.Provider
@@ -273,19 +267,15 @@ class ChartOverviewContainer extends Component {
         {/* 云端文件 */}
         {cloudState ? (
           <CloudFile type={fileType} cloudFile={this.cloudFn} />
-        ) : (
-          ""
-        )}
+        ) : null}
         {/* 未登录弹框 */}
-        {visibleState ? <Loginpopup showPopup={this.showPopupFn} /> : ""}
+        {visibleState ? <Loginpopup showPopup={this.showPopupFn} /> : null}
         {/* 通知弹框 */}
         {notify ? (
           <OwnNotification
             notify={{ ...notification, notifyFn: this.notifyFn }}
           />
-        ) : (
-          ""
-        )}
+        ) : null}
         {/* 放大 */}
         <div
           onClick={this.zoomOut}
@@ -298,13 +288,13 @@ class ChartOverviewContainer extends Component {
   }
 }
 
-const mapStateToProps = (state, ownProps) => {
+const mapStateToProps = state => {
   return {
     data: state.menuData.data || []
   };
 };
 
-const mapDispatchToProps = (dispatch, ownProps) => {
+const mapDispatchToProps = dispatch => {
   return {
     showPlotToolAction: bindActionCreators(showPlotTool, dispatch)
   };

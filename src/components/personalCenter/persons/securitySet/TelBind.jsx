@@ -66,7 +66,7 @@ export default class EmailBind extends Component {
   };
 
   //手机验证码聚焦
-  verifyFocus = e => {
+  verifyFocus = () => {
     this.setState({
       err: ""
     });
@@ -113,9 +113,7 @@ export default class EmailBind extends Component {
   msgVerify = () => {
     if (this.state.timeState === 1) return;
     this.verifyBtn();
-    GETSERIALIZE(api.sendConfirmMcode)
-      .then(res => {})
-      .catch(err => {});
+    GETSERIALIZE(api.sendConfirmMcode);
   };
 
   // 下一步
@@ -140,30 +138,24 @@ export default class EmailBind extends Component {
       mess_code: this.state.verify
     };
 
-    handleFetchPostJson(api.confirmMessCode, params)
-      .then(res => {
-        if (res.data.code !== 2000) {
-          this.setState({
-            err: res.data.message,
-            verify: "",
-            vState: 0,
-            confirmCode: false
-          });
-        } else {
-          this.setState({
-            vState: 2,
-            confirmCode: false,
-            timeState: 0,
-            count: 60
-          });
-          clearInterval(this.state.timer);
-        }
-      })
-      .catch(err => {
-        // this.setState({
-        //   confirmCode: false
-        // });
-      });
+    handleFetchPostJson(api.confirmMessCode, params).then(res => {
+      if (res.data.code !== 2000) {
+        this.setState({
+          err: res.data.message,
+          verify: "",
+          vState: 0,
+          confirmCode: false
+        });
+      } else {
+        this.setState({
+          vState: 2,
+          confirmCode: false,
+          timeState: 0,
+          count: 60
+        });
+        clearInterval(this.state.timer);
+      }
+    });
   };
 
   // 手机聚焦
@@ -248,13 +240,11 @@ export default class EmailBind extends Component {
   telVerifyBtn = e => {
     if (!this.state.tState || this.state.timeState === 1) return;
     this.verifyBtn();
-    GETSERIALIZE(api.sendModifyMobile, this.state.tel)
-      .then(res => {})
-      .catch(err => {});
+    GETSERIALIZE(api.sendModifyMobile, this.state.tel);
   };
 
   //修改手机号
-  modifyMobileFn = e => {
+  modifyMobileFn = () => {
     if (!this.state.tState) {
       this.setState({
         telErr: "请输入正确的手机号",
@@ -276,28 +266,26 @@ export default class EmailBind extends Component {
       new_mobile: this.state.tel,
       mess_code: this.state.telVerify
     };
-    handleFetchPatch(api.modifyMobile, params)
-      .then(res => {
-        if (res.data && res.data.code !== 2000) {
-          this.setState({
-            resErr: res.data.message,
-            telVerify: "",
-            tvState: 0
-          });
-        } else {
-          clearInterval(this.state.timer);
-          this.setState(
-            {
-              vState: 3,
-              count: 3
-            },
-            () => {
-              this.verifyBtn();
-            }
-          );
-        }
-      })
-      .catch(err => {});
+    handleFetchPatch(api.modifyMobile, params).then(res => {
+      if (res.data && res.data.code !== 2000) {
+        this.setState({
+          resErr: res.data.message,
+          telVerify: "",
+          tvState: 0
+        });
+      } else {
+        clearInterval(this.state.timer);
+        this.setState(
+          {
+            vState: 3,
+            count: 3
+          },
+          () => {
+            this.verifyBtn();
+          }
+        );
+      }
+    });
   };
 
   render() {

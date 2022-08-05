@@ -5,11 +5,7 @@ import { IconFont } from "../../common/IconFontComponent";
 const PotentialIntroduce = () => {
   return (
     <div className="analysis-container">
-      <HeaderComponent
-        firstTitle="功能潜能预测"
-        secondTitle="分析介绍"
-        // detail={{ ...this.props.param_data.callbackParams }}
-      />
+      <HeaderComponent firstTitle="功能潜能预测" secondTitle="分析介绍" />
       <div className="analysis-content">
         <div className="modal-content">
           <div className="introduce-title">

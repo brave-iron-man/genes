@@ -168,7 +168,6 @@ class CorrelationPlot extends Component {
       max_x_length: 0,
       group_max_length: 0,
       renameArr: [],
-      is_group: false,
       category_color: [],
       category_color_group: [],
       modalVisible: false,
@@ -269,7 +268,7 @@ class CorrelationPlot extends Component {
         });
         margin.right = max_length * 10 + group_max_length * 16 + 100;
         margin.bottom = max_x_length * 10 + 80;
-        chartParam.show_group = dataJson.group.length == 0 ? "0" : "1";
+
         this.setState(
           {
             ...param,
@@ -294,11 +293,8 @@ class CorrelationPlot extends Component {
             max_x_length: max_x_length,
             group_max_length: group_max_length,
             renameArr: data.xLabel,
-            chartParam: chartParam,
             isFontweight: true,
-            isFontweight2: true,
-            is_group: dataJson.group.length == 0 ? true : false,
-            groupHeight: dataJson.group.length == 0 ? -2 : 20
+            isFontweight2: true
           },
           () => {
             this.resizeChange();
@@ -536,8 +532,6 @@ class CorrelationPlot extends Component {
 
         margin.right = max_length * 10 + group_max_length * 16 + 100;
         margin.bottom = max_x_length * 10 + 80;
-        let chartParam = this.state.chartParam;
-        chartParam.show_group = dataJson.group.length == 0 ? "0" : "1";
         this.setState(
           {
             yLines: data.yLabel,
@@ -551,9 +545,6 @@ class CorrelationPlot extends Component {
             max_x_length: max_x_length,
             group_max_length: group_max_length,
             renameArr: data.xLabel,
-            chartParam: chartParam,
-            is_group: dataJson.group.length == 0 ? true : false,
-            groupHeight: dataJson.group.length == 0 ? -2 : 20,
             dataSource: data1.data,
             columns: data1.columns,
             dataSource2: data2.data,
@@ -700,8 +691,6 @@ class CorrelationPlot extends Component {
         });
         margin.right = max_length * 10 + group_max_length * 16 + 100;
         margin.bottom = max_x_length * 10 + 80;
-        let chartParam = this.state.chartParam;
-        chartParam.show_group = dataJson.group.length == 0 ? "0" : "1";
         this.setState(
           {
             yLines: data.yLabel,
@@ -715,9 +704,6 @@ class CorrelationPlot extends Component {
             max_x_length: max_x_length,
             group_max_length: group_max_length,
             renameArr: data.xLabel,
-            chartParam: chartParam,
-            is_group: dataJson.group.length == 0 ? true : false,
-            groupHeight: dataJson.group.length == 0 ? -2 : 20,
             submitState: 1,
             submitTxt: "提交绘图",
             tab: 1,
@@ -742,6 +728,7 @@ class CorrelationPlot extends Component {
 
   updateFn = debounceOther(() => {
     const { isParameter, margin } = this.state;
+    this.saveArg();
     handleFetchPut(cloudApi.InteCorMap, this.paramsFn(false)).then(res => {
       if (res.data.code === 2000) {
         this.state.project_id = res.data.project_id;
@@ -772,10 +759,6 @@ class CorrelationPlot extends Component {
         });
         margin.right = max_length * 10 + group_max_length * 16 + 100;
         margin.bottom = max_x_length * 10 + 80;
-        let chartParam = this.state.chartParam;
-        if (isParameter) {
-          chartParam.show_group = dataJson.group.length == 0 ? "0" : "1";
-        }
         this.setState(
           {
             yLines: data.yLabel,
@@ -789,14 +772,10 @@ class CorrelationPlot extends Component {
             max_x_length: max_x_length,
             group_max_length: group_max_length,
             renameArr: data.xLabel,
-            chartParam: chartParam,
-            is_group: dataJson.group.length == 0 ? true : false,
-            groupHeight: dataJson.group.length == 0 ? -2 : 20,
             submitState: 1,
             tab: 1
           },
           () => {
-            this.saveArg();
             if (isParameter) {
               this.resizeChange("color_name");
             }
@@ -835,7 +814,6 @@ class CorrelationPlot extends Component {
       fileState2: stateValue.fileState2,
       submitState: stateValue.submitState,
       project_id: stateValue.project_id,
-      is_group: stateValue.is_group,
       margin: stateValue.margin,
       plot_file_path: stateValue.plot_file_path,
       plot_file_path2: stateValue.plot_file_path2,
@@ -872,13 +850,8 @@ class CorrelationPlot extends Component {
   };
 
   formValueChange = (value, name, param, types) => {
-    const {
-      chartParam,
-      themeParam,
-      xaxisParam,
-      yaxisParam,
-      parameterParam
-    } = this.state;
+    const { chartParam, themeParam, xaxisParam, yaxisParam, parameterParam } =
+      this.state;
     if (param == "chartParam") {
       chartParam[name] = value;
       if (name == "show_name") {
@@ -1025,14 +998,7 @@ class CorrelationPlot extends Component {
       }
     );
     if (name === "show_group") {
-      this.setState(
-        {
-          groupHeight: e === "1" ? 20 : -2
-        },
-        () => {
-          this.drawChart();
-        }
-      );
+      this.resizeChange();
     } else {
       d3.select(".yLabels-container")
         .selectAll("text")
@@ -1146,7 +1112,7 @@ class CorrelationPlot extends Component {
       category_color_group,
       category_color
     } = this.state;
-
+    this.state.groupHeight = chartParam.show_group == "0" ? -2 : 20;
     this.state.backup_xLines = [];
     this.state.backup_yLines = [];
     /*
@@ -2486,8 +2452,7 @@ class CorrelationPlot extends Component {
                     radioArr: [
                       { name: "是", value: "1" },
                       { name: "否", value: "0" }
-                    ],
-                    disabled: this.state.is_group
+                    ]
                   }}
                 />
                 <ChartColorSelect

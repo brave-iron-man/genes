@@ -6,7 +6,6 @@ import {
   Icon,
   Tree,
   Checkbox,
-  Progress,
   Modal,
   Switch
 } from "antd";
@@ -61,7 +60,6 @@ const stateClass = {
 
 const lRe = /^((0(\.[0-9]{0,3})?)?|1)$/;
 const fcRe = /^(([1-9][0-9]?)?|([1-9][0-9]?)(\.?|(\.[0-9])?)|100)$/;
-// const fcRe = /^(([1-9][0-9]?)?|100)$/;
 const treeData = [
   {
     title: "表达量分析",
@@ -132,12 +130,6 @@ const tableColumns = [
     key: "start_time",
     sorter: true
   },
-  // {
-  //   title: "结束时间",
-  //   dataIndex: "end_time",
-  //   key: "end_time",
-  //   sorter: true
-  // },
   {
     title: "记录是否删除",
     dataIndex: "is_delete",
@@ -229,7 +221,6 @@ export default class IntelligentAnalysis extends Component {
     this.intelligentAnalysisPubSub = PubSub.subscribe(
       "analysisTaskState",
       (type, data) => {
-        console.log(456);
         if (data.type === "intelligent") {
           let arr = this.state.dataSource.filter(
             item => !(item.status === "successful" || item.status === "failed")
@@ -242,10 +233,6 @@ export default class IntelligentAnalysis extends Component {
     );
 
     this.guidePage();
-
-    // $(window).on("scroll", () => {
-    //   console.log($(document).scrollTop());
-    // });
   }
   componentWillUnmount() {
     clearTimeout(intelligentMainTimer);
@@ -361,7 +348,6 @@ export default class IntelligentAnalysis extends Component {
             </span>
           );
           this.setState({
-            // activeKey: "2",
             submitRecord: data.record
           });
           this.records();
@@ -387,16 +373,13 @@ export default class IntelligentAnalysis extends Component {
   recordInfoDel = type => {
     let { chapters_params, dataSource, recordsArr, recordValue, delRecord } =
       this.state;
-    // if (chapters_params.length !== dataSource.length) {
-    //   message.warning("分析进行中，无法删除，请稍后重试！");
-    //   return;
-    // }
+
     this.setState({
       delVisible: false
     });
     if (type === "onCancel") return;
-    handleFetchDelete(api.record_info + "?record=" + delRecord)
-      .then(({ data }) => {
+    handleFetchDelete(api.record_info + "?record=" + delRecord).then(
+      ({ data }) => {
         if (data.code === 2000) {
           message.success("删除成功！");
           let arr = recordsArr.filter(item => item !== delRecord);
@@ -415,15 +398,15 @@ export default class IntelligentAnalysis extends Component {
         } else {
           message.error(data.message);
         }
-      })
-      .catch(err => {});
+      }
+    );
   };
 
   // 记录列表
   records = type => {
     let { submitRecord } = this.state;
-    handleFetchGet(api.records + "?project_id=" + this.state.project_id)
-      .then(({ data }) => {
+    handleFetchGet(api.records + "?project_id=" + this.state.project_id).then(
+      ({ data }) => {
         if (data.code === 2000) {
           let record = data.record_list.length
             ? submitRecord
@@ -445,29 +428,27 @@ export default class IntelligentAnalysis extends Component {
             this.analysisList(record);
           }
         }
-      })
-      .catch(err => {});
+      }
+    );
   };
 
   // 参数内容
   record_info = record => {
-    handleFetchGet(api.record_info + "?record=" + record)
-      .then(({ data }) => {
-        if (data.code === 2000) {
-          this.setState({
-            jmap_params: data.record_info.map_detail,
-            treat_params: data.record_info.map,
-            method_params: data.record_info.method,
-            FC_params: data.record_info.FC,
-            sigMethod_params: data.record_info.sigMethod,
-            sigLevel_params: data.record_info.sigLevel,
-            compare_detail_params: data.record_info.compare_detail || [],
-            compare_name_params: data.record_info.compare_name,
-            chapters_params: data.record_info.chapters
-          });
-        }
-      })
-      .catch(err => {});
+    handleFetchGet(api.record_info + "?record=" + record).then(({ data }) => {
+      if (data.code === 2000) {
+        this.setState({
+          jmap_params: data.record_info.map_detail,
+          treat_params: data.record_info.map,
+          method_params: data.record_info.method,
+          FC_params: data.record_info.FC,
+          sigMethod_params: data.record_info.sigMethod,
+          sigLevel_params: data.record_info.sigLevel,
+          compare_detail_params: data.record_info.compare_detail || [],
+          compare_name_params: data.record_info.compare_name,
+          chapters_params: data.record_info.chapters
+        });
+      }
+    });
   };
 
   // 任务列表
@@ -551,7 +532,7 @@ export default class IntelligentAnalysis extends Component {
           );
         }
       })
-      .catch(err => {
+      .catch(() => {
         this.setState({
           reload: false
         });
@@ -562,15 +543,13 @@ export default class IntelligentAnalysis extends Component {
   guidePage = () => {
     handleFetchPostJson(api.guide_page, {
       page: "auto_trans"
-    })
-      .then(({ data }) => {
-        if (data.code === 2000) {
-          this.setState({
-            submitState: !!data.tag
-          });
-        }
-      })
-      .catch(err => {});
+    }).then(({ data }) => {
+      if (data.code === 2000) {
+        this.setState({
+          submitState: !!data.tag
+        });
+      }
+    });
   };
 
   // 一键分析记录页引导
@@ -580,8 +559,6 @@ export default class IntelligentAnalysis extends Component {
         if (data.code === 2000) {
           this.setState({
             activeKey: "2",
-            // paramsCollapse: false,
-            // recordState: true,
             paramsCollapse: !data.tag,
             recordState: !!data.tag
           });
@@ -592,20 +569,9 @@ export default class IntelligentAnalysis extends Component {
 
   // 提交分析、分析记录切换
   tabsChange = key => {
-    let { dataSource, chapters_params, recordValue } = this.state;
     this.setState({
       activeKey: key
     });
-
-    // if (key === "2") {
-    //   if (
-    //     recordValue &&
-    //     chapters_params.length &&
-    //     dataSource.length !== chapters_params.length
-    //   ) {
-    //     this.analysisList(recordValue);
-    //   }
-    // }
   };
 
   // 分析内容选择
@@ -641,8 +607,7 @@ export default class IntelligentAnalysis extends Component {
   saveAnalysisSet = params => {
     if (!params) return;
     let smap = [];
-    let { arr, ...other } = params;
-    let { compareDetailAll } = this.state;
+    let { arr } = params;
     arr.forEach(item => {
       if (item.status) {
         item.list.forEach(val => {
@@ -656,11 +621,8 @@ export default class IntelligentAnalysis extends Component {
       smap,
       resultArr: arr
     });
-    // if (compareDetailAll.length) {
-    //   this.switchCompareDetail(params.treat);
-    // } else {
+
     this.getCompareDetail(params.treat);
-    // }
   };
 
   // 获取比较方案数据
@@ -975,11 +937,9 @@ export default class IntelligentAnalysis extends Component {
                     {...{
                       app_type: "trans",
                       newPlan: newPlan,
-                      // chapter: chapter,
                       delHide: true,
                       intelligent: true,
                       createPlan: this.createPlan,
-                      // long_chapter: long_chapter,
                       project_id: project_id,
                       recordValue: "origin",
                       saveAnalysisSet: this.saveAnalysisSet,
@@ -988,12 +948,12 @@ export default class IntelligentAnalysis extends Component {
                   />
                   <IntelligenteAlternativeScheme
                     labelName="比较方案"
-                    labelNameStyle={{marginRight: 4}}
+                    labelNameStyle={{ marginRight: 4 }}
                     showNewGroup={this.showNewGroup}
                     selectValue={compare_name}
                     selectArr={compareDetailSelect}
                     displayArr={compare_detail}
-                    alternativeContainer={{marginTop: 10}}
+                    alternativeContainer={{ marginTop: 10 }}
                     alternativeChange={this.alternativeChange}
                   />
                   <NewComparisonScheme
@@ -1231,21 +1191,6 @@ export default class IntelligentAnalysis extends Component {
                 </div>
                 <div className="iapctv-box-footer">
                   <div className="iapctv-box-progress">
-                    {/* <span className="iapctvb-progress">当前进度</span>
-                    <Progress
-                      strokeLinecap="square"
-                      showInfo={false}
-                      percent={
-                        (dataSource.length / chapters_params.length) * 100
-                      }
-                      className="iapctvb-progress-value"
-                    />
-                    <span className="iapctvb-progress-finish">
-                      已完成
-                      <span className="iapctvbp-finish-percent">
-                        {dataSource.length}/{chapters_params.length}
-                      </span>
-                    </span> */}
                     <div
                       className={`iapctvb-progress-reload ${
                         analysisState ? " iapctvb-progress-reload--finish" : ""
@@ -1267,16 +1212,6 @@ export default class IntelligentAnalysis extends Component {
                       />
                       刷新表格
                     </div>
-                    {/* <div
-                      className="iapctvb-progress-auto"
-                      onClick={this.intelligentCheckbox}
-                    >
-                      <Checkbox
-                        checked={intelligentRefresh}
-                        className="iapctvbp-auto-checkbox"
-                      />
-                      自动更新列表
-                    </div> */}
                   </div>
                   <Table
                     bordered

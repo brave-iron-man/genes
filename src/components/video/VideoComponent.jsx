@@ -172,12 +172,9 @@ class VideoInputUpload extends Component {
           type: "local",
           path: "视频上传中"
         });
-        console.log("addFileSuccess: " + uploadInfo.file.name);
       },
       // 开始上传
       onUploadstarted: uploadInfo => {
-        console.log(uploadInfo);
-        console.log(uploadInfo.videoId);
         // 如果是 UploadAuth 上传方式, 需要调用 uploader.setUploadAuthAndAddress 方法
         // 如果是 UploadAuth 上传方式, 需要根据 uploadInfo.videoId是否有值，调用点播的不同接口获取uploadauth和uploadAddress
         // 如果 uploadInfo.videoId 有值，调用刷新视频上传凭证接口，否则调用创建视频上传凭证接口
@@ -203,34 +200,23 @@ class VideoInputUpload extends Component {
           video_name: this.props.nameValue,
           file_name: uploadInfo.file.name,
           video_intro: this.props.introduce
-        })
-          .then(({ data }) => {
-            if (data.code === 2000 && data.upload_auth.UploadAuth) {
-              uploader.setUploadAuthAndAddress(
-                uploadInfo,
-                data.upload_auth.UploadAuth,
-                data.upload_auth.UploadAddress,
-                data.upload_auth.VideoId
-              );
+        }).then(({ data }) => {
+          if (data.code === 2000 && data.upload_auth.UploadAuth) {
+            uploader.setUploadAuthAndAddress(
+              uploadInfo,
+              data.upload_auth.UploadAuth,
+              data.upload_auth.UploadAddress,
+              data.upload_auth.VideoId
+            );
+          } else {
+            if (data.code === 2000) {
+              message.error("获取上传地址和凭证失败！");
             } else {
-              if (data.code === 2000) {
-                message.error("获取上传地址和凭证失败！");
-              } else {
-                message.error(res.data.message);
-              }
+              message.error(res.data.message);
             }
-          })
-          .catch(err => {});
-        console.log(
-          "onUploadStarted:" +
-            uploadInfo.file.name +
-            ", endpoint:" +
-            uploadInfo.endpoint +
-            ", bucket:" +
-            uploadInfo.bucket +
-            ", object:" +
-            uploadInfo.object
-        );
+          }
+        });
+
         // } else {
         // 如果videoId有值，根据videoId刷新上传凭证
         // https://help.aliyun.com/document_detail/55408.html?spm=a2c4g.11186623.6.630.BoYYcY
@@ -252,23 +238,12 @@ class VideoInputUpload extends Component {
       },
       // 文件上传成功
       onUploadSucceed: uploadInfo => {
-        console.log(uploadInfo);
         this.props.selectFile({
           type: "local",
           path: uploadInfo.file.name,
           videoId: uploadInfo.videoId
         });
         message.success("本地视频上传完成！");
-        console.log(
-          "onUploadSucceed: " +
-            uploadInfo.file.name +
-            ", endpoint:" +
-            uploadInfo.endpoint +
-            ", bucket:" +
-            uploadInfo.bucket +
-            ", object:" +
-            uploadInfo.object
-        );
       },
       // 文件上传失败
       onUploadFailed: (uploadInfo, code, message) => {
@@ -276,14 +251,6 @@ class VideoInputUpload extends Component {
         this.props.selectFile({
           type: "local"
         });
-        console.log(
-          "onUploadFailed: file:" +
-            uploadInfo.file.name +
-            ",code:" +
-            code +
-            ", message:" +
-            message
-        );
       },
       // 取消文件上传
       onUploadCanceled: (uploadInfo, code, message) => {
@@ -291,26 +258,9 @@ class VideoInputUpload extends Component {
         this.props.selectFile({
           type: "local"
         });
-        console.log(
-          "Canceled file: " +
-            uploadInfo.file.name +
-            ", code: " +
-            code +
-            ", message:" +
-            message
-        );
       },
       // 文件上传进度，单位：字节, 可以在这个函数中拿到上传进度并显示在页面上
       onUploadProgress: (uploadInfo, totalSize, progress) => {
-        console.log(
-          "onUploadProgress:file:" +
-            uploadInfo.file.name +
-            ", fileSize:" +
-            totalSize +
-            ", percent:" +
-            Math.ceil(progress * 100) +
-            "%"
-        );
         // let progressPercent = Math.ceil(progress * 100);
         // self.authProgress = progressPercent
       },
@@ -320,7 +270,7 @@ class VideoInputUpload extends Component {
         this.props.selectFile({
           type: "local"
         });
-        console.log(uploadInfo);
+
         // 上传大文件超时, 如果是上传方式一即根据 UploadAuth 上传时
         // 需要根据 uploadInfo.videoId 调用刷新视频上传凭证接口(https://help.aliyun.com/document_detail/55408.html)重新获取 UploadAuth
         // 然后调用 resumeUploadWithAuth 方法, 这里是测试接口, 所以我直接获取了 UploadAuth
@@ -336,10 +286,7 @@ class VideoInputUpload extends Component {
         // });
       },
       // 全部文件上传结束
-      onUploadEnd: uploadInfo => {
-        console.log("onUploadEnd: uploaded all the files");
-        console.log(uploadInfo);
-      }
+      onUploadEnd: uploadInfo => {}
     });
     return uploader;
   };
@@ -677,12 +624,6 @@ class VideoCover extends Component {
                         let image = new Image();
                         image.src = event.target.result;
                         image.onload = () => {
-                          console.log(
-                            "图片的宽度为" +
-                              image.width +
-                              ",长度为" +
-                              image.height
-                          );
                           this.form.reset();
                           if (image.width < width || image.height < height) {
                             message.error(
@@ -961,8 +902,6 @@ class AddCatalog extends Component {
 
   // 判断条件
   conditionFn = (arr, value) => {
-    console.log(arr);
-    console.log(value);
     if (!value) {
       return true;
     } else if (arr.indexOf(value) !== -1) {

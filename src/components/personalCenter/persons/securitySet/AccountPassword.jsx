@@ -43,7 +43,7 @@ export default class AccountPassword extends Component {
   }
 
   //回到安全设置
-  goBack = e => {
+  goBack = () => {
     history.goBack();
   };
 
@@ -125,12 +125,10 @@ export default class AccountPassword extends Component {
   };
 
   //发送验证码接口
-  sendModifyPassFn = e => {
+  sendModifyPassFn = () => {
     if (this.state.timeState === 1) return;
     this.verifyBtn();
-    GETSERIALIZE(api.sendModifyPass)
-      .then(res => {})
-      .catch(err => {});
+    GETSERIALIZE(api.sendModifyPass);
   };
 
   // 密码聚焦
@@ -350,7 +348,7 @@ export default class AccountPassword extends Component {
           this.props.args.notifyFn(1);
         }
       })
-      .catch(err => {
+      .catch(() => {
         this.setState({
           success: true
         });

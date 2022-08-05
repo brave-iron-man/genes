@@ -7,20 +7,15 @@ import { history } from "./../../../App";
 import store from "../../../redux/config/Store";
 import { IconFont } from "../../common/IconFontComponent";
 import { expression_data } from "../../../utils/collapseData";
-import { sequenceLength_data } from "../../../utils/collapseData";
-import { customPanelStyle, downloadImg } from "../../../utils/utils";
+import { customPanelStyle } from "../../../utils/utils";
 import AnalysisSetComponent from "../../common/AnalysisSetComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
-import SelectedIcon from "../../common/analysisCommon/SelectedIconComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import TranscriptomeHeaderComponent from "../../common/analysisCommon/TranscriptomeHeaderComponent";
 import {
-  SelectComponent,
-  CheckboxComponent,
-  RadioWordwrap,
   ColpickComponent,
   IconFoldComponent,
   MultiCheckboxComponent
@@ -32,7 +27,7 @@ import {
   debounce,
   removeColPickMethod
 } from "../../../utils/tableMethods";
-import { handleFetchPostJson, handleFetchPost } from "../../../request/request";
+import { handleFetchPostJson } from "../../../request/request";
 import api from "../../../fetch/transcriptome";
 import {
   StorageReport,
@@ -113,7 +108,6 @@ const padding = {
   left: 20,
   right: 20
 };
-const barPaddingArr = [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4];
 const long_chapter = "4_expression/4.1_expression";
 const chapter = "expression";
 
@@ -348,9 +342,9 @@ class ExpressionComponent extends Component {
       treat: treat,
       arr: resultArr
     };
-    arr = arr.filter((item, index) => item.status === true);
-    arr.forEach((item, index) => {
-      item.list.forEach((val, i) => {
+    arr = arr.filter(item => item.status === true);
+    arr.forEach(item => {
+      item.list.forEach(val => {
         if (val.status) {
           smap.push(val.value);
         }
@@ -425,22 +419,13 @@ class ExpressionComponent extends Component {
       .attr("id", "svg-express");
 
     // 主标题
-    let themeTitle = svg
-      .append("g")
-      .append("text")
-      .attr("class", "theme");
+    let themeTitle = svg.append("g").append("text").attr("class", "theme");
 
     // Y轴标题
-    let yTitle = svg
-      .append("g")
-      .append("text")
-      .attr("class", "y-title");
+    let yTitle = svg.append("g").append("text").attr("class", "y-title");
 
     // X轴标题
-    let xTitle = svg
-      .append("g")
-      .append("text")
-      .attr("class", "x-title");
+    let xTitle = svg.append("g").append("text").attr("class", "x-title");
 
     // 上部柱状图X轴
     let xAxisCall = svg.append("g").attr("class", "bar-xaxis");
@@ -460,10 +445,7 @@ class ExpressionComponent extends Component {
     // 高亮圆圈
     let circleLightBox = svg.append("g").attr("class", "circle-highlight-box");
     // 样品名
-    let sample = svg
-      .append("g")
-      .attr("class", "sample-box")
-      .attr("opacity", 0);
+    let sample = svg.append("g").attr("class", "sample-box").attr("opacity", 0);
 
     // 底部左侧条形图X轴
     let vxAxisCall = svg.append("g").attr("class", "v-xaxis");
@@ -473,16 +455,8 @@ class ExpressionComponent extends Component {
 
   // 更新绘图
   updateDraw = () => {
-    let {
-      width,
-      height,
-      barCircle,
-      barSample,
-      chartSet,
-      themeSet,
-      xAxisSet,
-      yAxisSet
-    } = this.state;
+    let { width, height, barCircle, barSample, xAxisSet, yAxisSet } =
+      this.state;
     this.themeFn();
     this.yAxisFn();
     this.xAxisFn();
@@ -536,12 +510,14 @@ class ExpressionComponent extends Component {
     d3.select(".v-xaxis")
       .attr(
         "transform",
-        `translate(${padding.left + bottomWidthDis}, ${height +
+        `translate(${padding.left + bottomWidthDis}, ${
+          height +
           dis -
           padding.bottom -
           this.xTitleHeight -
           bottomHeightDis -
-          axisDis})`
+          axisDis
+        })`
       )
       .call(vxAxis);
 
@@ -553,7 +529,6 @@ class ExpressionComponent extends Component {
     this.dif =
       (this.bottomHeight - bottomHeightDis) / barSample.length / 2 / 2 - this.r;
 
-    let topMinY = d3.min(barCircle, d => d.value);
     let topMaxY = d3.max(barCircle, d => d.value);
     let yDomain = [0, topMaxY + topMaxY * 0.1];
 
@@ -562,10 +537,7 @@ class ExpressionComponent extends Component {
       .domain([0, barCircle.length * 2])
       .range([0, this.rightWidth]);
 
-    this.yScale = d3
-      .scaleLinear()
-      .domain(yDomain)
-      .range([this.topHeight, 0]);
+    this.yScale = d3.scaleLinear().domain(yDomain).range([this.topHeight, 0]);
 
     let xAxisBar = d3.axisBottom(this.xScale).tickSizeOuter(-this.topHeight);
 
@@ -574,49 +546,22 @@ class ExpressionComponent extends Component {
     d3.select(".bar-xaxis")
       .attr(
         "transform",
-        `translate(${padding.left + this.leftWidth + this.sampleWidth}, ${this
-          .topHeight +
-          padding.top +
-          axisDis +
-          this.themeHeight})`
+        `translate(${padding.left + this.leftWidth + this.sampleWidth}, ${
+          this.topHeight + padding.top + axisDis + this.themeHeight
+        })`
       )
       .call(xAxisBar);
-    d3.select(".bar-xaxis")
-      .selectAll("g text")
-      .attr("opacity", 0);
-    d3.select(".bar-xaxis")
-      .selectAll("g line")
-      .attr("opacity", 0);
+    d3.select(".bar-xaxis").selectAll("g text").attr("opacity", 0);
+    d3.select(".bar-xaxis").selectAll("g line").attr("opacity", 0);
 
     d3.select(".bar-yaxis")
       .attr(
         "transform",
-        `translate(${padding.left +
-          this.leftWidth +
-          this.sampleWidth}, ${padding.top + this.themeHeight + axisDis})`
+        `translate(${padding.left + this.leftWidth + this.sampleWidth}, ${
+          padding.top + this.themeHeight + axisDis
+        })`
       )
       .call(yAxisBar);
-
-    // let lMinX = d3.min(barSample, d => d.value);
-    // let lMaxX = d3.max(barSample, d => d.value);
-    // this.vxScale = d3
-    //   .scaleLinear()
-    //   .domain([lMaxX, lMinX])
-    //   .range([0, this.leftWidth - topWidthDis - bottomWidthDis]);
-
-    // let vxAxis = d3.axisBottom(this.vxScale).ticks(3);
-
-    // d3.select(".v-xaxis")
-    //   .attr(
-    //     "transform",
-    //     `translate(${padding.left + bottomWidthDis}, ${height +
-    //       dis -
-    //       padding.bottom -
-    //       this.xTitleHeight -
-    //       bottomHeightDis -
-    //       axisDis})`
-    //   )
-    //   .call(vxAxis);
 
     this.topBar();
     this.gridXY();
@@ -630,48 +575,47 @@ class ExpressionComponent extends Component {
     d3.select(".theme")
       .attr(
         "transform",
-        `translate(${padding.left +
-          this.sampleWidth +
-          this.leftWidth +
-          this.rightWidth / 2}, ${this.themeHeight + padding.top})`
+        `translate(${
+          padding.left + this.sampleWidth + this.leftWidth + this.rightWidth / 2
+        }, ${this.themeHeight + padding.top})`
       )
       .attr("opacity", 1);
 
     d3.select(".y-title")
       .attr(
         "transform",
-        `translate(${width -
-          d3
-            .select(".bar-yaxis")
-            .node()
-            .getBBox().width -
+        `translate(${
+          width -
+          d3.select(".bar-yaxis").node().getBBox().width -
           this.yTitleHeight -
-          padding.right}, ${padding.top +
-          this.themeHeight +
-          axisDis +
-          this.topHeight / 2}) rotate(-90)`
+          padding.right
+        }, ${
+          padding.top + this.themeHeight + axisDis + this.topHeight / 2
+        }) rotate(-90)`
       )
       .attr("opacity", 1);
 
     d3.select(".x-title")
       .attr(
         "transform",
-        `translate(${padding.left +
-          bottomWidthDis / 2 +
-          (this.leftWidth - topWidthDis) / 2}, ${height - padding.bottom})`
+        `translate(${
+          padding.left + bottomWidthDis / 2 + (this.leftWidth - topWidthDis) / 2
+        }, ${height - padding.bottom})`
       )
       .attr("opacity", 1);
 
     d3.select(".sample-box")
       .attr(
         "transform",
-        `translate(${padding.left + this.leftWidth - 5}, ${height +
+        `translate(${padding.left + this.leftWidth - 5}, ${
+          height +
           dis -
           padding.bottom -
           this.xTitleHeight -
           axisDis -
           bottomHeightDis -
-          (this.bottomHeight - bottomHeightDis) / barSample.length / 2})`
+          (this.bottomHeight - bottomHeightDis) / barSample.length / 2
+        })`
       )
       .attr("opacity", 1);
 
@@ -728,10 +672,7 @@ class ExpressionComponent extends Component {
       .attr("font-family", themeSet.main_title_font)
       .attr("fill", themeSet.main_title_color);
 
-    this.themeHeight = d3
-      .select(".theme")
-      .node()
-      .getBBox().height;
+    this.themeHeight = d3.select(".theme").node().getBBox().height;
   };
 
   // Y轴标题
@@ -746,10 +687,7 @@ class ExpressionComponent extends Component {
       .attr("font-family", yAxisSet.y_title_font)
       .attr("fill", yAxisSet.y_title_color);
 
-    this.yTitleHeight = d3
-      .select(".y-title")
-      .node()
-      .getBBox().height;
+    this.yTitleHeight = d3.select(".y-title").node().getBBox().height;
   };
 
   // X轴标题
@@ -764,11 +702,7 @@ class ExpressionComponent extends Component {
       .attr("font-family", xAxisSet.x_title_font)
       .attr("fill", xAxisSet.x_title_color);
 
-    this.xTitleHeight =
-      d3
-        .select(".x-title")
-        .node()
-        .getBBox().height + 10;
+    this.xTitleHeight = d3.select(".x-title").node().getBBox().height + 10;
   };
   // 样品名称
   sampleFn = () => {
@@ -809,10 +743,7 @@ class ExpressionComponent extends Component {
       .attr("dominant-baseline", "central");
     sampleExit.remove();
 
-    this.sampleWidth = d3
-      .select(".sample-box")
-      .node()
-      .getBBox().width;
+    this.sampleWidth = d3.select(".sample-box").node().getBBox().width;
   };
 
   // 上部柱状图
@@ -823,11 +754,13 @@ class ExpressionComponent extends Component {
       .selectAll(".bar-rect-g")
       .data(barCircle)
       .attr("transform", (d, i) => {
-        return `translate(${this.xScale(2 * i + 1) +
+        return `translate(${
+          this.xScale(2 * i + 1) +
           this.leftWidth +
           this.sampleWidth +
           padding.left -
-          this.rightWidth / (barCircle.length * 2 * 2)}, 0)`;
+          this.rightWidth / (barCircle.length * 2 * 2)
+        }, 0)`;
       });
 
     let barRectEnter = barRectUpdate.enter();
@@ -866,11 +799,13 @@ class ExpressionComponent extends Component {
       .append("g")
       .attr("class", "bar-rect-g")
       .attr("transform", (d, i) => {
-        return `translate(${this.xScale(2 * i + 1) +
+        return `translate(${
+          this.xScale(2 * i + 1) +
           this.leftWidth +
           this.sampleWidth +
           padding.left -
-          this.rightWidth / (barCircle.length * 2 * 2)}, 0)`;
+          this.rightWidth / (barCircle.length * 2 * 2)
+        }, 0)`;
       });
     barRectEnterEnd
       .append("rect")
@@ -915,13 +850,15 @@ class ExpressionComponent extends Component {
     const { height, barSample, chartSet } = this.state;
     d3.select(".v-g").attr(
       "transform",
-      `translate(${padding.left + bottomWidthDis}, ${height +
+      `translate(${padding.left + bottomWidthDis}, ${
+        height +
         dis -
         padding.bottom -
         this.xTitleHeight -
         axisDis -
         bottomHeightDis -
-        (this.bottomHeight - bottomHeightDis) / barSample.length / 2})`
+        (this.bottomHeight - bottomHeightDis) / barSample.length / 2
+      })`
     );
 
     let vUpdate = d3
@@ -983,13 +920,15 @@ class ExpressionComponent extends Component {
     const { height, barSample } = this.state;
     d3.select(".bottom-rect").attr(
       "transform",
-      `translate(0, ${height +
+      `translate(0, ${
+        height +
         dis -
         padding.bottom -
         this.xTitleHeight -
         axisDis -
         bottomHeightDis -
-        (this.bottomHeight - bottomHeightDis) / barSample.length / 2})`
+        (this.bottomHeight - bottomHeightDis) / barSample.length / 2
+      })`
     );
     let bottomRectUpdate = d3
       .select(".bottom-rect")
@@ -1037,13 +976,15 @@ class ExpressionComponent extends Component {
     const { height, barSample, barCircle } = this.state;
     d3.select(".circle-box").attr(
       "transform",
-      `translate(0, ${height +
+      `translate(0, ${
+        height +
         dis -
         padding.bottom -
         this.xTitleHeight -
         axisDis -
         bottomHeightDis -
-        (this.bottomHeight - bottomHeightDis) / barSample.length / 2})`
+        (this.bottomHeight - bottomHeightDis) / barSample.length / 2
+      })`
     );
 
     let circleBoxUpdate = d3
@@ -1070,9 +1011,6 @@ class ExpressionComponent extends Component {
         return (
           -d.childrenIndex *
           ((this.bottomHeight - bottomHeightDis) / barSample.length)
-          //   +
-          // (this.bottomHeight - bottomHeightDis) / barSample.length / 2 / 2 -
-          // this.dif
         );
       });
     let circleEnter = circle.enter();
@@ -1097,9 +1035,6 @@ class ExpressionComponent extends Component {
         return (
           -d.childrenIndex *
           ((this.bottomHeight - bottomHeightDis) / barSample.length)
-          //    +
-          // (this.bottomHeight - bottomHeightDis) / barSample.length / 2 / 2 -
-          // this.dif
         );
       });
 
@@ -1132,9 +1067,6 @@ class ExpressionComponent extends Component {
         return (
           -d.childrenIndex *
           ((this.bottomHeight - bottomHeightDis) / barSample.length)
-          //   +
-          // (this.bottomHeight - bottomHeightDis) / barSample.length / 2 / 2 -
-          // this.dif
         );
       });
 
@@ -1148,13 +1080,15 @@ class ExpressionComponent extends Component {
       .select(".line-box")
       .attr(
         "transform",
-        `translate(0, ${height +
+        `translate(0, ${
+          height +
           dis -
           padding.bottom -
           this.xTitleHeight -
           axisDis -
           bottomHeightDis -
-          (this.bottomHeight - bottomHeightDis) / barSample.length / 2})`
+          (this.bottomHeight - bottomHeightDis) / barSample.length / 2
+        })`
       )
       .selectAll(".line-column")
       .data(barCircle);
@@ -1349,13 +1283,15 @@ class ExpressionComponent extends Component {
     const { height, barSample, barCircle, chartSet } = this.state;
     d3.select(".circle-highlight-box").attr(
       "transform",
-      `translate(0, ${height +
+      `translate(0, ${
+        height +
         dis -
         padding.bottom -
         this.xTitleHeight -
         axisDis -
         bottomHeightDis -
-        (this.bottomHeight - bottomHeightDis) / barSample.length / 2})`
+        (this.bottomHeight - bottomHeightDis) / barSample.length / 2
+      })`
     );
 
     let circleBoxUpdate = d3
@@ -1386,9 +1322,6 @@ class ExpressionComponent extends Component {
         return (
           -d.childrenIndex *
           ((this.bottomHeight - bottomHeightDis) / barSample.length)
-          //   +
-          // (this.bottomHeight - bottomHeightDis) / barSample.length / 2 / 2 -
-          // this.dif
         );
       });
     let circleEnter = circle.enter();
@@ -1412,13 +1345,10 @@ class ExpressionComponent extends Component {
           this.sampleWidth
         );
       })
-      .attr("cy", (d, i) => {
+      .attr("cy", d => {
         return (
           -d.childrenIndex *
           ((this.bottomHeight - bottomHeightDis) / barSample.length)
-          //   +
-          // (this.bottomHeight - bottomHeightDis) / barSample.length / 2 / 2 -
-          // this.dif
         );
       });
 
@@ -1429,12 +1359,12 @@ class ExpressionComponent extends Component {
       .append("g")
       .attr("class", "circle-column")
       .selectAll("circle")
-      .data(d => d.circle.filter((item, index) => Number(item.subValue) === 1))
+      .data(d => d.circle.filter(item => Number(item.subValue) === 1))
       .enter()
       .append("circle")
       .attr(
         "class",
-        (d, i) => `circle circle-top${d.index} circle-left${d.childrenIndex}`
+        d => `circle circle-top${d.index} circle-left${d.childrenIndex}`
       )
       .transition()
       .duration(300)
@@ -1449,13 +1379,10 @@ class ExpressionComponent extends Component {
           this.sampleWidth
         );
       })
-      .attr("cy", (d, i) => {
+      .attr("cy", d => {
         return (
           -d.childrenIndex *
           ((this.bottomHeight - bottomHeightDis) / barSample.length)
-          //   +
-          // (this.bottomHeight - bottomHeightDis) / barSample.length / 2 / 2 -
-          // this.dif
         );
       });
 
@@ -1507,13 +1434,13 @@ class ExpressionComponent extends Component {
 
     // 高亮圆点hover
     d3.selectAll(".circle-highlight-box circle")
-      .on("mouseover", function(d, i) {
+      .on("mouseover", function (d, i) {
         d3.select(this).attr("fill-opacity", 0.7);
         d3.select(`.v-g .v-rect${d.childrenIndex}`).attr("fill-opacity", 0.7);
         d3.select(`.bar-rect-g .bar-rect${d.index}`).attr("fill-opacity", 0.7);
         d3.select(`.bar-rect-g .bar-text${d.index}`).attr("fill-opacity", 0.7);
       })
-      .on("mouseout", function(d, i) {
+      .on("mouseout", function (d, i) {
         d3.select(this).attr("fill-opacity", 1);
         d3.select(`.v-g .v-rect${d.childrenIndex}`).attr("fill-opacity", 1);
         d3.select(`.bar-rect-g .bar-rect${d.index}`).attr("fill-opacity", 1);
@@ -1681,7 +1608,6 @@ class ExpressionComponent extends Component {
     } else if (obj_name === "xAxisSet") {
       xAxisSet[name] = value;
     }
-    // if (!plotData.length) return;
     this.setState({
       chartSet,
       xAxisSet
@@ -1790,7 +1716,7 @@ class ExpressionComponent extends Component {
 
   // 绘图导出或打印文件
   exportFile = type => {
-    const { width, height, barCircle } = this.state;
+    const { width, height } = this.state;
     if (!this.state.dataSource.length) {
       message.error("暂无数据！");
       return;
@@ -1810,7 +1736,7 @@ class ExpressionComponent extends Component {
           message.error("下载失败！");
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("下载失败！");
       });
   };
@@ -1995,7 +1921,6 @@ class ExpressionComponent extends Component {
                     columns={columns}
                     dataSource={dataSource}
                     reSet={reSet}
-                    // fileName="表达量统计表"
                   />
                   <TableComponent
                     columns={columns}
@@ -2059,12 +1984,6 @@ class ExpressionComponent extends Component {
                   </div>
                 </div>
                 <div className="button-container">
-                  {/* <div
-                    className="form-content-button"
-                    // onClick={this.submitClick}
-                  >
-                    运行
-                  </div> */}
                   <Button
                     className="button-container-custom"
                     onClick={this.expressionFn}
@@ -2115,20 +2034,6 @@ class ExpressionComponent extends Component {
                             checkedStyle={{ marginLeft: 34 }}
                             checkboxStyle={{ marginBottom: 8, marginRight: 5 }}
                           />
-                          {/* <div style={{ marginTop: 5 }}>
-                            <SelectComponent
-                              selectOptionsArr={barPaddingArr}
-                              value={chartSet.bar_padding}
-                              labelName="条形间距"
-                              selectChartChange={value =>
-                                this.selectChartChange(
-                                  value,
-                                  "chartSet",
-                                  "bar_padding"
-                                )
-                              }
-                            />
-                          </div> */}
                         </div>
                       </div>
                     </Panel>
@@ -2202,13 +2107,6 @@ class ExpressionComponent extends Component {
                               "tag"
                             );
                           }}
-                          // selectChartChange={value =>
-                          //   this.selectChartChange(
-                          //     value,
-                          //     "xAxisSet",
-                          //     "x_text_rotate"
-                          //   )
-                          // }
                         />
                       </div>
                     </Panel>
@@ -2260,20 +2158,6 @@ class ExpressionComponent extends Component {
                     </Panel>
                   </Collapse>
                 </div>
-                {/* <div
-                  className="update-chart-container"
-                  style={{ paddingBottom: "10px" }}
-                >
-                  {drawing ? (
-                    <div className="button-element">
-                      <Icon type="loading" /> 更新中
-                    </div>
-                  ) : (
-                    <div className="button-element" onClick={this.updateChart}>
-                      更新绘图
-                    </div>
-                  )}
-                </div> */}
               </TabPane>
             </Tabs>
           </div>

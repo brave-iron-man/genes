@@ -2,24 +2,12 @@ import * as d3 from "d3";
 import $ from "jquery";
 import PubSub from "pubsub-js";
 import React, { Component } from "react";
-import {
-  Tabs,
-  Icon,
-  Collapse,
-  Radio,
-  message,
-  Button,
-  Dropdown,
-  Menu,
-  Tooltip,
-  Input
-} from "antd";
+import { Tabs, Icon, Collapse, message, Dropdown, Menu, Input } from "antd";
 import ExportJsonExcel from "js-export-excel";
 import { history } from "./../../../App";
 import store from "../../../redux/config/Store";
-import AnalysisSetComponent from "../../common/AnalysisSetComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
-import { IconFont, IconFontSymbol } from "../../common/IconFontComponent";
+import { IconFont } from "../../common/IconFontComponent";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import SelectedIcon from "../../common/analysisCommon/SelectedIconComponent";
 import { groupDiffVeen_data } from "../../../utils/collapseData";
@@ -41,22 +29,18 @@ import {
 } from "../../../utils/tableMethods";
 import {
   SelectIconColumnComponent,
-  valueArr,
   valueRgbArr,
   flowerColors,
   flowerArr,
-  SelectOtherComponent,
   ColpickComponent,
   SelectComponent,
   SelectColpickComponent,
   MultiSelectComponent,
   Transparency,
   LabelSwitchComponent,
-  RadioWordwrap,
   IconFoldComponent,
   InputAddonComponent,
   SelectOwnComponent,
-  AlternativeScheme,
   MultiCheckboxComponent,
   CheckedAlternativeScheme
 } from "../../common/analysisCommon/FormComponent";
@@ -426,31 +410,23 @@ class GroupDiff extends Component {
   statsRlist = () => {
     handleFetchPostJson(api.stats_rlist, {
       project_id: this.project_id
-    })
-      .then(({ data }) => {
-        if (data.code === 2000) {
-          let record_list = [];
-          data.record_list.forEach((item, index) => {
-            record_list.push({
-              ...item,
-              name: item.record,
-              value: item.record
-            });
+    }).then(({ data }) => {
+      if (data.code === 2000) {
+        let record_list = [];
+        data.record_list.forEach((item, index) => {
+          record_list.push({
+            ...item,
+            name: item.record,
+            value: item.record
           });
-          this.setState({
-            record_list
-            // FC: record_list.length && record_list[0].FC,
-            // record: record_list.length && record_list[0].record,
-            // sigLevel: record_list.length && record_list[0].sigLevel,
-            // sigMethod: record_list.length && record_list[0].sigMethod,
-            // compare_name: record_list.length && record_list[0].compare_name,
-            // compare_detail: record_list.length && record_list[0].compare_detail
-          });
-        } else {
-          message.error(data.message);
-        }
-      })
-      .catch(err => {});
+        });
+        this.setState({
+          record_list
+        });
+      } else {
+        message.error(data.message);
+      }
+    });
   };
   // 运行
   vennRun = () => {
@@ -538,7 +514,7 @@ class GroupDiff extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch(() => {
         this.setState({
           runBool: false
         });
@@ -577,164 +553,162 @@ class GroupDiff extends Component {
 
     handleFetchPostJson(api.venn_record, {
       ...params
-    })
-      .then(({ data }) => {
-        if (data.code === 2000) {
-          if (data.table && data.table.messages) {
-            message.error(data.table.messages);
-            return;
+    }).then(({ data }) => {
+      if (data.code === 2000) {
+        if (data.table && data.table.messages) {
+          message.error(data.table.messages);
+          return;
+        }
+        let winWidth = window.screen.width;
+        let centerWidth = winWidth - 790;
+        let difGeneTable = dataReorganization(
+          data.res.diff_file.show_data || []
+        );
+        let downloadOptions = [
+          {
+            down_txt: "下载差异基因统计表文件",
+            down_format: "下载差异基因统计表文件",
+            down_url: data.res.diff_file.down_link
+          },
+          {
+            down_txt: "下载基因集列表文件",
+            down_format: "下载基因集列表文件",
+            down_url: data.res.data_file.down_link
           }
-          let winWidth = window.screen.width;
-          let centerWidth = winWidth - 790;
-          let difGeneTable = dataReorganization(
-            data.res.diff_file.show_data || []
-          );
-          let downloadOptions = [
-            {
-              down_txt: "下载差异基因统计表文件",
-              down_format: "下载差异基因统计表文件",
-              down_url: data.res.diff_file.down_link
-            },
-            {
-              down_txt: "下载基因集列表文件",
-              down_format: "下载基因集列表文件",
-              down_url: data.res.data_file.down_link
-            }
-          ];
-          let barCircle = [];
-          data.res.json_data.barCircle.forEach((item, index) => {
-            barCircle.push({
-              value: item.value,
-              circle: []
-            });
-            item.circle.forEach((val, i) => {
-              barCircle[index].circle[i] = {
-                childrenIndex: i,
-                index,
-                subValue: val
-              };
-            });
+        ];
+        let barCircle = [];
+        data.res.json_data.barCircle.forEach((item, index) => {
+          barCircle.push({
+            value: item.value,
+            circle: []
           });
-          let selectArr = [];
-          data.res.json_data.venn_data.forEach((item, index) => {
-            selectArr.push(item.name);
+          item.circle.forEach((val, i) => {
+            barCircle[index].circle[i] = {
+              childrenIndex: i,
+              index,
+              subValue: val
+            };
           });
-          stateObj.classSet.sample = selectArr[0];
-          stateObj.classSet.sampleBg = selectArr[0];
+        });
+        let selectArr = [];
+        data.res.json_data.venn_data.forEach((item, index) => {
+          selectArr.push(item.name);
+        });
+        stateObj.classSet.sample = selectArr[0];
+        stateObj.classSet.sampleBg = selectArr[0];
 
-          let compare_detail_arr = [];
-          data.compare_detail.forEach((item, index) => {
-            compare_detail_arr.push({
-              name: item,
-              value: item,
-              checked:
-                data.unselected_compare && data.unselected_compare.length
-                  ? data.unselected_compare.indexOf(item) === -1
-                    ? true
-                    : false
-                  : true
-            });
+        let compare_detail_arr = [];
+        data.compare_detail.forEach((item, index) => {
+          compare_detail_arr.push({
+            name: item,
+            value: item,
+            checked:
+              data.unselected_compare && data.unselected_compare.length
+                ? data.unselected_compare.indexOf(item) === -1
+                  ? true
+                  : false
+                : true
           });
+        });
 
-          if (!data.unselected_compare || !data.unselected_compare.length) {
-            checkedAll = true;
-            indeterminate = false;
-          } else {
-            checkedAll = false;
-            indeterminate = true;
-          }
+        if (!data.unselected_compare || !data.unselected_compare.length) {
+          checkedAll = true;
+          indeterminate = false;
+        } else {
+          checkedAll = false;
+          indeterminate = true;
+        }
 
-          this.setState(
-            {
-              ...stateObj,
-              selectArr,
-              barCircle,
-              downloadOptions,
-              compare_detail_arr,
-              checkedAll,
-              indeterminate,
-              colors: [...valueRgbArr.first_color],
-              labelColors: [...valueRgbArr.first_color],
-              center_txt: data.res.json_data.flower_center,
-              barSample: data.res.json_data.barSample,
-              venn_data: data.res.json_data.venn_data,
-              flower_data: data.res.json_data.flower_data,
-              columns: difGeneTable.columns,
-              originalData: difGeneTable.data,
-              dataSource: difGeneTable.data,
-              columns_backend: difGeneTable.columns,
-              plainOptions: difGeneTable.plainOptions,
-              width:
-                this.container.clientWidth > centerWidth
-                  ? centerWidth
-                  : this.container.clientWidth,
-              height: this.container.clientHeight - 20,
-              FC: data.FC,
-              record: data.base_record || "origin",
-              sigLevel: data.sigLevel,
-              sigMethod: data.sigMethod,
-              compare_name: data.compare_name,
-              compare_detail: data.compare_detail
-            },
-            () => {
-              if (
-                data.res.json_data.flower_data.length &&
-                this.state.plot_mode === "flower"
-              ) {
-                if (d3.select("#svg").empty()) {
-                  this.drawFlower();
-                } else {
-                  this.flowerUpdate();
+        this.setState(
+          {
+            ...stateObj,
+            selectArr,
+            barCircle,
+            downloadOptions,
+            compare_detail_arr,
+            checkedAll,
+            indeterminate,
+            colors: [...valueRgbArr.first_color],
+            labelColors: [...valueRgbArr.first_color],
+            center_txt: data.res.json_data.flower_center,
+            barSample: data.res.json_data.barSample,
+            venn_data: data.res.json_data.venn_data,
+            flower_data: data.res.json_data.flower_data,
+            columns: difGeneTable.columns,
+            originalData: difGeneTable.data,
+            dataSource: difGeneTable.data,
+            columns_backend: difGeneTable.columns,
+            plainOptions: difGeneTable.plainOptions,
+            width:
+              this.container.clientWidth > centerWidth
+                ? centerWidth
+                : this.container.clientWidth,
+            height: this.container.clientHeight - 20,
+            FC: data.FC,
+            record: data.base_record || "origin",
+            sigLevel: data.sigLevel,
+            sigMethod: data.sigMethod,
+            compare_name: data.compare_name,
+            compare_detail: data.compare_detail
+          },
+          () => {
+            if (
+              data.res.json_data.flower_data.length &&
+              this.state.plot_mode === "flower"
+            ) {
+              if (d3.select("#svg").empty()) {
+                this.drawFlower();
+              } else {
+                this.flowerUpdate();
+              }
+              this.renameFn(data.res.json_data.flower_data);
+            } else if (
+              data.res.json_data.venn_data.length &&
+              this.state.plot_mode === "venn"
+            ) {
+              this.vennFn();
+              this.renameFn(data.res.json_data.venn_data);
+            } else if (
+              data.res.json_data.barCircle.length &&
+              this.state.plot_mode === "difference"
+            ) {
+              if (d3.select("#svg-express").empty()) {
+                this.originDraw();
+              } else {
+                this.updateDraw();
+              }
+              this.renameFn(data.res.json_data.barSample);
+            } else if (
+              !data.res.json_data.venn_data.length &&
+              this.state.plot_mode === "venn"
+            ) {
+              this.setState(
+                {
+                  plot_mode: "flower",
+                  exportArr: flowerExport
+                },
+                () => {
+                  this.renameFn(data.res.json_data.flower_data);
                 }
-                this.renameFn(data.res.json_data.flower_data);
-              } else if (
-                data.res.json_data.venn_data.length &&
-                this.state.plot_mode === "venn"
-              ) {
-                this.vennFn();
-                this.renameFn(data.res.json_data.venn_data);
-              } else if (
-                data.res.json_data.barCircle.length &&
-                this.state.plot_mode === "difference"
-              ) {
-                if (d3.select("#svg-express").empty()) {
-                  this.originDraw();
-                } else {
-                  this.updateDraw();
-                }
-                this.renameFn(data.res.json_data.barSample);
-              } else if (
-                !data.res.json_data.venn_data.length &&
-                this.state.plot_mode === "venn"
-              ) {
-                this.setState(
-                  {
-                    plot_mode: "flower",
-                    exportArr: flowerExport
-                  },
-                  () => {
-                    this.renameFn(data.res.json_data.flower_data);
-                  }
-                );
-                if (d3.select("#svg").empty()) {
-                  this.drawFlower();
-                } else {
-                  this.flowerUpdate();
-                }
+              );
+              if (d3.select("#svg").empty()) {
+                this.drawFlower();
+              } else {
+                this.flowerUpdate();
               }
             }
-          );
-        } else {
-          message.error(data.message);
-        }
-      })
-      .catch(err => {});
+          }
+        );
+      } else {
+        message.error(data.message);
+      }
+    });
   };
 
   renameFn = arr => {
     let { plot_mode } = this.state;
     let renameArr = [];
-    arr.forEach((item, index) => {
+    arr.forEach(item => {
       renameArr.push(plot_mode === "flower" ? item.sample : item.name);
     });
     this.setState({
@@ -758,7 +732,6 @@ class GroupDiff extends Component {
       titleColor: themeSet.main_title_color,
       fontSize: classSet.size + "px",
       color: "#333",
-      // color: classSet.sample_color,
       fontFamily: classSet.family,
       classFontSize: classSet.size + "px",
       classFontFamily: classSet.family,
@@ -998,15 +971,12 @@ class GroupDiff extends Component {
       .attr("rx", parseInt(width / 10))
       .attr("ry", chartSet.flowerWidth)
       .attr("fill", (d, i) => {
-        // return this.colors[i];
-        // return this.scaleSequential(i);
         return flowerColors[chartSet.color_name1][
           i % flowerColors[chartSet.color_name1].length
         ];
       })
       .attr("fill-opacity", 0.5)
       .attr("stroke", (d, i) => {
-        // return this.scaleSequential(i);
         return flowerColors[chartSet.color_name1][
           i % flowerColors[chartSet.color_name1].length
         ];
@@ -1135,60 +1105,6 @@ class GroupDiff extends Component {
       });
   };
 
-  // 初始化upset绘图
-  // originDraw = () => {
-  //   let svg = d3
-  //     .select("#difference-container")
-  //     .append("svg")
-  //     .attr("width", "100%")
-  //     .attr("height", "100%")
-  //     .attr("class", "svg-express")
-  //     .attr("id", "svg-express");
-
-  //   // 主标题
-  //   let themeTitle = svg
-  //     .append("g")
-  //     .append("text")
-  //     .attr("class", "theme");
-
-  //   // Y轴标题
-  //   let yTitle = svg
-  //     .append("g")
-  //     .append("text")
-  //     .attr("class", "y-title");
-
-  //   // X轴标题
-  //   let xTitle = svg
-  //     .append("g")
-  //     .append("text")
-  //     .attr("class", "x-title");
-
-  //   // 上部柱状图
-  //   let barRectBox = svg.append("g").attr("class", "bar-rect-box");
-  //   // 底部左侧条形图
-  //   let vRectBox = svg.append("g").attr("class", "v-g");
-  //   // 底部间隔条形图
-  //   let bottomRect = svg.append("g").attr("class", "bottom-rect");
-  //   // 灰色圆圈
-  //   let circleBox = svg.append("g").attr("class", "circle-box");
-  //   // 连线
-  //   let line = svg.append("g").attr("class", "line-box");
-  //   // 高亮圆圈
-  //   let circleLightBox = svg.append("g").attr("class", "circle-highlight-box");
-  //   // 样品名
-  //   let sample = svg
-  //     .append("g")
-  //     .attr("class", "sample-box")
-  //     .attr("opacity", 0);
-  //   // 上部柱状图X轴
-  //   let xAxisCall = svg.append("g").attr("class", "bar-xaxis");
-  //   // 上部柱状图Y轴
-  //   let yAxisCall = svg.append("g").attr("class", "bar-yaxis");
-  //   // 底部左侧条形图X轴
-  //   let vxAxisCall = svg.append("g").attr("class", "v-xaxis");
-
-  //   this.updateDraw();
-  // };
   originDraw = () => {
     let svg = d3
       .select("#difference-container")
@@ -1240,8 +1156,7 @@ class GroupDiff extends Component {
       height,
       barCircle,
       barSample,
-      chartSet,
-      themeSet,
+
       xAxisSet,
       yAxisSet
     } = this.state;

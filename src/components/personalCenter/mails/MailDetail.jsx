@@ -1,13 +1,11 @@
 import React, { useState, useEffect } from "react";
-import { Icon } from "antd";
 import PubSub from "pubsub-js";
 import BreadcrumbOwn from "../../common/BreadcrumbOwn";
 import { history } from "../../../App";
 import api from "../../../fetch/fetch";
 import { IconFontSymbol } from "../../common/IconFontComponent";
-import { handleFetchGet, handleFetchPost } from "../../../request/request";
+import { handleFetchPost } from "../../../request/request";
 import { getFileSuffix } from "../../../utils/utils";
-import store from "../../../redux/config/Store";
 import "../../../style/mailDetail.less";
 const breadcrumb = {
   mail: ["消息中心", "站内信", "详情"],
@@ -27,7 +25,6 @@ const fileIcon = {
 const AttachComponent = props => {
   return (
     <li className="attach-ul-li">
-      {/* <div className="au-li-item1"></div> */}
       <IconFontSymbol
         icon={fileIcon[getFileSuffix(props.name)]}
         style={{ fontSize: 70 }}
@@ -77,16 +74,6 @@ const MailDetail = props => {
     <div className="mail-detail">
       <div className="mail-detail-header">
         <BreadcrumbOwn breadcrumb={breadcrumb[props.location.state.from]} />
-        {/* <div className="mdh-pagination">
-          <div className="mdh-pagination-left">
-            <Icon type="left" className="mdh-pagination-left-icon" />
-            <span className="mdh-pagination-left-txt">上一条</span>
-          </div>
-          <div className="mdh-pagination-right">
-            <span className="mdh-pagination-right-txt">下一条</span>
-            <Icon type="right" className="mdh-pagination-right-icon" />
-          </div>
-        </div> */}
       </div>
       <div className="mail-detail-section">
         <div className="mds-title">
@@ -117,10 +104,7 @@ const MailDetail = props => {
         <div className="mds-paragraph">
           <div dangerouslySetInnerHTML={{ __html: feed.content }}></div>
         </div>
-        {/* <img
-          src={require("../../../image/analysis_statistics.png")}
-          className="mds-img"
-        /> */}
+
         <div
           className={`attach${
             feed.accessory && feed.accessory.length ? "" : " hide"
@@ -132,11 +116,10 @@ const MailDetail = props => {
               className="attach-title-item1"
             />
             附件
-            {/* <span className="attach-title-item2">下载全部</span> */}
           </div>
           <ul className="attach-ul">
             {feed.accessory &&
-              feed.accessory.map((val, index) => (
+              feed.accessory.map(val => (
                 <AttachComponent
                   key={val.down_url}
                   {...{

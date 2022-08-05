@@ -704,19 +704,6 @@ class TransPrintPreview extends React.Component {
                       id="first_node_one"
                     >
                       数据整理
-                      {/* <span
-                        onClick={() => {
-                          this.directTo(
-                            router_obj_trans.rawDataQC.parent,
-                            router_obj_trans.rawDataQC.child_first
-                          );
-                        }}
-                      >
-                        <IconFont
-                          icon="icon-proceed"
-                          style={icon_style_title}
-                        />
-                      </span> */}
                     </h3>
                     <div className="details-contents-body-contents">
                       <p>
@@ -762,19 +749,6 @@ class TransPrintPreview extends React.Component {
                       id="first_node_one_one"
                     >
                       数据过滤
-                      {/* <span
-                        onClick={() => {
-                          this.directTo(
-                            router_obj_trans.rawDataQC.parent,
-                            router_obj_trans.rawDataQC.child_second
-                          );
-                        }}
-                      >
-                        <IconFont
-                          icon="icon-proceed"
-                          style={icon_style_title}
-                        />
-                      </span> */}
                     </h3>
                     <div className="details-contents-body-contents">
                       <p>
@@ -1031,19 +1005,6 @@ class TransPrintPreview extends React.Component {
                       id="second_node_one"
                     >
                       比对结果统计
-                      {/* <span
-                        onClick={() => {
-                          this.directTo(
-                            router_obj_trans.mapStat.parent,
-                            router_obj_trans.mapStat.child_first
-                          );
-                        }}
-                      >
-                        <IconFont
-                          icon="icon-proceed"
-                          style={icon_style_title}
-                        />
-                      </span> */}
                     </h3>
                     <div className="details-contents-body-contents">
                       <p>
@@ -1766,19 +1727,6 @@ class TransPrintPreview extends React.Component {
                       id="fifth_node_one"
                     >
                       差异表达分析
-                      {/* <span
-                        onClick={() => {
-                          this.directTo(
-                            router_obj_trans.diffExpAnalysis.parent,
-                            router_obj_trans.diffExpAnalysis.child_first
-                          );
-                        }}
-                      >
-                        <IconFont
-                          icon="icon-proceed"
-                          style={icon_style_title}
-                        />
-                      </span> */}
                     </h3>
                     <div className="details-contents-body-contents">
                       <p>
@@ -2396,31 +2344,6 @@ class TransPrintPreview extends React.Component {
                         usage）相比于可变剪接更直观。&gt;0.95的PPI作用对。当网络过大或过小时，可调节Score值。
                       </p>
 
-                      {/* {this.state.exonDEXSeq_table.length !== 0 && (
-                        <div className="table-details">
-                          <div className="analysis-result">
-                            <span></span>
-                            分析结果:
-                          </div>
-                          <div className="table-titles">外显子差异分析表</div>
-                          <div className="table-bodys">
-                            <Table
-                              columns={this.state.exonDEXSeq_columns}
-                              dataSource={this.state.exonDEXSeq_table}
-                              bordered
-                              pagination={false}
-                              rowKey={(record, index) => `tableKey${index}`}
-                            />
-                          </div>
-                          <div className="table-tips-other">
-                            GeneID: 基因ID featureID：外显子位数
-                            exonBaseMean：平均表达量 dispersion：离差
-                            stat：统计量 pvalue：显著性p值 padj：BH矫正p值
-                            log2fold_*_*：组间差异倍数取log值
-                            genomicData.seqnames：在基因组上的位置
-                          </div>
-                        </div>
-                      )} */}
                       <div className="image-details">
                         {this.state.exonDEXSeq_img.length !== 0 && (
                           <div className="analysis-result">

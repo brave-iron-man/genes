@@ -1,7 +1,6 @@
 import React, { Component } from "react";
 import { Tabs, Icon, Collapse, Table, message } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
-import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import store from "../../../redux/config/Store";

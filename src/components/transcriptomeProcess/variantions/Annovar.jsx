@@ -78,10 +78,6 @@ const chartSet = {
       txt: "显示数值",
       checked: true
     },
-    // {
-    //   txt: "显示饼状图",
-    //   checked: false
-    // },
     {
       txt: "X轴升序",
       checked: false
@@ -196,55 +192,49 @@ class Annovar extends Component {
   annovarFn = () => {
     handleFetchPostJson(api.annovar, {
       project_id: this.project_id
-    })
-      .then(({ data }) => {
-        if (data.code === 2000) {
-          let ascBarData = [];
-          let ascPieData = [];
-          let table = dataReorganization(data.res.table_data || []);
+    }).then(({ data }) => {
+      if (data.code === 2000) {
+        let ascBarData = [];
+        let ascPieData = [];
+        let table = dataReorganization(data.res.table_data || []);
 
-          if (data.res.plot_data && data.res.plot_data.bar_plot.length) {
-            ascBarData = JSON.parse(
-              JSON.stringify(data.res.plot_data.bar_plot)
-            );
-            ascBarData.sort(function (a, b) {
-              return a[1] - b[1];
-            });
-          }
-
-          if (data.res.plot_data && data.res.plot_data.pie_plot.length) {
-            ascPieData = JSON.parse(
-              JSON.stringify(data.res.plot_data.pie_plot)
-            );
-            ascPieData.sort(function (a, b) {
-              return a.y - b.y;
-            });
-          }
-          this.setState(
-            {
-              ascBarData,
-              ascPieData,
-              barData: data.res.plot_data.bar_plot,
-              pieData: data.res.plot_data.pie_plot,
-              columns: table.columns,
-              dataSource: table.data,
-              originalData: table.data,
-              columns_backend: table.columns,
-              plainOptions: table.plainOptions,
-              reSet: true
-            },
-            () => {
-              this.setState({
-                reSet: false
-              });
-              this.resizeChange("color_name");
-            }
-          );
-        } else {
-          message.error(data.message);
+        if (data.res.plot_data && data.res.plot_data.bar_plot.length) {
+          ascBarData = JSON.parse(JSON.stringify(data.res.plot_data.bar_plot));
+          ascBarData.sort(function (a, b) {
+            return a[1] - b[1];
+          });
         }
-      })
-      .catch(err => {});
+
+        if (data.res.plot_data && data.res.plot_data.pie_plot.length) {
+          ascPieData = JSON.parse(JSON.stringify(data.res.plot_data.pie_plot));
+          ascPieData.sort(function (a, b) {
+            return a.y - b.y;
+          });
+        }
+        this.setState(
+          {
+            ascBarData,
+            ascPieData,
+            barData: data.res.plot_data.bar_plot,
+            pieData: data.res.plot_data.pie_plot,
+            columns: table.columns,
+            dataSource: table.data,
+            originalData: table.data,
+            columns_backend: table.columns,
+            plainOptions: table.plainOptions,
+            reSet: true
+          },
+          () => {
+            this.setState({
+              reSet: false
+            });
+            this.resizeChange("color_name");
+          }
+        );
+      } else {
+        message.error(data.message);
+      }
+    });
   };
 
   // 绘图方法
@@ -358,15 +348,7 @@ class Annovar extends Component {
         lineColor: "#666",
         tickColor: "#666"
       },
-      // tooltip: {
-      //   formatter: function() {
-      //     return `<span>
-      //     <span>X: </span><span style="font-size: 14px; font-weight: bold">${this.key}</span>
-      //     <br />
-      //     <span>Y: </span><span>${this.point.y}</span>
-      //   </span>`;
-      //   }
-      // },
+
       plotOptions: {
         series: {
           pointPadding: chartSet.bar_padding,
@@ -1089,7 +1071,6 @@ class Annovar extends Component {
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
-                    // downloadOptions={downloadOptions}
                     columns={columns}
                     dataSource={dataSource}
                     reSet={reSet}
@@ -1129,17 +1110,6 @@ class Annovar extends Component {
                 <div style={{ color: "#ccc", textAlign: "center" }}>
                   暂无设置
                 </div>
-                {/* <div className="right-process-overview">
-                  <div className="form-container"></div>
-                </div>
-                <div className="button-container">
-                  <div
-                    className="form-content-button"
-                    // onClick={this.submitClick}
-                  >
-                    运行
-                  </div>
-                </div> */}
               </TabPane>
               <TabPane tab="图表调整" key="3">
                 <div className="right-process-overview chart-adjustment-conatiner">
@@ -1356,20 +1326,6 @@ class Annovar extends Component {
                     </Panel>
                   </Collapse>
                 </div>
-                {/* <div
-                  className="update-chart-container"
-                  style={{ paddingBottom: "10px" }}
-                >
-                  {drawing ? (
-                    <div className="button-element">
-                      <Icon type="loading" /> 更新中
-                    </div>
-                  ) : (
-                    <div className="button-element" onClick={this.updateChart}>
-                      更新绘图
-                    </div>
-                  )}
-                </div> */}
               </TabPane>
             </Tabs>
           </div>

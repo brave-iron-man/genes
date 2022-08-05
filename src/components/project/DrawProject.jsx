@@ -35,18 +35,8 @@ const columns = [
     dataIndex: "plot_project_starttime",
     sorter: true
   },
-  // {
-  //   title: "结束时间",
-  //   dataIndex: "plot_project_endtime",
-  //   sorter: true
-  // },
   {
-    title: (
-      <span>
-        状态
-        {/* <Icon type="filter" /> */}
-      </span>
-    ),
+    title: <span>状态</span>,
     dataIndex: "plot_project_state"
   }
 ];
@@ -91,43 +81,41 @@ export default class DrawProject extends Component {
     query = `page=${page}&page_size=${pageSize}${query}&app_name=${
       searchValue ? searchValue : null
     }`;
-    handleFetchGet(`${api.plotproject}?${query}`)
-      .then(res => {
-        if (res.status === 200) {
-          let data = [];
-          res.data.results.forEach((val, index) => {
-            data.push({
-              key: val.plot_project_id,
-              plot_project_id: (
-                <span
-                  onClick={() => this.rowCell(val, index)}
-                  className="plot-project-id"
-                >
-                  {val.plot_project_id}
-                </span>
-              ),
-              plot_name: val.plot_type.plot_name,
-              plot_class: val.plot_type.plot_class,
-              plot_project_endtime: val.plot_project_endtime,
-              plot_project_state: status[val.plot_project_state],
-              plot_project_starttime: val.plot_project_starttime
-            });
+    handleFetchGet(`${api.plotproject}?${query}`).then(res => {
+      if (res.status === 200) {
+        let data = [];
+        res.data.results.forEach((val, index) => {
+          data.push({
+            key: val.plot_project_id,
+            plot_project_id: (
+              <span
+                onClick={() => this.rowCell(val, index)}
+                className="plot-project-id"
+              >
+                {val.plot_project_id}
+              </span>
+            ),
+            plot_name: val.plot_type.plot_name,
+            plot_class: val.plot_type.plot_class,
+            plot_project_endtime: val.plot_project_endtime,
+            plot_project_state: status[val.plot_project_state],
+            plot_project_starttime: val.plot_project_starttime
           });
+        });
 
-          this.setState({
-            data: data,
-            checked: false,
-            loading: false,
-            selectedRowKeys: [],
-            total: res.data.count,
-            selectData: res.data.results,
-            nodata: data.length ? false : true
-          });
-        } else {
-          message.error("获取数据失败");
-        }
-      })
-      .catch(err => {});
+        this.setState({
+          data: data,
+          checked: false,
+          loading: false,
+          selectedRowKeys: [],
+          total: res.data.count,
+          selectData: res.data.results,
+          nodata: data.length ? false : true
+        });
+      } else {
+        message.error("获取数据失败");
+      }
+    });
   };
 
   plotProjectSearch = e => {
@@ -147,7 +135,7 @@ export default class DrawProject extends Component {
   };
 
   // selectedRowKeys
-  onSelectChange = (selectedRowKeys, selectedRows) => {
+  onSelectChange = selectedRowKeys => {
     this.setState({
       selectedRowKeys: selectedRowKeys,
       checked: selectedRowKeys.length ? true : false
@@ -189,19 +177,17 @@ export default class DrawProject extends Component {
     let params = {
       del_project_id_list: this.state.selectedRowKeys
     };
-    handleFetchPatch(api.delplotproject, params)
-      .then(res => {
-        if (res.data.code === 2000) {
-          this.plotprojectFn();
-        } else {
-          message.error("删除失败");
-        }
-      })
-      .catch(err => {});
+    handleFetchPatch(api.delplotproject, params).then(res => {
+      if (res.data.code === 2000) {
+        this.plotprojectFn();
+      } else {
+        message.error("删除失败");
+      }
+    });
   };
 
   // 单元格事件
-  rowCell = (val, index) => {
+  rowCell = val => {
     history.push({
       pathname: "/project/projectList/detail",
       state: {
@@ -292,7 +278,6 @@ export default class DrawProject extends Component {
                       ? " delete-item2--acitve"
                       : " delete-item2--gray"
                   }`}
-                  // onClick={this.delete}
                 >
                   删除
                 </div>

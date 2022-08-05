@@ -284,7 +284,6 @@ class NewComparisonScheme extends Component {
                 <IconFont icon="icon-add_group" />
               </span>
             </div>
-            {/* {this.state.detail_list.length != 0 && ( */}
             <div className="bottom-details">
               {this.state.detail_list.map(item => {
                 return (
@@ -297,7 +296,6 @@ class NewComparisonScheme extends Component {
                 );
               })}
             </div>
-            {/* )} */}
           </div>
         </div>
       </Modal>

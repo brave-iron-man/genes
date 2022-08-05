@@ -297,17 +297,12 @@ const plotDataObj = {
 const chartSet = {
   color_name: "first_color",
   chartBg: "#1890ff",
-  // option3dMul: false,
   option3d: false,
-  // invertedMul: false,
   inverted: false,
-  // legendEnable: true,
-  // labelMul: true,
   label: true,
   index: 0,
   bar_paddingMul: 0.1,
   bar_padding: 0.1,
-  // selectedMul: [true, false],
   selected: [true, false, false, false],
   checkedArrMul: [
     {
@@ -432,14 +427,12 @@ class Transcript extends Component {
           data: [321, 348, 321, 348, 335]
         }
       ],
-      // sampleList: ["S1", "S2", "S3"],
-      // selectValue: "S1",
+
       sampleList: [],
       selectValue: "",
       plotDataObj,
       plotData: [],
       sampleObj: {},
-      // ...transformData(plotDataObj["S1"]),
 
       activeTab: "firstTab",
       activeKey: "1",
@@ -463,8 +456,6 @@ class Transcript extends Component {
   }
 
   componentDidMount() {
-    // this.highchartsMulFn();
-    // this.highchartsFn();
     this.snpFn();
   }
 
@@ -560,7 +551,6 @@ class Transcript extends Component {
     this.chartInstanceMul = Highcharts.chart("highcharts-mulBar", {
       chart: {
         type: "column",
-        // inverted: chartSet.invertedMul,
         inverted: plotStyle[chartSet.index].inverted,
         options3d: {
           enabled: plotStyle[chartSet.index].enabled,
@@ -662,15 +652,7 @@ class Transcript extends Component {
         lineColor: "#666",
         tickColor: "#666"
       },
-      // tooltip: {
-      //   formatter: function() {
-      //     return `<span>
-      //   <span>X: </span><span style="font-size: 14px; font-weight: bold">${this.key}</span>
-      //   <br />
-      //   <span>Y: </span><span>${this.point.y}</span>
-      // </span>`;
-      //   }
-      // },
+
       plotOptions: {
         column: {
           turboThreshold: 20000,
@@ -1169,13 +1151,8 @@ class Transcript extends Component {
   // 图表样式
   checkboxChartChange = (value, index) => {
     let params = {};
-    const {
-      chartSet,
-      plotDataMul,
-      plotData,
-      sampleObj,
-      activeTab
-    } = this.state;
+    const { chartSet, plotDataMul, plotData, sampleObj, activeTab } =
+      this.state;
     if (activeTab === "firstTab") {
       chartSet.checkedArrMul[index].checked = value;
       params = index
@@ -1235,14 +1212,8 @@ class Transcript extends Component {
 
   selectChartChange = (value, obj_name, name) => {
     let params = {};
-    const {
-      chartSet,
-      xAxisSet,
-      labelSet,
-      activeTab,
-      plotDataMul,
-      plotData
-    } = this.state;
+    const { chartSet, xAxisSet, labelSet, activeTab, plotDataMul, plotData } =
+      this.state;
     if (obj_name === "chartSet") {
       chartSet[name] = value;
       if (name === "color_name") {
@@ -1862,20 +1833,11 @@ class Transcript extends Component {
                   style={{
                     position: "relative",
                     minHeight: 480,
-                    // height: "calc(100% - 35px)",
                     overflow: "auto"
                   }}
                 >
-                  {/* <div style={{ marginBottom: 20 }}> */}
                   <AnalysisRecordComponent
                     {...{
-                      // long_chapter: long_chapter,
-                      // chapter: chapter,
-                      // newPlan: newPlan,
-                      // rename: true,
-                      // recordValue: recordValue,
-                      // project_id: this.project_id,
-                      // recordSelect: this.recordSelect,
                       rename: true,
                       recordBool: true,
                       exportFile: this.exportFile,
@@ -1885,26 +1847,12 @@ class Transcript extends Component {
                       showHideRename: this.showRename
                     }}
                   />
-                  {/* </div> */}
-                  {/* <div
-                    style={{
-                      position: "absolute",
-                      top: 0,
-                      right: 0,
-                      zIndex: 1
-                    }}
-                  >
-                    <DownloadBtn
-                      downloadArr={exportArr}
-                      exportFile={this.exportFile}
-                    />
-                  </div> */}
+
                   <div
                     id="highcharts-mulBar"
                     style={{
                       position: "absolute",
                       width: "100%",
-                      // height: "100%"
                       height: "calc(100% - 35px)"
                     }}
                   ></div>
@@ -1950,7 +1898,6 @@ class Transcript extends Component {
                       position: "absolute",
                       width: "100%",
                       height: "calc(100% - 52px)"
-                      // paddingBottom: 20
                     }}
                   ></div>
                 </div>
@@ -1977,7 +1924,6 @@ class Transcript extends Component {
                     columns={columns}
                     dataSource={dataSource}
                     reSet={reSet}
-                    // fileName="变异检测"
                   />
                   <TableComponent
                     columns={columns}
@@ -2010,17 +1956,6 @@ class Transcript extends Component {
                 <div style={{ color: "#ccc", textAlign: "center" }}>
                   暂无设置
                 </div>
-                {/* <div className="right-process-overview">
-                  <div className="form-container"></div>
-                </div>
-                <div className="button-container">
-                  <div
-                    className="form-content-button"
-                    // onClick={this.submitClick}
-                  >
-                    运行
-                  </div>
-                </div> */}
               </TabPane>
               <TabPane tab="图表调整" key="3">
                 <div className="right-process-overview chart-adjustment-conatiner">
@@ -2064,21 +1999,6 @@ class Transcript extends Component {
                               />
                             </div>
 
-                            {/* <div className="form-details">
-                              <span
-                                className="form-label"
-                                style={{ verticalAlign: "super" }}
-                              >
-                                图表类型
-                              </span>
-                              <div className="form-element">
-                                <SelectedIcon
-                                  selectClick={this.selectClick}
-                                  selected={chartSet.selectedMul}
-                                  iconSelectedArr={iconSelectedArrMul}
-                                />
-                              </div>
-                            </div> */}
                             <ChartSwitch
                               labelName="图表类型"
                               chartArr={chartSet.iconSelectedArrMul}
@@ -2548,20 +2468,6 @@ class Transcript extends Component {
                     </Panel>
                   </Collapse>
                 </div>
-                {/* <div
-                  className="update-chart-container"
-                  style={{ paddingBottom: "10px" }}
-                >
-                  {drawing ? (
-                    <div className="button-element">
-                      <Icon type="loading" /> 更新中
-                    </div>
-                  ) : (
-                    <div className="button-element" onClick={this.updateChart}>
-                      更新绘图
-                    </div>
-                  )}
-                </div> */}
               </TabPane>
             </Tabs>
           </div>

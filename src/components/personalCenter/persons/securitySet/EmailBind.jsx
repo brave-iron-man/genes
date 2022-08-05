@@ -42,7 +42,7 @@ export default class EmailBind extends Component {
   }
 
   //回到安全设置
-  goBack = e => {
+  goBack = () => {
     history.goBack();
   };
 
@@ -138,34 +138,28 @@ export default class EmailBind extends Component {
       mess_code: this.state.verify
     };
 
-    handleFetchPostJson(api.confirmMessCode, params)
-      .then(res => {
-        if (res.data.code !== 2000) {
-          this.setState({
-            err: res.data.message,
-            verify: "",
-            vState: 0,
-            confirmCode: false
-          });
-        } else {
-          this.setState({
-            vState: 2,
-            confirmCode: false,
-            tState: 0,
-            count: 60
-          });
-          clearInterval(this.state.timer);
-        }
-      })
-      .catch(err => {
-        // this.setState({
-        //   confirmCode: false
-        // });
-      });
+    handleFetchPostJson(api.confirmMessCode, params).then(res => {
+      if (res.data.code !== 2000) {
+        this.setState({
+          err: res.data.message,
+          verify: "",
+          vState: 0,
+          confirmCode: false
+        });
+      } else {
+        this.setState({
+          vState: 2,
+          confirmCode: false,
+          tState: 0,
+          count: 60
+        });
+        clearInterval(this.state.timer);
+      }
+    });
   };
 
   // 邮箱聚焦
-  emailFocus = e => {
+  emailFocus = () => {
     this.setState({
       emailErr: "",
       resErr: ""
@@ -202,7 +196,7 @@ export default class EmailBind extends Component {
   };
 
   // 邮箱验证码聚焦
-  emailVerifyFocus = e => {
+  emailVerifyFocus = () => {
     this.setState({
       emailVerifyErr: "",
       resErr: ""
@@ -241,12 +235,10 @@ export default class EmailBind extends Component {
   };
 
   // 获取邮箱验证码
-  emailVerifyBtn = e => {
+  emailVerifyBtn = () => {
     if (!this.state.eState || this.state.tState === 1) return;
     this.verifyBtn();
-    GETSERIALIZE(api.sendConfirmEmail, this.state.email)
-      .then(res => {})
-      .catch(err => {});
+    GETSERIALIZE(api.sendConfirmEmail, this.state.email);
   };
 
   //验证邮箱验证码并更新邮箱
@@ -272,28 +264,26 @@ export default class EmailBind extends Component {
       email: this.state.email,
       email_code: this.state.emailVerify
     };
-    handleFetchPatch(api.modifyEmail, params)
-      .then(res => {
-        if (res.data && res.data.code !== 2000) {
-          this.setState({
-            resErr: res.data.message,
-            emailVerify: "",
-            evState: 0
-          });
-        } else {
-          clearInterval(this.state.timer);
-          this.setState(
-            {
-              vState: 3,
-              count: 3
-            },
-            () => {
-              this.verifyBtn();
-            }
-          );
-        }
-      })
-      .catch(err => {});
+    handleFetchPatch(api.modifyEmail, params).then(res => {
+      if (res.data && res.data.code !== 2000) {
+        this.setState({
+          resErr: res.data.message,
+          emailVerify: "",
+          evState: 0
+        });
+      } else {
+        clearInterval(this.state.timer);
+        this.setState(
+          {
+            vState: 3,
+            count: 3
+          },
+          () => {
+            this.verifyBtn();
+          }
+        );
+      }
+    });
   };
 
   render() {

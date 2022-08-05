@@ -431,91 +431,83 @@ class AnalysisSet extends Component {
   };
   // 序列文件接口
   sampleSeq = () => {
-    handleFetchGet(api.sample_seq)
-      .then(res => {
-        if (res.data.code === 2000) {
-          this.setState({
-            seq_data_pathErr: "",
-            seq_data_path: res.data.seq_sample_file
-          });
-          this.setTabl(res.data.seq_sample_file);
-        } else {
-          this.setState({
-            seq_data_pathErr: "获取示例文件失败"
-          });
-        }
-      })
-      .catch(err => {});
+    handleFetchGet(api.sample_seq).then(res => {
+      if (res.data.code === 2000) {
+        this.setState({
+          seq_data_pathErr: "",
+          seq_data_path: res.data.seq_sample_file
+        });
+        this.setTabl(res.data.seq_sample_file);
+      } else {
+        this.setState({
+          seq_data_pathErr: "获取示例文件失败"
+        });
+      }
+    });
   };
 
   // 原始数据的分组序列
   sampleGroup = () => {
-    handleFetchGet(api.sample_group)
-      .then(res => {
-        if (res.data.code === 2000) {
-          this.setState({
-            group_data_pathErr: "",
-            group_data_path: res.data.group_sample_file
-          });
-          this.groupTable(res.data.group_sample_file);
-        } else {
-          this.setState({
-            group_data_pathErr: "获取示例文件失败！"
-          });
-        }
-      })
-      .catch(err => {});
+    handleFetchGet(api.sample_group).then(res => {
+      if (res.data.code === 2000) {
+        this.setState({
+          group_data_pathErr: "",
+          group_data_path: res.data.group_sample_file
+        });
+        this.groupTable(res.data.group_sample_file);
+      } else {
+        this.setState({
+          group_data_pathErr: "获取示例文件失败！"
+        });
+      }
+    });
   };
   // 样品信息
   setTabl = path => {
     handleFetchPost(api.seq_table, {
       seq_data_path: path
-    })
-      .then(res => {
-        if (res.data.code === 2000) {
-          this.setState({
-            seq_file: res.data.tsv_path,
-            sequenceData: res.data.res_list,
-            seq_data_path: path,
-            seq_data_pathErr: ""
-          });
-        } else {
-          this.setState({
-            sequenceData: [],
-            seq_data_path: path,
-            seq_data_pathErr: "选择的文件有误，请重新选择！"
-          });
-        }
-      })
-      .catch(err => {});
+    }).then(res => {
+      if (res.data.code === 2000) {
+        this.setState({
+          seq_file: res.data.tsv_path,
+          sequenceData: res.data.res_list,
+          seq_data_path: path,
+          seq_data_pathErr: ""
+        });
+      } else {
+        this.setState({
+          sequenceData: [],
+          seq_data_path: path,
+          seq_data_pathErr: "选择的文件有误，请重新选择！"
+        });
+      }
+    });
   };
 
   // 分组信息
   groupTable = path => {
     handleFetchPost(api.group_table, {
       group_data_path: path
-    })
-      .then(res => {
-        if (res.data.code === 2000) {
-          this.setState(
-            {
-              group_data_pathErr: "",
-              group_data_path: path,
-              groupingData: res.data.res_list
-            },
-            () => {
-              this.saveGroup(res.data.res_list.res);
-            }
-          );
-        } else {
-          this.setState({
-            groupingData: [],
+    }).then(res => {
+      if (res.data.code === 2000) {
+        this.setState(
+          {
+            group_data_pathErr: "",
             group_data_path: path,
-            group_data_pathErr: "分组文件选择有误，请重新选择！"
-          });
-        }
-      })
-      .catch(err => {});
+            groupingData: res.data.res_list
+          },
+          () => {
+            this.saveGroup(res.data.res_list.res);
+          }
+        );
+      } else {
+        this.setState({
+          groupingData: [],
+          group_data_path: path,
+          group_data_pathErr: "分组文件选择有误，请重新选择！"
+        });
+      }
+    });
   };
 
   // 保存分组信息
@@ -523,15 +515,13 @@ class AnalysisSet extends Component {
     handleFetchPost(api.save_group, {
       group_edit_data: JSON.stringify(data),
       seq_data_path: this.state.seq_data_path
-    })
-      .then(res => {
-        if (res.data.code === 2000) {
-          this.setState({
-            group_file: res.data.group_file
-          });
-        }
-      })
-      .catch(err => {});
+    }).then(res => {
+      if (res.data.code === 2000) {
+        this.setState({
+          group_file: res.data.group_file
+        });
+      }
+    });
   };
 
   // otu表格示例接口
@@ -574,70 +564,66 @@ class AnalysisSet extends Component {
     customRequest: obj => {
       let { cloudProps } = this.state;
       let data = new FormData();
-      handleFetchGet(api.storage)
-        .then(res => {
-          if (res.data.code === 2000) {
-            let storage =
-              res.data.storage.indexOf("M") !== -1
-                ? res.data.storage.replace(/M/, "") / 1024
-                : Number(res.data.storage.replace(/G/, ""));
-            let storageAll = Number(res.data.total_storage.replace(/G/, ""));
-            if (storage + 0.2 + file.size / 1024 / 1024 <= storageAll) {
-              data.append(fileFormatObj[cloudProps].name, obj.file);
-              const CancelToken = axios.CancelToken;
-              this[cloudProps] = CancelToken.source();
-              axios({
-                method: "post",
-                data: data,
-                url: url + fileFormatObj[cloudProps].api,
-                headers: headers,
-                onUploadProgress: progress => {
+      handleFetchGet(api.storage).then(res => {
+        if (res.data.code === 2000) {
+          let storage =
+            res.data.storage.indexOf("M") !== -1
+              ? res.data.storage.replace(/M/, "") / 1024
+              : Number(res.data.storage.replace(/G/, ""));
+          let storageAll = Number(res.data.total_storage.replace(/G/, ""));
+          if (storage + 0.2 + file.size / 1024 / 1024 <= storageAll) {
+            data.append(fileFormatObj[cloudProps].name, obj.file);
+            const CancelToken = axios.CancelToken;
+            this[cloudProps] = CancelToken.source();
+            axios({
+              method: "post",
+              data: data,
+              url: url + fileFormatObj[cloudProps].api,
+              headers: headers,
+              onUploadProgress: progress => {
+                if (cloudProps === "otuTable") {
+                  this.setState(() => ({
+                    progress: parseInt((progress.loaded / progress.total) * 100)
+                  }));
+                }
+              },
+              cancelToken: this[cloudProps].token
+            })
+              .then(res => {
+                if (res.data.code === 2000) {
+                  let path;
                   if (cloudProps === "otuTable") {
-                    this.setState(() => ({
-                      progress: parseInt(
-                        (progress.loaded / progress.total) * 100
-                      )
-                    }));
-                  }
-                },
-                cancelToken: this[cloudProps].token
-              })
-                .then(res => {
-                  if (res.data.code === 2000) {
-                    let path;
-                    if (cloudProps === "otuTable") {
-                      path = res.data.otu_path;
-                    } else if (cloudProps === "otuFile") {
-                      path = res.data.group_path;
-                    } else {
-                      path = res.data.tree_path;
-                    }
-                    this.setState({
-                      [cloudProps]: path,
-                      [fileFormatObj[cloudProps].err]: false
-                    });
+                    path = res.data.otu_path;
+                  } else if (cloudProps === "otuFile") {
+                    path = res.data.group_path;
                   } else {
-                    this.setState({
-                      [cloudProps]: "文件上传出错，请重新上传！",
-                      [fileFormatObj[cloudProps].err]: true
-                    });
+                    path = res.data.tree_path;
                   }
                   this.setState({
-                    progress: 0
+                    [cloudProps]: path,
+                    [fileFormatObj[cloudProps].err]: false
                   });
-                })
-                .catch(err => {
+                } else {
                   this.setState({
-                    progress: 0,
-                    otuTable: ""
+                    [cloudProps]: "文件上传出错，请重新上传！",
+                    [fileFormatObj[cloudProps].err]: true
                   });
+                }
+                this.setState({
+                  progress: 0
                 });
-            } else {
-              message.error("存储空间已达上限！");
-            }
+              })
+              .catch(() => {
+                this.setState({
+                  progress: 0,
+                  otuTable: ""
+                });
+              });
+          } else {
+            message.error("存储空间已达上限！");
           }
-        })
-        .catch(err => {});
+        }
+      });
     }
   };
 
@@ -759,17 +745,15 @@ class AnalysisSet extends Component {
     this.setState({
       saveVisible: false
     });
-    handleFetchPost(api.save_flow, this.saveParams())
-      .then(res => {
-        if (res.data.code === 2000) {
-          this.setState({
-            saveVisible: true
-          });
-        } else {
-          message.error("保存失败！");
-        }
-      })
-      .catch(err => {});
+    handleFetchPost(api.save_flow, this.saveParams()).then(res => {
+      if (res.data.code === 2000) {
+        this.setState({
+          saveVisible: true
+        });
+      } else {
+        message.error("保存失败！");
+      }
+    });
   };
 
   // 运行时给跳转提示
@@ -789,9 +773,7 @@ class AnalysisSet extends Component {
         this.runSetTimout();
       }
     );
-    handleFetchPost(api.operate_flow, this.saveParams())
-      .then(res => {})
-      .catch(err => {});
+    handleFetchPost(api.operate_flow, this.saveParams());
   };
   // 运行、保存
   runSave = type => {
@@ -879,9 +861,7 @@ class AnalysisSet extends Component {
               files: []
             }}
           />
-        ) : (
-          ""
-        )}
+        ) : null}
         {/* 其他云端文件 */}
         {this.state.otherCloud ? (
           <OtherCloudFile
@@ -892,9 +872,7 @@ class AnalysisSet extends Component {
               cloudFile: this.cloudFile
             }}
           />
-        ) : (
-          ""
-        )}
+        ) : null}
         {/* 样品信息 */}
         {this.state.sampleInfo ? (
           <SampleInfo
@@ -905,9 +883,7 @@ class AnalysisSet extends Component {
               path: this.state.seq_data_path
             }}
           />
-        ) : (
-          ""
-        )}
+        ) : null}
         {/* 分组信息 */}
         {this.state.groupingInfo ? (
           <GroupingInfo
@@ -917,9 +893,7 @@ class AnalysisSet extends Component {
             visible={this.state.grouping}
             cloudFile={this.cloudFile}
           />
-        ) : (
-          ""
-        )}
+        ) : null}
         <header className="as-header">
           <BreadcrumbOwn breadcrumb={breadcrumb} />
         </header>
@@ -1009,7 +983,7 @@ class AnalysisSet extends Component {
                     defaultValue={this.state.version}
                     onChange={e => this.setStateFn(e, "version")}
                   >
-                    {versions.map((item, index) => (
+                    {versions.map(item => (
                       <Option key={item} value={item}>
                         {item}
                       </Option>
@@ -1038,7 +1012,6 @@ class AnalysisSet extends Component {
           {/* 表格数据 */}
           <Collapse
             bordered={false}
-            // defaultActiveKey="table"
             onChange={key => this.setStateFn(key, "collapse")}
             className="as-collapse-wrap"
           >
@@ -1135,9 +1108,7 @@ class AnalysisSet extends Component {
                             <Input
                               value={perPubPath(this.state.group_data_path)}
                               readOnly
-                              // disabled={this.state.seq_data_path ? false : true}
                               onClick={() => {
-                                // if (!this.state.seq_data_path) return;
                                 this.setStateFn(
                                   "group_data_path",
                                   "cloudProps"
@@ -1156,7 +1127,6 @@ class AnalysisSet extends Component {
                               sample="groupingSample"
                               disabled={true}
                               visible={this.state.packetModal}
-                              // sampleFile={this.sampleFn}
                               cloudFile={this.cloudFile}
                             />
                           </div>
@@ -1625,12 +1595,6 @@ class AnalysisSet extends Component {
                               cloudFile={this.cloudFile}
                             />
                           </div>
-                          {/* <div
-                            className={`asct-li2-edit${
-                              this.state.otuFile ? " show-flex" : " hide"
-                            }`}
-                            onClick={() => this.setStateFn(true, "grouping")}
-                          ></div> */}
                         </div>
                       </li>
                       <li className="asc-table-li3">

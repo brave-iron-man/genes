@@ -147,19 +147,16 @@ class EditableTable extends React.Component {
         title: "文件名称",
         dataIndex: "fname",
         editable: true
-        // sorter: true
       },
       {
         title: "大小",
         dataIndex: "fsize",
         editable: true
-        // sorter: true
       },
       {
         title: "日期",
         dataIndex: "ftime",
         editable: true
-        // sorter: true
       },
       {
         title: "创建者",
@@ -220,7 +217,6 @@ class EditableTable extends React.Component {
                           );
                           newData.splice(index, 1, {
                             ...item
-                            // ...row
                           });
                           this.setState(
                             {
@@ -230,12 +226,9 @@ class EditableTable extends React.Component {
                             () => {
                               handleFetchPostJson(api.rename_file, {
                                 new_name: row.fname,
-                                former_path: this.state.rename[
-                                  this.state.tab ? 1 : 0
-                                ]
-                              })
-                                .then(res => {})
-                                .catch(err => {});
+                                former_path:
+                                  this.state.rename[this.state.tab ? 1 : 0]
+                              });
                             }
                           );
                         } else {
@@ -299,7 +292,6 @@ class EditableTable extends React.Component {
     ) : (
       <Popconfirm
         title={`${del ? "确定要取消吗?" : "确定要删除吗?"}`}
-        // disabled={false}
         cancelText="取消"
         okText="确定"
         onCancel={e => {
@@ -340,7 +332,6 @@ class EditableTable extends React.Component {
 
   // 新建文件件接口
   buildFolderFn = folder => {
-    let data = [...this.state[this.state.tab ? "publicData" : "personData"]];
     this.setState({
       [this.state.tab ? "addPub" : "addPer"]: true
     });
@@ -349,16 +340,14 @@ class EditableTable extends React.Component {
       folder_name: folder,
       folder_build_path: this.state[this.state.tab ? "pubPath" : "perPath"]
     };
-    handleFetchPostJson(api.buildFolder, params)
-      .then(res => {
-        let value = {
-          type: "directory",
-          path: this.state[this.state.tab ? "pubPath" : "perPath"]
-        };
-        let name = this.state.tab ? "publicData" : "personData";
-        this.getFileinfo(value, name);
-      })
-      .catch(err => {});
+    handleFetchPostJson(api.buildFolder, params).then(res => {
+      let value = {
+        type: "directory",
+        path: this.state[this.state.tab ? "pubPath" : "perPath"]
+      };
+      let name = this.state.tab ? "publicData" : "personData";
+      this.getFileinfo(value, name);
+    });
   };
 
   // 添加Input输入框
@@ -454,15 +443,14 @@ class EditableTable extends React.Component {
   };
 
   // selectedRowKeys
-  onSelectChange = (selectedRowKeys, selectedRows) => {
-    // console.log(selectedRowKeys);
+  onSelectChange = selectedRowKeys => {
     this.setState({
       [perPub[this.state.tab]]: selectedRowKeys
     });
   };
 
   //排序
-  tableSorterFn = (pagination, filters, sorter) => {};
+  tableSorterFn = () => {};
 
   // tab切换
   tabFn = index => {
@@ -489,10 +477,9 @@ class EditableTable extends React.Component {
   // 数据渲染
   dataFn = (data, name) => {
     let dataArr = [];
-    data.forEach((val, index) => {
+    data.forEach(val => {
       dataArr.push({
         key: this.deleteSprit(val.path),
-        // key: val.path,
         fname: (
           <span>
             <span
@@ -556,40 +543,36 @@ class EditableTable extends React.Component {
     });
     handleFetchPostJson(api.project_data, {
       data_type: "a"
-    })
-      .then(res => {
-        if (res.data.data === 2000) {
-          this.dataFn(res.data.result_list, "personData");
-          this.setState({
-            addPer: true,
-            perEditKey: [],
-            perPath: res.data.parent_path + "/work/output/analysisapp/"
-          });
-        } else {
-          message.error("获取数据失败");
-        }
-      })
-      .catch(err => {});
+    }).then(res => {
+      if (res.data.data === 2000) {
+        this.dataFn(res.data.result_list, "personData");
+        this.setState({
+          addPer: true,
+          perEditKey: [],
+          perPath: res.data.parent_path + "/work/output/analysisapp/"
+        });
+      } else {
+        message.error("获取数据失败");
+      }
+    });
   };
   // 个人云端数据
   publicData = () => {
     this.setState({
       pubLoading: true
     });
-    handleFetchGet(api.public_data)
-      .then(res => {
-        if (res.data.code === 2000) {
-          this.dataFn(res.data.result_list, "publicData");
-          this.setState({
-            addPub: true,
-            pubEditKey: [],
-            pubPath: res.data.parent_path
-          });
-        } else {
-          message.error("获取数据失败");
-        }
-      })
-      .catch(err => {});
+    handleFetchGet(api.public_data).then(res => {
+      if (res.data.code === 2000) {
+        this.dataFn(res.data.result_list, "publicData");
+        this.setState({
+          addPub: true,
+          pubEditKey: [],
+          pubPath: res.data.parent_path
+        });
+      } else {
+        message.error("获取数据失败");
+      }
+    });
   };
   // 根据路径获取文件信息
   getFileinfo = (val, name) => {
@@ -603,19 +586,17 @@ class EditableTable extends React.Component {
     let params = {
       file_path: val.path
     };
-    handleFetchPostJson(api.get_fileinfo, params)
-      .then(res => {
-        if (res.data.code === 2000) {
-          this.dataFn(res.data.result_list, name);
-        } else {
-          this.setState({
-            [name]: [],
-            [perPub[name].loading]: false,
-            [this.state.tab ? "pubEditKey" : "perEditKey"]: []
-          });
-        }
-      })
-      .catch(err => {});
+    handleFetchPostJson(api.get_fileinfo, params).then(res => {
+      if (res.data.code === 2000) {
+        this.dataFn(res.data.result_list, name);
+      } else {
+        this.setState({
+          [name]: [],
+          [perPub[name].loading]: false,
+          [this.state.tab ? "pubEditKey" : "perEditKey"]: []
+        });
+      }
+    });
   };
 
   // 面包屑
@@ -652,27 +633,25 @@ class EditableTable extends React.Component {
     let params = {
       del_filepath_list: list
     };
-    handleFetchPostJson(api.delfile, params)
-      .then(res => {
-        if (this.state[perPub[mode].bread].length != 1) {
-          this.getFileinfo(
-            {
-              type: "directory",
-              path: this.state[perPub[mode].bread][
-                this.state[perPub[mode].bread].length - 1
-              ].path
-            },
-            mode
-          );
+    handleFetchPostJson(api.delfile, params).then(() => {
+      if (this.state[perPub[mode].bread].length != 1) {
+        this.getFileinfo(
+          {
+            type: "directory",
+            path: this.state[perPub[mode].bread][
+              this.state[perPub[mode].bread].length - 1
+            ].path
+          },
+          mode
+        );
+      } else {
+        if (mode === "personData") {
+          this.personData();
         } else {
-          if (mode === "personData") {
-            this.personData();
-          } else {
-            this.publicData();
-          }
+          this.publicData();
         }
-      })
-      .catch(err => {});
+      }
+    });
   };
 
   // 下载
@@ -688,18 +667,16 @@ class EditableTable extends React.Component {
     });
     handleFetchPostJson(api.downloadfile, {
       file_list: this.state[perPub[tab]]
-    })
-      .then(res => {
-        if (res.data.code === 2000) {
-          location.href = res.data.file_path;
-        } else {
-          message.error("下载失败，请重新下载！");
-        }
-        this.setState({
-          [download[tab]]: true
-        });
-      })
-      .catch(err => {});
+    }).then(res => {
+      if (res.data.code === 2000) {
+        location.href = res.data.file_path;
+      } else {
+        message.error("下载失败，请重新下载！");
+      }
+      this.setState({
+        [download[tab]]: true
+      });
+    });
   };
 
   // 关闭预览弹框
@@ -783,18 +760,13 @@ class EditableTable extends React.Component {
               homeDir: this.state.homeDir
             }}
           />
-        ) : (
-          ""
-        )}
+        ) : null}
         {/* 文件预览组件 */}
         {this.state.preview ? (
           <PreviewInfo
             preview={{ path: this.state.previewPath, close: this.close }}
           />
-        ) : (
-          ""
-        )}
-        {/* {this.state.copyMove ? <CopyMove options={{alert: this.sureCancel, title: '复制到'}} />: ''} */}
+        ) : null}
         <div className="top">
           <div className="title">
             <span className="title-item1">项目中心</span>
@@ -853,15 +825,7 @@ class EditableTable extends React.Component {
                   ></div>
                   <span>下载</span>
                 </li>
-                <li
-                  style={{ border: "none" }}
-                  // onClick={this.multipleDelete}
-                  // className={`personal-tool-btn-item4${
-                  //   this.state.perEditKey.length
-                  //     ? " personal-active-border"
-                  //     : ""
-                  // }`}
-                >
+                <li style={{ border: "none" }}>
                   <Popconfirm
                     placement="top"
                     title="确定要删除？"
@@ -876,15 +840,6 @@ class EditableTable extends React.Component {
                           ? " personal-active-border"
                           : ""
                       }`}
-                      // style={{
-                      //   display: "flex",
-                      //   justifyContent: "center",
-                      //   alignItems: "center",
-                      //   height: 36,
-                      //   borderRadius: 2,
-                      //   marginRight: 0,
-                      //   border: "1px solid #d7d8da"
-                      // }}
                     >
                       <div
                         className={`personal-delete${
@@ -952,7 +907,6 @@ class EditableTable extends React.Component {
                     }`}
                   >
                     {item.fname}
-                    {/* {index ? item.substr(item.lastIndexOf("/") + 1) : item} */}
                   </Breadcrumb.Item>
                 ))}
               </Breadcrumb>
@@ -1015,15 +969,7 @@ class EditableTable extends React.Component {
                   ></div>
                   <span>下载</span>
                 </li>
-                <li
-                  style={{ border: "none" }}
-                  // onClick={this.multipleDelete}
-                  // className={`personal-tool-btn-item4${
-                  //   this.state.pubEditKey.length && this.state.admin
-                  //     ? " personal-active-border"
-                  //     : ""
-                  // }`}
-                >
+                <li style={{ border: "none" }}>
                   <Popconfirm
                     placement="top"
                     title="确定要删除？"
@@ -1109,7 +1055,6 @@ class EditableTable extends React.Component {
                     }`}
                   >
                     {item.fname}
-                    {/* {index ? item.substr(item.lastIndexOf("/") + 1) : item} */}
                   </Breadcrumb.Item>
                 ))}
               </Breadcrumb>

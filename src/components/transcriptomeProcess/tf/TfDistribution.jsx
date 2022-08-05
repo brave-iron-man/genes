@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Collapse, Checkbox, message } from "antd";
+import { Tabs, Icon, Collapse, message } from "antd";
 import $ from "jquery";
 import Highcharts from "highcharts";
 import Highcharts3D from "highcharts/highcharts-3d";
@@ -15,13 +15,9 @@ import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import TranscriptomeHeaderComponent from "../../common/analysisCommon/TranscriptomeHeaderComponent";
 import {
-  SelectIconColumnComponent,
   SelectComponent,
   IconFoldComponent,
   valueArr,
-  SelectAnalysisComponent,
-  InputAnalysisComponent,
-  RadioWordwrap,
   ColpickComponent,
   MultiCheckboxComponent,
   DownloadBtn
@@ -178,45 +174,43 @@ class TfDistribution extends Component {
   tfFn = () => {
     handleFetchPostJson(api.tf, {
       project_id: this.project_id
-    })
-      .then(({ data }) => {
-        if (data.code === 2000) {
-          let table = dataReorganization(data.res.TF_table.show_data || []);
-          let downloadOptions = [
-            {
-              down_txt: "下载全部数据（.xls）",
-              down_format: "all.TF.xls",
-              down_url: data.res.TF_table.down_link
-            }
-          ];
-          this.setState(
-            {
-              barData: data.res.json_file.plot_data,
-              downloadOptions,
-              columns: table.columns,
-              originalData: table.data,
-              dataSource: table.data,
-              columns_backend: table.columns,
-              plainOptions: table.plainOptions,
-              reSet: true
-            },
-            () => {
-              this.setState({
-                reSet: false
-              });
-              this.highchartsBarFn();
-            }
-          );
-        } else {
-          message.error(data.message);
-        }
-      })
-      .catch(err => {});
+    }).then(({ data }) => {
+      if (data.code === 2000) {
+        let table = dataReorganization(data.res.TF_table.show_data || []);
+        let downloadOptions = [
+          {
+            down_txt: "下载全部数据（.xls）",
+            down_format: "all.TF.xls",
+            down_url: data.res.TF_table.down_link
+          }
+        ];
+        this.setState(
+          {
+            barData: data.res.json_file.plot_data,
+            downloadOptions,
+            columns: table.columns,
+            originalData: table.data,
+            dataSource: table.data,
+            columns_backend: table.columns,
+            plainOptions: table.plainOptions,
+            reSet: true
+          },
+          () => {
+            this.setState({
+              reSet: false
+            });
+            this.highchartsBarFn();
+          }
+        );
+      } else {
+        message.error(data.message);
+      }
+    });
   };
   // 绘图方法柱状图
   highchartsBarFn = () => {
     const { chartSet, themeSet, xAxisSet, yAxisSet, barData } = this.state;
-    Highcharts.error = function(code) {
+    Highcharts.error = function (code) {
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
         .attr({
@@ -299,7 +293,7 @@ class TfDistribution extends Component {
             fontSize: yAxisSet.y_text_size + "px",
             fontFamily: yAxisSet.y_text_font
           },
-          formatter: function() {
+          formatter: function () {
             return this.value;
           }
         },
@@ -311,7 +305,7 @@ class TfDistribution extends Component {
         tickColor: "#666"
       },
       tooltip: {
-        formatter: function() {
+        formatter: function () {
           return `<span>
           <span>X: </span><span style="font-size: 14px; font-weight: bold">${this.key}</span>
           <br />
@@ -326,7 +320,6 @@ class TfDistribution extends Component {
         series: {
           color: chartSet.chartBg,
           pointPadding: chartSet.bar_padding,
-          // groupPadding: 0,
           dataLabels: {
             style: {
               fontSize: "12px",
@@ -922,7 +915,6 @@ class TfDistribution extends Component {
                     downloadOptions={downloadOptions}
                     dataSource={dataSource}
                     reSet={reSet}
-                    // fileName="转录因子家族分布"
                   />
                   <TableComponent
                     columns={columns}
@@ -963,14 +955,6 @@ class TfDistribution extends Component {
                     暂无设置
                   </div>
                 </div>
-                {/* <div className="button-container">
-                  <div
-                    className="form-content-button"
-                    // onClick={this.submitClick}
-                  >
-                    运行
-                  </div>
-                </div> */}
               </TabPane>
               <TabPane tab="图表调整" key="3">
                 <div className="right-process-overview chart-adjustment-conatiner">
@@ -1165,20 +1149,6 @@ class TfDistribution extends Component {
                     </Panel>
                   </Collapse>
                 </div>
-                {/* <div
-                  className="update-chart-container"
-                  style={{ paddingBottom: "10px" }}
-                >
-                  {drawing ? (
-                    <div className="button-element">
-                      <Icon type="loading" /> 更新中
-                    </div>
-                  ) : (
-                    <div className="button-element" onClick={this.updateChart}>
-                      更新绘图
-                    </div>
-                  )}
-                </div> */}
               </TabPane>
             </Tabs>
           </div>

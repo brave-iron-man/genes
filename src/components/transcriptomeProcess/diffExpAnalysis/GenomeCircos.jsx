@@ -4,20 +4,13 @@ import PubSub from "pubsub-js";
 import { Tabs, Icon, Collapse, message } from "antd";
 import { history } from "./../../../App";
 import store from "../../../redux/config/Store";
-import { customPanelStyle } from "../../../utils/utils";
 import { genomeCircos_data } from "../../../utils/collapseData";
 import { IconFont } from "../../common/IconFontComponent";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TranscriptomeHeaderComponent from "../../common/analysisCommon/TranscriptomeHeaderComponent";
 import {
-  ColpickComponent,
-  MultiCheckboxComponent,
-  SelectComponent,
   IconFoldComponent,
-  valueArr,
-  RadioWordwrap,
-  SelectIconColumnComponent,
   SelectOwnComponent,
   AlternativeScheme,
   InputAddonComponent
@@ -29,7 +22,6 @@ import {
 } from "../../common/analysisCommon/StorageReport";
 import api from "../../../fetch/transcriptome";
 const { TabPane } = Tabs;
-const { Panel } = Collapse;
 const exportArr = [
   {
     value: "下载 png",
@@ -146,50 +138,46 @@ class GenomeCircos extends Component {
   statsRlist = () => {
     handleFetchPostJson(api.stats_rlist, {
       project_id: this.project_id
-    })
-      .then(({ data }) => {
-        if (data.code === 2000) {
-          let record_list = [];
-          data.record_list.forEach((item, index) => {
-            record_list.push({
-              ...item,
-              name: item.record,
-              value: item.record
-            });
+    }).then(({ data }) => {
+      if (data.code === 2000) {
+        let record_list = [];
+        data.record_list.forEach((item, index) => {
+          record_list.push({
+            ...item,
+            name: item.record,
+            value: item.record
           });
-          this.setState({
-            record_list
-          });
-        } else {
-          message.error(data.message);
-        }
-      })
-      .catch(err => {});
+        });
+        this.setState({
+          record_list
+        });
+      } else {
+        message.error(data.message);
+      }
+    });
   };
 
   // 获取数据
-  genomeRecord = (params, type) => {
-    handleFetchPostJson(api.genome_record, params)
-      .then(({ data }) => {
-        if (data.code === 2000) {
-          this.setState({
-            record: data.base_record || "origin",
-            compare_name: data.compare_name,
-            compare_detail: data.compare_detail,
-            sigMethod: data.sigMethod,
-            sigLevel: data.sigLevel,
-            FC: data.FC,
-            img_data: data.res.preview,
-            download: {
-              png: data.res.down_png,
-              pdf: data.res.down_pdf
-            }
-          });
-        } else {
-          message.error(data.message);
-        }
-      })
-      .catch(err => {});
+  genomeRecord = params => {
+    handleFetchPostJson(api.genome_record, params).then(({ data }) => {
+      if (data.code === 2000) {
+        this.setState({
+          record: data.base_record || "origin",
+          compare_name: data.compare_name,
+          compare_detail: data.compare_detail,
+          sigMethod: data.sigMethod,
+          sigLevel: data.sigLevel,
+          FC: data.FC,
+          img_data: data.res.preview,
+          download: {
+            png: data.res.down_png,
+            pdf: data.res.down_pdf
+          }
+        });
+      } else {
+        message.error(data.message);
+      }
+    });
   };
 
   // 运行
@@ -411,20 +399,6 @@ class GenomeCircos extends Component {
                   </div>
                 </div>
               </TabPane>
-              {/* <TabPane
-                tab={
-                  <span>
-                    <IconFont
-                      icon="icon-g_form"
-                      style={{ marginRight: "5px" }}
-                    />
-                    表(Tables)
-                  </span>
-                }
-                key="secondTab"
-              >
-                <div className="project-overview left-process-overview"></div>
-              </TabPane> */}
             </Tabs>
           </div>
           <div className="right-process-content">
@@ -457,8 +431,6 @@ class GenomeCircos extends Component {
                       selectValue={record}
                       selectChange={(value, option) => {
                         this.setState({
-                          // compare_group:
-                          //   record_list[option.props.index].compare_detail[0],
                           FC: record_list[option.props.index].FC,
                           record: record_list[option.props.index].record,
                           sigLevel: record_list[option.props.index].sigLevel,
@@ -479,9 +451,6 @@ class GenomeCircos extends Component {
                     selectValue={compare_name}
                     selectArr={alternativeArr}
                     displayArr={compare_detail}
-                    // alternativeChange={value =>
-                    //   this.differenceChange(value, "compare_name")
-                    // }
                     alternativeContainer={{
                       marginTop: 24,
                       marignBottom: 24,
@@ -540,68 +509,7 @@ class GenomeCircos extends Component {
                   <div style={{ color: "#ccc", textAlign: "center" }}>
                     暂无图表调整
                   </div>
-                  {/* <Collapse
-                    bordered={false}
-                    defaultActiveKey={[]}
-                    expandIcon={({ isActive }) => (
-                      <Icon type="caret-right" rotate={isActive ? 90 : 0} />
-                    )}
-                    // onChange={this.collapseChange}
-                  > */}
-
-                  {/* <Panel
-                      header="全局设置"
-                      key="chartSet"
-                      style={customPanelStyle}
-                    >
-                      <div className="chart-adjustment-detail">
-                        <div className="adjustment-form-container"></div>
-                      </div>
-                    </Panel>
-                    <Panel
-                      header="主标题设置"
-                      key="themeSet"
-                      style={customPanelStyle}
-                    >
-                      <div className="chart-adjustment-detail"></div>
-                    </Panel>
-                    <Panel
-                      header="X轴设置"
-                      key="xAxisSet"
-                      style={customPanelStyle}
-                    >
-                      <div className="chart-adjustment-detail"></div>
-                    </Panel>
-                    <Panel
-                      header="Y轴设置"
-                      key="yAxisSet"
-                      style={customPanelStyle}
-                    >
-                      <div className="chart-adjustment-detail"></div>
-                    </Panel>
-                    <Panel
-                      header="图例设置"
-                      key="legendSet"
-                      style={customPanelStyle}
-                    >
-                      <div className="chart-adjustment-detail"></div>
-                    </Panel> */}
-                  {/* </Collapse> */}
                 </div>
-                {/* <div
-                  className="update-chart-container"
-                  style={{ paddingBottom: "10px" }}
-                >
-                  {drawing ? (
-                    <div className="button-element">
-                      <Icon type="loading" /> 更新中
-                    </div>
-                  ) : (
-                    <div className="button-element" onClick={this.updateChart}>
-                      更新绘图
-                    </div>
-                  )}
-                </div> */}
               </TabPane>
             </Tabs>
           </div>

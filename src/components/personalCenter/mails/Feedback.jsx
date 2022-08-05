@@ -175,16 +175,14 @@ export default class Feedback extends Component {
       }
       let formData = new FormData();
       formData.append("image", files[0]);
-      handleFetchPostJson(api.mess_pic, formData)
-        .then(res => {
-          if (res.data.code === 2000) {
-            let time = new Date().getTime();
-            insert(res.data.info + "?time=" + time);
-          } else {
-            message.error("上传失败，请重新上传！");
-          }
-        })
-        .catch(err => {});
+      handleFetchPostJson(api.mess_pic, formData).then(res => {
+        if (res.data.code === 2000) {
+          let time = new Date().getTime();
+          insert(res.data.info + "?time=" + time);
+        } else {
+          message.error("上传失败，请重新上传！");
+        }
+      });
     };
     editor.create();
   }
@@ -237,17 +235,15 @@ export default class Feedback extends Component {
   };
 
   useruniqueFn = value => {
-    handleFetchGet(api.userunique + value)
-      .then(({ data }) => {
-        if (data.code === 2000) {
-          this.setState({
-            recipientsErr: data.user_count ? "" : "该用户不存在！"
-          });
-        } else {
-          message.error(data.message);
-        }
-      })
-      .catch(err => {});
+    handleFetchGet(api.userunique + value).then(({ data }) => {
+      if (data.code === 2000) {
+        this.setState({
+          recipientsErr: data.user_count ? "" : "该用户不存在！"
+        });
+      } else {
+        message.error(data.message);
+      }
+    });
   };
 
   // 删除附件
@@ -333,21 +329,19 @@ export default class Feedback extends Component {
       // 用户提交
       submit = api.feedback;
     }
-    handleFetchPost(submit, params)
-      .then(res => {
-        if (res.data.code === 2000) {
-          if (state.status === "reply") {
-            history.push("/backend/mailWrap/feedbackList");
-          } else if (state.status === "mail") {
-            history.push("/backend/mailWrap/mail");
-          } else {
-            history.push("/backend/mailWrap/feedbackList");
-          }
+    handleFetchPost(submit, params).then(res => {
+      if (res.data.code === 2000) {
+        if (state.status === "reply") {
+          history.push("/backend/mailWrap/feedbackList");
+        } else if (state.status === "mail") {
+          history.push("/backend/mailWrap/mail");
         } else {
-          message.error("提交失败，请重新提交！");
+          history.push("/backend/mailWrap/feedbackList");
         }
-      })
-      .catch(err => {});
+      } else {
+        message.error("提交失败，请重新提交！");
+      }
+    });
   };
   render() {
     const { recipientsRadio, recipientsErr, recipients } = this.state;
@@ -367,44 +361,40 @@ export default class Feedback extends Component {
         }
       },
       customRequest: obj => {
-        handleFetchGet(api.storage)
-          .then(res => {
-            if (res.data.code === 2000) {
-              let storage =
-                res.data.storage.indexOf("M") !== -1
-                  ? res.data.storage.replace(/M/, "") / 1024
-                  : Number(res.data.storage.replace(/G/, ""));
-              let storageAll = Number(res.data.total_storage.replace(/G/, ""));
-              if (
-                storage + 0.2 + obj.file.size / 1024 / 1024 / 1024 <=
-                storageAll
-              ) {
-                if (this.state.attach.indexOf(obj.file.name) === -1) {
-                  ++count;
-                }
-                let data = new FormData();
-                data.append("attach", obj.file);
-                handleFetchPostJson(api.mess_attach, data)
-                  .then(res => {
-                    if (res.data.code === 2000) {
-                      if (this.state.attach.indexOf(obj.file.name) === -1) {
-                        this.setState(state => ({
-                          attach: [...state.attach, obj.file.name],
-                          attachUrl: [...state.attachUrl, res.data.info]
-                        }));
-                      }
-                    } else {
-                      --count;
-                      message.error("上传失败！");
-                    }
-                  })
-                  .catch(err => {});
-              } else {
-                message.error("存储空间已达上限！");
+        handleFetchGet(api.storage).then(res => {
+          if (res.data.code === 2000) {
+            let storage =
+              res.data.storage.indexOf("M") !== -1
+                ? res.data.storage.replace(/M/, "") / 1024
+                : Number(res.data.storage.replace(/G/, ""));
+            let storageAll = Number(res.data.total_storage.replace(/G/, ""));
+            if (
+              storage + 0.2 + obj.file.size / 1024 / 1024 / 1024 <=
+              storageAll
+            ) {
+              if (this.state.attach.indexOf(obj.file.name) === -1) {
+                ++count;
               }
+              let data = new FormData();
+              data.append("attach", obj.file);
+              handleFetchPostJson(api.mess_attach, data).then(res => {
+                if (res.data.code === 2000) {
+                  if (this.state.attach.indexOf(obj.file.name) === -1) {
+                    this.setState(state => ({
+                      attach: [...state.attach, obj.file.name],
+                      attachUrl: [...state.attachUrl, res.data.info]
+                    }));
+                  }
+                } else {
+                  --count;
+                  message.error("上传失败！");
+                }
+              });
+            } else {
+              message.error("存储空间已达上限！");
             }
-          })
-          .catch(err => {});
+          }
+        });
       }
     };
 
@@ -428,9 +418,6 @@ export default class Feedback extends Component {
               value={this.state.recipients}
               placeholder="收件人"
               className="editor-recipients-item2"
-              // className={`editor-recipients-item2${
-              //   this.state.recipientsErr ? " fail-border fail-color" : ""
-              // }`}
             />
           </div>
           <div
@@ -525,7 +512,6 @@ export default class Feedback extends Component {
                         icon={fileIcon[getFileSuffix(val)]}
                         style={{ fontSize: 25 }}
                       />
-                      {/* <div className="eual-left-icon"></div> */}
                       <div className="eual-left-txt">{val}</div>
                     </div>
                     <div

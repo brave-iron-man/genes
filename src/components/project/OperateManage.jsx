@@ -18,7 +18,6 @@ import FilterComponent from "../common/FilterComponent";
 import { colorStatus } from "../../utils/utils";
 import { history } from "../../App";
 import api from "../../fetch/manageApi";
-// import excelExport from "js-excel-export";
 import ExportJsonExcel from "js-export-excel";
 import BreadcrumbOwn from "../common/BreadcrumbOwn";
 import "../../style/itemWrapCommon";
@@ -50,10 +49,6 @@ const selectArr = [
     id: "email",
     name: "用户邮箱"
   },
-  // {
-  //   id: "sales_mail",
-  //   name: "销售邮箱"
-  // },
   {
     id: "tech_support",
     name: "技术支持"
@@ -149,10 +144,6 @@ const columns = [
     dataIndex: "release_time",
     sorter: true
   },
-  // {
-  //   title: "释放目录",
-  //   dataIndex: "release_dir"
-  // },
   {
     width: 150,
     title: "运营审核人",
@@ -202,7 +193,6 @@ const plainOptions = [
   "技术支持",
   "创建时间",
   "释放时间",
-  // "释放目录",
   "运营审核人",
   "审核状态",
   "释放状态",
@@ -234,7 +224,6 @@ const transformExcel = params => {
         "tech_support",
         "project_createtime",
         "release_time",
-        // "release_dir",
         "operator",
         "check_state",
         "release_state",
@@ -294,7 +283,7 @@ export default class OperateMange extends Component {
     let arr = [];
     let isSupply = false;
     data.length &&
-      data.forEach((item, index) => {
+      data.forEach(item => {
         if (item.is_supply) {
           isSupply = true;
         }
@@ -434,8 +423,7 @@ export default class OperateMange extends Component {
     if (!this.state.checked) return;
     let arr = [...JSON.parse(JSON.stringify(this.state.exportSelect))];
     arr = arr.filter(
-      (item, index) =>
-        this.state.selectedRowKeys.indexOf(item.project_id) !== -1
+      item => this.state.selectedRowKeys.indexOf(item.project_id) !== -1
     );
     transformExcel(arr);
   };
@@ -462,9 +450,7 @@ export default class OperateMange extends Component {
   // 单个选择checkBox
   everyChange = checkedList => {
     let arr = [];
-    arr = columns.filter(
-      (item, index) => checkedList.indexOf(item.title) !== -1
-    );
+    arr = columns.filter(item => checkedList.indexOf(item.title) !== -1);
     arr.push({
       title: "操作",
       dataIndex: "operate",
@@ -490,7 +476,6 @@ export default class OperateMange extends Component {
 
   // 选择select
   selectChange = value => {
-    // console.log(`selected ${value}`);
     this.setState({
       fields: value
     });
@@ -502,11 +487,6 @@ export default class OperateMange extends Component {
       order_regulation: this.state.order_regulation,
       order_fileds: this.state.order_fileds,
       range: this.state.range,
-      // range: this.state.content
-      //   ? this.state.range.length && this.state.range[0].length
-      //     ? this.state.range
-      //     : ["2020-05-01", "2020-06-01"]
-      //   : this.state.range,
       content: this.state.content,
       type: "search",
       page: this.state.page,
@@ -604,11 +584,10 @@ export default class OperateMange extends Component {
             total: res.data.count,
             exportSelect: res.data.results
           });
-          // this.props.operateFn(res.data.count || type === "search" ? 2 : 1);
           this.dataFn(res.data.results);
         }
       })
-      .catch(err => {
+      .catch(() => {
         this.setState({
           loading: false
         });
@@ -617,8 +596,6 @@ export default class OperateMange extends Component {
 
   // 排序和分页
   operateChange = (pagination, filters, sorter) => {
-    // console.log(sorter);
-    // console.log(pagination);
     let obj = {
       page: pagination.current,
       page_size: pagination.pageSize,
@@ -637,11 +614,6 @@ export default class OperateMange extends Component {
       ? {
           content: this.state.content,
           range: this.state.range
-          // range: this.state.content
-          //   ? this.state.range.length && this.state.range[0].length
-          //     ? this.state.range
-          //     : ["2020-05-01", "2020-06-01"]
-          //   : this.state.range
         }
       : {};
     this.operatorList({
@@ -667,37 +639,30 @@ export default class OperateMange extends Component {
   release = obj => {
     handleFetchPost(api.release, {
       ...obj
-    })
-      .then(res => {
-        if (res.data.code === 2000) {
-          let params = this.state.searchBtn
-            ? {
-                range: this.state.range,
-                // range: this.state.content
-                //   ? this.state.range.length && this.state.range[0].length
-                //     ? this.state.range
-                //     : ["2020-05-01", "2020-06-01"]
-                //   : this.state.range,
-                content: this.state.content,
-                order_fileds: this.state.order_fileds,
-                order_regulation: this.state.order_regulation
-              }
-            : {};
-          this.operatorList({
-            ...params,
-            type: "search",
-            page: this.state.page,
-            page_size: this.state.page_size
-          });
-        } else {
-          message.error(res.data.message);
-        }
-      })
-      .catch(err => {});
+    }).then(res => {
+      if (res.data.code === 2000) {
+        let params = this.state.searchBtn
+          ? {
+              range: this.state.range,
+              content: this.state.content,
+              order_fileds: this.state.order_fileds,
+              order_regulation: this.state.order_regulation
+            }
+          : {};
+        this.operatorList({
+          ...params,
+          type: "search",
+          page: this.state.page,
+          page_size: this.state.page_size
+        });
+      } else {
+        message.error(res.data.message);
+      }
+    });
   };
 
   // selectedRowKeys
-  onSelectChange = (selectedRowKeys, selectedRows) => {
+  onSelectChange = selectedRowKeys => {
     this.setState({
       selectedRowKeys: selectedRowKeys,
       checked: selectedRowKeys.length ? true : false
@@ -726,39 +691,29 @@ export default class OperateMange extends Component {
     });
     handleFetchPatch(api.delpro, {
       pro_list: this.state.selectedRowKeys
-    })
-      .then(res => {
-        if (res.data.code === 2000) {
-          // this.setState({
-          //   columns: [...JSON.parse(JSON.stringify(columns))]
-          // });
-          let obj = this.state.searchBtn
-            ? {
-                range: this.state.range,
-                // range: this.state.content
-                //   ? this.state.range.length && this.state.range[0].length
-                //     ? this.state.range
-                //     : ["2020-05-01", "2020-06-01"]
-                //   : this.state.range,
-                content: this.state.content,
-                order_fileds: this.state.order_fileds,
-                order_regulation: this.state.order_regulation
-              }
-            : {};
-          this.operatorList({
-            ...obj,
-            type: "search",
-            page: this.state.page,
-            page_size: this.state.page_size
-          });
-        } else {
-          this.setState({
-            loading: false
-          });
-          message.error("删除失败！");
-        }
-      })
-      .catch(err => {});
+    }).then(res => {
+      if (res.data.code === 2000) {
+        let obj = this.state.searchBtn
+          ? {
+              range: this.state.range,
+              content: this.state.content,
+              order_fileds: this.state.order_fileds,
+              order_regulation: this.state.order_regulation
+            }
+          : {};
+        this.operatorList({
+          ...obj,
+          type: "search",
+          page: this.state.page,
+          page_size: this.state.page_size
+        });
+      } else {
+        this.setState({
+          loading: false
+        });
+        message.error("删除失败！");
+      }
+    });
   };
 
   render() {
@@ -848,7 +803,7 @@ export default class OperateMange extends Component {
                   total: this.state.total,
                   showSizeChanger: true,
                   showQuickJumper: true,
-                  showTotal: (total, range) => {
+                  showTotal: total => {
                     return (
                       "共有 " +
                       total +
@@ -864,7 +819,6 @@ export default class OperateMange extends Component {
                   background: "#fff"
                 }}
                 className="manage-table manage-table-operate"
-                // className={`${this.state.data.length ? " show" : " hide"}`}
               />
             </ConfigProvider>
             <div
@@ -898,7 +852,6 @@ export default class OperateMange extends Component {
                       ? " delete-item2--acitve"
                       : " delete-item2--gray"
                   }`}
-                  // onClick={this.delete}
                 >
                   删除
                 </div>

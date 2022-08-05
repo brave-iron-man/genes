@@ -15,24 +15,14 @@ import Zmage from "react-zmage";
 import { UPGMA_data } from "../../../utils/collapseData";
 import {
   SelectIconColumnComponent,
-  valueArr,
-  MultiCheckboxComponent,
   MultiSelectComponent,
-  Transparency,
-  SelectComponent,
   SelectAnalysisComponent,
   RadioWordwrap,
   ColpickComponent,
   InputAddonComponent,
   IconFoldComponent
 } from "../../common/analysisCommon/FormComponent";
-import {
-  checkBoxChangeMethod,
-  searchMethod,
-  dataReorganization,
-  debounce,
-  removeColPickMethod
-} from "../../../utils/tableMethods";
+import { removeColPickMethod } from "../../../utils/tableMethods";
 import processApi from "../../../fetch/processApi";
 import {
   StorageReport,
@@ -93,7 +83,6 @@ const nameValue = {
 };
 
 const chartSet = {
-  // color_name: "first_color"
   color_name1: "AAAS",
   color_name2: "NPG",
   bar: "1",
@@ -216,7 +205,6 @@ class Hclust extends Component {
       let recordParams = "origin";
       let { state } = this.props.location;
       if (data.route !== location.pathname) return;
-      // if (data.analysisType === "diversity") {
       if (
         data.operateType === "recordDelete" ||
         data.operateType === "setDelete"
@@ -224,13 +212,11 @@ class Hclust extends Component {
         if (state) {
           history.push(location.pathname);
         }
-        console.log(this.props);
         return;
       } else if (data.operateType === "taskDelete") {
         if (state && state.state === "successful") {
           history.push(state.route);
         }
-        console.log(this.props);
       } else if (data.operateType === "taskRoute") {
         requestParams =
           data.state === "successful"
@@ -248,7 +234,6 @@ class Hclust extends Component {
         ...requestParams,
         project_id: this.project_id
       });
-      // }
     });
   }
   componentWillUnmount() {
@@ -489,9 +474,9 @@ class Hclust extends Component {
       method,
       taxa
     };
-    arr = arr.filter((item, index) => item.status === true);
-    arr.forEach((item, index) => {
-      item.list.forEach((val, i) => {
+    arr = arr.filter(item => item.status === true);
+    arr.forEach(item => {
+      item.list.forEach(val => {
         if (val.status) {
           smap.push(val.value);
         }
@@ -692,9 +677,6 @@ class Hclust extends Component {
       project_id: this.project_id
     }).then(res => {
       if (res && res.data.code === 2000) {
-        // PubSub.publish("delRecordAnalysis", {
-        //   analysisType: "diversity"
-        // });
         let isTreeArr = [];
         res.data.table.forEach(item => {
           if (item.name === "unrooted_tree.tre" && item.url !== null) {
@@ -734,7 +716,6 @@ class Hclust extends Component {
   };
   // 分析记录
   recordSelect = value => {
-    // console.log(value);
     let params = {
       project_id: this.project_id
     };
@@ -813,13 +794,9 @@ class Hclust extends Component {
       recordValue,
       newPlan,
       activeKey,
-      treat,
-      resultArr,
       dm,
       method,
       taxa,
-      checkedArr,
-      reSet,
       chartSet,
       themeSet,
       xAxisSet,
@@ -837,7 +814,6 @@ class Hclust extends Component {
         <HeaderComponent
           firstTitle="Beta多样性分析"
           secondTitle="层次聚类分析"
-          // detail={{ ...this.props.param_data.callbackParams }}
         />
         <div className="analysis-process-content">
           <div className="left-process-content" id="left-process-content">
@@ -1077,19 +1053,6 @@ class Hclust extends Component {
                     >
                       <div className="chart-adjustment-detail">
                         <div className="adjustment-form-container">
-                          {/* <SelectComponent
-                            labelName="物种颜色"
-                            defaulBool={true}
-                            selectOptionsArr={["AAAS", "NPG"]}
-                            value={chartSet.color_name1}
-                            selectChartChange={value =>
-                              this.selectChartChange(
-                                value,
-                                "chartSet",
-                                "color_name1"
-                              )
-                            }
-                          /> */}
                           <SelectIconColumnComponent
                             ponent
                             labelName="物种颜色"
@@ -1102,19 +1065,7 @@ class Hclust extends Component {
                               )
                             }
                           />
-                          {/* <SelectComponent
-                            labelName="分组颜色"
-                            defaulBool={true}
-                            selectOptionsArr={["AAAS", "NPG"]}
-                            value={chartSet.color_name2}
-                            selectChartChange={value =>
-                              this.selectChartChange(
-                                value,
-                                "chartSet",
-                                "color_name2"
-                              )
-                            }
-                          /> */}
+
                           <SelectIconColumnComponent
                             labelName="分组颜色"
                             value={nameValue[chartSet.color_name2]}
@@ -1308,24 +1259,7 @@ class Hclust extends Component {
                             label_name="颜色"
                           />
                         </div>
-                        {/* <TitleModalComponent
-                          modalTitle="副标题样式"
-                          bg_color={themeSet.subtitle_color}
-                          color_button={"color-button-theme-text"}
-                          inputChartChange={value =>
-                            this.inputChartChange(value, "themeSet", "subtitle")
-                          }
-                          fontsizeValue={themeSet.subtitle_size}
-                          fontValue={themeSet.subtitle_font}
-                          selecteOtherChange={(value, type) => {
-                            this.selecteOtherChange(
-                              value,
-                              type,
-                              "themeSet",
-                              "tag"
-                            );
-                          }}
-                        /> */}
+
                         <div className="adjustment-form-container">
                           <ColpickComponent
                             bg_color={themeSet.subtitle_bk}

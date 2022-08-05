@@ -267,7 +267,7 @@ class ClassifiedStatistics extends Component {
   }
 
   // 绘图方法
-  highchartsFn = index => {
+  highchartsFn = () => {
     const {
       chartSet,
       themeSet,
@@ -905,9 +905,9 @@ class ClassifiedStatistics extends Component {
       treat: treat,
       arr: resultArr
     };
-    arr = arr.filter((item, index) => item.status === true);
-    arr.forEach((item, index) => {
-      item.list.forEach((val, i) => {
+    arr = arr.filter(item => item.status === true);
+    arr.forEach(item => {
+      item.list.forEach(val => {
         if (val.status) {
           smap.push(val.value);
         }
@@ -973,7 +973,7 @@ class ClassifiedStatistics extends Component {
           runBool: false
         });
       })
-      .catch(err => {
+      .catch(() => {
         this.setState({
           runBool: false
         });

@@ -7,16 +7,14 @@ export default class WxBind extends Component {
   componentDidMount() {
     handleFetchPostJson(api.bind_wx, {
       code: GetQueryValue("code")
-    })
-      .then(({ data }) => {
-        if (data.code === 2000) {
-          localStorage.setItem("wxBind", 0);
-        } else {
-          localStorage.setItem("wxBind", 1);
-          localStorage.setItem("wxError", data.message);
-        }
-      })
-      .catch(err => {});
+    }).then(({ data }) => {
+      if (data.code === 2000) {
+        localStorage.setItem("wxBind", 0);
+      } else {
+        localStorage.setItem("wxBind", 1);
+        localStorage.setItem("wxError", data.message);
+      }
+    });
   }
   render() {
     return (

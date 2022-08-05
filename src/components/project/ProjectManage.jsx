@@ -3,8 +3,6 @@ import BreadcrumbOwn from "../common/BreadcrumbOwn";
 import ProjectNodata from "../common/ProjectNodata";
 import OperateMange from "./OperateManage";
 import TecManage from "./TecManage";
-import api from "../../fetch/manageApi";
-import { handleFetchGet, handleFetchPost } from "../../request/request";
 import "../../style/itemWrapCommon";
 import "../../style/analyseProject";
 const bread = ["项目中心", "项目管理"];
@@ -37,9 +35,7 @@ const ProjectManage = () => {
       ) : localStorage.getItem("admin") === "false" &&
         localStorage.getItem("role") === "support" ? (
         <TecManage />
-      ) : (
-        ""
-      )}
+      ) : null}
     </div>
   );
 };

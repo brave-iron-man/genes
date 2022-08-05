@@ -93,15 +93,9 @@ class ListenTaskComponent extends Component {
     this.taskState();
 
     // 监听分析页面删除记录(接受)
-    this.recordAnalysisPubSub = PubSub.subscribe(
-      "delRecordAnalysis",
-      (type, data) => {
-        console.log(type);
-        console.log(data);
-        console.log(789);
-        this.taskState();
-      }
-    );
+    this.recordAnalysisPubSub = PubSub.subscribe("delRecordAnalysis", () => {
+      this.taskState();
+    });
   }
 
   componentWillUnmount() {

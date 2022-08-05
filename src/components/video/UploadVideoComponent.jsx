@@ -167,17 +167,11 @@ export default class UploadVideo extends Component {
       e.stopPropagation();
     });
     $(".atc-content-input input").on("compositionstart", e => {
-      console.log("start");
       this.china = true;
     });
     $(".atc-content-input input").on("compositionupdate", e => {
-      console.log("update");
       this.china = true;
-      console.log(e.target.value);
     });
-    // $(".atc-content-input input").on("compositionend", e => {
-    //   console.log("end");
-    // });
   }
 
   componentWillUnmount() {
@@ -326,7 +320,6 @@ export default class UploadVideo extends Component {
         if (this.china) {
           this.processValue(e.target.value);
         }
-        console.log("end");
         this.china = false;
       });
       this.setState({

@@ -73,19 +73,17 @@ class TranscriptomeIndex extends Component {
 
   // 真核有参转录组分析
   transIndex = () => {
-    handleFetchGet(api.trans_index)
-      .then(res => {
-        if (res.data.code === 2000) {
-          this.setState({
-            analysis: {
-              ...res.data
-            }
-          });
-        } else {
-          message.error("暂无数据！");
-        }
-      })
-      .catch(err => {});
+    handleFetchGet(api.trans_index).then(res => {
+      if (res.data.code === 2000) {
+        this.setState({
+          analysis: {
+            ...res.data
+          }
+        });
+      } else {
+        message.error("暂无数据！");
+      }
+    });
   };
   // 立即使用
   showModal = () => {
@@ -140,7 +138,7 @@ class TranscriptomeIndex extends Component {
   };
 
   // 关闭
-  handleCancel = e => {
+  handleCancel = () => {
     this.setState({
       visible: false
     });

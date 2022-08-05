@@ -7,10 +7,7 @@ import { CopyToClipboard } from "react-copy-to-clipboard";
 import { history } from "../App";
 import HomeNav from "../components/home/HomeNav";
 
-import {
-  IconFont,
-  IconFontSymbol
-} from "../components/common/IconFontComponent";
+import { IconFontSymbol } from "../components/common/IconFontComponent";
 import { InviteBorderComponent } from "./../components/common/plotCommon/PlotComponent";
 
 import api from "./../fetch/fetch";
@@ -20,7 +17,6 @@ import "../style/backendContainer";
 import "../style/inviteFriends";
 
 const iconShareStyle = { fontSize: 26 };
-const iconFontStyle = { fontSize: 100 };
 const inviteBoxStyle = { marginTop: 30 };
 const hideStyle = { display: "none" };
 const hoorImg = {
@@ -122,73 +118,9 @@ export default class InviteFriends extends Component {
   state = {
     invite_count: 0,
     reward_sum: 0,
-    successDataSource: [
-      // {
-      //   key: 1,
-      //   name: "aa",
-      //   date: "2022-01-27",
-      //   coin: 10
-      // },
-      // {
-      //   key: 2,
-      //   name: "bb",
-      //   date: "2022-01-27",
-      //   coin: 10
-      // },
-      // {
-      //   key: 3,
-      //   name: "cc",
-      //   date: "2022-01-27",
-      //   coin: 10
-      // }
-    ],
+    successDataSource: [],
 
-    honorDataSource: [
-      // {
-      //   key: 1,
-      //   name: (
-      //     <span>
-      //       <img src={gold} alt="gold.png" className="ifcc-honor-medal" />
-      //       <span>aa</span>
-      //     </span>
-      //   ),
-      //   num: 50,
-      //   coin: 1000
-      // },
-      // {
-      //   key: 2,
-      //   name: (
-      //     <span>
-      //       <img src={silver} alt="silver.png" className="ifcc-honor-medal" />
-      //       <span>bb</span>
-      //     </span>
-      //   ),
-      //   num: 40,
-      //   coin: 800
-      // },
-      // {
-      //   key: 3,
-      // name: (
-      //   <span>
-      //     <img src={bronze} alt="bronze.png" className="ifcc-honor-medal" />
-      //     <span>cc</span>
-      //   </span>
-      // ),
-      //   num: 25,
-      //   coin: 500
-      // },
-      // {
-      //   key: 4,
-      //   name: (
-      //     <span>
-      //       <span className="ifcc-honor-index">4.</span>
-      //       <span>dd</span>
-      //     </span>
-      //   ),
-      //   num: 13,
-      //   coin: 185
-      // }
-    ]
+    honorDataSource: []
   };
 
   userInfo = JSON.parse(localStorage.getItem("user_info"));
@@ -286,17 +218,6 @@ export default class InviteFriends extends Component {
               className="ifcc-header-img"
               src={require("./../image/invite.png")}
             />
-            {/* <div className="ifcc-header-title">
-              <IconFontSymbol
-                style={iconFontStyle}
-                icon="icon-left_quadrilateral"
-              />
-              <span className="ifcch-title-txt">多邀请多赠送</span>
-              <IconFontSymbol
-                style={iconFontStyle}
-                icon="icon-right_quadrilateral"
-              />
-            </div> */}
           </div>
 
           <InviteBorderComponent title="激励规则">
@@ -373,10 +294,6 @@ export default class InviteFriends extends Component {
                       </CopyToClipboard>
                     }
                   />
-                  {/* <div className="ifccsw-link-url">
-                    https://www.genescloud.cn
-                  </div>
-                  <div className="ifccsw-link-btn">复制链接</div> */}
                 </div>
               </div>
             </div>
@@ -388,9 +305,6 @@ export default class InviteFriends extends Component {
             }
           >
             <div className="ifc-content-success">
-              {/* <div className="ifcc-success-title">
-                【成功邀请10个人，获得125个云贝】
-              </div> */}
               <Table
                 pagination={false}
                 columns={successColumn}
@@ -434,7 +348,6 @@ export default class InviteFriends extends Component {
               <p>
                 2.在参加活动的过程中，如果出现作弊行为，基因云将取消您本次奖励。
               </p>
-              {/* <p>3.此次活动解释权最终归派森诺基因云所有。</p> */}
             </div>
           </InviteBorderComponent>
         </div>

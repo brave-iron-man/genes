@@ -154,59 +154,6 @@ class UploadCover extends Component {
                   }}
                 />
               </div>
-              {/* <UploadButton
-                width={380}
-                height={200}
-                btnTxt="上传封面"
-                uploadCallback={this.uploadCallback}
-              /> */}
-              {/* <div className="uccmc-left-btn">
-                上传封面
-                <form ref={form => (this.form = form)}>
-                  <input
-                    type="file"
-                    accept="image/png, image/jpeg"
-                    className="uccmcl-btn-input"
-                    onChange={e => {
-                      let file = e.target.files[0];
-                      if (!file) {
-                        message.error("请先选择需要上传的图片！");
-                        return;
-                      } else if (
-                        file.type !== "image/jpeg" &&
-                        file.type !== "image/png"
-                      ) {
-                        message.error("请上传格式为jpeg/png的图片！");
-                        return;
-                      }
-                      let reader = new FileReader();
-                      reader.readAsDataURL(file);
-                      reader.onload = event => {
-                        let image = new Image();
-                        image.src = event.target.result;
-                        image.onload = () => {
-                          console.log(
-                            "图片的宽度为" +
-                              image.width +
-                              ",长度为" +
-                              image.height
-                          );
-                          this.form.reset();
-                          if (image.width < 380 || image.height < 200) {
-                            message.error(
-                              `图片解析失败，请上传 380*200 尺寸以上图片，当前图片 ${image.width}*${image.height}`
-                            );
-                            return;
-                          }
-                          this.imgType = file.type;
-                          this.cropper.replace(event.target.result);
-                        };
-                      };
-                    }}
-                  />
-                </form>
-              </div>
-               */}
               <div
                 className={`uccmc-left-suggest ${
                   type === "avatar" ? "" : " hide"

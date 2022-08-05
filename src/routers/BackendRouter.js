@@ -23,18 +23,18 @@ const AsyncTelBind = asyncBackendComponent(() =>
 const AsyncEmailBind = asyncBackendComponent(() =>
   import("../components/personalCenter/persons/securitySet/EmailBind")
 );
-const AsyncDrawProjectWrap = asyncBackendComponent(() =>
-  import("../components/personalCenter/items/DrawProject")
-);
-const AsyncAnalyseProject = asyncBackendComponent(() =>
-  import("../components/personalCenter/items/AnalyseProject")
-);
-const AsyncProjectData = asyncBackendComponent(() =>
-  import("../components/personalCenter/items/ProjectData")
-);
-const AsyncProjectManage = asyncBackendComponent(() =>
-  import("../components/personalCenter/items/ProjectManage")
-);
+// const AsyncDrawProjectWrap = asyncBackendComponent(() =>
+//   import("../components/personalCenter/items/DrawProject")
+// );
+// const AsyncAnalyseProject = asyncBackendComponent(() =>
+//   import("../components/personalCenter/items/AnalyseProject")
+// );
+// const AsyncProjectData = asyncBackendComponent(() =>
+//   import("../components/personalCenter/items/ProjectData")
+// );
+// const AsyncProjectManage = asyncBackendComponent(() =>
+//   import("../components/personalCenter/items/ProjectManage")
+// );
 const AsyncAnalysisProcess = asyncBackendComponent(() =>
   import("../components/personalCenter/applys/AnalysisProcess")
 );
@@ -71,9 +71,9 @@ const AsyncCloudEditor = asyncBackendComponent(() =>
 const AsyncCloudDetails = asyncBackendComponent(() =>
   import("../components/personalCenter/centers/CloudDetails")
 );
-const AsyncNewProject = asyncBackendComponent(() =>
-  import("../components/personalCenter/items/NewProject")
-);
+// const AsyncNewProject = asyncBackendComponent(() =>
+//   import("../components/personalCenter/items/NewProject")
+// );
 const AsyncSourceMaterial = asyncBackendComponent(() =>
   import("../components/personalCenter/source/SourceMaterial")
 );
@@ -129,7 +129,7 @@ class BackendRouter extends React.Component {
           exact
           component={AsyncEmailBind}
         />
-        <Route
+        {/* <Route
           path="/backend/itemWrap/drawProjectWrap"
           exact
           component={AsyncDrawProjectWrap}
@@ -153,7 +153,7 @@ class BackendRouter extends React.Component {
           path="/backend/itemWrap/newproject"
           exact
           component={AsyncNewProject}
-        />
+        /> */}
         <Route
           path="/backend/applyWrap/analysisProcess"
           exact

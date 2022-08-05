@@ -18,7 +18,6 @@ import ColorModalComponent from "../../common/plotCommon/ColorModalComponent";
 import { customPanelStyle, widthSum } from "../../../utils/utils";
 import { IconFont, IconFontSymbol } from "../../common/IconFontComponent";
 import { PCATrans_data } from "../../../utils/collapseData";
-import { PCAComponent_data } from "../../../utils/collapseData";
 import AnalysisSetComponent from "../../common/AnalysisSetComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
@@ -43,8 +42,6 @@ import {
   Transparency,
   SelectComponent,
   SelectAnalysisComponent,
-  ColpickComponent,
-  InputAddonComponent,
   IconFoldComponent,
   ShowGroupName,
   CheckedGroup
@@ -145,12 +142,7 @@ const symbolIcon = {
   triangle: d3.symbolTriangle,
   wye: d3.symbolWye
 };
-const legendClass = {
-  // ".subsymbol-pca0": ".icon-pca0",
-  // ".subsymbol-pca1": ".icon-pca1",
-  // ".subsymbol-pca2": ".icon-pca2",
-  // ".subsymbol-pca3": ".icon-pca3"
-};
+const legendClass = {};
 const addLine = {
   PC1_PC2: "PC2_PC1",
   PC2_PC3: "PC3_PC2",
@@ -277,7 +269,6 @@ let xAxisSetObj = {
   x_title_size: "13",
   x_text_size: "13",
   x_text_font: "Arial",
-  // x_text_rotate: "0",
   x_title_color: "#000000",
   x_text_color: "#000000"
 };
@@ -293,7 +284,6 @@ let yAxisSetObj = {
 };
 
 const long_chapter = "4_expression/4.6_PCA";
-const chapter = "PCA";
 const delChapter = "TRPCA";
 let padding = { top: 60, right: 150, bottom: 60, left: 80 };
 let scatterPadding = {
@@ -316,7 +306,6 @@ class PCA extends Component {
       reSet: false,
       loading: false,
       runBool: false,
-      // refresh: false,
 
       symbolObj: {},
       nameObj: {},
@@ -495,15 +484,9 @@ class PCA extends Component {
     this.timer = setTimeout(() => {
       clearTimeout(this.timer);
       if (this.state.update) {
-        // if (this.state.chartSet.selectValue === "PCA") {
         if (!d3.select(".svg-pca").empty()) {
           this.chartUpdate();
         }
-        // } else {
-        //   if (!d3.select(".svg-scatter").empty()) {
-        //     this.scatterUpdate();
-        //   }
-        // }
       }
       this.setState({
         update: false
@@ -515,13 +498,7 @@ class PCA extends Component {
   chartTypeChange = (e, value) => {
     e.stopPropagation();
     let obj = {};
-    let {
-      checkedArr,
-      selected,
-      selectLeftArr,
-      symbolObj,
-      taxaScore
-    } = this.state;
+    let { checkedArr, selected, selectLeftArr, symbolObj } = this.state;
     if (value === "PCA") {
       checkedArr.forEach((item, index) => {
         checkedArr[index].checked = false;
@@ -556,15 +533,7 @@ class PCA extends Component {
         yAxisSet: { ...yAxisSetObj }
       },
       () => {
-        // if (value === "PCA") {
         this.chartUpdate();
-        // } else {
-        //   if (d3.select(".svg-scatter").empty() && taxaScore.length) {
-        //     this.drawScatter();
-        //   } else {
-        //     this.scatterUpdate();
-        //   }
-        // }
       }
     );
     d3.select(".svg-scatter").style(
@@ -675,14 +644,12 @@ class PCA extends Component {
             : yAxisSet.y_title
         } [${title[endIndex]}%]`
       )
-      // .attr("x", "10")
-      // .attr("y", "51%")
+
       .attr("x", -height / 2)
       .attr("y", "20")
       .attr("dominant-baseline", "middle")
       .attr("text-anchor", "middle")
       .attr("transform", "rotate(-90)")
-      // .attr("transform-origin", "10px center")
       .attr("fill", `${yAxisSet.y_title_color}`)
       .attr("font-size", `${yAxisSet.y_title_size}`)
       .attr("font-family", `${yAxisSet.y_title_font}`);
@@ -701,31 +668,9 @@ class PCA extends Component {
       .attr("y2", this.yScale(this.yDomain[1]) + padding.top)
       .attr("visibility", checkedArr[2].checked ? "visible" : "hidden");
 
-    // d3.select(".line-xAxis-pca line")
-    //   .attr("x1", this.xScale(this.xDomain[0]) + padding.left)
-    //   .attr("y1", this.yScale(this.yDomain[1]) + padding.top)
-    //   .attr("x2", this.xScale(this.xDomain[1]) + padding.left)
-    //   .attr("y2", this.yScale(this.yDomain[1]) + padding.top)
-    //   .attr(
-    //     "visibility",
-    //     checkedArr[0].checked || checkedArr[2].checked ? "visible" : "hidden"
-    //   );
-
-    // d3.select(".line-yAxis-pca line")
-    //   .attr("x1", this.xScale(this.xDomain[1]) + padding.left)
-    //   .attr("y1", this.yScale(this.yDomain[0]) + padding.top)
-    //   .attr("x2", this.xScale(this.xDomain[1]) + padding.left)
-    //   .attr("y2", this.yScale(this.yDomain[1]) + padding.top)
-    //   .attr(
-    //     "visibility",
-    //     checkedArr[0].checked || checkedArr[2].checked ? "visible" : "hidden"
-    //   );
-
     this.xAxisStyle();
     this.yAxisStyle();
-    // this.xAxisTitle();
-    // this.yAxisTitle();
-    // this.themeTitle();
+
     this.legendFn();
     this.ellipseFn();
     this.lineFn();
@@ -1322,11 +1267,8 @@ class PCA extends Component {
   };
 
   selectLeftSizeChange = value => {
-    const {
-      symbolRadius,
-      selectLeftSizeValue,
-      selectRightSizeValue
-    } = this.state;
+    const { symbolRadius, selectLeftSizeValue, selectRightSizeValue } =
+      this.state;
     let obj = {};
     if (value !== "所有") {
       obj = {
@@ -1362,11 +1304,8 @@ class PCA extends Component {
   };
 
   selectRightSizeChange = value => {
-    const {
-      symbolRadius,
-      selectLeftSizeValue,
-      selectRightSizeValue
-    } = this.state;
+    const { symbolRadius, selectLeftSizeValue, selectRightSizeValue } =
+      this.state;
     if (selectLeftSizeValue === "所有") {
       for (let key in symbolRadius) {
         symbolRadius[key] = value;
@@ -1775,13 +1714,8 @@ class PCA extends Component {
 
   // 图例
   legendFn = () => {
-    const {
-      initialData,
-      width,
-      symbolObj,
-      chartSet,
-      category_color
-    } = this.state;
+    const { initialData, width, symbolObj, chartSet, category_color } =
+      this.state;
     let update = d3
       .select(".legend-pca")
       .attr("transform", `translate(${width - 120}, ${padding.top + 7})`)
@@ -2261,13 +2195,8 @@ class PCA extends Component {
   };
 
   visibilityFn = (i, bool, d) => {
-    const {
-      chartSet,
-      initialData,
-      checkedArr,
-      nameObj,
-      category_color
-    } = this.state;
+    const { chartSet, initialData, checkedArr, nameObj, category_color } =
+      this.state;
     let ellipse =
       d3.select(".ellipse-pca").attr("visible") === "true" ? true : false;
     let hull = d3.select(".hull-pca").attr("visible") === "true" ? true : false;
@@ -3118,13 +3047,8 @@ class PCA extends Component {
     // let symbolRadius = {};
     let selectLeftArr = [];
     // let selectLeftSizeArr = [];
-    let {
-      checkedArr,
-      selected,
-      iconSelectedArr,
-      chartSet,
-      old_obj
-    } = this.state;
+    let { checkedArr, selected, iconSelectedArr, chartSet, old_obj } =
+      this.state;
     this.setState({
       loading: true
     });
@@ -3436,13 +3360,8 @@ class PCA extends Component {
   };
 
   checkedAllChange = e => {
-    let {
-      groupcheckedArr,
-      initialData,
-      immutableData,
-      chartSet,
-      old_obj
-    } = this.state;
+    let { groupcheckedArr, initialData, immutableData, chartSet, old_obj } =
+      this.state;
     if (e.target.checked) {
       initialData = JSON.parse(JSON.stringify(immutableData));
     } else {
@@ -3877,42 +3796,6 @@ class PCA extends Component {
                         exportFile: this.exportFile
                       }}
                     />
-                    {/* <Dropdown
-                      trigger={["click"]}
-                      overlay={menuChart}
-                      placement="bottomCenter"
-                      getPopupContainer={() => {
-                        return document.getElementById("asvOtu-chart");
-                      }}
-                    >
-                      <div
-                        id="asvOtu-chart"
-                        style={{
-                          position: "absolute",
-                          top: 0,
-                          right: 106,
-                          // right: refresh ? 106 : 43,
-                          borderRadius: 2,
-                          background: "rgb(240, 240, 240)",
-                          display: "flex",
-                          alignItems: "center",
-                          height: 32,
-                          width: 100,
-                          justifyContent: "center",
-                          cursor: "pointer"
-                        }}
-                      >
-                        <IconFont
-                          icon="icon-image"
-                          style={{ marginRight: "5px" }}
-                        />
-                        <span>{chartSet.selectValue === "PCA" ? "PCA图": "载荷图"}</span>
-                        <Icon
-                          type="down"
-                          style={{ marginBottom: -3, fontSize: 12 }}
-                        />
-                      </div>
-                    </Dropdown> */}
                   </div>
                   <div
                     id="pcoa-container"
@@ -4067,13 +3950,6 @@ class PCA extends Component {
                     >
                       <div className="chart-adjustment-detail">
                         <div className="adjustment-form-container">
-                          {/* <div
-                            style={
-                              chartSet.selectValue === "scatter"
-                                ? { display: "none" }
-                                : {}
-                            }
-                          > */}
                           <div className="modal-content-new-container">
                             <SelectIconColumnComponent
                               value={chartSet.color_name}
@@ -4111,15 +3987,7 @@ class PCA extends Component {
                               checkboxChartChange: this.checkboxChartChange
                             }}
                           />
-                          {/* </div> */}
-                          <div
-                            className="form-details"
-                            // style={
-                            //   chartSet.selectValue === "scatter"
-                            //     ? { display: "none" }
-                            //     : {}
-                            // }
-                          >
+                          <div className="form-details">
                             <CheckedGroup
                               labelName="显示分组"
                               indeterminate={indeterminate}
@@ -4154,52 +4022,7 @@ class PCA extends Component {
                               />
                             </div>
                           </div>
-                          {/* <div
-                            style={
-                              chartSet.selectValue === "PCA"
-                                ? { display: "none" }
-                                : {}
-                            }
-                          >
-                            <InputAddonComponent
-                              {...{
-                                labelName: "显示基因名",
-                                addonBefore: "TOP",
-                                placeholder: "范围1-20",
-                                inputValue: chartSet.scatterRange,
-                                onChange: e =>
-                                  this.scatterRangeChange(e, "scatterRange"),
-                                inputAddonStyle: {
-                                  marginTop: 15,
-                                  marginBottom: 30
-                                },
-                                inputStyle: {
-                                  marginLeft: 20
-                                }
-                              }}
-                            />
-                            <SelectComponent
-                              selectOptionsArr={symbolArr}
-                              value={chartSet.scatterSymbol}
-                              labelName="点的形状"
-                              defaulBool={true}
-                              selectStyle={{ marginLeft: 34 }}
-                              selectChartChange={value =>
-                                this.selectChartChange(
-                                  value,
-                                  "chartSet",
-                                  "scatterSymbol"
-                                )
-                              }
-                            />
-                          </div> */}
-                          {/* <div
-                            style={
-                              chartSet.selectValue === "scatter"
-                                ? { display: "none" }
-                                : {}
-                            }
-                          > */}
+
                           <MultiSelectComponent
                             {...{
                               labelName: "点的形状",
@@ -4258,38 +4081,17 @@ class PCA extends Component {
                               )
                             }
                           />
-                          {/* </div> */}
-                          {/* <div
-                            style={
-                              chartSet.selectValue === "PCA"
-                                ? { display: "none" }
-                                : {}
-                            }
-                          >
-                            <ColpickComponent
-                              label_name="颜色"
-                              bg_color={chartSet.scatterColor}
-                              color_button="color-button-chartSet-scatter"
-                            />
-                          </div> */}
+
                           <Transparency
                             {...{
                               min: 0,
                               max: 1,
                               step: 0.01,
                               value: chartSet.opacity,
-                              // value:
-                              //   chartSet.selectValue === "PCA"
-                              //     ? chartSet.opacity
-                              //     : chartSet.scatterOpacity,
+
                               labelName: "填充透明度",
                               disabled: chartType !== "one" ? false : true,
-                              // disabled:
-                              //   chartSet.selectValue === "scatter"
-                              //     ? false
-                              //     : chartType !== "one"
-                              //     ? false
-                              //     : true,
+
                               onChange: this.transparencyChange,
                               iconStyle: {
                                 marginLeft: 20
@@ -4397,7 +4199,6 @@ class PCA extends Component {
                           color_button={"color-button-xAxis-text"}
                           type="tag"
                           isRotate={false}
-                          // rotateValue={xAxisSet.x_text_rotate}
                           fontsizeValue={xAxisSet.x_text_size}
                           fontValue={xAxisSet.x_text_font}
                           selecteOtherChange={(value, type) => {
@@ -4459,20 +4260,6 @@ class PCA extends Component {
                     </Panel>
                   </Collapse>
                 </div>
-                {/* <div
-                  className="update-chart-container"
-                  style={{ paddingBottom: "10px" }}
-                >
-                  {drawing ? (
-                    <div className="button-element">
-                      <Icon type="loading" /> 更新中
-                    </div>
-                  ) : (
-                    <div className="button-element" onClick={this.updateChart}>
-                      更新绘图
-                    </div>
-                  )}
-                </div> */}
               </TabPane>
             </Tabs>
           </div>
