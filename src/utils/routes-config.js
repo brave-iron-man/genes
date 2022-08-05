@@ -121,6 +121,13 @@ const backendRoutesAdminSource = [...backendRoutes, center, sourceMaterial];
 const backendRoutesManage = [...JSON.parse(JSON.stringify(backendRoutes))];
 const AnalysisRoutes = [
   {
+    path: "/overView",
+    name: "产品总览",
+    key: "overView",
+    icon: "icon-p_overview",
+    selected: false
+  },
+  {
     path: "/diversityAnalysis",
     name: "微生物多样性分析",
     key: "diversityAnalysis",
@@ -145,7 +152,7 @@ const AnalysisRoutes = [
     path: "/unicellularAnalysis",
     name: "单细胞浏览器",
     key: "unicellularAnalysis",
-    icon_symbol: "icon-BSA",
+    icon_symbol: "icon-unicellular",
     selected: false
   }
 ];

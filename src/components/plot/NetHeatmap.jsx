@@ -468,15 +468,16 @@ export default class CirHeatmap extends Component {
                             dataSource: tableObj1.data,
                             groupColumns: tableObj2.columns,
                             groupDataSource: tableObj2.data,
-                            plot_file_path: data.data.data_path,
-                            plot_file_path1: data.group_data.data_path,
+                            plot_file_path: data.env_data.data_path,
+                            plot_file_path1: data.spec_data.data_path,
                             plotImg:
                                 data.sample_data.png.preview + "?random=" + new Date().getTime()
                         };
+                        
                     }
                     obj.submitState = 0;
-                    obj.sample_path = data.data.data_path;
-                    obj.sample_path1 = data.group_data.data_path;
+                    obj.sample_path = data.env_data.data_path;
+                    obj.sample_path1 = data.spec_data.data_path;
                     this.setState(obj);
                 } else {
                     message.error(data.message);

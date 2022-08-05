@@ -6,6 +6,7 @@ import { history } from "../../App";
 import api from "../../fetch/transcriptome";
 import { handleFetchGet } from "../../request/request";
 import { storageFn } from "../../utils/utils";
+import { direct_obj } from "./OverView";
 import "../../style/diversityAnalysis";
 const breadcrumb = ["真核有参转录组分析"];
 const { TabPane } = Tabs;
@@ -123,9 +124,9 @@ class TranscriptomeIndex extends Component {
       .then(res => {
         if (res.data.code === 2000 && this.state.visible) {
           history.push({
-            pathname: "/transcriptomeProcess/transcriptomeOverview",
+            pathname: direct_obj.TR.url,
             state: {
-              type: "transcriptome",
+              type: direct_obj.TR.type,
               project_id: res.data.project_id
             }
           });

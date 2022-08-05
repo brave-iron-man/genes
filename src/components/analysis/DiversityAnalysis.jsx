@@ -5,6 +5,7 @@ import BreadcrumbOwn from "../common/BreadcrumbOwn";
 import { history } from "../../App";
 import api from "../../fetch/fetch";
 import { handleFetchGet } from "../../request/request";
+import { direct_obj } from "./OverView";
 import { storageFn } from "../../utils/utils";
 import "../../style/diversityAnalysis";
 const breadcrumb = ["微生物群落多样性组成谱分析"];
@@ -133,9 +134,9 @@ class DiversityAnalysis extends Component {
       .then(res => {
         if (res.data.code === 2000 && this.state.visible) {
           history.push({
-            pathname: "/analysisProcess/projectOverview",
+            pathname: direct_obj.MD.url,
             state: {
-              type: "inner",
+              type: direct_obj.MD.type,
               project_id: res.data.project_id
             }
           });

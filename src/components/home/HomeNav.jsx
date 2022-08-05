@@ -86,7 +86,7 @@ class HomeNav extends React.Component {
       });
     } else if (value === "analysis") {
       history.push({
-        pathname: "/analysis/diversityAnalysis"
+        pathname: "/analysis/overView"
       });
     } else {
       history.push({
@@ -169,7 +169,7 @@ class HomeNav extends React.Component {
                 云图汇
               </Link>
               <Link
-                to="/analysis/diversityAnalysis"
+                to="/analysis/overView"
                 className={`h-nav-link${isColor ? " h-nav-link-color" : ""}`}
               >
                 云分析

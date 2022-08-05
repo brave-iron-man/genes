@@ -140,5 +140,6 @@ export default {
   GroupCirHeatmap:"plottool/GroupCirHeatmap",
   SpeciesCircos:"plottool/SpeciesCircos",
   NetHeatmap:"plottool/NetHeatmap",
-  
+
+  GOEnrichFactor: "plottool/GOEnrichFactor"
 };

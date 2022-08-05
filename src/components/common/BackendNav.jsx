@@ -120,7 +120,7 @@ class BackendNav extends Component {
                 <Link to="/chart/chartOverview">云图汇</Link>
               </div>
               <div>
-                <Link to="/analysis/diversityAnalysis">云分析</Link>
+                <Link to="/analysis/overView">云分析</Link>
               </div>
               <div>
                 <Link to="/cloudClassroom">云学院</Link>
