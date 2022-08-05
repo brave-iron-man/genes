@@ -82,7 +82,6 @@ export default class uploadFile extends Component {
       processData: false,
       data: formData,
       onUploadProgress: progress => {
-        // console.log(progress);
         this.setState(() => ({
           [file.uid]: this.progressFn(progress.loaded, progress.total)
         }));
@@ -139,14 +138,11 @@ export default class uploadFile extends Component {
       },
       onChange: file => {
         clearTimeout(timer);
-        // console.log(file);
         let total = 0;
         let data = [...this.state.fileList, ...file.fileList];
         data.forEach(item => {
           total += item.size;
         });
-        // console.log(data);
-        // console.log(total);
         timer = setTimeout(() => {
           let file = false;
           for (let i = 0; i < data.length; i++) {

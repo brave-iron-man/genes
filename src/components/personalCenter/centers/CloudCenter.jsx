@@ -1,22 +1,19 @@
 import React, { PureComponent } from "react";
-import qs from "qs";
 import {
   Table,
   Pagination,
   ConfigProvider,
   Checkbox,
   Icon,
-  message,
-  Popconfirm
+  message
 } from "antd";
 import zhCN from "antd/es/locale/zh_CN";
 import BreaddcrumbOwn from "../../common/BreadcrumbOwn";
 import DocCenterEmpty from "../../common/DocCenterEmpty";
-import { IconFont, IconFontSymbol } from "./../../common/IconFontComponent";
+import { IconFont } from "./../../common/IconFontComponent";
 import {
   handleFetchPut,
   handleFetchGet,
-  handleFetchPatch,
   handleFetchDelete,
   handleFetchPostJson
 } from "../../../request/request";
@@ -68,40 +65,36 @@ export default class CloudCenter extends PureComponent {
     const { newBread } = this.props;
     handleFetchPostJson(api.doc, {
       parent_class: this.props.page
-    })
-      .then(({ data }) => {
-        if (data.code === 2001) {
-          this.goEditor({
-            type: "add",
-            bread: newBread,
-            id: data.doc_id
-          });
-        } else {
-          message.error(data.message);
-        }
-      })
-      .catch(err => {});
+    }).then(({ data }) => {
+      if (data.code === 2001) {
+        this.goEditor({
+          type: "add",
+          bread: newBread,
+          id: data.doc_id
+        });
+      } else {
+        message.error(data.message);
+      }
+    });
   };
 
   // 发布
   publishFn = params => {
     handleFetchPut(api.doc + params.id + "/", {
       is_public: !params.is_public
-    })
-      .then(({ data }) => {
-        if (data.code === 2000) {
-          this.plotList();
-          message.success(`${params.is_public ? "撤回文档！" : "发布成功！"}`);
-        } else {
-          message.error(data.message);
-        }
-      })
-      .catch(err => {});
+    }).then(({ data }) => {
+      if (data.code === 2000) {
+        this.plotList();
+        message.success(`${params.is_public ? "撤回文档！" : "发布成功！"}`);
+      } else {
+        message.error(data.message);
+      }
+    });
   };
 
   dataFn = data => {
     let dataSource = [];
-    data.results.map((item, index) => {
+    data.results.map(item => {
       dataSource.push({
         key: item.id,
         theme: (
@@ -224,7 +217,7 @@ export default class CloudCenter extends PureComponent {
   checkKeys = () => {
     let keys = [];
     let data = [...this.state.dataSource];
-    data.forEach((item, index) => {
+    data.forEach(item => {
       keys.push(item.key);
     });
     return keys;
@@ -239,19 +232,16 @@ export default class CloudCenter extends PureComponent {
   delete = () => {
     const { selectedRowKeys } = this.state;
     if (!selectedRowKeys.length) return;
-    // handleFetchPatch(api.deldoc, {
-    handleFetchDelete(`${api.doc}${selectedRowKeys.join("_")}`)
-      .then(res => {
-        if (res.data.code === 2006) {
-          this.plotList();
-        } else {
-          message.error("删除失败！");
-        }
-      })
-      .catch(err => {});
+    handleFetchDelete(`${api.doc}${selectedRowKeys.join("_")}`).then(res => {
+      if (res.data.code === 2006) {
+        this.plotList();
+      } else {
+        message.error("删除失败！");
+      }
+    });
   };
   // 分页
-  onPaginationChange = (page, pageSize) => {
+  onPaginationChange = page => {
     this.setState(
       {
         page
@@ -264,9 +254,7 @@ export default class CloudCenter extends PureComponent {
   render() {
     const { pageSize, total, selectedRowKeys, dataSource } = this.state;
     const rowSelection = {
-      onChange: (selectedRowKeys, selectedRows) => {
-        // console.log(selectedRowKeys);
-        // console.log(selectedRows);
+      onChange: selectedRowKeys => {
         this.setState({
           selectedRowKeys: selectedRowKeys
         });
@@ -279,16 +267,7 @@ export default class CloudCenter extends PureComponent {
           <BreaddcrumbOwn breadcrumb={this.props.titleBread} />
         </div>
         <div className="cloud-plot-main">
-          {this.state.show ? (
-            <DocCenterEmpty
-              createDoc={this.docId}
-              // newBread={this.props.newBread}
-              // page={this.props.page}
-              // route={this.props.route}
-            />
-          ) : (
-            ""
-          )}
+          {this.state.show ? <DocCenterEmpty createDoc={this.docId} /> : null}
           <div
             className={`cp-main-table${
               this.state.dataSource.length ? "" : " hide"
@@ -300,7 +279,6 @@ export default class CloudCenter extends PureComponent {
                 columns={columns}
                 dataSource={dataSource}
                 rowSelection={rowSelection}
-                // onChange={this.tableChange}
               />
             </ConfigProvider>
             <div className="cpm-table-pagination">
@@ -317,13 +295,7 @@ export default class CloudCenter extends PureComponent {
                   onChange={this.checkboxChange}
                   className="cpmtp-operate-checkbox"
                 />
-                {/* <Popconfirm
-                  title="确定要删除吗？"
-                  okText="确定"
-                  cancelText="取消"
-                  onConfirm={() => props.delete(props.type)}
-                  disabled={props.checked ? false : true}
-                > */}
+
                 <div
                   onClick={this.delete}
                   className={`cpmtp-operate-del ${
@@ -332,15 +304,8 @@ export default class CloudCenter extends PureComponent {
                 >
                   删除
                 </div>
-                {/* </Popconfirm> */}
 
                 <div
-                  // onClick={() =>
-                  //   this.goEditor({
-                  //     type: "add",
-                  //     bread: this.props.newBread
-                  //   })
-                  // }
                   onClick={this.docId}
                   className="cpmtp-operate-add linear-gradient-btn-hover"
                 >

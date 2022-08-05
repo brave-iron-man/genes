@@ -194,7 +194,6 @@ class SaturationComponent extends Component {
                     expandIcon={({ isActive }) => (
                       <Icon type="caret-right" rotate={isActive ? 90 : 0} />
                     )}
-                    // onChange={this.collapseChange}
                   >
                     <Panel
                       header="全局设置"
@@ -235,20 +234,6 @@ class SaturationComponent extends Component {
                     </Panel>
                   </Collapse>
                 </div>
-                {/* <div
-                  className="update-chart-container"
-                  style={{ paddingBottom: "10px" }}
-                >
-                  {drawing ? (
-                    <div className="button-element">
-                      <Icon type="loading" /> 更新中
-                    </div>
-                  ) : (
-                    <div className="button-element" onClick={this.updateChart}>
-                      更新绘图
-                    </div>
-                  )}
-                </div> */}
               </TabPane>
             </Tabs>
           </div>

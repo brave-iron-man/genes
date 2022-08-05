@@ -6,11 +6,7 @@ import { IconFont } from "../../common/IconFontComponent";
 import BreadcrumbOwn from "../../common/BreadcrumbOwn";
 import { history } from "../../../App";
 import api from "../../../fetch/fetch";
-import {
-  handleFetchGet,
-  handleFetchPost,
-  handleFetchPatch
-} from "../../../request/request";
+import { handleFetchPost } from "../../../request/request";
 import "../../../style/mail";
 const breadcrumb = ["消息中心", "站内信"];
 const ButtonComponent = props => {
@@ -59,9 +55,7 @@ export default class Mail extends Component {
   }
 
   // 表格change
-  tableChange = (pagination, filters, sorter) => {
-    console.log(sorter);
-  };
+  tableChange = (pagination, filters, sorter) => {};
   // 去详情页
   goDetail = val => {
     history.push({
@@ -76,10 +70,9 @@ export default class Mail extends Component {
   };
 
   // 分页
-  onPaginationChange = (page, pageSize) => {
+  onPaginationChange = page => {
     this.setState({
       page: page
-      // pageSize: pageSize
     });
     this.getMail(page);
   };
@@ -96,7 +89,7 @@ export default class Mail extends Component {
   checkKeys = () => {
     let keys = [];
     let data = [...this.state.data];
-    data.forEach((item, index) => {
+    data.forEach(item => {
       keys.push(item.key);
     });
     return keys;
@@ -115,39 +108,22 @@ export default class Mail extends Component {
     let del = this.state.admin ? api.inmail : api.del_user_inmail;
     handleFetchPost(del, {
       mess_id_list: JSON.stringify(this.state.selectedRowKeys)
-    })
-      .then(res => {
-        if (res.data.code === 2000) {
-          let page = this.state.count;
-          page =
-            page - this.state.selectedRowKeys.length <= 0
-              ? 1
-              : Math.ceil((page - this.state.selectedRowKeys.length) / 10);
-          this.setState({
-            page: page,
-            selectedRowKeys: []
-          });
-          this.getMail(page);
-        } else {
-          message.error("删除失败！");
-        }
-      })
-      .catch(err => {});
-
-    // let data = [...this.state.data];
-    // let keys = [...this.state.selectedRowKeys];
-    // keys.forEach((item, i) => {
-    //   for (let j = 0; j < data.length; j++) {
-    //     if (data[j].key === item) {
-    //       data.splice(j, 1);
-    //       --j;
-    //     }
-    //   }
-    // });
-    // this.setState({
-    //   data: data,
-    //   selectedRowKeys: []
-    // });
+    }).then(res => {
+      if (res.data.code === 2000) {
+        let page = this.state.count;
+        page =
+          page - this.state.selectedRowKeys.length <= 0
+            ? 1
+            : Math.ceil((page - this.state.selectedRowKeys.length) / 10);
+        this.setState({
+          page: page,
+          selectedRowKeys: []
+        });
+        this.getMail(page);
+      } else {
+        message.error("删除失败！");
+      }
+    });
   };
   // 标记已读/标记未读
   markRead = type => {
@@ -157,25 +133,23 @@ export default class Mail extends Component {
     handleFetchPost(api.mark_user_inmail, {
       type: type,
       mess_id_list: JSON.stringify(this.state.selectedRowKeys)
-    })
-      .then(res => {
-        if (res.data.code === 2000) {
-          message.success("标记成功！");
-          this.setState({
-            selectedRowKeys: []
-          });
-          this.getMail(this.state.page);
-          PubSub.publish("infoCenter", "消息中心");
-        } else {
-          message.error("标记失败，请重新标记！");
-        }
-      })
-      .catch(err => {});
+    }).then(res => {
+      if (res.data.code === 2000) {
+        message.success("标记成功！");
+        this.setState({
+          selectedRowKeys: []
+        });
+        this.getMail(this.state.page);
+        PubSub.publish("infoCenter", "消息中心");
+      } else {
+        message.error("标记失败，请重新标记！");
+      }
+    });
   };
 
   dataFn = list => {
     let data = [];
-    list.forEach((val, index) => {
+    list.forEach(val => {
       data.push({
         key: val.mess_id,
         theme: (
@@ -217,24 +191,20 @@ export default class Mail extends Component {
     let mail = this.state.admin ? api.admin_inmail : api.user_inmail;
     handleFetchPost(mail, {
       page: page
-    })
-      .then(res => {
-        if (res.data.code === 2000) {
-          let list = this.state.admin ? res.data.res_list : res.data.data;
-          this.dataFn(list);
-          this.setState({
-            count: res.data.count
-          });
-        }
-      })
-      .catch(err => {});
+    }).then(res => {
+      if (res.data.code === 2000) {
+        let list = this.state.admin ? res.data.res_list : res.data.data;
+        this.dataFn(list);
+        this.setState({
+          count: res.data.count
+        });
+      }
+    });
   };
   render() {
     const { pageSize, count, selectedRowKeys, data } = this.state;
     const rowSelection = {
-      onChange: (selectedRowKeys, selectedRows) => {
-        // console.log(selectedRowKeys);
-        // console.log(selectedRows);
+      onChange: selectedRowKeys => {
         this.setState({
           selectedRowKeys: selectedRowKeys
         });
@@ -287,7 +257,6 @@ export default class Mail extends Component {
                 rowSelection={rowSelection}
                 columns={this.state.admin ? adminColumns : columns}
                 dataSource={data}
-                // onChange={this.tableChange}
               />
             </ConfigProvider>
             <div className="mst-pagination">
@@ -344,13 +313,10 @@ export default class Mail extends Component {
                 <Pagination
                   size="small"
                   total={count}
-                  // showSizeChanger
                   showQuickJumper
                   pageSize={pageSize}
                   onChange={this.onPaginationChange}
                   showTotal={count => `共 ${count} 条`}
-                  // onShowSizeChange={this.onShowSizeChange}
-                  // pageSizeOptions={["10", "20", "30", "40"]}
                 />
               </ConfigProvider>
             </div>

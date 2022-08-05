@@ -25,7 +25,6 @@ export default class CloudDoc extends PureComponent {
     expandedKeys: []
   };
   componentDidMount() {
-    console.log(this.props);
     const { state } = this.props.location;
     if (state) {
       this.setState({
@@ -123,28 +122,22 @@ export default class CloudDoc extends PureComponent {
     let _this = this;
     this.clickAnchor();
     this.scrollInside($(window).scrollTop());
-    $(window).scroll(function() {
+    $(window).scroll(function () {
       windowTop = $(window).scrollTop();
       _this.scrollInside(windowTop);
     });
   };
   scrollInside = windowTop => {
     let _this = this;
-    $(".cdm-right-ul a").each(function() {
+    $(".cdm-right-ul a").each(function () {
       _this.currObj = $(
-        "[name='" +
-          $(this)
-            .attr("href")
-            .replace(/#/, "") +
-          "']"
+        "[name='" + $(this).attr("href").replace(/#/, "") + "']"
       );
       if (_this.currObj.offset() && _this.currObj.offset().top) {
         _this.offsetTop = _this.currObj.offset().top;
         if (windowTop + 105 > _this.offsetTop) {
           $(".cdm-right-ul li").removeClass("cdmr-ul-li-active");
-          $(this)
-            .parent("li")
-            .addClass("cdmr-ul-li-active");
+          $(this).parent("li").addClass("cdmr-ul-li-active");
           return;
         } else if (windowTop <= 90) {
           $(".cdm-right-ul li").removeClass("cdmr-ul-li-active");
@@ -152,17 +145,12 @@ export default class CloudDoc extends PureComponent {
       }
     });
   };
-  clickAnchor = function() {
+  clickAnchor = function () {
     let _this = this;
-    $(".cdm-right-ul li").click(function(e) {
+    $(".cdm-right-ul li").click(function (e) {
       e.preventDefault();
       _this.currObj = $(
-        "[name='" +
-          $(this)
-            .children("a")
-            .attr("href")
-            .replace(/#/, "") +
-          "']"
+        "[name='" + $(this).children("a").attr("href").replace(/#/, "") + "']"
       );
       if (_this.currObj.offset() && _this.currObj.offset().top) {
         _this.offsetTop = _this.currObj.offset().top;
@@ -184,10 +172,7 @@ export default class CloudDoc extends PureComponent {
         let html = marked(res.data.replace(/↵/g, "\n"));
         let count = 0;
         let arr = [];
-        let result = html.replace(h12, function(params, index, str) {
-          // console.log(params);
-          // console.log(index);
-          // console.log(str);
+        let result = html.replace(h12, function (params, index, str) {
           let txt = params.match(getHtmlTxt);
           if (txt && txt.length) {
             count++;
@@ -223,7 +208,6 @@ export default class CloudDoc extends PureComponent {
       .catch(err => {});
   };
   onSelect = (selectedKeys, { selectedNodes }) => {
-    // console.log(selectedNodes);
     if (!selectedKeys.length) return;
     $(window).scrollTop(0);
     this.setState({
@@ -242,14 +226,8 @@ export default class CloudDoc extends PureComponent {
       });
 
     const { state } = this.props.location;
-    const {
-      md,
-      title,
-      loopArr,
-      rightNav,
-      selectedKeys,
-      expandedKeys
-    } = this.state;
+    const { md, title, loopArr, rightNav, selectedKeys, expandedKeys } =
+      this.state;
     return (
       <div className="cloud-doc">
         <HomeNav isClassroom={true} isColor={true} />

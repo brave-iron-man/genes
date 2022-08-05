@@ -66,26 +66,21 @@ export default class CloudEditor extends Component {
   subClass = () => {
     handleFetchPost(api.sub_class, {
       parent: tagFn(this.props.location.state.page)
-    })
-      .then(res => {
-        if (res.data.code === 2000) {
-          this.setState({
-            select: res.data.sub_list
-          });
-        }
-      })
-      .catch(err => {});
+    }).then(res => {
+      if (res.data.code === 2000) {
+        this.setState({
+          select: res.data.sub_list
+        });
+      }
+    });
   };
   // 获取markdown文件内容
   getMd = () => {
-    handleFetchGet(this.props.location.state.url)
-      .then(res => {
-        console.log(res.data);
-        this.setState({
-          md: res.data.toString()
-        });
-      })
-      .catch(err => {});
+    handleFetchGet(this.props.location.state.url).then(res => {
+      this.setState({
+        md: res.data.toString()
+      });
+    });
   };
 
   titleChange = e => {
@@ -130,8 +125,6 @@ export default class CloudEditor extends Component {
     });
   };
   handleEditorChange = ({ html, text }) => {
-    // console.log(html);
-    // console.log(text);
     this.setState({
       md: text
     });
@@ -149,13 +142,11 @@ export default class CloudEditor extends Component {
       let data = new FormData();
       data.append("image", file);
       data.append("doc_id", this.props.location.state.id);
-      handleFetchPostJson(api.doc_images, data)
-        .then(res => {
-          if (res.data.code === 2000) {
-            callback(res.data.info);
-          }
-        })
-        .catch(err => {});
+      handleFetchPostJson(api.doc_images, data).then(res => {
+        if (res.data.code === 2000) {
+          callback(res.data.info);
+        }
+      });
     }
   };
   goBack = () => {
@@ -172,36 +163,27 @@ export default class CloudEditor extends Component {
     } else if (!this.state.md) {
       message.error("内容不能为空！");
     } else {
-      console.log(this.state.md);
-      // let params = {};
-      // if (type === "editor") {
-      //   params.id = id;
-      // }
       handleFetchPost(api.update_doc, {
-        // handleFetchPost(type === "add" ? api.document : api.update_doc, {
-        // ...params,
         id: id,
         content: this.state.md.replace(/↵/g, "\n"),
         title: this.state.title,
         parent_class: page,
         sub_class: this.state.tag
-      })
-        .then(res => {
-          if (res.data.code === 2000) {
-            message.success(
-              `${type === "editor" && is_public ? "更新成功！" : "保存成功！"}`,
-              0.5,
-              () => {
-                history.push({
-                  pathname: route
-                });
-              }
-            );
-          } else {
-            message.error(res.data.message);
-          }
-        })
-        .catch(err => {});
+      }).then(res => {
+        if (res.data.code === 2000) {
+          message.success(
+            `${type === "editor" && is_public ? "更新成功！" : "保存成功！"}`,
+            0.5,
+            () => {
+              history.push({
+                pathname: route
+              });
+            }
+          );
+        } else {
+          message.error(res.data.message);
+        }
+      });
     }
   };
   render() {
@@ -240,15 +222,6 @@ export default class CloudEditor extends Component {
                   </Select.Option>
                 ))}
               </Select>
-              {/* <TreeSelect
-                placeholder="请选择"
-                value={tree}
-                treeData={treeData}
-                dropdownStyle={{ maxHeight: 200, overflow: "auto" }}
-                onChange={treeChange}
-                className="cemh-tag-select"
-                dropdownClassName="cemh-tag-dropdown"
-              /> */}
             </div>
           </div>
           <div className="ce-main-error">{this.state.error}</div>

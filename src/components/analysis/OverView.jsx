@@ -72,12 +72,16 @@ class OverView extends Component {
               }
             });
           } else {
-            this.setState({
-              visible: false
-            });
-            window.open(
-              `${direct_obj[type].url}?project_id=${res.data.project_id}`,
-              "_blank"
+            this.setState(
+              {
+                visible: false
+              },
+              () => {
+                window.open(
+                  `${direct_obj[type].url}?project_id=${res.data.project_id}`,
+                  "_blank"
+                );
+              }
             );
           }
         } else {

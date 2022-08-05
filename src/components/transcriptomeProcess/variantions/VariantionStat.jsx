@@ -7,7 +7,6 @@ import Highcharts3D from "highcharts/highcharts-3d";
 import store from "../../../redux/config/Store";
 import { variantionStat_data } from "../../../utils/collapseData";
 import { IconFont } from "../../common/IconFontComponent";
-import SampleListSelect from "../../common/SampleListSelect";
 import { customPanelStyle, downloadImg } from "../../../utils/utils";
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import SelectedIcon from "../../common/analysisCommon/SelectedIconComponent";
@@ -130,25 +129,6 @@ const yAxisSet = {
   y_text_color: "#000000"
 };
 
-const plotDataObj = {
-  "A/C": {
-    num: 15,
-    percent: "10%"
-  },
-  "A/G": {
-    num: 4428,
-    percent: "10%"
-  },
-  "A/T": {
-    num: 1558,
-    percent: "10%"
-  },
-  "A/N": {
-    num: 2055,
-    percent: "20%"
-  }
-};
-
 class FpkmDistribution extends Component {
   constructor(props) {
     super(props);
@@ -167,8 +147,6 @@ class FpkmDistribution extends Component {
       },
       plotData: [],
       sampleObj: {},
-      // plotData,
-      // sampleObj,
 
       activeKey: "1",
       isFold: false,
@@ -197,52 +175,44 @@ class FpkmDistribution extends Component {
   varStat = () => {
     handleFetchPostJson(api.var_stat, {
       project_id: this.project_id
-    })
-      .then(({ data }) => {
-        if (data.code === 2000) {
-          const plotData = [];
-          const sampleObj = {};
-          for (let key in data.res.plot_data) {
-            plotData.push([key, data.res.plot_data[key].num]);
-            sampleObj[key] = data.res.plot_data[key].percent;
-          }
-
-          let table = dataReorganization(data.res.table_data || []);
-          this.setState(
-            {
-              plotData,
-              sampleObj,
-              columns: table.columns,
-              originalData: table.data,
-              dataSource: table.data,
-              columns_backend: table.columns,
-              plainOptions: table.plainOptions,
-              reSet: true
-            },
-            () => {
-              this.setState({
-                reSet: false
-              });
-              this.highchartsFn();
-            }
-          );
-        } else {
-          message.error(data.message);
+    }).then(({ data }) => {
+      if (data.code === 2000) {
+        const plotData = [];
+        const sampleObj = {};
+        for (let key in data.res.plot_data) {
+          plotData.push([key, data.res.plot_data[key].num]);
+          sampleObj[key] = data.res.plot_data[key].percent;
         }
-      })
-      .catch(err => {});
+
+        let table = dataReorganization(data.res.table_data || []);
+        this.setState(
+          {
+            plotData,
+            sampleObj,
+            columns: table.columns,
+            originalData: table.data,
+            dataSource: table.data,
+            columns_backend: table.columns,
+            plainOptions: table.plainOptions,
+            reSet: true
+          },
+          () => {
+            this.setState({
+              reSet: false
+            });
+            this.highchartsFn();
+          }
+        );
+      } else {
+        message.error(data.message);
+      }
+    });
   };
 
   // 绘图方法
   highchartsFn = () => {
-    const {
-      chartSet,
-      themeSet,
-      xAxisSet,
-      yAxisSet,
-      plotData,
-      sampleObj
-    } = this.state;
+    const { chartSet, themeSet, xAxisSet, yAxisSet, plotData, sampleObj } =
+      this.state;
     Highcharts.error = function (code) {
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
@@ -949,7 +919,6 @@ class FpkmDistribution extends Component {
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
-                    // downloadOptions={downloadOptions}
                     columns={columns}
                     dataSource={dataSource}
                     reSet={reSet}
@@ -989,20 +958,6 @@ class FpkmDistribution extends Component {
                 <div style={{ color: "#ccc", textAlign: "center" }}>
                   暂无设置
                 </div>
-                {/* <div className="right-process-overview">
-                  <div className="form-container"></div>
-                </div>
-                <div
-                  className="button-container"
-                >
-
-                <div
-                    className="form-content-button"
-                    // onClick={this.submitClick}
-                  >
-                    运行
-                  </div>
-                </div> */}
               </TabPane>
               <TabPane tab="图表调整" key="3">
                 <div className="right-process-overview chart-adjustment-conatiner">
@@ -1198,20 +1153,6 @@ class FpkmDistribution extends Component {
                     </Panel>
                   </Collapse>
                 </div>
-                {/* <div
-                  className="update-chart-container"
-                  style={{ paddingBottom: "10px" }}
-                >
-                  {drawing ? (
-                    <div className="button-element">
-                      <Icon type="loading" /> 更新中
-                    </div>
-                  ) : (
-                    <div className="button-element" onClick={this.updateChart}>
-                      更新绘图
-                    </div>
-                  )}
-                </div> */}
               </TabPane>
             </Tabs>
           </div>

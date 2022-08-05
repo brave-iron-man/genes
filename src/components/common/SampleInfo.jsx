@@ -257,7 +257,6 @@ class SampleInfo extends Component {
 
   // 生成input或children
   renderCell = (form, props) => {
-    // console.log(form);
     const { children, dataIndex, record, title, editing } = props;
     this.form[record.key] = form;
     return editing ? (
@@ -379,18 +378,11 @@ class SampleInfo extends Component {
     // 显示checkbox
     const rowSelection = {
       onChange: (selectedRowKeys, selectedRows) => {
-        // console.log(selectedRowKeys);
         this.setState({
           selectKey: selectedRowKeys
         });
       },
       selectedRowKeys: this.state.selectKey
-      // onSelect: (record, selected, selectedRows) => {
-      //   console.log(record, selected, selectedRows);
-      // },
-      // onSelectAll: (selected, selectedRows, changeRows) => {
-      //   console.log(selected, selectedRows, changeRows);
-      // }
     };
     const { dataSource } = this.state;
     const components = {

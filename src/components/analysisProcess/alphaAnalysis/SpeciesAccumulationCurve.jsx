@@ -1,13 +1,11 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Collapse, message, Button, Select } from "antd";
+import { Tabs, Icon, Collapse, message, Button } from "antd";
 import Highcharts from "highcharts";
 import HighchartsMore from "highcharts/highcharts-more";
 import Exporting from "highcharts/modules/exporting";
 import $ from "jquery";
 import PubSub from "pubsub-js";
 import { history } from "../../../App";
-import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
-import TableComponent from "../../common/analysisCommon/TableComponent";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import { IconFont } from "../../common/IconFontComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
@@ -24,7 +22,6 @@ import { speciesAccumulationCurve_data } from "../../../utils/collapseData";
 import {
   checkBoxChangeMethod,
   searchMethod,
-  dataReorganization,
   debounce,
   removeColPickMethod
 } from "../../../utils/tableMethods";
@@ -224,7 +221,6 @@ class SpeciesAccumulationCurve extends Component {
       let recordParams = "origin";
       let { state } = this.props.location;
       if (data.route !== location.pathname) return;
-      // if (data.analysisType === "diversity") {
       if (
         data.operateType === "recordDelete" ||
         data.operateType === "setDelete"
@@ -254,7 +250,6 @@ class SpeciesAccumulationCurve extends Component {
         ...requestParams,
         project_id: this.project_id
       });
-      // }
     });
   }
 
@@ -273,7 +268,7 @@ class SpeciesAccumulationCurve extends Component {
       xAxisSet,
       yAxisSet
     } = this.state;
-    Highcharts.error = function(code) {
+    Highcharts.error = function () {
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
         .attr({
@@ -300,9 +295,7 @@ class SpeciesAccumulationCurve extends Component {
       },
       xAxis: {
         min: 1,
-        // max: 32,
         allowDecimals: false,
-        // tickInterval: 1,
         title: {
           text: xAxisSet.x_title,
           style: {
@@ -341,7 +334,7 @@ class SpeciesAccumulationCurve extends Component {
             fontSize: yAxisSet.y_text_size + "px",
             fontFamily: yAxisSet.y_text_font
           },
-          formatter: function() {
+          formatter: function () {
             return this.value;
           }
         },
@@ -402,10 +395,7 @@ class SpeciesAccumulationCurve extends Component {
           lineWidth: 0,
           visible: chartSet.arearangeVisible,
           linkedTo: ":previous", // 与上一个数据列进行关联，或者直接赋值 0
-          // color: "rgba(0, 0, 0, 0)",
-          // fillColor: "rgba(0, 0, 0, 0.1)",
           fillColor: chartSet.arearangeRgba,
-          // fillOpacity: chartSet.arearangeOpacity,
           zIndex: 0,
           marker: {
             enabled: false
@@ -449,29 +439,14 @@ class SpeciesAccumulationCurve extends Component {
     handleFetchPostJson(processApi.specaccum_plot, params)
       .then(res => {
         if (res && res.data.code === 2000) {
-          // let table = res.data.table.replace(/NaN/g, null);
-          // let tableObj = JSON.parse(table);
           if (res.data.table && res.data.table.messages) {
             message.error(res.data.table.messages);
             return;
           }
-          // let table_data = res.data.xls.show_data || [];
-          // let originalResponse = dataReorganization(table_data);
           this.setState(
             {
               ...res.data.table,
               ...obj,
-              // columns: originalResponse.columns,
-              // originalData: originalResponse.data,
-              // columns_backend: originalResponse.columns,
-              // plainOptions: originalResponse.plainOptions,
-              // downloadOptions: [
-              //   {
-              //     down_format: "xls",
-              //     down_url: res.data.xls.down_url
-              //   }
-              // ],
-              // dataSource: originalResponse.data,
               reSet: true,
               loading: false
             },
@@ -491,7 +466,7 @@ class SpeciesAccumulationCurve extends Component {
           message.error(res.data.message);
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("获取数据失败！");
       });
   };
@@ -540,9 +515,6 @@ class SpeciesAccumulationCurve extends Component {
     });
   };
   selectChartChange = (value, obj_name, name) => {
-    // console.log(value);
-    // console.log(obj_name);
-    // console.log(name);
     let params = {};
     const { chartSet, xAxisSet, boxplot_data } = this.state;
     if (obj_name === "chartSet") {
@@ -951,9 +923,9 @@ class SpeciesAccumulationCurve extends Component {
       treat: treat,
       arr: resultArr
     };
-    arr = arr.filter((item, index) => item.status === true);
-    arr.forEach((item, index) => {
-      item.list.forEach((val, i) => {
+    arr = arr.filter(item => item.status === true);
+    arr.forEach(item => {
+      item.list.forEach(val => {
         if (val.status) {
           smap.push(val.value);
         }
@@ -978,24 +950,6 @@ class SpeciesAccumulationCurve extends Component {
           PubSub.publish("delRecordAnalysis", {
             analysisType: "diversity"
           });
-          // if (res.data.table && res.data.table.messages) {
-          //   this.setState({
-          //     runBool: false
-          //   });
-          //   message.error(res.data.table.messages);
-          //   return;
-          // }
-          // this.setState({
-          //   recordValue: res.data.rnumber
-          // });
-          // this.specaccumPlot(
-          //   {
-          //     project_id: this.project_id,
-          //     record: res.data.rnumber
-          //   },
-          //   "run"
-          // );
-          // message.success(`分析成功！记录号为：${res.data.rnumber}`);
           let index = store
             .getState()
             .paramData.param_record.findIndex(
@@ -1038,7 +992,6 @@ class SpeciesAccumulationCurve extends Component {
 
   // 保留分析设置参数
   saveAnalysisSet = params => {
-    // console.log(params);
     if (!params) return;
     let { arr, ...other } = params;
     this.setState({
@@ -1048,7 +1001,6 @@ class SpeciesAccumulationCurve extends Component {
   };
   // 分析记录
   recordSelect = value => {
-    // console.log(value);
     let params = {
       project_id: this.project_id
     };
@@ -1087,7 +1039,6 @@ class SpeciesAccumulationCurve extends Component {
         handleFetchPostJson,
         message
       );
-      // this.chartInstance.exportChart(downloadType[type]);
     }
   };
   // 新建分组方案回调
@@ -1100,7 +1051,6 @@ class SpeciesAccumulationCurve extends Component {
   // 纵坐标和数据处理
   // params => value || obj
   propertionProcess = params => {
-    // console.log(params);
     this.setState({
       [params.type]: params.value
     });
@@ -1173,16 +1123,10 @@ class SpeciesAccumulationCurve extends Component {
 
   render() {
     const {
-      loading,
-      plainOptions,
-      downloadOptions,
-      columns,
-      dataSource,
       chartSet,
       themeSet,
       xAxisSet,
       yAxisSet,
-      reSet,
       newPlan,
       recordValue,
       activeKey,
@@ -1198,7 +1142,6 @@ class SpeciesAccumulationCurve extends Component {
         <HeaderComponent
           firstTitle="Alpha多样性分析"
           secondTitle="物种累积曲线"
-          // detail={{ ...this.props.param_data.callbackParams }}
         />
         <div className="analysis-process-content">
           <div className="left-process-content" id="left-process-content">
@@ -1244,7 +1187,6 @@ class SpeciesAccumulationCurve extends Component {
                       }}
                     />
                   </div>
-                  {/* <div className="charts"> */}
                   <div
                     id="highcharts-accumlation"
                     style={{
@@ -1253,39 +1195,8 @@ class SpeciesAccumulationCurve extends Component {
                       paddingBottom: 10
                     }}
                   ></div>
-                  {/* </div> */}
                 </div>
               </TabPane>
-              {/* <TabPane
-                tab={
-                  <span>
-                    <IconFont
-                      icon="icon-g_form"
-                      style={{ marginRight: "5px" }}
-                    />
-                    表(Tables)
-                  </span>
-                }
-                key="secondTab"
-              >
-                <div className="project-overview left-process-overview">
-                  <TableTitleComponent
-                    title="物种累积曲线表"
-                    plainOptions={plainOptions}
-                    checkBoxChange={this.checkBoxChange}
-                    searchChange={this.searchChangeDebounce}
-                    downloadOptions={downloadOptions}
-                    reSet={reSet}
-                    fileName="物种累积曲线表"
-                    isQuestion={true}
-                  />
-                  <TableComponent
-                    columns={columns}
-                    dataSource={dataSource}
-                    loading={loading}
-                  />
-                </div>
-              </TabPane> */}
             </Tabs>
           </div>
           <div className="right-process-content">
@@ -1328,7 +1239,6 @@ class SpeciesAccumulationCurve extends Component {
                 </div>
                 <div className="button-container">
                   <Button
-                    // className="form-content-button"
                     className="button-container-custom"
                     onClick={this.submitClick}
                   >

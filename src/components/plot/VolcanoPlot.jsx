@@ -26,7 +26,8 @@ import {
   ColorColpickComponent,
   ChartInputNumberPlot,
   getTokenFn,
-  downloadArr
+  downloadArr,
+  ChartSliderInputPlot
 } from "../common/analysisCommon/FormComponent";
 import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import {
@@ -68,7 +69,8 @@ class VolcanoPlot extends Component {
         circle_size: "2.0",
         down_color: "#0000FF",
         nodiff_color: "#c0c0c0",
-        up_color: "#FF0000"
+        up_color: "#FF0000",
+        coe: 0.9
       },
       parameterParam: {
         FC: "2",
@@ -108,9 +110,9 @@ class VolcanoPlot extends Component {
       width: 0,
       height: 0,
       margin: {
-        top: 40,
+        top: 80,
         right: 80,
-        bottom: 50,
+        bottom: 80,
         left: 80
       },
       resource: {},
@@ -216,14 +218,15 @@ class VolcanoPlot extends Component {
 
   resizeChange = () => {
     const resize_node = document.getElementById("plot-content-img-box");
+    const chartParam = this.state.chartParam;
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
         this.setState(
           {
-            width: clientWidth * 0.95,
-            height: clientHeight * 0.85,
-            container_width: clientWidth * 0.95
+            width: clientHeight * chartParam.coe,
+            height: clientHeight * chartParam.coe,
+            container_width: clientWidth
           },
           () => {
             this.createVolcanoChart();
@@ -368,7 +371,11 @@ class VolcanoPlot extends Component {
     } = this.state;
     if (param == "chartParam") {
       chartParam[name] = value;
-      this.createVolcanoChart();
+      if (name == "coe") {
+        this.resizeChange();
+      } else {
+        this.createVolcanoChart();
+      }
     } else if (param == "parameterParam") {
       parameterParam[name] = value;
     } else if (param == "themeParam") {
@@ -437,13 +444,8 @@ class VolcanoPlot extends Component {
   };
 
   updateMethod = type => {
-    const {
-      themeParam,
-      xaxisParam,
-      yaxisParam,
-      selectValue,
-      legendParam
-    } = this.state;
+    const { themeParam, xaxisParam, yaxisParam, selectValue, legendParam } =
+      this.state;
     const charts =
       selectValue == "first-image"
         ? d3.select(".charts1")
@@ -483,13 +485,8 @@ class VolcanoPlot extends Component {
   };
 
   colorSelectWrap = () => {
-    const {
-      themeParam,
-      xaxisParam,
-      yaxisParam,
-      legendParam,
-      chartParam
-    } = this.state;
+    const { themeParam, xaxisParam, yaxisParam, legendParam, chartParam } =
+      this.state;
     this.colorSelect(
       themeParam,
       "main_title_color",
@@ -723,6 +720,7 @@ class VolcanoPlot extends Component {
     const plot_data = resource.plot_data,
       hline = resource.hline,
       vline = resource.vline;
+
     let chartData = [],
       regulationArr_other = [];
     for (let key in plot_data) {
@@ -742,18 +740,10 @@ class VolcanoPlot extends Component {
       A_min = d3.min(chartData, d => {
         return d.A;
       }),
-      X_max = d3.max(chartData, d => {
-        return d.X;
-      }),
-      X_min = d3.min(chartData, d => {
-        return d.X;
-      }),
-      Y_max = d3.max(chartData, d => {
-        return d.Y;
-      }),
-      Y_min = d3.min(chartData, d => {
-        return d.Y;
-      });
+      X_max = resource.x_max,
+      X_min = resource.x_min,
+      Y_max = resource.y_max,
+      Y_min = resource.y_min;
 
     let arr = [...new Set(regulationArr)];
     let chartColor = [];
@@ -1269,6 +1259,18 @@ class VolcanoPlot extends Component {
                     classType: "chartparamcolor-up",
                     colpick_color: chartParam.up_color,
                     title: "Up"
+                  }}
+                />
+                <ChartSliderInputPlot
+                  {...{
+                    param: chartParam,
+                    param_name: "chartParam",
+                    name: "coe",
+                    element_name: "图形缩放",
+                    formValueChange: this.formValueChange,
+                    min: 0.5,
+                    max: 2,
+                    step: 0.1
                   }}
                 />
                 <ChartCheckComponent

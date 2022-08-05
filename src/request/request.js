@@ -1,5 +1,4 @@
 import axios from "./axios";
-import qs from "qs";
 
 /**
  * 获取数据的Get方法
@@ -40,7 +39,7 @@ function handleFetchPut(url, dataParams) {
           }
         }
       })
-      .catch(error => { 
+      .catch(error => {
         reject(error);
       });
   });

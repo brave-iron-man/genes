@@ -519,9 +519,9 @@ class FunctionalUnit extends Component {
     if (name === "base_record") {
       this.setState({
         [name]: value,
-        treat_detail: this.state.originRecord[
-          this.state.recordArr.indexOf(value)
-        ].treat_detail
+        treat_detail:
+          this.state.originRecord[this.state.recordArr.indexOf(value)]
+            .treat_detail
       });
     } else {
       this.setState({
@@ -774,14 +774,8 @@ class FunctionalUnit extends Component {
   };
 
   inputChartChange = (value, obj_name, name) => {
-    const {
-      themeSet,
-      xAxisSet,
-      yAxisSet,
-      title,
-      startIndex,
-      endIndex
-    } = this.state;
+    const { themeSet, xAxisSet, yAxisSet, title, startIndex, endIndex } =
+      this.state;
     if (obj_name === "themeSet") {
       themeSet[name] = value;
       d3.select(".t-title-pca text").text(value);
@@ -1037,11 +1031,8 @@ class FunctionalUnit extends Component {
     });
   };
   selectLeftSizeChange = value => {
-    const {
-      symbolRadius,
-      selectLeftSizeValue,
-      selectRightSizeValue
-    } = this.state;
+    const { symbolRadius, selectLeftSizeValue, selectRightSizeValue } =
+      this.state;
     let obj = {};
     if (value !== "所有") {
       obj = {
@@ -1077,11 +1068,8 @@ class FunctionalUnit extends Component {
   };
 
   selectRightSizeChange = value => {
-    const {
-      symbolRadius,
-      selectLeftSizeValue,
-      selectRightSizeValue
-    } = this.state;
+    const { symbolRadius, selectLeftSizeValue, selectRightSizeValue } =
+      this.state;
     if (selectLeftSizeValue === "所有") {
       for (let key in symbolRadius) {
         symbolRadius[key] = value;
@@ -1125,8 +1113,7 @@ class FunctionalUnit extends Component {
       chartType,
       selected
     } = this.state;
-    // console.log(data);
-    // console.log(axisType);
+
     let arr = [];
     let selectIndex = selected.findIndex((item, index) => item === true);
     initialData.forEach((item, index) => {
@@ -1284,14 +1271,8 @@ class FunctionalUnit extends Component {
   // 连线
   lineFn = () => {
     d3.selectAll(".subline-pca").attr("visibility", "hidden");
-    const {
-      initialData,
-      startIndex,
-      endIndex,
-      checkedArr,
-      chartSet,
-      lineAdd
-    } = this.state;
+    const { initialData, startIndex, endIndex, checkedArr, chartSet, lineAdd } =
+      this.state;
     if (!lineAdd || !checkedArr[1].checked) return;
     let lUpdate = d3
       .select(".line-pca")
@@ -2455,7 +2436,6 @@ class FunctionalUnit extends Component {
 
   // 分析记录
   recordSelect = value => {
-    // console.log(value);
     let params = {
       project_id: this.project_id
     };

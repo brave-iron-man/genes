@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React from "react";
 import {
   Select,
   Input,
@@ -101,18 +101,12 @@ const FilterComponent = props => {
         <RangePicker
           style={{ ...style.date, ...style.marLeft }}
           onChange={props.rangeChange}
-          // value={
-          //   range[0] && range[0].length
-          //     ? [moment(range[0], dateFormat), moment(range[1], dateFormat)]
-          //     : null
-          // }
         />
       </ConfigProvider>
       <Select
         showSearch
         {...valueObj}
-        defaultValue={"iproject_id"}
-        style={{ width: 200 }}
+        defaultValue="iproject_id"
         placeholder="请选择"
         optionFilterProp="children"
         onChange={props.selectChange}
@@ -132,9 +126,6 @@ const FilterComponent = props => {
         onSearch={props.inputSearch}
         prefix={<Icon type="search" style={{ color: "#ccc", fontSize: 18 }} />}
         style={{ ...style.search, ...style.marLeft }}
-        // className={`${
-        //   props.search && props.select && props.range[0] ? "" : "search-btn"
-        // }`}
       />
       {props.columnsCheckbox ? (
         <Dropdown

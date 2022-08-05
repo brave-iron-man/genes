@@ -123,7 +123,6 @@ class GlobalIntelligentAnalysis extends Component {
     this.intelligentAnalysisPubSub = PubSub.subscribe(
       "analysisTaskState",
       (type, data) => {
-        console.log(123);
         if (data.type === "intelligent") {
           let arr = this.state.dataSource.filter(
             item => !(item.status === "successful" || item.status === "failed")
@@ -666,9 +665,7 @@ class IntelligentGuideMask extends Component {
       submitState: this.props.submit
     });
   }
-  componentDidUpdate(nextProps, nextState) {
-    // console.log(nextProps);
-    // console.log(nextState);
+  componentDidUpdate(nextProps) {
     if (
       nextProps.submit !== this.state.submitState &&
       !this.state.submitUpdate
@@ -713,7 +710,6 @@ class IntelligentGuideMask extends Component {
         recordArr[i] = false;
       });
       recordArr[index + 1] = true;
-      console.log(index);
       if (index === 0 || index === 1 || index === 4) {
         this.props.scroll(scrollObj[index]);
       }

@@ -84,19 +84,17 @@ class DiversityAnalysis extends Component {
   }
   // 微生物多样化分析
   mivdivIndex = () => {
-    handleFetchGet(api.mivdiv_index)
-      .then(res => {
-        if (res.data.code === 2000) {
-          this.setState({
-            analysis: {
-              ...res.data
-            }
-          });
-        } else {
-          message.error("暂无数据！");
-        }
-      })
-      .catch(err => {});
+    handleFetchGet(api.mivdiv_index).then(res => {
+      if (res.data.code === 2000) {
+        this.setState({
+          analysis: {
+            ...res.data
+          }
+        });
+      } else {
+        message.error("暂无数据！");
+      }
+    });
   };
   // 立即使用
   showModal = () => {
@@ -144,13 +142,13 @@ class DiversityAnalysis extends Component {
           message.error(res.data.message);
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("获取示例失败！");
       });
   };
 
   // 关闭
-  handleCancel = e => {
+  handleCancel = () => {
     clearTimeout(timer);
     this.setState({
       visible: false

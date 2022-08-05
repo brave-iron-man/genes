@@ -355,7 +355,6 @@ export default class NewGroup extends PureComponent {
 
   // 分组调整
   recordChange = value => {
-    // console.log(value);
     this.setState({
       searchArr: [],
       searchValue: "",

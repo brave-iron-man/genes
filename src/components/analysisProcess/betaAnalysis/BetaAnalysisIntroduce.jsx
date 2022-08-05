@@ -8,7 +8,6 @@ const BetaAnalysisIntroduce = () => {
       <HeaderComponent
         firstTitle="Beta多样性分析"
         secondTitle="Beta多样性分析介绍"
-        // detail={{ ...this.props.param_data.callbackParams }}
       />
       <div className="analysis-content">
         <div className="modal-content">

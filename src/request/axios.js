@@ -4,7 +4,6 @@ import { storageFn, storageDel } from "../utils/utils";
 import { history } from "../App";
 
 const querystring = require("querystring");
-const REQUEST_TIMEOUT = 15000;
 const REQUEST_HEADERS = {};
 let baseURL = "";
 let loginRedirect = "";
@@ -14,8 +13,6 @@ if (process.env.NODE_ENV === "development") {
   // baseURL = "https://www.genescloud.cn/api/v1/";
   //baseURL = "http://47.103.176.40:9999/api/v1/";
   baseURL = "https://develop.genescloud.cn/api/v1/";
-  // loginRedirect = "http%3A%2F%2F192.168.2.59%3A3000%2Fdummy%2Fweb%2FwxLogin";
-  // bindRedirect = "http%3A%2F%2F192.168.2.59%3A3000%2Fdummy%2Fweb%2Fwxbind";
   loginRedirect =
     "https%3A%2F%2Fwww.genescloud.cn%3A9090%2Fdummy%2Fweb%2FwxLogin";
   bindRedirect =
@@ -28,7 +25,6 @@ if (process.env.NODE_ENV === "development") {
 
 const instance = axios.create({
   baseURL,
-  // timeout: REQUEST_TIMEOUT,
   headers: REQUEST_HEADERS
 });
 const cacheMap = new Map();
@@ -96,9 +92,6 @@ instance.interceptors.response.use(
           pathname: "/login"
         });
       } else if (error.response.status === 500) {
-        // history.push({
-        //   pathname: "/login"
-        // });
       } else if (error.response.status === 404) {
         history.push({
           pathname: "/sportContainer"
@@ -106,11 +99,6 @@ instance.interceptors.response.use(
       }
       // 返回 response 里的错误信息
       return error.response;
-    } else {
-      // storageDel("token");
-      // history.push({
-      //   pathname: "/sportContainer"
-      // });
     }
   }
 );

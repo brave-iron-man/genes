@@ -22,24 +22,14 @@ import {
   removeColPickMethod
 } from "../../../utils/tableMethods";
 import {
-  SelectIconColumnComponent,
-  valueArr,
-  valueRgbArr,
-  flowerColors,
-  flowerArr,
-  SelectOtherComponent,
   ColpickComponent,
   SelectComponent,
   SelectColpickComponent,
   MultiSelectComponent,
-  Transparency,
-  LabelSwitchComponent,
-  RadioWordwrap,
   IconFoldComponent,
   InputAddonComponent,
   SelectOwnComponent,
   AlternativeScheme,
-  MultiCheckboxComponent,
   SlideSwitch
 } from "../../common/analysisCommon/FormComponent";
 import api from "../../../fetch/transcriptome";
@@ -48,11 +38,7 @@ import {
   StorageReport,
   storageRequest
 } from "../../common/analysisCommon/StorageReport";
-// import cytoscape from "cytoscape";
-// import euler from "cytoscape-euler";
-// import spread from "cytoscape-spread";
-// import cola from "cytoscape-cola";
-// cytoscape.use(cola);
+
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
 const scoreRe = /^(0|0\.[0-9]{0,2})$/;
@@ -318,22 +304,7 @@ class PPI extends Component {
       tableTitle: "节点属性表",
       nodesArr: [],
       linksArr: [],
-      colorsArr: [
-        // {
-        //   name: "up",
-        //   value: "up",
-        //   size: 1,
-        //   symbol: "circle",
-        //   color: "#3A4892"
-        // },
-        // {
-        //   name: "Down",
-        //   value: "Down",
-        //   size: 1,
-        //   symbol: "circle",
-        //   color: "#ED0000"
-        // }
-      ],
+      colorsArr: [],
 
       record_list: [],
       record: "",
@@ -458,94 +429,87 @@ class PPI extends Component {
     handleFetchPostJson(api.PPI_group, {
       ...params,
       chapter
-    })
-      .then(({ data }) => {
-        if (data.code === 2000) {
-          this.PPIRecord(
-            {
-              ...params,
-              compare_group: data.compare_detail[0]
-            },
-            type
-          );
-        } else {
-          message.error(data.message);
-        }
-      })
-      .catch(err => {});
+    }).then(({ data }) => {
+      if (data.code === 2000) {
+        this.PPIRecord(
+          {
+            ...params,
+            compare_group: data.compare_detail[0]
+          },
+          type
+        );
+      } else {
+        message.error(data.message);
+      }
+    });
   };
 
   // 获取数据
-  PPIRecord = (params, type) => {
-    handleFetchPostJson(api.PPI_record, params)
-      .then(({ data }) => {
-        if (data.code === 2000) {
-          let nodeTable = dataReorganization(
-            data.res.attributes_file.show_data || []
-          );
-          let relateTable = dataReorganization(
-            data.res.network_file.show_data || []
-          );
-          let downloadOptions = [
-            {
-              down_format: "节点属性表",
-              down_url: data.res.attributes_file.down_link
-            },
-            {
-              down_format: "互作关系表",
-              down_url: data.res.network_file.down_link
+  PPIRecord = params => {
+    handleFetchPostJson(api.PPI_record, params).then(({ data }) => {
+      if (data.code === 2000) {
+        let nodeTable = dataReorganization(
+          data.res.attributes_file.show_data || []
+        );
+        let relateTable = dataReorganization(
+          data.res.network_file.show_data || []
+        );
+        let downloadOptions = [
+          {
+            down_format: "节点属性表",
+            down_url: data.res.attributes_file.down_link
+          },
+          {
+            down_format: "互作关系表",
+            down_url: data.res.network_file.down_link
+          }
+        ];
+        this.setState(
+          {
+            reSet: false,
+            nodeTable,
+            relateTable,
+            downloadOptions,
+            columns: nodeTable.columns,
+            originalData: nodeTable.data,
+            dataSource: nodeTable.data,
+            columns_backend: nodeTable.columns,
+            plainOptions: nodeTable.plainOptions,
+            colorsArr: transArrayByName(
+              data.res.json_data.plot_data[params.compare_group].nodes,
+              "group"
+            ),
+            nodesArr: data.res.json_data.plot_data[params.compare_group].nodes,
+            linksArr: data.res.json_data.plot_data[params.compare_group].links,
+            compare_group: params.compare_group,
+            FC: data.FC,
+            score: data.score,
+            record: data.base_record || "origin",
+            sigLevel: data.sigLevel,
+            sigMethod: data.sigMethod,
+            compare_name: data.compare_name,
+            compare_detail: data.compare_detail,
+            compareArr: data.compare_detail,
+            width: this.container.clientWidth,
+            height: this.container.clientHeight
+          },
+          () => {
+            if (data.res.json_data.plot_data[params.compare_group].messages) {
+              message.warning(
+                data.res.json_data.plot_data[params.compare_group].messages
+              );
+              return;
             }
-          ];
-          this.setState(
-            {
-              reSet: false,
-              nodeTable,
-              relateTable,
-              downloadOptions,
-              columns: nodeTable.columns,
-              originalData: nodeTable.data,
-              dataSource: nodeTable.data,
-              columns_backend: nodeTable.columns,
-              plainOptions: nodeTable.plainOptions,
-              colorsArr: transArrayByName(
-                data.res.json_data.plot_data[params.compare_group].nodes,
-                "group"
-              ),
-              nodesArr:
-                data.res.json_data.plot_data[params.compare_group].nodes,
-              linksArr:
-                data.res.json_data.plot_data[params.compare_group].links,
-              compare_group: params.compare_group,
-              FC: data.FC,
-              score: data.score,
-              record: data.base_record || "origin",
-              sigLevel: data.sigLevel,
-              sigMethod: data.sigMethod,
-              compare_name: data.compare_name,
-              compare_detail: data.compare_detail,
-              compareArr: data.compare_detail,
-              width: this.container.clientWidth,
-              height: this.container.clientHeight
-            },
-            () => {
-             
-              if (data.res.json_data.plot_data[params.compare_group].messages) {
-                message.warning(
-                  data.res.json_data.plot_data[params.compare_group].messages
-                );
-                return;
-              }
-              this.drawFn();
-              this.setState({
-                reSet: true
-              })
-            }
-          );
-        } else {
-          message.error(data.message);
-        }
-      })
-      .catch(err => {});
+            this.drawFn();
+            this.setState({
+              reSet: true
+            });
+          }
+        );
+      } else {
+        message.error(data.message);
+      }
+    });
   };
 
   // 运行
@@ -557,8 +521,7 @@ class PPI extends Component {
       compare_detail,
       sigMethod,
       FC,
-      sigLevel,
-      runBool
+      sigLevel
     } = this.state;
     if (!record) {
       message.error("差异结果不存在！");
@@ -658,13 +621,9 @@ class PPI extends Component {
       labelSet,
       colorsArr,
       nodesArr,
-      linksArr,
-      compare_group
+      linksArr
     } = this.state;
-    // if (!nodesArr.length || !linksArr.length) {
-    //   message.warn(`${compare_group}比较组别暂无数据！`);
-    //   return;
-    // }
+
     if (!nodesArr.length || !linksArr.length) return;
     let nodes = JSON.parse(JSON.stringify(nodesArr));
     let links = JSON.parse(JSON.stringify(linksArr));
@@ -856,7 +815,6 @@ class PPI extends Component {
         tooltip.transition().duration(100).style("opacity", 0);
       })
       .on("mouseout.fade", fade(1))
-      // .on("mouseout.fade2", console.log("linkedByIndex"))
       .on("mousemove", function () {
         tooltip
           .style("left", d3.event.pageX + "px")
@@ -885,89 +843,23 @@ class PPI extends Component {
       link
         .attr("x1", d => {
           return d.source.x;
-          // let R = Math.ceil(
-          //   d3
-          //     .selectAll(`.symbol-network-ppi-${d.source.group}`)
-          //     .node()
-          //     .getBBox().width / 2
-          // );
-          // return d.source.x >= width - R
-          //   ? width - R
-          //   : d.source.x <= R
-          //   ? R
-          //   : d.source.x;
         })
         .attr("y1", d => {
           return d.source.y;
-          // return d.source.y + tHeight;
-          // let R = Math.ceil(
-          //   d3
-          //     .selectAll(`.symbol-network-ppi-${d.source.group}`)
-          //     .node()
-          //     .getBBox().width / 2
-          // );
-          // return d.source.y >= height - R - tHeight
-          //   ? height - R - tHeight
-          //   : d.source.y <= R
-          //   ? R
-          //   : d.source.y;
         })
         .attr("x2", d => {
           return d.target.x;
-          // let R = Math.ceil(
-          //   d3
-          //     .selectAll(`.symbol-network-ppi-${d.source.group}`)
-          //     .node()
-          //     .getBBox().width / 2
-          // );
-          // return d.target.x >= width - R
-          //   ? width - R
-          //   : d.target.x <= R
-          //   ? R
-          //   : d.target.x;
         })
         .attr("y2", d => {
           return d.target.y;
-          // return d.target.y + tHeight;
-          // let R = Math.ceil(
-          //   d3
-          //     .selectAll(`.symbol-network-ppi-${d.source.group}`)
-          //     .node()
-          //     .getBBox().width / 2
-          // );
-          // return d.target.y >= height - R - tHeight
-          //   ? height - R - tHeight
-          //   : d.target.y <= R
-          //   ? R
-          //   : d.target.y;
         });
 
       node.attr("transform", d => {
-        // let R = d3.selectAll(`.symbol-network-ppi-${d.group}`).node()
-        //   ? Math.ceil(
-        //       d3
-        //         .selectAll(`.symbol-network-ppi-${d.group}`)
-        //         .node()
-        //         .getBBox().width / 2
-        //     )
-        //   : 4;
-        return `translate(${
-          d.x
-          // d.x >= width - R ? width - R : d.x <= R ? R : d.x
-        },${
-          d.y
-          // d.y + tHeight
-          // d.y >= height - R - tHeight
-          //   ? height - R - tHeight
-          //   : d.y <= R
-          //   ? R
-          //   : d.y
-        })`;
+        return `translate(${d.x},${d.y})`;
       });
     }
 
     function dragstarted(d) {
-      // if (!d3.event.active) simulation.alpha(0.3).restart();
       if (!d3.event.active) simulation.alphaTarget(0.0015).restart();
       d.fx = d.x;
       d.fy = d.y;
@@ -976,21 +868,6 @@ class PPI extends Component {
     function dragged(d) {
       d.fx = d3.event.x;
       d.fy = d3.event.y;
-      // let R = Math.ceil(
-      //   d3
-      //     .selectAll(`.symbol-network-ppi-${d.group}`)
-      //     .node()
-      //     .getBBox().width / 2
-      // );
-      // d.fx =
-      //   d3.event.x >= width - R ? width - R : d3.event.x <= R ? R : d3.event.x;
-
-      // d.fy =
-      //   d3.event.y >= height - R - tHeight
-      //     ? height - R - tHeight
-      //     : d3.event.y <= R
-      //     ? R
-      //     : d3.event.y;
     }
 
     function dragended(d) {
@@ -1071,7 +948,7 @@ class PPI extends Component {
           chartSet[name] = `#${hex}`;
           if (name === "colorRight") {
             let index = colorsArr.findIndex(
-              (item, index) => item.name === chartSet.colorLeft
+              item => item.name === chartSet.colorLeft
             );
             colorsArr[index].color = `#${hex}`;
             if (nodesArr.length) {
@@ -1163,17 +1040,17 @@ class PPI extends Component {
   };
 
   selectChange = (value, name) => {
-    const { chartSet, colorsArr, nodesArr, linksArr } = this.state;
+    const { chartSet, colorsArr, nodesArr } = this.state;
     chartSet[name] = value;
     if (name === "colorLeft") {
-      let index = colorsArr.findIndex((item, index) => item.name === value);
+      let index = colorsArr.findIndex(item => item.name === value);
       chartSet.colorRight = colorsArr[index].color;
     } else if (name === "symbolLeft") {
-      let index = colorsArr.findIndex((item, index) => item.name === value);
+      let index = colorsArr.findIndex(item => item.name === value);
       chartSet.symbolRight = colorsArr[index].symbol;
     } else if (name === "symbolRight") {
       let index = colorsArr.findIndex(
-        (item, index) => item.name === chartSet.symbolLeft
+        item => item.name === chartSet.symbolLeft
       );
       colorsArr[index].symbol = value;
       if (nodesArr.length) {
@@ -1187,12 +1064,10 @@ class PPI extends Component {
         );
       }
     } else if (name === "dotLeft") {
-      let index = colorsArr.findIndex((item, index) => item.name === value);
+      let index = colorsArr.findIndex(item => item.name === value);
       chartSet.dotRight = colorsArr[index].size;
     } else if (name === "dotRight") {
-      let index = colorsArr.findIndex(
-        (item, index) => item.name === chartSet.dotLeft
-      );
+      let index = colorsArr.findIndex(item => item.name === chartSet.dotLeft);
       colorsArr[index].size = value;
       if (nodesArr.length) {
         d3.selectAll(`.symbol-network-ppi-${chartSet.dotLeft}`).attr(
@@ -1210,7 +1085,7 @@ class PPI extends Component {
     });
   };
 
-  selecteOtherChange = (value, type, obj_name, style) => {
+  selecteOtherChange = (value, type, obj_name) => {
     const { themeSet, nodesArr } = this.state;
     if (obj_name === "themeSet") {
       if (type === "font") {
@@ -1225,7 +1100,6 @@ class PPI extends Component {
       },
       () => {
         if (nodesArr.length) {
-          // this.drawFn();
           if (type === "font") {
             d3.select(".theme-network-ppi").attr("font-family", value);
           } else {
@@ -1390,11 +1264,10 @@ class PPI extends Component {
 
   // 图形切换
   menuChart = () => {
-    const { compare_detail, compare_group, recordValue, compareArr } =
-      this.state;
+    const { compare_group, recordValue, compareArr } = this.state;
     return (
       <Menu style={{ maxHeight: 200, overflow: "auto" }}>
-        {compareArr.map((item, index) => (
+        {compareArr.map(item => (
           <Menu.Item key={item}>
             <div
               style={{
@@ -1564,10 +1437,6 @@ class PPI extends Component {
                         }}
                         className={`${compare_group ? "" : " hide"}`}
                       >
-                        {/* <IconFont
-                          icon="icon-image"
-                          style={{ marginRight: "5px" }}
-                        /> */}
                         <span>{compare_group}</span>
                         <Icon
                           type="down"
@@ -1677,8 +1546,6 @@ class PPI extends Component {
                       selectValue={record}
                       selectChange={(value, option) => {
                         this.setState({
-                          // compare_group:
-                          //   record_list[option.props.index].compare_detail[0],
                           FC: record_list[option.props.index].FC,
                           record: record_list[option.props.index].record,
                           sigLevel: record_list[option.props.index].sigLevel,
@@ -1950,13 +1817,6 @@ class PPI extends Component {
                         </div>
                       </div>
                     </Panel>
-                    {/* <Panel
-                      header="图例设置"
-                      key="legendSet"
-                      style={customPanelStyle}
-                    >
-                      <div className="chart-adjustment-detail"></div>
-                    </Panel> */}
                   </Collapse>
                 </div>
               </TabPane>

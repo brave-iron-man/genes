@@ -1,13 +1,11 @@
 import React, { Component, Fragment } from "react";
 import {
-  Input,
   Table,
   Checkbox,
   ConfigProvider,
   message,
   Popconfirm,
   Icon,
-  Modal,
   Tooltip
 } from "antd";
 import locale from "antd/lib/locale-provider/zh_CN";
@@ -15,14 +13,13 @@ import "moment/locale/zh-cn";
 import ShareProject from "../common/ShareProject";
 import ExportJsonExcel from "js-export-excel";
 import FilterComponent from "../common/FilterComponent";
-import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
+import { IconFont } from "../common/IconFontComponent";
 import EditProjectName from "../common/EditProjectName";
 import {
   handleFetchGet,
   handleFetchPatch,
   handleFetchPostJson
 } from "../../request/request";
-// import { userLenRe, reD } from "../../utils/utils";
 import { history } from "../../App";
 import api from "../../fetch/fetch";
 import "../../style/itemWrapCommon";
@@ -33,7 +30,12 @@ const shareStatus = {
   sharing: "分享中"
 };
 
-const contractId = ["TRDEMO20200", "MbDEMO20200", 'BSDEMO20220'];
+const contractId = [
+  "TRDEMO20200",
+  "MbDEMO20200",
+  "BSDEMO20220",
+  "SCBDEMO20220"
+];
 
 const shareColor = {
   分享成功: "success-color",
@@ -55,7 +57,6 @@ const paramsObj = {
     pageSize: "pageSize",
     searchStart: "searchStart",
     selectedRowKeys: "selectedRowKeys",
-    // api: api.analysis_project,
     apiSearch: api.com_search
   },
   internal: {
@@ -72,7 +73,6 @@ const paramsObj = {
     pageSize: "pageSizeIn",
     searchStart: "searchStartIn",
     selectedRowKeys: "selectedRowKeysIn",
-    // api: api.inner_analysis_project,
     apiSearch: api.inner_search
   },
   common: {
@@ -107,47 +107,6 @@ const status = state => {
   }
   return result;
 };
-// 普通用户
-const columns = [
-  {
-    title: "项目编号",
-    dataIndex: "analysis_project_id",
-    sorter: true
-  },
-  {
-    title: "项目名称",
-    dataIndex: "analysis_project_name",
-    sorter: true
-  },
-  {
-    title: "应用名称",
-    dataIndex: "analysis_project_class",
-    sorter: true
-  },
-  {
-    title: "描述信息",
-    dataIndex: "analysis_project_description"
-  },
-  {
-    title: "创建时间",
-    dataIndex: "analysis_project_createtime",
-    sorter: true
-  },
-  // {
-  //   title: "结束时间",
-  //   dataIndex: "analysis_project_endtime",
-  //   sorter: true
-  // },
-  {
-    title: "状态",
-    dataIndex: "analysis_project_state",
-    sorter: true
-  },
-  {
-    title: "操作",
-    dataIndex: "operate"
-  }
-];
 
 // 内容用户
 const columnsIn = [
@@ -181,11 +140,6 @@ const columnsIn = [
     dataIndex: "analysis_project_createtime",
     sorter: true
   },
-  // {
-  //   title: "结束时间",
-  //   dataIndex: "analysis_project_endtime",
-  //   sorter: true
-  // },
   {
     title: "状态",
     dataIndex: "analysis_project_state",
@@ -196,25 +150,7 @@ const columnsIn = [
     dataIndex: "operate"
   }
 ];
-// 选择框内容
-const selectArr = [
-  {
-    id: "analysis_project_id",
-    name: "项目编号"
-  },
-  {
-    id: "analysis_project_name",
-    name: "项目名称"
-  },
-  {
-    id: "analysis_project_class",
-    name: "应用名称"
-  },
-  {
-    id: "analysis_project_state",
-    name: "状态"
-  }
-];
+
 // 选择框内容内部
 const selectArrIn = [
   {
@@ -308,9 +244,7 @@ const transformExcel = (params, filter, header) => {
 const DelAllComponent = props => {
   let arr = [];
   if (props.type === "common") {
-    arr = props.data.filter(
-      (item, index) => item.shareState !== shareStatus.sharing
-    );
+    arr = props.data.filter(item => item.shareState !== shareStatus.sharing);
   }
   return (
     <div className={`delete${props.data.length ? " show-flex" : " hide"}`}>
@@ -344,7 +278,6 @@ const DelAllComponent = props => {
           className={`delete-item2${
             props.checked ? " delete-item2--acitve" : " delete-item2--gray"
           }`}
-          // onClick={() => props.delete(props.type)}
         >
           删除
         </div>
@@ -374,7 +307,6 @@ const TableComponent = props => {
               return "共有 " + total + " 条，每页 " + range[1] + " 条";
             }
           }}
-          // className={`${this.state.data.length ? " show" : " hide"}`}
         />
       </ConfigProvider>
       <div className={`delete${props.data.length ? " show-flex" : " hide"}`}>
@@ -398,7 +330,6 @@ const TableComponent = props => {
             className={`delete-item2${
               props.checked ? " delete-item2--acitve" : " delete-item2--gray"
             }`}
-            // onClick={() => props.delete(props.type)}
           >
             删除
           </div>
@@ -441,23 +372,10 @@ const shareColumns = [
     title: "分享时间",
     dataIndex: "share_time"
   }
-  // {
-  //   title: "操作",
-  //   dataIndex: "operate"
-  // }
 ];
 export default class AnalyseProject extends Component {
   constructor(props) {
     super(props);
-    // let {
-    //   page,
-    //   page_size,
-    //   order_regulation,
-    //   order_fileds,
-    //   searchStart,
-    //   type,
-    //   download
-    // } = params;
     this.state = {
       tab: 1,
       selectedRowKeys: [], //keys
@@ -501,23 +419,12 @@ export default class AnalyseProject extends Component {
   }
 
   componentDidMount() {
-    // this.plotprojectFn({
-    //   type: "ordinary",
-    //   page: 1,
-    //   page_size: 10,
-    //   searchStart: false
-    // });
-    // if (
-    //   localStorage.getItem("role") !== "support" &&
-    //   localStorage.getItem("role") !== "operator"
-    // ) {
     this.plotprojectFn({
       type: "internal",
       page: 1,
       page_size: 10,
       searchStart: false
     });
-    // }
 
     this.shareList();
   }
@@ -531,7 +438,7 @@ export default class AnalyseProject extends Component {
 
   dataFn = (res, type) => {
     let data = [];
-    res.results.forEach((val, index) => {
+    res.results.forEach(val => {
       data.push({
         key: val.analysis_project_id,
         analysis_project_id: (
@@ -543,18 +450,11 @@ export default class AnalyseProject extends Component {
                 : val.analysis_project_class.analysis_apply_name ===
                   "BSA性状定位分析"
                 ? "bsaAnalysis"
+                : val.analysis_project_class.analysis_apply_name ===
+                  "单细胞浏览器"
+                ? "scAnalysis"
                 : "inner"
             }/${val.analysis_project_id}`}
-            // onClick={() =>
-            //   this.rowCell(
-            //     val,
-            //     index,
-            // val.analysis_project_class.analysis_apply_name ===
-            //   "真核有参转录组分析"
-            //   ? "transcriptome"
-            //   : "inner"
-            //   )
-            // }
             className="plot-project-id"
             style={{ lineHeight: 1 }}
           >
@@ -564,23 +464,12 @@ export default class AnalyseProject extends Component {
                 icon="icon-tag"
                 style={{ fontSize: 16, marginLeft: 5, color: "#64B1FF" }}
               />
-            ) : (
-              ""
-            )}
+            ) : null}
           </a>
         ),
         analysis_project_name: (
           <span style={{ display: "flex", alignItems: "center" }}>
-            <span
-            // style={{
-            //   display: "block",
-            //   maxWidth: 150,
-            //   overflow: "hidden",
-            //   textOverflow: "ellipsis"
-            // }}
-            >
-              {val.analysis_project_name}
-            </span>
+            <span>{val.analysis_project_name}</span>
             {type === "internal" ? (
               <Tooltip title="修改名称">
                 <Icon
@@ -589,9 +478,7 @@ export default class AnalyseProject extends Component {
                   onClick={() => this.showName("analysis", val)}
                 />
               </Tooltip>
-            ) : (
-              ""
-            )}
+            ) : null}
           </span>
         ),
         analysis_project_class: val.analysis_project_class.analysis_apply_name,
@@ -627,14 +514,11 @@ export default class AnalyseProject extends Component {
               alignItems: "center"
             }}
           >
-            {/* <Tooltip title="分享功能暂未开放！"> */}
             <Icon
               type="share-alt"
               className="share-alt"
-              // style={{ cursor: "not-allowed" }}
               onClick={() => this.modalVisibleFn(val)}
             />
-            {/* </Tooltip> */}
           </span>
         ),
         analysis_project_createtime: val.analysis_project_createtime
@@ -671,31 +555,29 @@ export default class AnalyseProject extends Component {
         type: nameType,
         new_name: value,
         project_id: name_project_id
-      })
-        .then(({ data }) => {
-          if (data.code === 2000) {
-            this.setState({
-              nameVisisble: false
+      }).then(({ data }) => {
+        if (data.code === 2000) {
+          this.setState({
+            nameVisisble: false
+          });
+          if (nameType === "share") {
+            this.shareList();
+          } else {
+            this.plotprojectFn({
+              type: selectType,
+              range: this.state[paramsObj[selectType].range],
+              fields: this.state[paramsObj[selectType].fields],
+              content: this.state[paramsObj[selectType].content],
+              page: this.state[paramsObj[selectType].page],
+              page_size: this.state[paramsObj[selectType].pageSize],
+              order_regulation: this.state[paramsObj[selectType].order],
+              order_fileds: this.state[paramsObj[selectType].field],
+              searchStart: this.state[paramsObj[selectType].searchStart]
             });
-            if (nameType === "share") {
-              this.shareList();
-            } else {
-              this.plotprojectFn({
-                type: selectType,
-                range: this.state[paramsObj[selectType].range],
-                fields: this.state[paramsObj[selectType].fields],
-                content: this.state[paramsObj[selectType].content],
-                page: this.state[paramsObj[selectType].page],
-                page_size: this.state[paramsObj[selectType].pageSize],
-                order_regulation: this.state[paramsObj[selectType].order],
-                order_fileds: this.state[paramsObj[selectType].field],
-                searchStart: this.state[paramsObj[selectType].searchStart]
-              });
-            }
           }
-          message.success(data.message);
-        })
-        .catch(err => {});
+        }
+        message.success(data.message);
+      });
     }
   };
 
@@ -758,7 +640,6 @@ export default class AnalyseProject extends Component {
 
   // 时间选择
   rangeChange = (dates, dateStrings) => {
-    // console.log(dateStrings);
     let type = this.state.tab ? "internal" : "ordinary";
     let obj = {
       type: type,
@@ -785,24 +666,7 @@ export default class AnalyseProject extends Component {
       optional[paramsObj[type].pageSize] = 10;
       this.plotprojectFn(obj);
     }
-    // if (
-    //   dateStrings[0] &&
-    //   this.state[paramsObj[type].content] &&
-    //   this.state[paramsObj[type].fields]
-    // ) {
-    //   optional = {
-    //     [paramsObj[type].range]: obj.range,
-    //     [paramsObj[type].searchStart]: obj.searchStart
-    //   };
-    // } else {
-    //   optional = {
-    //     [paramsObj[type].page]: 1,
-    //     [paramsObj[type].pageSize]: 10,
-    //     [paramsObj[type].range]: obj.range,
-    //     [paramsObj[type].searchStart]: obj.searchStart
-    //   };
-    //   this.plotprojectFn(obj);
-    // }
+
     this.setState({
       ...optional
     });
@@ -837,52 +701,44 @@ export default class AnalyseProject extends Component {
     if (order_regulation) {
       query += `&order_regulation=${order_regulation}&order_fileds=${order_fileds}`;
     }
-    handleFetchGet(`${paramsObj[type].apiSearch}?${query}`)
-      .then(res => {
-        if (res.status === 200) {
-          if (download) {
-            if (!res.data.results.length) {
-              message.error("暂无数据！");
-            }
-            let arr = [];
-            res.data.results.forEach((item, index) => {
-              arr.push({
-                ...item,
-                analysis_apply_name:
-                  item.analysis_project_class.analysis_apply_name
-              });
-            });
-            let obj = {
-              filter: type === "ordinary" ? sheetFilter : sheetFilterIn,
-              header: type === "ordinary" ? sheetHeader : sheetHeaderIn
-            };
-            transformExcel(arr, obj.filter, obj.header);
-          } else {
-            this.dataFn(res.data, type);
+    handleFetchGet(`${paramsObj[type].apiSearch}?${query}`).then(res => {
+      if (res.status === 200) {
+        if (download) {
+          if (!res.data.results.length) {
+            message.error("暂无数据！");
           }
+          let arr = [];
+          res.data.results.forEach(item => {
+            arr.push({
+              ...item,
+              analysis_apply_name:
+                item.analysis_project_class.analysis_apply_name
+            });
+          });
+          let obj = {
+            filter: type === "ordinary" ? sheetFilter : sheetFilterIn,
+            header: type === "ordinary" ? sheetHeader : sheetHeaderIn
+          };
+          transformExcel(arr, obj.filter, obj.header);
         } else {
-          message.error("获取数据失败");
+          this.dataFn(res.data, type);
         }
-      })
-      .catch(err => {});
+      } else {
+        message.error("获取数据失败");
+      }
+    });
   };
 
   // selectedRowKeys
   onSelectChange = (selectedRowKeys, selectedRows, type) => {
-    console.log(selectedRowKeys);
-    this.setState(
-      {
-        [paramsObj[type].selectedRowKeys]: selectedRowKeys,
-        [paramsObj[type].checked]: selectedRowKeys.length ? true : false
-      },
-      () => {}
-    );
+    this.setState({
+      [paramsObj[type].selectedRowKeys]: selectedRowKeys,
+      [paramsObj[type].checked]: selectedRowKeys.length ? true : false
+    });
   };
 
   // 排序
   handleTableChange = (pagination, filters, sorter, type) => {
-    // console.log(pagination);
-    // console.log(sorter);
     let params = {
       order_regulation: sorter.order
         ? sorter.order === "descend"
@@ -941,34 +797,35 @@ export default class AnalyseProject extends Component {
     let params = {
       del_project_id_list: this.state[paramsObj[type].selectedRowKeys]
     };
-    handleFetchPatch(api.delanalyproject, params)
-      .then(res => {
-        if (res.data.code === 2000) {
-          this.plotprojectFn({
-            type: type,
-            order_regulation: this.state[paramsObj[type].order],
-            order_fileds: this.state[paramsObj[type].field],
-            page: this.state[paramsObj[type].page],
-            page_size: this.state[paramsObj[type].pageSize],
-            searchStart: this.state[paramsObj[type].searchStart],
-            range: this.state[paramsObj[type].range],
-            fields: this.state[paramsObj[type].fields],
-            content: this.state[paramsObj[type].content]
-          });
-        } else {
-          message.error("删除失败");
-          this.setState({
-            [paramsObj[type].loading]: false
-          });
-        }
-      })
-      .catch(err => {});
+    handleFetchPatch(api.delanalyproject, params).then(res => {
+      if (res.data.code === 2000) {
+        this.plotprojectFn({
+          type: type,
+          order_regulation: this.state[paramsObj[type].order],
+          order_fileds: this.state[paramsObj[type].field],
+          page: this.state[paramsObj[type].page],
+          page_size: this.state[paramsObj[type].pageSize],
+          searchStart: this.state[paramsObj[type].searchStart],
+          range: this.state[paramsObj[type].range],
+          fields: this.state[paramsObj[type].fields],
+          content: this.state[paramsObj[type].content]
+        });
+      } else {
+        message.error("删除失败");
+        this.setState({
+          [paramsObj[type].loading]: false
+        });
+      }
+    });
   };
 
   // 单元格事件
   rowCell = (val, index, type) => {
     if (
-      (type === "common" || type === "com_transcriptome") &&
+      (type === "common" ||
+        type === "com_transcriptome" ||
+        type === "com_bsaAnalysis" ||
+        type === "com_scAnalysis") &&
       val.share_state !== "分享成功"
     ) {
       message.error(`${val.share_state}不能进入！`);
@@ -983,7 +840,8 @@ export default class AnalyseProject extends Component {
         project_state:
           type === "common" ||
           type === "com_transcriptome" ||
-          type === "com_bsaAnalysis"
+          type === "com_bsaAnalysis" ||
+          type === "com_scAnalysis"
             ? "successed"
             : status(val.analysis_project_state).alias,
         img: val.analysis_project_class.applysis_apply_pngpath
@@ -1011,25 +869,23 @@ export default class AnalyseProject extends Component {
     const { selectedRowKeysShare } = this.state;
     handleFetchPatch(api.del_share, {
       del_list: type === "single" ? arr : selectedRowKeysShare
-    })
-      .then(({ data }) => {
-        if (data.code === 2000) {
-          this.shareList();
-          this.setState({
-            checkedShare: false,
-            selectedRowKeysShare: []
-          });
-        } else {
-          message.error(data.message);
-        }
-      })
-      .catch(err => {});
+    }).then(({ data }) => {
+      if (data.code === 2000) {
+        this.shareList();
+        this.setState({
+          checkedShare: false,
+          selectedRowKeysShare: []
+        });
+      } else {
+        message.error(data.message);
+      }
+    });
   };
 
   // 处理分享列表数据
   processShareData = data => {
     let shareData = [];
-    data.forEach((item, index) => {
+    data.forEach(item => {
       shareData.push({
         key: item.analysis_project_id,
         analysis_project_id: (
@@ -1041,19 +897,12 @@ export default class AnalyseProject extends Component {
                 : item.analysis_project_class.analysis_apply_name ===
                   "BSA性状定位分析"
                 ? "com_bsaAnalysis"
+                : item.analysis_project_class.analysis_apply_name ===
+                  "单细胞浏览器"
+                ? "com_scAnalysis"
                 : "com_transcriptome"
             }/${item.analysis_project_id}`}
             className="plot-project-id"
-            // onClick={() =>
-            //   this.rowCell(
-            //     item,
-            //     index,
-            // item.analysis_project_class.analysis_apply_name ===
-            //   "微生物群落多样性组成谱分析"
-            //   ? "common"
-            //   : "com_transcriptome"
-            //   )
-            // }
           >
             {item.analysis_project_id}
           </a>
@@ -1112,7 +961,7 @@ export default class AnalyseProject extends Component {
       .then(({ data }) => {
         this.processShareData(data);
       })
-      .catch(err => {
+      .catch(() => {
         this.setState({
           shareLoading: false
         });
@@ -1130,11 +979,7 @@ export default class AnalyseProject extends Component {
       selectedRowKeysShare
     } = this.state;
     // 设置rowSelection
-    const rowSelection = {
-      onChange: (selectedRowKeys, selectedRows) =>
-        this.onSelectChange(selectedRowKeys, selectedRows, "ordinary"),
-      selectedRowKeys: this.state.selectedRowKeys
-    };
+
     const rowSelectionIn = {
       onChange: (selectedRowKeys, selectedRows) =>
         this.onSelectChange(selectedRowKeys, selectedRows, "internal"),
@@ -1157,15 +1002,6 @@ export default class AnalyseProject extends Component {
             <span className="title-item2">/</span>
             <span className="title-item3">云分析</span>
           </div>
-          {/* <div className="search">
-            <img
-              src={require("../../../image/search_icon.png")}
-              className="search-item1"
-              alt=""
-            />
-            <Input className="search-item2" />
-            <div className="search-item3">搜索</div>
-          </div> */}
         </div>
         <div className="content">
           <ul className="content-user">
@@ -1210,23 +1046,6 @@ export default class AnalyseProject extends Component {
                 }}
               />
             </div>
-            {/* <div className={`${this.state.tab ? "hide" : ""}`}>
-              <FilterComponent
-                {...{
-                  exportAll: this.exportAll,
-                  selectArr: selectArr,
-                  selectChange: this.selectChange,
-                  inputSearch: this.inputSearch,
-                  searchChange: this.searchChange,
-                  rangeChange: this.rangeChange,
-                  search: this.state.content,
-                  range: this.state.range,
-                  select: this.state.fields,
-                  columnsCheckbox: false
-                }}
-              />
-              
-            </div> */}
           </div>
           <div className={`content-table${this.state.tab ? "" : " hide"}`}>
             <TableComponent
@@ -1246,21 +1065,6 @@ export default class AnalyseProject extends Component {
             />
           </div>
           <div className={`content-table${this.state.tab ? " hide" : ""}`}>
-            {/* <TableComponent
-              {...{
-                rowSelection: rowSelection,
-                columns: columns,
-                data: this.state.data,
-                loading: this.state.loading,
-                type: "ordinary",
-                handleTableChange: this.handleTableChange,
-                total: this.state.total,
-                selectedRowKeys: this.state.selectedRowKeys,
-                checkedFn: this.checkedFn,
-                checked: this.state.checked,
-                delete: this.delete
-              }}
-            /> */}
             <Table
               scroll={{ x: "100%" }}
               columns={shareColumns}
@@ -1288,18 +1092,14 @@ export default class AnalyseProject extends Component {
                 sureCancel={this.sureCancel}
                 {...this.props}
               />
-            ) : (
-              ""
-            )}
+            ) : null}
             {nameVisisble ? (
               <EditProjectName
                 value={originName}
                 callback={this.editName}
                 originDisabled={true}
               />
-            ) : (
-              ""
-            )}
+            ) : null}
           </div>
         </div>
       </div>

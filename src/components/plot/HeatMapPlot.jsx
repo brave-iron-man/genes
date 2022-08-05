@@ -161,7 +161,6 @@ class HeatMapPlot extends Component {
       max_x_length: 0,
       group_max_length: 0,
       renameArr: [],
-      is_group: false,
       checkedList: [],
       indeterminate: false,
       checkAll: true,
@@ -270,8 +269,6 @@ class HeatMapPlot extends Component {
         });
         margin.right = max_length * 10 + group_max_length * 16 + 100;
         margin.bottom = max_x_length * 10 + 80;
-        chartParam.show_group = dataJson.group.length == 0 ? "0" : "1";
-
         this.setState(
           {
             ...param,
@@ -300,9 +297,7 @@ class HeatMapPlot extends Component {
             max_x_length: max_x_length,
             group_max_length: group_max_length,
             renameArr: data.xLabel,
-            chartParam: chartParam,
-            is_group: dataJson.group.length == 0 ? true : false,
-            groupHeight: dataJson.group.length == 0 ? -2 : 20
+            chartParam: chartParam
           },
           () => {
             this.resizeChange();
@@ -515,8 +510,6 @@ class HeatMapPlot extends Component {
 
         margin.right = max_length * 10 + group_max_length * 16 + 100;
         margin.bottom = max_x_length * 10 + 80;
-        let chartParam = this.state.chartParam;
-        chartParam.show_group = dataJson.group.length == 0 ? "0" : "1";
         this.setState(
           {
             yLines: data.yLabel,
@@ -532,9 +525,6 @@ class HeatMapPlot extends Component {
             max_x_length: max_x_length,
             group_max_length: group_max_length,
             renameArr: data.xLabel,
-            chartParam: chartParam,
-            is_group: dataJson.group.length == 0 ? true : false,
-            groupHeight: dataJson.group.length == 0 ? -2 : 20,
             dataSource: data1.data,
             columns: data1.columns,
             dataSource2: data2.data,
@@ -667,7 +657,7 @@ class HeatMapPlot extends Component {
         } else {
           let dataJson = res.data.plot_data || {};
           let data;
-          let margin = this.state.margin;
+          let { margin, chartParam } = this.state;
 
           if (dataJson.grouporder && dataJson.grouporder.length !== 0) {
             data = dataJsonMethod(dataJson, dataJson.grouporder);
@@ -694,8 +684,6 @@ class HeatMapPlot extends Component {
           });
           margin.right = max_length * 10 + group_max_length * 16 + 100;
           margin.bottom = max_x_length * 10 + 80;
-          let chartParam = this.state.chartParam;
-          chartParam.show_group = dataJson.group.length == 0 ? "0" : "1";
           this.setState(
             {
               yLines: data.yLabel,
@@ -711,9 +699,6 @@ class HeatMapPlot extends Component {
               max_x_length: max_x_length,
               group_max_length: group_max_length,
               renameArr: data.xLabel,
-              chartParam: chartParam,
-              is_group: dataJson.group.length == 0 ? true : false,
-              groupHeight: dataJson.group.length == 0 ? -2 : 20,
               submitState: 1,
               submitTxt: "提交绘图",
               tab: 1,
@@ -785,6 +770,8 @@ class HeatMapPlot extends Component {
       params.clustering_method_rows = "none";
       params.clustering_method_cols = "none";
     }
+    this.saveArg();
+
     handleFetchPut(cloudApi.InteHeatMap, params).then(res => {
       if (res.data.code === 2000) {
         if (isGetData) {
@@ -824,8 +811,7 @@ class HeatMapPlot extends Component {
             });
             margin.right = max_length * 10 + group_max_length * 16 + 100;
             margin.bottom = max_x_length * 10 + 80;
-            let chartParam = this.state.chartParam;
-            chartParam.show_group = dataJson.group.length == 0 ? "0" : "1";
+
             this.setState(
               {
                 yLines: data.yLabel,
@@ -841,27 +827,17 @@ class HeatMapPlot extends Component {
                 max_x_length: max_x_length,
                 group_max_length: group_max_length,
                 renameArr: data.xLabel,
-                chartParam: chartParam,
-                is_group: dataJson.group.length == 0 ? true : false,
-                groupHeight: dataJson.group.length == 0 ? -2 : 20,
-                // submitState: 1,
-                // submitTxt: "提交绘图",
-                // tab: 1,
-                // chartOpen: true,
                 project_id: res.data.project_id,
                 uploadRender: "re",
                 isGetData: false,
                 isLoading: false
               },
               () => {
-                this.saveArg();
                 this.resizeChange();
                 this.state.uploadRender = "";
               }
             );
           }
-        } else {
-          this.saveArg();
         }
       } else {
         message.error(res.data.message);
@@ -900,7 +876,6 @@ class HeatMapPlot extends Component {
       fileState2: stateValue.fileState2,
       submitState: stateValue.submitState,
       project_id: stateValue.project_id,
-      is_group: stateValue.is_group,
       plot_file_path: stateValue.plot_file_path,
       plot_file_path2: stateValue.plot_file_path2,
       margin: stateValue.margin,
@@ -1159,19 +1134,12 @@ class HeatMapPlot extends Component {
         this.updateFn();
       }
     );
-    if (name == "show_group") {
-      this.setState(
-        {
-          groupHeight: e === "1" ? 20 : -2
-        },
-        () => {
-          this.drawChart();
-        }
-      );
-    } else {
+    if (name !== "show_group") {
       d3.select(".yLabels-container")
         .selectAll("text")
         .attr("font-style", chartParam.latin_italics ? "italic" : "normal");
+    } else {
+      this.resizeChange();
     }
   };
 
@@ -1280,6 +1248,7 @@ class HeatMapPlot extends Component {
       category_color
     } = this.state;
 
+    this.state.groupHeight = chartParam.show_group == "0" ? -2 : 20;
     this.state.backup_xLines = [];
     this.state.backup_yLines = [];
     /*
@@ -2442,7 +2411,6 @@ class HeatMapPlot extends Component {
       xaxisState,
       yaxisState,
       legendState,
-      is_group,
       old_obj1,
       old_obj2,
       isLoading
@@ -2592,8 +2560,7 @@ class HeatMapPlot extends Component {
                     radioArr: [
                       { name: "是", value: "1" },
                       { name: "否", value: "0" }
-                    ],
-                    disabled: is_group
+                    ]
                   }}
                 />
                 <ChartColorSelect

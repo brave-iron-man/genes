@@ -16,17 +16,13 @@ import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle, recordMsgSuccess } from "../../../utils/utils";
 import Zmage from "react-zmage";
 import {
-  RadioAnalysisComponent,
   SelectAnalysisComponent,
   InputAddonComponent,
   RadioWordwrap,
   SelectComponent,
-  CheckboxComponent,
   SelectColpickComponent,
   ColpickComponent,
-  MultiSelectComponent,
   SelectIconColumnComponent,
-  valueArr,
   SelectIconColumnStyle,
   IconFoldComponent,
   coloArr,
@@ -53,7 +49,6 @@ const { Panel } = Collapse;
 const reD = /^([1-9][0-9]*)*$/;
 const reAll =
   /^([1-9]+[0-9]*)?$|^([1-9]+[0-9]*\.?[0-9]*)?$|^[0]\.?$|^([0]\.\d*)?$/;
-const reSD = /^([1-9]+[0-9]*)?$|^([1-9]+[0-9]*(\.[0-9]+)?)?$|^([0]\.\d+)?$/;
 
 const exportArr = [
   {
@@ -98,23 +93,6 @@ const valueAbundName = {
   sixth_color: "Gwr",
   seventh_color: "matlablike",
   eighth_color: "Bwr"
-};
-const nameValue = {
-  AAAS: "first_color",
-  Lancet: "second_color",
-  NEJM: "third_color",
-  JAMA: "fourth_color",
-  report: "fifth_color",
-  DEF: "sixth_color",
-  NPG: "seventh_color",
-  BrBG: "first_color",
-  PiYG: "second_color",
-  RdBu: "third_color",
-  bl2rd: "fourth_color",
-  gnbu: "fifth_color",
-  Gwr: "sixth_color",
-  matlablike: "seventh_color",
-  Bwr: "eighth_color"
 };
 const chartSet = {
   fan: false,
@@ -297,7 +275,6 @@ class PhyloTree extends Component {
         let recordParams = "origin";
         let { state } = this.props.location;
         if (data.route !== location.pathname) return;
-        // if (data.analysisType === "diversity") {
         if (
           data.operateType === "recordDelete" ||
           data.operateType === "setDelete"
@@ -328,7 +305,6 @@ class PhyloTree extends Component {
           project_id: this.project_id
         });
       }
-      // }
     );
   }
   componentWillUnmount() {
@@ -403,7 +379,7 @@ class PhyloTree extends Component {
           message.error(res.data.message);
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("获取物种名失败！");
       });
   };
@@ -444,17 +420,7 @@ class PhyloTree extends Component {
           legendSet.bar_legend_title = "Taxa";
         }
       }
-      // if (name === "tip_fil" || name === "bar_fil") {
-      //   if (name === "bar_fil") {
-      //     chartSet[name] =
-      //       chartSet.bar_type === "abund"
-      //         ? valueAbundName[value]
-      //         : valueName[value];
-      //   } else {
-      //     chartSet[name] = valueName[value];
-      //   }
-      // } else {
-      // }
+
       if (name !== "bar_type") {
         chartSet[name] = value;
       }
@@ -689,7 +655,6 @@ class PhyloTree extends Component {
       top,
       tip_glom,
       tax_glom,
-      taxGlom,
       calculation,
       chartSet,
       themeSet,
@@ -758,9 +723,9 @@ class PhyloTree extends Component {
       tax_glom,
       calculation
     };
-    arr = arr.filter((item, index) => item.status === true);
-    arr.forEach((item, index) => {
-      item.list.forEach((val, i) => {
+    arr = arr.filter(item => item.status === true);
+    arr.forEach(item => {
+      item.list.forEach(val => {
         if (val.status) {
           smap.push(val.value);
         }
@@ -918,7 +883,6 @@ class PhyloTree extends Component {
           let taxData = res.data.result.tax.tax_data || [];
           let otuTable = dataReorganization(otuData);
           let taxTable = dataReorganization(taxData);
-          // this.state.chartSet.tip_type = res.data.tax_glom;
           this.setState(
             {
               ...obj,
@@ -1087,7 +1051,7 @@ class PhyloTree extends Component {
                 updateBool: false
               });
             })
-            .catch(err => {
+            .catch(() => {
               this.setState({
                 updateBool: false
               });
@@ -1119,8 +1083,8 @@ class PhyloTree extends Component {
     let { heatArr } = this.state;
     let smap = [];
     let arr = [...JSON.parse(JSON.stringify(params))];
-    arr = arr.filter((item, index) => item.status === true);
-    arr.forEach((item, index) => {
+    arr = arr.filter(item => item.status === true);
+    arr.forEach(item => {
       item.list.forEach((val, i) => {
         if (val.status) {
           smap.push(val.value);
@@ -1228,8 +1192,6 @@ class PhyloTree extends Component {
       recordValue,
       newPlan,
       activeKey,
-      treat,
-      resultArr,
       chartSet,
       themeSet,
       xAxisSet,
@@ -1258,7 +1220,7 @@ class PhyloTree extends Component {
     } = this.state;
     const menu = (
       <Menu>
-        {flatArr.map((item, index) => (
+        {flatArr.map(item => (
           <Menu.Item key={item.type}>
             <div
               style={{
@@ -1293,11 +1255,7 @@ class PhyloTree extends Component {
     );
     return (
       <div className="analysis-container">
-        <HeaderComponent
-          firstTitle="物种组成分析"
-          secondTitle="进化树图"
-          // detail={{ ...this.props.param_data.callbackParams }}
-        />
+        <HeaderComponent firstTitle="物种组成分析" secondTitle="进化树图" />
         <div className="analysis-process-content">
           <div className="left-process-content">
             <StorageReport
@@ -1321,9 +1279,6 @@ class PhyloTree extends Component {
                 <div
                   className="project-overview"
                   style={{
-                    // minHeight: "480px",
-                    // overflow: "auto",
-                    // display: "inline-table",
                     width: "100%",
                     height: "100%"
                   }}
@@ -1417,8 +1372,6 @@ class PhyloTree extends Component {
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
-                    // columns={columns}
-                    // dataSource={dataSource}
                     downloadOptions={[
                       {
                         down_format: "xls",
@@ -1784,7 +1737,6 @@ class PhyloTree extends Component {
                                 borderTop: "1px solid #d9d9d9"
                               }}
                             >
-                              {/* <div>分枝顶点</div> */}
                               <SelectComponent
                                 labelName="展示水平"
                                 defaulBool={true}
@@ -1821,22 +1773,10 @@ class PhyloTree extends Component {
                                   }
                                 }}
                               />
-                              {/* <SelectComponent
-                            labelName="填充颜色"
-                            selectOptionsArr={["AAAS", "NPG"]}
-                            value={chartSet.tip_fil}
-                            selectChartChange={value =>
-                              this.selectChartChange(
-                                value,
-                                "chartSet",
-                                "tip_fil"
-                              )
-                            }
-                          /> */}
+
                               <SelectIconColumnComponent
                                 labelName="填充颜色"
                                 value={chartSet.tip_fil}
-                                // value={nameValue[chartSet.tip_fil]}
                                 selectChartChange={value =>
                                   this.selectChartChange(
                                     value,
@@ -1947,42 +1887,6 @@ class PhyloTree extends Component {
                                   }
                                 }}
                               />
-                              {/* <MultiSelectComponent
-                            {...{
-                              labelName: "标签字体",
-                              selectLeftValue: chartSet.tip_label_font,
-                              selectRightValue: chartSet.tip_label_size,
-                              selectLeftArr: ["sans", "serif", "mono"],
-                              selectRightArr: [
-                                "10",
-                                "11",
-                                "12",
-                                "13",
-                                "14",
-                                "15",
-                                "16",
-                                "17",
-                                "18",
-                                "19",
-                                "20"
-                              ],
-                              selectLeftChange: value =>
-                                this.selectChartChange(
-                                  value,
-                                  "chartSet",
-                                  "tip_label_font"
-                                ),
-                              selectRightChange: value =>
-                                this.selectChartChange(
-                                  value,
-                                  "chartSet",
-                                  "tip_label_size"
-                                ),
-                              selectContainer: {
-                                marginBottom: 25
-                              }
-                            }}
-                          /> */}
 
                               <ColpickComponent
                                 bg_color={chartSet.tip_label_color}
@@ -1997,7 +1901,6 @@ class PhyloTree extends Component {
                                 paddingTop: 8
                               }}
                             >
-                              {/* <div>标记顶点</div> */}
                               <SelectComponent
                                 labelName="标记水平"
                                 selectOptionsArr={[
@@ -2100,7 +2003,6 @@ class PhyloTree extends Component {
                                 paddingTop: 8
                               }}
                             >
-                              {/* <div>丰度热图</div> */}
                               <SelectComponent
                                 labelName="展示方式"
                                 selectOptionsArr={[
@@ -2117,27 +2019,7 @@ class PhyloTree extends Component {
                                   )
                                 }
                               />
-                              {/* <SelectComponent
-                                labelName="填充颜色"
-                                selectOptionsArr={[
-                                  "BrBG",
-                                  "PiYG",
-                                  "RdBu",
-                                  "bl2rd",
-                                  "gnbu",
-                                  "matlablike",
-                                  "Gwr",
-                                  "Bwr"
-                                ]}
-                                value={chartSet.heatmap_fil}
-                                selectChartChange={value =>
-                                  this.selectChartChange(
-                                    value,
-                                    "chartSet",
-                                    "heatmap_fil"
-                                  )
-                                }
-                              /> */}
+
                               <SelectIconComponent
                                 labelName="填充颜色"
                                 value={chartSet.heatmap_fil}
@@ -2162,7 +2044,6 @@ class PhyloTree extends Component {
                                 paddingTop: 8
                               }}
                             >
-                              {/* <div>组间差异热图</div> */}
                               <RadioWordwrap
                                 {...{
                                   value: chartSet.wilcox,
@@ -2222,7 +2103,6 @@ class PhyloTree extends Component {
                                 paddingTop: 8
                               }}
                             >
-                              {/* <div>柱状图</div> */}
                               <SelectComponent
                                 labelName="展示方式"
                                 selectOptionsArr={[
@@ -2277,29 +2157,7 @@ class PhyloTree extends Component {
                                   }
                                 }}
                               />
-                              {/* <SelectComponent
-                            labelName="填充颜色"
-                            selectOptionsArr={["AAAS", "NPG"]}
-                            value={chartSet.bar_fil}
-                            selectChartChange={value =>
-                              this.selectChartChange(
-                                value,
-                                "chartSet",
-                                "bar_fil"
-                              )
-                            }
-                          /> */}
-                              {/* <SelectIconColumnComponent
-                                labelName="填充颜色"
-                                value={nameValue[chartSet.bar_fil]}
-                                selectChartChange={value =>
-                                  this.selectChartChange(
-                                    value,
-                                    "chartSet",
-                                    "bar_fil"
-                                  )
-                                }
-                              /> */}
+
                               <div
                                 className={
                                   chartSet.bar_type !== "自定义" ? "" : "hide"
@@ -2446,34 +2304,6 @@ class PhyloTree extends Component {
                               )
                             }
                           />
-                          {/* <TitleModalComponent
-                          modalTitle="文本样式"
-                          type="tag"
-                          isImage={true}
-                          isRotate={true}
-                          rotateValue={xAxisSet.x_text_angle}
-                          bg_color={xAxisSet.x_text_color}
-                          color_button={"color-button-xAxis"}
-                          inputChartChange={value =>
-                            this.inputChartChange(
-                              value,
-                              "xAxisSet",
-                              "x_text_color"
-                            )
-                          }
-                          selectChartChange={value =>
-                            this.selectChartChange(
-                              value,
-                              "xAxisSet",
-                              "x_text_angle"
-                            )
-                          }
-                          fontsizeValue={xAxisSet.x_text_size}
-                          fontValue={xAxisSet.x_text_font}
-                          selecteOtherChange={(value, type) => {
-                            this.selecteOtherChange(value, type, "xAxisSet");
-                          }}
-                        /> */}
                         </div>
                       </div>
                     </Panel>

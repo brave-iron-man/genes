@@ -4,13 +4,7 @@ import zhCN from "antd/es/locale/zh_CN";
 import BreadcrumbOwn from "../../common/BreadcrumbOwn";
 import { history } from "../../../App";
 import api from "../../../fetch/fetch";
-import {
-  handleFetchGet,
-  handleFetchPost,
-  handleFetchDelete,
-  handleFetchPatch,
-  handleFetchPostJson
-} from "../../../request/request";
+import { handleFetchPost, handleFetchPatch } from "../../../request/request";
 
 import "../../../style/mail";
 const breadcrumb = ["消息中心", "反馈列表"];
@@ -74,7 +68,7 @@ export default class Mail extends Component {
   dataFn = res => {
     let arr = [];
     let replyArr = [];
-    res.res_list.forEach((val, index) => {
+    res.res_list.forEach(val => {
       arr.push({
         key: val.mess_id,
         theme: (
@@ -119,45 +113,28 @@ export default class Mail extends Component {
   };
   // 删除反馈
   delete = () => {
-    // console.log(this.state.selectedRowKeys);
     if (!this.state.selectedRowKeys.length) {
       return;
     }
     handleFetchPost(api.mess_table, {
       feed_list: JSON.stringify(this.state.selectedRowKeys)
-    })
-      .then(res => {
-        if (res.data.code === 2000) {
-          let page = this.state.total;
-          page =
-            page - this.state.selectedRowKeys.length <= 0
-              ? 1
-              : Math.ceil((page - this.state.selectedRowKeys.length) / 10);
+    }).then(res => {
+      if (res.data.code === 2000) {
+        let page = this.state.total;
+        page =
+          page - this.state.selectedRowKeys.length <= 0
+            ? 1
+            : Math.ceil((page - this.state.selectedRowKeys.length) / 10);
 
-          this.setState({
-            page: page,
-            selectedRowKeys: []
-          });
-          this.messList(page);
-        } else {
-          message.error("删除失败！");
-        }
-      })
-      .catch(err => {});
-    // let data = [...this.state.data];
-    // let keys = [...this.state.selectedRowKeys];
-    // keys.forEach((item, i) => {
-    //   for (let j = 0; j < data.length; j++) {
-    //     if (data[j].key === item) {
-    //       data.splice(j, 1);
-    //       --j;
-    //     }
-    //   }
-    // });
-    // this.setState({
-    //   data: data,
-    //   selectedRowKeys: []
-    // });
+        this.setState({
+          page: page,
+          selectedRowKeys: []
+        });
+        this.messList(page);
+      } else {
+        message.error("删除失败！");
+      }
+    });
   };
 
   // 标记已读未读
@@ -168,24 +145,20 @@ export default class Mail extends Component {
     handleFetchPatch(api.admin_mark_feedback, {
       type: type,
       mess_id_list: this.state.selectedRowKeys
-    })
-      .then(res => {
-        if (res.data.code === 2000) {
-          this.messList(this.state.page);
-          this.setState({
-            selectedRowKeys: []
-          });
-        } else {
-          message.error("标记失败，请重新尝试！");
-        }
-      })
-      .catch(err => {});
+    }).then(res => {
+      if (res.data.code === 2000) {
+        this.messList(this.state.page);
+        this.setState({
+          selectedRowKeys: []
+        });
+      } else {
+        message.error("标记失败，请重新尝试！");
+      }
+    });
   };
 
   // 表格change
-  tableChange = (pagination, filters, sorter) => {
-    console.log(sorter);
-  };
+  tableChange = (pagination, filters, sorter) => {};
   // 判断是否显示回复按钮
   isReply = status => {
     let bool;
@@ -209,12 +182,8 @@ export default class Mail extends Component {
   };
 
   // 分页
-  onPaginationChange = (page, pageSize) => {
+  onPaginationChange = page => {
     this.messList(page);
-    // this.setState({
-    //   page: page,
-    //   pageSize: pageSize
-    // });
   };
 
   // 选择每页的条数
@@ -229,7 +198,7 @@ export default class Mail extends Component {
   checkKeys = () => {
     let keys = [];
     let data = [...this.state.adminChecks];
-    data.forEach((item, index) => {
+    data.forEach(item => {
       keys.push(item.mess_id);
     });
     return keys;
@@ -237,7 +206,6 @@ export default class Mail extends Component {
   // 底部checkbox
   checkboxChange = e => {
     this.setState({
-      // adminChecks: e.target.checked ? [...this.checkKeys()] : [],
       selectedRowKeys: e.target.checked ? [...this.checkKeys()] : []
     });
   };
@@ -245,9 +213,7 @@ export default class Mail extends Component {
   render() {
     const { pageSize, total, selectedRowKeys, data, adminChecks } = this.state;
     const rowSelection = {
-      onChange: (selectedRowKeys, selectedRows) => {
-        // console.log(selectedRowKeys);
-        // console.log(selectedRows);
+      onChange: selectedRowKeys => {
         this.setState({
           selectedRowKeys: selectedRowKeys
         });
@@ -278,7 +244,6 @@ export default class Mail extends Component {
                 columns={this.state.admin ? adminColumns : columns}
                 dataSource={data}
                 rowSelection={rowSelection}
-                // onChange={this.tableChange}
               />
             </ConfigProvider>
             <div className="mst-pagination">
@@ -360,13 +325,10 @@ export default class Mail extends Component {
                 <Pagination
                   size="small"
                   total={total}
-                  // showSizeChanger
                   showQuickJumper
                   pageSize={pageSize}
                   onChange={this.onPaginationChange}
                   showTotal={count => `共 ${count} 条`}
-                  // onShowSizeChange={this.onShowSizeChange}
-                  // pageSizeOptions={["10", "20", "30", "40"]}
                 />
               </ConfigProvider>
             </div>

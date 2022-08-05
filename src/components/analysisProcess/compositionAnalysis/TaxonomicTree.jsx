@@ -1,10 +1,8 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Collapse, message, Menu, Tooltip, Dropdown } from "antd";
+import { Tabs, Icon, Collapse, message, Tooltip } from "antd";
 import $ from "jquery";
 import PubSub from "pubsub-js";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
-import TableComponent from "../../common/analysisCommon/TableComponent";
-import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
@@ -15,21 +13,17 @@ import { customPanelStyle, recordMsgSuccess } from "../../../utils/utils";
 import Zmage from "react-zmage";
 import { history } from "../../../App";
 import {
-  RadioAnalysisComponent,
   SelectAnalysisComponent,
   InputAddonComponent,
   RadioWordwrap,
   SelectComponent,
-  CheckboxComponent,
   ColpickComponent,
-  valueArr,
   SelectIconColumnComponent,
   IconFoldComponent
 } from "../../common/analysisCommon/FormComponent";
 import {
   checkBoxChangeMethod,
   searchMethod,
-  dataReorganization,
   debounce,
   removeColPickMethod
 } from "../../../utils/tableMethods";
@@ -43,9 +37,9 @@ import { handleFetchPostJson } from "../../../request/request";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-// const reD = /^\d*\.?\d*$/;
 const reD = /^([1-9][0-9]*)*$/;
-const reAll = /^([1-9]+[0-9]*)?$|^([1-9]+[0-9]*\.?[0-9]*)?$|^[0]\.?$|^([0]\.\d*)?$/;
+const reAll =
+  /^([1-9]+[0-9]*)?$|^([1-9]+[0-9]*\.?[0-9]*)?$|^[0]\.?$|^([0]\.\d*)?$/;
 
 const exportArr = [
   {
@@ -181,7 +175,6 @@ class TaxonomicTree extends Component {
       let recordParams = "origin";
       let { state } = this.props.location;
       if (data.route !== location.pathname) return;
-      // if (data.analysisType === "diversity") {
       if (
         data.operateType === "recordDelete" ||
         data.operateType === "setDelete"
@@ -189,13 +182,11 @@ class TaxonomicTree extends Component {
         if (state) {
           history.push(location.pathname);
         }
-        console.log(this.props);
         return;
       } else if (data.operateType === "taskDelete") {
         if (state && state.state === "successful") {
           history.push(state.route);
         }
-        console.log(this.props);
       } else if (data.operateType === "taskRoute") {
         requestParams =
           data.state === "successful"
@@ -213,7 +204,6 @@ class TaxonomicTree extends Component {
         ...requestParams,
         project_id: this.project_id
       });
-      // }
     });
   }
   componentWillUnmount() {
@@ -469,9 +459,9 @@ class TaxonomicTree extends Component {
       calculation,
       abund_aft: abund_top
     };
-    arr = arr.filter((item, index) => item.status === true);
-    arr.forEach((item, index) => {
-      item.list.forEach((val, i) => {
+    arr = arr.filter(item => item.status === true);
+    arr.forEach(item => {
+      item.list.forEach(val => {
         if (val.status) {
           smap.push(val.value);
         }
@@ -648,7 +638,7 @@ class TaxonomicTree extends Component {
       });
   };
   updateChart = () => {
-    const { chartSet, themeSet, unitSet, legendSet, updateBool } = this.state;
+    const { chartSet, unitSet, updateBool } = this.state;
     if (updateBool) return;
 
     if (!(chartSet.top >= 5 && chartSet.top <= 50)) {
@@ -684,7 +674,6 @@ class TaxonomicTree extends Component {
   };
   // 分析记录
   recordSelect = value => {
-    // console.log(value);
     let params = {
       project_id: this.project_id
     };
@@ -761,16 +750,9 @@ class TaxonomicTree extends Component {
 
   render() {
     const {
-      reSet,
       recordValue,
       newPlan,
       activeKey,
-      treat,
-      resultArr,
-      tableTitle,
-      plainOptions,
-      columns,
-      dataSource,
       level_max,
       abund_top,
       calculation,
@@ -785,11 +767,7 @@ class TaxonomicTree extends Component {
     } = this.state;
     return (
       <div className="analysis-container">
-        <HeaderComponent
-          firstTitle="物种组成分析"
-          secondTitle="分类等级树图"
-          // detail={{ ...this.props.param_data.callbackParams }}
-        />
+        <HeaderComponent firstTitle="物种组成分析" secondTitle="分类等级树图" />
         <div className="analysis-process-content">
           <div className="left-process-content" id="left-process-content">
             <StorageReport
@@ -813,9 +791,6 @@ class TaxonomicTree extends Component {
                 <div
                   className="project-overview"
                   style={{
-                    // minHeight: "480px",
-                    // overflow: "auto",
-                    // display: "inline-table",
                     width: "100%",
                     height: "100%"
                   }}
@@ -878,19 +853,6 @@ class TaxonomicTree extends Component {
                     <div className="bottom-text">暂无表格数据</div>
                   </div>
                 </div>
-                {/* <div className="project-overview left-process-overview">
-                  <TableTitleComponent
-                    title={tableTitle}
-                    plainOptions={plainOptions}
-                    checkBoxChange={this.checkBoxChange}
-                    searchChange={this.searchChangeDebounce}
-                    columns={columns}
-                    dataSource={dataSource}
-                    reSet={reSet}
-                    fileName={tableTitle}
-                  />
-                  <TableComponent columns={columns} dataSource={dataSource} />
-                </div> */}
               </TabPane>
             </Tabs>
           </div>
@@ -965,15 +927,6 @@ class TaxonomicTree extends Component {
                           }
                         }}
                       />
-                      {/* <SelectAnalysisComponent
-                        value={abund_aft}
-                        selectOptionsArr={["0,0.005"]}
-                        labelName="丰度阈值"
-                        selectChange={value =>
-                          this.selectChange("abund_aft", value)
-                        }
-                        isValue={true}
-                      /> */}
                       <RadioWordwrap
                         {...{
                           value: calculation,
@@ -1087,26 +1040,8 @@ class TaxonomicTree extends Component {
                               />
                             </Tooltip>
                           </div>
-                          {/* <SelectComponent
-                            labelName="分组颜色"
-                            labelClass={true}
-                            disabled={
-                              chartSet.color_type !== "group" ? true : false
-                            }
-                            selectOptionsArr={["AAAS", "NPG"]}
-                            value={chartSet.color_name1}
-                            selectChartChange={value =>
-                              this.selectChartChange(
-                                value,
-                                "chartSet",
-                                "color_name1"
-                              )
-                            }
-                          /> */}
+
                           <SelectIconColumnComponent
-                            // disabled={
-                            //   chartSet.color_type !== "group" ? true : false
-                            // }
                             labelClass={true}
                             labelName="圆点颜色"
                             value={nameValue[chartSet.color_name1]}
@@ -1118,22 +1053,6 @@ class TaxonomicTree extends Component {
                               )
                             }
                           />
-                          {/* <SelectComponent
-                            labelName="分类单元颜色"
-                            labelClass={true}
-                            disabled={
-                              chartSet.color_type === "group" ? true : false
-                            }
-                            selectOptionsArr={["AAAS", "NPG"]}
-                            value={chartSet.color_name2}
-                            selectChartChange={value =>
-                              this.selectChartChange(
-                                value,
-                                "chartSet",
-                                "color_name2"
-                              )
-                            }
-                          /> */}
 
                           <InputAddonComponent
                             {...{
@@ -1168,9 +1087,6 @@ class TaxonomicTree extends Component {
                             label_name="Other颜色"
                           />
                           <SelectIconColumnComponent
-                            // disabled={
-                            //   chartSet.color_type === "group" ? true : false
-                            // }
                             labelName="圈线颜色"
                             labelClass={true}
                             value={nameValue[chartSet.color_name2]}
@@ -1336,17 +1252,6 @@ class TaxonomicTree extends Component {
                             color_button={"color-button-unit"}
                             label_name="颜色"
                           />
-                          {/* <TitleModalComponent
-                          type="tag"
-                          isImage={true}
-                          bg_color={unitSet.label_col}
-                          color_button={"color-button-unit"}
-                          fontsizeValue={unitSet.label_size}
-                          fontValue={unitSet.label_font}
-                          selecteOtherChange={(value, type) => {
-                            this.selecteOtherChange(value, type, "unitSet");
-                          }}
-                        /> */}
                         </div>
                       </div>
                     </Panel>

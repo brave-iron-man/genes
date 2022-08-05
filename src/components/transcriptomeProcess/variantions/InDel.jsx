@@ -202,12 +202,7 @@ const barPaddingArr = [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4];
 const chartSet = {
   color_name: "first_color",
   index: 0,
-  // option3d: false,
-  // inverted: false,
-  // legendEnable: true,
-  // label: true,
   bar_padding: 0.1,
-  // selected: [true, false],
   checkedArr: [
     {
       txt: "添加网络线",
@@ -288,17 +283,7 @@ class InDel extends Component {
       },
 
       categories: [],
-      // categories: ["S1", "S2", "S3", "S4", "S5"],
-      plotData: [
-        // {
-        //   name: "Hete",
-        //   data: [321, 348, 321, 348, 335]
-        // },
-        // {
-        //   name: "Homo",
-        //   data: [321, 348, 321, 348, 335]
-        // }
-      ],
+      plotData: [],
 
       activeKey: "1",
       columns_backend: [],
@@ -331,41 +316,39 @@ class InDel extends Component {
   indelFn = () => {
     handleFetchPostJson(api.indel, {
       project_id: this.project_id
-    })
-      .then(({ data }) => {
-        if (data.code === 2000) {
-          let table = dataReorganization(data.res.indel_table.show_data || []);
-          let downloadOptions = [
-            {
-              down_txt: "下载全部数据（.xls）",
-              down_format: "indel.xls",
-              down_url: data.res.indel_table.down_link
-            }
-          ];
-          this.setState(
-            {
-              plotData: data.res.json_file.plot_data.type_plot,
-              categories: data.res.json_file.plot_data.categories,
-              downloadOptions,
-              columns: table.columns,
-              originalData: table.data,
-              dataSource: table.data,
-              columns_backend: table.columns,
-              plainOptions: table.plainOptions,
-              reSet: true
-            },
-            () => {
-              this.setState({
-                reSet: false
-              });
-              this.resizeChange("color_name");
-            }
-          );
-        } else {
-          message.error(data.message);
-        }
-      })
-      .catch(err => {});
+    }).then(({ data }) => {
+      if (data.code === 2000) {
+        let table = dataReorganization(data.res.indel_table.show_data || []);
+        let downloadOptions = [
+          {
+            down_txt: "下载全部数据（.xls）",
+            down_format: "indel.xls",
+            down_url: data.res.indel_table.down_link
+          }
+        ];
+        this.setState(
+          {
+            plotData: data.res.json_file.plot_data.type_plot,
+            categories: data.res.json_file.plot_data.categories,
+            downloadOptions,
+            columns: table.columns,
+            originalData: table.data,
+            dataSource: table.data,
+            columns_backend: table.columns,
+            plainOptions: table.plainOptions,
+            reSet: true
+          },
+          () => {
+            this.setState({
+              reSet: false
+            });
+            this.resizeChange("color_name");
+          }
+        );
+      } else {
+        message.error(data.message);
+      }
+    });
   };
   // 绘图方法
   highchartsFn = () => {
@@ -770,7 +753,7 @@ class InDel extends Component {
   };
 
   // 图表类型
-  selectClick = (index, obj) => {
+  selectClick = index => {
     let { chartSet, plotData } = this.state;
     chartSet.iconSelectedArr.forEach((item, i) => {
       chartSet.iconSelectedArr[i].selected = false;
@@ -913,14 +896,8 @@ class InDel extends Component {
 
   selecteOtherChange = (value, type, obj_name, style) => {
     let params = {};
-    const {
-      themeSet,
-      xAxisSet,
-      yAxisSet,
-      legendSet,
-      labelSet,
-      plotData
-    } = this.state;
+    const { themeSet, xAxisSet, yAxisSet, legendSet, labelSet, plotData } =
+      this.state;
     if (obj_name === "themeSet") {
       type === "font"
         ? (themeSet["main_title_font"] = value)
@@ -1346,7 +1323,6 @@ class InDel extends Component {
                     style={{
                       width: "auto",
                       height: "calc(100% - 35px)"
-                      // marginTop: 35
                     }}
                   ></div>
                 </div>
@@ -1406,17 +1382,6 @@ class InDel extends Component {
                 <div style={{ color: "#ccc", textAlign: "center" }}>
                   暂无设置
                 </div>
-                {/* <div className="right-process-overview">
-                  <div className="form-container"></div>
-                </div>
-                <div className="button-container">
-                  <div
-                    className="form-content-button"
-                    // onClick={this.submitClick}
-                  >
-                    运行
-                  </div>
-                </div> */}
               </TabPane>
               <TabPane tab="图表调整" key="3">
                 <div className="right-process-overview chart-adjustment-conatiner">
@@ -1454,21 +1419,7 @@ class InDel extends Component {
                               onClick={() => this.modalContent(true)}
                             />
                           </div>
-                          {/* <div className="form-details">
-                            <span
-                              className="form-label"
-                              style={{ verticalAlign: "super" }}
-                            >
-                              图表类型
-                            </span>
-                            <div className="form-element">
-                              <SelectedIcon
-                                selectClick={this.selectClick}
-                                selected={chartSet.selected}
-                                iconSelectedArr={iconSelectedArr}
-                              />
-                            </div>
-                          </div> */}
+
                           <ChartSwitch
                             labelName="图表类型"
                             chartArr={chartSet.iconSelectedArr}
@@ -1727,20 +1678,6 @@ class InDel extends Component {
                     </Panel>
                   </Collapse>
                 </div>
-                {/* <div
-                  className="update-chart-container"
-                  style={{ paddingBottom: "10px" }}
-                >
-                  {drawing ? (
-                    <div className="button-element">
-                      <Icon type="loading" /> 更新中
-                    </div>
-                  ) : (
-                    <div className="button-element" onClick={this.updateChart}>
-                      更新绘图
-                    </div>
-                  )}
-                </div> */}
               </TabPane>
             </Tabs>
           </div>

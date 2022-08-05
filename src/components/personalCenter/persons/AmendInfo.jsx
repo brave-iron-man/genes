@@ -95,17 +95,15 @@ export default class AmendInfo extends Component {
       district: this.state.district,
       address: this.state.address
     };
-    handleFetchPatch(api.modify, params)
-      .then(res => {
-        if (res.data.code === 2000) {
-          message.success("信息修改成功", 1, () => {
-            history.push("/backend/personWrap/basicInfo");
-          });
-        } else {
-          message.error("信息修改失败");
-        }
-      })
-      .catch(err => {});
+    handleFetchPatch(api.modify, params).then(res => {
+      if (res.data.code === 2000) {
+        message.success("信息修改成功", 1, () => {
+          history.push("/backend/personWrap/basicInfo");
+        });
+      } else {
+        message.error("信息修改失败");
+      }
+    });
   };
 
   render() {
@@ -117,7 +115,6 @@ export default class AmendInfo extends Component {
             <span className="title-item2">/</span>
             <span className="title-item3">修改信息</span>
           </div>
-          {/* <div className="title">修改信息</div> */}
           <ul>
             <li>
               <div className="subtitle">昵称</div>

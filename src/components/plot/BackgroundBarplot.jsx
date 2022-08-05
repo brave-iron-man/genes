@@ -658,7 +658,6 @@ export default class BackgroundBarplot extends Component {
   };
 
   selectColorCallback = (type, lineGroup, color_name) => {
-    console.log(lineGroup);
     let obj = {};
     if (type === "ok") {
       obj = {

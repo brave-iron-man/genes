@@ -1,10 +1,4 @@
-import React, {
-  useState,
-  Fragment,
-  useEffect,
-  useCallback,
-  useLayoutEffect
-} from "react";
+import React, { useState, Fragment, useEffect } from "react";
 import { Select, Input, message } from "antd";
 import BreadcrumbOwn from "../common/BreadcrumbOwn";
 import { MultiEmailComponent } from "./../common/plotCommon/PlotComponent";
@@ -33,7 +27,7 @@ const SelectComponent = props => {
         onChange={value => props.select(value, props.name)}
       >
         {props.arr.length &&
-          props.arr.map((item, index) => (
+          props.arr.map(item => (
             <Option
               key={item.name ? item.name : item.support}
               value={item.name ? item.name : item.support}
@@ -223,13 +217,8 @@ const auditObj = {
   TR: [
     { name: "徐晶晶" },
     { name: "马培培" },
-    // { name: "陈元美" },
-    // { name: "李天然" },
-    // { name: "鲁甜" },
     { name: "陈晓婷" },
     { name: "王杰" }
-    // { name: "焦秋实" },
-    // { name: "康兴宇" }
   ],
   BS: [{ name: "张林君" }]
 };
@@ -253,12 +242,10 @@ const NewProject = props => {
   const [operate, setOperate] = useState(
     state.type === "editor" ? state.operator : "请选择"
   );
-  // const [accArr, setAccArr] = useState(JSON.parse(JSON.stringify(accountArr)));
   const [accArr, setAccArr] = useState(supportArr);
 
   const [proArr, setProArr] = useState([]);
   const [tecArr, setTecArr] = useState([]);
-  // const [auditObj, setAuditArr] = useState([]);
   const [opeArr, setOpeArr] = useState([]);
 
   const [project, setProject] = useState(
@@ -319,48 +306,38 @@ const NewProject = props => {
     state.type === "editor" ? state.operator_note : ""
   );
   useEffect(() => {
-    handleFetchGet(api.analysis_app)
-      .then(res => {
-        if (res.data.code === 2000) {
-          setProArr(res.data.content);
-          setGroup(res.data.content[0].en_name);
-          if (state.type === "new") {
-            setProduct(res.data.content[0].name);
-            // setOpeArr(auditObj[res.data.content[0].en_name]);
-          }
+    handleFetchGet(api.analysis_app).then(res => {
+      if (res.data.code === 2000) {
+        setProArr(res.data.content);
+        setGroup(res.data.content[0].en_name);
+        if (state.type === "new") {
+          setProduct(res.data.content[0].name);
         }
-      })
-      .catch(err => {});
+      }
+    });
   }, []);
   useEffect(() => {
     if (!product) return;
     // 技术支持
-    handleFetchPost(api.tech_support, { group: group })
-      .then(res => {
-        if (res.data.code === 2000) {
-          // console.log(res.data);
-          // return false;
-          setTecArr(res.data.support);
-          setOpeArr(res.data.operator);
-          // setTechnique(res.data.content[0].support);
-        }
-      })
-      .catch(err => {});
+    handleFetchPost(api.tech_support, { group: group }).then(res => {
+      if (res.data.code === 2000) {
+        setTecArr(res.data.support);
+        setOpeArr(res.data.operator);
+      }
+    });
   }, [product]);
   useEffect(() => {
     if (!name) return;
     if (userLenRe.test(name) && !reD.test(name)) {
-      handleFetchGet(api.userunique + name)
-        .then(res => {
-          if (res.data.code === 2000) {
-            if (res.data.user_count) {
-              setNameErr("");
-            } else {
-              setNameErr("数据库中没有该用户！");
-            }
+      handleFetchGet(api.userunique + name).then(res => {
+        if (res.data.code === 2000) {
+          if (res.data.user_count) {
+            setNameErr("");
+          } else {
+            setNameErr("数据库中没有该用户！");
           }
-        })
-        .catch(err => {});
+        }
+      });
     } else {
       setNameErr("请输入正确的平台用户名！");
     }
@@ -371,15 +348,14 @@ const NewProject = props => {
       setProduct(value);
       setOperate("请选择");
       setTechnique("请选择");
-      let index = proArr.findIndex((val, index) => {
+      let index = proArr.findIndex(val => {
         return val.name === value;
       });
       setGroup(proArr[index].en_name);
-      // setOpeArr(auditObj[proArr[index].en_name]);
     } else if (type === "account") {
       setAccErr("");
       setAccount(value);
-      let index = accArr.findIndex((val, index) => {
+      let index = accArr.findIndex(val => {
         return val.name === value;
       });
       setAccEnname(accArr[index].value);
@@ -413,16 +389,7 @@ const NewProject = props => {
         setEmailErr("请输入正确的用户邮箱！");
       }
       setEmail(e.target.value);
-    }
-    // else if (type === "sales_mail") {
-    //   if (emailRe.test(e.target.value)) {
-    //     setSalesMailErr("");
-    //   } else {
-    //     setSalesMailErr("请输入正确的销售邮箱！");
-    //   }
-    //   setSalesMail(e.target.value);
-    // }
-    else if (type === "contract") {
+    } else if (type === "contract") {
       setConErr("");
       setContract(e.target.value.replace(/\s/g, ""));
     } else {
@@ -431,7 +398,7 @@ const NewProject = props => {
     }
   };
 
-  const radioChange = (value, type) => {
+  const radioChange = value => {
     setIsSupply(value);
   };
 
@@ -465,9 +432,6 @@ const NewProject = props => {
       (name && nameErr) ||
       !emailRe.test(email) ||
       !sales_mail ||
-      // !emailRe.test(sales_mail) ||
-      // !email ||
-      // (email && emailErr) ||
       !contract ||
       !opening ||
       technique === "请选择" ||
@@ -542,7 +506,7 @@ const NewProject = props => {
               message.error("编辑失败！", 1.5);
             }
           })
-          .catch(err => {
+          .catch(() => {
             setClick(true);
           });
       } else {
@@ -561,7 +525,7 @@ const NewProject = props => {
               message.error("创建失败！", 1.5);
             }
           })
-          .catch(err => {
+          .catch(() => {
             setClick(true);
           });
       }
@@ -574,7 +538,7 @@ const NewProject = props => {
       </div>
       <div className="new-project-title">{props.location.state.bread[2]}</div>
       <ul className="new-project-ul">
-        {arr.map((item, index) => (
+        {arr.map(item => (
           <Fragment key={item.txt}>
             <li className={`${item.class}`}>
               {item.type === "select" ? (
@@ -694,7 +658,6 @@ const NewProject = props => {
         ))}
       </ul>
       <div className="new-project-btn">
-        {/* <div className="np-btn-cancel">取消</div> */}
         <div
           className={`np-btn-sure ${
             click ? " linear-gradient-btn-hover" : " np-btn-sured"

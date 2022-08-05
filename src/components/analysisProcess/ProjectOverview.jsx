@@ -38,24 +38,6 @@ class ProjectOverview extends Component {
                 return (
                   <div className="render-tip" style={{ width: "100px" }}>
                     <div>{record.detail.methods}</div>
-                    {/* <div>
-                      {record.detail.methods === "dada2" &&
-                        `最大预期错误碱基数：正向 ${record.detail
-                          .maxerrorbase &&
-                          record.detail.maxerrorbase.split(
-                            "."
-                          )[0]}，反向 ${record.detail.maxerrorbase &&
-                          record.detail.maxerrorbase.split(".")[1]}`}
-                      {record.detail.methods === "vesearch" &&
-                        `最大预期错误碱基数：${record.detail.maxerrorbase}`}
-                    </div> */}
-                    {/* <div>
-                      嵌合体子序列与父母序列比例阈值：{record.detail.ratio}
-                    </div>
-                    <div>
-                      去除singleton ：
-                      {record.detail.rmsingleton === "1" ? "是" : "否"}
-                    </div> */}
                   </div>
                 );
               } else {
@@ -140,7 +122,6 @@ class ProjectOverview extends Component {
     let param;
     if (this.props.location.state) {
       this.state.param_data = this.props.location.state;
-      //this.state.param_data["project_id"] = "MD201912101515ERUZ"; //临时调试使用的project_id
       param = this.props.location.state;
       this.props.storageParamAction({
         param_data: this.state.param_data,
@@ -148,7 +129,6 @@ class ProjectOverview extends Component {
       });
     } else {
       const param_data = this.props.param_data;
-      // param_data["project_id"] = "MD201912101515ERUZ"; //临时调试使用的project_id
       if (param_data) {
         delete param_data.treat_list;
       }

@@ -94,7 +94,6 @@ class AdonisAnalysis extends Component {
             plainOptions: originalResponse.plainOptions,
             downloadOptions: res.data.down_table,
             reSet: true
-            // loading: false
           },
           () => {
             this.setState({

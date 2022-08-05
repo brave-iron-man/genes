@@ -30,9 +30,6 @@ export default class UploadButton extends Component {
                 let image = new Image();
                 image.src = event.target.result;
                 image.onload = () => {
-                  console.log(
-                    "图片的宽度为" + image.width + ",长度为" + image.height
-                  );
                   this.form.reset();
                   if (image.width < width || image.height < height) {
                     message.error(

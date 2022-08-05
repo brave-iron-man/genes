@@ -4,7 +4,7 @@ import { history } from "../../App";
 import api from "../../fetch/fetch";
 import { handleFetchGet } from "../../request/request";
 import BreadcrumbOwn from "../common/BreadcrumbOwn";
-import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
+import { IconFontSymbol } from "../common/IconFontComponent";
 import "../../style/overviewInfo";
 const { TabPane } = Tabs;
 const breadcrumb = ["项目中心", "项目概况"];
@@ -44,19 +44,16 @@ const judgeProcess = (type, state) => {
         success: {
           class: " pplbpf-txt-success",
           icon: "icon-success",
-          // icon: " pplbp-finish-succes",
           txt: "完成"
         },
         analysis: {
           class: "",
           icon: "icon-g_analyzing",
-          // icon: " pplbp-analyze-icon",
           txt: "分析"
         },
         fund: {
           class: "",
           icon: "icon-g_form",
-          // icon: " pplbp-fund-icon",
           txt: "创建"
         }
       };
@@ -66,19 +63,16 @@ const judgeProcess = (type, state) => {
         success: {
           class: " pplbpf-txt-fail",
           icon: "icon-fail",
-          // icon: " pplbp-finish-fail",
           txt: "失败"
         },
         analysis: {
           class: "",
           icon: "icon-g_analyzing",
-          // icon: " pplbp-analyze-icon",
           txt: "分析"
         },
         fund: {
           class: "",
           icon: "icon-g_form",
-          // icon: " pplbp-fund-icon",
           txt: "创建"
         }
       };
@@ -88,19 +82,16 @@ const judgeProcess = (type, state) => {
         success: {
           class: "",
           icon: "icon-g_undone",
-          // icon: " pplbp-finish-unsuccess",
           txt: "未完成"
         },
         analysis: {
           class: " applbpa-box-txting",
           icon: "icon-analyzing",
-          // icon: " pplbp-analyze-iconing",
           txt: "分析中"
         },
         fund: {
           class: "",
           icon: "icon-g_form",
-          // icon: " pplbp-fund-icon",
           txt: "创建"
         }
       };
@@ -110,19 +101,16 @@ const judgeProcess = (type, state) => {
         success: {
           class: "",
           icon: "icon-g_undone",
-          // icon: " pplbp-finish-unsuccess",
           txt: "未完成"
         },
         analysis: {
           class: "",
           icon: "icon-g_analyzing",
-          // icon: " pplbp-analyze-icon",
           txt: "分析"
         },
         fund: {
           class: " pplbp-fund-txting",
           icon: "icon-g_form",
-          // icon: " pplbp-fund-iconing",
           txt: "创建"
         }
       };
@@ -151,7 +139,7 @@ const Process = props => {
     <Fragment>
       <ul className="plot-project clear">
         {props.arr.length &&
-          props.arr.map((val, index) => {
+          props.arr.map(val => {
             let state = val.plot_project_state
               ? val.plot_project_state
               : val.analysis_project_state;
@@ -185,7 +173,6 @@ const Process = props => {
                       className={`pplb-img-analysis${
                         val.icon_type ? " hide" : ""
                       }`}
-                      alt=""
                     />
                   </div>
                   <div className="ppl-block-content">
@@ -223,7 +210,6 @@ const Process = props => {
                               marginRight: "auto"
                             }}
                           />
-                          {/* <div className={`${result.fund.icon}`}></div> */}
                           <div
                             className={`pplbp-fund-txt ${
                               result && result.fund && result.fund.class
@@ -247,7 +233,6 @@ const Process = props => {
                               marginRight: "auto"
                             }}
                           />
-                          {/* <div className={`${result.analysis.icon}`}></div> */}
                           <div
                             className={`pplbp-analyze-txt ${
                               result && result.analysis && result.analysis.class
@@ -271,7 +256,6 @@ const Process = props => {
                               marginRight: "auto"
                             }}
                           />
-                          {/* <div className={`${result.success.icon}`}></div> */}
                           <div
                             className={`pplbp-finish-txt ${
                               result && result.success && result.success.class
@@ -300,28 +284,26 @@ export default class ProjectOverview extends Component {
     analysisProcess: []
   };
   componentDidMount() {
-    plotAnalysis.forEach((item, index) => {
+    plotAnalysis.forEach(item => {
       this.projectProcessFn(item);
     });
   }
   // 获取数据
   projectProcessFn = obj => {
-    handleFetchGet(obj.api)
-      .then(res => {
-        if (res.data.code === 2000) {
-          let plotObj =
-            obj.name === "plotProcess"
-              ? {
-                  plotBool: res.data && res.data.data_list.length ? true : false
-                }
-              : {};
-          this.setState({
-            ...plotObj,
-            [obj.name]: res.data.data_list
-          });
-        }
-      })
-      .catch(err => {});
+    handleFetchGet(obj.api).then(res => {
+      if (res.data.code === 2000) {
+        let plotObj =
+          obj.name === "plotProcess"
+            ? {
+                plotBool: res.data && res.data.data_list.length ? true : false
+              }
+            : {};
+        this.setState({
+          ...plotObj,
+          [obj.name]: res.data.data_list
+        });
+      }
+    });
   };
   //去項目详情
   goProjectDetail = (type, val) => {
@@ -342,13 +324,15 @@ export default class ProjectOverview extends Component {
       state: {
         status:
           type !== "plot"
-            ? supportState(val.analysis_project_state).status
+            ? val.analysis_project_state //supportState(val.analysis_project_state).status
             : "",
         type:
           type === "plot"
             ? type
             : val.analysis_project_id.substr(0, 2) === "TR"
             ? "transcriptome"
+            : val.analysis_project_id.substr(0, 2) === "SC"
+            ? "scAnalysis"
             : val.analysis_project_id.substr(0, 2) === "BS"
             ? "bsaAnalysis"
             : type,

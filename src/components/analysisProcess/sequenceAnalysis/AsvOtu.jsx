@@ -1,17 +1,7 @@
 import React, { Component } from "react";
-import {
-  Tabs,
-  Icon,
-  Collapse,
-  message,
-  Spin,
-  Menu,
-  Dropdown,
-  Tooltip
-} from "antd";
+import { Tabs, Icon, Collapse, message, Menu, Dropdown, Tooltip } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
-import DownloadComponent from "../../common/analysisCommon/DownloadComponent";
 import store from "../../../redux/config/Store";
 import { IconFont } from "../../common/IconFontComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
@@ -140,14 +130,8 @@ class AsvOtu extends Component {
   submitClick = () => {};
 
   render() {
-    const {
-      dataSource,
-      columns,
-      plainOptions,
-      downloadOptions,
-      reSet,
-      tab
-    } = this.state;
+    const { dataSource, columns, plainOptions, downloadOptions, reSet, tab } =
+      this.state;
     const menu = (
       <Menu>
         {flatArr.map((item, index) => (

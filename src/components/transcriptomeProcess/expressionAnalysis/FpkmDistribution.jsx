@@ -147,7 +147,7 @@ const transformData = obj => {
     plotData.push(arr);
     sampleObj[key] = obj[key].percent;
   }
-  plotData.sort(function(a, b) {
+  plotData.sort(function (a, b) {
     return a.index - b.index;
   });
   return { plotData, sampleObj };
@@ -188,7 +188,6 @@ class FpkmDistribution extends Component {
       loading: false,
       searchValue: ""
     };
-    // this.project_id = "TR202007171344US70";
     this.project_id =
       store.getState().transcriptome.transcriptome_data &&
       store.getState().transcriptome.transcriptome_data.project_id;
@@ -204,50 +203,42 @@ class FpkmDistribution extends Component {
   distributionFn = () => {
     handleFetchPostJson(api.distribution, {
       project_id: this.project_id
-    })
-      .then(({ data }) => {
-        if (data.code === 2000) {
-          let table_data = data.res.table_data || [];
-          let originalResponse = dataReorganization(table_data);
-          let sampleList = Object.keys(data.res.plot_data);
-          this.setState(
-            {
-              sampleList,
-              ...transformData(data.res.plot_data[sampleList[0]]),
-              plotDataObj: data.res.plot_data,
-              selectValue: sampleList[0],
-              columns: originalResponse.columns,
-              originalData: originalResponse.data,
-              columns_backend: originalResponse.columns,
-              plainOptions: originalResponse.plainOptions,
-              dataSource: originalResponse.data,
-              loading: false,
-              reSet: true
-            },
-            () => {
-              this.setState({
-                reSet: false
-              });
-              this.highchartsFn();
-            }
-          );
-        } else {
-          message.error(data.message);
-        }
-      })
-      .catch(err => {});
+    }).then(({ data }) => {
+      if (data.code === 2000) {
+        let table_data = data.res.table_data || [];
+        let originalResponse = dataReorganization(table_data);
+        let sampleList = Object.keys(data.res.plot_data);
+        this.setState(
+          {
+            sampleList,
+            ...transformData(data.res.plot_data[sampleList[0]]),
+            plotDataObj: data.res.plot_data,
+            selectValue: sampleList[0],
+            columns: originalResponse.columns,
+            originalData: originalResponse.data,
+            columns_backend: originalResponse.columns,
+            plainOptions: originalResponse.plainOptions,
+            dataSource: originalResponse.data,
+            loading: false,
+            reSet: true
+          },
+          () => {
+            this.setState({
+              reSet: false
+            });
+            this.highchartsFn();
+          }
+        );
+      } else {
+        message.error(data.message);
+      }
+    });
   };
   // 绘图方法
   highchartsFn = () => {
-    const {
-      chartSet,
-      themeSet,
-      xAxisSet,
-      yAxisSet,
-      plotData,
-      sampleObj
-    } = this.state;
-    Highcharts.error = function(code) {
+    const { chartSet, themeSet, xAxisSet, yAxisSet, plotData, sampleObj } =
+      this.state;
+    Highcharts.error = function (code) {
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
         .attr({
@@ -266,7 +257,6 @@ class FpkmDistribution extends Component {
     this.chartInstance = Highcharts.chart("highcharts-distribution", {
       chart: {
         type: "column",
-        // inverted: chartSet.type === "v" ? false : true
         inverted: chartSet.inverted,
         options3d: {
           enabled: chartSet.option3d,
@@ -331,7 +321,7 @@ class FpkmDistribution extends Component {
             fontSize: yAxisSet.y_text_size + "px",
             fontFamily: yAxisSet.y_text_font
           },
-          formatter: function() {
+          formatter: function () {
             return this.value;
           }
         },
@@ -343,26 +333,19 @@ class FpkmDistribution extends Component {
         tickColor: "#666"
       },
       tooltip: {
-        formatter: function() {
+        formatter: function () {
           return `<span>
           <span>X: </span><span style="font-size: 14px; font-weight: bold">${this.key}</span>
           <br />
           <span>Y: </span><span>${this.point.y}</span>
         </span>`;
         }
-        // headerFormat:
-        //   '<span style="font-size: 14px; font-weight: bold">{point.key}</span><br/>',
-        // pointFormat: '<b style="font-weight: normal">{point.y}</b>'
       },
       plotOptions: {
-        // column: {
-        //   colorByPoint: true
-        // },
         column: {
           depth: 25
         },
         series: {
-          // pointWidth: 20,
           color: chartSet.chartBg,
           pointPadding: chartSet.bar_padding,
           groupPadding: 0,
@@ -375,7 +358,7 @@ class FpkmDistribution extends Component {
               color: "#666666",
               textOutline: "none"
             },
-            formatter: function() {
+            formatter: function () {
               return `<span> 
              ${chartSet.numBool ? this.y : ""}
               <br/>
@@ -475,7 +458,6 @@ class FpkmDistribution extends Component {
   };
   bindColpickMethods = (type, obj_name, name) => {
     let _this = this;
-    let colors = {};
     let params = {};
     const obj = this.state;
     const { chartSet, themeSet, xAxisSet, yAxisSet, plotData } = this.state;
@@ -567,7 +549,6 @@ class FpkmDistribution extends Component {
       chartSet.selected[i] = false;
     }
     chartSet.selected[index] = true;
-    // chartSet.type = index ? "h" : "v";
     if (index === 1) {
       chartSet.inverted = true;
       chartSet.option3d = false;
@@ -588,11 +569,6 @@ class FpkmDistribution extends Component {
       () => {
         if (!plotData.length) return;
         this.highchartsFn();
-        // this.chartInstance.update({
-        //   chart: {
-        //     inverted: index ? true : false
-        //   }
-        // });
       }
     );
   };
@@ -609,7 +585,7 @@ class FpkmDistribution extends Component {
         plotOptions: {
           series: {
             dataLabels: {
-              formatter: function() {
+              formatter: function () {
                 return `<tspan> 
                   ${chartSet.numBool ? this.y : ""}
                   <br/>
@@ -810,7 +786,7 @@ class FpkmDistribution extends Component {
       plotOptions: {
         series: {
           dataLabels: {
-            formatter: function() {
+            formatter: function () {
               return `<span> 
              ${chartSet.numBool ? this.y : ""}
               <br/>
@@ -998,7 +974,6 @@ class FpkmDistribution extends Component {
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
-                    // downloadOptions={downloadOptions}
                     columns={columns}
                     dataSource={dataSource}
                     reSet={reSet}
@@ -1038,20 +1013,6 @@ class FpkmDistribution extends Component {
                 <div style={{ color: "#ccc", textAlign: "center" }}>
                   暂无设置
                 </div>
-                {/* <div className="right-process-overview">
-                  <div className="form-container"></div>
-                </div>
-                <div
-                  className="button-container"
-                >
-
-                <div
-                    className="form-content-button"
-                    // onClick={this.submitClick}
-                  >
-                    运行
-                  </div>
-                </div> */}
               </TabPane>
               <TabPane tab="图表调整" key="3">
                 <div className="right-process-overview chart-adjustment-conatiner">
@@ -1247,20 +1208,6 @@ class FpkmDistribution extends Component {
                     </Panel>
                   </Collapse>
                 </div>
-                {/* <div
-                  className="update-chart-container"
-                  style={{ paddingBottom: "10px" }}
-                >
-                  {drawing ? (
-                    <div className="button-element">
-                      <Icon type="loading" /> 更新中
-                    </div>
-                  ) : (
-                    <div className="button-element" onClick={this.updateChart}>
-                      更新绘图
-                    </div>
-                  )}
-                </div> */}
               </TabPane>
             </Tabs>
           </div>
