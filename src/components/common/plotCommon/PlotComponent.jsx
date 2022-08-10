@@ -1,4 +1,4 @@
-import React, { Component, useState, useEffect, createRef } from "react";
+import React, { Component, useState, useEffect, createRef, Fragment } from "react";
 import {
   Menu,
   Icon,
@@ -39,6 +39,7 @@ import {
 import YunbeiCountContainer from "./YunbeiCountContainer";
 
 import "../../../style/plotComponent";
+import { index } from "d3";
 
 const { Option, OptGroup } = Select;
 
@@ -660,17 +661,16 @@ class FileUploadComponent extends Component {
             location.href = data.sample_url;
           } else {
             message.error(
-              `${
-                data.message
-                  ? data.message
-                  : localStorage.getItem("token")
+              `${data.message
+                ? data.message
+                : localStorage.getItem("token")
                   ? "示例文件不存在！"
                   : "请先登入，然后点击下载！"
               }`
             );
           }
         })
-        .catch(err => {});
+        .catch(err => { });
     }
   };
 
@@ -763,16 +763,14 @@ class FileUploadComponent extends Component {
     return (
       <div className={`file-upload-component-style ${tab ? " hide" : ""}`}>
         <div
-          className={`fu-component-style-title ${
-            uploadTitleHide ? " hide" : ""
-          }`}
+          className={`fu-component-style-title ${uploadTitleHide ? " hide" : ""
+            }`}
         >
           {uploadTitle || "上传文件"}
         </div>
         <div
-          className={`fu-component-style-subtile ${
-            uploadSubtitle ? "" : " hide"
-          }`}
+          className={`fu-component-style-subtile ${uploadSubtitle ? "" : " hide"
+            }`}
         >
           {uploadSubtitle}
         </div>
@@ -809,23 +807,20 @@ class FileUploadComponent extends Component {
                     });
                   }
                 }}
-                className={`fucsu-way-top-local${
-                  storageFn("token") ? " fucsu-way-top-hover" : " not-allowed"
-                }`}
+                className={`fucsu-way-top-local${storageFn("token") ? " fucsu-way-top-hover" : " not-allowed"
+                  }`}
               >
                 <Upload
                   disabled={storageFn("token") ? false : true}
                   {...uploadProps}
                 >
                   <div
-                    className={`fucsuw-top-local-img ${
-                      fileState === 1 ? " fucsuw-top-local-img--active" : ""
-                    }`}
+                    className={`fucsuw-top-local-img ${fileState === 1 ? " fucsuw-top-local-img--active" : ""
+                      }`}
                   ></div>
                   <div
-                    className={`fucsuw-top-local-txt fucsu-way-top-txt--common${
-                      fileState === 1 ? " fucsu-way-top-txt--active" : ""
-                    }`}
+                    className={`fucsuw-top-local-txt fucsu-way-top-txt--common${fileState === 1 ? " fucsu-way-top-txt--active" : ""
+                      }`}
                   >
                     本地文件
                   </div>
@@ -842,19 +837,16 @@ class FileUploadComponent extends Component {
                     });
                   }
                 }}
-                className={`fucsu-way-top-cloud${
-                  storageFn("token") ? " fucsu-way-top-hover" : " not-allowed"
-                }`}
+                className={`fucsu-way-top-cloud${storageFn("token") ? " fucsu-way-top-hover" : " not-allowed"
+                  }`}
               >
                 <div
-                  className={`fucsuw-top-cloud-img${
-                    fileState === 2 ? " fucsuw-top-cloud-img--active" : ""
-                  }`}
+                  className={`fucsuw-top-cloud-img${fileState === 2 ? " fucsuw-top-cloud-img--active" : ""
+                    }`}
                 ></div>
                 <div
-                  className={`fucsuw-top-cloud-txt fucsu-way-top-txt--common${
-                    fileState === 2 ? " fucsu-way-top-txt--active" : ""
-                  }`}
+                  className={`fucsuw-top-cloud-txt fucsu-way-top-txt--common${fileState === 2 ? " fucsu-way-top-txt--active" : ""
+                    }`}
                 >
                   云端文件
                 </div>
@@ -871,14 +863,12 @@ class FileUploadComponent extends Component {
                 className="fucsu-way-top-example fucsu-way-top-hover"
               >
                 <div
-                  className={`fucsuw-top-example-img fucsu-way-top-img--common${
-                    fileState === 3 ? " fucsuw-top-example-img--active" : ""
-                  }`}
+                  className={`fucsuw-top-example-img fucsu-way-top-img--common${fileState === 3 ? " fucsuw-top-example-img--active" : ""
+                    }`}
                 ></div>
                 <div
-                  className={`fucsuw-top-example-txt fucsu-way-top-txt--common${
-                    fileState === 3 ? " fucsu-way-top-txt--active" : ""
-                  }`}
+                  className={`fucsuw-top-example-txt fucsu-way-top-txt--common${fileState === 3 ? " fucsu-way-top-txt--active" : ""
+                    }`}
                 >
                   示例文件
                 </div>
@@ -902,26 +892,23 @@ class FileUploadComponent extends Component {
           </div>
         </div>
         <div
-          className={`fu-component-style-err${
-            uploadState ? " success-color" : ""
-          }`}
+          className={`fu-component-style-err${uploadState ? " success-color" : ""
+            }`}
         >
           {error}
         </div>
 
         {/* 查看数据 */}
         <div
-          className={`fu-component-style-title ${
-            textareaHide && tableHide ? " hide" : ""
-          }`}
+          className={`fu-component-style-title ${textareaHide && tableHide ? " hide" : ""
+            }`}
         >
           {dataSourceTitle || "查看数据"}
           <Tooltip placement="top" title={tooltipTxt}>
             <Icon
               type="question-circle"
-              className={`fuc-style-title-tooltip ${
-                tooltipVisible ? "" : " hide"
-              }`}
+              className={`fuc-style-title-tooltip ${tooltipVisible ? "" : " hide"
+                }`}
             />
           </Tooltip>
         </div>
@@ -996,7 +983,7 @@ class TableSubmitComponent extends Component {
     3: "fuc-style-table-three"
   };
 
-  componentDidMount() {}
+  componentDidMount() { }
 
   render() {
     const {
@@ -1029,15 +1016,13 @@ class TableSubmitComponent extends Component {
     return (
       <div
         style={{ ...tableBoxStyle }}
-        className={`file-upload-component-style ${
-          fileUploadClass ? fileUploadClass : ""
-        } ${tab ? " hide" : ""}`}
+        className={`file-upload-component-style ${fileUploadClass ? fileUploadClass : ""
+          } ${tab ? " hide" : ""}`}
       >
         {/* 查看数据 */}
         <div
-          className={`fu-component-style-title ${
-            textareaHide && tableHide ? " hide" : ""
-          }`}
+          className={`fu-component-style-title ${textareaHide && tableHide ? " hide" : ""
+            }`}
           style={{
             ...tooltipStyle
           }}
@@ -1046,9 +1031,8 @@ class TableSubmitComponent extends Component {
           <Tooltip placement="top" title={tooltipTxt}>
             <Icon
               type="question-circle"
-              className={`fuc-style-title-tooltip ${
-                tooltipVisible ? "" : " hide"
-              }`}
+              className={`fuc-style-title-tooltip ${tooltipVisible ? "" : " hide"
+                }`}
             />
           </Tooltip>
         </div>
@@ -1065,9 +1049,8 @@ class TableSubmitComponent extends Component {
           <ul className="fu-component-style-tab" style={tabStyle}>
             {multiTableList.map((item, index) => (
               <li
-                className={`fuc-style-tab-li ${
-                  multiTableActive === index ? " fuc-style-tab-li--active" : ""
-                }`}
+                className={`fuc-style-tab-li ${multiTableActive === index ? " fuc-style-tab-li--active" : ""
+                  }`}
                 onClick={() => multiTableClick && multiTableClick(item, index)}
                 key={item}
               >
@@ -1173,17 +1156,16 @@ class PureFileUploadComponent extends Component {
             location.href = data.sample_url;
           } else {
             message.error(
-              `${
-                data.message
-                  ? data.message
-                  : localStorage.getItem("token")
+              `${data.message
+                ? data.message
+                : localStorage.getItem("token")
                   ? "示例文件不存在！"
                   : "请先登入，然后点击下载！"
               }`
             );
           }
         })
-        .catch(err => {});
+        .catch(err => { });
     }
   };
   render() {
@@ -1265,23 +1247,20 @@ class PureFileUploadComponent extends Component {
     };
     return (
       <div
-        className={`file-upload-component-style ${
-          fileUploadClass ? fileUploadClass : ""
-        } ${tab ? " hide" : ""}`}
+        className={`file-upload-component-style ${fileUploadClass ? fileUploadClass : ""
+          } ${tab ? " hide" : ""}`}
         style={boxStyle}
       >
         <div
-          className={`fu-component-style-title ${
-            uploadTitleHide ? " hide" : ""
-          }`}
+          className={`fu-component-style-title ${uploadTitleHide ? " hide" : ""
+            }`}
           style={titleStyle}
         >
           {uploadTitle || "上传文件"}
         </div>
         <div
-          className={`fu-component-style-subtile ${
-            uploadSubtitle ? "" : " hide"
-          }`}
+          className={`fu-component-style-subtile ${uploadSubtitle ? "" : " hide"
+            }`}
           style={subTitleStyle}
         >
           {uploadSubtitle}
@@ -1321,23 +1300,20 @@ class PureFileUploadComponent extends Component {
                     });
                   }
                 }}
-                className={`fucsu-way-top-local${
-                  storageFn("token") ? " fucsu-way-top-hover" : " not-allowed"
-                }`}
+                className={`fucsu-way-top-local${storageFn("token") ? " fucsu-way-top-hover" : " not-allowed"
+                  }`}
               >
                 <Upload
                   disabled={storageFn("token") ? false : true}
                   {...uploadProps}
                 >
                   <div
-                    className={`fucsuw-top-local-img ${
-                      fileState === 1 ? " fucsuw-top-local-img--active" : ""
-                    }`}
+                    className={`fucsuw-top-local-img ${fileState === 1 ? " fucsuw-top-local-img--active" : ""
+                      }`}
                   ></div>
                   <div
-                    className={`fucsuw-top-local-txt fucsu-way-top-txt--common${
-                      fileState === 1 ? " fucsu-way-top-txt--active" : ""
-                    }`}
+                    className={`fucsuw-top-local-txt fucsu-way-top-txt--common${fileState === 1 ? " fucsu-way-top-txt--active" : ""
+                      }`}
                   >
                     本地文件
                   </div>
@@ -1354,19 +1330,16 @@ class PureFileUploadComponent extends Component {
                     });
                   }
                 }}
-                className={`fucsu-way-top-cloud${
-                  storageFn("token") ? " fucsu-way-top-hover" : " not-allowed"
-                }`}
+                className={`fucsu-way-top-cloud${storageFn("token") ? " fucsu-way-top-hover" : " not-allowed"
+                  }`}
               >
                 <div
-                  className={`fucsuw-top-cloud-img${
-                    fileState === 2 ? " fucsuw-top-cloud-img--active" : ""
-                  }`}
+                  className={`fucsuw-top-cloud-img${fileState === 2 ? " fucsuw-top-cloud-img--active" : ""
+                    }`}
                 ></div>
                 <div
-                  className={`fucsuw-top-cloud-txt fucsu-way-top-txt--common${
-                    fileState === 2 ? " fucsu-way-top-txt--active" : ""
-                  }`}
+                  className={`fucsuw-top-cloud-txt fucsu-way-top-txt--common${fileState === 2 ? " fucsu-way-top-txt--active" : ""
+                    }`}
                 >
                   云端文件
                 </div>
@@ -1383,14 +1356,12 @@ class PureFileUploadComponent extends Component {
                 className="fucsu-way-top-example fucsu-way-top-hover"
               >
                 <div
-                  className={`fucsuw-top-example-img fucsu-way-top-img--common${
-                    fileState === 3 ? " fucsuw-top-example-img--active" : ""
-                  }`}
+                  className={`fucsuw-top-example-img fucsu-way-top-img--common${fileState === 3 ? " fucsuw-top-example-img--active" : ""
+                    }`}
                 ></div>
                 <div
-                  className={`fucsuw-top-example-txt fucsu-way-top-txt--common${
-                    fileState === 3 ? " fucsu-way-top-txt--active" : ""
-                  }`}
+                  className={`fucsuw-top-example-txt fucsu-way-top-txt--common${fileState === 3 ? " fucsu-way-top-txt--active" : ""
+                    }`}
                 >
                   示例文件
                 </div>
@@ -1414,9 +1385,8 @@ class PureFileUploadComponent extends Component {
           </div>
         </div>
         <div
-          className={`fu-component-style-err${
-            uploadState ? " success-color" : ""
-          }`}
+          className={`fu-component-style-err${uploadState ? " success-color" : ""
+            }`}
         >
           {error}
         </div>
@@ -1457,7 +1427,7 @@ const CloudTitleComponent = props => {
           setLink(data.link);
         }
       })
-      .catch(err => {});
+      .catch(err => { });
   }, []);
 
   const downMenu = (
@@ -1523,9 +1493,8 @@ const CloudTitleComponent = props => {
           >
             <div
               style={{ ...downloadStyle }}
-              className={`ctc-style-icon-download ${
-                downloadClass ? downloadClass : ""
-              }`}
+              className={`ctc-style-icon-download ${downloadClass ? downloadClass : ""
+                }`}
             >
               {/* <Icon type="menu" /> */}
               <Icon type="cloud-download" />
@@ -1561,8 +1530,8 @@ const TooltipComponent = props => {
     ? title
       ? title
       : status
-      ? ""
-      : "您还未提交绘图，不可点击！"
+        ? ""
+        : "您还未提交绘图，不可点击！"
     : "您还未登陆，不可点击！";
 
   return (
@@ -1614,9 +1583,8 @@ const DownloadMenuComponent = props => {
   return (
     <div
       style={{ ...downloadStyle }}
-      className={`download-menu-component-style ${
-        downloadClass ? downloadClass : ""
-      }`}
+      className={`download-menu-component-style ${downloadClass ? downloadClass : ""
+        }`}
     >
       <Dropdown overlay={downMenu} placement="bottomCenter">
         <Icon
@@ -1647,11 +1615,11 @@ class SelectComponent extends Component {
     } = this.props;
     const valueObj = defaultValueBool
       ? {
-          defaultValue: value
-        }
+        defaultValue: value
+      }
       : {
-          value: value
-        };
+        value: value
+      };
     return (
       <div className="cloud-select-component-style" style={{ ...selectBox }}>
         <span
@@ -1720,27 +1688,27 @@ class ThemeSetComponent extends Component {
     } = this.props;
     const inputValueObj = inputDefaul
       ? {
-          defaultValue: inputValue
-        }
+        defaultValue: inputValue
+      }
       : {
-          value: inputValue
-        };
+        value: inputValue
+      };
 
     const familyValueObj = familyDefault
       ? {
-          defaultValue: familyValue
-        }
+        defaultValue: familyValue
+      }
       : {
-          value: familyValue
-        };
+        value: familyValue
+      };
 
     const sizeValueObj = sizeDefault
       ? {
-          defaultValue: sizeValue
-        }
+        defaultValue: sizeValue
+      }
       : {
-          value: sizeValue
-        };
+        value: sizeValue
+      };
     return (
       <div className="theme-set-component-style" style={{ ...themeBox }}>
         <div className="ts-component-style-label" style={{ ...labelNameStyle }}>
@@ -1893,27 +1861,27 @@ class ThemeSetRotateComponent extends Component {
     } = this.props;
     const familyValueObj = familyDefault
       ? {
-          defaultValue: familyValue
-        }
+        defaultValue: familyValue
+      }
       : {
-          value: familyValue
-        };
+        value: familyValue
+      };
 
     const sizeValueObj = sizeDefault
       ? {
-          defaultValue: sizeValue
-        }
+        defaultValue: sizeValue
+      }
       : {
-          value: sizeValue
-        };
+        value: sizeValue
+      };
 
     const rotateValueObj = rotateDefault
       ? {
-          defaultValue: rotateValue
-        }
+        defaultValue: rotateValue
+      }
       : {
-          value: rotateValue
-        };
+        value: rotateValue
+      };
 
     return (
       <div className="theme-set-component-style" style={{ ...themeBox }}>
@@ -1999,9 +1967,8 @@ class ThemeSetRotateComponent extends Component {
               ></div>
               <div className="tscs-color-template-rgb">{colorRgb(colorBg)}</div>
               <div
-                className={`tscs-color-template-img--disabled ${
-                  colorDisabled ? "" : " hide"
-                }`}
+                className={`tscs-color-template-img--disabled ${colorDisabled ? "" : " hide"
+                  }`}
               >
                 <img
                   alt="color_template.png"
@@ -2010,9 +1977,8 @@ class ThemeSetRotateComponent extends Component {
                 />
               </div>
               <div
-                className={`tscs-color-template-img ${
-                  colorDisabled ? " hide" : ""
-                }`}
+                className={`tscs-color-template-img ${colorDisabled ? " hide" : ""
+                  }`}
                 id={`${colorClass || ""}`}
               >
                 <img
@@ -2078,11 +2044,11 @@ class ChartColorsComponent extends Component {
     } = this.props;
     const valueObj = defaultValueBool
       ? {
-          defaultValue: selectValue
-        }
+        defaultValue: selectValue
+      }
       : {
-          value: selectValue
-        };
+        value: selectValue
+      };
     return (
       <div
         className="chart-colors-component-style"
@@ -2149,11 +2115,11 @@ class ChartColorsOtherComponent extends Component {
     } = this.props;
     const valueObj = defaultValueBool
       ? {
-          defaultValue: selectValue
-        }
+        defaultValue: selectValue
+      }
       : {
-          value: selectValue
-        };
+        value: selectValue
+      };
     return (
       <div
         className="chart-colors-component-style"
@@ -2221,9 +2187,8 @@ class ChartTypeComponent extends Component {
                 <div
                   style={{ ...iconWrapStyle }}
                   onClick={() => selectChart(index)}
-                  className={`ctc-style-icon-wrap ${
-                    item.disabled ? " ctc-style-icon-wrap--disabled" : ""
-                  }`}
+                  className={`ctc-style-icon-wrap ${item.disabled ? " ctc-style-icon-wrap--disabled" : ""
+                    }`}
                 >
                   <IconFont
                     style={{ fontSize: 35 }}
@@ -2236,9 +2201,8 @@ class ChartTypeComponent extends Component {
                 <div
                   style={{ ...iconWrapStyle }}
                   onClick={() => selectChart(index)}
-                  className={`ctc-style-icon-wrap ${
-                    item.disabled ? " ctc-style-icon-wrap--disabled" : ""
-                  }`}
+                  className={`ctc-style-icon-wrap ${item.disabled ? " ctc-style-icon-wrap--disabled" : ""
+                    }`}
                 >
                   <IconFontSymbol
                     style={{ fontSize: 35 }}
@@ -2532,18 +2496,18 @@ class DecimalDigitsComponent extends Component {
     } = this.props;
     const nodeObj = nodeDefaultBool
       ? {
-          defaultValue: nodeValue
-        }
+        defaultValue: nodeValue
+      }
       : {
-          value: nodeValue
-        };
+        value: nodeValue
+      };
     const linkObj = linkDefaultBool
       ? {
-          defaultValue: linkValue
-        }
+        defaultValue: linkValue
+      }
       : {
-          value: linkValue
-        };
+        value: linkValue
+      };
 
     return (
       <div
@@ -2611,11 +2575,11 @@ class SliderComponent extends Component {
     } = this.props;
     const valueObj = defaultBool
       ? {
-          defaultValue: sliderValue
-        }
+        defaultValue: sliderValue
+      }
       : {
-          value: sliderValue
-        };
+        value: sliderValue
+      };
     return (
       <div className="slider-component-style" style={{ ...sliderBox }}>
         <span
@@ -2695,9 +2659,8 @@ class CustomColorComponent extends Component {
           <div className="ccc-style-template-rgb">{colorRgb(colorBg)}</div>
 
           <div
-            className={`ccc-style-template-img--disabled ${
-              colorDisabled ? "" : " hide"
-            } `}
+            className={`ccc-style-template-img--disabled ${colorDisabled ? "" : " hide"
+              } `}
           >
             <img
               alt="color_template.png"
@@ -2771,25 +2734,25 @@ class NodeSizeInput extends Component {
     } = this.props;
     let radioObj = radioBool
       ? {
-          defaultValue: radioValue
-        }
+        defaultValue: radioValue
+      }
       : {
-          value: radioValue
-        };
+        value: radioValue
+      };
     let sliderObj = sliderBool
       ? {
-          defaultValue: sliderValue
-        }
+        defaultValue: sliderValue
+      }
       : {
-          value: sliderValue
-        };
+        value: sliderValue
+      };
     let inputObj = inputBool
       ? {
-          defaultValue: inputValue
-        }
+        defaultValue: inputValue
+      }
       : {
-          value: inputValue
-        };
+        value: inputValue
+      };
     return (
       <div className="node-size-input-style" style={{ ...nodeSizeStyle }}>
         <div
@@ -2922,18 +2885,18 @@ class WidthHeightComponent extends Component {
     } = this.props;
     const leftObj = leftBool
       ? {
-          defaultValue: leftValue
-        }
+        defaultValue: leftValue
+      }
       : {
-          value: leftValue
-        };
+        value: leftValue
+      };
     const rightObj = rightBool
       ? {
-          defaultValue: rightValue
-        }
+        defaultValue: rightValue
+      }
       : {
-          value: rightValue
-        };
+        value: rightValue
+      };
     return (
       <div
         className="width-height-component-style"
@@ -2984,11 +2947,11 @@ class ChartWidthComponent extends Component {
     } = this.props;
     const valueObj = defaultBool
       ? {
-          defaultValue: inputValue
-        }
+        defaultValue: inputValue
+      }
       : {
-          value: inputValue
-        };
+        value: inputValue
+      };
     return (
       <div
         className="chart-width-component-style"
@@ -3026,11 +2989,11 @@ class SwitchComponnet extends Component {
 
     const valueObj = defaultBool
       ? {
-          defaultChecked: checked
-        }
+        defaultChecked: checked
+      }
       : {
-          checked
-        };
+        checked
+      };
     return (
       <div className="switch-component-style" style={{ ...switchBoxStyle }}>
         <div className="sc-style-label" style={{ ...labelNameStyle }}>
@@ -3121,18 +3084,18 @@ class SelectInputComponent extends Component {
     } = this.props;
     const selectObj = selectDefault
       ? {
-          defaultValue: selectValue
-        }
+        defaultValue: selectValue
+      }
       : {
-          value: selectValue
-        };
+        value: selectValue
+      };
     const inputObj = inputDefault
       ? {
-          defaultValue: inputValue
-        }
+        defaultValue: inputValue
+      }
       : {
-          value: inputValue
-        };
+        value: inputValue
+      };
     return (
       <div
         className="select-input-component-style"
@@ -3214,11 +3177,11 @@ class DiscreteGradientComponent extends Component {
     } = this.props;
     const valueObj = defaultBool
       ? {
-          defaultValue: selectValue
-        }
+        defaultValue: selectValue
+      }
       : {
-          value: selectValue
-        };
+        value: selectValue
+      };
     return (
       <div
         className="discrete-gradient-style"
@@ -3561,9 +3524,8 @@ class MultiEmailComponent extends Component {
               {inputValue}
             </span>
             <span
-              className={`box-content-placeholder ${
-                tooltipStatus ? "" : " hide"
-              }`}
+              className={`box-content-placeholder ${tooltipStatus ? "" : " hide"
+                }`}
             >
               可输入多个邮箱, 用空格或回车分隔
             </span>
@@ -3693,44 +3655,215 @@ class EditEmailComponent extends Component {
 
 //选择节点
 class SelectNode extends Component {
+
+  // onClick = () => {};
+  // onClick = () => {
+  //   alert("hhhh")
+  //
+
+  delBtnStatus = () => {
+    let { relationList } = this.props;
+    let index = (relationList || []).findIndex(item => item.checked === true);
+    return index === -1 ? false : true
+  };
+
   render() {
     const {
+      type,
       labelName,
       labelNameStyle,
       title,
       placement,
       tooltipStatus,
       size,
+      relationList,
+      clickChange,
     } = this.props;
     return (
       <div className="select-node-component-box">
-        <div className="select-node-label-content">
-          <div className="select-node-component-title">
-            <div
-              className="select-node-title"
-              style={{
-                ...labelNameStyle
-              }}>
-              {labelName}
-              {tooltipStatus ? (
-                <Tooltip title={title} placement={placement || "top"}>
-                  <Icon type="info-circle" className="netheat-label-icon" />
-                </Tooltip>
-              ) : (
-                ""
-              )}
-            </div>
-          </div>
-          <div className="select-node-component">
-            <span><Button type="link" icon="plus" className="netheat-plus-icon" /></span>
-            <span><Button type="link" icon="delete" className="netheat-delete-icon" /></span>
-          </div>
+        <div
+          className="select-node-title"
+          style={{
+            ...labelNameStyle
+          }}>
+          {labelName}
+          {tooltipStatus ? (
+            <Tooltip title={title} placement={placement || "top"}>
+              <Icon type="info-circle" className="netheat-label-icon" />
+            </Tooltip>
+          ) : (
+            ""
+          )}
         </div>
-        <div className="select-node-content">
-          <span> <Button size={size} className="select-node-content-node">Node</Button></span>
+
+        <div className="select-node-content-box">
+          <div className="select-node-component">
+            <Button
+              type="default"
+              icon="plus"
+              className="netheat-plus-icon"
+              onClick={() => {
+                clickChange && clickChange('plus')
+              }}
+            />
+            <Button
+              type="default"
+              icon="delete"
+              className={`netheat-delete-icon ${this.delBtnStatus() ? '' : ' netheat-delete-icon--disabled'}`}
+              onClick={() => {
+                if (this.delBtnStatus()) {
+                  clickChange && clickChange('del')
+                }
+              }}
+            />
+          </div>
+          <div className="select-node-content">
+            {
+              (relationList || []).map((item, index) => (
+                <Dropdown key={item.group} overlayClassName="node-content-dropdown" overlay={
+                  <ul className="net-heatmap-dropdown">
+                    {
+                      item.children.map(val => (<li key={val.label} className={`heatmap-dropdown-li ${item.checked ? 'heatmap-dropdown-li--active' : ''}`}>{val.label}</li>))
+                    }
+                  </ul>
+                }>
+                  <Button size={size} onClick={() => clickChange && clickChange(index, item.checked, type)} className={`select-node-content-node ${item.checked ? 'select-node-content-node--active' : ''}`}>
+                    {item.group}
+                    <div className={`node-content-node-block ${item.checked ? '' : ' hide'}`}>
+                      <div className="node-content-node-triangle"></div>
+                      <div className="node-content-node-checked"></div>
+                    </div>
+                  </Button>
+                </Dropdown>
+              ))
+            }
+          </div>
         </div>
       </div>
     );
+  }
+}
+// 添加节点弹框
+class RelationModal extends Component {
+  state = { visible: false, inputErr: '', inputValue: '' };
+
+
+  inputChange = e => {
+    let inputValue = e.target.value;
+    this.setState({
+      inputValue
+    })
+  };
+
+  handleOkCancel = (type) => {
+    let { inputValue } = this.state;
+    let { clickChange, modalType, specSelectList, specSelect } = this.props;
+    if (type === 'ok') {
+      let arr = specSelectList.filter(item => item.checked === true);
+      if (!inputValue) {
+        message.warning('请输入节点名称！');
+        return;
+      } else if (!arr.length) {
+        message.warning('请选择丰度数据！');
+        return;
+      }
+    }
+    this.setState({
+      inputErr: '',
+      inputValue: ''
+    });
+    clickChange && clickChange(modalType, false, type, inputValue);
+  };
+  render() {
+    let { inputValue } = this.state;
+    const {
+      size,
+      type,
+      value,
+      visible,
+      toolName,
+      modalType,
+      labelName,
+      defaulBool,
+      inputStyle,
+      clickChange,
+      toolNameStyle,
+      labelNameStyle,
+      specSelectList,
+      tooltipStatus,
+      inputAddonStyle,
+      secondLabelName,
+      secLabelNameStyle,
+      ...other
+    } = this.props;
+    return (
+      <Modal
+        visible={visible}
+        title="添加节点"
+        cancelText="取消"
+        okText="添加"
+        className="netheat-modal-style"
+        onOk={() => this.handleOkCancel('ok')}
+        onCancel={() => this.handleOkCancel('cancel')}
+      >
+        <div
+          style={{ display: "flex", alignItems: "center", ...inputAddonStyle }}
+        >
+          <span
+            style={{
+              color: "rgba(0, 0, 0, 0.6)",
+              fontWeight: 500,
+              ...labelNameStyle
+            }}
+          >
+            {labelName}
+          </span>
+          <Input
+            value={inputValue}
+            onChange={this.inputChange}
+            style={{ width: 218, marginLeft: 10, ...inputStyle }}
+            {...other}
+          />
+        </div>
+
+        <div
+          style={{ display: "flex", alignItems: "center", ...toolNameStyle }}
+        >
+          {tooltipStatus ? (
+            <span className="tool-name-style">{toolName}</span>
+          ) : (
+            ""
+          )}
+        </div>
+
+        <div className="netheat-modal-spe-data-box">
+          <div
+            style={{
+              color: "rgba(0, 0, 0, 0.6)",
+              fontWeight: 500,
+              ...secLabelNameStyle
+            }}>
+
+            {secondLabelName}
+          </div>
+          <div className="netheat-modal-spe-data">
+            {
+              (specSelectList || []).map((item, index) => (
+                <li className="net-heatmap-modal">
+                  <Button size={size} onClick={() => clickChange && clickChange(index, item.checked, type)} className={`netheat-modal-spedata-node ${item.checked ? 'netheat-modal-spedata-node--active' : ''}`}>
+                    {item.label}
+                    <div className={`node-content-node-block ${item.checked ? '' : ' hide'}`}>
+                      <div className="node-content-node-triangle"></div>
+                      <div className="node-content-node-checked"></div>
+                    </div>
+                  </Button>
+                </li>
+              ))
+            }
+          </div>
+        </div>
+      </Modal>
+    )
   }
 }
 export {
@@ -3777,6 +3910,7 @@ export {
   SwitchComponnet,
   SingleCheckbox,
   NodeSizeInput,
+  RelationModal,
   heatMapColors,
   TableModal,
   SelectNode,
