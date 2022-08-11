@@ -651,8 +651,7 @@ class GoEnrichmentPlot extends Component {
         cloudPlotMsgSuccess(res.data.project_id);
         this.setState({
           submitState: 0,
-          submitTxt: "提交绘图",
-          project_id: res.data.project_id
+          submitTxt: "提交绘图"
         });
       } else {
         this.setState({
