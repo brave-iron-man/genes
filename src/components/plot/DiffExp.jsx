@@ -749,7 +749,6 @@ class DiffExp extends Component {
         this.setState({
           submitState: 0,
           submitTxt: "提交绘图"
-          // project_id: res.data.project_id
         });
       } else {
         this.setState({
