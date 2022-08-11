@@ -104,7 +104,13 @@ class ProjectSelectComponent extends Component {
           >
             {project_arr.map(item => {
               return (
-                <Option value={item.plot_project_id} key={item.plot_project_id}>
+                <Option
+                  value={item.plot_project_id}
+                  key={item.plot_project_id}
+                  disabled={
+                    item.plot_project_state !== "successed" ? true : false
+                  }
+                >
                   <div className="list-select-container">
                     <div>
                       <span className="icon-container">

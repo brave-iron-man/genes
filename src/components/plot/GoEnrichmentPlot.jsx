@@ -3,6 +3,7 @@ import * as d3 from "d3";
 import { message, Tabs, Slider } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
+import ProjectSelectComponent from "../common/plotCommon/ProjectSelectComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import UploadEnrichment from "../common/plotCommon/UploadEnrichment";
 import { colorPrefix, cloudPlotMsgSuccess } from "../../utils/utils";
@@ -1861,6 +1862,39 @@ class GoEnrichmentPlot extends Component {
     );
   };
 
+  setStateMethod = () => {
+    this.setState({
+      chartOpen: false,
+      chartState: false,
+      themeState: false,
+      xaxisState: false,
+      yaxisState: false,
+      legendState: false
+    });
+  };
+
+  projectCallBack = (value, type) => {
+    if (type == "change") {
+      this.setState({
+        project_id: value
+      });
+      if (value == "") {
+        this.sampleFn();
+        this.setStateMethod();
+      } else {
+        this.previewData(value);
+      }
+    } else {
+      if (value) {
+        this.setState({
+          project_id: ""
+        });
+        this.sampleFn();
+        this.setStateMethod();
+      }
+    }
+  };
+
   render() {
     const {
       imageType,
@@ -1899,7 +1933,8 @@ class GoEnrichmentPlot extends Component {
       old_obj,
       modalVisible,
       resetColor,
-      category_color
+      category_color,
+      project_id
     } = this.state;
 
     return (
@@ -1928,6 +1963,12 @@ class GoEnrichmentPlot extends Component {
               downloadState={true}
               downloadArr={downloadArr}
               downloadButton={this.downloadButton}
+            />
+            <ProjectSelectComponent
+              {...{
+                project_id: project_id,
+                projectCallBack: this.projectCallBack
+              }}
             />
             <div className="plot-content-img-box" id="plot-content-img-box">
               <div

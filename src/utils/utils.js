@@ -709,7 +709,7 @@ export const cloudPlotMsgSuccess = id => {
         }}
       >
         <IconFont
-          icon="icon-view_result2"
+          icon="icon-reselect"
           style={{ fontSize: 14, color: "#53a9ff" }}
         />
       </span>
