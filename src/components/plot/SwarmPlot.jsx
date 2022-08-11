@@ -369,7 +369,6 @@ class SwarmPlot extends Component {
         this.setState(
           {
             ...param,
-            // isFontweight: true,
             plot_file_path: plot_file_path,
             project_path: project_path + "?random=" + new Date().toUTCString(),
             submitState: 2,
