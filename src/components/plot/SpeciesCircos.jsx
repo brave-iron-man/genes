@@ -3,6 +3,7 @@ import { Collapse, Icon, message, Spin } from "antd";
 import Zmage from "react-zmage";
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
 import { cloudPlotMsgSuccess } from "../../utils/utils";
+import ProjectSelectComponent from "../common/plotCommon/ProjectSelectComponent";
 
 
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
@@ -680,7 +681,7 @@ export default class SpeciesCircos extends Component {
                   // downloadUrl: {
                   //    ...data.plot_data
                   // },
-                  project_id: data.project_id,
+                  // project_id: data.project_id,
                   // plotImg:
                   //    data.plot_data.png.preview + "?random=" + new Date().getTime()
                   // submitStatus:
@@ -879,7 +880,6 @@ export default class SpeciesCircos extends Component {
          isFontweight1,
          isFontweight,
          plot_file_path,
-         // plot_file_path1,
          plotImg,
          groupShow,
          submitStatus,
@@ -903,6 +903,42 @@ export default class SpeciesCircos extends Component {
       return {
          ...other
       };
+   };
+
+   stateChange = () => {
+      this.sampleFn("default");
+      this.setState({
+         updateState: 0
+      })
+   }
+
+   projectCallBack = (value, type) => {
+      if (type == "change") {
+         this.setState({
+            project_id: value
+         });
+         if (value == "") {
+            // this.sampleFn("default");
+            // this.setState({
+            //    updateState: 0
+            // })
+            this.stateChange()
+         } else {
+            this.resultPreview(value);
+         }
+      } else {
+         if (value) {
+            this.setState({
+               project_id: ""
+            });
+            // this.sampleFn("default");
+            // this.setState({
+            //    updateState: 0
+            // })
+            this.stateChange()
+
+         }
+      }
    };
    render() {
       const {
@@ -958,8 +994,8 @@ export default class SpeciesCircos extends Component {
          label_facing,
 
          multiTableActive,
-         caculationStatus
-
+         caculationStatus,
+         project_id
 
       } = this.state;
       return (
@@ -974,6 +1010,13 @@ export default class SpeciesCircos extends Component {
                      resultBool={true}
                      downloadState={true}
                      downloadButton={this.downloadButton}
+                  />
+
+                  <ProjectSelectComponent
+                     {...{
+                        project_id: project_id,
+                        projectCallBack: this.projectCallBack
+                     }}
                   />
 
                   {/* 表格数据 */}

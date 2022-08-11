@@ -5,6 +5,8 @@ import $ from "jquery";
 
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
 import { cloudPlotMsgSuccess } from "../../utils/utils";
+import ProjectSelectComponent from "../common/plotCommon/ProjectSelectComponent";
+
 
 import { IconFont } from "../common/IconFontComponent";
 
@@ -577,7 +579,7 @@ export default class ChrCircos extends Component {
             // downloadUrl: {
             //   ...data.plot_data
             // },
-            project_id: data.project_id,
+            // project_id: data.project_id,  
             // plotImg:
             //   data.plot_data.png.preview + "?random=" + new Date().getTime()
             // submitStatus:
@@ -798,6 +800,33 @@ export default class ChrCircos extends Component {
       });
     }
   };
+  stateChange = () => {
+    this.sampleFn("default");
+    this.setState({
+       updateState: 0
+    })
+ }
+
+ projectCallBack = (value, type) => {
+    if (type == "change") {
+       this.setState({
+          project_id: value
+       });
+       if (value == "") {
+          this.stateChange()
+       } else {
+          this.resultPreview(value);
+       }
+    } else {
+       if (value) {
+          this.setState({
+             project_id: ""
+          });
+          this.stateChange()
+
+       }
+    }
+ };
   // 保存参数
   saveArg = () => {
     const {
@@ -878,7 +907,9 @@ export default class ChrCircos extends Component {
       submitState,
       columns,
       submitTxt,
-      dataSource
+      dataSource,
+      project_id
+
     } = this.state;
 
     return (
@@ -899,6 +930,12 @@ export default class ChrCircos extends Component {
               downloadState={true}
               downloadButton={this.downloadButton}
             />
+             <ProjectSelectComponent
+                     {...{
+                        project_id: project_id,
+                        projectCallBack: this.projectCallBack
+                     }}
+                  />
             {/* 表格数据 */}
             <div className="pc-item1-img">
               <div

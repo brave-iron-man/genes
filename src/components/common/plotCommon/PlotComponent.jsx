@@ -3749,15 +3749,20 @@ class RelationModal extends Component {
 
 
   inputChange = e => {
+    let { specSelect } = this.props;
     let inputValue = e.target.value;
+    let index = specSelect.findIndex(item => item.group === inputValue);
+
     this.setState({
-      inputValue
+      inputValue,
+      inputErr: index === -1 ? "" : '节点名称不允许重复'
     })
   };
 
   handleOkCancel = (type) => {
     let { inputValue } = this.state;
     let { clickChange, modalType, specSelectList, specSelect } = this.props;
+
     if (type === 'ok') {
       let arr = specSelectList.filter(item => item.checked === true);
       if (!inputValue) {
@@ -3775,7 +3780,7 @@ class RelationModal extends Component {
     clickChange && clickChange(modalType, false, type, inputValue);
   };
   render() {
-    let { inputValue } = this.state;
+    let { inputValue, inputErr } = this.state;
     const {
       size,
       type,
@@ -3827,13 +3832,14 @@ class RelationModal extends Component {
         </div>
 
         <div
-          style={{ display: "flex", alignItems: "center", ...toolNameStyle }}
+          style={{ display: "flex", alignItems: "center", height: "12px", ...toolNameStyle }}
         >
-          {tooltipStatus ? (
-            <span className="tool-name-style">{toolName}</span>
-          ) : (
+          {inputErr}
+          {/* {tooltipStatus ? ( */}
+          {/* <span className="tool-name-style">{inputErr}</span> */}
+          {/* ) : (
             ""
-          )}
+          )} */}
         </div>
 
         <div className="netheat-modal-spe-data-box">

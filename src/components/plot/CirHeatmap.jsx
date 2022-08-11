@@ -3,6 +3,8 @@ import { Collapse, Icon, message, Spin, Select } from "antd";
 import Zmage from "react-zmage";
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
 import { cloudPlotMsgSuccess } from "../../utils/utils";
+import ProjectSelectComponent from "../common/plotCommon/ProjectSelectComponent";
+
 
 
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
@@ -749,6 +751,34 @@ export default class CirHeatmap extends Component {
             [key]: value
         });
     };
+
+    stateChange = () => {
+        this.sampleFn("default");
+        this.setState({
+            updateState: 0
+        })
+    }
+
+    projectCallBack = (value, type) => {
+        if (type == "change") {
+            this.setState({
+                project_id: value
+            });
+            if (value == "") {
+                this.stateChange()
+            } else {
+                this.resultPreview(value);
+            }
+        } else {
+            if (value) {
+                this.setState({
+                    project_id: ""
+                });
+                this.stateChange()
+
+            }
+        }
+    };
     // 保存参数
     saveArg = () => {
         const {
@@ -821,6 +851,7 @@ export default class CirHeatmap extends Component {
             legend_direction,
             legend_height,
             legend_location,
+            project_id
 
 
         } = this.state;
@@ -842,6 +873,12 @@ export default class CirHeatmap extends Component {
                             resultBool={true}
                             downloadState={true}
                             downloadButton={this.downloadButton}
+                        />
+                        <ProjectSelectComponent
+                            {...{
+                                project_id: project_id,
+                                projectCallBack: this.projectCallBack
+                            }}
                         />
                         {/* 表格数据 */}
                         <div className="pc-item1-img">

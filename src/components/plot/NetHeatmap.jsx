@@ -3,6 +3,8 @@ import { Collapse, Icon, message, Spin } from "antd";
 import Zmage from "react-zmage";
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
 import { cloudPlotMsgSuccess, fontSize, reD } from "../../utils/utils";
+import ProjectSelectComponent from "../common/plotCommon/ProjectSelectComponent";
+
 
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import {
@@ -15,23 +17,15 @@ import { storageFn, columnsData } from "../../utils/utils";
 
 
 import {
-    TableModal,
     SelectNode,
-    NodeSizeInput,
     RelationModal,
     SelectComponent,
     TooltipComponent,
     SingleCheckbox,
-    ThemeSetComponent,
-    SwitchComponnet,
     CloudTitleComponent,
     CustomColorComponent,
-    SelectInputComponent,
     TableSubmitComponent,
-    DownloadMenuComponent,
-    ThemeSetRotateComponent,
     PureFileUploadComponent,
-    MultiCheckedIconComponent,
     MultiCheckedIconOtherComponent
 } from "../common/plotCommon/PlotComponent";
 import {
@@ -50,8 +44,6 @@ import { discreteColors_first, discreateColorIconSpecies, gradientColor_second }
 
 import { history } from "../../App";          //忘记这个会导致提交失败
 import $ from "jquery";
-import LoginInfo from "../common/LoginInfo";
-import { color } from "highcharts";
 
 const { Panel } = Collapse;
 
@@ -412,7 +404,6 @@ export default class CirHeatmap extends Component {
     componentDidMount() {
         const { state } = this.props.location;
         if (state && state.project_id) {
-            console.log(111111);   //项目中心进入详情
             this.sampleFn("preview");
             this.resultPreview(state.project_id);
             this.setState({
@@ -542,7 +533,6 @@ export default class CirHeatmap extends Component {
                     if (type === "default") {
                         const tableObj1 = columnsData(data.env_data);
                         const tableObj2 = columnsData(data.spec_data);
-                        console.log(tableObj1);
                         obj = {
                             downloadUrl: {
                                 ...data.sample_data
@@ -1038,7 +1028,41 @@ export default class CirHeatmap extends Component {
         });
     };
 
+    stateChange = () => {
+        this.sampleFn("default");
+        this.setState({
+            updateState: 0
+        })
+    }
 
+    projectCallBack = (value, type) => {
+        if (type == "change") {
+            this.setState({
+                project_id: value
+            });
+            if (value == "") {
+                // this.sampleFn("default");
+                // this.setState({
+                //    updateState: 0
+                // })
+                this.stateChange()
+            } else {
+                this.resultPreview(value);
+            }
+        } else {
+            if (value) {
+                this.setState({
+                    project_id: ""
+                });
+                // this.sampleFn("default");
+                // this.setState({
+                //    updateState: 0
+                // })
+                this.stateChange()
+
+            }
+        }
+    };
 
     // 保存参数
     saveArg = () => {
@@ -1055,7 +1079,6 @@ export default class CirHeatmap extends Component {
             isFontweight1,
             isFontweight,
             plot_file_path,
-            // plot_file_path1,
             plotImg,
             groupShow,
             submitStatus,
@@ -1095,19 +1118,13 @@ export default class CirHeatmap extends Component {
             plot_file_path,
             plot_file_path1,
             sample_path1,
-            iconArr,
 
-            tableVisible,
             plotImg,
-            submitStatus,
             updateTxt,
             error,
             error1,
             submitState,
-            columns,
             submitTxt,
-            dataSource,
-
             specSelect,
             specSelectList,
             relationVisible,
@@ -1143,6 +1160,7 @@ export default class CirHeatmap extends Component {
             cor_legend_title,
             r_legend_title,
             p_legend_title,
+            project_id,
 
 
 
@@ -1160,6 +1178,13 @@ export default class CirHeatmap extends Component {
                             resultBool={true}
                             downloadState={true}
                             downloadButton={this.downloadButton}
+                        />
+
+                        <ProjectSelectComponent
+                            {...{
+                                project_id: project_id,
+                                projectCallBack: this.projectCallBack
+                            }}
                         />
                         {/* 表格数据 */}
                         <div className="pc-item1-img">
@@ -2009,6 +2034,13 @@ export default class CirHeatmap extends Component {
                                 </Panel>
                             </Collapse>
                         </AdjustmentContainer>
+                        {tab === 1 && (
+                            <UpdateComponent
+                                updateImg={this.updateFn}
+                                updateState={updateState}
+                                updateTxt={updateTxt}
+                            />
+                        )}
                     </div>
                 </div>
                 <RelationModal
@@ -2020,6 +2052,7 @@ export default class CirHeatmap extends Component {
                     toolName="节点名称不允许重复"
                     tooltipStatus={true}
                     secondLabelName="丰度数据"
+                    specSelect={specSelect}
                     specSelectList={specSelectList}
                     clickChange={this.clickChange}
                     toolNameStyle={{
