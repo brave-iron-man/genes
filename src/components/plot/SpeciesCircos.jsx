@@ -250,6 +250,7 @@ export default class SpeciesCircos extends Component {
       label_fontcolor: "#000000",//标签颜色
       label_fontsize: 10,//字号
       label_facing: "clockwise",//位置
+      activeKey: [],//控制图表调整分组的开关
    }
    componentDidMount() {
       const { state } = this.props.location;
@@ -271,7 +272,7 @@ export default class SpeciesCircos extends Component {
          this.sampleFn("default");
       }
 
-      this.collapseChange(["dataSet", "chartSet", "spaceSet", "lineSet", "outlabelSet", "scaleSet"]);
+      // this.collapseChange(["dataSet", "chartSet", "spaceSet", "lineSet", "outlabelSet", "scaleSet"]);
    }
 
    componentDidUpdate() {
@@ -320,6 +321,9 @@ export default class SpeciesCircos extends Component {
 
    // 图表展开折叠
    collapseChange = key => {
+      this.setState({
+         activeKey: key
+      })
       if (key.includes("dataSet")) {
          this.setState({}, () => {
             this.bindColpickMethods(
@@ -908,7 +912,8 @@ export default class SpeciesCircos extends Component {
    stateChange = () => {
       this.sampleFn("default");
       this.setState({
-         updateState: 0
+         updateState: 0,
+         activeKey: []
       })
    }
 
@@ -918,10 +923,6 @@ export default class SpeciesCircos extends Component {
             project_id: value
          });
          if (value == "") {
-            // this.sampleFn("default");
-            // this.setState({
-            //    updateState: 0
-            // })
             this.stateChange()
          } else {
             this.resultPreview(value);
@@ -931,10 +932,6 @@ export default class SpeciesCircos extends Component {
             this.setState({
                project_id: ""
             });
-            // this.sampleFn("default");
-            // this.setState({
-            //    updateState: 0
-            // })
             this.stateChange()
 
          }
@@ -995,7 +992,8 @@ export default class SpeciesCircos extends Component {
 
          multiTableActive,
          caculationStatus,
-         project_id
+         project_id,
+         activeKey
 
       } = this.state;
       return (
@@ -1146,6 +1144,8 @@ export default class SpeciesCircos extends Component {
                         expandIcon={({ isActive }) => (
                            <Icon type="caret-right" rotate={isActive ? 90 : 0} />
                         )}
+                        onChange={key => this.collapseChange(key)}
+                        activeKey={activeKey}
                      >
                         <Panel
                            className="header-new-location-set"

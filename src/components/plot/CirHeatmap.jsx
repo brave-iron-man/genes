@@ -267,7 +267,7 @@ export default class CirHeatmap extends Component {
         legend_direction: "vertical",//图例方向
         legend_height: 30,//图例高度
         legend_location: "center",//图例位置
-
+        activeKey: [],//控制图表调整分组的开关
 
 
 
@@ -293,7 +293,7 @@ export default class CirHeatmap extends Component {
             this.sampleFn("default");
         }
 
-        this.collapseChange(["chartSet", "dataSet", "clusterTreeSet", "labelSet", "legendSet"]);
+        // this.collapseChange(["chartSet", "dataSet", "clusterTreeSet", "labelSet", "legendSet"]);
     }
 
     componentDidUpdate() {
@@ -327,6 +327,9 @@ export default class CirHeatmap extends Component {
 
     // 图表展开折叠
     collapseChange = key => {
+        this.setState({
+            activeKey: key
+        })
         if (key.includes("chartSet")) {
             this.setState({}, () => {
                 this.bindColpickMethods(
@@ -755,7 +758,8 @@ export default class CirHeatmap extends Component {
     stateChange = () => {
         this.sampleFn("default");
         this.setState({
-            updateState: 0
+            updateState: 0,
+            activeKey: []
         })
     }
 
@@ -851,7 +855,9 @@ export default class CirHeatmap extends Component {
             legend_direction,
             legend_height,
             legend_location,
-            project_id
+            project_id,
+            activeKey
+
 
 
         } = this.state;
@@ -949,6 +955,8 @@ export default class CirHeatmap extends Component {
                                 expandIcon={({ isActive }) => (
                                     <Icon type="caret-right" rotate={isActive ? 90 : 0} />
                                 )}
+                                onChange={key => this.collapseChange(key)}
+                                activeKey={activeKey}
                             >
                                 <Panel
                                     key="chartSet"

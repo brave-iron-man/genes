@@ -397,6 +397,7 @@ export default class CirHeatmap extends Component {
         cor_legend_title: "",//图例标题
         r_legend_title: "",//相关性图例标题
         p_legend_title: "",//显著性图例标题
+        activeKey: [],//控制图表调整分组的开关
 
 
 
@@ -420,7 +421,7 @@ export default class CirHeatmap extends Component {
             this.sampleFn("default");
         }
 
-        this.collapseChange(["heatSet", "neheatmapSet"]);
+        // this.collapseChange(["heatSet", "neheatmapSet"]);
     }
 
     componentDidUpdate() {
@@ -469,6 +470,9 @@ export default class CirHeatmap extends Component {
 
     // 图表展开折叠
     collapseChange = key => {
+        this.setState({
+            activeKey: key
+        })
         if (key.includes("heatSet")) {
             this.setState({}, () => {
                 this.bindColpickMethods(
@@ -1031,7 +1035,8 @@ export default class CirHeatmap extends Component {
     stateChange = () => {
         this.sampleFn("default");
         this.setState({
-            updateState: 0
+            updateState: 0,
+            activeKey: []
         })
     }
 
@@ -1041,10 +1046,6 @@ export default class CirHeatmap extends Component {
                 project_id: value
             });
             if (value == "") {
-                // this.sampleFn("default");
-                // this.setState({
-                //    updateState: 0
-                // })
                 this.stateChange()
             } else {
                 this.resultPreview(value);
@@ -1054,10 +1055,6 @@ export default class CirHeatmap extends Component {
                 this.setState({
                     project_id: ""
                 });
-                // this.sampleFn("default");
-                // this.setState({
-                //    updateState: 0
-                // })
                 this.stateChange()
 
             }
@@ -1161,7 +1158,7 @@ export default class CirHeatmap extends Component {
             r_legend_title,
             p_legend_title,
             project_id,
-
+            activeKey,
 
 
             multiTableActive,
@@ -1304,6 +1301,8 @@ export default class CirHeatmap extends Component {
                                 expandIcon={({ isActive }) => (
                                     <Icon type="caret-right" rotate={isActive ? 90 : 0} />
                                 )}
+                                onChange={key => this.collapseChange(key)}
+                                activeKey={activeKey}
                             >
                                 <Panel
                                     className="header-new-location-set"

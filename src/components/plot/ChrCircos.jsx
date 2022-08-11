@@ -276,7 +276,8 @@ export default class ChrCircos extends Component {
       { ...chrCircosType.barplot },
       { ...chrCircosType.scatter },
       { ...chrCircosType.barplot }
-    ]
+    ],
+    activeKey: [], //控制图表调整分组的开关
   };
 
   componentDidMount() {
@@ -296,7 +297,7 @@ export default class ChrCircos extends Component {
       this.sampleFn("default");
     }
 
-    this.collapseChange(["1", "2"]);
+    // this.collapseChange(["1", "2"]);
   }
 
   componentDidUpdate() {
@@ -328,6 +329,9 @@ export default class ChrCircos extends Component {
 
   // 图表展开折叠
   collapseChange = key => {
+    this.setState({
+      activeKey: key
+    })
     let { plotData } = this.state;
     if (key.includes("1")) {
       this.setState({}, () => {
@@ -803,30 +807,31 @@ export default class ChrCircos extends Component {
   stateChange = () => {
     this.sampleFn("default");
     this.setState({
-       updateState: 0
+      updateState: 0,
+      activeKey: []
     })
- }
+  }
 
- projectCallBack = (value, type) => {
+  projectCallBack = (value, type) => {
     if (type == "change") {
-       this.setState({
-          project_id: value
-       });
-       if (value == "") {
-          this.stateChange()
-       } else {
-          this.resultPreview(value);
-       }
+      this.setState({
+        project_id: value
+      });
+      if (value == "") {
+        this.stateChange()
+      } else {
+        this.resultPreview(value);
+      }
     } else {
-       if (value) {
-          this.setState({
-             project_id: ""
-          });
-          this.stateChange()
+      if (value) {
+        this.setState({
+          project_id: ""
+        });
+        this.stateChange()
 
-       }
+      }
     }
- };
+  };
   // 保存参数
   saveArg = () => {
     const {
@@ -908,7 +913,9 @@ export default class ChrCircos extends Component {
       columns,
       submitTxt,
       dataSource,
-      project_id
+      project_id,
+      activeKey
+
 
     } = this.state;
 
@@ -930,12 +937,12 @@ export default class ChrCircos extends Component {
               downloadState={true}
               downloadButton={this.downloadButton}
             />
-             <ProjectSelectComponent
-                     {...{
-                        project_id: project_id,
-                        projectCallBack: this.projectCallBack
-                     }}
-                  />
+            <ProjectSelectComponent
+              {...{
+                project_id: project_id,
+                projectCallBack: this.projectCallBack
+              }}
+            />
             {/* 表格数据 */}
             <div className="pc-item1-img">
               <div
@@ -1024,6 +1031,7 @@ export default class ChrCircos extends Component {
                     )}
                     onChange={key => this.collapseChange(key)}
                     bordered={false}
+                    activeKey={activeKey}
                   >
                     <Panel
                       forceRender={true}
