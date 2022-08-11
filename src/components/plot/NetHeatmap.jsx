@@ -155,16 +155,16 @@ const correlatemethoddArr = [
 ]
 
 const netheatColorarrs = [
-    {
-        name: "离散色",
-        value: "disperse_color"
-    },
-    ...discreteColors_first,
-    ...discreateColorIconSpecies,
-    {
-        name: "渐变色",
-        value: "gradient_color"
-    },
+    // {
+    //     name: "离散色",
+    //     value: "disperse_color"
+    // },
+    // ...discreteColors_first,
+    // ...discreateColorIconSpecies,
+    // {
+    //     name: "渐变色",
+    //     value: "gradient_color"
+    // },
     ...gradientColor_second
 ];
 
@@ -1432,6 +1432,7 @@ export default class CirHeatmap extends Component {
                                         bordered={false}
                                         className="netheat-subtitle-set2"
                                         defaultActiveKey={['1']}
+                                        activeKey={activeKey}
                                     >
                                         <Panel
                                             forceRender={true}
@@ -2068,7 +2069,7 @@ export default class CirHeatmap extends Component {
                         width: 270
                     }}
 
-                />
+                ></RelationModal>
             </div>
         )
     }

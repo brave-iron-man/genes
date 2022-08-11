@@ -35,6 +35,8 @@ import {
 import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
 import cloudApi from "../../fetch/newCloudPlot";
 import fetch from "../../fetch/fetch";
+import { gradientColor_second } from './../../utils/colorsSet'
+
 
 
 import { history } from "../../App";
@@ -54,41 +56,48 @@ let timer = null;
 let timerInput = null;
 
 
-const colorIcon = {
-    AAAS: "first_color",
-    NPG: "seventh_color",
-    NEJM: "third_color",
-    JAMA: "fourth_color",
-    report: "fifth_color",
-    DEF: "sixth_color",
-    Lancet: "second_color",
-    BrBG: "eighth_color",
-    PiYG: "ninth_color",
-    RdBu: "tenth_color",
-    bl2rd: "eleventh_color",
-    gnbu: "twelfth_color",
-    Gwr: "thirteenth_color",
-    matlablike: "fourteenth_color",
-    Bwr: "fifteenth_color"
-};
-const bpColor = {
-    first_color: "AAAS",
-    seventh_color: "NPG",
-    third_color: "NEJM",
-    fourth_color: "JAMA",
-    fifth_color: "report",
-    sixth_color: "DEF",
-    second_color: "Lancet",
-    eighth_color: "BrBG",
-    ninth_color: "PiYG",
-    tenth_color: "RdBu",
-    eleventh_color: "bl2rd",
-    twelfth_color: "gnbu",
-    thirteenth_color: "Gwr",
-    fourteenth_color: "matlablike",
-    fifteenth_color: "Bwr"
-};
+// const colorIcon = {
+//     AAAS: "first_color",
+//     NPG: "seventh_color",
+//     NEJM: "third_color",
+//     JAMA: "fourth_color",
+//     report: "fifth_color",
+//     DEF: "sixth_color",
+//     Lancet: "second_color",
+//     BrBG: "eighth_color",
+//     PiYG: "ninth_color",
+//     RdBu: "tenth_color",
+//     bl2rd: "eleventh_color",
+//     gnbu: "twelfth_color",
+//     Gwr: "thirteenth_color",
+//     matlablike: "fourteenth_color",
+//     Bwr: "fifteenth_color"
+// };
+// const bpColor = {
+//     first_color: "AAAS",
+//     seventh_color: "NPG",
+//     third_color: "NEJM",
+//     fourth_color: "JAMA",
+//     fifth_color: "report",
+//     sixth_color: "DEF",
+//     second_color: "Lancet",
+//     eighth_color: "BrBG",
+//     ninth_color: "PiYG",
+//     tenth_color: "RdBu",
+//     eleventh_color: "bl2rd",
+//     twelfth_color: "gnbu",
+//     thirteenth_color: "Gwr",
+//     fourteenth_color: "matlablike",
+//     fifteenth_color: "Bwr"
+// };
 
+const groupColorarrs = [
+    // {
+    //     name: "渐变色",
+    //     value: "gradient_color"
+    // },
+    ...gradientColor_second
+]
 const showText = {
     TRUE: true,
     FALSE: false
@@ -716,9 +725,11 @@ export default class CirHeatmap extends Component {
         if (name === 'shading_model') {
             obj[name] = value;
             obj.rowtree_color = value === '1' ? '#000000' : 'NPG'
-        } else if (name === "heatmap_color") {
-            obj[name] = bpColor[value];
-        } else if (name === "show_rownames" || name === "show_colnames" || name === "show_legend" || name === "show_group") {
+        }
+        // else if (name === "heatmap_color") {
+        //     obj[name] = bpColor[value];
+        // } 
+        else if (name === "show_rownames" || name === "show_colnames" || name === "show_legend" || name === "show_group") {
             obj[name] = showTextReverse[value]
         }
         // else if (name === "rowtree_color") {
@@ -990,9 +1001,9 @@ export default class CirHeatmap extends Component {
                                     }}
                                 >
                                     <SelectIconColumnStyle
-                                        value={colorIcon[heatmap_color]}
-                                        labelName="图表颜色"
-                                        colorBool={true}
+                                        value={heatmap_color}
+                                        labelName="热图颜色"
+                                        colorsArr={groupColorarrs}
                                         selectChartChange={value =>
                                             this.selectChange(value, "heatmap_color")
                                         }

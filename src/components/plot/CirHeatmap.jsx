@@ -5,6 +5,7 @@ import UpdateComponent from "../common/plotCommon/UpdateComponent";
 import { cloudPlotMsgSuccess } from "../../utils/utils";
 import ProjectSelectComponent from "../common/plotCommon/ProjectSelectComponent";
 
+import {  gradientColor_second } from './../../utils/colorsSet'
 
 
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
@@ -54,7 +55,9 @@ const legendHeightRe = /^(([3-5][0-9]?)?|[1-9]|60)$/;
 let timer = null;
 let timerInput = null;
 
-
+const cirHeatColorarrs = [
+    ...gradientColor_second
+]
 const imageArr = [
     { img: "straigh_line", value: "0" },
     { img: "short_straight_line", value: "10 10" },
@@ -72,40 +75,6 @@ imageArr.forEach(item => {
     lineShapeArr.push(obj);
 });
 
-const colorIcon = {
-    AAAS: "first_color",
-    NPG: "seventh_color",
-    NEJM: "third_color",
-    JAMA: "fourth_color",
-    report: "fifth_color",
-    DEF: "sixth_color",
-    Lancet: "second_color",
-    BrBG: "eighth_color",
-    PiYG: "ninth_color",
-    RdBu: "tenth_color",
-    bl2rd: "eleventh_color",
-    gnbu: "twelfth_color",
-    Gwr: "thirteenth_color",
-    matlablike: "fourteenth_color",
-    Bwr: "fifteenth_color"
-};
-const bpColor = {
-    first_color: "AAAS",
-    seventh_color: "NPG",
-    third_color: "NEJM",
-    fourth_color: "JAMA",
-    fifth_color: "report",
-    sixth_color: "DEF",
-    second_color: "Lancet",
-    eighth_color: "BrBG",
-    ninth_color: "PiYG",
-    tenth_color: "RdBu",
-    eleventh_color: "bl2rd",
-    twelfth_color: "gnbu",
-    thirteenth_color: "Gwr",
-    fourteenth_color: "matlablike",
-    fifteenth_color: "Bwr"
-};
 
 
 // 是否标准化
@@ -705,9 +674,8 @@ export default class CirHeatmap extends Component {
         if (name === 'shading_model') {
             obj[name] = value;
             obj.rowtree_color = value === '1' ? '#000000' : 'NPG'
-        } else if (name === "heatmap_color") {
-            obj[name] = bpColor[value];
-        } else if (name === "show_rownames" || name === "show_colnames" || name === "show_legend") {
+        } 
+        else if (name === "show_rownames" || name === "show_colnames" || name === "show_legend") {
             obj[name] = showTextReverse[value]
         }
         else {
@@ -970,21 +938,22 @@ export default class CirHeatmap extends Component {
                                     }}
                                 >
                                     <SelectIconColumnStyle
-                                        value={colorIcon[heatmap_color]}
-                                        labelName="图表颜色"
-                                        colorBool={true}
+                                        value={heatmap_color}
+                                        labelName="热图颜色"
+                                        colorsArr={cirHeatColorarrs}
                                         selectChartChange={value =>
                                             this.selectChange(value, "heatmap_color")
                                         }
                                         selectBoxStyle={{
-                                            marginTop: 25,
+                                            marginTop: 24,
                                             paddingLeft: 25
                                         }}
                                         selectStyle={{
-                                            width: 190
+                                            width: 210,
+                                            marginLeft: 16
                                         }}
                                         labelNameStyle={{
-                                            marginRight: 30
+                                            marginRight: 15
                                         }}
                                     />
                                     <CustomColorComponent
