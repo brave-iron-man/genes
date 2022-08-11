@@ -2,7 +2,7 @@ import React, { Component } from "react";
 import { Select, message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
-import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
+import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
 import {
   AdjustmentListContainer,
   CommonSetList
@@ -30,7 +30,6 @@ import {
   dataReorganization,
   font_list
 } from "../../utils/tableMethods";
-import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import {
   handleFetchPostJson,
   handleFetchGet,
@@ -123,23 +122,15 @@ class ROCPlot extends Component {
     super(...props);
     this.state = {
       project_id: "",
-      submitTxt: "提交绘图",
       updateTxt: "更新绘图",
       tab: 0,
       submitState: 0,
       updateState: 0,
       project_path: "",
-      cloudFile: false,
-      error: "",
       columns: [],
       data: [],
-      uploadState: false,
       plot_file_path: "",
-      isFontweight: false,
       download_obj: {},
-      downloadUrl: "",
-      fileState: 0,
-      select: false,
       chartState: false,
       ROCState: false,
       CiState: false,
@@ -198,7 +189,6 @@ class ROCPlot extends Component {
       },
       chartOpen: false
     };
-    this.timeOut = null;
   }
 
   componentDidMount() {
@@ -212,7 +202,7 @@ class ROCPlot extends Component {
         let project_id = this.props.location.state.project_id;
         this.previewData(project_id);
       } else {
-        this.sampleFn(false);
+        this.sampleFn();
       }
     }
   }
@@ -291,7 +281,6 @@ class ROCPlot extends Component {
         this.setState(
           {
             ...param,
-            isFontweight: true,
             plot_file_path: plot_file_path,
             project_path: project_path + "?random=" + new Date().toUTCString(),
             submitState: 2,
@@ -310,46 +299,13 @@ class ROCPlot extends Component {
       }
     });
   };
-  componentDidUpdate() {
-    if (this.state.cloudFile && this.props.args.path) {
-      this.setState(
-        {
-          cloudFile: false,
-          submitState: 0,
-          plot_file_path: this.props.args.path
-        },
-        () => {
-          this.getCloudData(this.props.args.path);
-        }
-      );
-    }
-  }
 
-  getCloudData = path => {
-    getShowTableResponse(path).then(res => {
-      let obj = getShowTable(res);
-      this.setState(
-        {
-          ...obj
-        },
-        () => {
-          this.timeOut = setTimeout(() => {
-            this.setState({
-              uploadState: false,
-              error: ""
-            });
-          }, 3000);
-        }
-      );
-    });
-  };
   componentWillUnmount() {
     removeColPickMethod();
     removeItem("ROCPlot");
-    clearTimeout(this.timeOut);
   }
 
-  sampleFn = isFontweight => {
+  sampleFn = () => {
     handleFetchGet(cloudApi.ROCPlot).then(res => {
       if (res.data.code === 2000) {
         const data = res.data;
@@ -360,20 +316,12 @@ class ROCPlot extends Component {
         download_obj.svg = data.plot_data.svg;
         this.setState({
           plot_file_path: data.data_file.path,
-          downloadUrl: data.data_file.path,
-          isFontweight: isFontweight,
-          error: "",
           submitState: 0,
           columns: dataSource.columns,
           data: dataSource.data,
           download_obj: download_obj,
           project_path:
             data.plot_data.png + "?random=" + new Date().toUTCString()
-        });
-      } else {
-        this.setState({
-          downloadUrl: "",
-          error: (res && res.data && res.data.message) || "示例文件出错啦"
         });
       }
     });
@@ -382,31 +330,6 @@ class ROCPlot extends Component {
   tabFn = index => {
     this.setState({
       tab: index
-    });
-  };
-
-  fileTab = index => {
-    if (!getTokenFn() && index !== 3) {
-      return false;
-    } else if (index === 3) {
-      this.sampleFn(true);
-    }
-    if (index === 2) {
-      this.props.args.cloudFile(1);
-      this.setState({
-        cloudFile: true
-      });
-    }
-    this.setState({
-      fileState: index,
-      select: false
-    });
-  };
-
-  showUpload = () => {
-    this.setState({
-      select: !this.state.select,
-      error: ""
     });
   };
 
@@ -498,7 +421,6 @@ class ROCPlot extends Component {
       project_id: stateValue.project_id,
       data: stateValue.data,
       columns: stateValue.columns,
-      fileState: stateValue.fileState,
       submitState: stateValue.submitState,
       project_path: stateValue.project_path,
       download_obj: stateValue.download_obj,
@@ -509,25 +431,16 @@ class ROCPlot extends Component {
   };
 
   submitImg = () => {
-    if (!getTokenFn()) {
-      this.props.args.showPopup(1);
-      return false;
-    }
-    if (this.state.submitState !== 0) {
-      return false;
-    }
     let params = this.paramsFn(true);
     this.setState({
-      submitState: 1,
-      submitTxt: "绘图中..."
+      submitState: 2
     });
     handleFetchPostJson(cloudApi.ROCPlot, params)
       .then(res => {
         if (res.data.code !== 2000) {
           this.setState({
             submitState: 0,
-            updateState: 0,
-            submitTxt: "提交绘图"
+            updateState: 0
           });
           message.warning(res.data.message);
         } else {
@@ -541,10 +454,9 @@ class ROCPlot extends Component {
               project_path:
                 res.data.plot_data.png + "?random=" + new Date().toUTCString(),
               tab: 1,
-              submitState: 2,
+              submitState: 1,
               updateState: 2,
               chartOpen: true,
-              submitTxt: "提交绘图",
               download_obj: download_obj,
               project_id: res.data.project_id
             },
@@ -557,8 +469,7 @@ class ROCPlot extends Component {
       .catch(() => {
         this.setState({
           submitState: 0,
-          updateState: 0,
-          submitTxt: "提交绘图"
+          updateState: 0
         });
       });
   };
@@ -603,33 +514,15 @@ class ROCPlot extends Component {
     window.location.href = this.state.download_obj[value];
   };
 
-  callBackFile = (obj, success) => {
-    if (success) {
-      const dataSource = dataReorganization(
-        obj.show_data.length > 51 ? obj.show_data.slice(0, 51) : obj.show_data
-      );
-      this.setState(
-        {
-          submitState: 0,
-          data: dataSource.data,
-          uploadState: true,
-          columns: dataSource.columns,
-          plot_file_path: obj.file_save_path,
-          isFontweight: true,
-          error: "文件上传成功"
-        },
-        () => {
-          this.timeOut = setTimeout(() => {
-            this.setState({
-              error: "",
-              uploadState: false
-            });
-          }, 3000);
-        }
-      );
+  callBackFile = (obj, type) => {
+    if (type == obj) {
+      this.sampleFn();
     } else {
       this.setState({
-        error: obj.error
+        submitState: 0,
+        data: obj.data,
+        columns: obj.columns,
+        plot_file_path: obj.file_save_path
       });
     }
   };
@@ -638,14 +531,8 @@ class ROCPlot extends Component {
     const {
       tab,
       submitState,
-      submitTxt,
       project_path,
-      error,
-      uploadState,
       plot_file_path,
-      isFontweight,
-      fileState,
-      select,
       columns,
       data,
       chartParam,
@@ -663,7 +550,6 @@ class ROCPlot extends Component {
       xaxisState,
       yaxisState,
       legendState,
-      downloadUrl,
       updateState,
       updateTxt
     } = this.state;
@@ -701,24 +587,15 @@ class ROCPlot extends Component {
           <div className="plot-content-item2">
             <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
 
-            <UploadfileComponentOther
+            <ReconstructionUploadComponent
               tab={tab}
-              downloadUrl={downloadUrl}
               plot_file_path={plot_file_path}
-              showUpload={this.showUpload}
-              select={select}
-              fileTab={this.fileTab}
               callBackFile={this.callBackFile}
-              fileState={fileState}
-              uploadState={uploadState}
-              error={error}
               columns={columns}
               data={data}
               submitState={submitState}
-              submitTxt={submitTxt}
               submitImg={this.submitImg}
-              isFontweight={isFontweight}
-              isCorrelation={true}
+              args={this.props.args}
             />
             <AdjustmentListContainer tab={tab}>
               <CommonSetList

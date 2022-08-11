@@ -72,8 +72,8 @@ class UploadfileViolin extends Component {
         if (arr.indexOf(name) === -1) {
           that.props.callBackFile({ error: "文件格式不正确！" }, false);
           return false;
-        } else if (file.size / 1024 / 1024 > 2) {
-          that.props.callBackFile({ error: "文件最大不超过2M！" }, false);
+        } else if (file.size / 1024 / 1024 > 50) {
+          that.props.callBackFile({ error: "文件最大不超过50M！" }, false);
           return false;
         }
       },

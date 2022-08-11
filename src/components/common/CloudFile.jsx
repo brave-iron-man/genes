@@ -1,6 +1,6 @@
 // 云端文件弹出框
 import React, { Component } from "react";
-import { Table, Tabs } from "antd";
+import { Tabs } from "antd";
 import CloudFileHOC from "./HOC/CloudFileHOC";
 import BreadcrumbCloud from "./BreadcrumbCloud";
 import TableCloud from "./TableCloud";
@@ -68,7 +68,7 @@ class CloudFile extends Component {
   //处理data数据
   dataFn = (data, tab) => {
     let dataArr = [];
-    data.forEach((val, index) => {
+    data.forEach(val => {
       dataArr.push({
         key: val.path,
         fname: (
@@ -129,11 +129,9 @@ class CloudFile extends Component {
     this.stateFn({
       [index ? "pubLoading" : "perLoading"]: true
     });
-    handleFetchGet(this.apiJson[index])
-      .then(res => {
-        this.dataFn(res.data.result_list, index);
-      })
-      .catch(err => {});
+    handleFetchGet(this.apiJson[index]).then(res => {
+      this.dataFn(res.data.result_list, index);
+    });
   };
 
   // 根据路径获取文件信息
@@ -145,18 +143,16 @@ class CloudFile extends Component {
     let params = {
       file_path: val.path
     };
-    handleFetchPostJson(api.get_fileinfo, params)
-      .then(res => {
-        if (res.data.code === 2000) {
-          this.dataFn(res.data.result_list, index);
-        } else {
-          this.stateFn({
-            [index ? "publicData" : "personData"]: [],
-            [index ? "pubLoading" : "perLoading"]: false
-          });
-        }
-      })
-      .catch(err => {});
+    handleFetchPostJson(api.get_fileinfo, params).then(res => {
+      if (res.data.code === 2000) {
+        this.dataFn(res.data.result_list, index);
+      } else {
+        this.stateFn({
+          [index ? "publicData" : "personData"]: [],
+          [index ? "pubLoading" : "perLoading"]: false
+        });
+      }
+    });
   };
 
   //选中txt、tsv、csv当前行

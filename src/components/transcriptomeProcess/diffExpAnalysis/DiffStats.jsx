@@ -440,7 +440,7 @@ class DiffStats extends Component {
       this.setState({
         chartSet: chartSet
       });
-      this.resizeChange("color_name");
+      this.resizeChange();
     }
     if (obj_name == "xAxisSet") {
       this.diffStatsCharts.update({
@@ -1023,7 +1023,7 @@ class DiffStats extends Component {
             file_list: resource.res.file_list || []
           },
           () => {
-            this.resizeChange("color_name");
+            this.resizeChange();
             this.setState({
               reSet: false
             });

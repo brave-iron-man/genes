@@ -352,8 +352,8 @@ export default class Barplot extends PureComponent {
       }
     });
     this.project_state = "successed";
-    var dafaultMenuItem = Highcharts.getOptions().exporting.buttons
-      .contextButton.menuItems;
+    var dafaultMenuItem =
+      Highcharts.getOptions().exporting.buttons.contextButton.menuItems;
     this.chartInstance = Highcharts.chart("highcharts-box", {
       chart: {
         type: "scatter"
@@ -596,7 +596,7 @@ export default class Barplot extends PureComponent {
 
   //示例文件
   sampleFn = index => {
-    handleFetchGet(cloudApi.ScatterPlot_other).then(res => {
+    handleFetchGet(cloudApi.ScatterPlot).then(res => {
       if (res.data.code === 2000) {
         if (this.ready) {
           let data = columnsData(res.data);
@@ -945,9 +945,9 @@ export default class Barplot extends PureComponent {
         error: "文件格式不正确！"
       });
       return false;
-    } else if (file.size / 1024 / 1024 > 2) {
+    } else if (file.size / 1024 / 1024 > 50) {
       this.setState({
-        error: "文件最大不超过2M！"
+        error: "文件最大不超过50M！"
       });
       return false;
     }
@@ -1118,7 +1118,7 @@ export default class Barplot extends PureComponent {
     } else {
       params = this.paramsFn();
     }
-    handleFetchPostJson(cloudApi.ScatterPlot_other, params)
+    handleFetchPostJson(cloudApi.ScatterPlot, params)
       .then(res => {
         if (res.data.code === 2000) {
           this.saveArg();
@@ -1147,9 +1147,9 @@ export default class Barplot extends PureComponent {
             error: "文件格式不正确！"
           });
           return false;
-        } else if (file.size / 1024 / 1024 > 2) {
+        } else if (file.size / 1024 / 1024 > 50) {
           this.setState({
-            error: "文件最大不超过2M！"
+            error: "文件最大不超过50M！"
           });
           return false;
         }

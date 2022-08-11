@@ -501,8 +501,8 @@ export default class Barplot extends Component {
       }
     });
     this.chartPlot = "successed";
-    var dafaultMenuItem = Highcharts.getOptions().exporting.buttons
-      .contextButton.menuItems;
+    var dafaultMenuItem =
+      Highcharts.getOptions().exporting.buttons.contextButton.menuItems;
     this.chartInstance = Highcharts.chart("highcharts-box", {
       chart: {
         type: "column",
@@ -807,7 +807,7 @@ export default class Barplot extends Component {
 
   //示例文件
   sampleFn = index => {
-    handleFetchGet(cloudApi.BarPlot_other).then(res => {
+    handleFetchGet(cloudApi.BarPlot).then(res => {
       if (res.data.code === 2000) {
         let downloadUrl = res.data.sample_filepath;
         if (this.ready) {
@@ -1465,7 +1465,7 @@ export default class Barplot extends Component {
     } else {
       params = this.paramsFn();
     }
-    handleFetchPostJson(cloudApi.BarPlot_other, params).then(res => {
+    handleFetchPostJson(cloudApi.BarPlot, params).then(res => {
       if (res.data.code === 2000) {
         this.saveArg();
         this.setState({
@@ -1491,9 +1491,9 @@ export default class Barplot extends Component {
             error: "文件格式不正确！"
           });
           return false;
-        } else if (file.size / 1024 / 1024 > 2) {
+        } else if (file.size / 1024 / 1024 > 50) {
           this.setState({
-            error: "文件最大不超过2M！"
+            error: "文件最大不超过50M！"
           });
           return false;
         }

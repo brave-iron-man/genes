@@ -5,7 +5,7 @@ import am4themes_animated from "@amcharts/amcharts4/themes/animated";
 import { Input, message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
-import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
+import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
 import {
   removeColPickMethod,
   dataReorganization,
@@ -31,7 +31,6 @@ import {
   AdjustmentListContainer,
   CommonSetList
 } from "../common/plotCommon/AdjustmentContainer";
-import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import {
   handleFetchPostJson,
   handleFetchGet,
@@ -46,21 +45,13 @@ class BarChartRace extends Component {
   constructor(...props) {
     super(...props);
     this.state = {
-      downloadUrl: "",
       project_id: "",
       tab: 0,
       plot_file_path: "",
-      select: false,
-      error: "",
-      cloudFile: false,
-      fileState: 0,
       submitState: 0,
-      uploadState: false,
       columns: [],
       data: [],
       chartData: [],
-      submitTxt: "提交绘图",
-      isFontweight: false,
       chartState: false,
       xaxisState: false,
       yaxisState: false,
@@ -105,7 +96,6 @@ class BarChartRace extends Component {
       height: 0,
       chartOpen: false
     };
-    this.timeOut = null;
   }
 
   componentDidMount() {
@@ -168,8 +158,7 @@ class BarChartRace extends Component {
             columns: data.columns,
             tab: 1,
             chartOpen: true,
-            chartData: chartData,
-            isFontweight: true
+            chartData: chartData
           },
           () => {
             this.resizeChange();
@@ -199,47 +188,12 @@ class BarChartRace extends Component {
     }
   };
 
-  componentDidUpdate() {
-    if (this.state.cloudFile && this.props.args.path) {
-      this.setState(
-        {
-          cloudFile: false,
-          submitState: 0,
-          plot_file_path: this.props.args.path
-        },
-        () => {
-          this.getCloudData(this.props.args.path);
-        }
-      );
-    }
-  }
-
-  getCloudData = path => {
-    getShowTableResponse(path).then(res => {
-      let obj = getShowTable(res);
-      this.setState(
-        {
-          ...obj
-        },
-        () => {
-          this.timeOut = setTimeout(() => {
-            this.setState({
-              uploadState: false,
-              error: ""
-            });
-          }, 3000);
-        }
-      );
-    });
-  };
-
   componentWillUnmount() {
     removeColPickMethod();
     removeItem("BarChartRace");
-    clearTimeout(this.timeOut);
   }
 
-  sampleFn = isFontweight => {
+  sampleFn = () => {
     handleFetchGet(cloudApi.RaceBarplot).then(res => {
       if (res.data.code === 2000) {
         const data = res.data.data;
@@ -251,11 +205,8 @@ class BarChartRace extends Component {
         this.setState(
           {
             plot_file_path: data.data_path,
-            downloadUrl: data.data_path,
-            isFontweight: isFontweight,
             columns: dataSource.columns,
             data: dataSource.data,
-            error: "",
             submitState: 0,
             chartData: res.data.json.plot_data || []
           },
@@ -263,37 +214,7 @@ class BarChartRace extends Component {
             this.resizeChange();
           }
         );
-      } else {
-        this.setState({
-          downloadUrl: "",
-          error: (res && res.data && res.data.message) || "示例文件出错啦"
-        });
       }
-    });
-  };
-
-  showUpload = () => {
-    this.setState({
-      select: !this.state.select,
-      error: ""
-    });
-  };
-
-  fileTab = index => {
-    if (!getTokenFn() && index !== 3) {
-      return false;
-    } else if (index === 3) {
-      this.sampleFn(true);
-    }
-    if (index === 2) {
-      this.props.args.cloudFile(1);
-      this.setState({
-        cloudFile: true
-      });
-    }
-    this.setState({
-      fileState: index,
-      select: false
     });
   };
 
@@ -398,13 +319,8 @@ class BarChartRace extends Component {
   };
 
   createChart = () => {
-    const {
-      chartData,
-      chartParam,
-      xaxisParam,
-      yaxisParam,
-      tagParam
-    } = this.state;
+    const { chartData, chartParam, xaxisParam, yaxisParam, tagParam } =
+      this.state;
     let colorArr = valueArr[chartParam.color_name];
     let backup_color = [...valueArr[chartParam.color_name]];
     for (let i = 0; i < 10; i++) {
@@ -622,23 +538,14 @@ class BarChartRace extends Component {
   };
 
   submitImg = () => {
-    if (!getTokenFn()) {
-      this.props.args.showPopup(1);
-      return false;
-    }
-    if (this.state.submitState !== 0) {
-      return false;
-    }
     this.setState({
-      submitState: 2,
-      submitTxt: "绘图中..."
+      submitState: 2
     });
     handleFetchPostJson(cloudApi.RaceBarplot, this.paramsFn(true)).then(res => {
       if (res.data.code === 2000) {
         this.setState(
           {
             submitState: 1,
-            submitTxt: "提交绘图",
             tab: 1,
             chartOpen: true,
             project_id: res.data.project_id,
@@ -651,8 +558,7 @@ class BarChartRace extends Component {
         );
       } else {
         this.setState({
-          submitState: 0,
-          submitTxt: "提交绘图"
+          submitState: 0
         });
         message.error(res.data.message);
       }
@@ -692,33 +598,15 @@ class BarChartRace extends Component {
     });
   };
 
-  callBackFile = (obj, success) => {
-    if (success) {
-      const dataSource = dataReorganization(
-        obj.show_data.length > 51 ? obj.show_data.slice(0, 51) : obj.show_data
-      );
-      this.setState(
-        {
-          submitState: 0,
-          data: dataSource.data,
-          uploadState: true,
-          columns: dataSource.columns,
-          plot_file_path: obj.file_save_path,
-          isFontweight: true,
-          error: "文件上传成功"
-        },
-        () => {
-          this.timeOut = setTimeout(() => {
-            this.setState({
-              error: "",
-              uploadState: false
-            });
-          }, 3000);
-        }
-      );
+  callBackFile = (obj, type) => {
+    if (type == obj) {
+      this.sampleFn();
     } else {
       this.setState({
-        error: obj.error
+        submitState: 0,
+        data: obj.data,
+        columns: obj.columns,
+        plot_file_path: obj.file_save_path
       });
     }
   };
@@ -728,16 +616,9 @@ class BarChartRace extends Component {
       width,
       tab,
       plot_file_path,
-      downloadUrl,
-      select,
-      error,
-      fileState,
-      uploadState,
       columns,
       data,
       submitState,
-      submitTxt,
-      isFontweight,
       chartParam,
       xaxisParam,
       yaxisParam,
@@ -778,23 +659,15 @@ class BarChartRace extends Component {
           <div className="plot-content-item2">
             <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
 
-            <UploadfileComponentOther
+            <ReconstructionUploadComponent
               tab={tab}
-              downloadUrl={downloadUrl}
               plot_file_path={plot_file_path}
-              showUpload={this.showUpload}
-              select={select}
-              fileTab={this.fileTab}
               callBackFile={this.callBackFile}
-              fileState={fileState}
-              uploadState={uploadState}
-              error={error}
               columns={columns}
               data={data}
               submitState={submitState}
-              submitTxt={submitTxt}
               submitImg={this.submitImg}
-              isFontweight={isFontweight}
+              args={this.props.args}
             />
 
             <AdjustmentListContainer tab={tab}>

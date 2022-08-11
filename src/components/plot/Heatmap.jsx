@@ -363,7 +363,7 @@ export default class Heatmap extends Component {
 
   //示例文件
   sampleFn = isFontweight => {
-    handleFetchGet(cloudApi.HeatMap_other).then(res => {
+    handleFetchGet(cloudApi.HeatMap).then(res => {
       if (res.data.code === 2000) {
         if (this.ready) {
           var data = columnsData(res.data);
@@ -711,7 +711,7 @@ export default class Heatmap extends Component {
       submitState: 1,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson(cloudApi.HeatMap_other, {
+    handleFetchPostJson(cloudApi.HeatMap, {
       ...this.paramsFn(),
       hp_color: hpColor[this.state.hp_color]
     })
@@ -774,7 +774,7 @@ export default class Heatmap extends Component {
       }
     );
 
-    handleFetchPut(cloudApi.HeatMap_other, params).then(res => {
+    handleFetchPut(cloudApi.HeatMap, params).then(res => {
       if (res.data.code === 2000) {
         if (this.ready) {
           var d = new Date();
@@ -817,9 +817,9 @@ export default class Heatmap extends Component {
             error: "文件格式不正确！"
           });
           return false;
-        } else if (file.size / 1024 / 1024 > 2) {
+        } else if (file.size / 1024 / 1024 > 50) {
           this.setState({
-            error: "文件最大不超过2M！"
+            error: "文件最大不超过50M！"
           });
           return false;
         }

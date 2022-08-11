@@ -10,26 +10,29 @@ class YunbeiCountContainer extends Component {
       activity_name: "",
       discounted: 0
     };
+    this.timeOut = null;
   }
   componentDidMount() {
-    let plot_list = store.getState().menuData.data,
-      plot_type = window.location.pathname.split("/")[2];
-    let yunbei_count = 0,
-      activity_name,
-      discounted;
-    plot_list.forEach(item => {
-      if (item.plot_en_name === plot_type) {
-        yunbei_count = item.yunbei;
-        activity_name =
-          item.activity_name !== undefined ? item.activity_name : "";
-        discounted = item.discounted !== 0 ? item.discounted : 0;
-      }
-    });
-    this.setState({
-      yunbei_count: yunbei_count,
-      activity_name: activity_name,
-      discounted: discounted
-    });
+    this.timeOut = setTimeout(() => {
+      let plot_list = store.getState().menuData.data || this.props.args.data,
+        plot_type = window.location.pathname.split("/")[2];
+      let yunbei_count = 0,
+        activity_name,
+        discounted;
+      plot_list.forEach(item => {
+        if (item.plot_en_name === plot_type) {
+          yunbei_count = item.yunbei;
+          activity_name =
+            item.activity_name !== undefined ? item.activity_name : "";
+          discounted = item.discounted !== 0 ? item.discounted : 0;
+        }
+      });
+      this.setState({
+        yunbei_count: yunbei_count,
+        activity_name: activity_name,
+        discounted: discounted
+      });
+    }, 150);
   }
   render() {
     const { yunbei_count, activity_name } = this.state;

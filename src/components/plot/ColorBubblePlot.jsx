@@ -5,7 +5,7 @@ import * as Heatmap from "highcharts/modules/heatmap";
 import { message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
-import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
+import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
 import {
   debounceOther,
   removeColPickMethod,
@@ -33,7 +33,6 @@ import {
   handleFetchPut
 } from "../../request/request";
 import cloudApi from "../../fetch/newCloudPlot";
-import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import $ from "jquery";
 highchartsMore(Highcharts);
 Heatmap(Highcharts);
@@ -55,20 +54,12 @@ class ColorBubblePlot extends Component {
   constructor(...props) {
     super(...props);
     this.state = {
-      downloadUrl: "",
       project_id: "",
       tab: 0,
       plot_file_path: "",
-      select: false,
-      error: "",
-      cloudFile: false,
-      fileState: 0,
       submitState: 0,
-      uploadState: false,
       columns: [],
       data: [],
-      submitTxt: "提交绘图",
-      isFontweight: false,
       chartState: false,
       themeState: false,
       xaxisState: false,
@@ -108,7 +99,6 @@ class ColorBubblePlot extends Component {
       plot_data: [],
       chartOpen: false
     };
-    this.timeOut = null;
     this.Highcharts = null;
   }
 
@@ -173,8 +163,7 @@ class ColorBubblePlot extends Component {
             columns: data.columns,
             tab: 1,
             chartOpen: true,
-            plot_data: plot_data,
-            isFontweight: true
+            plot_data: plot_data
           },
           () => {
             this.resizeChange();
@@ -204,54 +193,14 @@ class ColorBubblePlot extends Component {
     }
   };
 
-  componentDidUpdate() {
-    if (this.state.cloudFile && this.props.args.path) {
-      this.setState(
-        {
-          cloudFile: false,
-          submitState: 0,
-          plot_file_path: this.props.args.path
-        },
-        () => {
-          this.getCloudData(this.props.args.path);
-        }
-      );
-    }
-  }
-
-  getCloudData = path => {
-    getShowTableResponse(path).then(res => {
-      let obj = getShowTable(res);
-      this.setState(
-        {
-          ...obj
-        },
-        () => {
-          this.timeOut = setTimeout(() => {
-            this.setState({
-              uploadState: false,
-              error: ""
-            });
-          }, 3000);
-        }
-      );
-    });
-  };
-
   componentWillUnmount() {
     removeColPickMethod();
     removeItem("ColorBubblePlot");
-    clearTimeout(this.timeOut);
   }
 
   createColorBubblePlot = () => {
-    const {
-      chartParam,
-      themeParam,
-      xaxisParam,
-      yaxisParam,
-      plot_data
-    } = this.state;
+    const { chartParam, themeParam, xaxisParam, yaxisParam, plot_data } =
+      this.state;
     let color_data = [],
       color_max,
       symbol_data = [
@@ -359,31 +308,6 @@ class ColorBubblePlot extends Component {
         layout: "vertical"
       },
       series: new_plot_data
-    });
-  };
-
-  showUpload = () => {
-    this.setState({
-      select: !this.state.select,
-      error: ""
-    });
-  };
-
-  fileTab = index => {
-    if (!getTokenFn() && index !== 3) {
-      return false;
-    } else if (index === 3) {
-      this.sampleFn(true);
-    }
-    if (index === 2) {
-      this.props.args.cloudFile(1);
-      this.setState({
-        cloudFile: true
-      });
-    }
-    this.setState({
-      fileState: index,
-      select: false
     });
   };
 
@@ -551,16 +475,8 @@ class ColorBubblePlot extends Component {
   };
 
   submitImg = () => {
-    if (!getTokenFn()) {
-      this.props.args.showPopup(1);
-      return false;
-    }
-    if (this.state.submitState !== 0) {
-      return false;
-    }
     this.setState({
-      submitState: 2,
-      submitTxt: "绘图中..."
+      submitState: 2
     });
 
     handleFetchPostJson(cloudApi.ColorBubblePlot, this.paramsFn(true)).then(
@@ -569,7 +485,6 @@ class ColorBubblePlot extends Component {
           this.setState(
             {
               submitState: 1,
-              submitTxt: "提交绘图",
               tab: 1,
               chartOpen: true,
               project_id: res.data.project_id,
@@ -582,8 +497,7 @@ class ColorBubblePlot extends Component {
           );
         } else {
           this.setState({
-            submitState: 0,
-            submitTxt: "提交绘图"
+            submitState: 0
           });
           message.error(res.data.message);
         }
@@ -610,7 +524,7 @@ class ColorBubblePlot extends Component {
     });
   });
 
-  sampleFn = isFontweight => {
+  sampleFn = () => {
     handleFetchGet(cloudApi.ColorBubblePlot).then(res => {
       if (res.data.code === 2000) {
         const plot_data = res.data.json.plot_data;
@@ -623,11 +537,8 @@ class ColorBubblePlot extends Component {
         this.setState(
           {
             plot_file_path: data.data_path,
-            downloadUrl: data.data_path,
-            isFontweight: isFontweight,
             columns: dataSource.columns,
             data: dataSource.data,
-            error: "",
             submitState: 0,
             plot_data: plot_data
           },
@@ -635,11 +546,6 @@ class ColorBubblePlot extends Component {
             this.resizeChange();
           }
         );
-      } else {
-        this.setState({
-          downloadUrl: "",
-          error: (res && res.data && res.data.message) || "示例文件出错啦"
-        });
       }
     });
   };
@@ -678,7 +584,6 @@ class ColorBubblePlot extends Component {
       yaxisParam: stateValue.yaxisParam,
       data: stateValue.data,
       columns: stateValue.columns,
-      fileState: stateValue.fileState,
       submitState: stateValue.submitState,
       project_id: stateValue.project_id,
       plot_data: stateValue.plot_data,
@@ -718,33 +623,15 @@ class ColorBubblePlot extends Component {
       });
   };
 
-  callBackFile = (obj, success) => {
-    if (success) {
-      const dataSource = dataReorganization(
-        obj.show_data.length > 51 ? obj.show_data.slice(0, 51) : obj.show_data
-      );
-      this.setState(
-        {
-          submitState: 0,
-          data: dataSource.data,
-          uploadState: true,
-          columns: dataSource.columns,
-          plot_file_path: obj.file_save_path,
-          isFontweight: true,
-          error: "文件上传成功"
-        },
-        () => {
-          this.timeOut = setTimeout(() => {
-            this.setState({
-              error: "",
-              uploadState: false
-            });
-          }, 3000);
-        }
-      );
+  callBackFile = (obj, type) => {
+    if (type == obj) {
+      this.sampleFn();
     } else {
       this.setState({
-        error: obj.error
+        submitState: 0,
+        data: obj.data,
+        columns: obj.columns,
+        plot_file_path: obj.file_save_path
       });
     }
   };
@@ -753,15 +640,9 @@ class ColorBubblePlot extends Component {
     const {
       tab,
       plot_file_path,
-      select,
-      error,
-      fileState,
-      uploadState,
       columns,
       data,
       submitState,
-      submitTxt,
-      isFontweight,
       chartParam,
       themeParam,
       xaxisParam,
@@ -771,7 +652,6 @@ class ColorBubblePlot extends Component {
       themeState,
       xaxisState,
       yaxisState,
-      downloadUrl,
       width,
       height
     } = this.state;
@@ -803,23 +683,15 @@ class ColorBubblePlot extends Component {
           <div className="plot-content-item2">
             <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
 
-            <UploadfileComponentOther
+            <ReconstructionUploadComponent
               tab={tab}
-              downloadUrl={downloadUrl}
               plot_file_path={plot_file_path}
-              showUpload={this.showUpload}
-              select={select}
-              fileTab={this.fileTab}
               callBackFile={this.callBackFile}
-              fileState={fileState}
-              uploadState={uploadState}
-              error={error}
               columns={columns}
               data={data}
               submitState={submitState}
-              submitTxt={submitTxt}
               submitImg={this.submitImg}
-              isFontweight={isFontweight}
+              args={this.props.args}
             />
 
             <AdjustmentListContainer tab={tab}>

@@ -5,7 +5,7 @@ import am4themes_animated from "@amcharts/amcharts4/themes/animated";
 import { message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
-import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
+import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
 import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
 import {
   removeColPickMethod,
@@ -33,7 +33,6 @@ import {
   AdjustmentListContainer,
   CommonSetList
 } from "../common/plotCommon/AdjustmentContainer";
-import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import {
   handleFetchPostJson,
   handleFetchGet,
@@ -64,21 +63,13 @@ class ParetoPlot extends Component {
   constructor(...props) {
     super(...props);
     this.state = {
-      downloadUrl: "",
       project_id: "",
       tab: 0,
       plot_file_path: "",
-      select: false,
-      error: "",
-      cloudFile: false,
-      fileState: 0,
       submitState: 0,
-      uploadState: false,
       columns: [],
       data: [],
       chartData: [],
-      submitTxt: "提交绘图",
-      isFontweight: false,
       chartState: false,
       xaxisState: false,
       yaxisState: false,
@@ -117,7 +108,6 @@ class ParetoPlot extends Component {
       chartOpen: false,
       old_obj: {}
     };
-    this.timeOut = null;
   }
 
   componentDidMount() {
@@ -176,8 +166,7 @@ class ParetoPlot extends Component {
             columns: data.columns,
             tab: 1,
             chartOpen: true,
-            chartData: chartData,
-            isFontweight: true
+            chartData: chartData
           },
           () => {
             this.resizeChange("color_name");
@@ -239,47 +228,12 @@ class ParetoPlot extends Component {
     }
   };
 
-  componentDidUpdate() {
-    if (this.state.cloudFile && this.props.args.path) {
-      this.setState(
-        {
-          cloudFile: false,
-          submitState: 0,
-          plot_file_path: this.props.args.path
-        },
-        () => {
-          this.getCloudData(this.props.args.path);
-        }
-      );
-    }
-  }
-
-  getCloudData = path => {
-    getShowTableResponse(path).then(res => {
-      let obj = getShowTable(res);
-      this.setState(
-        {
-          ...obj
-        },
-        () => {
-          this.timeOut = setTimeout(() => {
-            this.setState({
-              uploadState: false,
-              error: ""
-            });
-          }, 3000);
-        }
-      );
-    });
-  };
-
   componentWillUnmount() {
     removeColPickMethod();
     removeItem("ParetoPlot");
-    clearTimeout(this.timeOut);
   }
 
-  sampleFn = isFontweight => {
+  sampleFn = () => {
     handleFetchGet(cloudApi.ParetoPlot).then(res => {
       if (res.data.code === 2000) {
         const data = res.data.data;
@@ -291,11 +245,8 @@ class ParetoPlot extends Component {
         this.setState(
           {
             plot_file_path: data.data_path,
-            downloadUrl: data.data_path,
-            isFontweight: isFontweight,
             columns: dataSource.columns,
             data: dataSource.data,
-            error: "",
             submitState: 0,
             chartData: res.data.json.plot_data || []
           },
@@ -303,37 +254,7 @@ class ParetoPlot extends Component {
             this.resizeChange("color_name");
           }
         );
-      } else {
-        this.setState({
-          downloadUrl: "",
-          error: (res && res.data && res.data.message) || "示例文件出错啦"
-        });
       }
-    });
-  };
-
-  showUpload = () => {
-    this.setState({
-      select: !this.state.select,
-      error: ""
-    });
-  };
-
-  fileTab = index => {
-    if (!getTokenFn() && index !== 3) {
-      return false;
-    } else if (index === 3) {
-      this.sampleFn(true);
-    }
-    if (index === 2) {
-      this.props.args.cloudFile(1);
-      this.setState({
-        cloudFile: true
-      });
-    }
-    this.setState({
-      fileState: index,
-      select: false
     });
   };
 
@@ -437,13 +358,8 @@ class ParetoPlot extends Component {
   };
 
   createChart = () => {
-    const {
-      chartParam,
-      xaxisParam,
-      yaxisParam,
-      chartData,
-      category_color
-    } = this.state;
+    const { chartParam, xaxisParam, yaxisParam, chartData, category_color } =
+      this.state;
     let colorArr = [];
     category_color.forEach(item => {
       colorArr.push(item.color);
@@ -564,23 +480,14 @@ class ParetoPlot extends Component {
   };
 
   submitImg = () => {
-    if (!getTokenFn()) {
-      this.props.args.showPopup(1);
-      return false;
-    }
-    if (this.state.submitState !== 0) {
-      return false;
-    }
     this.setState({
-      submitState: 2,
-      submitTxt: "绘图中..."
+      submitState: 2
     });
     handleFetchPostJson(cloudApi.ParetoPlot, this.paramsFn(true)).then(res => {
       if (res.data.code === 2000) {
         this.setState(
           {
             submitState: 1,
-            submitTxt: "提交绘图",
             tab: 1,
             chartOpen: true,
             project_id: res.data.project_id,
@@ -593,8 +500,7 @@ class ParetoPlot extends Component {
         );
       } else {
         this.setState({
-          submitState: 0,
-          submitTxt: "提交绘图"
+          submitState: 0
         });
         message.error(res.data.message);
       }
@@ -603,13 +509,8 @@ class ParetoPlot extends Component {
 
   paramsFn = submit => {
     const params = {};
-    const {
-      chartParam,
-      xaxisParam,
-      yaxisParam,
-      plot_file_path,
-      project_id
-    } = this.state;
+    const { chartParam, xaxisParam, yaxisParam, plot_file_path, project_id } =
+      this.state;
     params.plot_param = Object.assign({}, chartParam, xaxisParam, yaxisParam);
     if (submit) {
       params.data_file = plot_file_path;
@@ -627,7 +528,6 @@ class ParetoPlot extends Component {
       yaxisParam: stateValue.yaxisParam,
       data: stateValue.data,
       columns: stateValue.columns,
-      fileState: stateValue.fileState,
       submitState: stateValue.submitState,
       project_id: stateValue.project_id,
       chartData: stateValue.chartData,
@@ -684,33 +584,15 @@ class ParetoPlot extends Component {
       });
   };
 
-  callBackFile = (obj, success) => {
-    if (success) {
-      const dataSource = dataReorganization(
-        obj.show_data.length > 51 ? obj.show_data.slice(0, 51) : obj.show_data
-      );
-      this.setState(
-        {
-          submitState: 0,
-          data: dataSource.data,
-          uploadState: true,
-          columns: dataSource.columns,
-          plot_file_path: obj.file_save_path,
-          isFontweight: true,
-          error: "文件上传成功"
-        },
-        () => {
-          this.timeOut = setTimeout(() => {
-            this.setState({
-              error: "",
-              uploadState: false
-            });
-          }, 3000);
-        }
-      );
+  callBackFile = (obj, type) => {
+    if (type == obj) {
+      this.sampleFn();
     } else {
       this.setState({
-        error: obj.error
+        submitState: 0,
+        data: obj.data,
+        columns: obj.columns,
+        plot_file_path: obj.file_save_path
       });
     }
   };
@@ -743,16 +625,9 @@ class ParetoPlot extends Component {
       width,
       tab,
       plot_file_path,
-      select,
-      error,
-      downloadUrl,
-      fileState,
-      uploadState,
       columns,
       data,
       submitState,
-      submitTxt,
-      isFontweight,
       chartParam,
       xaxisParam,
       yaxisParam,
@@ -799,23 +674,15 @@ class ParetoPlot extends Component {
           <div className="plot-content-item2">
             <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
 
-            <UploadfileComponentOther
+            <ReconstructionUploadComponent
               tab={tab}
-              downloadUrl={downloadUrl}
               plot_file_path={plot_file_path}
-              showUpload={this.showUpload}
-              select={select}
-              fileTab={this.fileTab}
               callBackFile={this.callBackFile}
-              fileState={fileState}
-              uploadState={uploadState}
-              error={error}
               columns={columns}
               data={data}
               submitState={submitState}
-              submitTxt={submitTxt}
               submitImg={this.submitImg}
-              isFontweight={isFontweight}
+              args={this.props.args}
             />
 
             <AdjustmentListContainer tab={tab}>

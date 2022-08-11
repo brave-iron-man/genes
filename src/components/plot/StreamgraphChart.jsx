@@ -4,7 +4,7 @@ import { message } from "antd";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
-import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
+import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
 import {
   debounceOther,
   removeColPickMethod,
@@ -31,7 +31,6 @@ import {
   getTokenFn,
   downloadArr
 } from "../common/analysisCommon/FormComponent";
-import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import {
   handleFetchPostJson,
   handleFetchGet,
@@ -45,20 +44,12 @@ class StreamgraphChart extends Component {
   constructor(...props) {
     super(...props);
     this.state = {
-      downloadUrl: "",
       project_id: "",
       tab: 0,
       plot_file_path: "",
-      select: false,
-      error: "",
-      cloudFile: false,
-      fileState: 0,
       submitState: 0,
-      uploadState: false,
       columns: [],
       data: [],
-      submitTxt: "提交绘图",
-      isFontweight: false,
       chartState: false,
       themeState: false,
       xaxisState: false,
@@ -118,7 +109,6 @@ class StreamgraphChart extends Component {
       chartOpen: false,
       old_obj: {}
     };
-    this.timeOut = null;
   }
 
   componentDidMount() {
@@ -143,13 +133,8 @@ class StreamgraphChart extends Component {
   }
 
   previewData = project_id => {
-    let {
-      chartParam,
-      themeParam,
-      xaxisParam,
-      yaxisParam,
-      legendParam
-    } = this.state;
+    let { chartParam, themeParam, xaxisParam, yaxisParam, legendParam } =
+      this.state;
     let param = {
       chartParam: chartParam,
       themeParam: themeParam,
@@ -195,7 +180,6 @@ class StreamgraphChart extends Component {
             columns: data.columns,
             tab: 1,
             chartOpen: true,
-            isFontweight: true,
             chartData: chartData
           },
           () => {
@@ -271,7 +255,7 @@ class StreamgraphChart extends Component {
 
         this.setState(
           {
-            width: clientWidth * 0.85,
+            width: clientWidth * 0.8,
             height: clientHeight * 0.95
           },
           () => {
@@ -282,44 +266,9 @@ class StreamgraphChart extends Component {
     }
   };
 
-  componentDidUpdate() {
-    if (this.state.cloudFile && this.props.args.path) {
-      this.setState(
-        {
-          cloudFile: false,
-          submitState: 0,
-          plot_file_path: this.props.args.path
-        },
-        () => {
-          this.getCloudData(this.props.args.path);
-        }
-      );
-    }
-  }
-
-  getCloudData = path => {
-    getShowTableResponse(path).then(res => {
-      let obj = getShowTable(res);
-      this.setState(
-        {
-          ...obj
-        },
-        () => {
-          this.timeOut = setTimeout(() => {
-            this.setState({
-              uploadState: false,
-              error: ""
-            });
-          }, 3000);
-        }
-      );
-    });
-  };
-
   componentWillUnmount() {
     removeColPickMethod();
     removeItem("StreamgraphChart");
-    clearTimeout(this.timeOut);
   }
 
   createChart = () => {
@@ -749,7 +698,7 @@ class StreamgraphChart extends Component {
     return new_num;
   };
 
-  sampleFn = isFontweight => {
+  sampleFn = () => {
     handleFetchGet(cloudApi.StreamGraph).then(res => {
       if (res.data.code === 2000) {
         const data = res.data.data;
@@ -762,11 +711,8 @@ class StreamgraphChart extends Component {
         this.setState(
           {
             plot_file_path: data.data_path,
-            downloadUrl: data.data_path,
-            isFontweight: isFontweight,
             columns: dataSource.columns,
             data: dataSource.data,
-            error: "",
             submitState: 0,
             chartData: plot_data
           },
@@ -774,37 +720,7 @@ class StreamgraphChart extends Component {
             this.resizeChange("color_name");
           }
         );
-      } else {
-        this.setState({
-          downloadUrl: "",
-          error: (res && res.data && res.data.message) || "示例文件出错啦"
-        });
       }
-    });
-  };
-
-  showUpload = () => {
-    this.setState({
-      select: !this.state.select,
-      error: ""
-    });
-  };
-
-  fileTab = index => {
-    if (!getTokenFn() && index !== 3) {
-      return false;
-    } else if (index === 3) {
-      this.sampleFn(true);
-    }
-    if (index === 2) {
-      this.props.args.cloudFile(1);
-      this.setState({
-        cloudFile: true
-      });
-    }
-    this.setState({
-      fileState: index,
-      select: false
     });
   };
 
@@ -999,16 +915,8 @@ class StreamgraphChart extends Component {
   };
 
   submitImg = () => {
-    if (!getTokenFn()) {
-      this.props.args.showPopup(1);
-      return false;
-    }
-    if (this.state.submitState !== 0) {
-      return false;
-    }
     this.setState({
-      submitState: 2,
-      submitTxt: "绘图中..."
+      submitState: 2
     });
     handleFetchPostJson(cloudApi.StreamGraph, this.paramsFn(true)).then(res => {
       if (res.data.code === 2000) {
@@ -1016,7 +924,6 @@ class StreamgraphChart extends Component {
         this.setState(
           {
             submitState: 1,
-            submitTxt: "提交绘图",
             tab: 1,
             chartOpen: true,
             project_id: res.data.project_id,
@@ -1029,8 +936,7 @@ class StreamgraphChart extends Component {
         );
       } else {
         this.setState({
-          submitState: 0,
-          submitTxt: "提交绘图"
+          submitState: 0
         });
         message.error(res.data.message);
       }
@@ -1047,7 +953,6 @@ class StreamgraphChart extends Component {
       legendParam: stateValue.legendParam,
       data: stateValue.data,
       columns: stateValue.columns,
-      fileState: stateValue.fileState,
       submitState: stateValue.submitState,
       project_id: stateValue.project_id,
       plot_file_path: stateValue.plot_file_path,
@@ -1073,33 +978,15 @@ class StreamgraphChart extends Component {
     });
   };
 
-  callBackFile = (obj, success) => {
-    if (success) {
-      const dataSource = dataReorganization(
-        obj.show_data.length > 51 ? obj.show_data.slice(0, 51) : obj.show_data
-      );
-      this.setState(
-        {
-          submitState: 0,
-          data: dataSource.data,
-          uploadState: true,
-          columns: dataSource.columns,
-          plot_file_path: obj.file_save_path,
-          isFontweight: true,
-          error: "文件上传成功"
-        },
-        () => {
-          this.timeOut = setTimeout(() => {
-            this.setState({
-              error: "",
-              uploadState: false
-            });
-          }, 3000);
-        }
-      );
+  callBackFile = (obj, type) => {
+    if (type == obj) {
+      this.sampleFn();
     } else {
       this.setState({
-        error: obj.error
+        submitState: 0,
+        data: obj.data,
+        columns: obj.columns,
+        plot_file_path: obj.file_save_path
       });
     }
   };
@@ -1130,16 +1017,9 @@ class StreamgraphChart extends Component {
     const {
       tab,
       plot_file_path,
-      select,
-      error,
-      fileState,
-      uploadState,
       columns,
       data,
       submitState,
-      submitTxt,
-      downloadUrl,
-      isFontweight,
       chartParam,
       themeParam,
       xaxisParam,
@@ -1182,11 +1062,7 @@ class StreamgraphChart extends Component {
               downloadArr={downloadArr}
               downloadButton={this.downloadButton}
             />
-            <div
-              className="plot-content-img-box"
-              id="plot-content-img-box"
-              style={{ position: "relative" }}
-            >
+            <div className="plot-content-img-box" id="plot-content-img-box">
               <div className="chart-conteiner">
                 <div className="streamgraph-charts"></div>
                 <div className="tips-content">
@@ -1210,23 +1086,15 @@ class StreamgraphChart extends Component {
           <div className="plot-content-item2">
             <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
 
-            <UploadfileComponentOther
+            <ReconstructionUploadComponent
               tab={tab}
-              downloadUrl={downloadUrl}
               plot_file_path={plot_file_path}
-              showUpload={this.showUpload}
-              select={select}
-              fileTab={this.fileTab}
               callBackFile={this.callBackFile}
-              fileState={fileState}
-              uploadState={uploadState}
-              error={error}
               columns={columns}
               data={data}
               submitState={submitState}
-              submitTxt={submitTxt}
               submitImg={this.submitImg}
-              isFontweight={isFontweight}
+              args={this.props.args}
             />
 
             <AdjustmentListContainer tab={tab}>

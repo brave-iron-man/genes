@@ -135,9 +135,9 @@ class UploadfileThree extends Component {
             "first_props"
           );
           return false;
-        } else if (file.size / 1024 / 1024 > 2) {
+        } else if (file.size / 1024 / 1024 > 50) {
           that.props.callBackFile(
-            { error: "文件最大不超过2M！" },
+            { error: "文件最大不超过50M！" },
             false,
             "first_props"
           );
@@ -209,10 +209,10 @@ class UploadfileThree extends Component {
             "second_props"
           );
           return false;
-        } else if (file.size / 1024 / 1024 > 2) {
+        } else if (file.size / 1024 / 1024 > 50) {
           that.props.callBackFile(
             {
-              error: "文件最大不超过2M！"
+              error: "文件最大不超过50M！"
             },
             false,
             "second_props"
@@ -284,10 +284,10 @@ class UploadfileThree extends Component {
             "third_props"
           );
           return false;
-        } else if (file.size / 1024 / 1024 > 2) {
+        } else if (file.size / 1024 / 1024 > 50) {
           that.props.callBackFile(
             {
-              error: "文件最大不超过2M！"
+              error: "文件最大不超过50M！"
             },
             false,
             "third_props"

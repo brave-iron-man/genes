@@ -11,8 +11,6 @@ import LoginInfo from "./LoginInfo";
 import $ from "jquery";
 import "../../style/backendNav";
 
-const yao_img = require("../../image/invitation_gift.gif");
-
 class BackendNav extends Component {
   constructor(props) {
     super(props);

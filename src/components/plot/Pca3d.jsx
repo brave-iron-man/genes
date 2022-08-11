@@ -354,7 +354,7 @@ export default class Pca3d extends Component {
 
   //示例文件
   sampleFn = isFontweight => {
-    handleFetchGet(cloudApi.PCA3DPlot_other).then(res => {
+    handleFetchGet(cloudApi.PCA3DPlot).then(res => {
       if (res.data.code === 2000) {
         if (this.ready) {
           var data = columnsData(res.data);
@@ -662,9 +662,9 @@ export default class Pca3d extends Component {
         error: "文件格式不正确！"
       });
       return false;
-    } else if (file.size / 1024 / 1024 > 2) {
+    } else if (file.size / 1024 / 1024 > 50) {
       this.setState({
-        error: "文件最大不超过2M！"
+        error: "文件最大不超过50M！"
       });
       return false;
     }
@@ -796,7 +796,7 @@ export default class Pca3d extends Component {
       submitState: 1,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson(cloudApi.PCA3DPlot_other, this.paramsFn())
+    handleFetchPostJson(cloudApi.PCA3DPlot, this.paramsFn())
       .then(res => {
         if (res.data.code !== 2000) {
           this.setState({
@@ -853,7 +853,7 @@ export default class Pca3d extends Component {
       { project_path: this.state.project_path },
       this.paramsFn()
     );
-    handleFetchPut(cloudApi.PCA3DPlot_other, params).then(res => {
+    handleFetchPut(cloudApi.PCA3DPlot, params).then(res => {
       if (res.data.code === 2000) {
         if (this.ready) {
           var d = new Date();
@@ -897,9 +897,9 @@ export default class Pca3d extends Component {
             error: "文件格式不正确！"
           });
           return false;
-        } else if (file.size / 1024 / 1024 > 2) {
+        } else if (file.size / 1024 / 1024 > 50) {
           this.setState({
-            error: "文件最大不超过2M！"
+            error: "文件最大不超过50M！"
           });
           return false;
         }

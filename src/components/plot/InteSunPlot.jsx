@@ -4,7 +4,7 @@ import sunburst from "highcharts/modules/sunburst";
 import { message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
-import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
+import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
 import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
 import {
   debounceOther,
@@ -31,7 +31,6 @@ import {
   AdjustmentListContainer,
   CommonSetList
 } from "../common/plotCommon/AdjustmentContainer";
-import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import {
   handleFetchPostJson,
   handleFetchGet,
@@ -45,20 +44,12 @@ class InteSunPlot extends Component {
   constructor(...props) {
     super(...props);
     this.state = {
-      downloadUrl: "",
       project_id: "",
       tab: 0,
       plot_file_path: "",
-      select: false,
-      error: "",
-      cloudFile: false,
-      fileState: 0,
       submitState: 0,
-      uploadState: false,
       columns: [],
       data: [],
-      submitTxt: "提交绘图",
-      isFontweight: false,
       chartState: false,
       themeState: false,
       tagState: false,
@@ -86,7 +77,6 @@ class InteSunPlot extends Component {
       modalVisible: false,
       old_obj: {}
     };
-    this.timeOut = null;
   }
 
   componentDidMount() {
@@ -145,7 +135,6 @@ class InteSunPlot extends Component {
             columns: data.columns,
             tab: 1,
             chartOpen: true,
-            isFontweight: true,
             plot_data: plot_data
           },
           () => {
@@ -212,47 +201,12 @@ class InteSunPlot extends Component {
     }
   };
 
-  componentDidUpdate() {
-    if (this.state.cloudFile && this.props.args.path) {
-      this.setState(
-        {
-          cloudFile: false,
-          submitState: 0,
-          plot_file_path: this.props.args.path
-        },
-        () => {
-          this.getCloudData(this.props.args.path);
-        }
-      );
-    }
-  }
-
-  getCloudData = path => {
-    getShowTableResponse(path).then(res => {
-      let obj = getShowTable(res);
-      this.setState(
-        {
-          ...obj
-        },
-        () => {
-          this.timeOut = setTimeout(() => {
-            this.setState({
-              uploadState: false,
-              error: ""
-            });
-          }, 3000);
-        }
-      );
-    });
-  };
-
   componentWillUnmount() {
     removeColPickMethod();
     removeItem("InteSunPlot");
-    clearTimeout(this.timeOut);
   }
 
-  sampleFn = isFontweight => {
+  sampleFn = () => {
     handleFetchGet(cloudApi.InteSunPlot).then(res => {
       if (res.data.code === 2000) {
         const data = res.data.data;
@@ -265,11 +219,8 @@ class InteSunPlot extends Component {
         this.setState(
           {
             plot_file_path: data.data_path,
-            downloadUrl: data.data_path,
-            isFontweight: isFontweight,
             columns: dataSource.columns,
             data: dataSource.data,
-            error: "",
             submitState: 0,
             plot_data: plot_data
           },
@@ -277,37 +228,7 @@ class InteSunPlot extends Component {
             this.resizeChange("color_name");
           }
         );
-      } else {
-        this.setState({
-          downloadUrl: "",
-          error: (res && res.data && res.data.message) || "示例文件出错啦"
-        });
       }
-    });
-  };
-
-  showUpload = () => {
-    this.setState({
-      select: !this.state.select,
-      error: ""
-    });
-  };
-
-  fileTab = index => {
-    if (!getTokenFn() && index !== 3) {
-      return false;
-    } else if (index === 3) {
-      this.sampleFn(true);
-    }
-    if (index === 2) {
-      this.props.args.cloudFile(1);
-      this.setState({
-        cloudFile: true
-      });
-    }
-    this.setState({
-      fileState: index,
-      select: false
     });
   };
 
@@ -422,7 +343,6 @@ class InteSunPlot extends Component {
         this.setState(
           {
             submitState: 1,
-            submitTxt: "提交绘图",
             tab: 1,
             project_id: res.data.project_id
           },
@@ -437,13 +357,8 @@ class InteSunPlot extends Component {
   });
 
   paramsFn = submit => {
-    const {
-      chartParam,
-      themeParam,
-      tagParam,
-      plot_file_path,
-      project_id
-    } = this.state;
+    const { chartParam, themeParam, tagParam, plot_file_path, project_id } =
+      this.state;
     let params = {};
     params.plot_param = Object.assign({}, chartParam, themeParam, tagParam);
     if (submit) {
@@ -455,16 +370,8 @@ class InteSunPlot extends Component {
   };
 
   submitImg = () => {
-    if (!getTokenFn()) {
-      this.props.args.showPopup(1);
-      return false;
-    }
-    if (this.state.submitState !== 0) {
-      return false;
-    }
     this.setState({
-      submitState: 2,
-      submitTxt: "绘图中..."
+      submitState: 2
     });
     handleFetchPostJson(cloudApi.InteSunPlot, this.paramsFn(true)).then(res => {
       if (res.data.code === 2000) {
@@ -472,7 +379,6 @@ class InteSunPlot extends Component {
         this.setState(
           {
             submitState: 1,
-            submitTxt: "提交绘图",
             tab: 1,
             chartOpen: true,
             project_id: res.data.project_id,
@@ -485,8 +391,7 @@ class InteSunPlot extends Component {
         );
       } else {
         this.setState({
-          submitState: 0,
-          submitTxt: "提交绘图"
+          submitState: 0
         });
         message.error(res.data.message);
       }
@@ -501,7 +406,6 @@ class InteSunPlot extends Component {
       tagParam: stateValue.tagParam,
       data: stateValue.data,
       columns: stateValue.columns,
-      fileState: stateValue.fileState,
       submitState: stateValue.submitState,
       project_id: stateValue.project_id,
       plot_file_path: stateValue.plot_file_path,
@@ -514,13 +418,8 @@ class InteSunPlot extends Component {
   };
 
   createChart = () => {
-    const {
-      plot_data,
-      chartParam,
-      themeParam,
-      tagParam,
-      category_color
-    } = this.state;
+    const { plot_data, chartParam, themeParam, tagParam, category_color } =
+      this.state;
     const new_color = [];
     category_color.forEach(item => {
       new_color.push(item.color);
@@ -619,33 +518,15 @@ class InteSunPlot extends Component {
     });
   };
 
-  callBackFile = (obj, success) => {
-    if (success) {
-      const dataSource = dataReorganization(
-        obj.show_data.length > 51 ? obj.show_data.slice(0, 51) : obj.show_data
-      );
-      this.setState(
-        {
-          submitState: 0,
-          data: dataSource.data,
-          uploadState: true,
-          columns: dataSource.columns,
-          plot_file_path: obj.file_save_path,
-          isFontweight: true,
-          error: "文件上传成功"
-        },
-        () => {
-          this.timeOut = setTimeout(() => {
-            this.setState({
-              error: "",
-              uploadState: false
-            });
-          }, 3000);
-        }
-      );
+  callBackFile = (obj, type) => {
+    if (type == obj) {
+      this.sampleFn();
     } else {
       this.setState({
-        error: obj.error
+        submitState: 0,
+        data: obj.data,
+        columns: obj.columns,
+        plot_file_path: obj.file_save_path
       });
     }
   };
@@ -677,15 +558,9 @@ class InteSunPlot extends Component {
       height,
       tab,
       plot_file_path,
-      select,
-      error,
-      fileState,
-      uploadState,
       columns,
       data,
       submitState,
-      submitTxt,
-      isFontweight,
       chartParam,
       themeParam,
       tagParam,
@@ -693,7 +568,6 @@ class InteSunPlot extends Component {
       chartState,
       themeState,
       tagState,
-      downloadUrl,
       category_color,
       modalVisible,
       resetColor,
@@ -726,43 +600,27 @@ class InteSunPlot extends Component {
               downloadButton={this.downloadButton}
             />
 
-            <div
-              className="plot-content-img-box"
-              id="plot-content-img-box"
-              style={{
-                position: "relative"
-              }}
-            >
-              <div className="plot-content-img-download">
-                <div
-                  className="InteSunPlot"
-                  id="InteSunPlot"
-                  style={{ width: width, height: height, marginTop: "20px" }}
-                ></div>
-              </div>
+            <div className="plot-content-img-box" id="plot-content-img-box">
+              <div
+                className="InteSunPlot"
+                id="InteSunPlot"
+                style={{ width: width, height: height, marginTop: "20px" }}
+              ></div>
             </div>
           </div>
 
           <div className="plot-content-item2">
             <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
 
-            <UploadfileComponentOther
+            <ReconstructionUploadComponent
               tab={tab}
-              downloadUrl={downloadUrl}
               plot_file_path={plot_file_path}
-              showUpload={this.showUpload}
-              select={select}
-              fileTab={this.fileTab}
               callBackFile={this.callBackFile}
-              fileState={fileState}
-              uploadState={uploadState}
-              error={error}
               columns={columns}
               data={data}
               submitState={submitState}
-              submitTxt={submitTxt}
               submitImg={this.submitImg}
-              isFontweight={isFontweight}
+              args={this.props.args}
             />
 
             <AdjustmentListContainer tab={tab}>

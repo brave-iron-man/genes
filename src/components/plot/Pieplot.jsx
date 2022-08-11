@@ -22,7 +22,12 @@ import {
   AdjustmentContainer,
   ItemListContainer
 } from "../common/plotCommon/AdjustmentContainer";
-import { ChartSet, ThemeSet, TagSet, LegendSet } from "../common/plotCommon/SetComponent";
+import {
+  ChartSet,
+  ThemeSet,
+  TagSet,
+  LegendSet
+} from "../common/plotCommon/SetComponent";
 import { handleFetchPostJson, handleFetchGet } from "../../request/request";
 import api from "../../fetch/fetch";
 import cloudApi from "../../fetch/newCloudPlot";
@@ -85,7 +90,7 @@ export default class Pieplot extends Component {
       tag_fontsize: "14", //数值字体大小;默认12
       tag_style: "noraml",
       tag_color: "#666666", //数值字体颜色
-       tag_font: "Arial", //数值字体;
+      tag_font: "Arial", //数值字体;
       tag_fontsize: "14", //数值字体大小;默认12
       tag_style: "noraml",
       tag_color: "#666666", //数值字体颜色
@@ -284,8 +289,8 @@ export default class Pieplot extends Component {
       }
     });
     this.chartPlot = "successed";
-    var dafaultMenuItem = Highcharts.getOptions().exporting.buttons
-      .contextButton.menuItems;
+    var dafaultMenuItem =
+      Highcharts.getOptions().exporting.buttons.contextButton.menuItems;
     this.chartInstance = Highcharts.chart("highcharts-pie", {
       chart: {
         type: "pie",
@@ -314,7 +319,7 @@ export default class Pieplot extends Component {
           color: this.state.legend_label_color,
           fontFamily: this.state.legend_label_font,
           fontStyle: this.state.legend_label_style,
-          fontSize: this.state.legend_label_fontsize + 'px'
+          fontSize: this.state.legend_label_fontsize + "px"
         }
       },
       colors: discreteColorsCollection[plot_color],
@@ -348,14 +353,18 @@ export default class Pieplot extends Component {
                 ";font-size:" +
                 this.state.class_fontsize +
                 "px;font-family:" +
-                this.state.class_font  + ';font-style:' + this.state.class_font_style) +
+                this.state.class_font +
+                ";font-style:" +
+                this.state.class_font_style) +
               '">{point.name}:</span> <span style="' +
               ("fill:" +
                 this.state.tag_color +
                 ";font-size:" +
                 this.state.tag_fontsize +
                 "px;font-family:" +
-                this.state.tag_font + ';font-style:' + this.state.tag_style) + 
+                this.state.tag_font +
+                ";font-style:" +
+                this.state.tag_style) +
               '">{point.percentage:.1f} %</span>'
           },
           showInLegend: JSON.parse(this.state.show_legend_pos)
@@ -441,14 +450,18 @@ export default class Pieplot extends Component {
                           ";font-size:" +
                           this.state.class_fontsize +
                           "px;font-family:" +
-                          this.state.class_font  + ';font-style:' + this.state.class_font_style) +
+                          this.state.class_font +
+                          ";font-style:" +
+                          this.state.class_font_style) +
                         '">{point.name}:</span> <span style="' +
                         ("fill:" +
                           this.state.tag_color +
                           ";font-size:" +
                           this.state.tag_fontsize +
                           "px;font-family:" +
-                          this.state.tag_font + ';font-style:' + this.state.tag_style) +
+                          this.state.tag_font +
+                          ";font-style:" +
+                          this.state.tag_style) +
                         '">{point.percentage:.1f} %</span>'
                     }
                   }
@@ -475,14 +488,18 @@ export default class Pieplot extends Component {
                           ";font-size:" +
                           this.state.class_fontsize +
                           "px;font-family:" +
-                          this.state.class_font  + ';font-style:' + this.state.class_font_style) +
+                          this.state.class_font +
+                          ";font-style:" +
+                          this.state.class_font_style) +
                         '">{point.name}:</span> <span style="' +
                         ("fill:" +
                           this.state.tag_color +
                           ";font-size:" +
                           this.state.tag_fontsize +
                           "px;font-family:" +
-                          this.state.tag_font + ';font-style:' + this.state.tag_style) +
+                          this.state.tag_font +
+                          ";font-style:" +
+                          this.state.tag_style) +
                         '">{point.percentage:.1f} %</span>'
                     }
                   }
@@ -574,7 +591,7 @@ export default class Pieplot extends Component {
 
   //示例文件
   sampleFn = index => {
-    handleFetchGet(cloudApi.PiePlot_other).then(res => {
+    handleFetchGet(cloudApi.PiePlot).then(res => {
       if (res.data.code === 2000) {
         let downloadUrl = res.data.sample_filepath;
         if (this.ready) {
@@ -758,7 +775,6 @@ export default class Pieplot extends Component {
     );
   };
 
-
   //主题标题
   themeFn = e => {
     if (e.target.value.length <= 12) {
@@ -831,7 +847,9 @@ export default class Pieplot extends Component {
               ";font-size:" +
               this.state.class_fontsize +
               "px;font-family:" +
-              this.state.class_font  + ';font-style:' + this.state.class_font_style) +
+              this.state.class_font +
+              ";font-style:" +
+              this.state.class_font_style) +
             '">{point.name}:</span>';
         } else {
           label = "";
@@ -848,7 +866,9 @@ export default class Pieplot extends Component {
                     ";font-size:" +
                     this.state.tag_fontsize +
                     "px;font-family:" +
-                    this.state.tag_font + ';font-style:' + this.state.tag_style ) +
+                    this.state.tag_font +
+                    ";font-style:" +
+                    this.state.tag_style) +
                   '">{point.percentage:.1f} %</span>'
               }
             }
@@ -877,14 +897,18 @@ export default class Pieplot extends Component {
                     ";font-size:" +
                     this.state.class_fontsize +
                     "px;font-family:" +
-                    this.state.class_font  + ';font-style:' + this.state.class_font_style) +
+                    this.state.class_font +
+                    ";font-style:" +
+                    this.state.class_font_style) +
                   '">{point.name}:</span> <span style="' +
                   ("fill:" +
                     this.state.tag_color +
                     ";font-size:" +
                     this.state.tag_fontsize +
                     "px;font-family:" +
-                    this.state.tag_font + ';font-style:' + this.state.tag_style) +
+                    this.state.tag_font +
+                    ";font-style:" +
+                    this.state.tag_style) +
                   '">{point.percentage:.1f} %</span>'
               }
             }
@@ -912,14 +936,18 @@ export default class Pieplot extends Component {
                     ";font-size:" +
                     this.state.class_fontsize +
                     "px;font-family:" +
-                    this.state.class_font  + ';font-style:' + this.state.class_font_style) +
+                    this.state.class_font +
+                    ";font-style:" +
+                    this.state.class_font_style) +
                   '">{point.name}:</span> <span style="' +
                   ("fill:" +
                     this.state.tag_color +
                     ";font-size:" +
                     this.state.tag_fontsize +
                     "px;font-family:" +
-                    this.state.tag_font + ';font-style:' + this.state.tag_style) +
+                    this.state.tag_font +
+                    ";font-style:" +
+                    this.state.tag_style) +
                   '">{point.percentage:.1f} %</span>'
               }
             }
@@ -948,14 +976,18 @@ export default class Pieplot extends Component {
                     ";font-size:" +
                     this.state.class_fontsize +
                     "px;font-family:" +
-                    this.state.class_font  + ';font-style:' + this.state.class_font_style) +
+                    this.state.class_font +
+                    ";font-style:" +
+                    this.state.class_font_style) +
                   '">{point.name}:</span> <span style="' +
                   ("fill:" +
                     this.state.tag_color +
                     ";font-size:" +
                     this.state.tag_fontsize +
                     "px;font-family:" +
-                    this.state.tag_font + ';font-style:' + this.state.tag_style) +
+                    this.state.tag_font +
+                    ";font-style:" +
+                    this.state.tag_style) +
                   '">{point.percentage:.1f} %</span>'
               }
             }
@@ -983,7 +1015,9 @@ export default class Pieplot extends Component {
               ";font-size:" +
               this.state.class_fontsize +
               "px;font-family:" +
-              this.state.class_font  + ';font-style:' + this.state.class_font_style) +
+              this.state.class_font +
+              ";font-style:" +
+              this.state.class_font_style) +
             '">{point.name}:</span> ';
           number =
             '<span style="' +
@@ -992,7 +1026,9 @@ export default class Pieplot extends Component {
               ";font-size:" +
               this.state.tag_fontsize +
               "px;font-family:" +
-              this.state.tag_font + ';font-style:' + this.state.tag_style) +
+              this.state.tag_font +
+              ";font-style:" +
+              this.state.tag_style) +
             '">{point.percentage:.1f} %</span>';
         } else {
           label =
@@ -1002,7 +1038,9 @@ export default class Pieplot extends Component {
               ";font-size:" +
               this.state.class_fontsize +
               "px;font-family:" +
-              this.state.class_font  + ';font-style:' + this.state.class_font_style) +
+              this.state.class_font +
+              ";font-style:" +
+              this.state.class_font_style) +
             '">{point.name}</span>';
           number = "";
         }
@@ -1038,14 +1076,18 @@ export default class Pieplot extends Component {
                     ";font-size:" +
                     this.state.class_fontsize +
                     "px;font-family:" +
-                    this.state.class_font  + ';font-style:' + this.state.class_font_style) +
+                    this.state.class_font +
+                    ";font-style:" +
+                    this.state.class_font_style) +
                   '">{point.name}:</span> <span style="' +
                   ("fill:" +
                     this.state.tag_color +
                     ";font-size:" +
                     this.state.tag_fontsize +
                     "px;font-family:" +
-                    this.state.tag_font + ';font-style:' + this.state.tag_style) +
+                    this.state.tag_font +
+                    ";font-style:" +
+                    this.state.tag_style) +
                   '">{point.percentage:.1f} %</span>'
               }
             }
@@ -1073,14 +1115,18 @@ export default class Pieplot extends Component {
                     ";font-size:" +
                     this.state.class_fontsize +
                     "px;font-family:" +
-                    this.state.class_font + ';font-style:' + this.state.class_font_style) +
+                    this.state.class_font +
+                    ";font-style:" +
+                    this.state.class_font_style) +
                   '">{point.name}:</span> <span style="' +
                   ("fill:" +
                     this.state.tag_color +
                     ";font-size:" +
                     this.state.tag_fontsize +
                     "px;font-family:" +
-                    this.state.tag_font + ';font-style:' + this.state.tag_style) +
+                    this.state.tag_font +
+                    ";font-style:" +
+                    this.state.tag_style) +
                   '">{point.percentage:.1f} %</span>'
               }
             }
@@ -1109,14 +1155,18 @@ export default class Pieplot extends Component {
                     ";font-size:" +
                     this.state.class_fontsize +
                     "px;font-family:" +
-                    this.state.class_font + ';font-style:' + this.state.class_font_style) +
+                    this.state.class_font +
+                    ";font-style:" +
+                    this.state.class_font_style) +
                   '">{point.name}:</span> <span style="' +
                   ("fill:" +
                     this.state.tag_color +
                     ";font-size:" +
                     this.state.tag_fontsize +
                     "px;font-family:" +
-                    this.state.tag_font + ';font-style:' + this.state.tag_style ) +
+                    this.state.tag_font +
+                    ";font-style:" +
+                    this.state.tag_style) +
                   '">{point.percentage:.1f} %</span>'
               }
             }
@@ -1146,7 +1196,7 @@ export default class Pieplot extends Component {
               color: this.state.legend_label_color,
               fontFamily: this.state.legend_label_font,
               fontStyle: this.state.legend_label_style,
-              fontSize: this.state.legend_label_fontsize + 'px'
+              fontSize: this.state.legend_label_fontsize + "px"
             }
           }
         });
@@ -1156,25 +1206,28 @@ export default class Pieplot extends Component {
   };
 
   legendFont = (value, name) => {
-    this.setState({
-      [name]: value
-    }, () => {
-      this.chartInstance.update({
-        legend: {
-          align: this.state.align,
-          layout: this.state.layout,
-          verticalAlign: this.state.verticalAlign,
-          itemStyle: {
-            color: this.state.legend_label_color,
-            fontFamily: this.state.legend_label_font,
-            fontStyle: this.state.legend_label_style,
-            fontSize: this.state.legend_label_fontsize + 'px'
+    this.setState(
+      {
+        [name]: value
+      },
+      () => {
+        this.chartInstance.update({
+          legend: {
+            align: this.state.align,
+            layout: this.state.layout,
+            verticalAlign: this.state.verticalAlign,
+            itemStyle: {
+              color: this.state.legend_label_color,
+              fontFamily: this.state.legend_label_font,
+              fontStyle: this.state.legend_label_style,
+              fontSize: this.state.legend_label_fontsize + "px"
+            }
           }
-        }
-      });
-      this.updateFn();
-    })
-  }
+        });
+        this.updateFn();
+      }
+    );
+  };
 
   // 花瓣图参数
   paramsFn = () => {
@@ -1191,7 +1244,9 @@ export default class Pieplot extends Component {
       show_legend_pos: this.state.show_legend_pos,
       show_class_set: JSON.stringify(this.state.show_class_set),
       class_font: this.state.show_class_set ? this.state.class_font : "",
-      class_font_style: this.state.show_class_set ? this.state.class_font_style : "",
+      class_font_style: this.state.show_class_set
+        ? this.state.class_font_style
+        : "",
       class_fontsize: this.state.show_class_set
         ? this.state.class_fontsize
         : "14",
@@ -1287,7 +1342,7 @@ export default class Pieplot extends Component {
     } else {
       params = this.paramsFn();
     }
-    handleFetchPostJson(cloudApi.PiePlot_other, params).then(res => {
+    handleFetchPostJson(cloudApi.PiePlot, params).then(res => {
       if (res.data.code === 2000) {
         this.setState({
           project_id: res.data.project_id
@@ -1314,9 +1369,9 @@ export default class Pieplot extends Component {
             error: "文件格式不正确！"
           });
           return false;
-        } else if (file.size / 1024 / 1024 > 2) {
+        } else if (file.size / 1024 / 1024 > 50) {
           this.setState({
-            error: "文件最大不超过2M！"
+            error: "文件最大不超过50M！"
           });
           return false;
         }
@@ -1493,7 +1548,6 @@ export default class Pieplot extends Component {
                       </div>
                     </div>
                   </div>
-                 
                 </ItemListContainer>
 
                 {/* 主标题设置 */}
@@ -1748,14 +1802,14 @@ export default class Pieplot extends Component {
                     <div className="colpick-move colpick-move-resize tag-number-color-colpick"></div>
                   </div>
                 </ItemListContainer>
-                <LegendSet 
-                 legendState={this.state.legendState}
-                 diagramFn={this.diagramFn}
-                 chartOpen={this.chartOpen}
+                <LegendSet
+                  legendState={this.state.legendState}
+                  diagramFn={this.diagramFn}
+                  chartOpen={this.chartOpen}
                 />
-                <ItemListContainer  tips={this.state.legendState}>
-                   {/* 显示图注 */}
-                   <div className="legend showlegend legend-show">
+                <ItemListContainer tips={this.state.legendState}>
+                  {/* 显示图注 */}
+                  <div className="legend showlegend legend-show">
                     <div className="legend-item1">显示图注</div>
                     <div className="legend-item2">
                       <Radio.Group
@@ -1791,14 +1845,16 @@ export default class Pieplot extends Component {
                       </Radio.Group>
                     </div>
                   </div>
-                   {/* 显示数值标签 */}
-                   <div className="third-title">标签样式</div>
+                  {/* 显示数值标签 */}
+                  <div className="third-title">标签样式</div>
                   {/* 字体 */}
                   <div className="family">
                     <div className="family-item1">字体</div>
                     <Select
                       value={this.state.legend_label_font}
-                      onChange={value => this.legendFont(value, 'legend_label_font')}
+                      onChange={value =>
+                        this.legendFont(value, "legend_label_font")
+                      }
                       className="family-item2"
                     >
                       {this.state.maintitleFont.map(val => (
@@ -1810,7 +1866,9 @@ export default class Pieplot extends Component {
                     <div className="family-item1">字形</div>
                     <Select
                       value={this.state.legend_label_style}
-                      onChange={value => this.legendFont(value, 'legend_label_style')}
+                      onChange={value =>
+                        this.legendFont(value, "legend_label_style")
+                      }
                       className="family-item2"
                     >
                       {fontStyleArr.map(value => (
@@ -1823,7 +1881,9 @@ export default class Pieplot extends Component {
                     <div className="size-item1">字号</div>
                     <Select
                       value={this.state.legend_label_fontsize}
-                      onChange={value => this.legendFont(value, 'legend_label_fontsize')}
+                      onChange={value =>
+                        this.legendFont(value, "legend_label_fontsize")
+                      }
                       className="size-item2"
                     >
                       {fontSizeArr.map(value => (

@@ -177,7 +177,6 @@ export default {
   task_state: "imdiv/task_state/", // 分析任务状况汇总
   task_polling: "imdiv/task_polling/", // 分析任务轮询
   trans_task_state: "trans/monitor/task_state/", // 转录组轮询
-  // del_record: "imdiv/del_record/" // 删除分析记录
   dashboard: "plottool/dashboard/", // 获取绘图工具数据
   thumbs_up: "plottool/dashboard/thumbs_up/", // 点赞接口
   tool_link: "doc/tool_link/", // 根据绘图工具名称获取帮助文档链接

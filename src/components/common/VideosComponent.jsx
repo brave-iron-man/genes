@@ -13,7 +13,6 @@ import { unitConversion, storageFn } from "../../utils/utils";
 import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
 const yunbeiImg = require("../../image/not_signed.png");
 import "../../style/videosComponent";
-import NestBarPlot from "../plot/NestBarPlot";
 
 // 单个视频
 class SingleVideo extends Component {

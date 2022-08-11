@@ -343,7 +343,7 @@ export default class Pcaplot extends Component {
 
   //示例文件
   sampleFn = isFontweight => {
-    handleFetchGet(cloudApi.PCAPlot_other).then(res => {
+    handleFetchGet(cloudApi.PCAPlot).then(res => {
       if (res.data.code === 2000) {
         if (this.ready) {
           var data = columnsData(res.data);
@@ -615,9 +615,9 @@ export default class Pcaplot extends Component {
         error: "文件格式不正确！"
       });
       return false;
-    } else if (file.size / 1024 / 1024 > 2) {
+    } else if (file.size / 1024 / 1024 > 50) {
       this.setState({
-        error: "文件最大不超过2M！"
+        error: "文件最大不超过50M！"
       });
       return false;
     }
@@ -742,7 +742,7 @@ export default class Pcaplot extends Component {
       submitState: 1,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson(cloudApi.PCAPlot_other, this.paramsFn())
+    handleFetchPostJson(cloudApi.PCAPlot, this.paramsFn())
       .then(res => {
         if (res.data.code !== 2000) {
           this.setState({
@@ -799,7 +799,7 @@ export default class Pcaplot extends Component {
       this.paramsFn()
     );
 
-    handleFetchPut(cloudApi.PCAPlot_other, params)
+    handleFetchPut(cloudApi.PCAPlot, params)
       .then(res => {
         if (res.data.code === 2000) {
           if (this.ready) {
@@ -844,9 +844,9 @@ export default class Pcaplot extends Component {
             error: "文件格式不正确！"
           });
           return false;
-        } else if (file.size / 1024 / 1024 > 2) {
+        } else if (file.size / 1024 / 1024 > 50) {
           this.setState({
-            error: "文件最大不超过2M！"
+            error: "文件最大不超过50M！"
           });
           return false;
         }

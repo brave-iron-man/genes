@@ -135,7 +135,7 @@ class AbundanceComponent extends Component {
   }
 
   sampleFn = index => {
-    handleFetchGet(cloudApi.InteAbundancePlot_other).then(res => {
+    handleFetchGet(cloudApi.InteAbundancePlot).then(res => {
       if (res.data.code === 2000) {
         var data = columnsData(res.data);
         this.setState({
@@ -345,13 +345,8 @@ class AbundanceComponent extends Component {
   };
 
   drawChartMethod = () => {
-    const {
-      chartParam,
-      themeParam,
-      xaxisParam,
-      yaxisParam,
-      abundanceData
-    } = this.state;
+    const { chartParam, themeParam, xaxisParam, yaxisParam, abundanceData } =
+      this.state;
     Highcharts.setOptions({
       lang: {
         viewFullscreen: "全屏显示",
@@ -363,8 +358,8 @@ class AbundanceComponent extends Component {
       }
     });
 
-    const dafaultMenuItem = Highcharts.getOptions().exporting.buttons
-      .contextButton.menuItems;
+    const dafaultMenuItem =
+      Highcharts.getOptions().exporting.buttons.contextButton.menuItems;
 
     this.Highcharts = Highcharts.chart("highcharts-box", {
       chart: {
@@ -484,7 +479,7 @@ class AbundanceComponent extends Component {
     } else {
       params = this.paramsFn();
     }
-    handleFetchPostJson(cloudApi.InteAbundancePlot_other, params).then(res => {
+    handleFetchPostJson(cloudApi.InteAbundancePlot, params).then(res => {
       if (res.data.code === 2000) {
         this.state.project_id = res.data.project_id;
         this.chartOpen = true;
@@ -507,13 +502,8 @@ class AbundanceComponent extends Component {
   }, 800);
 
   paramsFn = () => {
-    const {
-      chartParam,
-      themeParam,
-      xaxisParam,
-      yaxisParam,
-      plot_file_path
-    } = this.state;
+    const { chartParam, themeParam, xaxisParam, yaxisParam, plot_file_path } =
+      this.state;
     const params = Object.assign(
       {},
       chartParam,
@@ -658,9 +648,9 @@ class AbundanceComponent extends Component {
             error: "文件格式不正确！"
           });
           return false;
-        } else if (file.size / 1024 / 1024 > 2) {
+        } else if (file.size / 1024 / 1024 > 50) {
           this.setState({
-            error: "文件最大不超过2M！"
+            error: "文件最大不超过50M！"
           });
           return false;
         }

@@ -15,7 +15,7 @@ import {
 } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
-import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
+import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
 import {
   AdjustmentListContainer,
   CommonSetList
@@ -38,7 +38,6 @@ import {
   dispersedColor,
   gradualColor
 } from "../../utils/tableMethods";
-import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import {
   handleFetchPostJson,
   handleFetchGet,
@@ -165,22 +164,14 @@ class DensityMap extends Component {
     super(...props);
     this.state = {
       project_id: "",
-      submitTxt: "提交绘图",
       updateTxt: "更新绘图",
       tab: 0,
       submitState: 0,
       updateState: 0,
       project_path: "",
-      cloudFile: false,
-      error: "",
       columns: [],
       data: [],
-      uploadState: false,
       plot_file_path: "",
-      isFontweight: false,
-      downloadUrl: "",
-      fileState: 0,
-      select: false,
       isDownload: true,
       tableVisible: false,
       chartState: false,
@@ -334,7 +325,6 @@ class DensityMap extends Component {
       isSpin: false,
       chartOpen: false
     };
-    this.timeOut = null;
   }
 
   componentDidMount() {
@@ -370,7 +360,7 @@ class DensityMap extends Component {
         let project_id = this.props.location.state.project_id;
         this.previewData(project_id);
       } else {
-        this.sampleFn(false);
+        this.sampleFn();
       }
     }
   }
@@ -542,14 +532,13 @@ class DensityMap extends Component {
             yaxisMainParam: yaxisMainParam,
             themeMainParam: themeMainParam,
             borderParam: borderParam,
-            isFontweight: true,
             plot_file_path: plot_file_path,
             data: table.data.length > 51 ? table.data.slice(0, 51) : table.data,
             group: resource.param_data.group == true ? "true" : "false",
             columns: table.columns,
             project_path: project_path + "?random=" + new Date().toUTCString(),
             download_obj: download_obj,
-            submitState: 2,
+            submitState: 1,
             updateState: 2,
             tab: 1,
             chartOpen: true,
@@ -567,92 +556,13 @@ class DensityMap extends Component {
       }
     });
   };
-  componentDidUpdate() {
-    if (this.state.cloudFile && this.props.args.path) {
-      this.setState(
-        {
-          cloudFile: false,
-          submitState: 0,
-          plot_file_path: this.props.args.path
-        },
-        () => {
-          this.getCloudData(this.props.args.path);
-        }
-      );
-    }
-  }
-
-  getCloudData = path => {
-    getShowTableResponse(path).then(res => {
-      let obj = getShowTable(res);
-      let group = "none";
-      let groupList = [];
-      let plainOptions = [],
-        checkedList = [],
-        hue_order = [],
-        chartParam = this.state.chartParam,
-        xaxisMainParam = this.state.xaxisMainParam,
-        yaxisMainParam = this.state.yaxisMainParam;
-      if (obj.columns.length == 3) {
-        group = "true";
-        xaxisMainParam.x_title = res.data.show_data[0][1];
-        yaxisMainParam.y_title = res.data.show_data[0][2];
-      } else {
-        group = "false";
-        xaxisMainParam.x_title = res.data.show_data[0][0];
-        yaxisMainParam.y_title = res.data.show_data[0][1];
-      }
-      if (group == "true") {
-        res.data.show_data.forEach(item => {
-          groupList.push(item[0]);
-        });
-        groupList.shift();
-        let newGroupList = [...new Set(groupList)];
-        newGroupList.forEach(item => {
-          let obj = {},
-            obj1 = {};
-          obj.name = item;
-          obj.checked = true;
-          obj1.name = item;
-          obj1.checked = true;
-          plainOptions.push(obj1);
-          checkedList.push(obj);
-          hue_order.push(item);
-        });
-        chartParam.hue_order = hue_order;
-      }
-
-      this.setState(
-        {
-          ...obj,
-          group: group,
-          checkedList: checkedList,
-          plainOptions: plainOptions,
-          chartParam: chartParam,
-          xaxisMainParam: xaxisMainParam,
-          yaxisMainParam: yaxisMainParam,
-          groupCheckAll:
-            group == "none" ? true : group == "false" ? true : false
-        },
-        () => {
-          this.timeOut = setTimeout(() => {
-            this.setState({
-              uploadState: false,
-              error: ""
-            });
-          }, 3000);
-        }
-      );
-    });
-  };
 
   componentWillUnmount() {
     removeColPickMethod();
     removeItem("DensityMap");
-    clearTimeout(this.timeOut);
   }
 
-  sampleFn = isFontweight => {
+  sampleFn = () => {
     this.setState({
       isSpin: true
     });
@@ -661,14 +571,12 @@ class DensityMap extends Component {
         isSpin: false
       });
       if (res.data.code === 2000) {
+        const { chartParam, xaxisMainParam, yaxisMainParam } = this.state;
         let group = "none";
         let groupList = [];
         let plainOptions = [],
           checkedList = [],
-          hue_order = [],
-          chartParam = this.state.chartParam,
-          xaxisMainParam = this.state.xaxisMainParam,
-          yaxisMainParam = this.state.yaxisMainParam;
+          hue_order = [];
         const data = res.data.file_data;
         const dataSource = dataReorganization(data.show_data);
         const download_obj = { png: "", pdf: "" };
@@ -702,14 +610,11 @@ class DensityMap extends Component {
         }
         this.setState({
           plot_file_path: data.data_path,
-          downloadUrl: data.data_path,
-          isFontweight: isFontweight,
           columns: dataSource.columns,
           data:
             dataSource.data.length > 51
               ? dataSource.data.slice(0, 51)
               : dataSource.data,
-          error: "",
           submitState: 0,
           group: group,
           project_path: res.data.plot_data,
@@ -723,11 +628,6 @@ class DensityMap extends Component {
             group == "none" ? true : group == "false" ? true : false,
           isDownload: false
         });
-      } else {
-        this.setState({
-          downloadUrl: "",
-          error: (res && res.data && res.data.message) || "示例文件出错啦"
-        });
       }
     });
   };
@@ -735,31 +635,6 @@ class DensityMap extends Component {
   tabFn = index => {
     this.setState({
       tab: index
-    });
-  };
-
-  fileTab = index => {
-    if (!getTokenFn() && index !== 3) {
-      return false;
-    } else if (index === 3) {
-      this.sampleFn(true);
-    }
-    if (index === 2) {
-      this.props.args.cloudFile(1);
-      this.setState({
-        cloudFile: true
-      });
-    }
-    this.setState({
-      fileState: index,
-      select: false
-    });
-  };
-
-  showUpload = () => {
-    this.setState({
-      select: !this.state.select,
-      error: ""
     });
   };
 
@@ -1313,7 +1188,6 @@ class DensityMap extends Component {
       plainOptions: stateValue.plainOptions,
       data: stateValue.data,
       columns: stateValue.columns,
-      fileState: stateValue.fileState,
       submitState: stateValue.submitState,
       project_path: stateValue.project_path,
       download_obj: stateValue.download_obj,
@@ -1325,16 +1199,9 @@ class DensityMap extends Component {
   };
 
   submitImg = () => {
-    if (!getTokenFn()) {
-      this.props.args.showPopup(1);
-      return false;
-    }
     let params = this.paramsFn();
     if (params.message) {
       message.warning(params.message);
-      return false;
-    }
-    if (this.state.submitState !== 0) {
       return false;
     }
     if (this.state.columnLength > 3) {
@@ -1343,8 +1210,7 @@ class DensityMap extends Component {
     }
 
     this.setState({
-      submitState: 1,
-      submitTxt: "绘图中...",
+      submitState: 2,
       isSpin: true
     });
     handleFetchPostJson(cloudApi.ComDensityPlot, params)
@@ -1355,8 +1221,7 @@ class DensityMap extends Component {
         if (res.data.code !== 2000) {
           this.setState({
             submitState: 0,
-            updateState: 0,
-            submitTxt: "提交绘图"
+            updateState: 0
           });
           message.warning(res.data.message);
         } else {
@@ -1370,9 +1235,8 @@ class DensityMap extends Component {
                 res.data.plot_data.png + "?random=" + new Date().toUTCString(),
               tab: 1,
               chartOpen: true,
-              submitState: 2,
+              submitState: 1,
               updateState: 2,
-              submitTxt: "提交绘图",
               download_obj: download_obj,
               project_id: res.data.project_id,
               isDownload: true
@@ -1386,8 +1250,7 @@ class DensityMap extends Component {
       .catch(() => {
         this.setState({
           submitState: 0,
-          updateState: 0,
-          submitTxt: "提交绘图"
+          updateState: 0
         });
       });
   };
@@ -1440,32 +1303,32 @@ class DensityMap extends Component {
     window.location.href = this.state.download_obj[value];
   };
 
-  callBackFile = (obj, success) => {
-    if (success) {
-      const dataSource = dataReorganization(obj.show_data);
-      if (dataSource.columns.length > 3) {
-        message.warning("上传的文件不能超过三列");
+  callBackFile = (obj, type, originData) => {
+    const { chartParam, xaxisMainParam, yaxisMainParam } = this.state;
+    if (type == obj) {
+      this.sampleFn();
+    } else {
+      if (obj.columns.length > 3) {
+        message.warning("文件不能超过三列");
         return false;
       }
+
       let group = "none";
       let groupList = [];
       let plainOptions = [],
         checkedList = [],
-        hue_order = [],
-        chartParam = this.state.chartParam,
-        xaxisMainParam = this.state.xaxisMainParam,
-        yaxisMainParam = this.state.yaxisMainParam;
-      if (obj.show_data[0].length == 3) {
+        hue_order = [];
+      if (originData.show_data[0].length == 3) {
         group = "true";
-        xaxisMainParam.x_title = obj.show_data[0][1];
-        yaxisMainParam.y_title = obj.show_data[0][2];
+        xaxisMainParam.x_title = originData.show_data[0][1];
+        yaxisMainParam.y_title = originData.show_data[0][2];
       } else {
         group = "false";
-        xaxisMainParam.x_title = obj.show_data[0][0];
-        yaxisMainParam.y_title = obj.show_data[0][1];
+        xaxisMainParam.x_title = originData.show_data[0][0];
+        yaxisMainParam.y_title = originData.show_data[0][1];
       }
       if (group == "true") {
-        obj.show_data.forEach(item => {
+        originData.show_data.forEach(item => {
           groupList.push(item[0]);
         });
         groupList.shift();
@@ -1484,40 +1347,19 @@ class DensityMap extends Component {
         chartParam.hue_order = hue_order;
       }
 
-      this.setState(
-        {
-          submitState: 0,
-          data:
-            dataSource.data.length > 51
-              ? dataSource.data.slice(0, 51)
-              : dataSource.data,
-          uploadState: true,
-          columns: dataSource.columns,
-          plot_file_path: obj.file_save_path,
-          isFontweight: true,
-          error: "文件上传成功",
-          columnLength: dataSource.columns.length,
-          group: group,
-          checkedList: checkedList,
-          plainOptions: plainOptions,
-          chartParam: chartParam,
-          xaxisMainParam: xaxisMainParam,
-          yaxisMainParam: yaxisMainParam,
-          groupCheckAll:
-            group == "none" ? true : group == "false" ? true : false
-        },
-        () => {
-          this.timeOut = setTimeout(() => {
-            this.setState({
-              error: "",
-              uploadState: false
-            });
-          }, 3000);
-        }
-      );
-    } else {
       this.setState({
-        error: obj.error
+        submitState: 0,
+        data: obj.data,
+        columns: obj.columns,
+        plot_file_path: obj.file_save_path,
+        columnLength: obj.columns.length,
+        group: group,
+        checkedList: checkedList,
+        plainOptions: plainOptions,
+        chartParam: chartParam,
+        xaxisMainParam: xaxisMainParam,
+        yaxisMainParam: yaxisMainParam,
+        groupCheckAll: group == "none" ? true : group == "false" ? true : false
       });
     }
   };
@@ -1534,16 +1376,10 @@ class DensityMap extends Component {
       submitState,
       updateState,
       updateTxt,
-      submitTxt,
       project_path,
-      error,
       columns,
       data,
-      uploadState,
       plot_file_path,
-      isFontweight,
-      fileState,
-      select,
       chartParam,
       borderParam,
       themeMainParam,
@@ -1564,7 +1400,10 @@ class DensityMap extends Component {
       xaxisBorderState,
       yaxisBorderState,
       legendState,
-      downloadUrl
+      tableVisible,
+      indeterminate,
+      checkAll,
+      groupCheckAll
     } = this.state;
     const downMenu = (
       <Menu>
@@ -1614,31 +1453,22 @@ class DensityMap extends Component {
 
           <div className="plot-content-item2">
             <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
-            <UploadfileComponentOther
+            <ReconstructionUploadComponent
               tab={tab}
-              downloadUrl={downloadUrl}
               plot_file_path={plot_file_path}
-              showUpload={this.showUpload}
-              select={select}
-              fileTab={this.fileTab}
               callBackFile={this.callBackFile}
-              fileState={fileState}
-              uploadState={uploadState}
-              error={error}
               columns={columns}
               data={data}
               submitState={submitState}
-              submitTxt={submitTxt}
               submitImg={this.submitImg}
-              isFontweight={isFontweight}
-              isCorrelation={true}
-              isDensityMap={true}
+              args={this.props.args}
+              isModalTable={true}
               onCancel={() => this.selectChange(true)}
             />
 
             <Modal
               title="示例数据"
-              visible={this.state.tableVisible}
+              visible={tableVisible}
               centered={true}
               footer={null}
               onCancel={() => this.selectChange(false)}
@@ -1768,10 +1598,10 @@ class DensityMap extends Component {
                     分组选择
                   </div>
                   <Checkbox
-                    indeterminate={this.state.indeterminate}
+                    indeterminate={indeterminate}
                     onChange={value => this.onCheckAllChange(value)}
-                    checked={this.state.checkAll}
-                    disabled={this.state.groupCheckAll}
+                    checked={checkAll}
+                    disabled={groupCheckAll}
                   >
                     全选
                   </Checkbox>

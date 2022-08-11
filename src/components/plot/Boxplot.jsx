@@ -378,7 +378,7 @@ export default class Boxplot extends Component {
 
   //示例文件
   sampleFn = isFontweight => {
-    handleFetchGet(cloudApi.BoxPlot_other).then(res => {
+    handleFetchGet(cloudApi.BoxPlot).then(res => {
       if (res.data.code === 2000) {
         if (this.ready) {
           var data = columnsData(res.data);
@@ -678,7 +678,7 @@ export default class Boxplot extends Component {
       submitState: 1,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson(cloudApi.BoxPlot_other, {
+    handleFetchPostJson(cloudApi.BoxPlot, {
       ...this.paramsFn(),
       bp_color: bpColor[this.state.bp_color]
     }).then(res => {
@@ -688,7 +688,6 @@ export default class Boxplot extends Component {
           updateState: 0,
           submitTxt: "提交绘图"
         });
-        this.props.args.notifyFn(1, res.data.message);
       } else {
         if (this.ready) {
           storageFn("tab", 1);
@@ -730,7 +729,7 @@ export default class Boxplot extends Component {
         bp_color: bpColor[this.state.bp_color]
       }
     );
-    handleFetchPut(cloudApi.BoxPlot_other, params).then(res => {
+    handleFetchPut(cloudApi.BoxPlot, params).then(res => {
       if (res.data.code === 2000) {
         if (this.ready) {
           var d = new Date();
@@ -774,9 +773,9 @@ export default class Boxplot extends Component {
             error: "文件格式不正确！"
           });
           return false;
-        } else if (file.size / 1024 / 1024 > 2) {
+        } else if (file.size / 1024 / 1024 > 50) {
           this.setState({
-            error: "文件最大不超过2M！"
+            error: "文件最大不超过50M！"
           });
           return false;
         }

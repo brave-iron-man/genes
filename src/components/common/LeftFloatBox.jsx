@@ -1,5 +1,4 @@
 import React, { Component } from "react";
-import $ from "jquery";
 import { history } from "./../../App";
 import { IconFontSymbol, IconFont } from "./../common/IconFontComponent";
 import "./../../style/leftFloatBox.less";
@@ -14,13 +13,10 @@ export default class LeftFloatBox extends Component {
       subQrcodeStyle,
       subtelphoneStyle,
       subFeedbackStyle,
-      backTopStyle,
       boxStyle,
       qrcode,
       telphone,
-      feedback,
-      backTop,
-      backTopScroll
+      feedback
     } = this.props;
     return (
       <div className="left-float-box-component" style={boxStyle}>
@@ -119,23 +115,6 @@ export default class LeftFloatBox extends Component {
             <div className="lfb-component-feedbackhover" style={fdTooltipStyle}>
               <IconFontSymbol icon="icon-fankui1" style={{ fontSize: 90 }} />
             </div>
-          </div>
-          <div
-            style={backTopStyle}
-            className={`lfb-component-top ${
-              backTopScroll ? "" : " lfb-component-opactiy"
-            } ${backTop ? " hide" : ""}`}
-            onClick={() => {
-              if (!backTopScroll) return;
-              $("html, body").animate(
-                {
-                  scrollTop: 0
-                },
-                500
-              );
-            }}
-          >
-            <IconFont icon="icon-fanhui" style={{ fontSize: 30 }} />
           </div>
         </div>
       </div>

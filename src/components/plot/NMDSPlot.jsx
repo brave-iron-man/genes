@@ -296,7 +296,7 @@ export default class NMDSPlot extends Component {
 
   //示例文件
   sampleFn = index => {
-    handleFetchGet(cloudApi.NMDSPlot_other)
+    handleFetchGet(cloudApi.NMDSPlot)
       .then(res => {
         if (res.data.code === 2000) {
           if (this.ready) {
@@ -535,9 +535,9 @@ export default class NMDSPlot extends Component {
         error: "文件格式不正确！"
       });
       return false;
-    } else if (file.size / 1024 / 1024 > 2) {
+    } else if (file.size / 1024 / 1024 > 50) {
       this.setState({
-        error: "文件最大不超过2M！"
+        error: "文件最大不超过50M！"
       });
       return false;
     }
@@ -660,7 +660,7 @@ export default class NMDSPlot extends Component {
       submitState: 1,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson(cloudApi.NMDSPlot_other, this.paramsFn())
+    handleFetchPostJson(cloudApi.NMDSPlot, this.paramsFn())
       .then(res => {
         if (res.data.code !== 2000) {
           this.setState({
@@ -717,7 +717,7 @@ export default class NMDSPlot extends Component {
       { project_path: this.state.project_path },
       this.paramsFn()
     );
-    handleFetchPut(cloudApi.NMDSPlot_other, params).then(res => {
+    handleFetchPut(cloudApi.NMDSPlot, params).then(res => {
       if (res.data.code === 2000) {
         if (this.ready) {
           var d = new Date();
@@ -761,9 +761,9 @@ export default class NMDSPlot extends Component {
             error: "文件格式不正确！"
           });
           return false;
-        } else if (file.size / 1024 / 1024 > 2) {
+        } else if (file.size / 1024 / 1024 > 50) {
           this.setState({
-            error: "文件最大不超过2M！"
+            error: "文件最大不超过50M！"
           });
           return false;
         }

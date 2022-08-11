@@ -207,7 +207,7 @@ export default class ToggleableChordDiagram extends Component {
 
   // 示例接口
   sampleFn = type => {
-    handleFetchGet(cloudApi.ActiveChordPlot_other)
+    handleFetchGet(cloudApi.ActiveChordPlot)
       .then(({ data }) => {
         if (data.code === 2000) {
           let obj = {};
@@ -281,7 +281,7 @@ export default class ToggleableChordDiagram extends Component {
 
   // 结果预览
   resultPreview = id => {
-    handleFetchGet(`${cloudApi.ActiveChordPlot_other}/${id}`)
+    handleFetchGet(`${cloudApi.ActiveChordPlot}/${id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
           const dataObj = columnsData(data.data_file);
@@ -628,7 +628,7 @@ export default class ToggleableChordDiagram extends Component {
       submitState: 1,
       submitTxt: "绘图中..."
     });
-    handleFetchPostJson(cloudApi.ActiveChordPlot_other, {
+    handleFetchPostJson(cloudApi.ActiveChordPlot, {
       data_file: plot_file_path,
       plot_param: this.saveArg()
     })
@@ -675,7 +675,7 @@ export default class ToggleableChordDiagram extends Component {
   updateFn = () => {
     const { project_id, plot_data } = this.state;
     if (!project_id) return;
-    handleFetchPut(cloudApi.ActiveChordPlot_other, {
+    handleFetchPut(cloudApi.ActiveChordPlot, {
       project_id: project_id,
       plot_param: this.saveArg()
     })

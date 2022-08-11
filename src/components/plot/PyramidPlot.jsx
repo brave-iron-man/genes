@@ -3,7 +3,7 @@ import * as d3 from "d3";
 import { message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
-import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
+import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
 import {
   debounceOther,
   removeColPickMethod,
@@ -27,7 +27,6 @@ import {
   AdjustmentListContainer,
   CommonSetList
 } from "../common/plotCommon/AdjustmentContainer";
-import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import {
   handleFetchPostJson,
   handleFetchGet,
@@ -40,20 +39,12 @@ class PyramidPlot extends Component {
   constructor(...props) {
     super(...props);
     this.state = {
-      downloadUrl: "",
       project_id: "",
       tab: 0,
       plot_file_path: "",
-      select: false,
-      error: "",
-      cloudFile: false,
-      fileState: 0,
       submitState: 0,
-      uploadState: false,
       columns: [],
       data: [],
-      submitTxt: "提交绘图",
-      isFontweight: false,
       chartState: false,
       themeState: false,
       legendState: false,
@@ -104,7 +95,6 @@ class PyramidPlot extends Component {
       plot_data: [],
       chartOpen: false
     };
-    this.timeOut = null;
   }
 
   componentDidMount() {
@@ -129,13 +119,8 @@ class PyramidPlot extends Component {
   }
 
   previewData = project_id => {
-    let {
-      chartParam,
-      themeParam,
-      legendParam,
-      numberParam,
-      xaxisParam
-    } = this.state;
+    let { chartParam, themeParam, legendParam, numberParam, xaxisParam } =
+      this.state;
     let param = {
       chartParam: chartParam,
       themeParam: themeParam,
@@ -179,7 +164,6 @@ class PyramidPlot extends Component {
             columns: data.columns,
             tab: 1,
             chartOpen: true,
-            isFontweight: true,
             plot_data: plot_data
           },
           () => {
@@ -210,47 +194,12 @@ class PyramidPlot extends Component {
     }
   };
 
-  componentDidUpdate() {
-    if (this.state.cloudFile && this.props.args.path) {
-      this.setState(
-        {
-          cloudFile: false,
-          submitState: 0,
-          plot_file_path: this.props.args.path
-        },
-        () => {
-          this.getCloudData(this.props.args.path);
-        }
-      );
-    }
-  }
-
-  getCloudData = path => {
-    getShowTableResponse(path).then(res => {
-      let obj = getShowTable(res);
-      this.setState(
-        {
-          ...obj
-        },
-        () => {
-          this.timeOut = setTimeout(() => {
-            this.setState({
-              uploadState: false,
-              error: ""
-            });
-          }, 3000);
-        }
-      );
-    });
-  };
-
   componentWillUnmount() {
     removeColPickMethod();
     removeItem("PyramidPlot");
-    clearTimeout(this.timeOut);
   }
 
-  sampleFn = isFontweight => {
+  sampleFn = () => {
     handleFetchGet(cloudApi.PyramidDiagram).then(res => {
       if (res.data.code === 2000) {
         const data = res.data.data;
@@ -263,11 +212,8 @@ class PyramidPlot extends Component {
         this.setState(
           {
             plot_file_path: data.data_path,
-            downloadUrl: data.data_path,
-            isFontweight: isFontweight,
             columns: dataSource.columns,
             data: dataSource.data,
-            error: "",
             submitState: 0,
             plot_data: plot_data
           },
@@ -275,37 +221,7 @@ class PyramidPlot extends Component {
             this.resizeChange();
           }
         );
-      } else {
-        this.setState({
-          downloadUrl: "",
-          error: (res && res.data && res.data.message) || "示例文件出错啦"
-        });
       }
-    });
-  };
-
-  showUpload = () => {
-    this.setState({
-      select: !this.state.select,
-      error: ""
-    });
-  };
-
-  fileTab = index => {
-    if (!getTokenFn() && index !== 3) {
-      return false;
-    } else if (index === 3) {
-      this.sampleFn(true);
-    }
-    if (index === 2) {
-      this.props.args.cloudFile(1);
-      this.setState({
-        cloudFile: true
-      });
-    }
-    this.setState({
-      fileState: index,
-      select: false
     });
   };
 
@@ -324,13 +240,8 @@ class PyramidPlot extends Component {
   };
 
   formValueChange = (value, name, param, types) => {
-    const {
-      chartParam,
-      themeParam,
-      legendParam,
-      numberParam,
-      xaxisParam
-    } = this.state;
+    const { chartParam, themeParam, legendParam, numberParam, xaxisParam } =
+      this.state;
     if (param == "chartParam") {
       chartParam[name] = value;
       this.updateMethod(param, name);
@@ -449,13 +360,8 @@ class PyramidPlot extends Component {
   };
 
   colorSelectWrap = () => {
-    const {
-      themeParam,
-      legendParam,
-      chartParam,
-      numberParam,
-      xaxisParam
-    } = this.state;
+    const { themeParam, legendParam, chartParam, numberParam, xaxisParam } =
+      this.state;
     this.colorSelect(
       themeParam,
       "main_title_color",
@@ -573,16 +479,8 @@ class PyramidPlot extends Component {
   };
 
   submitImg = () => {
-    if (!getTokenFn()) {
-      this.props.args.showPopup(1);
-      return false;
-    }
-    if (this.state.submitState !== 0) {
-      return false;
-    }
     this.setState({
-      submitState: 2,
-      submitTxt: "绘图中..."
+      submitState: 2
     });
     handleFetchPostJson(cloudApi.PyramidDiagram, this.paramsFn(true)).then(
       res => {
@@ -591,7 +489,6 @@ class PyramidPlot extends Component {
           this.setState(
             {
               submitState: 1,
-              submitTxt: "提交绘图",
               tab: 1,
               chartOpen: true,
               project_id: res.data.project_id,
@@ -604,8 +501,7 @@ class PyramidPlot extends Component {
           );
         } else {
           this.setState({
-            submitState: 0,
-            submitTxt: "提交绘图"
+            submitState: 0
           });
           message.error(res.data.message);
         }
@@ -623,7 +519,6 @@ class PyramidPlot extends Component {
       legendParam: stateValue.legendParam,
       data: stateValue.data,
       columns: stateValue.columns,
-      fileState: stateValue.fileState,
       submitState: stateValue.submitState,
       project_id: stateValue.project_id,
       plot_file_path: stateValue.plot_file_path,
@@ -1130,33 +1025,15 @@ class PyramidPlot extends Component {
     });
   };
 
-  callBackFile = (obj, success) => {
-    if (success) {
-      const dataSource = dataReorganization(
-        obj.show_data.length > 51 ? obj.show_data.slice(0, 51) : obj.show_data
-      );
-      this.setState(
-        {
-          submitState: 0,
-          data: dataSource.data,
-          uploadState: true,
-          columns: dataSource.columns,
-          plot_file_path: obj.file_save_path,
-          isFontweight: true,
-          error: "文件上传成功"
-        },
-        () => {
-          this.timeOut = setTimeout(() => {
-            this.setState({
-              error: "",
-              uploadState: false
-            });
-          }, 3000);
-        }
-      );
+  callBackFile = (obj, type) => {
+    if (type == obj) {
+      this.sampleFn();
     } else {
       this.setState({
-        error: obj.error
+        submitState: 0,
+        data: obj.data,
+        columns: obj.columns,
+        plot_file_path: obj.file_save_path
       });
     }
   };
@@ -1165,15 +1042,9 @@ class PyramidPlot extends Component {
     const {
       tab,
       plot_file_path,
-      select,
-      error,
-      fileState,
-      uploadState,
       columns,
       data,
       submitState,
-      submitTxt,
-      isFontweight,
       chartParam,
       themeParam,
       numberParam,
@@ -1184,8 +1055,7 @@ class PyramidPlot extends Component {
       themeState,
       xaxisState,
       numberTagState,
-      legendState,
-      downloadUrl
+      legendState
     } = this.state;
 
     return (
@@ -1217,23 +1087,15 @@ class PyramidPlot extends Component {
           <div className="plot-content-item2">
             <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
 
-            <UploadfileComponentOther
+            <ReconstructionUploadComponent
               tab={tab}
-              downloadUrl={downloadUrl}
               plot_file_path={plot_file_path}
-              showUpload={this.showUpload}
-              select={select}
-              fileTab={this.fileTab}
               callBackFile={this.callBackFile}
-              fileState={fileState}
-              uploadState={uploadState}
-              error={error}
               columns={columns}
               data={data}
               submitState={submitState}
-              submitTxt={submitTxt}
               submitImg={this.submitImg}
-              isFontweight={isFontweight}
+              args={this.props.args}
             />
 
             <AdjustmentListContainer tab={tab}>

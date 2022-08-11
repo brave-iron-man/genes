@@ -5,7 +5,7 @@ import FunnelChartMethod from "../../utils/FunelChartMethod";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
-import UploadfileComponentOther from "../common/plotCommon/UploadfileComponentOther";
+import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
 import {
   debounceOther,
   removeColPickMethod,
@@ -36,7 +36,6 @@ import {
   handleFetchPut
 } from "../../request/request";
 import cloudApi from "../../fetch/newCloudPlot";
-import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import $ from "jquery";
 
 const imageTypeArr = [
@@ -64,20 +63,12 @@ class InteFunnelPlot extends Component {
   constructor(...props) {
     super(...props);
     this.state = {
-      downloadUrl: "",
       project_id: "",
       tab: 0,
       plot_file_path: "",
-      select: false,
-      error: "",
-      cloudFile: false,
-      fileState: 0,
       submitState: 0,
-      uploadState: false,
       columns: [],
       data: [],
-      submitTxt: "提交绘图",
-      isFontweight: false,
       chartState: false,
       xaxisState: false,
       tagState: false,
@@ -106,7 +97,6 @@ class InteFunnelPlot extends Component {
       chartOpen: false,
       old_obj: {}
     };
-    this.timeOut = null;
   }
 
   componentDidMount() {
@@ -172,7 +162,6 @@ class InteFunnelPlot extends Component {
             tab: 1,
             chartOpen: true,
             plot_data: plot_data,
-            isFontweight: true,
             project_id: project_id
           },
           () => {
@@ -233,44 +222,9 @@ class InteFunnelPlot extends Component {
     }
   };
 
-  componentDidUpdate() {
-    if (this.state.cloudFile && this.props.args.path) {
-      this.setState(
-        {
-          cloudFile: false,
-          submitState: 0,
-          plot_file_path: this.props.args.path
-        },
-        () => {
-          this.getCloudData(this.props.args.path);
-        }
-      );
-    }
-  }
-
-  getCloudData = path => {
-    getShowTableResponse(path).then(res => {
-      let obj = getShowTable(res);
-      this.setState(
-        {
-          ...obj
-        },
-        () => {
-          this.timeOut = setTimeout(() => {
-            this.setState({
-              uploadState: false,
-              error: ""
-            });
-          }, 3000);
-        }
-      );
-    });
-  };
-
   componentWillUnmount() {
     removeColPickMethod();
     removeItem("InteFunnelPlot");
-    clearTimeout(this.timeOut);
   }
 
   createChart = () => {
@@ -386,16 +340,8 @@ class InteFunnelPlot extends Component {
   };
 
   submitImg = () => {
-    if (!getTokenFn()) {
-      this.props.args.showPopup(1);
-      return false;
-    }
-    if (this.state.submitState !== 0) {
-      return false;
-    }
     this.setState({
-      submitState: 2,
-      submitTxt: "绘图中..."
+      submitState: 2
     });
 
     handleFetchPostJson(cloudApi.InteFunnelPlot, this.paramsFn(true)).then(
@@ -404,7 +350,6 @@ class InteFunnelPlot extends Component {
           this.setState(
             {
               submitState: 1,
-              submitTxt: "提交绘图",
               tab: 1,
               chartOpen: true,
               project_id: res.data.project_id,
@@ -417,8 +362,7 @@ class InteFunnelPlot extends Component {
           );
         } else {
           this.setState({
-            submitState: 0,
-            submitTxt: "提交绘图"
+            submitState: 0
           });
           message.error(res.data.message);
         }
@@ -445,7 +389,7 @@ class InteFunnelPlot extends Component {
     });
   });
 
-  sampleFn = isFontweight => {
+  sampleFn = () => {
     handleFetchGet(cloudApi.InteFunnelPlot).then(res => {
       if (res.data.code === 2000) {
         const plot_data = res.data.json.plot_data;
@@ -458,11 +402,8 @@ class InteFunnelPlot extends Component {
         this.setState(
           {
             plot_file_path: data.data_path,
-            downloadUrl: data.data_path,
-            isFontweight: isFontweight,
             columns: dataSource.columns,
             data: dataSource.data,
-            error: "",
             submitState: 0,
             plot_data: plot_data
           },
@@ -470,23 +411,13 @@ class InteFunnelPlot extends Component {
             this.resizeChange("color_name");
           }
         );
-      } else {
-        this.setState({
-          downloadUrl: "",
-          error: (res && res.data && res.data.message) || "示例文件出错啦"
-        });
       }
     });
   };
 
   paramsFn = submit => {
-    const {
-      chartParam,
-      xaxisParam,
-      tagParam,
-      plot_file_path,
-      project_id
-    } = this.state;
+    const { chartParam, xaxisParam, tagParam, plot_file_path, project_id } =
+      this.state;
     let params = {};
     params.plot_param = Object.assign({}, chartParam, xaxisParam, tagParam);
     if (submit) {
@@ -505,7 +436,6 @@ class InteFunnelPlot extends Component {
       tagParam: stateValue.tagParam,
       data: stateValue.data,
       columns: stateValue.columns,
-      fileState: stateValue.fileState,
       submitState: stateValue.submitState,
       project_id: stateValue.project_id,
       plot_data: stateValue.plot_data,
@@ -531,33 +461,15 @@ class InteFunnelPlot extends Component {
     });
   };
 
-  callBackFile = (obj, success) => {
-    if (success) {
-      const dataSource = dataReorganization(
-        obj.show_data.length > 51 ? obj.show_data.slice(0, 51) : obj.show_data
-      );
-      this.setState(
-        {
-          submitState: 0,
-          data: dataSource.data,
-          uploadState: true,
-          columns: dataSource.columns,
-          plot_file_path: obj.file_save_path,
-          isFontweight: true,
-          error: "文件上传成功"
-        },
-        () => {
-          this.timeOut = setTimeout(() => {
-            this.setState({
-              error: "",
-              uploadState: false
-            });
-          }, 3000);
-        }
-      );
+  callBackFile = (obj, type) => {
+    if (type == obj) {
+      this.sampleFn();
     } else {
       this.setState({
-        error: obj.error
+        submitState: 0,
+        data: obj.data,
+        columns: obj.columns,
+        plot_file_path: obj.file_save_path
       });
     }
   };
@@ -588,16 +500,9 @@ class InteFunnelPlot extends Component {
     const {
       tab,
       plot_file_path,
-      select,
-      error,
-      fileState,
-      uploadState,
-      downloadUrl,
       columns,
       data,
       submitState,
-      submitTxt,
-      isFontweight,
       chartParam,
       xaxisParam,
       tagParam,
@@ -657,23 +562,15 @@ class InteFunnelPlot extends Component {
           <div className="plot-content-item2">
             <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
 
-            <UploadfileComponentOther
+            <ReconstructionUploadComponent
               tab={tab}
-              downloadUrl={downloadUrl}
               plot_file_path={plot_file_path}
-              showUpload={this.showUpload}
-              select={select}
-              fileTab={this.fileTab}
               callBackFile={this.callBackFile}
-              fileState={fileState}
-              uploadState={uploadState}
-              error={error}
               columns={columns}
               data={data}
               submitState={submitState}
-              submitTxt={submitTxt}
               submitImg={this.submitImg}
-              isFontweight={isFontweight}
+              args={this.props.args}
             />
 
             <AdjustmentListContainer tab={tab}>

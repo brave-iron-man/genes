@@ -550,7 +550,7 @@ export default class MutualBoxplot extends Component {
 
   //示例文件
   sampleFn = index => {
-    handleFetchGet(cloudApi.MutuBoxPlot_other).then(res => {
+    handleFetchGet(cloudApi.MutuBoxPlot).then(res => {
       if (res.data.code === 2000) {
         if (this.ready) {
           var data = columnsData(res.data);
@@ -980,7 +980,7 @@ export default class MutualBoxplot extends Component {
     } else {
       params = this.paramsFn();
     }
-    handleFetchPostJson(cloudApi.MutuBoxPlot_other, params).then(res => {
+    handleFetchPostJson(cloudApi.MutuBoxPlot, params).then(res => {
       if (res.data.code === 2000) {
         this.saveArg();
         this.setState({
@@ -1006,9 +1006,9 @@ export default class MutualBoxplot extends Component {
             error: "文件格式不正确！"
           });
           return false;
-        } else if (file.size / 1024 / 1024 > 2) {
+        } else if (file.size / 1024 / 1024 > 50) {
           this.setState({
-            error: "文件最大不超过2M！"
+            error: "文件最大不超过50M！"
           });
           return false;
         }

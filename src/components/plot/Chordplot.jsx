@@ -210,8 +210,8 @@ export default class Chordplot extends Component {
       }
     });
     this.project_state = "successed";
-    var dafaultMenuItem = Highcharts.getOptions().exporting.buttons
-      .contextButton.menuItems;
+    var dafaultMenuItem =
+      Highcharts.getOptions().exporting.buttons.contextButton.menuItems;
     this.chartInstance = Highcharts.chart("highcharts-chord", {
       chart: {
         type: "dependencywheel"
@@ -395,7 +395,7 @@ export default class Chordplot extends Component {
 
   //示例文件
   sampleFn = index => {
-    handleFetchGet(cloudApi.ChordPlot_other)
+    handleFetchGet(cloudApi.ChordPlot)
       .then(res => {
         if (this.ready) {
           var data = columnsData(res.data);
@@ -618,9 +618,9 @@ export default class Chordplot extends Component {
         error: "文件格式不正确！"
       });
       return false;
-    } else if (file.size / 1024 / 1024 > 2) {
+    } else if (file.size / 1024 / 1024 > 50) {
       this.setState({
-        error: "文件最大不超过2M！"
+        error: "文件最大不超过50M！"
       });
       return false;
     }
@@ -760,7 +760,7 @@ export default class Chordplot extends Component {
     } else {
       params = this.paramsFn();
     }
-    handleFetchPostJson(cloudApi.ChordPlot_other, params)
+    handleFetchPostJson(cloudApi.ChordPlot, params)
       .then(res => {
         this.setState({
           project_id: res.data.project_id
@@ -785,9 +785,9 @@ export default class Chordplot extends Component {
             error: "文件格式不正确！"
           });
           return false;
-        } else if (file.size / 1024 / 1024 > 2) {
+        } else if (file.size / 1024 / 1024 > 50) {
           this.setState({
-            error: "文件最大不超过2M！"
+            error: "文件最大不超过50M！"
           });
           return false;
         }

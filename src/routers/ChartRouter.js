@@ -357,6 +357,7 @@ const AsyncVerticalGroupBarPlot = asyncComponent(() =>
 const AsyncGOEnrichFactor = asyncComponent(() =>
   import("../components/plot/GOEnrichFactor")
 );
+const AsyncDiffExp = asyncComponent(() => import("../components/plot/DiffExp"));
 
 class ChartRouter extends React.Component {
   render() {
@@ -582,9 +583,17 @@ class ChartRouter extends React.Component {
 
         <Route exact path="/chart/ChrCircos" component={AsyncChrCircos} />
         <Route exact path="/chart/CirHeatmap" component={AsyncCirHeatmap} />
-        <Route exact path="/chart/GroupCirHeatmap" component={AsyncGroupCirHeatmap} />  
-        <Route exact path="/chart/SpeciesCircos" component={AsyncSpeciesCircos} />  
-        <Route exact path="/chart/NetHeatmap" component={AsyncNetHeatmap} />  
+        <Route
+          exact
+          path="/chart/GroupCirHeatmap"
+          component={AsyncGroupCirHeatmap}
+        />
+        <Route
+          exact
+          path="/chart/SpeciesCircos"
+          component={AsyncSpeciesCircos}
+        />
+        <Route exact path="/chart/NetHeatmap" component={AsyncNetHeatmap} />
 
         <Route exact path="/chart/RingPlot" component={AsyncRingPlot} />
         <Route
@@ -681,6 +690,7 @@ class ChartRouter extends React.Component {
           path="/chart/GOEnrichFactor"
           component={AsyncGOEnrichFactor}
         />
+        <Route exact path="/chart/DiffExp" component={AsyncDiffExp} />
       </Switch>
     );
   }

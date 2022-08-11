@@ -261,7 +261,7 @@ class InteStripBarplot extends Component {
   }
 
   sampleFn = isFontweight => {
-    handleFetchGet(cloudApi.InteStripBarplot_other).then(res => {
+    handleFetchGet(cloudApi.InteStripBarplot).then(res => {
       if (res.data.code === 2000) {
         const data = columnsData(res.data);
         const dataSource_chart = dataConversion(res.data.plot_data.dataSource);
@@ -535,7 +535,7 @@ class InteStripBarplot extends Component {
     } else {
       params = this.paramsFn();
     }
-    handleFetchPostJson(cloudApi.InteStripBarplot_other, params).then(res => {
+    handleFetchPostJson(cloudApi.InteStripBarplot, params).then(res => {
       if (res.data.code === 2000) {
         this.state.project_id = res.data.project_id;
         this.setState(
@@ -1331,9 +1331,9 @@ class InteStripBarplot extends Component {
             error: "文件格式不正确！"
           });
           return false;
-        } else if (file.size / 1024 / 1024 > 2) {
+        } else if (file.size / 1024 / 1024 > 50) {
           this.setState({
-            error: "文件最大不超过2M！"
+            error: "文件最大不超过50M！"
           });
           return false;
         }

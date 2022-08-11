@@ -468,69 +468,66 @@ export default class PieNetwork extends Component {
   };
   //示例文件
   sampleFn = (type, allow) => {
-    handleFetchGet(cloudApi.PieNetWorkPlot_other + "?plot_type=" + type).then(
-      res => {
-        if (res.data.code === 2000) {
-          if (this.ready) {
-            if (allow) {
-              this.setState(() => ({
-                imgUrl: res.data.sample_png_path
-              }));
-            }
+    handleFetchGet(cloudApi.PieNetWorkPlot + "?plot_type=" + type).then(res => {
+      if (res.data.code === 2000) {
+        if (this.ready) {
+          if (allow) {
             this.setState(() => ({
-              submitState: 0,
-              project_path: res.data.sample_png_path
+              imgUrl: res.data.sample_png_path
             }));
-            var data = columnsData(res.data);
-            if (type === "data") {
-              this.setState(() => ({
-                errorData: "",
-                downloadUrl_data: res.data.sample_file_path,
-                datumData: data.data,
-                datumColumns: data.columns,
-                data_file: res.data.sample_file_path,
-                isFontweight1: !allow
-              }));
-            } else if (type === "group") {
-              this.setState(() => ({
-                errorGroup: "",
-                downloadUrl_group: res.data.sample_file_path,
-                groupData: data.data,
-                groupColumns: data.columns,
-                group_file: res.data.sample_file_path,
-                isFontweight2: !allow
-              }));
-            } else {
-              this.setState(() => ({
-                errorNetwork: "",
-                downloadUrl_net: res.data.sample_file_path,
-                networkData: data.data,
-                networkColumns: data.columns,
-                network_file: res.data.sample_file_path,
-                isFontweight3: !allow
-              }));
-            }
           }
-        } else {
+          this.setState(() => ({
+            submitState: 0,
+            project_path: res.data.sample_png_path
+          }));
+          var data = columnsData(res.data);
           if (type === "data") {
             this.setState(() => ({
-              errorData:
-                (res && res.data && res.data.message) || "示例文件出错啦"
+              errorData: "",
+              downloadUrl_data: res.data.sample_file_path,
+              datumData: data.data,
+              datumColumns: data.columns,
+              data_file: res.data.sample_file_path,
+              isFontweight1: !allow
             }));
           } else if (type === "group") {
             this.setState(() => ({
-              errorGroup:
-                (res && res.data && res.data.message) || "示例文件出错啦"
+              errorGroup: "",
+              downloadUrl_group: res.data.sample_file_path,
+              groupData: data.data,
+              groupColumns: data.columns,
+              group_file: res.data.sample_file_path,
+              isFontweight2: !allow
             }));
           } else {
             this.setState(() => ({
-              errorNetwork:
-                (res && res.data && res.data.message) || "示例文件出错啦"
+              errorNetwork: "",
+              downloadUrl_net: res.data.sample_file_path,
+              networkData: data.data,
+              networkColumns: data.columns,
+              network_file: res.data.sample_file_path,
+              isFontweight3: !allow
             }));
           }
         }
+      } else {
+        if (type === "data") {
+          this.setState(() => ({
+            errorData: (res && res.data && res.data.message) || "示例文件出错啦"
+          }));
+        } else if (type === "group") {
+          this.setState(() => ({
+            errorGroup:
+              (res && res.data && res.data.message) || "示例文件出错啦"
+          }));
+        } else {
+          this.setState(() => ({
+            errorNetwork:
+              (res && res.data && res.data.message) || "示例文件出错啦"
+          }));
+        }
       }
-    );
+    });
   };
 
   // 图标数据
@@ -751,8 +748,8 @@ export default class PieNetwork extends Component {
     if (arr.indexOf(name) === -1) {
       this.uploadErr("文件格式不正确！");
       return false;
-    } else if (file.size / 1024 / 1024 > 2) {
-      this.uploadErr("文件最大不超过2M！");
+    } else if (file.size / 1024 / 1024 > 50) {
+      this.uploadErr("文件最大不超过50M！");
       return false;
     }
   };
@@ -956,7 +953,7 @@ export default class PieNetwork extends Component {
       submitState: 1,
       submitTxt: "绘图中..."
     }));
-    handleFetchPostJson(cloudApi.PieNetWorkPlot_other, this.paramsFn())
+    handleFetchPostJson(cloudApi.PieNetWorkPlot, this.paramsFn())
       .then(res => {
         if (res.data.code !== 2000) {
           this.setState(() => ({
@@ -1014,7 +1011,7 @@ export default class PieNetwork extends Component {
       { project_path: this.state.project_path },
       this.paramsFn()
     );
-    handleFetchPut(cloudApi.PieNetWorkPlot_other, params).then(res => {
+    handleFetchPut(cloudApi.PieNetWorkPlot, params).then(res => {
       if (res.data.code === 2000) {
         if (this.ready) {
           var d = new Date();
@@ -1105,8 +1102,8 @@ export default class PieNetwork extends Component {
         if (arr.indexOf(name) === -1) {
           this.uploadErr("文件格式不正确！");
           return false;
-        } else if (file.size / 1024 / 1024 > 2) {
-          this.uploadErr("文件最大不超过2M！");
+        } else if (file.size / 1024 / 1024 > 50) {
+          this.uploadErr("文件最大不超过50M！");
           return false;
         }
       },
