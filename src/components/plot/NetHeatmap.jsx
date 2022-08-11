@@ -2,7 +2,7 @@ import React, { Component } from "react";
 import { Collapse, Icon, message, Spin } from "antd";
 import Zmage from "react-zmage";
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
-import { cloudPlotMsgSuccess } from "../../utils/utils";
+import { cloudPlotMsgSuccess, fontSize, reD } from "../../utils/utils";
 
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import {
@@ -18,6 +18,7 @@ import {
     TableModal,
     SelectNode,
     NodeSizeInput,
+    RelationModal,
     SelectComponent,
     TooltipComponent,
     SingleCheckbox,
@@ -50,6 +51,7 @@ import { discreteColors_first, discreateColorIconSpecies, gradientColor_second }
 import { history } from "../../App";          //忘记这个会导致提交失败
 import $ from "jquery";
 import LoginInfo from "../common/LoginInfo";
+import { color } from "highcharts";
 
 const { Panel } = Collapse;
 
@@ -253,6 +255,7 @@ const legendpositionArr = [
         value: "right"
     },
 ]
+
 export default class CirHeatmap extends Component {
     state = {
         tab: 0,
@@ -288,6 +291,86 @@ export default class CirHeatmap extends Component {
         plotImg: "",
         downloadUrl: {},
         submitStatus: true,
+
+        specSelect: [
+            {
+                group: 'AA',
+                checked: true,
+                children: [
+                    {
+                        label: 'aa'
+                    },
+                    {
+                        label: 'bb'
+                    },
+                    {
+                        label: 'cc'
+                    },
+                ]
+            },
+            {
+                group: 'BB',
+                checked: true,
+                children: [
+                    {
+                        label: 'aa'
+                    },
+                    {
+                        label: 'bb'
+                    },
+                    {
+                        label: 'cc'
+                    },
+                ]
+            },
+        ],
+        specSelectList: [
+            {
+                label: '11',
+                checked: true,
+            },
+            {
+                label: '22',
+                checked: true,
+            },
+            {
+                label: '11',
+                checked: false,
+            },
+            {
+                label: '22',
+                checked: true,
+            },
+            {
+                label: '11',
+                checked: false,
+            },
+            {
+                label: '22',
+                checked: true,
+            },
+            {
+                label: '11',
+                checked: true,
+            },
+            {
+                label: '1111',
+                checked: true,
+            },
+
+            {
+                label: '1111',
+                checked: true,
+            },
+
+            {
+                label: '11111',
+                checked: true,
+            },
+
+
+        ],
+        relationVisible: false,
 
         spec_dist_method: "bray",//丰度算法
         env_scale: "FALSE",//是否标准化
@@ -473,7 +556,7 @@ export default class CirHeatmap extends Component {
                             plotImg:
                                 data.sample_data.png.preview + "?random=" + new Date().getTime()
                         };
-                        
+
                     }
                     obj.submitState = 0;
                     obj.sample_path = data.env_data.data_path;
@@ -498,7 +581,7 @@ export default class CirHeatmap extends Component {
                 let disappear = {};
                 if (data.code === 2000) {
                     let dataObj = columnsData({
-                        show_data: data.env_data
+                        show_data: data.show_data
                     });
                     stateObj = {
                         submitState: 0,
@@ -870,19 +953,40 @@ export default class CirHeatmap extends Component {
         });
     };
 
+    clickChange = (key, value, type, inputValue) => {
+        console.log(key, value, type);
+        let obj = {};
+        let { specSelect, specSelectList } = this.state;
 
-    // 图标类型
-    // selectChartChange = (bool, index) => {
-    //     let { iconArr } = this.state;
-    //     iconArr.forEach(item => {
-    //         item.checked = false;
-    //     });
-    //     iconArr[index].checked = true;
-    //     this.setState({
-    //         iconArr,
-    //         type: iconArr[index].type
-    //     });
-    // };
+        if (type === 'specSelect' || type === 'specSelectList') {
+            this.state[type][key].checked = !value;
+            obj[type] = this.state[type];
+        } else if (key === 'del') {
+            specSelect = specSelect.filter(item => item.checked === false);
+            obj.specSelect = specSelect;
+        } else if (key === 'plus') {
+            this.state.relationVisible = true;
+        } else if (key === 'relationVisible') {
+            obj[key] = value;
+            if (type === 'ok') {
+                let arr = specSelectList.filter(item => item.checked === true);
+                console.log(arr);
+                console.log(specSelect);
+                specSelect.push({
+                    group: inputValue,
+                    checked: true,
+                    children: arr
+                })
+                obj.specSelect = specSelect;
+            }
+            specSelectList.forEach(item => {
+                item.checked = false;
+            });
+            obj.specSelectList = specSelectList;
+        }
+        this.setState(obj)
+
+    }
 
     inputChange = (value, name) => {
         // console.log(value, name)
@@ -1003,6 +1107,11 @@ export default class CirHeatmap extends Component {
             columns,
             submitTxt,
             dataSource,
+
+            specSelect,
+            specSelectList,
+            relationVisible,
+
 
             spec_dist_method,
             env_scale,
@@ -1184,6 +1293,9 @@ export default class CirHeatmap extends Component {
                                     }}
                                 >
                                     <SelectNode
+                                        type="specSelect"
+                                        relationList={specSelect}
+                                        clickChange={this.clickChange}
                                         labelName="关联节点"
                                         tooltipStatus={true}
                                         title="至少保留一个节点绘图"
@@ -1899,6 +2011,32 @@ export default class CirHeatmap extends Component {
                         </AdjustmentContainer>
                     </div>
                 </div>
+                <RelationModal
+                    modalType="relationVisible"
+                    visible={relationVisible}
+                    type="specSelectList"
+                    labelName="节点名称"
+                    placeholder="请输入节点名称"
+                    toolName="节点名称不允许重复"
+                    tooltipStatus={true}
+                    secondLabelName="丰度数据"
+                    specSelectList={specSelectList}
+                    clickChange={this.clickChange}
+                    toolNameStyle={{
+                        marginLeft: 98,
+                        fontSize: 12,
+                        color: 'red',
+                        marginTop: 8,
+                        marginBottom: 8
+                    }}
+                    labelNameStyle={{
+                        marginRight: 20,
+                    }}
+                    inputStyle={{
+                        width: 270
+                    }}
+
+                />
             </div>
         )
     }
