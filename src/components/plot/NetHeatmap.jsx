@@ -778,7 +778,7 @@ export default class CirHeatmap extends Component {
         }
 
         this.setState({
-            loading: true,
+            // loading: true,
             submitState: 1,
             submitTxt: "绘图中..."
         });
@@ -845,7 +845,7 @@ export default class CirHeatmap extends Component {
         if (!project_id || loading) return;
         let params = this.saveArg();
         this.setState({
-            loading: true,
+            // loading: true,
             updateState: 1,
             updateTxt: "更新中..."
         });
