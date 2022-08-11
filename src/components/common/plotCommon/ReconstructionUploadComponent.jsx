@@ -56,9 +56,15 @@ class ReconstructionUploadComponent extends Component {
                 : res.data.data_file.path
             });
           } else {
-            this.setState({
-              downdloadUrl: res.data.file_data.data_path
-            });
+            if (res.data.input_demo) {
+              this.setState({
+                downdloadUrl: res.data.input_demo.path
+              });
+            } else {
+              this.setState({
+                downdloadUrl: res.data.file_data.data_path
+              });
+            }
           }
         }
       }
