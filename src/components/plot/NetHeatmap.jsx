@@ -317,48 +317,48 @@ export default class CirHeatmap extends Component {
             },
         ],
         specSelectList: [
-            {
-                label: '11',
-                checked: true,
-            },
-            {
-                label: '22',
-                checked: true,
-            },
-            {
-                label: '11',
-                checked: false,
-            },
-            {
-                label: '22',
-                checked: true,
-            },
-            {
-                label: '11',
-                checked: false,
-            },
-            {
-                label: '22',
-                checked: true,
-            },
-            {
-                label: '11',
-                checked: true,
-            },
-            {
-                label: '1111',
-                checked: true,
-            },
+            // {
+            //     label: '11',
+            //     checked: true,
+            // },
+            // {
+            //     label: '22',
+            //     checked: true,
+            // },
+            // {
+            //     label: '11',
+            //     checked: false,
+            // },
+            // {
+            //     label: '22',
+            //     checked: true,
+            // },
+            // {
+            //     label: '11',
+            //     checked: false,
+            // },
+            // {
+            //     label: '22',
+            //     checked: true,
+            // },
+            // {
+            //     label: '11',
+            //     checked: true,
+            // },
+            // {
+            //     label: '1111',
+            //     checked: true,
+            // },
 
-            {
-                label: '1111',
-                checked: true,
-            },
+            // {
+            //     label: '1111',
+            //     checked: true,
+            // },
 
-            {
-                label: '11111',
-                checked: true,
-            },
+            // {
+            //     label: '11111',
+            //     checked: true,
+            // },
 
 
         ],
@@ -535,6 +535,7 @@ export default class CirHeatmap extends Component {
                 if (data.code === 2000) {
                     let obj = {};
                     if (type === "default") {
+                        console.log(data.spec_data_colnames);
                         const tableObj1 = columnsData(data.env_data);
                         const tableObj2 = columnsData(data.spec_data);
                         obj = {
@@ -547,10 +548,12 @@ export default class CirHeatmap extends Component {
                             groupDataSource: tableObj2.data,
                             plot_file_path: data.env_data.data_path,
                             plot_file_path1: data.spec_data.data_path,
+
+                            specSelectList:data.spec_data_colnames,
+                            
                             plotImg:
                                 data.sample_data.png.preview + "?random=" + new Date().getTime()
                         };
-
                     }
                     obj.submitState = 0;
                     obj.sample_path = data.env_data.data_path;
