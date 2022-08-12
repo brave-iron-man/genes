@@ -3,6 +3,7 @@ import { Collapse, Icon, message } from "antd";
 import $ from "jquery";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import ColorModalOtherComponent from "../common/plotCommon/ColorModalOtherComponent";
+import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
 import {
   handleFetchGet,
   handleFetchPut,
@@ -25,15 +26,12 @@ import {
   CloudTitleComponent,
   ChartColorsComponent,
   CustomColorComponent,
-  TableSubmitComponent,
   ThemeSetRotateComponent,
-  discreteColorsCollection,
-  PureFileUploadComponent
+  discreteColorsCollection
 } from "../common/plotCommon/PlotComponent";
 import { MultiSelectComponent } from "../common/analysisCommon/FormComponent";
 import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
 import cloudApi from "../../fetch/newCloudPlot";
-import fetch from "../../fetch/fetch";
 import * as d3 from "d3";
 import { history } from "../../App";
 const { Panel } = Collapse;
@@ -95,17 +93,10 @@ function axis(domain, range, type) {
 export default class BulletPlot extends Component {
   state = {
     tab: 0,
-    error: "",
     update: false,
     project_id: "",
     submitState: 0,
-    sample_path: "",
-    cloudFile: false,
     plot_file_path: "",
-    uploadState: false,
-    isFontweight: false,
-    submitTxt: "提交绘图",
-
     zoomIn: false,
     legendArr: [],
     columns: [],
@@ -168,21 +159,6 @@ export default class BulletPlot extends Component {
     $(window).bind("resize", this.resizeFn);
   }
 
-  componentDidUpdate() {
-    if (this.state.cloudFile && this.props.args.path) {
-      this.setState(
-        {
-          submitState: 0,
-          cloudFile: false,
-          plot_file_path: this.props.args.path
-        },
-        () => {
-          this.cloudFileFn(this.props.args.path);
-        }
-      );
-    }
-  }
-
   componentWillUnmount() {
     clearTimeout(timer);
     clearTimeout(timerResize);
@@ -209,7 +185,6 @@ export default class BulletPlot extends Component {
               legendArr: this.legendFn(data.json.plot_data, colorsArr)
             };
           }
-          obj.sample_path = data.data.data_path;
           this.setState(obj, () => {
             if (type === "default") {
               this.bulletChart();
@@ -219,86 +194,9 @@ export default class BulletPlot extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("获取数据失败！");
       });
-  };
-
-  // 云端接口
-  cloudFileFn = path => {
-    handleFetchPostJson(fetch.select_pdata, {
-      select_path: path
-    })
-      .then(({ data }) => {
-        let stateObj = {};
-        let disappear = {};
-        if (data.code === 2000) {
-          let dataObj = columnsData(data);
-          stateObj = {
-            submitState: 0,
-            uploadState: true,
-            isFontweight: true,
-            error: "文件上传成功！",
-            columns: dataObj.columns,
-            dataSource: dataObj.data,
-            plot_file_path: data.data_path
-          };
-          disappear = {
-            error: "",
-            uploadState: false
-          };
-        } else {
-          stateObj = {
-            uploadState: false,
-            error: data.message
-          };
-        }
-        this.setState(stateObj, () => {
-          if (data.code !== 2000) return;
-          timer = setTimeout(() => {
-            this.setState(disappear);
-          }, 3000);
-        });
-      })
-      .catch(err => {
-        message.error("获取失败！");
-      });
-  };
-
-  // 本地上传
-  localUpload = (type, data) => {
-    if (type === "error") {
-      this.setState({
-        error: data
-      });
-    } else {
-      if (data.code === 2000) {
-        const tableObj = columnsData(data);
-        this.setState(
-          {
-            submitState: 0,
-            uploadState: true,
-            isFontweight: true,
-            error: "文件上传成功！",
-            columns: tableObj.columns,
-            dataSource: tableObj.data,
-            plot_file_path: data.file_save_path
-          },
-          () => {
-            timer = setTimeout(() => {
-              this.setState({
-                error: "",
-                uploadState: false
-              });
-            }, 3000);
-          }
-        );
-      } else {
-        this.setState({
-          error: data.message
-        });
-      }
-    }
   };
 
   // 结果预览
@@ -313,7 +211,7 @@ export default class BulletPlot extends Component {
               tab: 1,
               colorsArr,
               project_id: id,
-              submitState: 2,
+              submitState: 1,
               ...data.param_data,
               columns: dataObj.columns,
               dataSource: dataObj.data,
@@ -337,20 +235,14 @@ export default class BulletPlot extends Component {
 
   // 提交分析
   submitImg = () => {
-    const { colorsArr, submitState, plot_file_path } = this.state;
-    if (!storageFn("token")) {
-      this.props.args.showPopup(1);
-      return;
-    } else if (submitState) {
-      return;
-    } else if (!plot_file_path) {
+    const { colorsArr, plot_file_path } = this.state;
+    if (!plot_file_path) {
       message.warning("请上传数据文件！");
       return;
     }
 
     this.setState({
-      submitState: 1,
-      submitTxt: "绘图中..."
+      submitState: 2
     });
     handleFetchPostJson(cloudApi.BulletPlot, {
       data_file: plot_file_path,
@@ -375,8 +267,7 @@ export default class BulletPlot extends Component {
         this.setState(
           {
             ...obj,
-            submitTxt: "提交绘图",
-            submitState: data.code === 2000 ? 2 : 0
+            submitState: data.code === 2000 ? 1 : 0
           },
           () => {
             if (data.code === 2000) {
@@ -387,7 +278,7 @@ export default class BulletPlot extends Component {
           }
         );
       })
-      .catch(err => {
+      .catch(() => {
         this.setState({
           submitState: 0
         });
@@ -470,18 +361,6 @@ export default class BulletPlot extends Component {
     this.setState({
       tab: index
     });
-  };
-
-  // 文件上传选择
-  fileTab = index => {
-    if (index === 2) {
-      this.setState({
-        cloudFile: true
-      });
-      this.props.args.cloudFile(1);
-    } else if (index === 3) {
-      this.sampleFn("default");
-    }
   };
 
   // 选择类
@@ -677,24 +556,17 @@ export default class BulletPlot extends Component {
   saveArg = () => {
     const {
       tab,
-      error,
       zoomIn,
       columns,
       update,
       colorsArr,
       plot_data,
-      cloudFile,
       legendArr,
-      submitTxt,
       project_id,
       dataSource,
       submitState,
       modalVisible,
-      sample_path,
-      uploadState,
-      isFontweight,
       plot_file_path,
-
       ...other
     } = this.state;
     return {
@@ -710,7 +582,6 @@ export default class BulletPlot extends Component {
       colorsArr,
 
       opactiy,
-      color_name,
       tick_enable,
 
       main_title,
@@ -758,8 +629,10 @@ export default class BulletPlot extends Component {
     var groupNameMargin = 10;
 
     var legendWidthArr = [];
-    var legendNameHeight = getElBox(legend_label_size, plot_data[0].realName)
-      .height;
+    var legendNameHeight = getElBox(
+      legend_label_size,
+      plot_data[0].realName
+    ).height;
 
     var targetHeight = number_enable
       ? getElBox(number_size, plot_data[0].target).height + 3
@@ -1125,15 +998,23 @@ export default class BulletPlot extends Component {
       });
   };
 
+  callBackFile = (obj, type) => {
+    if (type == obj) {
+      this.sampleFn("default");
+    } else {
+      this.setState({
+        submitState: 0,
+        dataSource: obj.data,
+        columns: obj.columns,
+        plot_file_path: obj.file_save_path
+      });
+    }
+  };
+
   render() {
     const {
       tab,
-      error,
-      submitTxt,
-      sample_path,
-      uploadState,
       submitState,
-      isFontweight,
       plot_file_path,
 
       zoomIn,
@@ -1233,35 +1114,16 @@ export default class BulletPlot extends Component {
           <div className="plot-content-item2">
             {/* 图表数据、图表调整头 */}
             <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
-            <PureFileUploadComponent
-              tab={tab}
-              error={error}
-              fileTab={this.fileTab}
-              uploadState={uploadState}
-              sample_path={sample_path}
-              isFontweight={isFontweight}
-              plot_file_path={plot_file_path}
-              uploadCallback={this.localUpload}
-            />
 
-            <TableSubmitComponent
+            <ReconstructionUploadComponent
               tab={tab}
+              plot_file_path={plot_file_path}
+              callBackFile={this.callBackFile}
               columns={columns}
-              textareaHide={true}
-              tooltipVisible={true}
-              submitTxt={submitTxt}
-              dataSource={dataSource}
-              dataSourceTitle="数据预览"
-              submitImg={this.submitImg}
+              data={dataSource}
               submitState={submitState}
-              onCancelBtn={false}
-              tooltipStyle={{
-                marginBottom: 10
-              }}
-              tableBoxStyle={{
-                marginTop: 0
-              }}
-              tooltipTxt="下框仅展示部分上传数据"
+              submitImg={this.submitImg}
+              args={this.props.args}
             />
 
             {/* 图表调整 */}

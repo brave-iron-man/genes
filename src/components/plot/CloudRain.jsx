@@ -2,6 +2,7 @@ import React, { Component } from "react";
 import { Collapse, Icon, message, Spin } from "antd";
 import Zmage from "react-zmage";
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
+import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
 import { IconFont } from "./../common/IconFontComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import {
@@ -11,7 +12,6 @@ import {
 } from "../../request/request";
 import { storageFn, columnsData, fontSizeStaticArr } from "../../utils/utils";
 import {
-  TableModal,
   NodeSizeInput,
   SelectComponent,
   TooltipComponent,
@@ -19,10 +19,8 @@ import {
   CloudTitleComponent,
   CustomColorComponent,
   SelectInputComponent,
-  TableSubmitComponent,
   DownloadMenuComponent,
   ThemeSetRotateComponent,
-  PureFileUploadComponent,
   MultiCheckedIconComponent
 } from "../common/plotCommon/PlotComponent";
 import {
@@ -33,7 +31,6 @@ import {
 } from "../common/analysisCommon/FormComponent";
 import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
 import cloudApi from "../../fetch/newCloudPlot";
-import fetch from "../../fetch/fetch";
 import $ from "jquery";
 import { history } from "../../App";
 const { Panel } = Collapse;
@@ -226,21 +223,14 @@ const colorValue = {
 export default class CloudRain extends Component {
   state = {
     tab: 0,
-    error: "",
     updateState: 0,
     loading: false,
     project_id: "",
     submitState: 0,
-    sample_path: "",
-    cloudFile: false,
     plot_file_path: "",
-    tableVisible: false,
-    uploadState: false,
-    isFontweight: false,
     violinChecked: false,
     pointChecked: false,
     boxplotChecked: false,
-    submitTxt: "提交绘图",
     updateTxt: "更新绘图",
 
     columns: [],
@@ -349,21 +339,6 @@ export default class CloudRain extends Component {
     }
   }
 
-  componentDidUpdate() {
-    if (this.state.cloudFile && this.props.args.path) {
-      this.setState(
-        {
-          submitState: 0,
-          cloudFile: false,
-          plot_file_path: this.props.args.path
-        },
-        () => {
-          this.cloudFileFn(this.props.args.path);
-        }
-      );
-    }
-  }
-
   componentWillUnmount() {
     clearTimeout(timer);
     sessionStorage.removeItem("cloudRain");
@@ -389,94 +364,14 @@ export default class CloudRain extends Component {
             };
           }
           obj.submitState = 0;
-          obj.sample_path = data.data.data_path;
           this.setState(obj);
         } else {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("获取数据失败！");
       });
-  };
-
-  // 云端接口
-  cloudFileFn = path => {
-    handleFetchPostJson(fetch.select_pdata, {
-      select_path: path
-    })
-      .then(({ data }) => {
-        let stateObj = {};
-        let disappear = {};
-        if (data.code === 2000) {
-          let dataObj = columnsData({
-            show_data: data.show_data
-          });
-          stateObj = {
-            submitState: 0,
-            uploadState: true,
-            isFontweight: true,
-            error: "文件上传成功！",
-            columns: dataObj.columns,
-            dataSource: dataObj.data,
-            plot_file_path: data.data_path
-          };
-          disappear = {
-            error: "",
-            uploadState: false
-          };
-        } else {
-          stateObj = {
-            uploadState: false,
-            error: data.message
-          };
-        }
-        this.setState(stateObj, () => {
-          if (data.code !== 2000) return;
-          timer = setTimeout(() => {
-            this.setState(disappear);
-          }, 3000);
-        });
-      })
-      .catch(err => {
-        message.error("获取失败！");
-      });
-  };
-
-  // 本地上传
-  localUpload = (type, data) => {
-    if (type === "error") {
-      this.setState({
-        error: data
-      });
-    } else {
-      if (data.code === 2000) {
-        const tableObj = columnsData(data);
-        this.setState(
-          {
-            submitState: 0,
-            uploadState: true,
-            isFontweight: true,
-            error: "文件上传成功！",
-            columns: tableObj.columns,
-            dataSource: tableObj.data,
-            plot_file_path: data.file_save_path
-          },
-          () => {
-            timer = setTimeout(() => {
-              this.setState({
-                error: "",
-                uploadState: false
-              });
-            }, 3000);
-          }
-        );
-      } else {
-        this.setState({
-          error: data.message
-        });
-      }
-    }
   };
 
   // 结果预览
@@ -490,7 +385,7 @@ export default class CloudRain extends Component {
               tab: 1,
               project_id: id,
               updateState: 2,
-              submitState: 2,
+              submitState: 1,
               downloadUrl: {
                 ...data.plot_data
               },
@@ -509,7 +404,7 @@ export default class CloudRain extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("获取失败！");
       });
   };
@@ -517,11 +412,8 @@ export default class CloudRain extends Component {
   // 提交分析
   submitImg = () => {
     let params = this.saveArg();
-    const { submitState, plot_file_path, loading } = this.state;
-    if (!storageFn("token")) {
-      this.props.args.showPopup(1);
-      return;
-    } else if (submitState || loading) {
+    const { plot_file_path, loading } = this.state;
+    if (loading) {
       return;
     } else if (!plot_file_path) {
       message.warning("请上传数据文件！");
@@ -529,8 +421,7 @@ export default class CloudRain extends Component {
     }
     this.setState({
       loading: true,
-      submitState: 1,
-      submitTxt: "绘图中..."
+      submitState: 2
     });
 
     handleFetchPostJson(cloudApi.CloudRain, {
@@ -559,8 +450,7 @@ export default class CloudRain extends Component {
           {
             ...obj,
             loading: false,
-            submitTxt: "提交绘图",
-            submitState: data.code === 2000 ? 2 : 0
+            submitState: data.code === 2000 ? 1 : 0
           },
           () => {
             if (data.code === 2000) {
@@ -569,7 +459,7 @@ export default class CloudRain extends Component {
           }
         );
       })
-      .catch(err => {
+      .catch(() => {
         message.error("提交失败！");
         this.setState({
           submitState: 0,
@@ -632,18 +522,6 @@ export default class CloudRain extends Component {
     this.setState({
       tab: index
     });
-  };
-
-  // 文件上传选择
-  fileTab = index => {
-    if (index === 2) {
-      this.setState({
-        cloudFile: true
-      });
-      this.props.args.cloudFile(1);
-    } else if (index === 3) {
-      this.sampleFn("default");
-    }
   };
 
   // 选择类
@@ -786,28 +664,20 @@ export default class CloudRain extends Component {
       columns,
       plotImg,
       plot_data,
-      cloudFile,
       updateTxt,
-      submitTxt,
       project_id,
       dataSource,
       submitState,
       updateState,
-      tableVisible,
-      sample_path,
-      uploadState,
-      isFontweight,
       plot_file_path,
       downloadUrl,
       violinChecked,
       pointChecked,
       boxplotChecked,
-
       ...other
     } = this.state;
     return {
       ...other,
-      // color_name: bpColor[other.color_name],
       violin_nudge_x: Number(other.violin_nudge_x),
       violin_alpha: Number(other.violin_alpha),
       point_width: Number(other.point_width),
@@ -819,19 +689,26 @@ export default class CloudRain extends Component {
     };
   };
 
+  callBackFile = (obj, type) => {
+    if (type == obj) {
+      this.sampleFn("default");
+    } else {
+      this.setState({
+        submitState: 0,
+        dataSource: obj.data,
+        columns: obj.columns,
+        plot_file_path: obj.file_save_path
+      });
+    }
+  };
+
   render() {
     const {
       tab,
-      error,
       loading,
-      submitTxt,
       updateTxt,
-      sample_path,
-      uploadState,
       updateState,
       submitState,
-      tableVisible,
-      isFontweight,
       violinChecked,
       pointChecked,
       boxplotChecked,
@@ -921,7 +798,6 @@ export default class CloudRain extends Component {
                   position: "absolute",
                   top: 52,
                   width: "100%",
-                  // minHeight: 480,
                   height: "calc(100% - 60px)",
                   overflow: "auto",
                   textAlign: "center"
@@ -946,42 +822,15 @@ export default class CloudRain extends Component {
           <div className="plot-content-item2">
             {/* 图表数据、图表调整头 */}
             <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
-            <PureFileUploadComponent
+            <ReconstructionUploadComponent
               tab={tab}
-              error={error}
-              fileTab={this.fileTab}
-              uploadState={uploadState}
-              sample_path={sample_path}
-              isFontweight={isFontweight}
               plot_file_path={plot_file_path}
-              uploadCallback={this.localUpload}
-            />
-
-            <TableSubmitComponent
-              tab={tab}
+              callBackFile={this.callBackFile}
               columns={columns}
-              textareaHide={true}
-              tooltipVisible={true}
-              submitTxt={submitTxt}
-              dataSource={dataSource}
-              dataSourceTitle="数据预览"
-              submitImg={this.submitImg}
+              data={dataSource}
               submitState={submitState}
-              onCancelBtn={false}
-              tooltipStyle={{
-                marginBottom: 10
-              }}
-              tableBoxStyle={{
-                marginTop: 0
-              }}
-              tooltipTxt="下框仅展示部分上传数据"
-            />
-            <TableModal
-              title="示例数据"
-              modalStyle={{
-                marginBottom: 15
-              }}
-              visible={tableVisible}
+              submitImg={this.submitImg}
+              args={this.props.args}
             />
 
             {/* 图表调整 */}

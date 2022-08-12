@@ -4,13 +4,13 @@ import * as am4core from "@amcharts/amcharts4/core";
 import * as am4charts from "@amcharts/amcharts4/charts";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { storageFn, downloadImg, columnsData } from "../../utils/utils";
+import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
 import {
   NodeSizeInput,
   TooltipComponent,
   discreteColorsArr,
   ChartTypeComponent,
   CloudTitleComponent,
-  FileUploadComponent,
   ChartColorsComponent,
   DownloadMenuComponent,
   ThemeSetRotateComponent,
@@ -27,7 +27,6 @@ import {
   handleFetchPostJson
 } from "../../request/request";
 import cloudApi from "../../fetch/newCloudPlot";
-import fetch from "../../fetch/fetch";
 import $ from "jquery";
 import { history } from "../../App";
 
@@ -71,16 +70,9 @@ const sankeyArr = [
 export default class TraceSankeyPlot extends Component {
   state = {
     tab: 0,
-    error: "",
     project_id: "",
     submitState: 0,
-    sample_path: "",
-    cloudFile: false,
     plot_file_path: "",
-    uploadState: false,
-    isFontweight: false,
-    submitTxt: "提交绘图",
-
     columns: [],
     plot_data: [],
     dataSource: [],
@@ -137,21 +129,6 @@ export default class TraceSankeyPlot extends Component {
     }
   }
 
-  componentDidUpdate() {
-    if (this.state.cloudFile && this.props.args.path) {
-      this.setState(
-        {
-          submitState: 0,
-          cloudFile: false,
-          plot_file_path: this.props.args.path
-        },
-        () => {
-          this.cloudFileFn(this.props.args.path);
-        }
-      );
-    }
-  }
-
   componentWillUnmount() {
     clearTimeout(timer);
     clearTimeout(timerInput);
@@ -175,7 +152,6 @@ export default class TraceSankeyPlot extends Component {
             };
           }
           obj.submitState = 0;
-          obj.sample_path = data.data.data_path;
           this.setState(obj, () => {
             if (type === "default") {
               this.draw();
@@ -185,50 +161,8 @@ export default class TraceSankeyPlot extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("获取数据失败！");
-      });
-  };
-
-  // 云端接口
-  cloudFileFn = path => {
-    handleFetchPostJson(fetch.select_pdata, {
-      select_path: path
-    })
-      .then(({ data }) => {
-        let stateObj = {};
-        let disappear = {};
-        if (data.code === 2000) {
-          let dataObj = columnsData({
-            show_data: data.show_data
-          });
-          stateObj = {
-            uploadState: true,
-            isFontweight: true,
-            error: "文件上传成功！",
-            columns: dataObj.columns,
-            dataSource: dataObj.data,
-            plot_file_path: data.data_path
-          };
-          disappear = {
-            error: "",
-            uploadState: false
-          };
-        } else {
-          stateObj = {
-            uploadState: false,
-            error: data.message
-          };
-        }
-        this.setState(stateObj, () => {
-          if (data.code !== 2000) return;
-          timer = setTimeout(() => {
-            this.setState(disappear);
-          }, 3000);
-        });
-      })
-      .catch(err => {
-        message.error("获取失败！");
       });
   };
 
@@ -241,7 +175,7 @@ export default class TraceSankeyPlot extends Component {
           this.setState(
             {
               tab: 1,
-              submitState: 2,
+              submitState: 1,
               ...data.plot_data,
               ...data.param_data,
               columns: dataObj.columns,
@@ -256,7 +190,7 @@ export default class TraceSankeyPlot extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("获取失败！");
       });
   };
@@ -266,54 +200,6 @@ export default class TraceSankeyPlot extends Component {
     this.setState({
       tab: index
     });
-  };
-
-  // 本地上传
-  localUpload = (type, data) => {
-    if (type === "error") {
-      this.setState({
-        error: data
-      });
-    } else {
-      if (data.code === 2000) {
-        const tableObj = columnsData(data);
-        this.setState(
-          {
-            submitState: 0,
-            uploadState: true,
-            isFontweight: true,
-            error: "文件上传成功！",
-            columns: tableObj.columns,
-            dataSource: tableObj.data,
-            plot_file_path: data.file_save_path
-          },
-          () => {
-            timer = setTimeout(() => {
-              this.setState({
-                error: "",
-                uploadState: false
-              });
-            }, 3000);
-          }
-        );
-      } else {
-        this.setState({
-          error: data.message
-        });
-      }
-    }
-  };
-
-  // 文件上传选择
-  fileTab = index => {
-    if (index === 2) {
-      this.setState({
-        cloudFile: true
-      });
-      this.props.args.cloudFile(1);
-    } else if (index === 3) {
-      this.sampleFn("default");
-    }
   };
 
   // 选择类
@@ -332,7 +218,6 @@ export default class TraceSankeyPlot extends Component {
 
     this.setState(obj, () => {
       this.updateFn();
-      // this.draw();
     });
   };
 
@@ -351,7 +236,6 @@ export default class TraceSankeyPlot extends Component {
         clearTimeout(timerInput);
         timerInput = setTimeout(() => {
           this.updateFn();
-          // this.draw();
         }, 1000);
       }
     );
@@ -364,7 +248,6 @@ export default class TraceSankeyPlot extends Component {
         [name]: value
       },
       () => {
-        // this.draw();
         this.updateFn();
       }
     );
@@ -391,7 +274,6 @@ export default class TraceSankeyPlot extends Component {
             [name]: "#" + hex
           },
           () => {
-            // this.draw();
             this.updateFn();
           }
         );
@@ -419,7 +301,7 @@ export default class TraceSankeyPlot extends Component {
       l_text_disabled
     } = this.state;
     let plotData = [];
-    plot_data.forEach((item, index) => {
+    plot_data.forEach(item => {
       plotData.push(item.from, item.to);
     });
     plotData = Array.from(new Set(plotData));
@@ -434,7 +316,7 @@ export default class TraceSankeyPlot extends Component {
     });
 
     var chart = am4core.create("pc-img-box-diagram", am4charts.SankeyDiagram);
-    chart.hiddenState.properties.opacity = 0; // this creates initial fade-in
+    chart.hiddenState.properties.opacity = 0;
 
     chart.data = [...plotData, ...plot_data];
 
@@ -453,11 +335,9 @@ export default class TraceSankeyPlot extends Component {
     );
     chart.links.template.fillOpacity = 1 - linkOpacity / 100;
 
-    // for right-most label to fit
     chart.paddingRight = Number(paddingRight);
     chart.paddingLeft = Number(paddingLeft);
 
-    // make nodes draggable
     var nodeTemplate = chart.nodes.template;
     nodeTemplate.inert = true;
     nodeTemplate.readerTitle = "Drag me!";
@@ -474,12 +354,10 @@ export default class TraceSankeyPlot extends Component {
     nodeTemplate.nameLabel.label.fontFamily = l_text_font;
     nodeTemplate.nameLabel.label.disabled = !l_text_disabled;
 
-    // make nodes draggable
     nodeTemplate.readerTitle = "Click to show/hide or drag to rearrange";
     nodeTemplate.showSystemTooltip = true;
     nodeTemplate.cursorOverStyle = am4core.MouseCursorStyle.pointer;
 
-    // nodeTemplate.propertyFields.hidden = "disabled";
     chart.orientation = chartType[0].checked ? "horizontal" : "vertical";
     $("[aria-labelledby$=title]").hide();
   };
@@ -507,17 +385,11 @@ export default class TraceSankeyPlot extends Component {
   saveArg = () => {
     const {
       tab,
-      error,
       columns,
       plot_data,
-      cloudFile,
-      submitTxt,
       project_id,
       dataSource,
       submitState,
-      sample_path,
-      uploadState,
-      isFontweight,
       plot_file_path,
       ...other
     } = this.state;
@@ -526,19 +398,14 @@ export default class TraceSankeyPlot extends Component {
 
   // 提交分析
   submitImg = () => {
-    const { submitState, plot_file_path } = this.state;
-    if (!storageFn("token")) {
-      this.props.args.showPopup(1);
-      return;
-    } else if (submitState) {
-      return;
-    } else if (!plot_file_path) {
+    const { plot_file_path } = this.state;
+
+    if (!plot_file_path) {
       message.warning("请上传数据文件！");
       return;
     }
     this.setState({
-      submitState: 1,
-      submitTxt: "绘图中..."
+      submitState: 2
     });
     handleFetchPostJson(cloudApi.TraceSankeyPlot, {
       data_file: plot_file_path,
@@ -562,8 +429,7 @@ export default class TraceSankeyPlot extends Component {
         }
         this.setState(
           {
-            submitTxt: "提交绘图",
-            submitState: data.code === 2000 ? 2 : 0
+            submitState: data.code === 2000 ? 1 : 0
           },
           () => {
             if (data.code === 2000) {
@@ -572,7 +438,7 @@ export default class TraceSankeyPlot extends Component {
           }
         );
       })
-      .catch(err => {
+      .catch(() => {
         message.error("提交失败！");
         this.setState({
           submitState: 0
@@ -581,7 +447,7 @@ export default class TraceSankeyPlot extends Component {
   };
 
   // 更新
-  updateFn = value => {
+  updateFn = () => {
     const { project_id, plot_data } = this.state;
     if (!project_id) return;
     handleFetchPut(cloudApi.TraceSankeyPlot, {
@@ -598,25 +464,31 @@ export default class TraceSankeyPlot extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("更新失败！");
       });
+  };
+
+  callBackFile = (obj, type) => {
+    if (type == obj) {
+      this.sampleFn("default");
+    } else {
+      this.setState({
+        submitState: 0,
+        dataSource: obj.data,
+        columns: obj.columns,
+        plot_file_path: obj.file_save_path
+      });
+    }
   };
 
   render() {
     const {
       tab,
-      error,
-      submitTxt,
-      sample_path,
-      uploadState,
       submitState,
-      isFontweight,
       plot_file_path,
-
       columns,
       dataSource,
-
       chartColor,
       chartType,
       linkColor,
@@ -661,7 +533,6 @@ export default class TraceSankeyPlot extends Component {
                   position: "absolute",
                   top: 40,
                   width: "100%",
-                  // minHeight: 480,
                   height: "calc(100% - 60px)",
                   overflow: "auto"
                 }}
@@ -671,26 +542,18 @@ export default class TraceSankeyPlot extends Component {
           <div className="plot-content-item2">
             {/* 图表数据、图表调整头 */}
             <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
-            {/* 文件上传 */}
-            <FileUploadComponent
+
+            <ReconstructionUploadComponent
               tab={tab}
-              error={error}
-              columns={columns}
-              textareaHide={true}
-              submitTxt={submitTxt}
-              tooltipVisible={true}
-              fileTab={this.fileTab}
-              dataSource={dataSource}
-              uploadState={uploadState}
-              sample_path={sample_path}
-              submitState={submitState}
-              dataSourceTitle="数据预览"
-              submitImg={this.submitImg}
-              isFontweight={isFontweight}
               plot_file_path={plot_file_path}
-              uploadCallback={this.localUpload}
-              tooltipTxt="下框仅展示部分上传数据"
+              callBackFile={this.callBackFile}
+              columns={columns}
+              data={dataSource}
+              submitState={submitState}
+              submitImg={this.submitImg}
+              args={this.props.args}
             />
+
             {/* 图表调整 */}
             <AdjustmentContainer tab={tab}>
               <Collapse

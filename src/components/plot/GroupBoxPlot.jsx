@@ -4,6 +4,7 @@ import * as echarts from "echarts";
 import "echarts/extension/dataTool";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import ColorModalOtherComponent from "../common/plotCommon/ColorModalOtherComponent";
+import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
 import {
   handleFetchGet,
   handleFetchPut,
@@ -25,15 +26,12 @@ import {
   ThemeSetComponent,
   CloudTitleComponent,
   ChartColorsComponent,
-  TableSubmitComponent,
   ThemeSetRotateComponent,
   discreteColorsCollection,
-  PureFileUploadComponent,
   MultiCheckedIconOtherComponent
 } from "../common/plotCommon/PlotComponent";
 import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
 import cloudApi from "../../fetch/newCloudPlot";
-import fetch from "../../fetch/fetch";
 import $ from "jquery";
 import { history } from "../../App";
 const { Panel } = Collapse;
@@ -59,17 +57,9 @@ const layoutArr = [
 export default class GroupBoxPlot extends Component {
   state = {
     tab: 0,
-    error: "",
-    update: false,
     project_id: "",
     submitState: 0,
-    sample_path: "",
-    cloudFile: false,
     plot_file_path: "",
-    uploadState: false,
-    isFontweight: false,
-    submitTxt: "提交绘图",
-
     modalVisible: false,
     zoomIn: false,
     columns: [],
@@ -77,29 +67,24 @@ export default class GroupBoxPlot extends Component {
     dataSource: [],
     categoryArr: [],
     sampleArr: [],
-
     colorsArr: discreteColorsCollection["NPG"],
     color_name: "NPG",
     layout: "vertical",
     dataZoom: true,
-
     main_title: "",
     main_title_font: "Arial",
     main_title_size: 14,
     main_title_color: "#000000",
-
     x_title: "",
     x_title_font: "Arial",
     x_title_size: 14,
     x_title_color: "#000000",
     x_label_rotate: 0,
-
     y_title: "",
     y_title_font: "Arial",
     y_title_size: 14,
     y_title_color: "#000000",
     y_label_rotate: 0,
-
     legend_label_font: "Arial",
     legend_label_size: 14,
     legend_label_color: "#000000"
@@ -129,21 +114,6 @@ export default class GroupBoxPlot extends Component {
     }
   }
 
-  componentDidUpdate() {
-    if (this.state.cloudFile && this.props.args.path) {
-      this.setState(
-        {
-          submitState: 0,
-          cloudFile: false,
-          plot_file_path: this.props.args.path
-        },
-        () => {
-          this.cloudFileFn(this.props.args.path);
-        }
-      );
-    }
-  }
-
   componentWillUnmount() {
     clearTimeout(timer);
     clearTimeout(timerSelect);
@@ -167,7 +137,6 @@ export default class GroupBoxPlot extends Component {
               ...this.dataFn(data.json.plot_data, colorsArr, layout)
             };
           }
-          obj.sample_path = data.data.data_path;
           this.setState(obj, () => {
             if (type === "default") {
               this.surfaceChart();
@@ -177,86 +146,9 @@ export default class GroupBoxPlot extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("获取数据失败！");
       });
-  };
-
-  // 云端接口
-  cloudFileFn = path => {
-    handleFetchPostJson(fetch.select_pdata, {
-      select_path: path
-    })
-      .then(({ data }) => {
-        let stateObj = {};
-        let disappear = {};
-        if (data.code === 2000) {
-          let dataObj = columnsData(data);
-          stateObj = {
-            submitState: 0,
-            uploadState: true,
-            isFontweight: true,
-            error: "文件上传成功！",
-            columns: dataObj.columns,
-            dataSource: dataObj.data,
-            plot_file_path: data.data_path
-          };
-          disappear = {
-            error: "",
-            uploadState: false
-          };
-        } else {
-          stateObj = {
-            uploadState: false,
-            error: data.message
-          };
-        }
-        this.setState(stateObj, () => {
-          if (data.code !== 2000) return;
-          timer = setTimeout(() => {
-            this.setState(disappear);
-          }, 3000);
-        });
-      })
-      .catch(err => {
-        message.error("获取失败！");
-      });
-  };
-
-  // 本地上传
-  localUpload = (type, data) => {
-    if (type === "error") {
-      this.setState({
-        error: data
-      });
-    } else {
-      if (data.code === 2000) {
-        const tableObj = columnsData(data);
-        this.setState(
-          {
-            submitState: 0,
-            uploadState: true,
-            isFontweight: true,
-            error: "文件上传成功！",
-            columns: tableObj.columns,
-            dataSource: tableObj.data,
-            plot_file_path: data.file_save_path
-          },
-          () => {
-            timer = setTimeout(() => {
-              this.setState({
-                error: "",
-                uploadState: false
-              });
-            }, 3000);
-          }
-        );
-      } else {
-        this.setState({
-          error: data.message
-        });
-      }
-    }
   };
 
   // 结果预览
@@ -271,7 +163,7 @@ export default class GroupBoxPlot extends Component {
               tab: 1,
               colorsArr,
               project_id: id,
-              submitState: 2,
+              submitState: 1,
               ...data.param_data,
               columns: dataObj.columns,
               dataSource: dataObj.data,
@@ -290,27 +182,21 @@ export default class GroupBoxPlot extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("获取失败！");
       });
   };
 
   // 提交分析
   submitImg = () => {
-    const { submitState, plot_file_path, colorsArr } = this.state;
-    if (!storageFn("token")) {
-      this.props.args.showPopup(1);
-      return;
-    } else if (submitState) {
-      return;
-    } else if (!plot_file_path) {
+    const { plot_file_path, colorsArr } = this.state;
+    if (!plot_file_path) {
       message.warning("请上传数据文件！");
       return;
     }
 
     this.setState({
-      submitState: 1,
-      submitTxt: "绘图中..."
+      submitState: 2
     });
     handleFetchPostJson(cloudApi.GroupBoxPlot, {
       data_file: plot_file_path,
@@ -334,8 +220,7 @@ export default class GroupBoxPlot extends Component {
         this.setState(
           {
             ...obj,
-            submitTxt: "提交绘图",
-            submitState: data.code === 2000 ? 2 : 0
+            submitState: data.code === 2000 ? 1 : 0
           },
           () => {
             if (data.code === 2000) {
@@ -349,7 +234,7 @@ export default class GroupBoxPlot extends Component {
           }
         );
       })
-      .catch(err => {
+      .catch(() => {
         this.setState({
           submitState: 0
         });
@@ -375,7 +260,7 @@ export default class GroupBoxPlot extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("更新失败！");
       });
   };
@@ -417,20 +302,8 @@ export default class GroupBoxPlot extends Component {
     });
   };
 
-  // 文件上传选择
-  fileTab = index => {
-    if (index === 2) {
-      this.setState({
-        cloudFile: true
-      });
-      this.props.args.cloudFile(1);
-    } else if (index === 3) {
-      this.sampleFn("default");
-    }
-  };
-
   // 选择类
-  selectChange = (value, name, type) => {
+  selectChange = (value, name) => {
     let obj = {};
     if (name === "color_name") {
       obj = {
@@ -594,25 +467,17 @@ export default class GroupBoxPlot extends Component {
   saveArg = () => {
     const {
       tab,
-      error,
       zoomIn,
       columns,
-      update,
       colorsArr,
       plot_data,
-      cloudFile,
-      submitTxt,
       project_id,
       dataSource,
       submitState,
-      sample_path,
-      uploadState,
-      isFontweight,
       plot_file_path,
       modalVisible,
       categoryArr,
       sampleArr,
-
       ...other
     } = this.state;
     return {
@@ -639,28 +504,22 @@ export default class GroupBoxPlot extends Component {
       plot_data,
       categoryArr,
       sampleArr,
-
-      color_name,
       layout,
       dataZoom,
-
       main_title,
       main_title_font,
       main_title_size,
       main_title_color,
-
       x_title,
       x_title_font,
       x_title_size,
       x_title_color,
       x_label_rotate,
-
       y_title,
       y_title_font,
       y_title_size,
       y_title_color,
       y_label_rotate,
-
       legend_label_font,
       legend_label_size,
       legend_label_color
@@ -787,47 +646,48 @@ export default class GroupBoxPlot extends Component {
     window.onresize = this.myEcharts.resize;
   };
 
+  callBackFile = (obj, type) => {
+    if (type == obj) {
+      this.sampleFn("default");
+    } else {
+      this.setState({
+        submitState: 0,
+        dataSource: obj.data,
+        columns: obj.columns,
+        plot_file_path: obj.file_save_path
+      });
+    }
+  };
+
   render() {
     const {
       tab,
-      error,
-      submitTxt,
-      sample_path,
-      uploadState,
       submitState,
-      isFontweight,
       plot_file_path,
-
       zoomIn,
       columns,
       dataSource,
       categoryArr,
-
       color_name,
       layout,
       dataZoom,
-
       main_title,
       main_title_font,
       main_title_size,
       main_title_color,
-
       x_title,
       x_title_font,
       x_title_size,
       x_title_color,
       x_label_rotate,
-
       y_title,
       y_title_font,
       y_title_size,
       y_title_color,
       y_label_rotate,
-
       legend_label_font,
       legend_label_size,
       legend_label_color,
-
       modalVisible
     } = this.state;
     return (
@@ -878,35 +738,15 @@ export default class GroupBoxPlot extends Component {
           <div className="plot-content-item2">
             {/* 图表数据、图表调整头 */}
             <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
-            <PureFileUploadComponent
+            <ReconstructionUploadComponent
               tab={tab}
-              error={error}
-              fileTab={this.fileTab}
-              uploadState={uploadState}
-              sample_path={sample_path}
-              isFontweight={isFontweight}
               plot_file_path={plot_file_path}
-              uploadCallback={this.localUpload}
-            />
-
-            <TableSubmitComponent
-              tab={tab}
+              callBackFile={this.callBackFile}
               columns={columns}
-              textareaHide={true}
-              tooltipVisible={true}
-              submitTxt={submitTxt}
-              dataSource={dataSource}
-              dataSourceTitle="数据预览"
-              submitImg={this.submitImg}
+              data={dataSource}
               submitState={submitState}
-              onCancelBtn={false}
-              tooltipStyle={{
-                marginBottom: 10
-              }}
-              tableBoxStyle={{
-                marginTop: 0
-              }}
-              tooltipTxt="下框仅展示部分上传数据"
+              submitImg={this.submitImg}
+              args={this.props.args}
             />
 
             {/* 图表调整 */}
@@ -961,7 +801,6 @@ export default class GroupBoxPlot extends Component {
                       fontSize: 40
                     }}
                     iconContainerStyle={{
-                      // marginBottom: 15,
                       marginRight: 24
                     }}
                     multiCheckedIconStyle={{

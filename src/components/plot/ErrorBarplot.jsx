@@ -3,6 +3,7 @@ import { Collapse, Icon, message, Spin } from "antd";
 import Zmage from "react-zmage";
 import arrayMove from "array-move";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
+import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
 import {
   storageFn,
   columnsData,
@@ -22,8 +23,6 @@ import {
   SelectInputComponent,
   DownloadMenuComponent,
   ThemeSetRotateComponent,
-  PureFileUploadComponent,
-  TableSubmitComponent,
   DiscreteGradientComponent
 } from "../common/plotCommon/PlotComponent";
 import {
@@ -45,13 +44,11 @@ import {
 import api from "../../fetch/cloudPlot";
 import cloudApi from "../../fetch/newCloudPlot";
 import $ from "jquery";
-import fetch from "../../fetch/fetch";
 import { history } from "../../App";
 
 const { Panel } = Collapse;
 
 let timer = null;
-// let re = /^(0|0\.?|0\.[0-9]*|1)$/;
 const re = /^(0|[1-9]+[0-9]*)$/;
 const capsizeRe = /^(0\.?|0\.0[0-9]*|0\.1?)$/;
 const percentRe = /^(0\.?|0\.0[0-9]*|0\.1?|[1-9][0-9]?(\.?|\.[0-9]*)|100)$/;
@@ -140,19 +137,13 @@ const legendPositionArr = [
 export default class ErrorBarplot extends Component {
   state = {
     tab: 0,
-    error: "",
     imgHeight: 0,
     imgParentHeight: 0,
     loading: false,
     project_id: "",
     submitState: 0,
-    sample_path: "",
-    cloudFile: false,
     plot_file_path: "",
     tableVisible: false,
-    uploadState: false,
-    isFontweight: false,
-    submitTxt: "提交绘图",
 
     columns: [],
     dataSource: [],
@@ -232,21 +223,6 @@ export default class ErrorBarplot extends Component {
     $(window).bind("resize", this.resizeFn);
   }
 
-  componentDidUpdate() {
-    if (this.state.cloudFile && this.props.args.path) {
-      this.setState(
-        {
-          submitState: 0,
-          cloudFile: false,
-          plot_file_path: this.props.args.path
-        },
-        () => {
-          this.cloudFileFn(this.props.args.path);
-        }
-      );
-    }
-  }
-
   componentWillUnmount() {
     clearTimeout(timer);
     sessionStorage.removeItem("errorBar");
@@ -264,35 +240,33 @@ export default class ErrorBarplot extends Component {
   groupList = path => {
     handleFetchPostJson(api.group_list, {
       data_file: path
-    })
-      .then(res => {
-        var obj = {};
-        if (res.status === 200) {
-          let plainOptions = [],
-            draw_params_hue_order = [];
-          res.data.forEach(item => {
-            let obj = {};
-            obj["name"] = item;
-            obj["checked"] = true;
-            plainOptions.push(obj);
-            draw_params_hue_order.push(obj);
-          });
+    }).then(res => {
+      var obj = {};
+      if (res.status === 200) {
+        let plainOptions = [],
+          draw_params_hue_order = [];
+        res.data.forEach(item => {
+          let obj = {};
+          obj["name"] = item;
+          obj["checked"] = true;
+          plainOptions.push(obj);
+          draw_params_hue_order.push(obj);
+        });
 
-          obj = {
-            plainOptions,
-            draw_params_hue_order,
-            checkedAll: res.data.length ? true : false
-          };
-        } else {
-          obj = {
-            plainOptions: [],
-            checkedAll: false,
-            draw_params_hue_order: []
-          };
-        }
-        this.setState(obj);
-      })
-      .catch(err => {});
+        obj = {
+          plainOptions,
+          draw_params_hue_order,
+          checkedAll: res.data.length ? true : false
+        };
+      } else {
+        obj = {
+          plainOptions: [],
+          checkedAll: false,
+          draw_params_hue_order: []
+        };
+      }
+      this.setState(obj);
+    });
   };
   // 示例接口
   sampleFn = type => {
@@ -312,7 +286,6 @@ export default class ErrorBarplot extends Component {
             this.groupList(data.data_file.path);
           }
           obj.submitState = 0;
-          obj.sample_path = data.data_file.path;
           obj.imgParentHeight = this.imgEleParent.clientHeight;
           obj.imgHeight = this.imgEle.clientHeight;
           this.setState(obj);
@@ -325,55 +298,8 @@ export default class ErrorBarplot extends Component {
           });
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("获取数据失败！");
-      });
-  };
-
-  // 云端接口
-  cloudFileFn = path => {
-    handleFetchPostJson(fetch.select_pdata, {
-      select_path: path
-    })
-      .then(({ data }) => {
-        let stateObj = {};
-        let disappear = {};
-        if (data.code === 2000) {
-          let dataObj = columnsData({
-            show_data: data.show_data
-          });
-          stateObj = {
-            submitState: 0,
-            uploadState: true,
-            isFontweight: true,
-            error: "文件上传成功！",
-            columns: dataObj.columns,
-            dataSource: dataObj.data,
-            plot_file_path: data.data_path
-          };
-          disappear = {
-            error: "",
-            uploadState: false
-          };
-          this.groupList(data.data_path);
-        } else {
-          stateObj = {
-            plainOptions: [],
-            checkedAll: false,
-            draw_params_hue_order: [],
-            uploadState: false,
-            error: data.message
-          };
-        }
-        this.setState(stateObj, () => {
-          if (data.code !== 2000) return;
-          timer = setTimeout(() => {
-            this.setState(disappear);
-          }, 3000);
-        });
-      })
-      .catch(err => {
-        message.error("获取失败！");
       });
   };
 
@@ -395,7 +321,7 @@ export default class ErrorBarplot extends Component {
           });
           this.setState({
             tab: 1,
-            submitState: 2,
+            submitState: 1,
             ...data.plot_data,
             ...data.param_data,
             draw_params_hue_order,
@@ -413,7 +339,7 @@ export default class ErrorBarplot extends Component {
           });
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("获取失败！");
       });
   };
@@ -423,58 +349,6 @@ export default class ErrorBarplot extends Component {
     this.setState({
       tab: index
     });
-  };
-
-  // 本地上传
-  localUpload = (type, data) => {
-    if (type === "error") {
-      this.setState({
-        error: data
-      });
-    } else {
-      if (data.code === 2000) {
-        const tableObj = columnsData(data);
-        this.setState(
-          {
-            submitState: 0,
-            uploadState: true,
-            isFontweight: true,
-            error: "文件上传成功！",
-            columns: tableObj.columns,
-            dataSource: tableObj.data,
-            plot_file_path: data.file_save_path
-          },
-          () => {
-            timer = setTimeout(() => {
-              this.setState({
-                error: "",
-                uploadState: false
-              });
-            }, 3000);
-          }
-        );
-        this.groupList(data.file_save_path);
-      } else {
-        this.setState({
-          error: data.message,
-          plainOptions: [],
-          checkedAll: false,
-          draw_params_hue_order: []
-        });
-      }
-    }
-  };
-
-  // 文件上传选择
-  fileTab = index => {
-    if (index === 2) {
-      this.setState({
-        cloudFile: true
-      });
-      this.props.args.cloudFile(1);
-    } else if (index === 3) {
-      this.sampleFn("default");
-    }
   };
 
   // 防抖
@@ -719,21 +593,15 @@ export default class ErrorBarplot extends Component {
       tab,
       pdf,
       png,
-      error,
       loading,
       columns,
       plotImg,
       debounce,
       plot_data,
-      cloudFile,
-      submitTxt,
       project_id,
       dataSource,
       submitState,
       tableVisible,
-      sample_path,
-      uploadState,
-      isFontweight,
       imgHeight,
       imgParentHeight,
       plot_file_path,
@@ -777,13 +645,8 @@ export default class ErrorBarplot extends Component {
   // 提交分析
   submitImg = () => {
     let params = this.saveArg();
-    const { submitState, plot_file_path } = this.state;
-    if (!storageFn("token")) {
-      this.props.args.showPopup(1);
-      return;
-    } else if (submitState) {
-      return;
-    } else if (!plot_file_path) {
+    const { plot_file_path } = this.state;
+    if (!plot_file_path) {
       message.warning("请上传数据文件！");
       return;
     } else if (!params.draw_params_hue_order.length) {
@@ -792,8 +655,7 @@ export default class ErrorBarplot extends Component {
     }
     this.setState({
       loading: true,
-      submitState: 1,
-      submitTxt: "绘图中..."
+      submitState: 2
     });
     handleFetchPostJson(cloudApi.ErrorBarplot, {
       data_file: plot_file_path,
@@ -816,8 +678,7 @@ export default class ErrorBarplot extends Component {
           {
             ...obj,
             loading: false,
-            submitTxt: "提交绘图",
-            submitState: data.code === 2000 ? 2 : 0
+            submitState: data.code === 2000 ? 1 : 0
           },
           () => {
             if (data.code === 2000) {
@@ -826,7 +687,7 @@ export default class ErrorBarplot extends Component {
           }
         );
       })
-      .catch(err => {
+      .catch(() => {
         message.error("提交失败！");
         this.setState({
           submitState: 0,
@@ -872,7 +733,7 @@ export default class ErrorBarplot extends Component {
           }
         );
       })
-      .catch(err => {
+      .catch(() => {
         this.setState({
           loading: false
         });
@@ -880,17 +741,26 @@ export default class ErrorBarplot extends Component {
       });
   };
 
+  callBackFile = (obj, type) => {
+    if (type == obj) {
+      this.sampleFn("default");
+    } else {
+      this.setState({
+        submitState: 0,
+        dataSource: obj.data,
+        columns: obj.columns,
+        plot_file_path: obj.file_save_path
+      });
+      this.groupList(obj.file_save_path);
+    }
+  };
+
   render() {
     const {
       tab,
-      error,
       loading,
-      submitTxt,
-      sample_path,
       tableVisible,
-      uploadState,
       submitState,
-      isFontweight,
       plot_file_path,
       imgHeight,
       imgParentHeight,
@@ -1003,36 +873,17 @@ export default class ErrorBarplot extends Component {
           <div className="plot-content-item2">
             {/* 图表数据、图表调整头 */}
             <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
-            <PureFileUploadComponent
+            <ReconstructionUploadComponent
               tab={tab}
-              error={error}
-              fileTab={this.fileTab}
-              uploadState={uploadState}
-              sample_path={sample_path}
-              isFontweight={isFontweight}
               plot_file_path={plot_file_path}
-              uploadCallback={this.localUpload}
-            />
-
-            <TableSubmitComponent
-              tab={tab}
+              callBackFile={this.callBackFile}
               columns={columns}
-              textareaHide={true}
-              tooltipVisible={true}
-              submitTxt={submitTxt}
-              dataSource={dataSource}
-              dataSourceTitle="数据预览"
-              submitImg={this.submitImg}
+              data={dataSource}
               submitState={submitState}
-              onCancelBtn={true}
-              tooltipStyle={{
-                marginBottom: 10
-              }}
-              tableBoxStyle={{
-                marginTop: 0
-              }}
+              submitImg={this.submitImg}
+              args={this.props.args}
+              isModalTable={true}
               onCancel={() => this.selectChange(true, "tableVisible")}
-              tooltipTxt="下框仅展示部分上传数据"
             />
             <TableModal
               title="示例数据"
@@ -1042,7 +893,6 @@ export default class ErrorBarplot extends Component {
               visible={tableVisible}
               onCancel={() => this.selectChange(false, "tableVisible")}
             />
-
             {/* 图表调整 */}
             <AdjustmentContainer tab={tab}>
               <Collapse

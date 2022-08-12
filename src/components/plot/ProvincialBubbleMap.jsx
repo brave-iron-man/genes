@@ -4,6 +4,7 @@ import * as d3 from "d3";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import ColorModalOtherComponent from "../common/plotCommon/ColorModalOtherComponent";
 import { mapColors, mapColorsIcon } from "./../../utils/colorsSet";
+import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
 import {
   handleFetchGet,
   handleFetchPut,
@@ -29,17 +30,14 @@ import {
   CloudTitleComponent,
   ChartColorsComponent,
   CustomColorComponent,
-  TableSubmitComponent,
   TitleTooltipFnComponent,
   ThemeSetRotateComponent,
-  discreteColorsCollection,
-  PureFileUploadComponent
+  discreteColorsCollection
 } from "../common/plotCommon/PlotComponent";
 import { RadioWordwrap } from "../common/analysisCommon/FormComponent";
 import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
 import { chinaGeoJson, provinceData } from "./../../utils/chinaMap";
 import cloudApi from "../../fetch/newCloudPlot";
-import fetch from "../../fetch/fetch";
 import $ from "jquery";
 import { history } from "../../App";
 const { Panel } = Collapse;
@@ -254,17 +252,10 @@ const mapBubbleArr = [
 export default class ProvincialBubbleMap extends Component {
   state = {
     tab: 0,
-    error: "",
     update: false,
     project_id: "",
     submitState: 0,
-    sample_path: "",
-    cloudFile: false,
     plot_file_path: "",
-    uploadState: false,
-    isFontweight: false,
-    submitTxt: "提交绘图",
-
     zoomIn: false,
     columns: [],
     dataSource: [],
@@ -356,21 +347,6 @@ export default class ProvincialBubbleMap extends Component {
     $(window).bind("resize", this.resizeFn);
   }
 
-  componentDidUpdate() {
-    if (this.state.cloudFile && this.props.args.path) {
-      this.setState(
-        {
-          submitState: 0,
-          cloudFile: false,
-          plot_file_path: this.props.args.path
-        },
-        () => {
-          this.cloudFileFn(this.props.args.path);
-        }
-      );
-    }
-  }
-
   componentWillUnmount() {
     clearTimeout(timer);
     clearTimeout(timerResize);
@@ -395,7 +371,6 @@ export default class ProvincialBubbleMap extends Component {
               ...this.dataInit(data.json.plot_data, this.state)
             };
           }
-          obj.sample_path = data.data.data_path;
           this.setState(obj, () => {
             if (type === "default") {
               this.bulletChart();
@@ -405,86 +380,9 @@ export default class ProvincialBubbleMap extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("获取数据失败！");
       });
-  };
-
-  // 云端接口
-  cloudFileFn = path => {
-    handleFetchPostJson(fetch.select_pdata, {
-      select_path: path
-    })
-      .then(({ data }) => {
-        let stateObj = {};
-        let disappear = {};
-        if (data.code === 2000) {
-          let dataObj = columnsData(data);
-          stateObj = {
-            submitState: 0,
-            uploadState: true,
-            isFontweight: true,
-            error: "文件上传成功！",
-            columns: dataObj.columns,
-            dataSource: dataObj.data,
-            plot_file_path: data.data_path
-          };
-          disappear = {
-            error: "",
-            uploadState: false
-          };
-        } else {
-          stateObj = {
-            uploadState: false,
-            error: data.message
-          };
-        }
-        this.setState(stateObj, () => {
-          if (data.code !== 2000) return;
-          timer = setTimeout(() => {
-            this.setState(disappear);
-          }, 3000);
-        });
-      })
-      .catch(err => {
-        message.error("获取失败！");
-      });
-  };
-
-  // 本地上传
-  localUpload = (type, data) => {
-    if (type === "error") {
-      this.setState({
-        error: data
-      });
-    } else {
-      if (data.code === 2000) {
-        const tableObj = columnsData(data);
-        this.setState(
-          {
-            submitState: 0,
-            uploadState: true,
-            isFontweight: true,
-            error: "文件上传成功！",
-            columns: tableObj.columns,
-            dataSource: tableObj.data,
-            plot_file_path: data.file_save_path
-          },
-          () => {
-            timer = setTimeout(() => {
-              this.setState({
-                error: "",
-                uploadState: false
-              });
-            }, 3000);
-          }
-        );
-      } else {
-        this.setState({
-          error: data.message
-        });
-      }
-    }
   };
 
   // 结果预览
@@ -497,7 +395,7 @@ export default class ProvincialBubbleMap extends Component {
             {
               tab: 1,
               project_id: id,
-              submitState: 2,
+              submitState: 1,
               ...data.param_data,
               columns: dataObj.columns,
               dataSource: dataObj.data,
@@ -516,27 +414,21 @@ export default class ProvincialBubbleMap extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("获取失败！");
       });
   };
 
   // 提交分析
   submitImg = () => {
-    const { submitState, plot_file_path } = this.state;
-    if (!storageFn("token")) {
-      this.props.args.showPopup(1);
-      return;
-    } else if (submitState) {
-      return;
-    } else if (!plot_file_path) {
+    const { plot_file_path } = this.state;
+    if (!plot_file_path) {
       message.warning("请上传数据文件！");
       return;
     }
 
     this.setState({
-      submitState: 1,
-      submitTxt: "绘图中..."
+      submitState: 2
     });
     handleFetchPostJson(cloudApi.ProvincialBubbleMap, {
       data_file: plot_file_path,
@@ -560,8 +452,7 @@ export default class ProvincialBubbleMap extends Component {
         this.setState(
           {
             ...obj,
-            submitTxt: "提交绘图",
-            submitState: data.code === 2000 ? 2 : 0
+            submitState: data.code === 2000 ? 1 : 0
           },
           () => {
             if (data.code === 2000) {
@@ -575,7 +466,7 @@ export default class ProvincialBubbleMap extends Component {
           }
         );
       })
-      .catch(err => {
+      .catch(() => {
         this.setState({
           submitState: 0
         });
@@ -604,7 +495,7 @@ export default class ProvincialBubbleMap extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("更新失败！");
       });
   };
@@ -762,20 +653,8 @@ export default class ProvincialBubbleMap extends Component {
     });
   };
 
-  // 文件上传选择
-  fileTab = index => {
-    if (index === 2) {
-      this.setState({
-        cloudFile: true
-      });
-      this.props.args.cloudFile(1);
-    } else if (index === 3) {
-      this.sampleFn("default");
-    }
-  };
-
   // 选择类
-  selectChange = (value, name, type) => {
+  selectChange = (value, name) => {
     let obj = {};
     let {
       map_data,
@@ -786,12 +665,8 @@ export default class ProvincialBubbleMap extends Component {
       bubbleMultiColor,
       mapGradientColor,
       bubbleGradientColor,
-      maxValue,
-      minValue,
       map_range,
       bubble_range,
-      map_data_color,
-      bubble_data_color,
       map_pattern,
       bubble_pattern,
       map_color_rule,
@@ -812,18 +687,17 @@ export default class ProvincialBubbleMap extends Component {
         name === "map_pattern" ? map_range : bubble_range
       );
     } else if (name === "map_multi_color" || name === "bubble_multi_color") {
-      obj[
-        name === "map_multi_color" ? "map_data" : "bubble_data"
-      ] = this.dataFn(
-        {
-          data: name === "map_multi_color" ? map_data : bubble_data
-        },
-        name === "map_multi_color" ? map_pattern : bubble_pattern,
-        name === "map_multi_color" ? map_single_color : bubble_single_color,
-        discreteColorsCollection[value],
-        name === "map_multi_color" ? mapGradientColor : bubbleGradientColor,
-        name === "map_multi_color" ? map_range : bubble_range
-      );
+      obj[name === "map_multi_color" ? "map_data" : "bubble_data"] =
+        this.dataFn(
+          {
+            data: name === "map_multi_color" ? map_data : bubble_data
+          },
+          name === "map_multi_color" ? map_pattern : bubble_pattern,
+          name === "map_multi_color" ? map_single_color : bubble_single_color,
+          discreteColorsCollection[value],
+          name === "map_multi_color" ? mapGradientColor : bubbleGradientColor,
+          name === "map_multi_color" ? map_range : bubble_range
+        );
       obj[name === "map_multi_color" ? "mapMultiColor" : "bubbleMultiColor"] =
         discreteColorsCollection[value];
     } else if (
@@ -834,18 +708,19 @@ export default class ProvincialBubbleMap extends Component {
         mapColors[value],
         name === "map_gradient_color" ? map_color_rule : bubble_color_rule
       );
-      obj[
-        name === "map_gradient_color" ? "map_data" : "bubble_data"
-      ] = this.dataFn(
-        {
-          data: name === "map_gradient_color" ? map_data : bubble_data
-        },
-        name === "map_gradient_color" ? map_pattern : bubble_pattern,
-        name === "map_gradient_color" ? map_single_color : bubble_single_color,
-        name === "map_gradient_color" ? mapMultiColor : bubbleMultiColor,
-        dataColors,
-        name === "map_gradient_color" ? map_range : bubble_range
-      );
+      obj[name === "map_gradient_color" ? "map_data" : "bubble_data"] =
+        this.dataFn(
+          {
+            data: name === "map_gradient_color" ? map_data : bubble_data
+          },
+          name === "map_gradient_color" ? map_pattern : bubble_pattern,
+          name === "map_gradient_color"
+            ? map_single_color
+            : bubble_single_color,
+          name === "map_gradient_color" ? mapMultiColor : bubbleMultiColor,
+          dataColors,
+          name === "map_gradient_color" ? map_range : bubble_range
+        );
 
       obj[
         name === "map_gradient_color"
@@ -868,15 +743,13 @@ export default class ProvincialBubbleMap extends Component {
       let colorArr = getColorRule(mapColors[colorName], value);
       obj = {
         [name === "map_color_rule" ? "map_range" : "bubble_range"]: range,
-        [name === "map_color_rule"
-          ? "map_linear"
-          : "bubble_linear"]: getPercentFn(value),
+        [name === "map_color_rule" ? "map_linear" : "bubble_linear"]:
+          getPercentFn(value),
         [name === "map_color_rule"
           ? "mapGradientColor"
           : "bubbleGradientColor"]: colorArr,
-        [name === "map_color_rule"
-          ? "map_data_color"
-          : "bubble_data_color"]: this.dataColorFn(colorArr, range)
+        [name === "map_color_rule" ? "map_data_color" : "bubble_data_color"]:
+          this.dataColorFn(colorArr, range)
       };
       obj[name === "map_color_rule" ? "map_data" : "bubble_data"] = this.dataFn(
         {
@@ -1080,18 +953,14 @@ export default class ProvincialBubbleMap extends Component {
       bubble_pattern,
       map_data,
       bubble_data,
-      maxValue,
-      minValue,
       map_range,
       bubble_range,
 
       map_single_color,
-      map_multi_color,
       mapMultiColor,
       mapGradientColor,
 
       bubble_single_color,
-      bubble_multi_color,
       bubbleMultiColor,
       bubbleGradientColor
     } = this.state;
@@ -1099,12 +968,10 @@ export default class ProvincialBubbleMap extends Component {
       if (map_bubble_type === "map") {
         obj = {
           [map_pattern === "multi" ? "map_data" : "map_data_color"]: colors,
-          [map_pattern === "multi"
-            ? "map_multi_color"
-            : "map_gradient_color"]: color_name,
-          [map_pattern === "multi"
-            ? "mapMultiColor"
-            : "mapGradientColor"]: this.getColorFn(colors)
+          [map_pattern === "multi" ? "map_multi_color" : "map_gradient_color"]:
+            color_name,
+          [map_pattern === "multi" ? "mapMultiColor" : "mapGradientColor"]:
+            this.getColorFn(colors)
         };
         if (map_pattern === "gradient") {
           obj.map_data = this.dataFn(
@@ -1118,9 +985,8 @@ export default class ProvincialBubbleMap extends Component {
         }
       } else {
         obj = {
-          [bubble_pattern === "multi"
-            ? "bubble_data"
-            : "bubble_data_color"]: colors,
+          [bubble_pattern === "multi" ? "bubble_data" : "bubble_data_color"]:
+            colors,
           [bubble_pattern === "multi"
             ? "bubble_multi_color"
             : "bubble_gradient_color"]: color_name,
@@ -1162,23 +1028,17 @@ export default class ProvincialBubbleMap extends Component {
   saveArg = () => {
     const {
       tab,
-      error,
       zoomIn,
       update,
       columns,
       maxValue,
       minValue,
       map_data,
-      cloudFile,
-      submitTxt,
       project_id,
       dataSource,
       bubble_data,
       submitState,
       modalVisible,
-      sample_path,
-      uploadState,
-      isFontweight,
       plot_file_path,
       map_data_color,
       bubble_data_color,
@@ -1199,9 +1059,6 @@ export default class ProvincialBubbleMap extends Component {
 
       map_linear,
       map_pattern,
-      map_multi_color,
-      map_single_color,
-      map_gradient_color,
 
       map_data_color,
       bubble_data_color,
@@ -1212,10 +1069,8 @@ export default class ProvincialBubbleMap extends Component {
       bubble_opacity,
       bubble_pattern,
       bubble_size_type,
-      bubble_multi_color,
       map_sideline_color,
       bubble_single_color,
-      bubble_gradient_color,
 
       main_title,
       main_title_font,
@@ -1250,7 +1105,6 @@ export default class ProvincialBubbleMap extends Component {
     let height = this.container.offsetHeight;
     let bubbleType = bubble_type === "2D" ? true : false;
     let titleH = getSvgElBox(main_title_size, main_title);
-    // let titleSpace = main_title ? titleH.height + 10 : 0;
     let projection = d3
       .geoMercator()
       .center([104, 37])
@@ -1365,11 +1219,7 @@ export default class ProvincialBubbleMap extends Component {
       .on("mouseout", function (d, i) {
         currentProvince = null;
         $(".pcii-bullet-tooltip").addClass("hide");
-        d3.select(this).style(
-          "fill-opacity",
-          map_opacity
-          // map_pattern === "single" ? map_opacity : 1
-        );
+        d3.select(this).style("fill-opacity", map_opacity);
       });
 
     let bubble = svg
@@ -1427,7 +1277,6 @@ export default class ProvincialBubbleMap extends Component {
         let elBox = getSvgElBox(number_size, 100);
         return elBox.height + elBox.y;
       });
-    // .attr("dominant-baseline", "middle");
 
     svg
       .append("g")
@@ -1472,7 +1321,6 @@ export default class ProvincialBubbleMap extends Component {
       })
       .attr("text-anchor", "middle")
       .attr("font-family", label_font)
-      // .attr("dominant-baseline", "middle")
       .call(d3.drag().on("drag", labelDragMove).on(".drag", null));
 
     let southSeaLocation = projection([map_data[31].long, map_data[31].lat]);
@@ -1567,15 +1415,23 @@ export default class ProvincialBubbleMap extends Component {
       .call(zoom.transform, d3.zoomIdentity.translate(0, 0));
   };
 
+  callBackFile = (obj, type) => {
+    if (type == obj) {
+      this.sampleFn("default");
+    } else {
+      this.setState({
+        submitState: 0,
+        dataSource: obj.data,
+        columns: obj.columns,
+        plot_file_path: obj.file_save_path
+      });
+    }
+  };
+
   render() {
     const {
       tab,
-      error,
-      submitTxt,
-      sample_path,
-      uploadState,
       submitState,
-      isFontweight,
       plot_file_path,
 
       zoomIn,
@@ -1744,35 +1600,16 @@ export default class ProvincialBubbleMap extends Component {
           <div className="plot-content-item2">
             {/* 图表数据、图表调整头 */}
             <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
-            <PureFileUploadComponent
-              tab={tab}
-              error={error}
-              fileTab={this.fileTab}
-              uploadState={uploadState}
-              sample_path={sample_path}
-              isFontweight={isFontweight}
-              plot_file_path={plot_file_path}
-              uploadCallback={this.localUpload}
-            />
 
-            <TableSubmitComponent
+            <ReconstructionUploadComponent
               tab={tab}
+              plot_file_path={plot_file_path}
+              callBackFile={this.callBackFile}
               columns={columns}
-              textareaHide={true}
-              tooltipVisible={true}
-              submitTxt={submitTxt}
-              dataSource={dataSource}
-              dataSourceTitle="数据预览"
-              submitImg={this.submitImg}
+              data={dataSource}
               submitState={submitState}
-              onCancelBtn={false}
-              tooltipStyle={{
-                marginBottom: 10
-              }}
-              tableBoxStyle={{
-                marginTop: 0
-              }}
-              tooltipTxt="下框仅展示部分上传数据"
+              submitImg={this.submitImg}
+              args={this.props.args}
             />
 
             {/* 图表调整 */}

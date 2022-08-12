@@ -2,6 +2,7 @@ import React, { Component } from "react";
 import { Collapse, Icon, message } from "antd";
 import * as d3 from "d3";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
+import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
 import {
   handleFetchGet,
   handleFetchPut,
@@ -14,7 +15,6 @@ import {
   ZoomOutComponent,
   CloudTitleComponent,
   ChartTypeComponent,
-  FileUploadComponent,
   ChartColorsComponent,
   ThemeSetRotateComponent
 } from "../common/plotCommon/PlotComponent";
@@ -24,7 +24,6 @@ import {
 } from "../common/analysisCommon/FormComponent";
 import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
 import cloudApi from "../../fetch/newCloudPlot";
-import fetch from "../../fetch/fetch";
 import $ from "jquery";
 import { history } from "../../App";
 const { Panel } = Collapse;
@@ -112,16 +111,10 @@ let uniqueId = new String(Date.now() * Math.random()).replace(".", "");
 export default class RingChart extends Component {
   state = {
     tab: 0,
-    error: "",
     zoomIn: false,
     update: false,
     submitState: 0,
-    sample_path: "",
-    cloudFile: false,
-    uploadState: false,
     plot_file_path: "",
-    isFontweight: false,
-    submitTxt: "提交绘图",
     project_id: "",
 
     keys: [],
@@ -236,21 +229,6 @@ export default class RingChart extends Component {
     $(window).bind("resize", this.resizeFn);
   }
 
-  componentDidUpdate() {
-    if (this.state.cloudFile && this.props.args.path) {
-      this.setState(
-        {
-          submitState: 0,
-          cloudFile: false,
-          plot_file_path: this.props.args.path
-        },
-        () => {
-          this.cloudFileFn(this.props.args.path);
-        }
-      );
-    }
-  }
-
   componentWillUnmount() {
     clearTimeout(timer);
     clearTimeout(timerInput);
@@ -278,7 +256,6 @@ export default class RingChart extends Component {
             };
           }
           obj.submitState = 0;
-          obj.sample_path = data.data.data_path;
           this.setState(obj, () => {
             if (type === "default") {
               this.setState(
@@ -295,50 +272,8 @@ export default class RingChart extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("获取示例数据失败！");
-      });
-  };
-
-  // 云端接口
-  cloudFileFn = path => {
-    handleFetchPostJson(fetch.select_pdata, {
-      select_path: path
-    })
-      .then(({ data }) => {
-        let stateObj = {};
-        let disappear = {};
-        if (data.code === 2000) {
-          let dataObj = columnsData({
-            show_data: data.show_data
-          });
-          stateObj = {
-            uploadState: true,
-            isFontweight: true,
-            error: "文件上传成功！",
-            columns: dataObj.columns,
-            dataSource: dataObj.data,
-            plot_file_path: data.data_path
-          };
-          disappear = {
-            error: "",
-            uploadState: false
-          };
-        } else {
-          stateObj = {
-            uploadState: false,
-            error: data.message
-          };
-        }
-        this.setState(stateObj, () => {
-          if (data.code !== 2000) return;
-          timer = setTimeout(() => {
-            this.setState(disappear);
-          }, 3000);
-        });
-      })
-      .catch(err => {
-        message.error("获取失败！");
       });
   };
 
@@ -358,7 +293,7 @@ export default class RingChart extends Component {
             {
               keys,
               tab: 1,
-              submitState: 2,
+              submitState: 1,
               project_id: id,
               ...data.param_data,
               nodeStyleArr,
@@ -382,22 +317,15 @@ export default class RingChart extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("获取失败！");
       });
   };
   // 提交分析
   submitImg = () => {
-    const { submitState, plot_file_path } = this.state;
-    if (!storageFn("token")) {
-      this.props.args.showPopup(1);
-      return;
-    } else if (submitState) {
-      return;
-    }
+    const { plot_file_path } = this.state;
     this.setState({
-      submitState: 1,
-      submitTxt: "绘图中..."
+      submitState: 2
     });
     handleFetchPostJson(cloudApi.InteRingPlot, {
       data_file: plot_file_path,
@@ -431,8 +359,7 @@ export default class RingChart extends Component {
         }
         this.setState(
           {
-            submitTxt: "提交绘图",
-            submitState: data.code === 2000 ? 2 : 0
+            submitState: data.code === 2000 ? 1 : 0
           },
           () => {
             if (data.code === 2000) {
@@ -441,7 +368,7 @@ export default class RingChart extends Component {
           }
         );
       })
-      .catch(err => {
+      .catch(() => {
         message.error("提交失败！");
         this.setState({
           submitState: 0
@@ -474,7 +401,7 @@ export default class RingChart extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("更新失败！");
       });
   };
@@ -483,18 +410,11 @@ export default class RingChart extends Component {
   saveArg = () => {
     const {
       tab,
-      error,
       zoomIn,
       update,
-      cloudFile,
-      submitTxt,
       project_id,
       submitState,
-      sample_path,
-      uploadState,
-      isFontweight,
       plot_file_path,
-
       keys,
       columns,
       plot_data,
@@ -685,8 +605,6 @@ export default class RingChart extends Component {
         scale = 100;
         inner = legendWidth + 100;
         width = height = (legendWidth + 100) * 3;
-        // boxW = width > boxW ? width : boxW;
-        // boxH = width > boxH ? width : boxH;
       }
     } else {
       if (width > (legendWidth + 100) * 3 + legendWidth + 20) {
@@ -696,8 +614,6 @@ export default class RingChart extends Component {
         inner = legendWidth + 100;
         width = (legendWidth + 100) * 3 + legendWidth + 20;
         height = (legendWidth + 100) * 3;
-        // boxW = width > boxW ? width : boxW;
-        // boxH = width > boxH ? width : boxH;
       }
       scale = inner - 50;
     }
@@ -708,11 +624,9 @@ export default class RingChart extends Component {
     });
     return {
       inner,
-      // scale,
       width,
       height,
       palette,
-      // keys: legendArr,
       isArc: nodeStyle === "arc",
       isSeq: chartType === "heatmap",
       outer: Math.min(height, height) - (getElBox(legend_text_size).height + 10)
@@ -972,7 +886,6 @@ export default class RingChart extends Component {
           .append("text")
           .attr("dx", 3)
           .attr("dy", -2)
-          // .attr("dy", -5)
           .attr("fill", tick_color)
           .append("textPath")
           .attr("xlink:href", "#" + id)
@@ -1099,7 +1012,6 @@ export default class RingChart extends Component {
         arr.forEach(item => {
           spaceX += item + h + spacing + 10;
         });
-        // return `translate(${0}, ${i * (h + spacing)})`;
         return `translate(${spaceX}, ${(i % 8) * (h + spacing)})`;
       })
       .call(g =>
@@ -1115,7 +1027,6 @@ export default class RingChart extends Component {
         g
           .append("text")
           .attr("dy", "1em")
-          // .style("dominant-baseline", "text-before-edge")
           .attr("transform", `translate(${h + spacing}, 0)`)
           .text((d, i) => {
             if (sSeq) {
@@ -1127,24 +1038,9 @@ export default class RingChart extends Component {
             }
           })
       ));
-
-    // d3.select(".ring-legend")
-    //   .insert("g")
-    //   .attr("class", "kkkk")
-    //   .attr("transform", "translate(0, 0)")
-    //   .append("text")
-    //   .text("DddDddDddDdd")
-    //   .style("font-size", "20px");
-
     this._attachEvents(legendContainer);
 
-    // var centered = this._legend.centered;
     const box = this._legendBox.node().getBBox();
-    // threshold = options.inner - this.node;
-
-    // if (box.width / 2 >= threshold || box.height / 2 >= threshold)
-    //   centered = false;
-    // if (centered) {
 
     if (legend_text_location === "center") {
       this._legendBox.attr(
@@ -1253,54 +1149,6 @@ export default class RingChart extends Component {
     });
   };
 
-  // 本地上传
-  localUpload = (type, data) => {
-    if (type === "error") {
-      this.setState({
-        error: data
-      });
-    } else {
-      if (data.code === 2000) {
-        const tableObj = columnsData(data);
-        this.setState(
-          {
-            submitState: 0,
-            uploadState: true,
-            isFontweight: true,
-            error: "文件上传成功！",
-            columns: tableObj.columns,
-            dataSource: tableObj.data,
-            plot_file_path: data.file_save_path
-          },
-          () => {
-            timer = setTimeout(() => {
-              this.setState({
-                error: "",
-                uploadState: false
-              });
-            }, 3000);
-          }
-        );
-      } else {
-        this.setState({
-          error: data.message
-        });
-      }
-    }
-  };
-
-  // 文件上传选择
-  fileTab = index => {
-    if (index === 2) {
-      this.setState({
-        cloudFile: true
-      });
-      this.props.args.cloudFile(1);
-    } else if (index === 3) {
-      this.sampleFn("default");
-    }
-  };
-
   // 选择框类
   selectChange = (value, type) => {
     let { keys, plot_data, nodeStyleArr } = this.state;
@@ -1349,7 +1197,6 @@ export default class RingChart extends Component {
         clearTimeout(timerInput);
         timerInput = setTimeout(() => {
           this.updateFn();
-          // this._render();
         }, 1000);
       }
     );
@@ -1395,7 +1242,6 @@ export default class RingChart extends Component {
             [name]: "#" + hex
           },
           () => {
-            // this._render();
             this.updateFn();
           }
         );
@@ -1409,9 +1255,7 @@ export default class RingChart extends Component {
     const { plot_data } = this.state;
     if (!plot_data.length) return;
     let svg = document.querySelector(".ring-chart-svg");
-    // console.log(typeof svg);
     let xml = new XMLSerializer().serializeToString(svg);
-    // console.log(xml);
 
     xml = xml.replace(/transform/, "data");
 
@@ -1428,7 +1272,7 @@ export default class RingChart extends Component {
           message.error("下载失败！");
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("下载失败！");
       });
   };
@@ -1472,22 +1316,27 @@ export default class RingChart extends Component {
     );
   };
 
+  callBackFile = (obj, type) => {
+    if (type == obj) {
+      this.sampleFn("default");
+    } else {
+      this.setState({
+        submitState: 0,
+        dataSource: obj.data,
+        columns: obj.columns,
+        plot_file_path: obj.file_save_path
+      });
+    }
+  };
+
   render() {
     const {
       tab,
-      error,
-      submitTxt,
-      uploadState,
       submitState,
-      sample_path,
-      isFontweight,
       plot_file_path,
-
-      height,
       zoomIn,
       columns,
       dataSource,
-
       sort,
       percent,
       reverse,
@@ -1541,25 +1390,15 @@ export default class RingChart extends Component {
             {/* 图表数据、图表调整头 */}
             <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
 
-            {/* 上传+表格+提交按钮 */}
-            <FileUploadComponent
+            <ReconstructionUploadComponent
               tab={tab}
-              error={error}
-              columns={columns}
-              textareaHide={true}
-              submitTxt={submitTxt}
-              tooltipVisible={true}
-              fileTab={this.fileTab}
-              dataSource={dataSource}
-              uploadState={uploadState}
-              sample_path={sample_path}
-              submitState={submitState}
-              dataSourceTitle="数据预览"
-              submitImg={this.submitImg}
-              isFontweight={isFontweight}
               plot_file_path={plot_file_path}
-              uploadCallback={this.localUpload}
-              tooltipTxt="下框仅展示部分上传数据"
+              callBackFile={this.callBackFile}
+              columns={columns}
+              data={dataSource}
+              submitState={submitState}
+              submitImg={this.submitImg}
+              args={this.props.args}
             />
 
             {/* 图表调整 */}

@@ -2,6 +2,7 @@ import React, { Component } from "react";
 import { Collapse, Icon, message, Spin } from "antd";
 import Zmage from "react-zmage";
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
+import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { gradualColor, dispersedColor } from "./../../utils/tableMethods";
 import {
@@ -16,15 +17,12 @@ import {
   fontSizeStaticArr
 } from "../../utils/utils";
 import {
-  TableModal,
   NodeSizeInput,
   SelectComponent,
   TooltipComponent,
   ThemeSetComponent,
   CloudTitleComponent,
   CustomColorComponent,
-  TableSubmitComponent,
-  PureFileUploadComponent,
   MultiCheckedIconOtherComponent
 } from "../common/plotCommon/PlotComponent";
 import {
@@ -33,7 +31,6 @@ import {
 } from "../common/analysisCommon/FormComponent";
 import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
 import cloudApi from "../../fetch/newCloudPlot";
-import fetch from "../../fetch/fetch";
 import $ from "jquery";
 import { history } from "../../App";
 const { Panel } = Collapse;
@@ -80,12 +77,6 @@ const innerArr = [
     value: "stick",
     title: "线状"
   }
-  // {
-  //   icon: "icon-g_p_normal",
-  //   iconActive: "icon-p_normal",
-  //   value: null,
-  //   title: "标准"
-  // }
 ];
 
 const scaleArr = [
@@ -113,18 +104,11 @@ const blurObj = {
 export default class PodViolin extends Component {
   state = {
     tab: 0,
-    error: "",
     updateState: 0,
     loading: false,
     project_id: "",
     submitState: 0,
-    sample_path: "",
-    cloudFile: false,
     plot_file_path: "",
-    tableVisible: false,
-    uploadState: false,
-    isFontweight: false,
-    submitTxt: "提交绘图",
     updateTxt: "更新绘图",
 
     columns: [],
@@ -182,21 +166,6 @@ export default class PodViolin extends Component {
     }
   }
 
-  componentDidUpdate() {
-    if (this.state.cloudFile && this.props.args.path) {
-      this.setState(
-        {
-          submitState: 0,
-          cloudFile: false,
-          plot_file_path: this.props.args.path
-        },
-        () => {
-          this.cloudFileFn(this.props.args.path);
-        }
-      );
-    }
-  }
-
   componentWillUnmount() {
     clearTimeout(timer);
     sessionStorage.removeItem("PodViolin");
@@ -222,94 +191,14 @@ export default class PodViolin extends Component {
                 data.output_demo.png.preview + "?random=" + new Date().getTime()
             };
           }
-          obj.sample_path = data.input_demo.path;
           this.setState(obj);
         } else {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("获取数据失败！");
       });
-  };
-
-  // 云端接口
-  cloudFileFn = path => {
-    handleFetchPostJson(fetch.select_pdata, {
-      select_path: path
-    })
-      .then(({ data }) => {
-        let stateObj = {};
-        let disappear = {};
-        if (data.code === 2000) {
-          let dataObj = columnsData({
-            show_data: data.show_data
-          });
-          stateObj = {
-            submitState: 0,
-            uploadState: true,
-            isFontweight: true,
-            error: "文件上传成功！",
-            columns: dataObj.columns,
-            dataSource: dataObj.data,
-            plot_file_path: data.data_path
-          };
-          disappear = {
-            error: "",
-            uploadState: false
-          };
-        } else {
-          stateObj = {
-            uploadState: false,
-            error: data.message
-          };
-        }
-        this.setState(stateObj, () => {
-          if (data.code !== 2000) return;
-          timer = setTimeout(() => {
-            this.setState(disappear);
-          }, 3000);
-        });
-      })
-      .catch(err => {
-        message.error("获取失败！");
-      });
-  };
-
-  // 本地上传
-  localUpload = (type, data) => {
-    if (type === "error") {
-      this.setState({
-        error: data
-      });
-    } else {
-      if (data.code === 2000) {
-        const tableObj = columnsData(data);
-        this.setState(
-          {
-            submitState: 0,
-            uploadState: true,
-            isFontweight: true,
-            error: "文件上传成功！",
-            columns: tableObj.columns,
-            dataSource: tableObj.data,
-            plot_file_path: data.file_save_path
-          },
-          () => {
-            timer = setTimeout(() => {
-              this.setState({
-                error: "",
-                uploadState: false
-              });
-            }, 3000);
-          }
-        );
-      } else {
-        this.setState({
-          error: data.message
-        });
-      }
-    }
   };
 
   // 结果预览
@@ -323,7 +212,7 @@ export default class PodViolin extends Component {
               tab: 1,
               project_id: id,
               updateState: 2,
-              submitState: 2,
+              submitState: 1,
               downloadUrl: {
                 ...data.plot_data
               },
@@ -342,18 +231,15 @@ export default class PodViolin extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("获取失败！");
       });
   };
 
   // 提交分析
   submitImg = () => {
-    const { loading, submitState, plot_file_path } = this.state;
-    if (!storageFn("token")) {
-      this.props.args.showPopup(1);
-      return;
-    } else if (submitState || loading) {
+    const { loading, plot_file_path } = this.state;
+    if (loading) {
       return;
     } else if (!plot_file_path) {
       message.warning("请上传数据文件！");
@@ -362,8 +248,7 @@ export default class PodViolin extends Component {
 
     this.setState({
       loading: true,
-      submitState: 1,
-      submitTxt: "绘图中..."
+      submitState: 2
     });
     handleFetchPostJson(cloudApi.PodsViolinPlot, {
       data_file: plot_file_path,
@@ -393,8 +278,7 @@ export default class PodViolin extends Component {
           {
             ...obj,
             loading: false,
-            submitTxt: "提交绘图",
-            submitState: data.code === 2000 ? 2 : 0
+            submitState: data.code === 2000 ? 1 : 0
           },
           () => {
             if (data.code === 2000) {
@@ -403,7 +287,7 @@ export default class PodViolin extends Component {
           }
         );
       })
-      .catch(err => {
+      .catch(() => {
         message.error("提交失败！");
         this.setState({
           submitState: 0,
@@ -467,7 +351,7 @@ export default class PodViolin extends Component {
           }
         );
       })
-      .catch(err => {
+      .catch(() => {
         this.setState({
           loading: false
         });
@@ -480,18 +364,6 @@ export default class PodViolin extends Component {
     this.setState({
       tab: index
     });
-  };
-
-  // 文件上传选择
-  fileTab = index => {
-    if (index === 2) {
-      this.setState({
-        cloudFile: true
-      });
-      this.props.args.cloudFile(1);
-    } else if (index === 3) {
-      this.sampleFn("default");
-    }
   };
 
   // 选择类
@@ -548,11 +420,6 @@ export default class PodViolin extends Component {
           "xAxisSet",
           "x_title_color"
         );
-        // this.bindColpickMethods(
-        //   "#xAxisSet-text-color",
-        //   "xAxisSet",
-        //   "x_label_color"
-        // );
       });
     }
     if (key.includes("yAxisSet")) {
@@ -562,11 +429,6 @@ export default class PodViolin extends Component {
           "yAxisSet",
           "y_title_color"
         );
-        // this.bindColpickMethods(
-        //   "#yAxisSet-text-color",
-        //   "yAxisSet",
-        //   "y_label_color"
-        // );
       });
     }
   };
@@ -604,21 +466,14 @@ export default class PodViolin extends Component {
   saveArg = () => {
     const {
       tab,
-      error,
       loading,
       columns,
       plotImg,
-      cloudFile,
       updateTxt,
-      submitTxt,
       project_id,
       dataSource,
       submitState,
       updateState,
-      tableVisible,
-      sample_path,
-      uploadState,
-      isFontweight,
       plot_file_path,
       downloadUrl,
 
@@ -638,25 +493,30 @@ export default class PodViolin extends Component {
     };
   };
 
+  callBackFile = (obj, type) => {
+    if (type == obj) {
+      this.sampleFn("default");
+    } else {
+      this.setState({
+        submitState: 0,
+        dataSource: obj.data,
+        columns: obj.columns,
+        plot_file_path: obj.file_save_path
+      });
+    }
+  };
+
   render() {
     const {
       tab,
-      error,
       loading,
-      submitTxt,
       updateTxt,
-      sample_path,
-      uploadState,
       updateState,
       submitState,
-      tableVisible,
-      isFontweight,
       plot_file_path,
-
       plotImg,
       columns,
       dataSource,
-
       inner,
       bw,
       style,
@@ -665,28 +525,18 @@ export default class PodViolin extends Component {
       gridsize,
       palette,
       saturation,
-
       title,
       title_font,
       title_fontsize,
       title_color,
-
       x_title,
       x_title_font,
       x_title_size,
       x_title_color,
-      // x_label_font,
-      // x_label_size,
-      // x_label_color,
-      // x_label_rotation,
-
       y_title,
       y_title_font,
       y_title_size,
       y_title_color
-      // y_label_font,
-      // y_label_size,
-      // y_label_color
     } = this.state;
     return (
       <div className="plot">
@@ -736,42 +586,15 @@ export default class PodViolin extends Component {
           <div className="plot-content-item2">
             {/* 图表数据、图表调整头 */}
             <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
-            <PureFileUploadComponent
+            <ReconstructionUploadComponent
               tab={tab}
-              error={error}
-              fileTab={this.fileTab}
-              uploadState={uploadState}
-              sample_path={sample_path}
-              isFontweight={isFontweight}
               plot_file_path={plot_file_path}
-              uploadCallback={this.localUpload}
-            />
-
-            <TableSubmitComponent
-              tab={tab}
+              callBackFile={this.callBackFile}
               columns={columns}
-              textareaHide={true}
-              tooltipVisible={true}
-              submitTxt={submitTxt}
-              dataSource={dataSource}
-              dataSourceTitle="数据预览"
-              submitImg={this.submitImg}
+              data={dataSource}
               submitState={submitState}
-              onCancelBtn={false}
-              tooltipStyle={{
-                marginBottom: 10
-              }}
-              tableBoxStyle={{
-                marginTop: 0
-              }}
-              tooltipTxt="下框仅展示部分上传数据"
-            />
-            <TableModal
-              title="示例数据"
-              modalStyle={{
-                marginBottom: 15
-              }}
-              visible={tableVisible}
+              submitImg={this.submitImg}
+              args={this.props.args}
             />
 
             {/* 图表调整 */}
@@ -897,7 +720,6 @@ export default class PodViolin extends Component {
                       fontSize: 40
                     }}
                     iconContainerStyle={{
-                      // marginBottom: 15,
                       marginRight: 15
                     }}
                     multiCheckedIconStyle={{
@@ -969,9 +791,6 @@ export default class PodViolin extends Component {
                     iconType="symbol"
                     iconLeft="icon-p_sharp"
                     iconRight="icon-p_smooth"
-                    // iconStyle={{
-                    //   display: "none"
-                    // }}
                     nodeSizeStyle={{
                       marginTop: 25,
                       paddingLeft: 25
@@ -1125,53 +944,6 @@ export default class PodViolin extends Component {
                       background: "#fff"
                     }}
                   />
-                  {/* <ThemeSetRotateComponent
-                    colorBg={x_label_color}
-                    sizeValue={x_label_size}
-                    familyArr={familyStaticArr}
-                    familyValue={x_label_font}
-                    sizeArr={fontSizeStaticArr}
-                    rotateValue={x_label_rotation}
-                    rotateArr={rotateArr}
-                    colorClass="xAxisSet-text-color"
-                    selectChange={(value, type) => {
-                      let font =
-                        type === "size"
-                          ? "x_label_size"
-                          : type === "family"
-                          ? "x_label_font"
-                          : "x_label_rotation";
-                      this.selectChange(value, font, "xAxisSet");
-                    }}
-                    fontStyle={{
-                      paddingLeft: 10
-                    }}
-                    labelNameStyle={{
-                      marginLeft: -5
-                    }}
-                    labelNameOtherStyle={{
-                      display: "block",
-                      width: 86,
-                      marginRight: 10,
-                      marginLeft: -5
-                    }}
-                    selectFontStyle={{
-                      width: 135
-                    }}
-                    colorTemplateStyle={{
-                      width: 210,
-                      background: "#fff"
-                    }}
-                    colorWrapStyle={{
-                      paddingLeft: 10
-                    }}
-                    themeBox={{
-                      marginTop: 20
-                    }}
-                    rotateBox={{
-                      paddingLeft: 10
-                    }}
-                  /> */}
                 </Panel>
                 <Panel
                   key="yAxisSet"
@@ -1226,52 +998,6 @@ export default class PodViolin extends Component {
                       background: "#fff"
                     }}
                   />
-                  {/* <ThemeSetRotateComponent
-                    rotateHide={true}
-                    colorBg={y_label_color}
-                    sizeValue={y_label_size}
-                    familyArr={familyStaticArr}
-                    familyValue={y_label_font}
-                    sizeArr={fontSizeStaticArr}
-                    colorClass="yAxisSet-text-color"
-                    selectChange={(value, type) => {
-                      let font =
-                        type === "size"
-                          ? "y_label_size"
-                          : type === "family"
-                          ? "y_label_font"
-                          : "y_label_rotation";
-                      this.selectChange(value, font, "yAxisSet");
-                    }}
-                    fontStyle={{
-                      paddingLeft: 10
-                    }}
-                    labelNameStyle={{
-                      marginLeft: -5
-                    }}
-                    labelNameOtherStyle={{
-                      display: "block",
-                      width: 86,
-                      marginRight: 10,
-                      marginLeft: -5
-                    }}
-                    selectFontStyle={{
-                      width: 135
-                    }}
-                    colorTemplateStyle={{
-                      width: 210,
-                      background: "#fff"
-                    }}
-                    colorWrapStyle={{
-                      paddingLeft: 10
-                    }}
-                    themeBox={{
-                      marginTop: 20
-                    }}
-                    rotateBox={{
-                      paddingLeft: 10
-                    }}
-                  /> */}
                 </Panel>
               </Collapse>
             </AdjustmentContainer>

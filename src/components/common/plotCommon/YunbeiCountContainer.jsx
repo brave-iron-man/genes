@@ -1,6 +1,5 @@
 import React, { Component } from "react";
 import store from "../../../redux/config/Store";
-const yunbeiImg = require("../../../image/not_signed.png");
 
 class YunbeiCountContainer extends Component {
   constructor(props) {
@@ -57,7 +56,7 @@ class YunbeiCountContainer extends Component {
           <div>
             {yunbei_count == 0 ? null : (
               <div>
-                <img src={yunbeiImg} />
+                <img src={require("../../../image/not_signed.png")} />
                 <span style={{ position: "relative", top: 3 }}>
                   {yunbei_count}
                 </span>

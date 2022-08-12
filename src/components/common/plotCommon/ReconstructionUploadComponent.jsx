@@ -1,6 +1,6 @@
 import React, { Component } from "react";
 import { Input, Table, Upload, message, Tooltip, Icon } from "antd";
-import api from "../../../fetch/fetch";
+import YunbeiCountContainer from "./YunbeiCountContainer";
 import { handleFetchPostJson, handleFetchGet } from "../../../request/request";
 import {
   getShowTableResponse,
@@ -11,7 +11,7 @@ import { getTokenFn } from "../analysisCommon/FormComponent";
 import { dataReorganization } from "../../../utils/tableMethods";
 import { storageFn } from "../../../utils/utils";
 import cloudApi from "../../../fetch/newCloudPlot";
-import YunbeiCountContainer from "./YunbeiCountContainer";
+import api from "../../../fetch/fetch";
 import "../../../style/plotComponent";
 
 class ReconstructionUploadComponent extends Component {
@@ -22,8 +22,10 @@ class ReconstructionUploadComponent extends Component {
       fileState: "",
       error: "",
       cloudFile: false,
-      downdloadUrl: ""
+      downdloadUrl: "",
+      isFontweight: false
     };
+    this.timeOut = null;
   }
 
   componentDidUpdate() {
@@ -78,7 +80,8 @@ class ReconstructionUploadComponent extends Component {
       this.props.callBackFile(obj, "cloud", res.data);
       this.setState(
         {
-          error: "文件上传成功"
+          error: "文件上传成功",
+          isFontweight: true
         },
         () => {
           this.timeOut = setTimeout(() => {
@@ -109,6 +112,9 @@ class ReconstructionUploadComponent extends Component {
         cloudFile: true
       });
     } else if (value == "sample") {
+      this.setState({
+        isFontweight: true
+      });
       this.props.callBackFile(value, "sample");
     }
   };
@@ -191,13 +197,16 @@ class ReconstructionUploadComponent extends Component {
                       );
                       dataSource.file_save_path = res.data.file_save_path;
                       this.props.callBackFile(dataSource, "upload", res.data);
-                      this.setState({ error: "文件上传成功" }, () => {
-                        this.timeOut = setTimeout(() => {
-                          this.setState({
-                            error: ""
-                          });
-                        }, 3000);
-                      });
+                      this.setState(
+                        { error: "文件上传成功", isFontweight: true },
+                        () => {
+                          this.timeOut = setTimeout(() => {
+                            this.setState({
+                              error: ""
+                            });
+                          }, 3000);
+                        }
+                      );
                     } else {
                       this.setState({
                         error:
@@ -217,26 +226,33 @@ class ReconstructionUploadComponent extends Component {
           });
       }
     };
+    const {
+      plot_file_path,
+      isModalTable,
+      columns,
+      data,
+      args,
+      submitState,
+      onCancel,
+      tab
+    } = this.props;
+    const { isFontweight, select, fileState, downdloadUrl, error, tooltips } =
+      this.state;
+    const isToken = storageFn("token");
     return (
-      <div
-        className={`chart-data chart-tab-left ${
-          !this.props.tab ? " show" : " hide"
-        }`}
-      >
+      <div className={`chart-data chart-tab-left ${!tab ? " show" : " hide"}`}>
         <div className="subtitle">上传文件</div>
         <div className="upload">
           <div className="upload-item1">
             <Input
               value={
-                this.props.plot_file_path &&
-                this.props.plot_file_path.split("/")[
-                  this.props.plot_file_path.split("/").length - 1
-                ]
+                plot_file_path &&
+                plot_file_path.split("/")[plot_file_path.split("/").length - 1]
               }
               disabled={true}
               placeholder="文件上传目录"
               className="upload-in"
-              // style={this.props.isFontweight ? { color: "black" } : null}
+              style={isFontweight ? { color: "black" } : null}
             />
             <div onClick={this.showUpload} className="upload-btn">
               <img src={require("../../../image/upload-icon.png")} alt="" />
@@ -244,29 +260,24 @@ class ReconstructionUploadComponent extends Component {
             </div>
           </div>
           {/* 上传方式 */}
-          <div
-            className={`upload-item2${this.state.select ? " show" : " hide"}`}
-          >
+          <div className={`upload-item2${select ? " show" : " hide"}`}>
             <div className="top">
               {/* 本地上传 */}
               <div
                 onClick={() => this.fileTab("local")}
                 className={`local-box${
-                  storageFn("token") ? " local-hover" : " not-allowed"
+                  isToken ? " local-hover" : " not-allowed"
                 }`}
               >
-                <Upload
-                  disabled={storageFn("token") ? false : true}
-                  {...uploadProps}
-                >
+                <Upload disabled={isToken ? false : true} {...uploadProps}>
                   <div
                     className={`local${
-                      this.state.fileState === "local" ? " s-local" : ""
+                      fileState === "local" ? " s-local" : ""
                     }`}
                   ></div>
                   <div
                     className={`local-txt${
-                      this.state.fileState === "local" ? " file-active" : ""
+                      fileState === "local" ? " file-active" : ""
                     }`}
                   >
                     本地文件
@@ -277,17 +288,15 @@ class ReconstructionUploadComponent extends Component {
               <div
                 onClick={() => this.fileTab("cloud")}
                 className={`cloud-box${
-                  storageFn("token") ? " cloud-hover" : " not-allowed"
+                  isToken ? " cloud-hover" : " not-allowed"
                 }`}
               >
                 <div
-                  className={`cloud${
-                    this.state.fileState === "cloud" ? " s-cloud" : ""
-                  }`}
+                  className={`cloud${fileState === "cloud" ? " s-cloud" : ""}`}
                 ></div>
                 <div
                   className={`cloud-txt${
-                    this.state.fileState === "cloud" ? " file-active" : ""
+                    fileState === "cloud" ? " file-active" : ""
                   }`}
                 >
                   云端文件
@@ -300,12 +309,12 @@ class ReconstructionUploadComponent extends Component {
               >
                 <div
                   className={`example${
-                    this.state.fileState === "sample" ? " s-example" : ""
+                    fileState === "sample" ? " s-example" : ""
                   }`}
                 ></div>
                 <div
                   className={`example-txt${
-                    this.state.fileState === "sample" ? " file-active" : ""
+                    fileState === "sample" ? " file-active" : ""
                   }`}
                 >
                   示例文件
@@ -318,7 +327,7 @@ class ReconstructionUploadComponent extends Component {
               <a
                 style={{ marginLeft: 5 }}
                 onClick={this.download}
-                className={this.state.downdloadUrl ? "" : "hide"}
+                className={downdloadUrl ? "" : "hide"}
               >
                 (下载示例)
               </a>
@@ -327,21 +336,17 @@ class ReconstructionUploadComponent extends Component {
         </div>
         <div
           className={`file-err${
-            this.state.error == "文件上传成功" ? " success-color" : ""
+            error == "文件上传成功" ? " success-color" : ""
           }`}
         >
-          {this.state.error}
+          {error}
         </div>
 
         <div className="subtitle">
           查看数据
           <Tooltip
             placement="top"
-            title={
-              this.props.tooltips
-                ? this.props.tooltips
-                : "下框仅展示部分上传数据"
-            }
+            title={tooltips ? tooltips : "下框仅展示部分上传数据"}
           >
             <Icon
               type="question-circle"
@@ -354,15 +359,12 @@ class ReconstructionUploadComponent extends Component {
             />
           </Tooltip>
         </div>
-        {this.props.isModalTable && (
+        {isModalTable && (
           <div
             className="file-upload-component-style"
             style={{ marginTop: "-10px" }}
           >
-            <div
-              onClick={this.props.onCancel}
-              className="fu-component-style-modal"
-            >
+            <div onClick={onCancel} className="fu-component-style-modal">
               <IconFontSymbol icon="icon-form1" />
               <span className="fuc-style-modal-txt">查看示例数据</span>
             </div>
@@ -371,27 +373,27 @@ class ReconstructionUploadComponent extends Component {
         <div className="table">
           <Table
             className={`${
-              this.props.columns.length === 1
+              columns.length === 1
                 ? "table-one"
-                : this.props.columns.length === 2
+                : columns.length === 2
                 ? "table-two"
-                : this.props.columns.length === 3
+                : columns.length === 3
                 ? "table-three"
                 : ""
             }`}
             pagination={false}
             scroll={{ x: 384, y: 197 }}
             bordered={true}
-            columns={this.props.columns}
-            dataSource={this.props.data}
+            columns={columns}
+            dataSource={data}
             align="center"
             rowKey={(record, index) => `tableKey${index}`}
           />
         </div>
         {/* 提交绘图 */}
         <div className="submit-box">
-          <YunbeiCountContainer args={this.props.args} />
-          {this.props.submitState === 0 && (
+          <YunbeiCountContainer args={args} />
+          {submitState === 0 && (
             <div
               onClick={this.submitImg}
               className="submit linear-gradient-btn-hover"
@@ -399,10 +401,10 @@ class ReconstructionUploadComponent extends Component {
               提交绘图
             </div>
           )}
-          {this.props.submitState === 1 && (
+          {submitState === 1 && (
             <div className="submit submit-disable">提交绘图</div>
           )}
-          {this.props.submitState === 2 && (
+          {submitState === 2 && (
             <div className="submit linear-gradient-btn">绘图中...</div>
           )}
         </div>

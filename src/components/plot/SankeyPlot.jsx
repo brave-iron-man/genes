@@ -7,13 +7,13 @@ import {
   TooltipComponent,
   ThemeSetComponent,
   CloudTitleComponent,
-  FileUploadComponent,
   ChartColorsComponent,
   DownloadMenuComponent,
   DecimalDigitsComponent,
   ThemeSetRotateComponent,
   MultiCheckedIconComponent
 } from "./../common/plotCommon/PlotComponent";
+import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
 import {
   valueArr,
   MultiCheckboxComponent
@@ -24,7 +24,6 @@ import {
   handleFetchPut,
   handleFetchPostJson
 } from "../../request/request";
-import fetch from "../../fetch/fetch";
 import cloudApi from "../../fetch/newCloudPlot";
 import $ from "jquery";
 import { history } from "../../App";
@@ -57,7 +56,6 @@ const downloadArr = [
     txt: "下载 SVG 文件"
   }
 ];
-// const density = 0.5;
 const paddingmultiplier = 100;
 const formatNumber = d3.format(",.0f");
 const format2Number = d3.format(",.2f");
@@ -74,15 +72,8 @@ export default class SankeyPlot extends Component {
     tab: 0,
     width: 0,
     height: 0,
-    error: "",
     submitState: 0,
-    sample_path: "",
-    cloudFile: false,
     plot_file_path: "",
-    uploadState: false,
-    isFontweight: false,
-    submitTxt: "提交绘图",
-
     columns: [],
     dataSource: [],
     plotData: {
@@ -168,21 +159,6 @@ export default class SankeyPlot extends Component {
     $(window).bind("resize", this.resizeFn);
   }
 
-  componentDidUpdate() {
-    if (this.state.cloudFile && this.props.args.path) {
-      this.setState(
-        {
-          submitState: 0,
-          cloudFile: false,
-          plot_file_path: this.props.args.path
-        },
-        () => {
-          this.cloudFileFn(this.props.args.path, "data");
-        }
-      );
-    }
-  }
-
   componentWillUnmount() {
     clearTimeout(timer);
     clearTimeout(timerInput);
@@ -207,7 +183,6 @@ export default class SankeyPlot extends Component {
             };
           }
           obj.submitState = 0;
-          obj.sample_path = data.data.data_path;
           this.setState(obj, () => {
             if (type === "default") {
               this.draw();
@@ -217,50 +192,8 @@ export default class SankeyPlot extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("获取数据失败！");
-      });
-  };
-
-  // 云端接口
-  cloudFileFn = path => {
-    handleFetchPostJson(fetch.select_pdata, {
-      select_path: path
-    })
-      .then(({ data }) => {
-        let stateObj = {};
-        let disappear = {};
-        if (data.code === 2000) {
-          let dataObj = columnsData({
-            show_data: data.show_data
-          });
-          stateObj = {
-            uploadState: true,
-            isFontweight: true,
-            error: "文件上传成功！",
-            columns: dataObj.columns,
-            dataSource: dataObj.data,
-            plot_file_path: data.data_path
-          };
-          disappear = {
-            error: "",
-            uploadState: false
-          };
-        } else {
-          stateObj = {
-            uploadState: false,
-            error: data.message
-          };
-        }
-        this.setState(stateObj, () => {
-          if (data.code !== 2000) return;
-          timer = setTimeout(() => {
-            this.setState(disappear);
-          }, 3000);
-        });
-      })
-      .catch(err => {
-        message.error("获取失败！");
       });
   };
 
@@ -273,7 +206,7 @@ export default class SankeyPlot extends Component {
           this.setState(
             {
               tab: 1,
-              submitState: 2,
+              submitState: 1,
               ...data.param_data,
               plotData: data.plot_data,
               columns: dataObj.columns,
@@ -288,7 +221,7 @@ export default class SankeyPlot extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("获取失败！");
       });
   };
@@ -320,54 +253,6 @@ export default class SankeyPlot extends Component {
     });
   };
 
-  // 本地上传
-  localUpload = (type, data) => {
-    if (type === "error") {
-      this.setState({
-        error: data
-      });
-    } else {
-      if (data.code === 2000) {
-        const tableObj = columnsData(data);
-        this.setState(
-          {
-            submitState: 0,
-            uploadState: true,
-            isFontweight: true,
-            error: "文件上传成功！",
-            columns: tableObj.columns,
-            dataSource: tableObj.data,
-            plot_file_path: data.file_save_path
-          },
-          () => {
-            timer = setTimeout(() => {
-              this.setState({
-                error: "",
-                uploadState: false
-              });
-            }, 3000);
-          }
-        );
-      } else {
-        this.setState({
-          error: data.message
-        });
-      }
-    }
-  };
-
-  // 文件上传选择
-  fileTab = index => {
-    if (index === 2) {
-      this.setState({
-        cloudFile: true
-      });
-      this.props.args.cloudFile(1);
-    } else if (index === 3) {
-      this.sampleFn("default");
-    }
-  };
-
   // 选择类
   selectChange = (value, name, type) => {
     let obj = {};
@@ -377,7 +262,6 @@ export default class SankeyPlot extends Component {
       obj[name] = value / 100;
     }
     this.setState(obj, () => {
-      // this.draw();
       this.updateFn();
     });
   };
@@ -406,7 +290,6 @@ export default class SankeyPlot extends Component {
       }
     }
     this.setState(obj, () => {
-      // this.draw();
       this.updateFn();
     });
   };
@@ -420,7 +303,6 @@ export default class SankeyPlot extends Component {
         chartStyleArr
       },
       () => {
-        // this.draw();
         this.updateFn();
       }
     );
@@ -435,7 +317,6 @@ export default class SankeyPlot extends Component {
         iconArr
       },
       () => {
-        // this.draw();
         this.updateFn();
       }
     );
@@ -465,9 +346,7 @@ export default class SankeyPlot extends Component {
 
     clearTimeout(timerInput);
     this.setState(obj, () => {
-      // this.draw();
       timerInput = setTimeout(this.updateFn, 1000);
-      // this.updateFn();
     });
   };
 
@@ -511,7 +390,6 @@ export default class SankeyPlot extends Component {
           },
           () => {
             this.updateFn();
-            // this.draw();
           }
         );
         $(el).colpickHide();
@@ -524,9 +402,7 @@ export default class SankeyPlot extends Component {
     const {
       width,
       height,
-
       plotData,
-
       iconArr,
       opacity,
       density,
@@ -534,12 +410,10 @@ export default class SankeyPlot extends Component {
       linkValue,
       chartColors,
       chartStyleArr,
-
       main_title,
       main_title_size,
       main_title_font,
       main_title_color,
-
       l_text_size,
       l_title_size,
       l_text_font,
@@ -550,7 +424,6 @@ export default class SankeyPlot extends Component {
     let count = 0;
     let colorsObj = {};
     const themeSpace = 40;
-    // const themeSpace = main_title ? 40 : 0;
     let data = JSON.parse(JSON.stringify(plotData));
     d3.select("#pc-img-box-svg svg").remove();
     let svg = d3
@@ -677,9 +550,6 @@ export default class SankeyPlot extends Component {
         "cursor",
         `${iconArr[0].checked || iconArr[1].checked ? "move" : "inherit"}`
       )
-      // .style("stroke", function(i) {
-      //   return d3.rgb(i.color).darker(2);
-      // })
       .on("mouseover", function (d) {
         svg
           .selectAll(".link")
@@ -768,7 +638,6 @@ export default class SankeyPlot extends Component {
       .attr("font-size", l_text_size + "px")
       .text(function (i) {
         if (chartStyleArr[0].checked) {
-          // if (i.dy > minnodewidth && chartStyleArr[0].checked) {
           return nodeLinkFormat(nodeValue, i.value);
         }
       })
@@ -839,18 +708,12 @@ export default class SankeyPlot extends Component {
   saveArg = () => {
     const {
       tab,
-      error,
       width,
       height,
       columns,
       plotData,
-      submitTxt,
-      cloudFile,
       dataSource,
       submitState,
-      sample_path,
-      uploadState,
-      isFontweight,
       plot_file_path,
       ...other
     } = this.state;
@@ -859,19 +722,13 @@ export default class SankeyPlot extends Component {
 
   // 提交分析
   submitImg = () => {
-    const { submitState, plot_file_path } = this.state;
-    if (!storageFn("token")) {
-      this.props.args.showPopup(1);
-      return;
-    } else if (submitState) {
-      return;
-    } else if (!plot_file_path) {
+    const { plot_file_path } = this.state;
+    if (!plot_file_path) {
       message.warning("请上传数据文件！");
       return;
     }
     this.setState({
-      submitState: 1,
-      submitTxt: "绘图中..."
+      submitState: 2
     });
     handleFetchPostJson(cloudApi.SankeyPlot, {
       data_file: plot_file_path,
@@ -895,8 +752,7 @@ export default class SankeyPlot extends Component {
         }
         this.setState(
           {
-            submitTxt: "提交绘图",
-            submitState: data.code === 2000 ? 2 : 0
+            submitState: data.code === 2000 ? 1 : 0
           },
           () => {
             if (data.code === 2000) {
@@ -905,7 +761,7 @@ export default class SankeyPlot extends Component {
           }
         );
       })
-      .catch(err => {
+      .catch(() => {
         message.error("提交失败！");
         this.setState({
           submitState: 0
@@ -932,25 +788,31 @@ export default class SankeyPlot extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("更新失败！");
       });
+  };
+
+  callBackFile = (obj, type) => {
+    if (type == obj) {
+      this.sampleFn("default");
+    } else {
+      this.setState({
+        submitState: 0,
+        dataSource: obj.data,
+        columns: obj.columns,
+        plot_file_path: obj.file_save_path
+      });
+    }
   };
 
   render() {
     const {
       tab,
-      error,
-      submitTxt,
-      sample_path,
-      uploadState,
       submitState,
-      isFontweight,
       plot_file_path,
-
       columns,
       dataSource,
-
       iconArr,
       opacity,
       density,
@@ -1008,26 +870,17 @@ export default class SankeyPlot extends Component {
           <div className="plot-content-item2">
             {/* 图表数据、图表调整头 */}
             <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
-            {/* 文件上传 */}
-            <FileUploadComponent
+            <ReconstructionUploadComponent
               tab={tab}
-              error={error}
-              columns={columns}
-              textareaHide={true}
-              submitTxt={submitTxt}
-              tooltipVisible={true}
-              fileTab={this.fileTab}
-              dataSource={dataSource}
-              uploadState={uploadState}
-              sample_path={sample_path}
-              submitState={submitState}
-              dataSourceTitle="数据预览"
-              submitImg={this.submitImg}
-              isFontweight={isFontweight}
               plot_file_path={plot_file_path}
-              uploadCallback={this.localUpload}
-              tooltipTxt="下框仅展示部分上传数据"
+              callBackFile={this.callBackFile}
+              columns={columns}
+              data={dataSource}
+              submitState={submitState}
+              submitImg={this.submitImg}
+              args={this.props.args}
             />
+
             {/* 图表调整 */}
             <AdjustmentContainer tab={tab}>
               <Collapse

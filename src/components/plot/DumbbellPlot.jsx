@@ -4,6 +4,7 @@ import Zmage from "react-zmage";
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
 import { IconFont } from "../common/IconFontComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
+import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
 import {
   handleFetchGet,
   handleFetchPut,
@@ -11,16 +12,13 @@ import {
 } from "../../request/request";
 import { storageFn, columnsData, fontSizeStaticArr } from "../../utils/utils";
 import {
-  TableModal,
   NodeSizeInput,
   SelectComponent,
   TooltipComponent,
   ThemeSetComponent,
   CloudTitleComponent,
   CustomColorComponent,
-  TableSubmitComponent,
-  DownloadMenuComponent,
-  PureFileUploadComponent
+  DownloadMenuComponent
 } from "../common/plotCommon/PlotComponent";
 import {
   RadioWordwrap,
@@ -28,7 +26,6 @@ import {
 } from "../common/analysisCommon/FormComponent";
 import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
 import cloudApi from "../../fetch/newCloudPlot";
-import fetch from "../../fetch/fetch";
 import $ from "jquery";
 import { history } from "../../App";
 const { Panel } = Collapse;
@@ -37,7 +34,8 @@ let timer = null;
 const sizeRe = /^(([0-1](\.?|\.[0-9]?))|2)?$/;
 const opacityRe = /^((0(\.|(\.\d{0,2})?))|1)?$/;
 const middleSizeRe = /^(([0-4](\.?|\.[0-9]?))|5)?$/;
-const bigSizeRe = /^(([1-4]\d{0,2}(\.|(\.\d?))?)|([5-9][0-9]?(\.|(\.\d?))?)|500)?$/;
+const bigSizeRe =
+  /^(([1-4]\d{0,2}(\.|(\.\d?))?)|([5-9][0-9]?(\.|(\.\d?))?)|500)?$/;
 
 const downloadArr = [
   {
@@ -163,15 +161,6 @@ const symbolArr = [
     ),
     value: "D"
   }
-  // {
-  //   name: (
-  //     <IconFont
-  //       icon="icon-triangle3"
-  //       style={{ color: "#ccc", fontSize: 16, marginLeft: 4 }}
-  //     />
-  //   ),
-  //   value: ">"
-  // }
 ];
 
 const lineShapeStatic = [
@@ -207,18 +196,11 @@ const lineShapeStatic = [
 export default class DumbbellPlot extends Component {
   state = {
     tab: 0,
-    error: "",
     updateState: 0,
     loading: false,
     project_id: "",
     submitState: 0,
-    sample_path: "",
-    cloudFile: false,
     plot_file_path: "",
-    tableVisible: false,
-    uploadState: false,
-    isFontweight: false,
-    submitTxt: "提交绘图",
     updateTxt: "更新绘图",
 
     columns: [],
@@ -290,21 +272,6 @@ export default class DumbbellPlot extends Component {
     }
   }
 
-  componentDidUpdate() {
-    if (this.state.cloudFile && this.props.args.path) {
-      this.setState(
-        {
-          submitState: 0,
-          cloudFile: false,
-          plot_file_path: this.props.args.path
-        },
-        () => {
-          this.cloudFileFn(this.props.args.path);
-        }
-      );
-    }
-  }
-
   componentWillUnmount() {
     clearTimeout(timer);
     sessionStorage.removeItem("MatchstickPlot");
@@ -333,100 +300,14 @@ export default class DumbbellPlot extends Component {
             };
           }
           obj.submitState = 0;
-          obj.sample_path = data.input_demo.path;
           this.setState(obj);
         } else {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("获取数据失败！");
       });
-  };
-
-  // 云端接口
-  cloudFileFn = path => {
-    handleFetchPostJson(fetch.select_pdata, {
-      select_path: path
-    })
-      .then(({ data }) => {
-        let stateObj = {};
-        let disappear = {};
-        if (data.code === 2000) {
-          let dataObj = columnsData({
-            show_data: data.show_data
-          });
-          const markGroupOrigin = this.markGroupFn(data.show_data);
-          stateObj = {
-            submitState: 0,
-            markGroupOrigin,
-            uploadState: true,
-            markGroupState: true,
-            isFontweight: true,
-            error: "文件上传成功！",
-            columns: dataObj.columns,
-            dataSource: dataObj.data,
-            plot_file_path: data.data_path
-          };
-          disappear = {
-            error: "",
-            uploadState: false
-          };
-        } else {
-          stateObj = {
-            uploadState: false,
-            error: data.message
-          };
-        }
-        this.setState(stateObj, () => {
-          if (data.code !== 2000) return;
-          timer = setTimeout(() => {
-            this.setState(disappear);
-          }, 3000);
-        });
-      })
-      .catch(err => {
-        message.error("获取失败！");
-      });
-  };
-
-  // 本地上传
-  localUpload = (type, data) => {
-    if (type === "error") {
-      this.setState({
-        error: data
-      });
-    } else {
-      if (data.code === 2000) {
-        const tableObj = columnsData(data);
-        const markGroupOrigin = this.markGroupFn(data.show_data);
-        this.setState(
-          {
-            submitState: 0,
-            markGroupOrigin,
-            uploadState: true,
-            isFontweight: true,
-            markGroupState: true,
-            error: "文件上传成功！",
-            columns: tableObj.columns,
-            dataSource: tableObj.data,
-            plot_file_path: data.file_save_path
-          },
-          () => {
-            timer = setTimeout(() => {
-              this.setState({
-                error: "",
-                uploadState: false
-              });
-            }, 3000);
-          }
-        );
-      } else {
-        this.setState({
-          error: data.message
-        });
-      }
-    }
   };
 
   // 结果预览
@@ -442,7 +323,7 @@ export default class DumbbellPlot extends Component {
               markGroup,
               project_id: id,
               updateState: 2,
-              submitState: 2,
+              submitState: 1,
               downloadUrl: {
                 ...data.plot_data
               },
@@ -464,7 +345,7 @@ export default class DumbbellPlot extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("获取失败！");
       });
   };
@@ -472,17 +353,9 @@ export default class DumbbellPlot extends Component {
   // 提交分析
   submitImg = () => {
     let markObj = {};
-    const {
-      loading,
-      submitState,
-      plot_file_path,
-      markGroupState,
-      markGroupOrigin
-    } = this.state;
-    if (!storageFn("token")) {
-      this.props.args.showPopup(1);
-      return;
-    } else if (submitState || loading) {
+    const { loading, plot_file_path, markGroupState, markGroupOrigin } =
+      this.state;
+    if (loading) {
       return;
     } else if (!plot_file_path) {
       message.warning("请上传数据文件！");
@@ -493,8 +366,7 @@ export default class DumbbellPlot extends Component {
 
     this.setState({
       loading: true,
-      submitState: 1,
-      submitTxt: "绘图中..."
+      submitState: 2
     });
     if (markGroupState) {
       markObj = {
@@ -538,8 +410,7 @@ export default class DumbbellPlot extends Component {
           {
             ...obj,
             loading: false,
-            submitTxt: "提交绘图",
-            submitState: data.code === 2000 ? 2 : 0
+            submitState: data.code === 2000 ? 1 : 0
           },
           () => {
             if (data.code === 2000) {
@@ -551,7 +422,7 @@ export default class DumbbellPlot extends Component {
           }
         );
       })
-      .catch(err => {
+      .catch(() => {
         message.error("提交失败！");
         this.setState({
           submitState: 0,
@@ -606,7 +477,7 @@ export default class DumbbellPlot extends Component {
           }
         );
       })
-      .catch(err => {
+      .catch(() => {
         this.setState({
           loading: false
         });
@@ -692,18 +563,6 @@ export default class DumbbellPlot extends Component {
     this.setState({
       tab: index
     });
-  };
-
-  // 文件上传选择
-  fileTab = index => {
-    if (index === 2) {
-      this.setState({
-        cloudFile: true
-      });
-      this.props.args.cloudFile(1);
-    } else if (index === 3) {
-      this.sampleFn("default");
-    }
   };
 
   // 选择类
@@ -843,30 +702,22 @@ export default class DumbbellPlot extends Component {
   saveArg = () => {
     const {
       tab,
-      error,
       dirArr,
       iconArr,
       loading,
       columns,
       plotImg,
       plot_data,
-      cloudFile,
       updateTxt,
-      submitTxt,
       project_id,
       dataSource,
       submitState,
       updateState,
-      tableVisible,
-      sample_path,
-      uploadState,
-      isFontweight,
       plot_file_path,
       downloadUrl,
       markGroup,
       markGroupOrigin,
       markGroupState,
-
       ...other
     } = this.state;
     return {
@@ -877,31 +728,34 @@ export default class DumbbellPlot extends Component {
     };
   };
 
+  callBackFile = (obj, type) => {
+    if (type == obj) {
+      this.sampleFn("default");
+    } else {
+      this.setState({
+        submitState: 0,
+        dataSource: obj.data,
+        columns: obj.columns,
+        plot_file_path: obj.file_save_path
+      });
+    }
+  };
+
   render() {
     const {
       tab,
-      error,
       loading,
-      submitTxt,
       updateTxt,
-      sample_path,
-      uploadState,
       updateState,
       submitState,
-      tableVisible,
-      isFontweight,
       plot_file_path,
-
       plotImg,
       columns,
       dataSource,
-
-      sort,
       ascending,
 
       marker,
       markersize,
-      // markercolor,
       markercolor1,
       markercolor2,
       markeredgecolor,
@@ -920,7 +774,6 @@ export default class DumbbellPlot extends Component {
       mark_linewidth,
       mark_edgewidth,
       mark_size,
-      // mark_color,
       mark_edgecolor,
 
       title,
@@ -971,7 +824,6 @@ export default class DumbbellPlot extends Component {
                   position: "absolute",
                   top: 52,
                   width: "100%",
-                  // minHeight: 480,
                   height: "calc(100% - 60px)",
                   overflow: "auto",
                   textAlign: "center"
@@ -996,42 +848,16 @@ export default class DumbbellPlot extends Component {
           <div className="plot-content-item2">
             {/* 图表数据、图表调整头 */}
             <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
-            <PureFileUploadComponent
-              tab={tab}
-              error={error}
-              fileTab={this.fileTab}
-              uploadState={uploadState}
-              sample_path={sample_path}
-              isFontweight={isFontweight}
-              plot_file_path={plot_file_path}
-              uploadCallback={this.localUpload}
-            />
 
-            <TableSubmitComponent
+            <ReconstructionUploadComponent
               tab={tab}
+              plot_file_path={plot_file_path}
+              callBackFile={this.callBackFile}
               columns={columns}
-              textareaHide={true}
-              tooltipVisible={true}
-              submitTxt={submitTxt}
-              dataSource={dataSource}
-              dataSourceTitle="数据预览"
-              submitImg={this.submitImg}
+              data={dataSource}
               submitState={submitState}
-              onCancelBtn={false}
-              tooltipStyle={{
-                marginBottom: 10
-              }}
-              tableBoxStyle={{
-                marginTop: 0
-              }}
-              tooltipTxt="下框仅展示部分上传数据"
-            />
-            <TableModal
-              title="示例数据"
-              modalStyle={{
-                marginBottom: 15
-              }}
-              visible={tableVisible}
+              submitImg={this.submitImg}
+              args={this.props.args}
             />
 
             {/* 图表调整 */}
