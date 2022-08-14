@@ -285,36 +285,36 @@ export default class CirHeatmap extends Component {
         submitStatus: true,
 
         specSelect: [
-            {
-                group: 'AA',
-                checked: true,
-                children: [
-                    {
-                        label: 'aa'
-                    },
-                    {
-                        label: 'bb'
-                    },
-                    {
-                        label: 'cc'
-                    },
-                ]
-            },
-            {
-                group: 'BB',
-                checked: true,
-                children: [
-                    {
-                        label: 'aa'
-                    },
-                    {
-                        label: 'bb'
-                    },
-                    {
-                        label: 'cc'
-                    },
-                ]
-            },
+            // {
+            //     group: 'AA',
+            //     checked: true,
+            //     children: [
+            //         {
+            //             label: 'aa'
+            //         },
+            //         {
+            //             label: 'bb'
+            //         },
+            //         {
+            //             label: 'cc'
+            //         },
+            //     ]
+            // },
+            // {
+            //     group: 'BB',
+            //     checked: true,
+            //     children: [
+            //         {
+            //             label: 'aa'
+            //         },
+            //         {
+            //             label: 'bb'
+            //         },
+            //         {
+            //             label: 'cc'
+            //         },
+            //     ]
+            // },
         ],
         specSelectList: [
             // {
@@ -535,10 +535,29 @@ export default class CirHeatmap extends Component {
                 if (data.code === 2000) {
                     let obj = {};
                     if (type === "default") {
+                        let specSelect = [
+                            {
+                                group:  'Node',
+                                checked: true,
+                                children: []
+                            }
+                        ];
+                        let specSelectList = [];
+                        data.spec_data_colnames.forEach(item => {
+                            specSelectList.push({
+                                label: item, 
+                                checked: false
+                            });
+                            specSelect[0].children.push({
+                                label: item
+                            })
+                        })
                         console.log(data.spec_data_colnames);
                         const tableObj1 = columnsData(data.env_data);
                         const tableObj2 = columnsData(data.spec_data);
                         obj = {
+                            specSelect,
+                            specSelectList,
                             downloadUrl: {
                                 ...data.sample_data
                             },
@@ -549,7 +568,7 @@ export default class CirHeatmap extends Component {
                             plot_file_path: data.env_data.data_path,
                             plot_file_path1: data.spec_data.data_path,
 
-                            specSelectList:data.spec_data_colnames,
+                            // specSelectList: data.spec_data_colnames,
                             
                             plotImg:
                                 data.sample_data.png.preview + "?random=" + new Date().getTime()
@@ -962,7 +981,7 @@ export default class CirHeatmap extends Component {
             specSelect = specSelect.filter(item => item.checked === false);
             obj.specSelect = specSelect;
         } else if (key === 'plus') {
-            this.state.relationVisible = true;
+            obj.relationVisible = true;
         } else if (key === 'relationVisible') {
             obj[key] = value;
             if (type === 'ok') {
@@ -981,6 +1000,7 @@ export default class CirHeatmap extends Component {
             });
             obj.specSelectList = specSelectList;
         }
+        console.log(obj);
         this.setState(obj)
 
     }

@@ -3761,7 +3761,7 @@ class RelationModal extends Component {
 
   handleOkCancel = (type) => {
     let { inputValue } = this.state;
-    let { clickChange, modalType, specSelectList, specSelect } = this.props;
+    let { clickChange, modalType, specSelectList } = this.props;
 
     if (type === 'ok') {
       let arr = specSelectList.filter(item => item.checked === true);
@@ -3791,6 +3791,7 @@ class RelationModal extends Component {
       labelName,
       defaulBool,
       inputStyle,
+      specSelect,
       clickChange,
       toolNameStyle,
       labelNameStyle,
@@ -3828,7 +3829,7 @@ class RelationModal extends Component {
             onChange={this.inputChange}
             style={{ width: 218, marginLeft: 10, ...inputStyle }}
             {...other}
-          />
+            />
         </div>
 
         <div
@@ -3855,7 +3856,7 @@ class RelationModal extends Component {
           <div className="netheat-modal-spe-data">
             {
               (specSelectList || []).map((item, index) => (
-                <li className="net-heatmap-modal">
+                <li className="net-heatmap-modal" key={item.label}>
                   <Button size={size} onClick={() => clickChange && clickChange(index, item.checked, type)} className={`netheat-modal-spedata-node ${item.checked ? 'netheat-modal-spedata-node--active' : ''}`}>
                     {item.label}
                     <div className={`node-content-node-block ${item.checked ? '' : ' hide'}`}>
