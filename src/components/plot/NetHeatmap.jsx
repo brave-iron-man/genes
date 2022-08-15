@@ -54,7 +54,7 @@ let timerInput = null;
 const sigthressizeRe = /^([1-9]|10)?$/;
 const axislabelsizeRe = /^(([1-3][0-9]?)?|[1-9]|40)$/;
 const linksizeRe = /^([1-9]+[0-9]*)?$|^([1-9]+[0-9]*\.?[0-9]*)?$|^[0]\.?$|^([0]\.\d*)?$/;
-const diagangleRe = /^((-\\d+)|(0+))$/;
+const diagangleRe = /^(-?\d{0,2})$/;;
 
 
 
@@ -537,7 +537,7 @@ export default class CirHeatmap extends Component {
                     if (type === "default") {
                         let specSelect = [
                             {
-                                group:  'Node',
+                                group: 'Node',
                                 checked: true,
                                 children: []
                             }
@@ -545,14 +545,14 @@ export default class CirHeatmap extends Component {
                         let specSelectList = [];
                         data.spec_data_colnames.forEach(item => {
                             specSelectList.push({
-                                label: item, 
+                                label: item,
                                 checked: false
                             });
                             specSelect[0].children.push({
                                 label: item
                             })
                         })
-                        console.log(data.spec_data_colnames);
+                        // console.log(data.spec_data_colnames);
                         const tableObj1 = columnsData(data.env_data);
                         const tableObj2 = columnsData(data.spec_data);
                         obj = {
@@ -569,7 +569,7 @@ export default class CirHeatmap extends Component {
                             plot_file_path1: data.spec_data.data_path,
 
                             // specSelectList: data.spec_data_colnames,
-                            
+
                             plotImg:
                                 data.sample_data.png.preview + "?random=" + new Date().getTime()
                         };
@@ -748,8 +748,8 @@ export default class CirHeatmap extends Component {
         handleFetchGet(`${cloudApi.NetHeatmap}/${id}`)
             .then(({ data }) => {
                 if (data.code === 2000) {
-                    const dataObj = columnsData(data.data_file);
-                    const dataObj1 = columnsData(data.group_data_file);
+                    const dataObj = columnsData(data.env_file);
+                    const dataObj1 = columnsData(data.spec_file);
 
                     this.setState(
                         {
@@ -767,9 +767,8 @@ export default class CirHeatmap extends Component {
                             dataSource: dataObj.data,
                             groupColumns: dataObj1.columns,
                             groupDataSource: dataObj1.data,
-                            plot_file_path: data.data_file.path,
-                            caculationStatus: !!data.param_data.plot_file_path1,
-                            // plot_file_path1: data.group_data_file.data_path,
+                            plot_file_path: data.env_file.path,
+                            plot_file_path1: data.spec_file.data_path,
                             plotImg:
                                 data.plot_data.png.preview + "?random=" + new Date().getTime()
                         },
@@ -799,17 +798,21 @@ export default class CirHeatmap extends Component {
             return;
         }
 
+        let params = this.saveArg();
+        if (!params.spec_select.length) {
+            message.warning('关联节点至少选中一个！')
+            return;
+        }
+
         this.setState({
             // loading: true,
             submitState: 1,
             submitTxt: "绘图中..."
         });
         handleFetchPostJson(cloudApi.NetHeatmap, {
-            data_file: plot_file_path,
-            group_data_file: plot_file_path1,
-            plot_param: {
-                ...this.saveArg()
-            }
+            spec_file: plot_file_path,
+            env_file: plot_file_path1,
+            plot_param: params
         })
             .then(({ data }) => {
                 let obj = {};
@@ -817,30 +820,55 @@ export default class CirHeatmap extends Component {
                     history.replace(location.pathname);
                     cloudPlotMsgSuccess(data.project_id);
 
-                    obj = {
-                        // tab: 1,
-                        // tab1: 1,
-                        // updateState: 2,
-                        updateState: 0,
-                        submitState: 0,
-                        caculationStatus: !!plot_file_path1,
-                        // downloadUrl: {
-                        //    ...data.plot_data
-                        // },
-                        project_id: data.project_id,
-                        // plotImg:
-                        //    data.plot_data.png.preview + "?random=" + new Date().getTime()
-                        // submitStatus:
-                        //   plot_data.length && plot_data[0].length !== 2 ? true : false
-                    };
+                    // if (type === "default") {
+                    //     let spec_select = [
+                    //         {
+                    //             name: 'Node',
+                    //             checked: true,
+                    //             children: []
+                    //         }
+                    //     ];
+                    //     let specSelectList = [];
+                    //     data.spec_data_colnames.forEach(item => {
+                    //         specSelectList.push({
+                    //             value: item,
+                    //             checked: false
+                    //         });
+                    //         spec_select[0].children.push({
+                    //             value: item
+                    //         })
+                    //     })
+                    // }
+
+
+
+                    // obj = {
+                    //     spec_select,
+                    //     specSelectList,
+                    //     // tab: 1,
+                    //     // tab1: 1,
+                    //     // updateState: 2,
+                    //     updateState: 0,
+                    //     submitState: 0,
+                    //     caculationStatus: !!plot_file_path1,
+                    //     // downloadUrl: {
+                    //     //    ...data.plot_data
+                    //     // },
+                    //     project_id: data.project_id,
+                    //     // plotImg:
+                    //     //    data.plot_data.png.preview + "?random=" + new Date().getTime()
+                    //     // submitStatus:
+                    //     //   plot_data.length && plot_data[0].length !== 2 ? true : false
+                    // };
                     // message.success("绘图成功！");
                 } else {
                     message.error(data.message);
                 }
                 this.setState(
                     {
-                        ...obj,
+                        // ...obj,
                         loading: false,
+                        submitState: 0,
                         submitTxt: "提交绘图",
                         // submitState: data.code === 2000 ? 2 : 0
                     },
@@ -866,6 +894,11 @@ export default class CirHeatmap extends Component {
         const { project_id, loading } = this.state;
         if (!project_id || loading) return;
         let params = this.saveArg();
+        if (!params.spec_select.length) {
+            message.warning('关联节点至少选中一个！')
+            return;
+        }
+
         this.setState({
             // loading: true,
             updateState: 1,
@@ -878,15 +911,15 @@ export default class CirHeatmap extends Component {
             .then(({ data }) => {
                 if (data.code === 2000) {
                     history.replace(location.pathname);
-                    this.setState({
-                        // downloadUrl: {
-                        //    ...data.plot_data
-                        // },
-                        // plotImg:
-                        //    data.plot_data.png.preview + "?random=" + new Date().getTime()
-                    });
-                    // message.success("更新成功！");
                     cloudPlotMsgSuccess(data.project_id);
+                    // this.setState({
+                    // downloadUrl: {
+                    //    ...data.plot_data
+                    // },
+                    // plotImg:
+                    //    data.plot_data.png.preview + "?random=" + new Date().getTime()
+                    // });
+                    // message.success("更新成功！");
                 } else {
                     message.error(data.message);
                 }
@@ -905,7 +938,9 @@ export default class CirHeatmap extends Component {
             })
             .catch(err => {
                 this.setState({
-                    loading: false
+                    updateState: 2,
+                    loading: false,
+                    updateTxt: "更新绘图"
                 });
                 message.error("更新失败！");
             });
@@ -1040,14 +1075,9 @@ export default class CirHeatmap extends Component {
         } else if (key === "link_label_size" && !(value && axislabelsizeRe.test(value) && value > 4)) {
             value = blurValueObj[key]
         }
-        // else if (key === "link_size_min" && !(value && linksizeRe.test(value) && value >= 0.5 && value <= 10)) {
-        //     value = blurValueObj[key]
-        // } else if (key === "link_size_max" && !(value && linksizeRe.test(value) && value >= 0.5 && value <= 10)) {
-        //     value = blurValueObj[key]
-        // }
         else if ((key === "link_size_min" || key === "link_size_max") && !(value && linksizeRe.test(value) && value >= 0.5 && value <= 10)) {
             value = blurValueObj[key]
-        } else if (key === "diag_label_angle" && !(value && diagangleRe.test(value))) {
+        } else if (key === "diag_label_angle" && !(value && diagangleRe.test(value) && -90 <= value && value <= 90)) {
             value = blurValueObj[key]
         }
         this.setState({
@@ -1120,8 +1150,29 @@ export default class CirHeatmap extends Component {
 
             ...other
         } = this.state;
+        let spec_select = [];
+        let arr = other.specSelect.filter(item => item.checked === true)
+        arr.forEach(item => {
+            let obj = {
+                name: item.group,
+                values: []
+            };
+            item.children.forEach(value => {
+                obj.values.push(value.label)
+            });
+            spec_select.push(obj)
+        });
+
+        let obj = {};
+        let keys = ['sig_thres_size',"axis_label_size","diag_label_size","diag_label_angle","link_size_min","link_size_max","link_label_size"];
+        keys.forEach(item => {
+            obj[item] = Number(other[item])
+        })
+
         return {
-            ...other
+            ...other,
+            ...obj,
+            spec_select,
         };
     };
     render() {
