@@ -2,10 +2,8 @@ import React, { Component } from "react";
 import { Collapse, Icon, message, Spin } from "antd";
 import Zmage from "react-zmage";
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
-import { cloudPlotMsgSuccess, fontSize, reD } from "../../utils/utils";
+import { cloudPlotMsgSuccess } from "../../utils/utils";
 import ProjectSelectComponent from "../common/plotCommon/ProjectSelectComponent";
-
-
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import {
     handleFetchGet,
@@ -13,9 +11,6 @@ import {
     handleFetchPostJson
 } from "../../request/request";
 import { storageFn, columnsData } from "../../utils/utils";
-
-
-
 import {
     SelectNode,
     RelationModal,
@@ -38,16 +33,11 @@ import YunbeiCountContainer from "./../common/plotCommon/YunbeiCountContainer";
 import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
 import cloudApi from "../../fetch/newCloudPlot";
 import fetch from "../../fetch/fetch";
-
 import { discreteColors_first, discreateColorIconSpecies, gradientColor_second } from './../../utils/colorsSet'
-
-
 import { history } from "../../App";          //忘记这个会导致提交失败
 import $ from "jquery";
 
 const { Panel } = Collapse;
-
-
 let timer = null;
 let timerInput = null;
 
@@ -55,10 +45,6 @@ const sigthressizeRe = /^([1-9]|10)?$/;
 const axislabelsizeRe = /^(([1-3][0-9]?)?|[1-9]|40)$/;
 const linksizeRe = /^([1-9]+[0-9]*)?$|^([1-9]+[0-9]*\.?[0-9]*)?$|^[0]\.?$|^([0]\.\d*)?$/;
 const diagangleRe = /^(-?\d{0,2})$/;;
-
-
-
-
 
 const TitleComponent = () => {
     return <span>数据文件</span>
@@ -155,16 +141,6 @@ const correlatemethoddArr = [
 ]
 
 const netheatColorarrs = [
-    // {
-    //     name: "离散色",
-    //     value: "disperse_color"
-    // },
-    // ...discreteColors_first,
-    // ...discreateColorIconSpecies,
-    // {
-    //     name: "渐变色",
-    //     value: "gradient_color"
-    // },
     ...gradientColor_second
 ];
 
@@ -284,84 +260,8 @@ export default class CirHeatmap extends Component {
         downloadUrl: {},
         submitStatus: true,
 
-        specSelect: [
-            // {
-            //     group: 'AA',
-            //     checked: true,
-            //     children: [
-            //         {
-            //             label: 'aa'
-            //         },
-            //         {
-            //             label: 'bb'
-            //         },
-            //         {
-            //             label: 'cc'
-            //         },
-            //     ]
-            // },
-            // {
-            //     group: 'BB',
-            //     checked: true,
-            //     children: [
-            //         {
-            //             label: 'aa'
-            //         },
-            //         {
-            //             label: 'bb'
-            //         },
-            //         {
-            //             label: 'cc'
-            //         },
-            //     ]
-            // },
-        ],
-        specSelectList: [
-            // {
-            //     label: '11',
-            //     checked: true,
-            // },
-            // {
-            //     label: '22',
-            //     checked: true,
-            // },
-            // {
-            //     label: '11',
-            //     checked: false,
-            // },
-            // {
-            //     label: '22',
-            //     checked: true,
-            // },
-            // {
-            //     label: '11',
-            //     checked: false,
-            // },
-            // {
-            //     label: '22',
-            //     checked: true,
-            // },
-            // {
-            //     label: '11',
-            //     checked: true,
-            // },
-            // {
-            //     label: '1111',
-            //     checked: true,
-            // },
-
-            // {
-            //     label: '1111',
-            //     checked: true,
-            // },
-
-            // {
-            //     label: '11111',
-            //     checked: true,
-            // },
-
-
-        ],
+        specSelect: [],
+        specSelectList: [],
         relationVisible: false,
 
         spec_dist_method: "bray",//丰度算法
@@ -420,8 +320,6 @@ export default class CirHeatmap extends Component {
         } else {
             this.sampleFn("default");
         }
-
-        // this.collapseChange(["heatSet", "neheatmapSet"]);
     }
 
     componentDidUpdate() {
@@ -537,7 +435,7 @@ export default class CirHeatmap extends Component {
                     if (type === "default") {
                         let specSelect = [
                             {
-                                group: 'Node',
+                                group: 'node',
                                 checked: true,
                                 children: []
                             }
@@ -552,10 +450,8 @@ export default class CirHeatmap extends Component {
                                 label: item
                             })
                         })
-                        // console.log(data.spec_data_colnames);
                         const tableObj1 = columnsData(data.spec_data);
                         const tableObj2 = columnsData(data.env_data);
-                        // const tableObj2 = columnsData(data.spec_data);
                         obj = {
                             specSelect,
                             specSelectList,
@@ -568,10 +464,6 @@ export default class CirHeatmap extends Component {
                             groupDataSource: tableObj2.data,
                             plot_file_path: data.spec_data.data_path,
                             plot_file_path1: data.env_data.data_path,
-                            // plot_file_path1: data.spec_data.data_path,
-
-                            // specSelectList: data.spec_data_colnames,
-
                             plotImg:
                                 data.sample_data.png.preview + "?random=" + new Date().getTime()
                         };
@@ -821,58 +713,14 @@ export default class CirHeatmap extends Component {
                 if (data.code === 2000) {
                     history.replace(location.pathname);
                     cloudPlotMsgSuccess(data.project_id);
-
-                    // if (type === "default") {
-                    //     let spec_select = [
-                    //         {
-                    //             name: 'Node',
-                    //             checked: true,
-                    //             children: []
-                    //         }
-                    //     ];
-                    //     let specSelectList = [];
-                    //     data.spec_data_colnames.forEach(item => {
-                    //         specSelectList.push({
-                    //             value: item,
-                    //             checked: false
-                    //         });
-                    //         spec_select[0].children.push({
-                    //             value: item
-                    //         })
-                    //     })
-                    // }
-
-
-
-                    // obj = {
-                    //     spec_select,
-                    //     specSelectList,
-                    //     // tab: 1,
-                    //     // tab1: 1,
-                    //     // updateState: 2,
-                    //     updateState: 0,
-                    //     submitState: 0,
-                    //     caculationStatus: !!plot_file_path1,
-                    //     // downloadUrl: {
-                    //     //    ...data.plot_data
-                    //     // },
-                    //     project_id: data.project_id,
-                    //     // plotImg:
-                    //     //    data.plot_data.png.preview + "?random=" + new Date().getTime()
-                    //     // submitStatus:
-                    //     //   plot_data.length && plot_data[0].length !== 2 ? true : false
-                    // };
-                    // message.success("绘图成功！");
                 } else {
                     message.error(data.message);
                 }
                 this.setState(
                     {
-                        // ...obj,
                         loading: false,
                         submitState: 0,
                         submitTxt: "提交绘图",
-                        // submitState: data.code === 2000 ? 2 : 0
                     },
                     () => {
                         if (data.code === 2000) {
@@ -902,7 +750,6 @@ export default class CirHeatmap extends Component {
         }
 
         this.setState({
-            // loading: true,
             updateState: 1,
             updateTxt: "更新中..."
         });
@@ -914,14 +761,6 @@ export default class CirHeatmap extends Component {
                 if (data.code === 2000) {
                     history.replace(location.pathname);
                     cloudPlotMsgSuccess(data.project_id);
-                    // this.setState({
-                    // downloadUrl: {
-                    //    ...data.plot_data
-                    // },
-                    // plotImg:
-                    //    data.plot_data.png.preview + "?random=" + new Date().getTime()
-                    // });
-                    // message.success("更新成功！");
                 } else {
                     message.error(data.message);
                 }
@@ -1001,7 +840,6 @@ export default class CirHeatmap extends Component {
         }
 
         this.setState({
-            // [name]: name === "heatmap_color" ? bpColor[value] : name === 'scale' ? showTextReverse[value] : value,
             ...obj
         });
     };
@@ -1043,7 +881,6 @@ export default class CirHeatmap extends Component {
     }
 
     inputChange = (value, name) => {
-        // console.log(value, name)
         if (name === "sig_thres_size") {
             if (!sigthressizeRe.test(value)) return;
         } else if (name === "axis_label_size") {
@@ -1157,7 +994,7 @@ export default class CirHeatmap extends Component {
         let arr = other.specSelect.filter(item => item.checked === true)
         arr.forEach(item => {
             let obj = {
-                node: item.group,
+                name: item.group,
                 values: []
             };
             item.children.forEach(value => {
@@ -1280,7 +1117,7 @@ export default class CirHeatmap extends Component {
                                     <Zmage
                                         src={plotImg}
                                         style={{
-                                            width: "65%"
+                                            width: "57%"
                                         }}
                                         className="pcii-diagram-zmage"
                                     />
@@ -1314,7 +1151,6 @@ export default class CirHeatmap extends Component {
                             <PureFileUploadComponent
                                 tab={tab1}
                                 error={error1}
-                                // inputEnable={true}
                                 uploadTitleHide={true}
                                 uploadSubtitle="因子文件"
                                 fileTab={this.fileTab1}
@@ -1345,8 +1181,6 @@ export default class CirHeatmap extends Component {
                                 dataSourceTitle="数据预览"
                                 submitImg={this.submitImg}
                                 submitHide={true}
-                                // submitState={submitState}
-                                // onCancelBtn={true}
                                 tooltipStyle={{
                                     marginBottom: 10
                                 }}
@@ -1388,7 +1222,7 @@ export default class CirHeatmap extends Component {
                                     header={
                                         <TooltipComponent content="丰度数据" status={updateState} />
                                     }
-                                    // disabled={storageFn("token") && updateState ? false : true}
+                                    disabled={storageFn("token") && updateState ? false : true}
                                     style={{
                                         paddingTop: 0
                                     }}
@@ -1414,7 +1248,7 @@ export default class CirHeatmap extends Component {
                                             width: 210,
                                         }}
                                         selectBox={{
-                                            paddingLeft: 5,
+                                            paddingLeft: 0,
                                         }}
                                         labelNameStyle={{
                                             marginRight: 30,
@@ -1428,7 +1262,7 @@ export default class CirHeatmap extends Component {
                                     header={
                                         <TooltipComponent content="因子数据" status={updateState} />
                                     }
-                                    // disabled={storageFn("token") && updateState ? false : true}
+                                    disabled={storageFn("token") && updateState ? false : true}
                                     style={{
                                         paddingTop: 0
                                     }}
@@ -1496,7 +1330,7 @@ export default class CirHeatmap extends Component {
                                     header={
                                         <TooltipComponent content="热图设置" status={updateState} />
                                     }
-                                    // disabled={storageFn("token") && updateState ? false : true}
+                                    disabled={storageFn("token") && updateState ? false : true}
                                     style={{
                                         paddingTop: 0
                                     }}
@@ -1624,7 +1458,7 @@ export default class CirHeatmap extends Component {
                                                 labelNameStyle={{
                                                     display: "block",
                                                     width: 86,
-                                                    marginRight: 20
+                                                    marginRight: 15
                                                 }}
                                                 radioChange={value =>
                                                     this.selectChange(value, "show_sig_thres")
@@ -1640,7 +1474,7 @@ export default class CirHeatmap extends Component {
                                                 }}
                                                 inputStyle={{
                                                     width: 210,
-                                                    marginLeft: 20
+                                                    marginLeft: 15
                                                 }}
                                                 labelNameStyle={{
                                                     display: "block",
@@ -1750,7 +1584,7 @@ export default class CirHeatmap extends Component {
                                         </Panel>
                                         <Panel
                                             forceRender={true}
-                                            className="net-subtitle-set"
+                                            className="net-subtitle-set net-sub-set-diag"
                                             header={
                                                 <TooltipComponent content="对角线标签设置" status={updateState} />
                                             }
@@ -1768,6 +1602,7 @@ export default class CirHeatmap extends Component {
                                                 singleBoxStyle={{
                                                     marginTop: 0,
                                                     marginBottom: 25,
+
                                                 }}
                                                 checkedChange={e =>
                                                     this.selectChange(e.target.checked, "show_diag_label")
@@ -1857,7 +1692,7 @@ export default class CirHeatmap extends Component {
                                     header={
                                         <TooltipComponent content="网络图设置" status={updateState} />
                                     }
-                                    // disabled={storageFn("token") && updateState ? false : true}
+                                    disabled={storageFn("token") && updateState ? false : true}
                                     style={{
                                         paddingTop: 0
                                     }}
@@ -2003,7 +1838,7 @@ export default class CirHeatmap extends Component {
                                     header={
                                         <TooltipComponent content="图例设置" status={updateState} />
                                     }
-                                    // disabled={storageFn("token") && updateState ? false : true}
+                                    disabled={storageFn("token") && updateState ? false : true}
                                     style={{
                                         paddingTop: 0
                                     }}

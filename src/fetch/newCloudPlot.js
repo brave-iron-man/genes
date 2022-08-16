@@ -116,7 +116,7 @@ export default {
   InteHeatMap: "plottool/InteHeatMap",
   InteStripBarplot: "plottool/InteStripBarplot",
 
-  CircosPlot: "plottool/ChrCircos",
+  ChrCircos: "plottool/ChrCircos",
   CirHeatmap: "plottool/CirHeatmap",
   GroupCirHeatmap: "plottool/GroupCirHeatmap",
   SpeciesCircos: "plottool/SpeciesCircos",

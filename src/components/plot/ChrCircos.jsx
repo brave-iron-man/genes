@@ -2,14 +2,11 @@ import React, { Component, Fragment } from "react";
 import { Collapse, Icon, message, Spin, Select } from "antd";
 import Zmage from "react-zmage";
 import $ from "jquery";
-
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
 import { cloudPlotMsgSuccess } from "../../utils/utils";
 import ProjectSelectComponent from "../common/plotCommon/ProjectSelectComponent";
-
-
+import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
 import { IconFont } from "../common/IconFontComponent";
-
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import {
   handleFetchGet,
@@ -25,19 +22,14 @@ import {
   NodeSizeInput,
   SelectComponent,
   CloudTitleComponent,
-  TableSubmitComponent,
-  PureFileUploadComponent,
   MultiCheckedSvgIconComponent
 } from "../common/plotCommon/PlotComponent";
-
 import {
   RadioWordwrap,
   InputAddonComponent,
   SelectIconColumnStyle
 } from "../common/analysisCommon/FormComponent";
-
 import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
-
 import { chrCircosChartType } from "./../../utils/arraySet";
 import {
   chrCircosType,
@@ -46,17 +38,13 @@ import {
   chrMarginDisplay
 } from "./../../utils/jsonSet";
 import { history } from "../../App";
-import { storageFn, columnsData, fontSizeStaticArr } from "../../utils/utils";
-
+import { storageFn, columnsData, } from "../../utils/utils";
 import cloudApi from "../../fetch/newCloudPlot";
-import fetch from "../../fetch/fetch";
 
 const { Panel } = Collapse;
 
 const scatterSizeRe = /^([1-9]|10)?$/;
 const barplotWidthRe = /^((0(\.[0-9]?)?)|1)?$/;
-
-let timer = null;
 
 const scatterLine = ["scatter", "line"];
 
@@ -234,24 +222,18 @@ const blurValueObj = {
 export default class ChrCircos extends Component {
   state = {
     tab: 0,
-    error: "",
     updateState: 0,
     loading: false,
     project_id: "",
     submitState: 0,
-    sample_path: "",
     cloudFile: false,
     plot_file_path: "",
-    uploadState: false,
-    isFontweight: false,
-    submitTxt: "提交绘图",
     updateTxt: "更新绘图",
 
     columns: [],
     dataSource: [],
     plotImg: "",
     downloadUrl: {},
-    submitStatus: true,
 
     show_axis: "TRUE", //刻度线
     show_text: "TRUE", //标签
@@ -263,7 +245,6 @@ export default class ChrCircos extends Component {
     chr_margin: "5", //染色体间距
     track_margin: "10", //轨道间距
     track_color: "#91abff", //轨道背景色 环形
-    // track_color_sector: "seventh_color",//轨道背景色 扇形
 
     shading_model: "1",
     space_model: "track_margin",
@@ -283,7 +264,6 @@ export default class ChrCircos extends Component {
   componentDidMount() {
     const { state } = this.props.location;
     if (state && state.project_id) {
-      this.sampleFn("preview");
       this.resultPreview(state.project_id);
       this.setState({
         project_id: state.project_id
@@ -296,27 +276,9 @@ export default class ChrCircos extends Component {
     } else {
       this.sampleFn("default");
     }
-
-    // this.collapseChange(["1", "2"]);
-  }
-
-  componentDidUpdate() {
-    if (this.state.cloudFile && this.props.args.path) {
-      this.setState(
-        {
-          submitState: 0,
-          cloudFile: false,
-          plot_file_path: this.props.args.path
-        },
-        () => {
-          this.cloudFileFn(this.props.args.path);
-        }
-      );
-    }
   }
 
   componentWillUnmount() {
-    clearTimeout(timer);
     sessionStorage.removeItem("ChrCircos");
   }
 
@@ -398,7 +360,7 @@ export default class ChrCircos extends Component {
 
   // 示例接口
   sampleFn = type => {
-    handleFetchGet(cloudApi.CircosPlot)
+    handleFetchGet(cloudApi.ChrCircos)
       .then(({ data }) => {
         if (data.code === 2000) {
           let obj = {};
@@ -429,90 +391,9 @@ export default class ChrCircos extends Component {
       });
   };
 
-  // 云端接口
-  cloudFileFn = path => {
-    handleFetchPostJson(fetch.select_pdata, {
-      select_path: path
-    })
-      .then(({ data }) => {
-        let stateObj = {};
-        let disappear = {};
-        if (data.code === 2000) {
-          let dataObj = columnsData({
-            show_data: data.show_data
-          });
-          this.plotDataFn(data.show_data[0].slice(3));
-          stateObj = {
-            submitState: 0,
-            uploadState: true,
-            isFontweight: true,
-            error: "文件上传成功！",
-            columns: dataObj.columns,
-            dataSource: dataObj.data,
-            plot_file_path: data.data_path
-          };
-          disappear = {
-            error: "",
-            uploadState: false
-          };
-        } else {
-          stateObj = {
-            uploadState: false,
-            error: data.message
-          };
-        }
-        this.setState(stateObj, () => {
-          if (data.code !== 2000) return;
-          timer = setTimeout(() => {
-            this.setState(disappear);
-          }, 3000);
-        });
-      })
-      .catch(err => {
-        message.error("获取失败！");
-      });
-  };
-
-  // 本地上传
-  localUpload = (type, data) => {
-    if (type === "error") {
-      this.setState({
-        error: data
-      });
-    } else {
-      if (data.code === 2000) {
-        const tableObj = columnsData(data);
-        this.plotDataFn(data.show_data[0].slice(3));
-        this.setState(
-          {
-            submitState: 0,
-            uploadState: true,
-            isFontweight: true,
-            error: "文件上传成功！",
-            columns: tableObj.columns,
-            dataSource: tableObj.data,
-            plot_file_path: data.file_save_path
-          },
-          () => {
-            timer = setTimeout(() => {
-              this.setState({
-                error: "",
-                uploadState: false
-              });
-            }, 3000);
-          }
-        );
-      } else {
-        this.setState({
-          error: data.message
-        });
-      }
-    }
-  };
-
   // 结果预览
   resultPreview = id => {
-    handleFetchGet(`${cloudApi.CircosPlot}/${id}`)
+    handleFetchGet(`${cloudApi.ChrCircos}/${id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
           const dataObj = columnsData(data.data_file);
@@ -521,7 +402,7 @@ export default class ChrCircos extends Component {
               tab: 1,
               project_id: id,
               updateState: 2,
-              submitState: 2,
+              submitState: 1,
               downloadUrl: {
                 ...data.plot_data
               },
@@ -534,7 +415,7 @@ export default class ChrCircos extends Component {
                 data.plot_data.png.preview + "?random=" + new Date().getTime()
             },
             () => {
-              sessionStorage.setItem("CircosPlot", JSON.stringify(this.state));
+              sessionStorage.setItem("ChrCircos", JSON.stringify(this.state));
             }
           );
         } else {
@@ -549,10 +430,7 @@ export default class ChrCircos extends Component {
   // 提交分析
   submitImg = () => {
     const { loading, submitState, plot_file_path } = this.state;
-    if (!storageFn("token")) {
-      this.props.args.showPopup(1);
-      return;
-    } else if (submitState || loading) {
+    if (loading) {
       return;
     } else if (!plot_file_path) {
       message.warning("请上传数据文件！");
@@ -560,11 +438,9 @@ export default class ChrCircos extends Component {
     }
 
     this.setState({
-      // loading: true,
-      submitState: 1,
-      submitTxt: "绘图中..."
+      submitState: 2,
     });
-    handleFetchPostJson(cloudApi.CircosPlot, {
+    handleFetchPostJson(cloudApi.ChrCircos, {
       data_file: plot_file_path,
       plot_param: {
         ...this.saveArg()
@@ -577,19 +453,9 @@ export default class ChrCircos extends Component {
           cloudPlotMsgSuccess(data.project_id);
 
           obj = {
-            // tab: 1,
             updateState: 0,
-            submitState: 0,
-            // downloadUrl: {
-            //   ...data.plot_data
-            // },
-            // project_id: data.project_id,  
-            // plotImg:
-            //   data.plot_data.png.preview + "?random=" + new Date().getTime()
-            // submitStatus:
-            //   plot_data.length && plot_data[0].length !== 2 ? true : false
+            project_id: data.project_id,
           };
-          // message.success("绘图成功！");
         } else {
           message.error(data.message);
         }
@@ -597,12 +463,11 @@ export default class ChrCircos extends Component {
           {
             ...obj,
             loading: false,
-            submitTxt: "提交绘图",
-            // submitState: data.code === 2000 ? 2 : 0
+            submitState: data.code === 2000 ? 1 : 0
           },
           () => {
             if (data.code === 2000) {
-              sessionStorage.setItem("CircosPlot", JSON.stringify(this.state));
+              sessionStorage.setItem("ChrCircos", JSON.stringify(this.state));
             }
           }
         );
@@ -623,11 +488,10 @@ export default class ChrCircos extends Component {
     if (!project_id || loading) return;
     let params = this.saveArg();
     this.setState({
-      // loading: true,
       updateState: 1,
       updateTxt: "更新中..."
     });
-    handleFetchPut(cloudApi.CircosPlot, {
+    handleFetchPut(cloudApi.ChrCircos, {
       project_id: project_id,
       plot_param: params
     })
@@ -635,13 +499,7 @@ export default class ChrCircos extends Component {
         if (data.code === 2000) {
           history.replace(location.pathname);
           this.setState({
-            // downloadUrl: {
-            //   ...data.plot_data
-            // },
-            // plotImg:
-            //   data.plot_data.png.preview + "?random=" + new Date().getTime()
           });
-          // message.success("更新成功！");
           cloudPlotMsgSuccess(data.project_id);
         } else {
           message.error(data.message);
@@ -654,7 +512,7 @@ export default class ChrCircos extends Component {
           },
           () => {
             if (data.code === 2000) {
-              sessionStorage.setItem("CircosPlot", JSON.stringify(this.state));
+              sessionStorage.setItem("ChrCircos", JSON.stringify(this.state));
             }
           }
         );
@@ -686,17 +544,6 @@ export default class ChrCircos extends Component {
     }
     location.href = downloadUrl[type].down_url;
   };
-  // 文件上传选择
-  fileTab = index => {
-    if (index === 2) {
-      this.setState({
-        cloudFile: true
-      });
-      this.props.args.cloudFile(1);
-    } else if (index === 3) {
-      this.sampleFn("default");
-    }
-  };
   onChange = e => {
     console.log("radio checked", e.target.value);
     this.setState({
@@ -719,7 +566,6 @@ export default class ChrCircos extends Component {
     } else {
       obj[name] = value;
     }
-    // obj[name] = name === 'show_text' ? showTextReverse[value] : name === 'track_color' ? colorValue[value] : value;
     this.setState(obj);
   };
 
@@ -793,11 +639,6 @@ export default class ChrCircos extends Component {
   };
 
   inputBlur = (value, type) => {
-    // if (type === "x_bins" && value < 2) {
-    //   this.setState({
-    //     [type]: blurObj[type]
-    //   });
-    // } else
     if (!this.state[type]) {
       this.setState({
         [type]: blurObj[type]
@@ -836,23 +677,17 @@ export default class ChrCircos extends Component {
   saveArg = () => {
     const {
       tab,
-      error,
       loading,
       columns,
       plotImg,
       cloudFile,
       updateTxt,
-      submitTxt,
       project_id,
       dataSource,
       submitState,
       updateState,
-      sample_path,
-      uploadState,
-      isFontweight,
       plot_file_path,
       downloadUrl,
-      submitStatus,
       dataValue,
 
       ...other
@@ -880,17 +715,26 @@ export default class ChrCircos extends Component {
     };
   };
 
+
+  callBackFile = (obj, type) => {
+    if (type == obj) {
+      this.sampleFn("default");
+    } else {
+      this.setState({
+        submitState: 0,
+        data: obj.data,
+        columns: obj.columns,
+        plot_file_path: obj.file_save_path
+      });
+    }
+  };
   render() {
     const {
       tab,
       loading,
       updateState,
-      uploadState,
-      sample_path,
-      isFontweight,
       plot_file_path,
       plotImg,
-      submitStatus,
       updateTxt,
 
       plotData,
@@ -908,15 +752,11 @@ export default class ChrCircos extends Component {
       track_color,
       track_margin,
 
-      error,
       submitState,
       columns,
-      submitTxt,
       dataSource,
       project_id,
       activeKey
-
-
     } = this.state;
 
     return (
@@ -963,7 +803,7 @@ export default class ChrCircos extends Component {
                   <Zmage
                     src={plotImg}
                     style={{
-                      width: "65%"
+                      width: "56%"
                     }}
                     className="pcii-diagram-zmage"
                   />
@@ -975,36 +815,18 @@ export default class ChrCircos extends Component {
             {/* 表头 */}
             <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
             {/* 文件上传 */}
-            <PureFileUploadComponent
+
+            <ReconstructionUploadComponent
               tab={tab}
-              error={error}
-              fileTab={this.fileTab}
-              uploadState={uploadState}
-              sample_path={sample_path}
-              isFontweight={isFontweight}
               plot_file_path={plot_file_path}
-              uploadCallback={this.localUpload}
-            />
-            {/* 表格数据 */}
-            <TableSubmitComponent
-              tab={tab}
+              callBackFile={this.callBackFile}
               columns={columns}
-              textareaHide={true}
-              tooltipVisible={true}
-              submitTxt={submitTxt}
-              dataSource={dataSource}
-              dataSourceTitle="数据预览"
-              submitImg={this.submitImg}
+              data={dataSource}
               submitState={submitState}
-              onCancelBtn={false}
-              tooltipStyle={{
-                marginBottom: 10
-              }}
-              tableBoxStyle={{
-                marginTop: 0
-              }}
-              tooltipTxt="下框仅展示部分上传数据"
+              submitImg={this.submitImg}
+              args={this.props.args}
             />
+
             {/* 图表调整 */}
             <AdjustmentContainer tab={tab}>
               <Collapse
@@ -1047,7 +869,6 @@ export default class ChrCircos extends Component {
                         labelName="刻度线"
                         radioArr={viewModel}
                         radioStyle={{
-                          // display: group_status ? "flex" : "none",
                           paddingLeft: 25,
                           marginBottom: 25
                         }}
@@ -1463,7 +1284,6 @@ export default class ChrCircos extends Component {
                                 labelName="宽度"
                                 radioArr={barplotwidth}
                                 radioStyle={{
-                                  // display: group_status ? "flex" : "none",
                                   paddingLeft: 25,
                                   marginBottom: 25,
                                   paddingTop: 25,
@@ -1630,7 +1450,6 @@ export default class ChrCircos extends Component {
                         labelName="间距"
                         radioArr={spaceModel}
                         radioStyle={{
-                          // display: group_status ? "flex" : "none",
                           paddingLeft: 25,
                           marginBottom: 25
                         }}
