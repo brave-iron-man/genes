@@ -1015,22 +1015,22 @@ class EditableTable extends Component {
   previewjsFn = () => {
     const { state } = this.props.location;
     if (state) {
-      handleFetchGet(
-        `plottool/${cloudApi[state.en_name]}/${state.project_id}`
-      ).then(res => {
-        if (res.data.code === 2000) {
-          history.push({
-            pathname: "/chart/" + state.en_name,
-            state: {
-              project_id: state.project_id,
-              path: res.data.result_list[0].return_data_path,
-              params: res.data.result_list[1].para_list
-            }
-          });
-        } else {
-          message.warning(res.data.message);
+      handleFetchGet(`${cloudApi[state.en_name]}/${state.project_id}`).then(
+        res => {
+          if (res.data.code === 2000) {
+            history.push({
+              pathname: "/chart/" + state.en_name,
+              state: {
+                project_id: state.project_id,
+                path: res.data.result_list[0].return_data_path,
+                params: res.data.result_list[1].para_list
+              }
+            });
+          } else {
+            message.warning(res.data.message);
+          }
         }
-      });
+      );
     }
   };
 
