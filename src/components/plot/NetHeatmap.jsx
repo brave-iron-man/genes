@@ -553,8 +553,9 @@ export default class CirHeatmap extends Component {
                             })
                         })
                         // console.log(data.spec_data_colnames);
-                        const tableObj1 = columnsData(data.env_data);
-                        const tableObj2 = columnsData(data.spec_data);
+                        const tableObj1 = columnsData(data.spec_data);
+                        const tableObj2 = columnsData(data.env_data);
+                        // const tableObj2 = columnsData(data.spec_data);
                         obj = {
                             specSelect,
                             specSelectList,
@@ -565,8 +566,9 @@ export default class CirHeatmap extends Component {
                             dataSource: tableObj1.data,
                             groupColumns: tableObj2.columns,
                             groupDataSource: tableObj2.data,
-                            plot_file_path: data.env_data.data_path,
-                            plot_file_path1: data.spec_data.data_path,
+                            plot_file_path: data.spec_data.data_path,
+                            plot_file_path1: data.env_data.data_path,
+                            // plot_file_path1: data.spec_data.data_path,
 
                             // specSelectList: data.spec_data_colnames,
 
@@ -1147,6 +1149,7 @@ export default class CirHeatmap extends Component {
             groupColumns,
             groupDataSource,
             uploadState1,
+            activeKey,
 
             ...other
         } = this.state;
@@ -1154,7 +1157,7 @@ export default class CirHeatmap extends Component {
         let arr = other.specSelect.filter(item => item.checked === true)
         arr.forEach(item => {
             let obj = {
-                name: item.group,
+                node: item.group,
                 values: []
             };
             item.children.forEach(value => {
@@ -1164,7 +1167,7 @@ export default class CirHeatmap extends Component {
         });
 
         let obj = {};
-        let keys = ['sig_thres_size',"axis_label_size","diag_label_size","diag_label_angle","link_size_min","link_size_max","link_label_size"];
+        let keys = ['sig_thres_size', "axis_label_size", "diag_label_size", "diag_label_angle", "link_size_min", "link_size_max", "link_label_size"];
         keys.forEach(item => {
             obj[item] = Number(other[item])
         })

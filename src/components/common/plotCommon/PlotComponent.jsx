@@ -29,7 +29,7 @@ import {
 } from "../../../utils/utils";
 import { IconFont, IconFontSymbol } from "./../../common/IconFontComponent";
 import { coloArr } from "../../common/analysisCommon/FormComponent";
-import { colorRgb } from "../../../utils/tableMethods";
+import { colorRgb, debounceOther } from "../../../utils/tableMethods";
 import api from "../../../fetch/fetch";
 import {
   gradientColor_first,
@@ -3746,17 +3746,42 @@ class SelectNode extends Component {
 // 添加节点弹框
 class RelationModal extends Component {
   state = { visible: false, inputErr: '', inputValue: '' };
-
-
-  inputChange = e => {
+  // debounce = (fn, ms = 500) => {
+  //   let timeoutId;
+  //   return function (e) {
+  //     console.log(e)
+  //     clearTimeout(timeoutId);
+  //     timeoutId = setTimeout(() => {
+  //       fn.apply(this, arguments)
+  //     }, ms)
+  //   }
+  // }
+  
+  // const debounceOther = (func, wait = 800) => {
+  //   let timeout; // 定时器变量
+  //   return function () {
+  //     clearTimeout(timeout); // 每次触发时先清除上一次的定时器,然后重新计时
+  //     // event.persist && event.persist(); //保留对事件的引用
+  //     //const event = e && {...e}   //深拷贝事件对象
+  //     timeout = setTimeout(() => {
+  //       func(arguments);
+  //     }, wait); // 指定 xx ms 后触发真正想进行的操作 handler
+  //   };
+  // };
+  getInputValue = debounceOther(() => {
     let { specSelect } = this.props;
-    let inputValue = e.target.value;
-    let index = specSelect.findIndex(item => item.group === inputValue);
-
+    let index = specSelect.findIndex(item => item.group === this.state.inputValue);
     this.setState({
-      inputValue,
       inputErr: index === -1 ? "" : '节点名称不允许重复'
     })
+  },500)
+
+  inputChange = e => {
+    this.setState({
+      inputValue:e.target.value
+    },()=>{
+      this.getInputValue()
+    }) 
   };
 
   handleOkCancel = (type) => {
@@ -3826,10 +3851,11 @@ class RelationModal extends Component {
           </span>
           <Input
             value={inputValue}
-            onChange={this.inputChange}
+            onInput={this.getInputValue}
+            onChange={this.inputChange} //this.debounce就是一个定时器
             style={{ width: 218, marginLeft: 10, ...inputStyle }}
             {...other}
-            />
+          />
         </div>
 
         <div

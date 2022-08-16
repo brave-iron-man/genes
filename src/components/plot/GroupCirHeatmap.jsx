@@ -4,9 +4,7 @@ import Zmage from "react-zmage";
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
 import { cloudPlotMsgSuccess } from "../../utils/utils";
 import ProjectSelectComponent from "../common/plotCommon/ProjectSelectComponent";
-
-
-
+import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import {
     handleFetchGet,
@@ -14,8 +12,6 @@ import {
     handleFetchPostJson
 } from "../../request/request";
 import { storageFn, columnsData } from "../../utils/utils";
-
-
 import {
     NodeSizeInput,
     SingleCheckbox,
@@ -23,9 +19,7 @@ import {
     TooltipComponent,
     CloudTitleComponent,
     CustomColorComponent,
-    TableSubmitComponent,
     ChartColorsOtherComponent,
-    PureFileUploadComponent,
 } from "../common/plotCommon/PlotComponent";
 import {
     RadioWordwrap,
@@ -34,68 +28,15 @@ import {
 } from "../common/analysisCommon/FormComponent";
 import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
 import cloudApi from "../../fetch/newCloudPlot";
-import fetch from "../../fetch/fetch";
 import { gradientColor_second } from './../../utils/colorsSet'
-
-
-
 import { history } from "../../App";
 import $ from "jquery";
-
 const { Panel } = Collapse;
-
 const fontSizeRe = /^(([1-3][0-9]?)?|[1-9]|40)$/;
 const rowtreeHeightRe = /^(([1][0-5]?)|[1-9]|15|1)?$/;
 const legendHeightRe = /^(([3-5][0-9]?)?|[1-9]|60)$/;
-
-
-
-
-
-let timer = null;
 let timerInput = null;
-
-
-// const colorIcon = {
-//     AAAS: "first_color",
-//     NPG: "seventh_color",
-//     NEJM: "third_color",
-//     JAMA: "fourth_color",
-//     report: "fifth_color",
-//     DEF: "sixth_color",
-//     Lancet: "second_color",
-//     BrBG: "eighth_color",
-//     PiYG: "ninth_color",
-//     RdBu: "tenth_color",
-//     bl2rd: "eleventh_color",
-//     gnbu: "twelfth_color",
-//     Gwr: "thirteenth_color",
-//     matlablike: "fourteenth_color",
-//     Bwr: "fifteenth_color"
-// };
-// const bpColor = {
-//     first_color: "AAAS",
-//     seventh_color: "NPG",
-//     third_color: "NEJM",
-//     fourth_color: "JAMA",
-//     fifth_color: "report",
-//     sixth_color: "DEF",
-//     second_color: "Lancet",
-//     eighth_color: "BrBG",
-//     ninth_color: "PiYG",
-//     tenth_color: "RdBu",
-//     eleventh_color: "bl2rd",
-//     twelfth_color: "gnbu",
-//     thirteenth_color: "Gwr",
-//     fourteenth_color: "matlablike",
-//     fifteenth_color: "Bwr"
-// };
-
 const groupColorarrs = [
-    // {
-    //     name: "渐变色",
-    //     value: "gradient_color"
-    // },
     ...gradientColor_second
 ]
 const showText = {
@@ -228,24 +169,24 @@ const blurValueObj = {
 export default class CirHeatmap extends Component {
     state = {
         tab: 0,
-        error: "",
+        // error: "",
         updateState: 0,
         loading: false,
         project_id: "",
         submitState: 0,
-        sample_path: "",
+        // sample_path: "",
         cloudFile: false,
         plot_file_path: "",
-        uploadState: false,
-        isFontweight: false,
-        submitTxt: "提交绘图",
+        // uploadState: false,
+        // isFontweight: false,
+        // submitTxt: "提交绘图",
         updateTxt: "更新绘图",
 
         columns: [],
         dataSource: [],
         plotImg: "",
         downloadUrl: {},
-        submitStatus: true,
+        // submitStatus: true,
 
         heatmap_color: "RdBu",//图表颜色
         heatmap_border: "#FFFFFF",//边框颜色
@@ -291,8 +232,7 @@ export default class CirHeatmap extends Component {
     componentDidMount() {
         const { state } = this.props.location;
         if (state && state.project_id) {
-            console.log(111111);   //项目中心进入详情
-            this.sampleFn("preview");
+            // this.sampleFn("preview");
             this.resultPreview(state.project_id);
             this.setState({
                 project_id: state.project_id
@@ -305,27 +245,25 @@ export default class CirHeatmap extends Component {
         } else {
             this.sampleFn("default");
         }
-
-        // this.collapseChange(["chartSet", "dataSet", "clusterTreeSet", "labelSet", "legendSet"]);
     }
 
-    componentDidUpdate() {
-        if (this.state.cloudFile && this.props.args.path) {
-            this.setState(
-                {
-                    submitState: 0,
-                    cloudFile: false,
-                    plot_file_path: this.props.args.path
-                },
-                () => {
-                    this.cloudFileFn(this.props.args.path);
-                }
-            );
-        }
-    }
+    // componentDidUpdate() {
+    //     if (this.state.cloudFile && this.props.args.path) {
+    //         this.setState(
+    //             {
+    //                 submitState: 0,
+    //                 cloudFile: false,
+    //                 plot_file_path: this.props.args.path
+    //             },
+    //             () => {
+    //                 this.cloudFileFn(this.props.args.path);
+    //             }
+    //         );
+    //     }
+    // }
 
     componentWillUnmount() {
-        clearTimeout(timer);
+        // clearTimeout(timer);
         clearTimeout(timerInput);
 
         sessionStorage.removeItem("GroupCirHeatmap");
@@ -351,16 +289,13 @@ export default class CirHeatmap extends Component {
                     "#chartSet-heatmap-border-color",
                     "chartSet",
                     "heatmap_border",
-                    // "heatmap_border",
                 );
             });
         }
         if (key.includes("dataSet")) {
             this.setState({}, () => {
                 this.bindColpickMethods(
-                    // "#themeSet-title-color",
                     "dataSet",
-                    // "main_title_color"
                 );
             });
         }
@@ -443,7 +378,6 @@ export default class CirHeatmap extends Component {
                         };
                     }
                     obj.submitState = 0;
-                    obj.sample_path = data.data.data_path;
                     this.setState(obj);
                 } else {
                     message.error(data.message);
@@ -455,83 +389,83 @@ export default class CirHeatmap extends Component {
     };
 
     // 云端接口
-    cloudFileFn = path => {
-        handleFetchPostJson(fetch.select_pdata, {
-            select_path: path
-        })
-            .then(({ data }) => {
-                let stateObj = {};
-                let disappear = {};
-                if (data.code === 2000) {
-                    let dataObj = columnsData({
-                        show_data: data.show_data
-                    });
-                    stateObj = {
-                        submitState: 0,
-                        uploadState: true,
-                        isFontweight: true,
-                        error: "文件上传成功！",
-                        columns: dataObj.columns,
-                        dataSource: dataObj.data,
-                        plot_file_path: data.data_path
-                    };
-                    disappear = {
-                        error: "",
-                        uploadState: false
-                    };
-                } else {
-                    stateObj = {
-                        uploadState: false,
-                        error: data.message
-                    };
-                }
-                this.setState(stateObj, () => {
-                    if (data.code !== 2000) return;
-                    timer = setTimeout(() => {
-                        this.setState(disappear);
-                    }, 3000);
-                });
-            })
-            .catch(err => {
-                message.error("获取失败！");
-            });
-    };
+    // cloudFileFn = path => {
+    //     handleFetchPostJson(fetch.select_pdata, {
+    //         select_path: path
+    //     })
+    //         .then(({ data }) => {
+    //             let stateObj = {};
+    //             let disappear = {};
+    //             if (data.code === 2000) {
+    //                 let dataObj = columnsData({
+    //                     show_data: data.show_data
+    //                 });
+    //                 stateObj = {
+    //                     submitState: 0,
+    //                     uploadState: true,
+    //                     isFontweight: true,
+    //                     error: "文件上传成功！",
+    //                     columns: dataObj.columns,
+    //                     dataSource: dataObj.data,
+    //                     plot_file_path: data.data_path
+    //                 };
+    //                 disappear = {
+    //                     error: "",
+    //                     uploadState: false
+    //                 };
+    //             } else {
+    //                 stateObj = {
+    //                     uploadState: false,
+    //                     error: data.message
+    //                 };
+    //             }
+    //             this.setState(stateObj, () => {
+    //                 if (data.code !== 2000) return;
+    //                 timer = setTimeout(() => {
+    //                     this.setState(disappear);
+    //                 }, 3000);
+    //             });
+    //         })
+    //         .catch(err => {
+    //             message.error("获取失败！");
+    //         });
+    // };
 
     // 本地上传
-    localUpload = (type, data) => {
-        if (type === "error") {
-            this.setState({
-                error: data
-            });
-        } else {
-            if (data.code === 2000) {
-                const tableObj = columnsData(data);
-                this.setState(
-                    {
-                        submitState: 0,
-                        uploadState: true,
-                        isFontweight: true,
-                        error: "文件上传成功！",
-                        columns: tableObj.columns,
-                        dataSource: tableObj.data,
-                        plot_file_path: data.file_save_path
-                    },
-                    () => {
-                        timer = setTimeout(() => {
-                            this.setState({
-                                error: "",
-                                uploadState: false
-                            });
-                        }, 3000);
-                    }
-                );
-            } else {
-                this.setState({
-                    error: data.message
-                });
-            }
-        }
-    };
+    // localUpload = (type, data) => {
+    //     if (type === "error") {
+    //         this.setState({
+    //             error: data
+    //         });
+    //     } else {
+    //         if (data.code === 2000) {
+    //             const tableObj = columnsData(data);
+    //             this.setState(
+    //                 {
+    //                     submitState: 0,
+    //                     uploadState: true,
+    //                     isFontweight: true,
+    //                     error: "文件上传成功！",
+    //                     columns: tableObj.columns,
+    //                     dataSource: tableObj.data,
+    //                     plot_file_path: data.file_save_path
+    //                 },
+    //                 () => {
+    //                     timer = setTimeout(() => {
+    //                         this.setState({
+    //                             error: "",
+    //                             uploadState: false
+    //                         });
+    //                     }, 3000);
+    //                 }
+    //             );
+    //         } else {
+    //             this.setState({
+    //                 error: data.message
+    //             });
+    //         }
+    //     }
+    // };
 
     // 结果预览
     resultPreview = id => {
@@ -544,7 +478,7 @@ export default class CirHeatmap extends Component {
                             tab: 1,
                             project_id: id,
                             updateState: 2,
-                            submitState: 2,
+                            submitState: 1,
                             downloadUrl: {
                                 ...data.plot_data
                             },
@@ -571,10 +505,13 @@ export default class CirHeatmap extends Component {
     // 提交分析
     submitImg = () => {
         const { loading, submitState, plot_file_path } = this.state;
-        if (!storageFn("token")) {
-            this.props.args.showPopup(1);
-            return;
-        } else if (submitState || loading) {
+        // if (!storageFn("token")) {
+        //     this.props.args.showPopup(1);
+        //     return;
+        // } else 
+        if (
+            // submitState || 
+            loading) {
             return;
         } else if (!plot_file_path) {
             message.warning("请上传数据文件！");
@@ -583,8 +520,8 @@ export default class CirHeatmap extends Component {
 
         this.setState({
             // loading: true,
-            submitState: 1,
-            submitTxt: "绘图中..."
+            submitState: 2,
+            // submitTxt: "绘图中..."
         });
         handleFetchPostJson(cloudApi.GroupCirHeatmap, {
             data_file: plot_file_path,
@@ -598,20 +535,9 @@ export default class CirHeatmap extends Component {
                     history.replace(location.pathname);
                     cloudPlotMsgSuccess(data.project_id);
                     obj = {
-                        // tab: 1,
-                        // updateState: 2,
-                        // downloadUrl: {
-                        //     ...data.plot_data
-                        // },
                         updateState: 0,
-                        submitState: 0,
                         project_id: data.project_id,
-                        // plotImg:
-                        //     data.plot_data.png.preview + "?random=" + new Date().getTime()
-                        // submitStatus:
-                        //   plot_data.length && plot_data[0].length !== 2 ? true : false
                     };
-                    // message.success("绘图成功！");
                 } else {
                     message.error(data.message);
                 }
@@ -619,8 +545,8 @@ export default class CirHeatmap extends Component {
                     {
                         ...obj,
                         loading: false,
-                        submitTxt: "提交绘图",
-                        submitState: data.code === 2000 ? 2 : 0
+                        // submitTxt: "提交绘图",
+                        submitState: data.code === 2000 ? 1 : 0
                     },
                     () => {
                         if (data.code === 2000) {
@@ -645,7 +571,6 @@ export default class CirHeatmap extends Component {
         if (!project_id || loading) return;
         let params = this.saveArg();
         this.setState({
-            // loading: true,
             updateState: 1,
             updateTxt: "更新中..."
         });
@@ -657,13 +582,7 @@ export default class CirHeatmap extends Component {
                 if (data.code === 2000) {
                     history.replace(location.pathname);
                     this.setState({
-                        // downloadUrl: {
-                        //     ...data.plot_data
-                        // },
-                        // plotImg:
-                        //     data.plot_data.png.preview + "?random=" + new Date().getTime()
                     });
-                    // message.success("更新成功！");
                     cloudPlotMsgSuccess(data.project_id);
 
                 } else {
@@ -699,17 +618,17 @@ export default class CirHeatmap extends Component {
         }
         location.href = downloadUrl[type].down_url;
     };
-    // 文件上传选择
-    fileTab = index => {
-        if (index === 2) {
-            this.setState({
-                cloudFile: true
-            });
-            this.props.args.cloudFile(1);
-        } else if (index === 3) {
-            this.sampleFn("default");
-        }
-    };
+    // // 文件上传选择
+    // fileTab = index => {
+    //     if (index === 2) {
+    //         this.setState({
+    //             cloudFile: true
+    //         });
+    //         this.props.args.cloudFile(1);
+    //     } else if (index === 3) {
+    //         this.sampleFn("default");
+    //     }
+    // };
     onChange = e => {
         console.log("radio checked", e.target.value);
         this.setState({
@@ -726,21 +645,13 @@ export default class CirHeatmap extends Component {
             obj[name] = value;
             obj.rowtree_color = value === '1' ? '#000000' : 'NPG'
         }
-        // else if (name === "heatmap_color") {
-        //     obj[name] = bpColor[value];
-        // } 
         else if (name === "show_rownames" || name === "show_colnames" || name === "show_legend" || name === "show_group") {
             obj[name] = showTextReverse[value]
         }
-        // else if (name === "rowtree_color") {
-        //     obj[name] = bpColor[value]
-        // } 
         else {
             obj[name] = value;
         }
-
         this.setState({
-            // [name]: name === "heatmap_color" ? bpColor[value] : name === 'scale' ? showTextReverse[value] : value,
             ...obj
         });
     };
@@ -748,7 +659,6 @@ export default class CirHeatmap extends Component {
 
 
     inputChange = (value, name) => {
-        // console.log(value, name)
         if (name === "rownames_fontsize" || name === "colnames_fontsize" || name === "group_fontsize") {
             if (!fontSizeRe.test(value)) return;
         } else if (name === "rowtree_height") {
@@ -819,19 +729,19 @@ export default class CirHeatmap extends Component {
         const {
             tab,
             loading,
-            uploadState,
-            cloudFile,
-            sample_path,
-            isFontweight,
+            // uploadState,
+            // cloudFile,
+            // sample_path,
+            // isFontweight,
             plot_file_path,
             plotImg,
             groupShow,
-            submitStatus,
-            error,
+            // submitStatus,
+            // error,
             submitState,
             updateState,
             columns,
-            submitTxt,
+            // submitTxt,
             dataSource,
             downloadUrl,
             project_id,
@@ -844,6 +754,18 @@ export default class CirHeatmap extends Component {
     };
 
 
+    callBackFile = (obj, type) => {
+        if (type == obj) {
+            this.sampleFn("default");
+        } else {
+          this.setState({
+            submitState: 0,
+            data: obj.data,
+            columns: obj.columns,
+            plot_file_path: obj.file_save_path
+          });
+        }
+      };
 
 
 
@@ -853,17 +775,17 @@ export default class CirHeatmap extends Component {
             tab,
             loading,
             updateState,
-            uploadState,
-            sample_path,
-            isFontweight,
+            // uploadState,
+            // sample_path,
+            // isFontweight,
             plot_file_path,
             plotImg,
-            submitStatus,
+            // submitStatus,
             updateTxt,
-            error,
+            // error,
             submitState,
             columns,
-            submitTxt,
+            // submitTxt,
             dataSource,
 
             heatmap_color,
@@ -949,7 +871,18 @@ export default class CirHeatmap extends Component {
                         {/* 表头 */}
                         <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
                         {/* 文件上传 */}
-                        <PureFileUploadComponent
+
+                        <ReconstructionUploadComponent
+                            tab={tab}
+                            plot_file_path={plot_file_path}
+                            callBackFile={this.callBackFile}
+                            columns={columns}
+                            data={dataSource}
+                            submitState={submitState}
+                            submitImg={this.submitImg}
+                            args={this.props.args}
+                        />
+                        {/* <PureFileUploadComponent
                             tab={tab}
                             error={error}
                             fileTab={this.fileTab}
@@ -958,9 +891,9 @@ export default class CirHeatmap extends Component {
                             isFontweight={isFontweight}
                             plot_file_path={plot_file_path}
                             uploadCallback={this.localUpload}
-                        />
+                        /> */}
                         {/* 表格数据 */}
-                        <TableSubmitComponent
+                        {/* <TableSubmitComponent
                             tab={tab}
                             columns={columns}
                             textareaHide={true}
@@ -978,7 +911,7 @@ export default class CirHeatmap extends Component {
                                 marginTop: 0
                             }}
                             tooltipTxt="下框仅展示部分上传数据"
-                        />
+                        /> */}
                         {/* 图表调整 */}
                         <AdjustmentContainer tab={tab}>
                             <Collapse
