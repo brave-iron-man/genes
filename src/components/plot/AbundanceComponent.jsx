@@ -1,7 +1,7 @@
 import React, { Component } from "react";
 import { Input, Select, Checkbox, message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
-import UploadfileComponent from "../common/plotCommon/UploadfileComponent";
+import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
 import { columnsData, colorPrefix, fontSizeArr } from "../../utils/utils";
 import {
   colorRgb,
@@ -25,7 +25,6 @@ import {
 } from "../common/plotCommon/SetComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import { handleFetchPostJson, handleFetchGet } from "../../request/request";
-import api from "../../fetch/fetch";
 import cloudApi from "../../fetch/newCloudPlot";
 import $ from "jquery";
 import Highcharts from "highcharts";
@@ -39,21 +38,13 @@ class AbundanceComponent extends Component {
   constructor(...props) {
     super(...props);
     this.state = {
-      downloadUrl: "",
       previewBool: false,
       project_id: "",
       tab: -1,
       plot_file_path: "",
-      select: false,
-      error: "",
-      cloudFile: false,
-      fileState: 0,
       submitState: 0,
-      uploadState: false,
       columns: [],
       dataSource: [],
-      submitTxt: "提交绘图",
-      isFontweight: false,
       graphState: false,
       themeState: false,
       xaxisState: false,
@@ -84,7 +75,6 @@ class AbundanceComponent extends Component {
     };
     this.Highcharts = null;
     this.chartOpen = false;
-    this.timeOut = null;
   }
 
   componentDidMount() {
@@ -114,27 +104,13 @@ class AbundanceComponent extends Component {
     }
   }
 
-  componentDidUpdate() {
-    if (this.state.cloudFile && this.props.args.path) {
-      this.setState(
-        {
-          cloudFile: false
-        },
-        () => {
-          this.barPlotYun(this.props.args.path);
-        }
-      );
-    }
-  }
-
   componentWillUnmount() {
     removeColPickMethod();
     removeItem("tab");
     removeItem("AbundancePlot");
-    clearTimeout(this.timeOut);
   }
 
-  sampleFn = index => {
+  sampleFn = () => {
     handleFetchGet(cloudApi.InteAbundancePlot).then(res => {
       if (res.data.code === 2000) {
         var data = columnsData(res.data);
@@ -143,51 +119,11 @@ class AbundanceComponent extends Component {
           columns: data.columns,
           plot_file_path: res.data.sample_filepath,
           submitState: 0,
-          error: "",
-          downloadUrl: res.data.sample_filepath,
           abundanceData: res.data.plot_data
         });
-        if (index === 3) {
-          this.setState({
-            isFontweight: true
-          });
-        } else {
-          this.setState({
-            isFontweight: false
-          });
-          this.drawChartMethod();
-        }
-      } else {
-        this.setState({
-          downloadUrl: "",
-          error: (res && res.data && res.data.message) || "示例文件出错啦"
-        });
+
+        this.drawChartMethod();
       }
-    });
-  };
-
-  showUpload = () => {
-    this.setState({
-      select: !this.state.select,
-      error: ""
-    });
-  };
-
-  fileTab = index => {
-    if (!getTokenFn() && index !== 3) {
-      return false;
-    } else if (index === 3) {
-      this.sampleFn(index);
-    }
-    if (index === 2) {
-      this.props.args.cloudFile(1);
-      this.setState({
-        cloudFile: true
-      });
-    }
-    this.setState({
-      fileState: index,
-      select: false
     });
   };
 
@@ -446,15 +382,10 @@ class AbundanceComponent extends Component {
   };
 
   submitImg = () => {
-    if (!getTokenFn()) {
-      this.props.args.showPopup(1);
-      return false;
-    } else if (this.state.submitState) {
-      return false;
-    }
     this.setState(
       {
-        previewBool: true
+        previewBool: true,
+        submitState: 2
       },
       () => {
         this.updateFn(true);
@@ -464,7 +395,7 @@ class AbundanceComponent extends Component {
 
   updateFn = debounce(isRender => {
     let params;
-    if (this.state.project_id) {
+    if (this.state.project_id && !this.state.previewBool) {
       params = Object.assign(this.paramsFn(), {
         project_id: this.state.project_id
       });
@@ -529,7 +460,6 @@ class AbundanceComponent extends Component {
         dataSource: this.state.dataSource,
         columns: this.state.columns,
         abundanceData: this.state.abundanceData,
-        fileState: this.state.fileState,
         graphState: this.state.graphState,
         themeState: this.state.themeState,
         xaxisState: this.state.xaxisState,
@@ -589,20 +519,11 @@ class AbundanceComponent extends Component {
               ...param,
               ...params,
               dataSource: data.data,
-              uploadState: true,
               columns: data.columns,
               plot_file_path: res.data.yun_data_path,
-              isFontweight: true,
-              abundanceData: res.data.plot_data,
-              error: "文件上传成功"
+              abundanceData: res.data.plot_data
             },
             () => {
-              this.timeOut = setTimeout(() => {
-                this.setState({
-                  error: "",
-                  uploadState: false
-                });
-              }, 3000);
               if (type) {
                 this.chartOpen = true;
                 this.colorSelectWrap();
@@ -610,108 +531,37 @@ class AbundanceComponent extends Component {
               }
             }
           );
-        } else {
-          this.setState({
-            error: res.data.message
-          });
         }
       }
     );
+  };
+
+  callBackFile = (obj, type) => {
+    if (type == obj) {
+      this.sampleFn();
+    } else {
+      this.setState({
+        submitState: 0,
+        dataSource: obj.data,
+        columns: obj.columns,
+        plot_file_path: obj.file_save_path
+      });
+    }
   };
 
   render() {
     const {
       tab,
       plot_file_path,
-      select,
-      error,
-      fileState,
-      uploadState,
       columns,
       dataSource,
       submitState,
-      submitTxt,
-      isFontweight,
       chartParam,
       themeParam,
       xaxisParam,
       yaxisParam
     } = this.state;
-    const uploadProps = {
-      showUploadList: false,
-      accept: ".txt, .csv, .tsv",
-      beforeUpload: file => {
-        var arr = [".txt", ".tsv", ".csv"];
-        var name = file.name.substr(file.name.length - 4);
-        if (arr.indexOf(name) === -1) {
-          this.setState({
-            error: "文件格式不正确！"
-          });
-          return false;
-        } else if (file.size / 1024 / 1024 > 50) {
-          this.setState({
-            error: "文件最大不超过50M！"
-          });
-          return false;
-        }
-      },
-      onError() {
-        this.setState({
-          error: "文件上传失败"
-        });
-      },
-      customRequest: ({ file, onError }) => {
-        handleFetchGet(api.storage).then(res => {
-          if (res.data.code === 2000) {
-            let storage =
-              res.data.storage.indexOf("M") !== -1
-                ? res.data.storage.replace(/M/, "") / 1024
-                : Number(res.data.storage.replace(/G/, ""));
-            let storageAll = Number(res.data.total_storage.replace(/G/, ""));
-            if (storage + 0.2 + file.size / 1024 / 1024 / 1024 <= storageAll) {
-              const formData = new FormData();
-              formData.append("localfile", file);
-              handleFetchPostJson("plot/iabun_local/", formData)
-                .then(res => {
-                  if (res.data.code === 2000) {
-                    var data = columnsData(res.data);
-                    this.setState(
-                      {
-                        submitState: 0,
-                        dataSource: data.data,
-                        uploadState: true,
-                        columns: data.columns,
-                        plot_file_path: res.data.local_filepath,
-                        isFontweight: true,
-                        abundanceData: res.data.plot_data,
-                        error: "文件上传成功",
-                        project_id: ""
-                      },
-                      () => {
-                        this.timeOut = setTimeout(() => {
-                          this.setState({
-                            error: "",
-                            uploadState: false
-                          });
-                        }, 3000);
-                      }
-                    );
-                  } else {
-                    this.setState({
-                      error:
-                        (res && res.data && res.data.message) ||
-                        "文件格式有问题，请重新上传！"
-                    });
-                  }
-                })
-                .catch(onError);
-            } else {
-              message.error("存储空间已达上限！");
-            }
-          }
-        });
-      }
-    };
+
     return (
       <div className="plot bar-plot">
         <div className="plot-content">
@@ -731,24 +581,15 @@ class AbundanceComponent extends Component {
           <div className="plot-content-item2">
             <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
 
-            <UploadfileComponent
+            <ReconstructionUploadComponent
               tab={tab}
-              downloadUrl={this.state.downloadUrl}
               plot_file_path={plot_file_path}
-              showUpload={this.showUpload}
-              select={select}
-              fileTab={this.fileTab}
-              uploadProps={uploadProps}
-              fileState={fileState}
-              uploadState={uploadState}
-              error={error}
+              callBackFile={this.callBackFile}
               columns={columns}
               data={dataSource}
               submitState={submitState}
-              submitTxt={submitTxt}
               submitImg={this.submitImg}
-              isElse={true}
-              isFontweight={isFontweight}
+              args={this.props.args}
             />
 
             <AdjustmentContainer tab={tab}>

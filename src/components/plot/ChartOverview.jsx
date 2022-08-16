@@ -95,6 +95,10 @@ class ChartOverview extends Component {
       {
         value: "Circos图",
         checked: false
+      },
+      {
+        value: "差异分析",
+        checked: false
       }
     ],
     productArr: [
