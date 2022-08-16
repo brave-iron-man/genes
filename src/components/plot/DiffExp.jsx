@@ -1,7 +1,7 @@
 import React, { Component } from "react";
 import Highcharts from "highcharts";
-import { message, Checkbox } from "antd";
-import UploadfileThreeDiff from "../common/plotCommon/UploadfileThreeDiff";
+import { message, Checkbox, Radio, Input, Select } from "antd";
+import ReconstructionMultipleUploadComponent from "../common/plotCommon/ReconstructionMultipleUploadComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import ProjectSelectComponent from "../common/plotCommon/ProjectSelectComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
@@ -25,7 +25,6 @@ import {
   AdjustmentListContainer,
   CommonSetList
 } from "../common/plotCommon/AdjustmentContainer";
-import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import {
   handleFetchPostJson,
   handleFetchGet,
@@ -34,6 +33,8 @@ import {
 import cloudApi from "../../fetch/newCloudPlot";
 import $ from "jquery";
 import { cloudPlotMsgSuccess } from "../../utils/utils";
+
+const { Option } = Select;
 
 const imageTypeArr = [
   {
@@ -67,41 +68,17 @@ class DiffExp extends Component {
     super(...props);
     this.state = {
       submitState: 0,
-      downloadUrl: "",
       project_id: "",
       tab: 0,
-      cloudFile: false,
-      error: "",
       columns: [],
       data: [],
-      uploadState: false,
       plot_file_path: "",
-      isFontweight: false,
-      downloadUrl: "",
-      fileState: 0,
-      select: false,
-      cloudFile2: false,
-      error2: "",
       columns2: [],
       data2: [],
-      uploadState2: false,
       plot_file_path2: "",
-      isFontweight2: false,
-      downloadUrl2: "",
-      fileState2: 0,
-      select2: false,
-      cloudFile3: false,
-      error3: "",
       columns3: [],
       data3: [],
-      uploadState3: false,
       plot_file_path3: "",
-      isFontweight3: false,
-      downloadUrl3: "",
-      fileState3: 0,
-      select3: false,
-      submitTxt: "提交绘图",
-      isFontweight: false,
       chartState: false,
       themeState: false,
       xaxisState: false,
@@ -158,7 +135,6 @@ class DiffExp extends Component {
       plot_data: {},
       chartOpen: false
     };
-    this.timeOut = null;
   }
 
   componentDidMount() {
@@ -237,7 +213,7 @@ class DiffExp extends Component {
             tab: 1,
             chartOpen: true,
             ...param,
-            submitState: 1,
+            submitState: 0,
             project_id: project_id,
             plot_file_path: input_file.data_path,
             plot_file_path2: map_file.data_path,
@@ -248,9 +224,6 @@ class DiffExp extends Component {
             columns2: map_file_show.columns,
             data3: contrast_file_show.data,
             columns3: contrast_file_show.columns,
-            isFontweight: true,
-            isFontweight2: true,
-            isFontweight3: true,
             plot_data: plot_data
           },
           () => {
@@ -281,112 +254,9 @@ class DiffExp extends Component {
     }
   };
 
-  componentDidUpdate() {
-    if (this.state.cloudFile && this.props.args.path) {
-      this.setState(
-        {
-          cloudFile: false,
-          submitState: 0,
-          plot_file_path: this.props.args.path
-        },
-        () => {
-          this.getCloudData(this.props.args.path, "data_file");
-        }
-      );
-    }
-
-    if (this.state.cloudFile2 && this.props.args.path) {
-      this.setState(
-        {
-          cloudFile2: false,
-          submitState: 0,
-          plot_file_path2: this.props.args.path
-        },
-        () => {
-          this.getCloudData(this.props.args.path, "factor_file");
-        }
-      );
-    }
-
-    if (this.state.cloudFile3 && this.props.args.path) {
-      this.setState(
-        {
-          cloudFile3: false,
-          submitState: 0,
-          plot_file_path3: this.props.args.path
-        },
-        () => {
-          this.getCloudData(this.props.args.path, "group_file");
-        }
-      );
-    }
-  }
-
-  getCloudData = path => {
-    getShowTableResponse(path).then(res => {
-      let obj = getShowTable(res);
-      if (tips == "data_file") {
-        this.setState(
-          {
-            data: obj.data,
-            columns: obj.columns,
-            error: "文件上传成功",
-            uploadState: true,
-            isFontweight: true
-          },
-          () => {
-            this.timeOut = setTimeout(() => {
-              this.setState({
-                uploadState: false,
-                error: ""
-              });
-            }, 3000);
-          }
-        );
-      } else if (tips == "factor_file") {
-        this.setState(
-          {
-            data2: obj.data,
-            columns2: obj.columns,
-            error2: "文件上传成功",
-            uploadState2: true,
-            isFontweight2: true
-          },
-          () => {
-            this.timeOut = setTimeout(() => {
-              this.setState({
-                uploadState2: false,
-                error2: ""
-              });
-            }, 3000);
-          }
-        );
-      } else {
-        this.setState(
-          {
-            data3: obj.data,
-            columns3: obj.columns,
-            error3: "文件上传成功",
-            uploadState3: true,
-            isFontweight3: true
-          },
-          () => {
-            this.timeOut = setTimeout(() => {
-              this.setState({
-                uploadState3: false,
-                error3: ""
-              });
-            }, 3000);
-          }
-        );
-      }
-    });
-  };
-
   componentWillUnmount() {
     removeColPickMethod();
     removeItem("DiffExp");
-    clearTimeout(this.timeOut);
   }
 
   sampleFn = isFontweight => {
@@ -406,21 +276,12 @@ class DiffExp extends Component {
             plot_file_path: input_file.data_path,
             plot_file_path2: map_file.data_path,
             plot_file_path3: contrast_file.data_path,
-            downloadUrl: input_file.data_path,
-            downloadUrl2: map_file.data_path,
-            downloadUrl3: contrast_file.data_path,
-            isFontweight: isFontweight,
-            isFontweight2: isFontweight,
-            isFontweight3: isFontweight,
             columns: input_file_show.columns,
             data: input_file_show.data,
-            error: "",
             columns2: map_file_show.columns,
             data2: map_file_show.data,
-            error2: "",
             columns3: contrast_file_show.columns,
             data3: contrast_file_show.data,
-            error3: "",
             submitState: 0,
             plot_data: plot_data
           },
@@ -428,91 +289,7 @@ class DiffExp extends Component {
             this.resizeChange();
           }
         );
-      } else {
-        this.setState({
-          downloadUrl: "",
-          downloadUrl2: "",
-          downloadUrl3: "",
-          error: (res && res.data && res.data.message) || "示例文件出错啦",
-          error2: (res && res.data && res.data.message) || "示例文件出错啦",
-          error3: (res && res.data && res.data.message) || "示例文件出错啦"
-        });
       }
-    });
-  };
-
-  fileTab = index => {
-    if (!getTokenFn() && index !== 3) {
-      return false;
-    } else if (index === 3) {
-      this.sampleFn(true);
-    }
-    if (index === 2) {
-      this.props.args.cloudFile(1);
-      this.setState({
-        cloudFile: true
-      });
-    }
-    this.setState({
-      fileState: index,
-      select: false
-    });
-  };
-
-  fileTab2 = index => {
-    if (!getTokenFn() && index !== 3) {
-      return false;
-    } else if (index === 3) {
-      this.sampleFn(true);
-    }
-    if (index === 2) {
-      this.props.args.cloudFile(1);
-      this.setState({
-        cloudFile2: true
-      });
-    }
-    this.setState({
-      fileState2: index,
-      select2: false
-    });
-  };
-
-  fileTab3 = index => {
-    if (!getTokenFn() && index !== 3) {
-      return false;
-    } else if (index === 3) {
-      this.sampleFn(true);
-    }
-    if (index === 2) {
-      this.props.args.cloudFile(1);
-      this.setState({
-        cloudFile3: true
-      });
-    }
-    this.setState({
-      fileState3: index,
-      select3: false
-    });
-  };
-
-  showUpload = () => {
-    this.setState({
-      select: !this.state.select,
-      error: ""
-    });
-  };
-
-  showUpload2 = () => {
-    this.setState({
-      select2: !this.state.select2,
-      error2: ""
-    });
-  };
-
-  showUpload3 = () => {
-    this.setState({
-      select3: !this.state.select3,
-      error3: ""
     });
   };
 
@@ -666,8 +443,6 @@ class DiffExp extends Component {
       if (res.data.code === 2000) {
         this.setState(
           {
-            submitState: 1,
-            submitTxt: "提交绘图",
             tab: 1,
             project_id: res.data.project_id
           },
@@ -715,13 +490,6 @@ class DiffExp extends Component {
   };
 
   submitImg = () => {
-    if (!getTokenFn()) {
-      this.props.args.showPopup(1);
-      return false;
-    }
-    if (this.state.submitState !== 0) {
-      return false;
-    }
     let params = this.paramsFn(true);
 
     if (
@@ -740,20 +508,17 @@ class DiffExp extends Component {
       return;
     }
     this.setState({
-      submitState: 2,
-      submitTxt: "绘图中..."
+      submitState: 2
     });
     handleFetchPostJson(cloudApi.DiffExp, this.paramsFn(true)).then(res => {
       if (res.data.code === 2000) {
         cloudPlotMsgSuccess(res.data.project_id);
         this.setState({
-          submitState: 0,
-          submitTxt: "提交绘图"
+          submitState: 0
         });
       } else {
         this.setState({
-          submitState: 0,
-          submitTxt: "提交绘图"
+          submitState: 0
         });
         message.error(res.data.message);
       }
@@ -780,10 +545,7 @@ class DiffExp extends Component {
       data2: stateValue.data2,
       columns2: stateValue.columns2,
       data3: stateValue.data3,
-      columns3: stateValue.columns3,
-      fileState: stateValue.fileState,
-      fileState2: stateValue.fileState2,
-      fileState3: stateValue.fileState3
+      columns3: stateValue.columns3
     };
     setItem("DiffExp", plotparams);
   };
@@ -947,87 +709,6 @@ class DiffExp extends Component {
     });
   };
 
-  callBackFile = (obj, success, type) => {
-    if (success) {
-      const dataSource = dataReorganization(obj.show_data);
-      if (type == "first_props") {
-        this.setState(
-          {
-            submitState: 0,
-            data: dataSource.data,
-            uploadState: true,
-            columns: dataSource.columns,
-            plot_file_path: obj.file_save_path,
-            isFontweight: true,
-            error: "文件上传成功"
-          },
-          () => {
-            this.timeOut = setTimeout(() => {
-              this.setState({
-                error: "",
-                uploadState: false
-              });
-            }, 3000);
-          }
-        );
-      } else if (type == "second_props") {
-        this.setState(
-          {
-            submitState: 0,
-            data2: dataSource.data,
-            uploadState2: true,
-            columns2: dataSource.columns,
-            plot_file_path2: obj.file_save_path,
-            isFontweight2: true,
-            error2: "文件上传成功"
-          },
-          () => {
-            this.timeOut = setTimeout(() => {
-              this.setState({
-                error2: "",
-                uploadState2: false
-              });
-            }, 3000);
-          }
-        );
-      } else {
-        this.setState(
-          {
-            submitState: 0,
-            data3: dataSource.data,
-            uploadState3: true,
-            columns3: dataSource.columns,
-            plot_file_path3: obj.file_save_path,
-            isFontweight3: true,
-            error3: "文件上传成功"
-          },
-          () => {
-            this.timeOut = setTimeout(() => {
-              this.setState({
-                error3: "",
-                uploadState3: false
-              });
-            }, 3000);
-          }
-        );
-      }
-    } else {
-      if (type == "first_props") {
-        this.setState({
-          error: obj.error
-        });
-      } else if (type == "second_props") {
-        this.setState({
-          error2: obj.error
-        });
-      } else {
-        this.setState({
-          error3: obj.error
-        });
-      }
-    }
-  };
-
   setStateMethod = () => {
     this.setState({
       chartOpen: false,
@@ -1061,6 +742,20 @@ class DiffExp extends Component {
     }
   };
 
+  callBackFile = (obj, type, index) => {
+    let number = index >= 1 ? index + 1 : "";
+    if (type == obj) {
+      this.sampleFn();
+    } else {
+      this.setState({
+        submitState: 0,
+        [`data${number}`]: obj.data,
+        [`columns${number}`]: obj.columns,
+        [`plot_file_path${number}`]: obj.file_save_path
+      });
+    }
+  };
+
   render() {
     const {
       project_id,
@@ -1068,7 +763,6 @@ class DiffExp extends Component {
       height,
       tab,
       submitState,
-      submitTxt,
       chartParam,
       themeParam,
       xaxisParam,
@@ -1080,33 +774,15 @@ class DiffExp extends Component {
       xaxisState,
       yaxisState,
       legendState,
-      error,
       columns,
       data,
-      uploadState,
       plot_file_path,
-      isFontweight,
-      downloadUrl,
-      fileState,
-      select,
-      error2,
       columns2,
       data2,
-      uploadState2,
       plot_file_path2,
-      isFontweight2,
-      downloadUrl2,
-      fileState2,
-      select2,
-      error3,
       columns3,
       data3,
-      uploadState3,
       plot_file_path3,
-      isFontweight3,
-      downloadUrl3,
-      fileState3,
-      select3,
       paramterParam
     } = this.state;
 
@@ -1142,50 +818,144 @@ class DiffExp extends Component {
           <div className="plot-content-item2">
             <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
 
-            <UploadfileThreeDiff
+            <ReconstructionMultipleUploadComponent
               tab={tab}
-              submitState={submitState}
-              submitTxt={submitTxt}
-              showUpload={this.showUpload}
-              fileTab={this.fileTab}
-              showUpload2={this.showUpload2}
-              fileTab2={this.fileTab2}
-              showUpload3={this.showUpload3}
-              fileTab3={this.fileTab3}
-              submitImg={this.submitImg}
+              uploadFileTile={["数据文件", "分组文件", "比较组"]}
               plot_file_path={plot_file_path}
-              downloadUrl={downloadUrl}
-              select={select}
-              fileState={fileState}
-              uploadState={uploadState}
-              error={error}
+              plot_file_path2={plot_file_path2}
+              plot_file_path3={plot_file_path3}
+              callBackFile={this.callBackFile}
               columns={columns}
               data={data}
-              isFontweight={isFontweight}
-              plot_file_path2={plot_file_path2}
-              downloadUrl2={downloadUrl2}
-              select2={select2}
-              fileState2={fileState2}
-              uploadState2={uploadState2}
-              error2={error2}
               columns2={columns2}
               data2={data2}
-              isFontweight2={isFontweight2}
-              plot_file_path3={plot_file_path3}
-              downloadUrl3={downloadUrl3}
-              select3={select3}
-              fileState3={fileState3}
-              uploadState3={uploadState3}
-              error3={error3}
               columns3={columns3}
               data3={data3}
-              isFontweight3={isFontweight3}
-              callBackFile={this.callBackFile}
-              paramterParam={paramterParam}
-              valueChange={(value, name) =>
-                this.formValueChange(value, name, "paramterParam")
-              }
-            />
+              submitState={submitState}
+              submitImg={this.submitImg}
+              args={this.props.args}
+            >
+              <div style={{ height: "80px" }}>
+                <div className="upload" style={{ marginTop: "-15px" }}>
+                  <div className="upload-item1">
+                    <div
+                      className="subtitle"
+                      style={{
+                        marginRight: "20px",
+                        position: "relative",
+                        top: "8px"
+                      }}
+                    >
+                      分析方法
+                    </div>
+                    <Select
+                      value={paramterParam.method}
+                      style={{ width: "180px" }}
+                      onChange={value =>
+                        this.formValueChange(value, "method", "paramterParam")
+                      }
+                    >
+                      <Option value="DESeq">DESeq</Option>
+                      <Option value="DESeq2">DESeq2</Option>
+                      <Option value="edgeR">edgeR</Option>
+                    </Select>
+                  </div>
+                </div>
+              </div>
+
+              <div style={{ height: "80px" }}>
+                <div className="upload" style={{ marginTop: "-15px" }}>
+                  <div className="upload-item1">
+                    <div
+                      className="subtitle"
+                      style={{
+                        marginRight: "20px",
+                        position: "relative",
+                        top: "8px"
+                      }}
+                    >
+                      差异倍数
+                    </div>
+                    <Input
+                      style={{ width: "180px" }}
+                      placeholder="取值范围[1,100]"
+                      onChange={e =>
+                        this.formValueChange(
+                          e.target.value,
+                          "FC",
+                          "paramterParam"
+                        )
+                      }
+                      value={paramterParam.FC}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div style={{ height: "65px" }}>
+                <div className="upload" style={{ marginTop: "-15px" }}>
+                  <div className="upload-item1">
+                    <div
+                      className="subtitle"
+                      style={{
+                        marginRight: "7px",
+                        position: "relative",
+                        top: "2px"
+                      }}
+                    >
+                      显著性检验
+                    </div>
+                    <Radio.Group
+                      onChange={e =>
+                        this.formValueChange(
+                          e.target.value,
+                          "sigMethod",
+                          "paramterParam"
+                        )
+                      }
+                      value={paramterParam.sigMethod}
+                    >
+                      {["pvalue", "padjust"].map((item, index) => {
+                        return (
+                          <Radio value={item} key={index}>
+                            {item}
+                          </Radio>
+                        );
+                      })}
+                    </Radio.Group>
+                  </div>
+                </div>
+              </div>
+
+              <div style={{ height: "80px" }}>
+                <div className="upload" style={{ marginTop: "-15px" }}>
+                  <div className="upload-item1">
+                    <div
+                      className="subtitle"
+                      style={{
+                        marginRight: "7px",
+                        position: "relative",
+                        top: "8px"
+                      }}
+                    >
+                      显著性水平
+                    </div>
+                    <Input
+                      style={{ width: "180px" }}
+                      placeholder="取值范围[0,1]"
+                      value={paramterParam.sigLevel}
+                      onChange={e =>
+                        this.formValueChange(
+                          e.target.value,
+                          "sigLevel",
+                          "paramterParam"
+                        )
+                      }
+                    />
+                  </div>
+                </div>
+              </div>
+            </ReconstructionMultipleUploadComponent>
 
             <AdjustmentListContainer tab={tab}>
               <CommonSetList

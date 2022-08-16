@@ -2,7 +2,8 @@ import React, { Component } from "react";
 import { message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
-import UploadfileThree from "../common/plotCommon/UploadfileThree";
+import ReconstructionMultipleUploadComponent from "../common/plotCommon/ReconstructionMultipleUploadComponent";
+
 import {
   AdjustmentListContainer,
   CommonSetList
@@ -25,7 +26,6 @@ import {
   getItem,
   removeItem
 } from "../../utils/tableMethods";
-import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import {
   handleFetchPostJson,
   handleFetchGet,
@@ -51,32 +51,17 @@ class SignificanceBoxPlot extends Component {
     super(...props);
     this.state = {
       project_id: "",
-      submitTxt: "提交绘图",
       updateTxt: "更新绘图",
       tab: 0,
       submitState: 0,
       updateState: 0,
       project_path: "",
-      cloudFile: false,
-      error: "",
       columns: [],
       data: [],
-      uploadState: false,
       plot_file_path: "",
-      isFontweight: false,
-      downloadUrl: "",
-      fileState: 0,
-      select: false,
-      cloudFile3: false,
-      error3: "",
-      columns3: [],
-      data3: [],
-      uploadState3: false,
-      plot_file_path3: "",
-      isFontweight3: false,
-      downloadUrl3: "",
-      fileState3: 0,
-      select3: false,
+      columns2: [],
+      data2: [],
+      plot_file_path2: "",
       chartState: false,
       xaxisState: false,
       yaxisState: false,
@@ -114,7 +99,6 @@ class SignificanceBoxPlot extends Component {
       },
       chartOpen: false
     };
-    this.timeOut = null;
   }
 
   componentDidMount() {
@@ -128,19 +112,14 @@ class SignificanceBoxPlot extends Component {
         let project_id = this.props.location.state.project_id;
         this.previewData(project_id);
       } else {
-        this.sampleFn(false);
+        this.sampleFn();
       }
     }
   }
 
   previewData = project_id => {
-    let {
-      chartParam,
-      xaxisParam,
-      yaxisParam,
-      legendParam,
-      panelParam
-    } = this.state;
+    let { chartParam, xaxisParam, yaxisParam, legendParam, panelParam } =
+      this.state;
     let param = {
       chartParam: chartParam,
       xaxisParam: xaxisParam,
@@ -152,9 +131,9 @@ class SignificanceBoxPlot extends Component {
       if (res.data.code === 2000) {
         let resource = res.data;
         let plot_file_path = resource.data_file.path,
-          plot_file_path3 = resource.group_file.path;
+          plot_file_path2 = resource.group_file.path;
         let table = dataReorganization(resource.data_file.show_data),
-          table3 = dataReorganization(resource.group_file.show_data);
+          table2 = dataReorganization(resource.group_file.show_data);
         let project_path = resource.plot_data.png.preview;
 
         const download_obj = { png: "", pdf: "", table: "" };
@@ -184,17 +163,15 @@ class SignificanceBoxPlot extends Component {
         this.setState(
           {
             ...param,
-            isFontweight: true,
-            isFontweight3: true,
             plot_file_path: plot_file_path,
-            plot_file_path3: plot_file_path3,
+            plot_file_path2: plot_file_path2,
             data: table.data,
             columns: table.columns,
-            data3: table3.data,
-            columns3: table3.columns,
+            data2: table2.data,
+            columns2: table2.columns,
             project_path: project_path + "?random=" + new Date().toUTCString(),
             download_obj: download_obj,
-            submitState: 2,
+            submitState: 1,
             updateState: 2,
             tab: 1,
             chartOpen: true,
@@ -207,84 +184,13 @@ class SignificanceBoxPlot extends Component {
       }
     });
   };
-  componentDidUpdate() {
-    if (this.state.cloudFile && this.props.args.path) {
-      this.setState(
-        {
-          cloudFile: false,
-          submitState: 0,
-          plot_file_path: this.props.args.path
-        },
-        () => {
-          this.getCloudData(this.props.args.path, "data_file");
-        }
-      );
-    }
-
-    if (this.state.cloudFile3 && this.props.args.path) {
-      this.setState(
-        {
-          cloudFile3: false,
-          submitState: 0,
-          plot_file_path3: this.props.args.path
-        },
-        () => {
-          this.getCloudData(this.props.args.path, "group_file");
-        }
-      );
-    }
-  }
-
-  getCloudData = (path, tips) => {
-    getShowTableResponse(path).then(res => {
-      let obj = getShowTable(res);
-      if (tips == "data_file") {
-        this.setState(
-          {
-            data: obj.data,
-            columns: obj.columns,
-            error: "文件上传成功",
-            uploadState: true,
-            isFontweight: true
-          },
-          () => {
-            this.timeOut = setTimeout(() => {
-              this.setState({
-                uploadState: false,
-                error: ""
-              });
-            }, 3000);
-          }
-        );
-      } else {
-        this.setState(
-          {
-            data3: obj.data,
-            columns3: obj.columns,
-            error3: "文件上传成功",
-            uploadState3: true,
-            isFontweight3: true
-          },
-          () => {
-            this.timeOut = setTimeout(() => {
-              this.setState({
-                uploadState3: false,
-                error3: ""
-              });
-            }, 3000);
-          }
-        );
-      }
-    });
-  };
 
   componentWillUnmount() {
     removeColPickMethod();
     removeItem("SignificanceBoxPlot");
-    clearTimeout(this.timeOut);
   }
 
-  sampleFn = isFontweight => {
+  sampleFn = () => {
     handleFetchGet(cloudApi.SigBoxplot).then(res => {
       if (res.data.code === 2000) {
         const data = res.data.data,
@@ -299,30 +205,17 @@ class SignificanceBoxPlot extends Component {
 
         this.setState({
           plot_file_path: data.data_path,
-          plot_file_path3: group_data.group_path,
-          downloadUrl: data.data_path,
-          downloadUrl3: group_data.group_path,
-          isFontweight: isFontweight,
-          isFontweight3: isFontweight,
+          plot_file_path2: group_data.group_path,
           columns: dataSource.columns,
           data: dataSource.data,
-          error: "",
-          columns3: group_show.columns,
-          data3: group_show.data,
-          error3: "",
+          columns2: group_show.columns,
+          data2: group_show.data,
           submitState: 0,
           project_path:
             res.data.sample_data.png.preview +
             "?random=" +
             new Date().toUTCString(),
           download_obj: download_obj
-        });
-      } else {
-        this.setState({
-          downloadUrl: "",
-          downloadUrl3: "",
-          error: (res && res.data && res.data.message) || "示例文件出错啦",
-          error3: (res && res.data && res.data.message) || "示例文件出错啦"
         });
       }
     });
@@ -331,56 +224,6 @@ class SignificanceBoxPlot extends Component {
   tabFn = index => {
     this.setState({
       tab: index
-    });
-  };
-
-  fileTab = index => {
-    if (!getTokenFn() && index !== 3) {
-      return false;
-    } else if (index === 3) {
-      this.sampleFn(true);
-    }
-    if (index === 2) {
-      this.props.args.cloudFile(1);
-      this.setState({
-        cloudFile: true
-      });
-    }
-    this.setState({
-      fileState: index,
-      select: false
-    });
-  };
-
-  fileTab3 = index => {
-    if (!getTokenFn() && index !== 3) {
-      return false;
-    } else if (index === 3) {
-      this.sampleFn(true);
-    }
-    if (index === 2) {
-      this.props.args.cloudFile(1);
-      this.setState({
-        cloudFile3: true
-      });
-    }
-    this.setState({
-      fileState3: index,
-      select3: false
-    });
-  };
-
-  showUpload = () => {
-    this.setState({
-      select: !this.state.select,
-      error: ""
-    });
-  };
-
-  showUpload3 = () => {
-    this.setState({
-      select3: !this.state.select3,
-      error3: ""
     });
   };
 
@@ -431,7 +274,7 @@ class SignificanceBoxPlot extends Component {
       legendParam,
       panelParam,
       plot_file_path,
-      plot_file_path3,
+      plot_file_path2,
       project_id
     } = this.state;
     params.plot_param = Object.assign(
@@ -444,7 +287,7 @@ class SignificanceBoxPlot extends Component {
     );
     if (submit) {
       params.data_file = plot_file_path;
-      params.group_file = plot_file_path3;
+      params.group_file = plot_file_path2;
     } else {
       params.project_id = project_id;
     }
@@ -455,7 +298,7 @@ class SignificanceBoxPlot extends Component {
     const stateValue = this.state;
     const plotparams = {
       plot_file_path: stateValue.plot_file_path,
-      plot_file_path3: stateValue.plot_file_path3,
+      plot_file_path2: stateValue.plot_file_path2,
       chartParam: stateValue.chartParam,
       xaxisParam: stateValue.xaxisParam,
       yaxisParam: stateValue.yaxisParam,
@@ -464,10 +307,8 @@ class SignificanceBoxPlot extends Component {
       project_id: stateValue.project_id,
       data: stateValue.data,
       columns: stateValue.columns,
-      data3: stateValue.data3,
-      columns3: stateValue.columns3,
-      fileState: stateValue.fileState,
-      fileState3: stateValue.fileState3,
+      data2: stateValue.data2,
+      columns2: stateValue.columns2,
       submitState: stateValue.submitState,
       project_path: stateValue.project_path,
       download_obj: stateValue.download_obj,
@@ -478,24 +319,15 @@ class SignificanceBoxPlot extends Component {
   };
 
   submitImg = () => {
-    if (!getTokenFn()) {
-      this.props.args.showPopup(1);
-      return false;
-    }
-    if (this.state.submitState !== 0) {
-      return false;
-    }
     this.setState({
-      submitState: 1,
-      submitTxt: "绘图中..."
+      submitState: 2
     });
     handleFetchPostJson(cloudApi.SigBoxplot, this.paramsFn(true))
       .then(res => {
         if (res.data.code !== 2000) {
           this.setState({
             submitState: 0,
-            updateState: 0,
-            submitTxt: "提交绘图"
+            updateState: 0
           });
           message.warning(res.data.message);
         } else {
@@ -512,9 +344,8 @@ class SignificanceBoxPlot extends Component {
                 new Date().toUTCString(),
               tab: 1,
               chartOpen: true,
-              submitState: 2,
+              submitState: 1,
               updateState: 2,
-              submitTxt: "提交绘图",
               download_obj: download_obj,
               project_id: res.data.project_id
             },
@@ -527,8 +358,7 @@ class SignificanceBoxPlot extends Component {
       .catch(() => {
         this.setState({
           submitState: 0,
-          updateState: 0,
-          submitTxt: "提交绘图"
+          updateState: 0
         });
       });
   };
@@ -574,60 +404,17 @@ class SignificanceBoxPlot extends Component {
     window.location.href = this.state.download_obj[value];
   };
 
-  callBackFile = (obj, success, type) => {
-    if (success) {
-      const dataSource = dataReorganization(obj.show_data);
-      if (type == "first_props") {
-        this.setState(
-          {
-            submitState: 0,
-            data: dataSource.data,
-            uploadState: true,
-            columns: dataSource.columns,
-            plot_file_path: obj.file_save_path,
-            isFontweight: true,
-            error: "文件上传成功"
-          },
-          () => {
-            this.timeOut = setTimeout(() => {
-              this.setState({
-                error: "",
-                uploadState: false
-              });
-            }, 3000);
-          }
-        );
-      } else {
-        this.setState(
-          {
-            submitState: 0,
-            data3: dataSource.data,
-            uploadState3: true,
-            columns3: dataSource.columns,
-            plot_file_path3: obj.file_save_path,
-            isFontweight3: true,
-            error3: "文件上传成功"
-          },
-          () => {
-            this.timeOut = setTimeout(() => {
-              this.setState({
-                error3: "",
-                uploadState3: false
-              });
-            }, 3000);
-          }
-        );
-      }
+  callBackFile = (obj, type, index) => {
+    let number = index >= 1 ? index + 1 : "";
+    if (type == obj) {
+      this.sampleFn();
     } else {
-      if (type == "first_props") {
-        this.setState({
-          error: obj.error
-        });
-      } else {
-        this.setState({
-          error3: obj.error
-        });
-      }
+      this.setState({
+        submitState: 0,
+        [`data${number}`]: obj.data,
+        [`columns${number}`]: obj.columns,
+        [`plot_file_path${number}`]: obj.file_save_path
+      });
     }
   };
 
@@ -635,26 +422,13 @@ class SignificanceBoxPlot extends Component {
     const {
       tab,
       submitState,
-      submitTxt,
       project_path,
-      error,
       columns,
       data,
-      uploadState,
       plot_file_path,
-      isFontweight,
-      downloadUrl,
-      fileState,
-      select,
-      error3,
-      columns3,
-      data3,
-      uploadState3,
-      plot_file_path3,
-      isFontweight3,
-      downloadUrl3,
-      fileState3,
-      select3,
+      columns2,
+      data2,
+      plot_file_path2,
       chartParam,
       xaxisParam,
       yaxisParam,
@@ -690,36 +464,19 @@ class SignificanceBoxPlot extends Component {
 
           <div className="plot-content-item2">
             <ChartTitleComponent tabFn={this.tabFn} tab={this.state.tab} />
-
-            <UploadfileThree
+            <ReconstructionMultipleUploadComponent
               tab={tab}
               submitState={submitState}
-              submitTxt={submitTxt}
-              showUpload={this.showUpload}
-              fileTab={this.fileTab}
-              showUpload3={this.showUpload3}
-              fileTab3={this.fileTab3}
+              uploadFileTile={["数据文件", "分组文件"]}
+              args={this.props.args}
               submitImg={this.submitImg}
+              callBackFile={this.callBackFile}
               plot_file_path={plot_file_path}
-              downloadUrl={downloadUrl}
-              select={select}
-              fileState={fileState}
-              uploadState={uploadState}
-              error={error}
               columns={columns}
               data={data}
-              isFontweight={isFontweight}
-              plot_file_path3={plot_file_path3}
-              downloadUrl3={downloadUrl3}
-              select3={select3}
-              fileState3={fileState3}
-              uploadState3={uploadState3}
-              error3={error3}
-              columns3={columns3}
-              data3={data3}
-              isFontweight3={isFontweight3}
-              callBackFile={this.callBackFile}
-              isNotFactor={true}
+              plot_file_path2={plot_file_path2}
+              columns2={columns2}
+              data2={data2}
             />
 
             <AdjustmentListContainer tab={tab}>

@@ -1,7 +1,7 @@
 import React, { Component } from "react";
 import { Input, Checkbox, message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
-import UploadfileThree from "../common/plotCommon/UploadfileThree";
+import ReconstructionMultipleUploadComponent from "../common/plotCommon/ReconstructionMultipleUploadComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import {
   AdjustmentListContainer,
@@ -27,7 +27,6 @@ import {
   getTokenFn,
   downloadImgTableOtherArr
 } from "../common/analysisCommon/FormComponent";
-import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import {
   handleFetchPostJson,
   handleFetchGet,
@@ -86,42 +85,20 @@ class PCoAEnvfit extends Component {
     super(...props);
     this.state = {
       project_id: "",
-      submitTxt: "提交绘图",
       updateTxt: "更新绘图",
       tab: 0,
       submitState: 0,
       updateState: 0,
       project_path: "",
-      cloudFile: false,
-      error: "",
       columns: [],
       data: [],
-      uploadState: false,
       plot_file_path: "",
-      isFontweight: false,
-      downloadUrl: "",
-      fileState: 0,
-      select: false,
-      cloudFile2: false,
-      error2: "",
       columns2: [],
       data2: [],
-      uploadState2: false,
       plot_file_path2: "",
-      isFontweight2: false,
-      downloadUrl2: "",
-      fileState2: 0,
-      select2: false,
-      cloudFile3: false,
-      error3: "",
       columns3: [],
       data3: [],
-      uploadState3: false,
       plot_file_path3: "",
-      isFontweight3: false,
-      downloadUrl3: "",
-      fileState3: 0,
-      select3: false,
       chartState: false,
       themeState: false,
       xaxisState: false,
@@ -187,7 +164,6 @@ class PCoAEnvfit extends Component {
       plainOptions2: [],
       chartOpen: false
     };
-    this.timeOut = null;
   }
 
   componentDidMount() {
@@ -204,7 +180,7 @@ class PCoAEnvfit extends Component {
         let project_id = this.props.location.state.project_id;
         this.previewData(project_id);
       } else {
-        this.sampleFn(false);
+        this.sampleFn();
       }
     }
   }
@@ -296,9 +272,6 @@ class PCoAEnvfit extends Component {
           {
             ...param,
             isFactor: !param.show_factor,
-            isFontweight: true,
-            isFontweight2: true,
-            isFontweight3: true,
             checkAll: checkAll,
             checkAll2: checkAll2,
             indeterminate: indeterminate,
@@ -319,7 +292,7 @@ class PCoAEnvfit extends Component {
             project_path: project_path + "?random=" + new Date().toUTCString(),
             chartOpen: true,
             download_obj: download_obj,
-            submitState: 2,
+            submitState: 1,
             updateState: 2,
             tab: 1,
             project_id: project_id
@@ -331,133 +304,13 @@ class PCoAEnvfit extends Component {
       }
     });
   };
-  componentDidUpdate() {
-    if (this.state.cloudFile && this.props.args.path) {
-      this.setState(
-        {
-          cloudFile: false,
-          submitState: 0,
-          plot_file_path: this.props.args.path
-        },
-        () => {
-          this.getCloudData(this.props.args.path, "data_file");
-        }
-      );
-    }
-
-    if (this.state.cloudFile2 && this.props.args.path) {
-      this.setState(
-        {
-          cloudFile2: false,
-          submitState: 0,
-          plot_file_path2: this.props.args.path
-        },
-        () => {
-          this.getCloudData(this.props.args.path, "factor_file");
-        }
-      );
-    }
-
-    if (this.state.cloudFile3 && this.props.args.path) {
-      this.setState(
-        {
-          cloudFile3: false,
-          submitState: 0,
-          plot_file_path3: this.props.args.path
-        },
-        () => {
-          this.getCloudData(this.props.args.path, "group_file");
-        }
-      );
-    }
-  }
-
-  getCloudData = (path, tips) => {
-    getShowTableResponse(path).then(res => {
-      let obj = getShowTable(res);
-      if (tips == "data_file") {
-        this.setState(
-          {
-            data: obj.data,
-            columns: obj.columns,
-            error: "文件上传成功",
-            uploadState: true,
-            isFontweight: true
-          },
-          () => {
-            this.timeOut = setTimeout(() => {
-              this.setState({
-                uploadState: false,
-                error: ""
-              });
-            }, 3000);
-          }
-        );
-      } else if (tips == "factor_file") {
-        const first_factor = [...res.data.show_data[0]];
-        first_factor.shift();
-        const { parameterParam } = this.state;
-        parameterParam.select_factor = first_factor.toString();
-        this.setState(
-          {
-            data2: obj.data,
-            columns2: obj.columns,
-            error2: "文件上传成功",
-            uploadState2: true,
-            isFontweight2: true,
-
-            checkedList: first_factor,
-            plainOptions: first_factor,
-            parameterParam: parameterParam
-          },
-          () => {
-            this.timeOut = setTimeout(() => {
-              this.setState({
-                uploadState2: false,
-                error2: ""
-              });
-            }, 3000);
-          }
-        );
-      } else {
-        const second_group = [];
-        obj.data.forEach(item => {
-          second_group.push(item[obj.columns[1].title]);
-        });
-        const { parameterParam } = this.state;
-        parameterParam.select_group = [...new Set(second_group)].toString();
-        this.setState(
-          {
-            data3: obj.data,
-            columns3: obj.columns,
-            error3: "文件上传成功",
-            uploadState3: true,
-            isFontweight3: true,
-
-            checkedList2: [...new Set(second_group)],
-            plainOptions2: [...new Set(second_group)],
-            parameterParam: parameterParam
-          },
-          () => {
-            this.timeOut = setTimeout(() => {
-              this.setState({
-                uploadState3: false,
-                error3: ""
-              });
-            }, 3000);
-          }
-        );
-      }
-    });
-  };
 
   componentWillUnmount() {
     removeColPickMethod();
     removeItem("PCoAEnvfit");
-    clearTimeout(this.timeOut);
   }
 
-  sampleFn = isFontweight => {
+  sampleFn = () => {
     handleFetchGet(cloudApi.PCoAenvfit).then(res => {
       if (res.data.code === 2000) {
         const data = res.data.data,
@@ -488,12 +341,6 @@ class PCoAEnvfit extends Component {
           plot_file_path: data.data_path,
           plot_file_path2: factor_data.factor_path,
           plot_file_path3: group_data.group_path,
-          downloadUrl: data.data_path,
-          downloadUrl2: factor_data.factor_path,
-          downloadUrl3: group_data.group_path,
-          isFontweight: isFontweight,
-          isFontweight2: isFontweight,
-          isFontweight3: isFontweight,
           columns: dataSource.columns,
           data: dataSource.data,
           error: "",
@@ -518,15 +365,6 @@ class PCoAEnvfit extends Component {
 
           parameterParam: parameterParam
         });
-      } else {
-        this.setState({
-          downloadUrl: "",
-          downloadUrl2: "",
-          downloadUrl3: "",
-          error: (res && res.data && res.data.message) || "示例文件出错啦",
-          error2: (res && res.data && res.data.message) || "示例文件出错啦",
-          error3: (res && res.data && res.data.message) || "示例文件出错啦"
-        });
       }
     });
   };
@@ -534,81 +372,6 @@ class PCoAEnvfit extends Component {
   tabFn = index => {
     this.setState({
       tab: index
-    });
-  };
-
-  fileTab = index => {
-    if (!getTokenFn() && index !== 3) {
-      return false;
-    } else if (index === 3) {
-      this.sampleFn(true);
-    }
-    if (index === 2) {
-      this.props.args.cloudFile(1);
-      this.setState({
-        cloudFile: true
-      });
-    }
-    this.setState({
-      fileState: index,
-      select: false
-    });
-  };
-
-  fileTab2 = index => {
-    if (!getTokenFn() && index !== 3) {
-      return false;
-    } else if (index === 3) {
-      this.sampleFn(true);
-    }
-    if (index === 2) {
-      this.props.args.cloudFile(1);
-      this.setState({
-        cloudFile2: true
-      });
-    }
-    this.setState({
-      fileState2: index,
-      select2: false
-    });
-  };
-
-  fileTab3 = index => {
-    if (!getTokenFn() && index !== 3) {
-      return false;
-    } else if (index === 3) {
-      this.sampleFn(true);
-    }
-    if (index === 2) {
-      this.props.args.cloudFile(1);
-      this.setState({
-        cloudFile3: true
-      });
-    }
-    this.setState({
-      fileState3: index,
-      select3: false
-    });
-  };
-
-  showUpload = () => {
-    this.setState({
-      select: !this.state.select,
-      error: ""
-    });
-  };
-
-  showUpload2 = () => {
-    this.setState({
-      select2: !this.state.select2,
-      error2: ""
-    });
-  };
-
-  showUpload3 = () => {
-    this.setState({
-      select3: !this.state.select3,
-      error3: ""
     });
   };
 
@@ -763,9 +526,6 @@ class PCoAEnvfit extends Component {
       columns2: stateValue.columns2,
       data3: stateValue.data3,
       columns3: stateValue.columns3,
-      fileState: stateValue.fileState,
-      fileState2: stateValue.fileState2,
-      fileState3: stateValue.fileState3,
       submitState: stateValue.submitState,
       project_path: stateValue.project_path,
       checkedList: stateValue.checkedList,
@@ -780,24 +540,15 @@ class PCoAEnvfit extends Component {
   };
 
   submitImg = () => {
-    if (!getTokenFn()) {
-      this.props.args.showPopup(1);
-      return false;
-    }
-    if (this.state.submitState !== 0) {
-      return false;
-    }
     this.setState({
-      submitState: 1,
-      submitTxt: "绘图中..."
+      submitState: 2
     });
     handleFetchPostJson(cloudApi.PCoAenvfit, this.paramsFn(true))
       .then(res => {
         if (res.data.code !== 2000) {
           this.setState({
             submitState: 0,
-            updateState: 0,
-            submitTxt: "提交绘图"
+            updateState: 0
           });
           message.warning(res.data.message);
         } else {
@@ -814,9 +565,8 @@ class PCoAEnvfit extends Component {
                 new Date().toUTCString(),
               tab: 1,
               chartOpen: true,
-              submitState: 2,
+              submitState: 1,
               updateState: 2,
-              submitTxt: "提交绘图",
               download_obj: download_obj,
               project_id: res.data.project_id
             },
@@ -829,8 +579,7 @@ class PCoAEnvfit extends Component {
       .catch(() => {
         this.setState({
           submitState: 0,
-          updateState: 0,
-          submitTxt: "提交绘图"
+          updateState: 0
         });
       });
   };
@@ -877,98 +626,40 @@ class PCoAEnvfit extends Component {
     window.location.href = this.state.download_obj[value];
   };
 
-  callBackFile = (obj, success, type) => {
-    if (success) {
-      const dataSource = dataReorganization(obj.show_data);
-      if (type == "first_props") {
-        this.setState(
-          {
-            submitState: 0,
-            data: dataSource.data,
-            uploadState: true,
-            columns: dataSource.columns,
-            plot_file_path: obj.file_save_path,
-            isFontweight: true,
-            error: "文件上传成功"
-          },
-          () => {
-            this.timeOut = setTimeout(() => {
-              this.setState({
-                error: "",
-                uploadState: false
-              });
-            }, 3000);
-          }
-        );
-      } else if (type == "second_props") {
-        const first_factor = [...obj.show_data[0]];
+  callBackFile = (obj, type, index, originData) => {
+    let number = index >= 1 ? index + 1 : "";
+    if (type == obj) {
+      this.sampleFn();
+    } else {
+      this.setState({
+        submitState: 0,
+        [`data${number}`]: obj.data,
+        [`columns${number}`]: obj.columns,
+        [`plot_file_path${number}`]: obj.file_save_path
+      });
+      if (index == 1) {
+        const first_factor = [...originData.show_data[0]];
         first_factor.shift();
         const { parameterParam } = this.state;
         parameterParam.select_factor = first_factor.toString();
-        this.setState(
-          {
-            submitState: 0,
-            data2: dataSource.data,
-            uploadState2: true,
-            columns2: dataSource.columns,
-            plot_file_path2: obj.file_save_path,
-            isFontweight2: true,
-            error2: "文件上传成功",
-            checkedList: first_factor,
-            plainOptions: first_factor,
-            parameterParam: parameterParam
-          },
-          () => {
-            this.timeOut = setTimeout(() => {
-              this.setState({
-                error2: "",
-                uploadState2: false
-              });
-            }, 3000);
-          }
-        );
-      } else {
+        this.setState({
+          checkedList: first_factor,
+          plainOptions: first_factor,
+          parameterParam: parameterParam
+        });
+      }
+      if (index == 2) {
         const second_group = [];
-        dataSource.data.forEach(item => {
-          second_group.push(item[dataSource.columns[1].title]);
+        originData.show_data.forEach((item, index) => {
+          second_group.push(index >= 1 ? item[1] : "");
         });
         const { parameterParam } = this.state;
+        second_group.shift();
         parameterParam.select_group = [...new Set(second_group)].toString();
-        this.setState(
-          {
-            submitState: 0,
-            data3: dataSource.data,
-            uploadState3: true,
-            columns3: dataSource.columns,
-            plot_file_path3: obj.file_save_path,
-            isFontweight3: true,
-            error3: "文件上传成功",
-            checkedList2: [...new Set(second_group)],
-            plainOptions2: [...new Set(second_group)],
-            parameterParam: parameterParam
-          },
-          () => {
-            this.timeOut = setTimeout(() => {
-              this.setState({
-                error3: "",
-                uploadState3: false
-              });
-            }, 3000);
-          }
-        );
-      }
-    } else {
-      if (type == "first_props") {
         this.setState({
-          error: obj.error
-        });
-      } else if (type == "second_props") {
-        this.setState({
-          error2: obj.error
-        });
-      } else {
-        this.setState({
-          error3: obj.error
+          checkedList2: [...new Set(second_group)],
+          plainOptions2: [...new Set(second_group)],
+          parameterParam: parameterParam
         });
       }
     }
@@ -978,35 +669,16 @@ class PCoAEnvfit extends Component {
     const {
       tab,
       submitState,
-      submitTxt,
       project_path,
-      error,
       columns,
       data,
-      uploadState,
       plot_file_path,
-      isFontweight,
-      downloadUrl,
-      fileState,
-      select,
-      error2,
       columns2,
       data2,
-      uploadState2,
       plot_file_path2,
-      isFontweight2,
-      downloadUrl2,
-      fileState2,
-      select2,
-      error3,
       columns3,
       data3,
-      uploadState3,
       plot_file_path3,
-      isFontweight3,
-      downloadUrl3,
-      fileState3,
-      select3,
       chartParam,
       themeParam,
       xaxisParam,
@@ -1045,48 +717,23 @@ class PCoAEnvfit extends Component {
 
           <div className="plot-content-item2">
             <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
-            <UploadfileThree
+            <ReconstructionMultipleUploadComponent
               tab={tab}
               submitState={submitState}
-              submitTxt={submitTxt}
-              showUpload={this.showUpload}
-              fileTab={this.fileTab}
-              showUpload2={this.showUpload2}
-              fileTab2={this.fileTab2}
-              showUpload3={this.showUpload3}
-              fileTab3={this.fileTab3}
+              uploadFileTile={["数据文件", "因子文件", "分组文件"]}
+              args={this.props.args}
               submitImg={this.submitImg}
+              callBackFile={this.callBackFile}
               plot_file_path={plot_file_path}
-              downloadUrl={downloadUrl}
-              select={select}
-              fileState={fileState}
-              uploadState={uploadState}
-              error={error}
               columns={columns}
               data={data}
-              isFontweight={isFontweight}
               plot_file_path2={plot_file_path2}
-              downloadUrl2={downloadUrl2}
-              select2={select2}
-              fileState2={fileState2}
-              uploadState2={uploadState2}
-              error2={error2}
               columns2={columns2}
               data2={data2}
-              isFontweight2={isFontweight2}
               plot_file_path3={plot_file_path3}
-              downloadUrl3={downloadUrl3}
-              select3={select3}
-              fileState3={fileState3}
-              uploadState3={uploadState3}
-              error3={error3}
               columns3={columns3}
               data3={data3}
-              isFontweight3={isFontweight3}
-              callBackFile={this.callBackFile}
-              isEnv={true}
             />
-
             <AdjustmentListContainer tab={this.state.tab}>
               <CommonSetList
                 {...{

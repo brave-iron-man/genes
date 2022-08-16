@@ -66,6 +66,9 @@ class ProjectSelectComponent extends Component {
           });
           if (number == 0) {
             clearInterval(this.setInterval);
+            if (this.props.project_id != "") {
+              this.props.projectCallBack(this.props.project_id, "change");
+            }
           }
         }, 1000);
       }

@@ -3,7 +3,7 @@ import * as d3 from "d3";
 import { Checkbox, message, Spin } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
-import Uploadfile from "../common/plotCommon/Uploadfile";
+import ReconstructionMultipleUploadComponent from "../common/plotCommon/ReconstructionMultipleUploadComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import { columnsData } from "../../utils/utils";
 import {
@@ -11,7 +11,6 @@ import {
   stripscript,
   debounceOther,
   removeColPickMethod,
-  dataReorganization,
   setItem,
   getItem,
   removeItem,
@@ -52,30 +51,15 @@ class HeatMapPlot extends Component {
   constructor(...props) {
     super(...props);
     this.state = {
-      downloadUrl: "",
-      downloadUrl2: "",
       project_id: "",
       tab: 0,
       plot_file_path: "",
       plot_file_path2: "",
-      select: false,
-      select2: false,
-      error: "",
-      error2: "",
-      cloudFile: false,
-      cloudFile2: false,
-      fileState: 0,
-      fileState2: 0,
       submitState: 0,
-      uploadState: false,
-      uploadState2: false,
       columns: [],
       columns2: [],
       dataSource: [],
       dataSource2: [],
-      submitTxt: "提交绘图",
-      isFontweight: false,
-      isFontweight2: false,
       chartState: false,
       themeState: false,
       xaxisState: false,
@@ -194,7 +178,7 @@ class HeatMapPlot extends Component {
         let project_id = this.props.location.state.project_id;
         this.previewData(project_id);
       } else {
-        this.sampleFn(false);
+        this.sampleFn();
       }
     }
   }
@@ -417,61 +401,9 @@ class HeatMapPlot extends Component {
     }
   };
 
-  componentDidUpdate() {
-    if (this.state.cloudFile && this.props.args.path) {
-      this.setState(
-        {
-          cloudFile: false,
-          submitState: 0,
-          plot_file_path: this.props.args.path,
-          plot_file_path2: ""
-        },
-        () => {
-          this.getShowTable(this.props.args.path, "data_file");
-        }
-      );
-    }
-
-    if (this.state.cloudFile2 && this.props.args.path) {
-      this.setState(
-        {
-          cloudFile2: false,
-          submitState: 0,
-          plot_file_path2: this.props.args.path
-        },
-        () => {
-          this.getShowTable(this.props.args.path, "group_file");
-        }
-      );
-    }
-  }
-
-  getShowTable = (path, tips) => {
-    handleFetchPostJson("plot/show_file/", { path: path }).then(res => {
-      if (res.data.code === 2000) {
-        if (tips === "data_file") {
-          let data1 = columnsData(res.data);
-          this.setState({
-            dataSource: data1.data,
-            columns: data1.columns
-          });
-        } else {
-          let data2 = columnsData(res.data);
-          this.setState({
-            dataSource2: data2.data,
-            columns2: data2.columns
-          });
-        }
-      } else {
-        message.error(res.data.message);
-      }
-    });
-  };
-
   componentWillUnmount() {
     removeColPickMethod();
     removeItem("HeatMapPlot");
-    clearTimeout(this.timeOut);
   }
 
   sampleFn = isFontweight => {
@@ -532,12 +464,6 @@ class HeatMapPlot extends Component {
             plot_file_path: res.data.data.data_path,
             plot_file_path2: res.data.group.group_path,
             submitState: 0,
-            error: "",
-            error2: "",
-            downloadUrl: res.data.data.data_path,
-            downloadUrl2: res.data.group.group_path,
-            isFontweight: isFontweight,
-            isFontweight2: isFontweight,
             uploadRender: "re"
           },
           () => {
@@ -545,64 +471,7 @@ class HeatMapPlot extends Component {
             this.state.uploadRender = "";
           }
         );
-      } else {
-        this.setState({
-          downloadUrl: "",
-          downloadUrl2: "",
-          error: (res && res.data && res.data.message) || "示例文件出错啦",
-          error2: (res && res.data && res.data.message) || "示例文件出错啦"
-        });
       }
-    });
-  };
-
-  showUpload = () => {
-    this.setState({
-      select: !this.state.select,
-      error: ""
-    });
-  };
-
-  showUpload2 = () => {
-    this.setState({
-      select2: !this.state.select2,
-      error2: ""
-    });
-  };
-
-  fileTab = index => {
-    if (!getTokenFn() && index !== 3) {
-      return false;
-    } else if (index === 3) {
-      this.sampleFn(true);
-    }
-    if (index === 2) {
-      this.props.args.cloudFile(1);
-      this.setState({
-        cloudFile: true
-      });
-    }
-    this.setState({
-      fileState: index,
-      select: false
-    });
-  };
-
-  fileTab2 = index => {
-    if (!getTokenFn() && index !== 3) {
-      return false;
-    } else if (index === 3) {
-      this.sampleFn(true);
-    }
-    if (index === 2) {
-      this.props.args.cloudFile(1);
-      this.setState({
-        cloudFile2: true
-      });
-    }
-    this.setState({
-      fileState2: index,
-      select2: false
     });
   };
 
@@ -651,13 +520,12 @@ class HeatMapPlot extends Component {
         if (res.data.plot_data.error_info) {
           message.error(res.data.plot_data.error_info);
           this.setState({
-            submitState: 0,
-            submitTxt: "提交绘图"
+            submitState: 0
           });
         } else {
           let dataJson = res.data.plot_data || {};
           let data;
-          let { margin, chartParam } = this.state;
+          let { margin } = this.state;
 
           if (dataJson.grouporder && dataJson.grouporder.length !== 0) {
             data = dataJsonMethod(dataJson, dataJson.grouporder);
@@ -700,7 +568,6 @@ class HeatMapPlot extends Component {
               group_max_length: group_max_length,
               renameArr: data.xLabel,
               submitState: 1,
-              submitTxt: "提交绘图",
               tab: 1,
               chartOpen: true,
               project_id: res.data.project_id,
@@ -715,8 +582,7 @@ class HeatMapPlot extends Component {
         }
       } else {
         this.setState({
-          submitState: 0,
-          submitTxt: "提交绘图"
+          submitState: 0
         });
         if (res.data.code === 4011) {
           message.warning(res.data.message);
@@ -778,8 +644,7 @@ class HeatMapPlot extends Component {
           if (res.data.plot_data.error_info) {
             message.error(res.data.plot_data.error_info);
             this.setState({
-              submitState: 0,
-              submitTxt: "提交绘图"
+              submitState: 0
             });
           } else {
             let dataJson = res.data.plot_data || {};
@@ -872,8 +737,6 @@ class HeatMapPlot extends Component {
       max_x_length: stateValue.max_x_length,
       group_max_length: stateValue.group_max_length,
       renameArr: stateValue.xLines,
-      fileState: stateValue.fileState,
-      fileState2: stateValue.fileState2,
       submitState: stateValue.submitState,
       project_id: stateValue.project_id,
       plot_file_path: stateValue.plot_file_path,
@@ -888,15 +751,8 @@ class HeatMapPlot extends Component {
   };
 
   submitImg = () => {
-    if (!getTokenFn()) {
-      this.props.args.showPopup(1);
-      return false;
-    } else if (this.state.submitState) {
-      return false;
-    }
     this.setState(
       {
-        submitTxt: "绘图中...",
         submitState: 2
       },
       () => {
@@ -2256,65 +2112,6 @@ class HeatMapPlot extends Component {
     }
   };
 
-  callBackFile = (obj, success, type) => {
-    if (success) {
-      const dataSource = dataReorganization(
-        obj.show_data.length > 51 ? obj.show_data.slice(0, 51) : obj.show_data
-      );
-      if (type == "first_props") {
-        this.setState(
-          {
-            submitState: 0,
-            dataSource: dataSource.data,
-            uploadState: true,
-            columns: dataSource.columns,
-            plot_file_path: obj.file_save_path,
-            isFontweight: true,
-            error: "文件上传成功"
-          },
-          () => {
-            this.timeOut = setTimeout(() => {
-              this.setState({
-                error: "",
-                uploadState: false
-              });
-            }, 3000);
-          }
-        );
-      } else {
-        this.setState(
-          {
-            submitState: 0,
-            dataSource2: dataSource.data,
-            uploadState2: true,
-            columns2: dataSource.columns,
-            plot_file_path2: obj.file_save_path,
-            isFontweight2: true,
-            error2: "文件上传成功"
-          },
-          () => {
-            this.timeOut = setTimeout(() => {
-              this.setState({
-                error2: "",
-                uploadState2: false
-              });
-            }, 3000);
-          }
-        );
-      }
-    } else {
-      if (type == "first_props") {
-        this.setState({
-          error: obj.error
-        });
-      } else {
-        this.setState({
-          error2: obj.error
-        });
-      }
-    }
-  };
-
   modalContentGroup = () => {
     this.setState({
       modalVisible_group: true
@@ -2371,29 +2168,30 @@ class HeatMapPlot extends Component {
     );
   };
 
+  callBackFile = (obj, type, index) => {
+    let number = index >= 1 ? index + 1 : "";
+    if (type == obj) {
+      this.sampleFn();
+    } else {
+      this.setState({
+        submitState: 0,
+        [`dataSource${number}`]: obj.data,
+        [`columns${number}`]: obj.columns,
+        [`plot_file_path${number}`]: obj.file_save_path
+      });
+    }
+  };
+
   render() {
     const {
       tab,
       plot_file_path,
       plot_file_path2,
-      select,
-      select2,
-      error,
-      error2,
-      fileState,
-      fileState2,
-      uploadState,
-      uploadState2,
-      downloadUrl,
-      downloadUrl2,
       columns,
       columns2,
       dataSource,
       dataSource2,
       submitState,
-      submitTxt,
-      isFontweight,
-      isFontweight2,
       chartParam,
       themeParam,
       xaxisParam,
@@ -2495,35 +2293,29 @@ class HeatMapPlot extends Component {
           <div className="plot-content-item2">
             <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
 
-            <Uploadfile
+            <ReconstructionMultipleUploadComponent
               tab={tab}
-              downloadUrl={downloadUrl}
+              submitState={submitState}
+              uploadFileTile={["数据文件", "分组文件"]}
+              args={this.props.args}
+              submitImg={this.submitImg}
+              callBackFile={this.callBackFile}
               plot_file_path={plot_file_path}
-              showUpload={this.showUpload}
-              select={select}
-              fileTab={this.fileTab}
-              fileState={fileState}
-              uploadState={uploadState}
-              error={error}
               columns={columns}
               data={dataSource}
-              submitState={submitState}
-              submitTxt={submitTxt}
-              submitImg={this.submitImg}
-              isFontweight={isFontweight}
-              callBackFile={this.callBackFile}
-              downloadUrl2={downloadUrl2}
               plot_file_path2={plot_file_path2}
-              showUpload2={this.showUpload2}
-              select2={select2}
-              fileTab2={this.fileTab2}
-              fileState2={fileState2}
-              uploadState2={uploadState2}
-              error2={error2}
               columns2={columns2}
               data2={dataSource2}
-              isFontweight2={isFontweight2}
-              isHeatmap={true}
+              titleNode={
+                <div>
+                  <p>
+                    1.列名不能为纯数字、不要包含中文、逗号、空格或者其它特殊符号；
+                  </p>
+                  <p>2.数据中不能包含重复行名；</p>
+                  <p>3.数据要求都是数值型。 </p>
+                  <p>4.数据至少要2行2列。</p>
+                </div>
+              }
             />
 
             <AdjustmentListContainer tab={tab}>

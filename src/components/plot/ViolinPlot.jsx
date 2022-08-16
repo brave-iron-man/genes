@@ -1,11 +1,11 @@
 import React, { Component } from "react";
 import * as G2 from "@antv/g2";
 import { DataSet } from "@antv/data-set";
-import { message, InputNumber } from "antd";
+import { message, InputNumber, Select } from "antd";
 import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
-import UploadfileViolin from "../common/plotCommon/UploadfileViolin";
+import ReconstructionMultipleUploadComponent from "../common/plotCommon/ReconstructionMultipleUploadComponent";
 import {
   removeColPickMethod,
   dataReorganization,
@@ -32,7 +32,6 @@ import {
   AdjustmentListContainer,
   CommonSetList
 } from "../common/plotCommon/AdjustmentContainer";
-import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import {
   handleFetchPostJson,
   handleFetchGet,
@@ -41,25 +40,19 @@ import {
 import cloudApi from "../../fetch/newCloudPlot";
 import $ from "jquery";
 
+const { Option } = Select;
+
 class ViolinPlot extends Component {
   constructor(...props) {
     super(...props);
     this.state = {
-      downloadUrl: "",
       project_id: "",
       tab: 0,
       plot_file_path: "",
-      select: false,
-      error: "",
-      cloudFile: false,
-      fileState: 0,
       submitState: 0,
-      uploadState: false,
       columns: [],
       data: [],
       group: "none",
-      submitTxt: "提交绘图",
-      isFontweight: false,
       chartState: false,
       xaxisState: false,
       yaxisState: false,
@@ -102,7 +95,6 @@ class ViolinPlot extends Component {
       chartOpen: false,
       old_obj: {}
     };
-    this.timeOut = null;
   }
 
   componentDidMount() {
@@ -162,7 +154,6 @@ class ViolinPlot extends Component {
             tab: 1,
             chartOpen: true,
             chartData: chartData,
-            isFontweight: true,
             group: chartData
               ? chartData[0].group !== undefined
                 ? "true"
@@ -229,47 +220,12 @@ class ViolinPlot extends Component {
     }
   };
 
-  componentDidUpdate() {
-    if (this.state.cloudFile && this.props.args.path) {
-      this.setState(
-        {
-          cloudFile: false,
-          submitState: 0,
-          plot_file_path: this.props.args.path
-        },
-        () => {
-          this.getCloudData(this.props.args.path);
-        }
-      );
-    }
-  }
-
-  getCloudData = path => {
-    getShowTableResponse(path).then(res => {
-      let obj = getShowTable(res);
-      this.setState(
-        {
-          ...obj
-        },
-        () => {
-          this.timeOut = setTimeout(() => {
-            this.setState({
-              uploadState: false,
-              error: ""
-            });
-          }, 3000);
-        }
-      );
-    });
-  };
-
   componentWillUnmount() {
     removeColPickMethod();
     removeItem("ViolinPlot");
-    clearTimeout(this.timeOut);
   }
 
-  sampleFn = isFontweight => {
+  sampleFn = () => {
     handleFetchGet(cloudApi.ViolinPlot).then(res => {
       if (res.data.code === 2000) {
         const data = res.data.data;
@@ -281,11 +237,8 @@ class ViolinPlot extends Component {
         this.setState(
           {
             plot_file_path: data.data_path,
-            downloadUrl: data.data_path,
-            isFontweight: isFontweight,
             columns: dataSource.columns,
             data: dataSource.data,
-            error: "",
             submitState: 0,
             chartData: res.data.json || [],
             group: res.data.json
@@ -298,37 +251,7 @@ class ViolinPlot extends Component {
             this.resizeChange("color_name");
           }
         );
-      } else {
-        this.setState({
-          downloadUrl: "",
-          error: (res && res.data && res.data.message) || "示例文件出错啦"
-        });
       }
-    });
-  };
-
-  showUpload = () => {
-    this.setState({
-      select: !this.state.select,
-      error: ""
-    });
-  };
-
-  fileTab = index => {
-    if (!getTokenFn() && index !== 3) {
-      return false;
-    } else if (index === 3) {
-      this.sampleFn(true);
-    }
-    if (index === 2) {
-      this.props.args.cloudFile(1);
-      this.setState({
-        cloudFile: true
-      });
-    }
-    this.setState({
-      fileState: index,
-      select: false
     });
   };
 
@@ -398,21 +321,13 @@ class ViolinPlot extends Component {
   };
 
   submitImg = () => {
-    if (!getTokenFn()) {
-      this.props.args.showPopup(1);
-      return false;
-    }
-    if (this.state.submitState !== 0) {
-      return false;
-    }
     let params = this.paramsFn(true);
     if (params.group == "none") {
       message.warning("请选择分组信息！");
       return false;
     }
     this.setState({
-      submitState: 2,
-      submitTxt: "绘图中..."
+      submitState: 2
     });
 
     handleFetchPostJson(cloudApi.ViolinPlot, params).then(res => {
@@ -420,7 +335,6 @@ class ViolinPlot extends Component {
         this.setState(
           {
             submitState: 1,
-            submitTxt: "提交绘图",
             tab: 1,
             chartOpen: true,
             project_id: res.data.project_id,
@@ -433,8 +347,7 @@ class ViolinPlot extends Component {
         );
       } else {
         this.setState({
-          submitState: 0,
-          submitTxt: "提交绘图"
+          submitState: 0
         });
         message.error(res.data.message);
       }
@@ -469,7 +382,6 @@ class ViolinPlot extends Component {
       yaxisParam: stateValue.yaxisParam,
       data: stateValue.data,
       columns: stateValue.columns,
-      fileState: stateValue.fileState,
       submitState: stateValue.submitState,
       project_id: stateValue.project_id,
       chartData: stateValue.chartData,
@@ -487,7 +399,6 @@ class ViolinPlot extends Component {
         this.setState(
           {
             project_id: res.data.project_id,
-            submitState: 1,
             tab: 1
           },
           () => {
@@ -810,37 +721,6 @@ class ViolinPlot extends Component {
     chart.render();
   };
 
-  callBackFile = (obj, success) => {
-    if (success) {
-      const dataSource = dataReorganization(
-        obj.show_data.length > 51 ? obj.show_data.slice(0, 51) : obj.show_data
-      );
-      this.setState(
-        {
-          submitState: 0,
-          data: dataSource.data,
-          uploadState: true,
-          columns: dataSource.columns,
-          plot_file_path: obj.file_save_path,
-          isFontweight: true,
-          error: "文件上传成功"
-        },
-        () => {
-          this.timeOut = setTimeout(() => {
-            this.setState({
-              error: "",
-              uploadState: false
-            });
-          }, 3000);
-        }
-      );
-    } else {
-      this.setState({
-        error: obj.error
-      });
-    }
-  };
-
   modalContent = value => {
     this.setState({
       modalVisible: value
@@ -863,19 +743,26 @@ class ViolinPlot extends Component {
     );
   };
 
+  callBackFile = (obj, type) => {
+    if (type == obj) {
+      this.sampleFn();
+    } else {
+      this.setState({
+        submitState: 0,
+        data: obj.data,
+        columns: obj.columns,
+        plot_file_path: obj.file_save_path
+      });
+    }
+  };
+
   render() {
     const {
       tab,
       plot_file_path,
-      select,
-      error,
-      fileState,
-      uploadState,
       columns,
       data,
       submitState,
-      submitTxt,
-      isFontweight,
       chartParam,
       xaxisParam,
       yaxisParam,
@@ -886,10 +773,10 @@ class ViolinPlot extends Component {
       xaxisState,
       yaxisState,
       resetColor,
-      downloadUrl,
       old_obj,
       width,
-      height
+      height,
+      group
     } = this.state;
 
     return (
@@ -928,26 +815,47 @@ class ViolinPlot extends Component {
           <div className="plot-content-item2">
             <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
 
-            <UploadfileViolin
+            <ReconstructionMultipleUploadComponent
               tab={tab}
-              downloadUrl={downloadUrl}
+              uploadFileTile={["上传文件"]}
               plot_file_path={plot_file_path}
-              showUpload={this.showUpload}
-              select={select}
-              fileTab={this.fileTab}
               callBackFile={this.callBackFile}
-              fileState={fileState}
-              uploadState={uploadState}
-              error={error}
               columns={columns}
               data={data}
               submitState={submitState}
-              submitTxt={submitTxt}
               submitImg={this.submitImg}
-              isFontweight={isFontweight}
-              selectGroup={this.selectGroup}
-              groupValue={this.state.group}
-            />
+              args={this.props.args}
+              isSingle={true}
+            >
+              <div
+                className="upload"
+                style={{ marginTop: "-15px", marginBottom: "30px" }}
+              >
+                <div className="upload-item1">
+                  <div
+                    className="subtitle"
+                    style={{
+                      marginRight: "20px",
+                      position: "relative",
+                      top: "8px"
+                    }}
+                  >
+                    分组信息
+                  </div>
+
+                  <Select
+                    value={group}
+                    style={{ width: "310px" }}
+                    onChange={value => this.selectGroup(value)}
+                    className="uploadfile-violin"
+                  >
+                    <Option value="none">请选择</Option>
+                    <Option value="false">数据不含分组</Option>
+                    <Option value="true">第一列为分组</Option>
+                  </Select>
+                </div>
+              </div>
+            </ReconstructionMultipleUploadComponent>
 
             <AdjustmentListContainer tab={tab}>
               <CommonSetList

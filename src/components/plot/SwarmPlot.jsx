@@ -371,7 +371,7 @@ class SwarmPlot extends Component {
             ...param,
             plot_file_path: plot_file_path,
             project_path: project_path + "?random=" + new Date().toUTCString(),
-            submitState: 2,
+            submitState: 1,
             updateState: 2,
             tab: 1,
             columns: table.columns,

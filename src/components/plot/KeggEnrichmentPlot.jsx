@@ -1,9 +1,9 @@
 import React, { Component } from "react";
 import * as d3 from "d3";
-import { message, Tabs, Slider } from "antd";
+import { message, Tabs, Slider, Select, Modal, Input, Table } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
-import UploadEnrichment from "../common/plotCommon/UploadEnrichment";
+import ReconstructionMultipleUploadComponent from "../common/plotCommon/ReconstructionMultipleUploadComponent";
 import { colorPrefix } from "../../utils/utils";
 import {
   debounceOther,
@@ -12,10 +12,10 @@ import {
   setItem,
   getItem,
   removeItem,
-  getOldMethod
+  getOldMethod,
+  stripscript
 } from "../../utils/tableMethods";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
-import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import {
   AdjustmentListContainer,
   CommonSetList
@@ -41,6 +41,7 @@ import {
   handleFetchGet,
   handleFetchPut
 } from "../../request/request";
+import { IconFontSymbol, IconFont } from "../common/IconFontComponent";
 import cloudApi from "../../fetch/newCloudPlot";
 import $ from "jquery";
 import "../../style/goEnrichmentPlot";
@@ -61,36 +62,24 @@ const imageTypeArr = [
   }
 ];
 
+const { Option } = Select;
+const { Search } = Input;
+
 class KeggEnrichmentPlot extends Component {
   constructor(...props) {
     super(...props);
     this.state = {
       isModalVisible: false,
       imageType: true,
-      submitTxt: "提交绘图",
       project_id: "",
       tab: 0,
-      downloadUrl: "",
-      downloadUrl2: "",
       plot_file_path: "",
       plot_file_path2: "",
-      select: false,
-      select2: false,
-      error: "",
-      error2: "",
-      cloudFile: false,
-      cloudFile2: false,
-      fileState: 0,
-      fileState2: 0,
       submitState: 0,
-      uploadState: false,
-      uploadState2: false,
       columns: [],
       columns2: [],
       dataSource: [],
       dataSource2: [],
-      isFontweight: false,
-      isFontweight2: false,
       chartState: false,
       themeState: false,
       xaxisState: false,
@@ -187,13 +176,20 @@ class KeggEnrichmentPlot extends Component {
       chartOpen: false,
       category_color: [],
       modalVisible: false,
-      old_obj: {}
+      old_obj: {},
+      visible: false,
+      input_str: "",
+      short_name: "",
+      total: 0,
+      current: 1,
+      pageSize: 5,
+      dataSource_modal: []
     };
-    this.uploadTimeout = null;
   }
 
   componentDidMount() {
     window.addEventListener("resize", this.resizeChange);
+    this.getData(this.state.current, this.state.input_str);
     if (getItem("KeggEnrichmentPlot")) {
       this.setState(
         {
@@ -208,10 +204,99 @@ class KeggEnrichmentPlot extends Component {
         let project_id = this.props.location.state.project_id;
         this.previewData(project_id);
       } else {
-        this.sampleFn(false);
+        this.sampleFn();
       }
     }
   }
+
+  getData = (current, input_str) => {
+    handleFetchPostJson("/plottool/sepcies/", {
+      page: current,
+      input_str: input_str
+    }).then(res => {
+      if (res.data.code === 2000) {
+        this.setState(
+          {
+            dataSource_modal: res.data.result_list,
+            total: res.data.total_page
+          },
+          () => {
+            const value = stripscript(this.state.short_name);
+            $(`.select-button${value}`).css("color", "#1890ff");
+            $(`.modal-table-div[value != select-button${value}]`).css(
+              "color",
+              "rgba(0,0,0,0.6)"
+            );
+          }
+        );
+      }
+    });
+  };
+
+  selectPathway = value => {
+    if (value == "other-select-icon") {
+      this.setState(
+        {
+          visible: true,
+          short_name: this.state.pathway
+        },
+        () => {
+          if (this.state.pathway !== "") {
+            const value = stripscript(this.state.pathway);
+            setTimeout(() => {
+              $(`.select-button${value}`).css("color", "#1890ff");
+              $(`.modal-table-div[value != select-button${value}]`).css(
+                "color",
+                "rgba(0,0,0,0.6)"
+              );
+            }, 100);
+          }
+        }
+      );
+    } else {
+      this.pathWaycallBack(value);
+      this.setState({
+        short_name: value
+      });
+    }
+  };
+
+  createComparison = () => {
+    this.setState({
+      visible: false
+    });
+    this.pathWaycallBack(this.state.short_name);
+  };
+
+  cancelClick = () => {
+    this.setState({
+      visible: false
+    });
+  };
+
+  searchMethod = value => {
+    this.setState({
+      input_str: value
+    });
+    this.getData(this.state.page, value);
+  };
+
+  pageChage = page => {
+    this.setState({ current: page });
+    this.getData(page, this.state.input_str);
+  };
+
+  selectRow = record => {
+    this.setState({
+      short_name: record.short_name
+    });
+    const value = stripscript(record.short_name);
+    $(`.select-button${value}`).css("color", "#1890ff");
+    $(`.modal-table-div[value != select-button${value}]`).css(
+      "color",
+      "rgba(0,0,0,0.6)"
+    );
+  };
 
   previewData = project_id => {
     let { chartParam, themeParam, xaxisParam, yaxisParam, parameterParam } =
@@ -276,9 +361,7 @@ class KeggEnrichmentPlot extends Component {
             chartOpen: true,
             second_y_max_length: second_y_max_length,
             plot_data: plot_data,
-            pathway: param_data.pathway,
-            isFontweight: true,
-            isFontweight2: true
+            pathway: param_data.pathway
           },
           () => {
             this.resizeChange("color_name");
@@ -421,85 +504,12 @@ class KeggEnrichmentPlot extends Component {
     );
   };
 
-  componentDidUpdate() {
-    if (this.state.cloudFile && this.props.args.path) {
-      this.setState(
-        {
-          cloudFile: false,
-          submitState: 0,
-          plot_file_path: this.props.args.path
-        },
-        () => {
-          this.getCloudData(this.props.args.path, "annotation_data");
-        }
-      );
-    }
-    if (this.state.cloudFile2 && this.props.args.path) {
-      this.setState(
-        {
-          cloudFile2: false,
-          submitState: 0,
-          plot_file_path2: this.props.args.path
-        },
-        () => {
-          this.getCloudData(this.props.args.path, "genelist_data");
-        }
-      );
-    }
-  }
-
-  getCloudData = (path, tips) => {
-    getShowTableResponse(path).then(res => {
-      if (tips == "annotation_data") {
-        let obj = getShowTable(res);
-        this.setState(
-          {
-            dataSource: obj.data,
-            columns: obj.columns,
-            error: "文件上传成功",
-            uploadState: true,
-            isFontweight: true,
-            pathway: ""
-          },
-          () => {
-            this.uploadTimeout = setTimeout(() => {
-              this.setState({
-                uploadState: false,
-                error: ""
-              });
-            }, 3000);
-          }
-        );
-      } else {
-        let obj = getShowTable(res, "enrichment");
-        this.setState(
-          {
-            dataSource2: obj.data,
-            columns2: obj.columns,
-            error2: "文件上传成功",
-            uploadState2: true,
-            isFontweight2: true
-          },
-          () => {
-            this.uploadTimeout = setTimeout(() => {
-              this.setState({
-                uploadState2: false,
-                error2: ""
-              });
-            }, 3000);
-          }
-        );
-      }
-    });
-  };
-
   componentWillUnmount() {
     removeColPickMethod();
     removeItem("KeggEnrichmentPlot");
-    clearTimeout(this.uploadTimeout);
   }
 
-  sampleFn = isFontweight => {
+  sampleFn = () => {
     handleFetchGet(cloudApi.KEGGenrich).then(res => {
       if (res.data.code === 2000) {
         let data_origin = { show_data: res.data.annotation_data.show_data };
@@ -535,13 +545,6 @@ class KeggEnrichmentPlot extends Component {
             plot_file_path: res.data.annotation_data.data_path,
             plot_file_path2: res.data.genelist_data.data_path,
             submitState: 0,
-            error: "",
-            error2: "",
-            downloadUrl: res.data.annotation_data.data_path,
-            downloadUrl2: res.data.genelist_data.data_path,
-            isFontweight: isFontweight,
-            isFontweight2: isFontweight,
-
             second_y_max_length: second_y_max_length,
             plot_data: plot_data
           },
@@ -549,70 +552,7 @@ class KeggEnrichmentPlot extends Component {
             this.resizeChange("color_name");
           }
         );
-      } else {
-        this.setState({
-          downloadUrl: "",
-          downloadUrl2: "",
-          error: (res && res.data && res.data.message) || "示例文件出错啦",
-          error2: (res && res.data && res.data.message) || "示例文件出错啦"
-        });
       }
-    });
-  };
-
-  showUpload = () => {
-    this.setState({
-      select: !this.state.select,
-      error: ""
-    });
-  };
-
-  showUpload2 = () => {
-    this.setState({
-      select2: !this.state.select2,
-      error2: ""
-    });
-  };
-
-  fileTab = index => {
-    if (!getTokenFn() && index !== 3) {
-      return false;
-    } else if (index === 3) {
-      this.sampleFn(true);
-      this.setState({
-        pathway: "ko"
-      });
-    }
-    if (index === 2) {
-      this.props.args.cloudFile(1);
-      this.setState({
-        cloudFile: true
-      });
-    }
-    this.setState({
-      fileState: index,
-      select: false
-    });
-  };
-
-  fileTab2 = index => {
-    if (!getTokenFn() && index !== 3) {
-      return false;
-    } else if (index === 3) {
-      this.sampleFn(true);
-      this.setState({
-        pathway: "ko"
-      });
-    }
-    if (index === 2) {
-      this.props.args.cloudFile(1);
-      this.setState({
-        cloudFile2: true
-      });
-    }
-    this.setState({
-      fileState2: index,
-      select2: false
     });
   };
 
@@ -643,20 +583,13 @@ class KeggEnrichmentPlot extends Component {
   };
 
   submitImg = () => {
-    if (!getTokenFn()) {
-      this.props.args.showPopup(1);
-      return false;
-    } else if (this.state.submitState) {
-      return false;
-    }
     let params = this.paramsFn();
     if (params.plot_param.pathway == "") {
       message.warning("请选择参考物种");
       return false;
     }
     this.setState({
-      submitState: 2,
-      submitTxt: "绘图中..."
+      submitState: 2
     });
     handleFetchPostJson(cloudApi.KEGGenrich, params).then(res => {
       if (res.data.code === 2000) {
@@ -672,7 +605,6 @@ class KeggEnrichmentPlot extends Component {
             chartOpen: true,
             project_id: res.data.project_id,
             submitState: 1,
-            submitTxt: "提交绘图",
             tab: 1
           },
           () => {
@@ -682,8 +614,7 @@ class KeggEnrichmentPlot extends Component {
         );
       } else {
         this.setState({
-          submitState: 0,
-          submitTxt: "提交绘图"
+          submitState: 0
         });
         message.error(res.data.message);
       }
@@ -751,8 +682,6 @@ class KeggEnrichmentPlot extends Component {
       columns: stateValue.columns,
       dataSource2: stateValue.dataSource2,
       columns2: stateValue.columns2,
-      fileState: stateValue.fileState,
-      fileState2: stateValue.fileState2,
       submitState: stateValue.submitState,
       project_id: stateValue.project_id,
       pathway: stateValue.pathway,
@@ -1838,77 +1767,6 @@ class KeggEnrichmentPlot extends Component {
       });
   };
 
-  callBackFile = (obj, success, type) => {
-    if (success) {
-      if (type == "first_props") {
-        const dataSource = dataReorganization(
-          obj.show_data.length > 51 ? obj.show_data.slice(0, 51) : obj.show_data
-        );
-        this.setState(
-          {
-            submitState: 0,
-            dataSource: dataSource.data,
-            uploadState: true,
-            columns: dataSource.columns,
-            plot_file_path: obj.file_save_path,
-            isFontweight: true,
-            error: "文件上传成功",
-            pathway: ""
-          },
-          () => {
-            this.uploadTimeout = setTimeout(() => {
-              this.setState({
-                error: "",
-                uploadState: false
-              });
-            }, 3000);
-          }
-        );
-      } else {
-        let newShow = [];
-        newShow.push(["genelist"]);
-        if (obj.show_data.length > 0) {
-          obj.show_data.slice(0, 51).forEach(item => {
-            let arr = [];
-            arr[0] = item[0];
-            newShow.push(arr);
-          });
-        }
-        const dataSource = dataReorganization(newShow);
-        this.setState(
-          {
-            submitState: 0,
-            dataSource2: dataSource.data,
-            uploadState2: true,
-            columns2: dataSource.columns,
-            plot_file_path2: obj.file_save_path,
-            isFontweight2: true,
-            error2: "文件上传成功",
-            pathway: ""
-          },
-          () => {
-            this.uploadTimeout = setTimeout(() => {
-              this.setState({
-                error2: "",
-                uploadState2: false
-              });
-            }, 3000);
-          }
-        );
-      }
-    } else {
-      if (type == "first_props") {
-        this.setState({
-          error: obj.error
-        });
-      } else {
-        this.setState({
-          error2: obj.error
-        });
-      }
-    }
-  };
-
   modalContent = value => {
     this.setState({
       modalVisible: value
@@ -1931,30 +1789,32 @@ class KeggEnrichmentPlot extends Component {
     );
   };
 
+  callBackFile = (obj, type, index) => {
+    let number = index >= 1 ? index + 1 : "";
+    if (type == obj) {
+      this.sampleFn();
+    } else {
+      this.setState({
+        submitState: 0,
+        [`data${number}`]: obj.data,
+        [`columns${number}`]: obj.columns,
+        [`plot_file_path${number}`]: obj.file_save_path,
+        pathway: ""
+      });
+    }
+  };
+
   render() {
     const {
       imageType,
       tab,
       plot_file_path,
       plot_file_path2,
-      select,
-      select2,
-      error,
-      error2,
-      fileState,
-      fileState2,
-      uploadState,
-      uploadState2,
-      downloadUrl,
-      downloadUrl2,
       columns,
       columns2,
       dataSource,
       dataSource2,
       submitState,
-      submitTxt,
-      isFontweight,
-      isFontweight2,
       chartParam,
       themeParam,
       xaxisParam,
@@ -1972,8 +1832,156 @@ class KeggEnrichmentPlot extends Component {
       category_color
     } = this.state;
 
+    const selectList = [
+      { name: "Default Pathway", value: "ko" },
+      { name: "Arabidopsis thaliana (thale cress)", value: "ath" },
+      { name: "Bos taurus (cow)", value: "bta" },
+      { name: "Drosophila melanogaster (fruit fly)", value: "dme" },
+      { name: "Danio rerio (zebrafish)", value: "dre" },
+      { name: "Gallus gallus (chicken)", value: "gga" },
+      { name: "Glycine max (soybean)", value: "gmx" },
+      { name: "Homo sapiens (human)", value: "hsa" },
+      { name: "Mus musculus (mouse)", value: "mmu" },
+      { name: "Ovis aries (sheep)", value: "oas" },
+      { name: "Rattus norvegicus (rat)", value: "rno" },
+      { name: "Solanum lycopersicum (tomato)", value: "sly" },
+      { name: "Sus scrofa (pig)", value: "ssc" },
+      { name: "Zea mays (maize)", value: "zma" },
+      { name: "", value: "other-select-icon" }
+    ];
+
+    const columns_other = [
+      {
+        title: "Name",
+        dataIndex: "name",
+        key: "name",
+        align: "center",
+        render: (text, record) => {
+          return (
+            <span
+              value={`select-button${stripscript(record.short_name)}`}
+              className={`modal-table-div select-button${stripscript(
+                record.short_name
+              )}`}
+            >
+              {record.name}
+            </span>
+          );
+        }
+      },
+      {
+        title: "Abbreviation",
+        dataIndex: "short_name",
+        key: "short_name",
+        align: "center",
+        render: (text, record) => {
+          return (
+            <span
+              value={`select-button${stripscript(record.short_name)}`}
+              className={`modal-table-div select-button${stripscript(
+                record.short_name
+              )}`}
+            >
+              {record.short_name}
+            </span>
+          );
+        }
+      },
+      {
+        title: "Operation",
+        dataIndex: "Operation",
+        key: "Operation",
+        align: "center",
+        render: (text, record) => {
+          return (
+            <span
+              value={`select-button${stripscript(record.short_name)}`}
+              className={`modal-table-div select-button${stripscript(
+                record.short_name
+              )}`}
+            >
+              <IconFont
+                icon="icon-g_select"
+                style={{
+                  fontSize: "15px",
+                  marginRight: "5px"
+                }}
+              />
+            </span>
+          );
+        }
+      }
+    ];
+
     return (
       <div className="plot bar-plot">
+        <Modal
+          centered
+          visible={this.state.visible}
+          okText="确认"
+          cancelText="取消"
+          title={
+            <div
+              style={{
+                textAlign: "center",
+                fontSize: "18px",
+                fontFamily: "PingFang",
+                fontWeight: "bold",
+                color: "rgba(0,0,0,0.8)"
+              }}
+            >
+              选择物种
+            </div>
+          }
+          onOk={this.createComparison}
+          onCancel={this.cancelClick}
+          width={700}
+        >
+          <div className="pathway-modal-container">
+            <Search
+              placeholder=""
+              onSearch={value => this.searchMethod(value)}
+              enterButton
+              style={{ width: "300px", marginBottom: "20px" }}
+            />
+
+            <Table
+              bordered={true}
+              columns={columns_other}
+              dataSource={this.state.dataSource_modal}
+              pagination={{
+                total: this.state.total,
+                current: this.state.current,
+                pageSize: this.state.pageSize,
+                size: "small",
+                onChange: this.pageChage
+              }}
+              onRow={record => ({
+                onClick: () => {
+                  this.selectRow(record);
+                }
+              })}
+              rowKey={(record, index) => `tableKey${index}`}
+            />
+
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                position: "relative",
+                top: "-40px",
+                width: "300px"
+              }}
+            >
+              <span>已选择物种</span>
+              <Input
+                value={this.state.short_name}
+                disabled={true}
+                style={{ width: "120px", marginLeft: "20px" }}
+              />
+            </div>
+          </div>
+        </Modal>
         <ColorModalComponent
           {...{
             modalVisible: modalVisible,
@@ -2051,38 +2059,62 @@ class KeggEnrichmentPlot extends Component {
           <div className="plot-content-item2">
             <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
 
-            <UploadEnrichment
+            <ReconstructionMultipleUploadComponent
               tab={tab}
-              downloadUrl={downloadUrl}
+              uploadFileTile={["注释信息", "基因列表"]}
               plot_file_path={plot_file_path}
-              showUpload={this.showUpload}
-              select={select}
-              fileTab={this.fileTab}
-              fileState={fileState}
-              uploadState={uploadState}
-              error={error}
+              plot_file_path2={plot_file_path2}
+              callBackFile={this.callBackFile}
               columns={columns}
               data={dataSource}
-              submitState={submitState}
-              submitTxt={submitTxt}
-              submitImg={this.submitImg}
-              isFontweight={isFontweight}
-              downloadUrl2={downloadUrl2}
-              plot_file_path2={plot_file_path2}
-              showUpload2={this.showUpload2}
-              select2={select2}
-              fileTab2={this.fileTab2}
-              fileState2={fileState2}
-              uploadState2={uploadState2}
-              error2={error2}
               columns2={columns2}
               data2={dataSource2}
-              isFontweight2={isFontweight2}
-              callBackFile={this.callBackFile}
-              pathWaycallBack={this.pathWaycallBack}
-              pathway={this.state.pathway}
-              isKegg={true}
-            />
+              submitState={submitState}
+              submitImg={this.submitImg}
+              args={this.props.args}
+            >
+              <div style={{ height: "80px" }}>
+                <div className="upload" style={{ marginTop: "-15px" }}>
+                  <div className="upload-item1">
+                    <div
+                      className="subtitle"
+                      style={{
+                        marginRight: "20px",
+                        position: "relative",
+                        top: "8px"
+                      }}
+                    >
+                      参考物种
+                    </div>
+                    <Select
+                      value={this.state.pathway}
+                      style={{ width: "310px" }}
+                      onChange={value => this.selectPathway(value)}
+                      className="uploadfile-violin"
+                    >
+                      {selectList.map(item =>
+                        item.value === "other-select-icon" ? (
+                          <Option
+                            value="other-select-icon"
+                            key="other-select-icon"
+                          >
+                            <IconFontSymbol
+                              icon="icon-add_group"
+                              style={{ fontSize: "12px", marginRight: "5px" }}
+                            />
+                            选择其他物种
+                          </Option>
+                        ) : (
+                          <Option key={item.value} value={item.value}>
+                            {item.name}
+                          </Option>
+                        )
+                      )}
+                    </Select>
+                  </div>
+                </div>
+              </div>
+            </ReconstructionMultipleUploadComponent>
 
             <AdjustmentListContainer tab={tab}>
               <CommonSetList

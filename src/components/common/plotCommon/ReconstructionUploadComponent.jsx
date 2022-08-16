@@ -342,6 +342,8 @@ class ReconstructionUploadComponent extends Component {
           {error}
         </div>
 
+        <div>{this.props.children}</div>
+
         <div className="subtitle">
           查看数据
           <Tooltip

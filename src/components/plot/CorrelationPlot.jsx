@@ -4,7 +4,7 @@ import { message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
-import Uploadfile from "../common/plotCommon/Uploadfile";
+import ReconstructionMultipleUploadComponent from "../common/plotCommon/ReconstructionMultipleUploadComponent";
 import {
   dataJsonMethod,
   stripscript,
@@ -38,7 +38,6 @@ import {
   getTokenFn,
   downloadArr
 } from "../common/analysisCommon/FormComponent";
-import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import {
   handleFetchPostJson,
   handleFetchGet,
@@ -52,30 +51,15 @@ class CorrelationPlot extends Component {
   constructor(...props) {
     super(...props);
     this.state = {
-      downloadUrl: "",
-      downloadUrl2: "",
       project_id: "",
       tab: 0,
       plot_file_path: "",
       plot_file_path2: "",
-      select: false,
-      select2: false,
-      error: "",
-      error2: "",
-      cloudFile: false,
-      cloudFile2: false,
-      fileState: 0,
-      fileState2: 0,
       submitState: 0,
-      uploadState: false,
-      uploadState2: false,
       columns: [],
       columns2: [],
       dataSource: [],
       dataSource2: [],
-      submitTxt: "提交绘图",
-      isFontweight: false,
-      isFontweight2: false,
       chartState: false,
       themeState: false,
       xaxisState: false,
@@ -195,7 +179,7 @@ class CorrelationPlot extends Component {
         let project_id = this.props.location.state.project_id;
         this.previewData(project_id);
       } else {
-        this.sampleFn(false);
+        this.sampleFn();
       }
     }
   }
@@ -292,9 +276,7 @@ class CorrelationPlot extends Component {
             max_length: max_length,
             max_x_length: max_x_length,
             group_max_length: group_max_length,
-            renameArr: data.xLabel,
-            isFontweight: true,
-            isFontweight2: true
+            renameArr: data.xLabel
           },
           () => {
             this.resizeChange();
@@ -411,84 +393,12 @@ class CorrelationPlot extends Component {
     }
   };
 
-  componentDidUpdate() {
-    if (this.state.cloudFile && this.props.args.path) {
-      this.setState(
-        {
-          cloudFile: false,
-          submitState: 0,
-          plot_file_path: this.props.args.path
-        },
-        () => {
-          this.getCloudData(this.props.args.path, "data_file");
-        }
-      );
-    }
-
-    if (this.state.cloudFile2 && this.props.args.path) {
-      this.setState(
-        {
-          cloudFile2: false,
-          submitState: 0,
-          plot_file_path2: this.props.args.path
-        },
-        () => {
-          this.getCloudData(this.props.args.path, "group_file");
-        }
-      );
-    }
-  }
-
-  getCloudData = (path, tips) => {
-    getShowTableResponse(path).then(res => {
-      let obj = getShowTable(res);
-      if (tips == "data_file") {
-        this.setState(
-          {
-            dataSource: obj.data,
-            columns: obj.columns,
-            error: "文件上传成功",
-            uploadState: true,
-            isFontweight: true
-          },
-          () => {
-            this.timeOut = setTimeout(() => {
-              this.setState({
-                uploadState: false,
-                error: ""
-              });
-            }, 3000);
-          }
-        );
-      } else {
-        this.setState(
-          {
-            dataSource2: obj.data,
-            columns2: obj.columns,
-            error2: "文件上传成功",
-            uploadState2: true,
-            isFontweight2: true
-          },
-          () => {
-            this.timeOut = setTimeout(() => {
-              this.setState({
-                uploadState2: false,
-                error2: ""
-              });
-            }, 3000);
-          }
-        );
-      }
-    });
-  };
-
   componentWillUnmount() {
     removeColPickMethod();
     removeItem("CorrelationPlot");
-    clearTimeout(this.timeOut);
   }
 
-  sampleFn = isFontweight => {
+  sampleFn = () => {
     handleFetchGet(cloudApi.InteCorMap).then(res => {
       if (res.data.code === 2000) {
         let data_origin = { show_data: res.data.data.show_data };
@@ -552,12 +462,6 @@ class CorrelationPlot extends Component {
             plot_file_path: res.data.data.data_path,
             plot_file_path2: res.data.group.group_path,
             submitState: 0,
-            error: "",
-            error2: "",
-            downloadUrl: res.data.data.data_path,
-            downloadUrl2: res.data.group.group_path,
-            isFontweight: isFontweight,
-            isFontweight2: isFontweight,
             uploadRender: "re"
           },
           () => {
@@ -565,64 +469,7 @@ class CorrelationPlot extends Component {
             this.state.uploadRender = "";
           }
         );
-      } else {
-        this.setState({
-          downloadUrl: "",
-          downloadUrl2: "",
-          error: (res && res.data && res.data.message) || "示例文件出错啦",
-          error2: (res && res.data && res.data.message) || "示例文件出错啦"
-        });
       }
-    });
-  };
-
-  showUpload = () => {
-    this.setState({
-      select: !this.state.select,
-      error: ""
-    });
-  };
-
-  showUpload2 = () => {
-    this.setState({
-      select2: !this.state.select2,
-      error2: ""
-    });
-  };
-
-  fileTab = index => {
-    if (!getTokenFn() && index !== 3) {
-      return false;
-    } else if (index === 3) {
-      this.sampleFn(true);
-    }
-    if (index === 2) {
-      this.props.args.cloudFile(1);
-      this.setState({
-        cloudFile: true
-      });
-    }
-    this.setState({
-      fileState: index,
-      select: false
-    });
-  };
-
-  fileTab2 = index => {
-    if (!getTokenFn() && index !== 3) {
-      return false;
-    } else if (index === 3) {
-      this.sampleFn(true);
-    }
-    if (index === 2) {
-      this.props.args.cloudFile(1);
-      this.setState({
-        cloudFile2: true
-      });
-    }
-    this.setState({
-      fileState2: index,
-      select2: false
     });
   };
 
@@ -653,77 +500,6 @@ class CorrelationPlot extends Component {
       params.project_id = project_id;
     }
     return params;
-  };
-
-  submitFn = () => {
-    this.setState({
-      submitState: 2,
-      submitTxt: "绘图中..."
-    });
-    handleFetchPostJson(cloudApi.InteCorMap, this.paramsFn(true)).then(res => {
-      if (res.data.code === 2000) {
-        this.state.project_id = res.data.project_id;
-        let dataJson = res.data.plot_data || {};
-        let margin = this.state.margin;
-        let data;
-        if (dataJson.grouporder) {
-          data = dataJsonMethod(dataJson, dataJson.grouporder);
-        } else {
-          data = dataJsonMethod(dataJson);
-        }
-
-        let yLabel_length = [],
-          xLabel_length = [];
-        data.yLabel.forEach(item => {
-          yLabel_length.push(item.length);
-        });
-        data.xLabel.forEach(item => {
-          xLabel_length.push(item.length);
-        });
-        let max_length = d3.max(yLabel_length, d => {
-          return d;
-        });
-        let max_x_length = d3.max(xLabel_length, d => {
-          return d;
-        });
-        let group_max_length = d3.max(data.groupArr, d => {
-          return d.group.length;
-        });
-        margin.right = max_length * 10 + group_max_length * 16 + 100;
-        margin.bottom = max_x_length * 10 + 80;
-        this.setState(
-          {
-            yLines: data.yLabel,
-            xLines: data.xLabel,
-            heatMapData: data.heatMapData,
-            colJSON: data.colJSON,
-            rowJSON: data.rowJSON,
-            groupArr: data.groupArr,
-            uniqueArr: data.uniqueArr,
-            max_length: max_length,
-            max_x_length: max_x_length,
-            group_max_length: group_max_length,
-            renameArr: data.xLabel,
-            submitState: 1,
-            submitTxt: "提交绘图",
-            tab: 1,
-            chartOpen: true,
-            uploadRender: "re"
-          },
-          () => {
-            this.saveArg();
-            this.resizeChange();
-            this.state.uploadRender = "";
-          }
-        );
-      } else {
-        this.setState({
-          submitState: 0,
-          submitTxt: "提交绘图"
-        });
-        message.error(res.data.message);
-      }
-    });
   };
 
   updateFn = debounceOther(() => {
@@ -810,8 +586,6 @@ class CorrelationPlot extends Component {
       max_x_length: stateValue.max_x_length,
       group_max_length: stateValue.group_max_length,
       renameArr: stateValue.xLines,
-      fileState: stateValue.fileState,
-      fileState2: stateValue.fileState2,
       submitState: stateValue.submitState,
       project_id: stateValue.project_id,
       margin: stateValue.margin,
@@ -826,13 +600,71 @@ class CorrelationPlot extends Component {
   };
 
   submitImg = () => {
-    if (!getTokenFn()) {
-      this.props.args.showPopup(1);
-      return false;
-    } else if (this.state.submitState) {
-      return false;
-    }
-    this.submitFn();
+    this.setState({
+      submitState: 2
+    });
+    handleFetchPostJson(cloudApi.InteCorMap, this.paramsFn(true)).then(res => {
+      if (res.data.code === 2000) {
+        this.state.project_id = res.data.project_id;
+        let dataJson = res.data.plot_data || {};
+        let margin = this.state.margin;
+        let data;
+        if (dataJson.grouporder) {
+          data = dataJsonMethod(dataJson, dataJson.grouporder);
+        } else {
+          data = dataJsonMethod(dataJson);
+        }
+
+        let yLabel_length = [],
+          xLabel_length = [];
+        data.yLabel.forEach(item => {
+          yLabel_length.push(item.length);
+        });
+        data.xLabel.forEach(item => {
+          xLabel_length.push(item.length);
+        });
+        let max_length = d3.max(yLabel_length, d => {
+          return d;
+        });
+        let max_x_length = d3.max(xLabel_length, d => {
+          return d;
+        });
+        let group_max_length = d3.max(data.groupArr, d => {
+          return d.group.length;
+        });
+        margin.right = max_length * 10 + group_max_length * 16 + 100;
+        margin.bottom = max_x_length * 10 + 80;
+        this.setState(
+          {
+            yLines: data.yLabel,
+            xLines: data.xLabel,
+            heatMapData: data.heatMapData,
+            colJSON: data.colJSON,
+            rowJSON: data.rowJSON,
+            groupArr: data.groupArr,
+            uniqueArr: data.uniqueArr,
+            max_length: max_length,
+            max_x_length: max_x_length,
+            group_max_length: group_max_length,
+            renameArr: data.xLabel,
+            submitState: 1,
+            tab: 1,
+            chartOpen: true,
+            uploadRender: "re"
+          },
+          () => {
+            this.saveArg();
+            this.resizeChange();
+            this.state.uploadRender = "";
+          }
+        );
+      } else {
+        this.setState({
+          submitState: 0
+        });
+        message.error(res.data.message);
+      }
+    });
   };
 
   tabFn = index => {
@@ -2159,65 +1991,6 @@ class CorrelationPlot extends Component {
     }
   };
 
-  callBackFile = (obj, success, type) => {
-    if (success) {
-      const dataSource = dataReorganization(
-        obj.show_data.length > 51 ? obj.show_data.slice(0, 51) : obj.show_data
-      );
-      if (type == "first_props") {
-        this.setState(
-          {
-            submitState: 0,
-            dataSource: dataSource.data,
-            uploadState: true,
-            columns: dataSource.columns,
-            plot_file_path: obj.file_save_path,
-            isFontweight: true,
-            error: "文件上传成功"
-          },
-          () => {
-            this.timeOut = setTimeout(() => {
-              this.setState({
-                error: "",
-                uploadState: false
-              });
-            }, 3000);
-          }
-        );
-      } else {
-        this.setState(
-          {
-            submitState: 0,
-            dataSource2: dataSource.data,
-            uploadState2: true,
-            columns2: dataSource.columns,
-            plot_file_path2: obj.file_save_path,
-            isFontweight2: true,
-            error2: "文件上传成功"
-          },
-          () => {
-            this.timeOut = setTimeout(() => {
-              this.setState({
-                error2: "",
-                uploadState2: false
-              });
-            }, 3000);
-          }
-        );
-      }
-    } else {
-      if (type == "first_props") {
-        this.setState({
-          error: obj.error
-        });
-      } else {
-        this.setState({
-          error2: obj.error
-        });
-      }
-    }
-  };
-
   modalContentGroup = () => {
     this.setState({
       modalVisible_group: true
@@ -2274,29 +2047,30 @@ class CorrelationPlot extends Component {
     );
   };
 
+  callBackFile = (obj, type, index) => {
+    let number = index >= 1 ? index + 1 : "";
+    if (type == obj) {
+      this.sampleFn();
+    } else {
+      this.setState({
+        submitState: 0,
+        [`dataSource${number}`]: obj.data,
+        [`columns${number}`]: obj.columns,
+        [`plot_file_path${number}`]: obj.file_save_path
+      });
+    }
+  };
+
   render() {
     const {
       tab,
       plot_file_path,
       plot_file_path2,
-      select,
-      select2,
-      error,
-      error2,
-      fileState,
-      fileState2,
-      uploadState,
-      uploadState2,
       columns,
       columns2,
       dataSource,
       dataSource2,
       submitState,
-      submitTxt,
-      isFontweight,
-      isFontweight2,
-      downloadUrl,
-      downloadUrl2,
       chartParam,
       themeParam,
       xaxisParam,
@@ -2388,34 +2162,19 @@ class CorrelationPlot extends Component {
           <div className="plot-content-item2">
             <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
 
-            <Uploadfile
+            <ReconstructionMultipleUploadComponent
               tab={tab}
-              downloadUrl={downloadUrl}
+              submitState={submitState}
+              uploadFileTile={["数据文件", "分组文件"]}
+              args={this.props.args}
+              submitImg={this.submitImg}
+              callBackFile={this.callBackFile}
               plot_file_path={plot_file_path}
-              showUpload={this.showUpload}
-              select={select}
-              fileTab={this.fileTab}
-              fileState={fileState}
-              uploadState={uploadState}
-              error={error}
               columns={columns}
               data={dataSource}
-              submitState={submitState}
-              submitTxt={submitTxt}
-              submitImg={this.submitImg}
-              isFontweight={isFontweight}
-              callBackFile={this.callBackFile}
-              downloadUrl2={downloadUrl2}
               plot_file_path2={plot_file_path2}
-              showUpload2={this.showUpload2}
-              select2={select2}
-              fileTab2={this.fileTab2}
-              fileState2={fileState2}
-              uploadState2={uploadState2}
-              error2={error2}
               columns2={columns2}
               data2={dataSource2}
-              isFontweight2={isFontweight2}
             />
 
             <AdjustmentListContainer tab={tab}>

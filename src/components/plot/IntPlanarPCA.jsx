@@ -2,7 +2,7 @@ import React, { Component } from "react";
 import { Collapse, Icon, message } from "antd";
 import * as d3 from "d3";
 import $ from "jquery";
-import Uploadfile from "../common/plotCommon/Uploadfile";
+import ReconstructionMultipleUploadComponent from "../common/plotCommon/ReconstructionMultipleUploadComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import {
   realR,
@@ -41,7 +41,6 @@ import {
   handleFetchPut
 } from "../../request/request";
 import cloudApi from "../../fetch/newCloudPlot";
-import fetch from "../../fetch/fetch";
 import { history } from "../../App";
 const { Panel } = Collapse;
 let timer = null;
@@ -74,28 +73,13 @@ const padding = { top: 60, right: 150, bottom: 60, left: 80 };
 export default class VFDB extends Component {
   state = {
     tab: 0,
-    error: "",
-    error2: "",
     columns: [],
     columns2: [],
-    fileState: 0,
-    fileState2: 0,
-    select: false,
     submitState: 0,
-    select2: false,
     dataSource: [],
     dataSource2: [],
-    downloadUrl: "",
-    downloadUrl2: "",
-    cloudFile: false,
-    cloudFile2: false,
-    uploadState: false,
     plot_file_path: "",
     plot_file_path2: "",
-    uploadState2: false,
-    isFontweight: false,
-    isFontweight2: false,
-    submitTxt: "提交绘图",
     project_id: "",
 
     checkedArr: [
@@ -221,35 +205,6 @@ export default class VFDB extends Component {
       this.sampleFn("default");
     }
     $(window).bind("resize", this.resizeFn);
-  }
-
-  componentDidUpdate() {
-    if (this.state.cloudFile && this.props.args.path) {
-      this.setState(
-        {
-          submitState: 0,
-          cloudFile: false,
-          plot_file_path2: "",
-          plot_file_path: this.props.args.path
-        },
-        () => {
-          this.cloudFileFn(this.props.args.path, "data");
-        }
-      );
-    }
-
-    if (this.state.cloudFile2 && this.props.args.path) {
-      this.setState(
-        {
-          submitState: 0,
-          cloudFile2: false,
-          plot_file_path2: this.props.args.path
-        },
-        () => {
-          this.cloudFileFn(this.props.args.path, "group");
-        }
-      );
-    }
   }
 
   componentWillUnmount() {
@@ -387,10 +342,6 @@ export default class VFDB extends Component {
           const dataObj = columnsData(data.data);
           const groupObj = columnsData({ show_data: data.group.show_group });
           if (type === "preview") {
-            this.setState({
-              downloadUrl: data.data.data_path,
-              downloadUrl2: data.group.group_path
-            });
             return;
           } else if (type === "data") {
             stateObj = {
@@ -415,22 +366,13 @@ export default class VFDB extends Component {
               plot_file_path2: data.group.group_path
             };
           }
-          stateObj.error = "";
-          stateObj.error2 = "";
           stateObj.submitState = 0;
-          stateObj.downloadUrl = data.data.data_path;
-          stateObj.downloadUrl2 = data.group.group_path;
         } else {
           if (type === "preview") {
             message.error(data.message);
             return;
           }
-          stateObj = {
-            downloadUrl: "",
-            downloadUrl2: "",
-            error: data.message || "示例文件出错啦",
-            error2: data.message || "示例文件出错啦"
-          };
+          stateObj = {};
         }
         stateObj.width = this.container.clientWidth;
         stateObj.height = this.container.clientHeight - 20;
@@ -447,74 +389,8 @@ export default class VFDB extends Component {
           }
         });
       })
-      .catch(err => {
+      .catch(() => {
         message.error("获取示例数据失败！");
-      });
-  };
-
-  // 云端接口
-  cloudFileFn = (path, type) => {
-    handleFetchPostJson(fetch.select_pdata, {
-      select_path: path
-    })
-      .then(({ data }) => {
-        let stateObj = {};
-        let disappear = {};
-        if (data.code === 2000) {
-          if (type === "data") {
-            let dataObj = columnsData({
-              show_data: data.show_data
-            });
-            stateObj = {
-              uploadState: true,
-              isFontweight: true,
-              error: "文件上传成功！",
-              columns: dataObj.columns,
-              dataSource: dataObj.data,
-              plot_file_path: data.data_path
-            };
-            disappear = {
-              error: "",
-              uploadState: false
-            };
-          } else {
-            let groupObj = columnsData({
-              show_data: data.show_data
-            });
-            stateObj = {
-              uploadState2: true,
-              isFontweight2: true,
-              error2: "文件上传成功！",
-              columns2: groupObj.columns,
-              dataSource2: groupObj.data,
-              plot_file_path2: data.data_path
-            };
-            disappear = {
-              error2: "",
-              uploadState2: false
-            };
-          }
-        } else {
-          stateObj =
-            type === "data"
-              ? {
-                  uploadState: false,
-                  error: data.message
-                }
-              : {
-                  uploadState2: false,
-                  error2: data.message
-                };
-        }
-        this.setState(stateObj, () => {
-          if (data.code !== 2000) return;
-          timer = setTimeout(() => {
-            this.setState(disappear);
-          }, 3000);
-        });
-      })
-      .catch(err => {
-        message.error("获取失败！");
       });
   };
 
@@ -528,7 +404,7 @@ export default class VFDB extends Component {
           this.setState(
             {
               tab: 1,
-              submitState: 2,
+              submitState: 1,
               ...data.param_data,
               columns: dataObj.columns,
               dataSource: dataObj.data,
@@ -542,11 +418,6 @@ export default class VFDB extends Component {
               this.drawPCA();
             }
           );
-        } else {
-          this.setState({
-            error: data.message || "获取文件失败！",
-            error2: data.message || "获取文件失败！"
-          });
         }
       })
       .catch(err => {
@@ -1796,58 +1667,6 @@ export default class VFDB extends Component {
     });
   };
 
-  fileTab = index => {
-    if (!storageFn("token") && index !== 3) {
-      return false;
-    } else if (index === 3) {
-      this.sampleFn("data");
-    }
-    if (index === 2) {
-      this.props.args.cloudFile(1);
-      this.setState({
-        cloudFile: true
-      });
-    }
-    this.setState({
-      select: false,
-      fileState: index
-    });
-  };
-
-  fileTab2 = index => {
-    if (!storageFn("token") && index !== 3) {
-      return false;
-    } else if (index === 3) {
-      this.sampleFn("group");
-    }
-    if (index === 2) {
-      this.props.args.cloudFile(1);
-      this.setState({
-        cloudFile2: true
-      });
-    }
-    this.setState({
-      select2: false,
-      fileState2: index
-    });
-  };
-
-  showUpload = () => {
-    const { select } = this.state;
-    this.setState({
-      error: "",
-      select: !select
-    });
-  };
-
-  showUpload2 = () => {
-    const { select2 } = this.state;
-    this.setState({
-      error2: "",
-      select2: !select2
-    });
-  };
-
   selectChange = (value, type, panel, subType) => {
     const {
       symbolObj,
@@ -2277,27 +2096,12 @@ export default class VFDB extends Component {
   saveArg = () => {
     const {
       tab,
-      error,
-      error2,
-      select,
-      select2,
       columns,
       columns2,
-      submitTxt,
-      fileState,
-      cloudFile,
-      fileState2,
       project_id,
-      cloudFile2,
       dataSource,
       submitState,
-      uploadState,
       dataSource2,
-      downloadUrl,
-      downloadUrl2,
-      uploadState2,
-      isFontweight,
-      isFontweight2,
       plot_file_path,
       plot_file_path2,
       ...other
@@ -2322,13 +2126,8 @@ export default class VFDB extends Component {
 
   // 提交分析
   submitImg = () => {
-    const { submitState, plot_file_path, plot_file_path2 } = this.state;
-    if (!storageFn("token")) {
-      this.props.args.showPopup(1);
-      return;
-    } else if (submitState) {
-      return;
-    } else if (!plot_file_path) {
+    const { plot_file_path, plot_file_path2 } = this.state;
+    if (!plot_file_path) {
       message.warning("请上传数据文件！");
       return;
     } else if (!plot_file_path2) {
@@ -2336,8 +2135,7 @@ export default class VFDB extends Component {
       return;
     }
     this.setState({
-      submitState: 1,
-      submitTxt: "绘图中..."
+      submitState: 2
     });
     handleFetchPostJson(cloudApi.IntePCA, {
       data_file: plot_file_path,
@@ -2370,7 +2168,7 @@ export default class VFDB extends Component {
         this.setState(
           {
             submitTxt: "提交绘图",
-            submitState: data.code === 2000 ? 2 : 0
+            submitState: data.code === 2000 ? 1 : 0
           },
           () => {
             if (data.code === 2000) {
@@ -2382,7 +2180,7 @@ export default class VFDB extends Component {
           }
         );
       })
-      .catch(err => {
+      .catch(() => {
         message.error("提交失败！");
         this.setState({
           submitState: 0
@@ -2409,83 +2207,28 @@ export default class VFDB extends Component {
       });
   };
 
-  callBackFile = (obj, success, type) => {
-    let stateObj = {};
-    let disappear = {};
-    if (success) {
-      if (type === "first_props") {
-        let dataObj = columnsData(obj);
-        stateObj = {
-          submitState: 0,
-          uploadState: true,
-          isFontweight: true,
-          plot_file_path2: "",
-          error: "文件上传成功",
-          dataSource: dataObj.data,
-          columns: dataObj.columns,
-          plot_file_path: obj.file_save_path
-        };
-        disappear = {
-          error: "",
-          uploadState: false
-        };
-      } else {
-        let groupObj = columnsData(obj);
-        stateObj = {
-          submitState: 0,
-          uploadState2: true,
-          isFontweight2: true,
-          error2: "文件上传成功",
-          columns2: groupObj.columns,
-          dataSource2: groupObj.data,
-          plot_file_path2: obj.file_save_path
-        };
-        disappear = {
-          error2: "",
-          uploadState2: false
-        };
-      }
+  callBackFile = (obj, type, index) => {
+    let number = index >= 1 ? index + 1 : "";
+    if (type == obj) {
+      this.sampleFn("default");
     } else {
-      stateObj =
-        type === "first_props"
-          ? {
-              ...obj,
-              uploadState: false
-            }
-          : {
-              ...obj,
-              uploadState2: false
-            };
+      this.setState({
+        submitState: 0,
+        [`dataSource${number}`]: obj.data,
+        [`columns${number}`]: obj.columns,
+        [`plot_file_path${number}`]: obj.file_save_path
+      });
     }
-    this.setState(stateObj, () => {
-      if (obj.code !== 2000) return;
-      timer = setTimeout(() => {
-        this.setState(disappear);
-      }, 3000);
-    });
   };
 
   render() {
     const {
       tab,
-      error,
-      error2,
-      select,
-      select2,
       columns,
       columns2,
-      submitTxt,
-      fileState,
-      fileState2,
       dataSource,
       dataSource2,
-      uploadState,
-      uploadState2,
       submitState,
-      downloadUrl,
-      downloadUrl2,
-      isFontweight,
-      isFontweight2,
       plot_file_path,
       plot_file_path2,
 
@@ -2570,34 +2313,20 @@ export default class VFDB extends Component {
             <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
 
             {/* 上传+表格+提交按钮 */}
-            <Uploadfile
+
+            <ReconstructionMultipleUploadComponent
               tab={tab}
-              error={error}
-              select={select}
+              submitState={submitState}
+              uploadFileTile={["数据文件", "分组文件"]}
+              args={this.props.args}
+              submitImg={this.submitImg}
+              callBackFile={this.callBackFile}
+              plot_file_path={plot_file_path}
               columns={columns}
               data={dataSource}
-              submitTxt={submitTxt}
-              fileState={fileState}
-              fileTab={this.fileTab}
-              uploadState={uploadState}
-              downloadUrl={downloadUrl}
-              submitState={submitState}
-              submitImg={this.submitImg}
-              isFontweight={isFontweight}
-              showUpload={this.showUpload}
-              plot_file_path={plot_file_path}
-              callBackFile={this.callBackFile}
-              error2={error2}
-              select2={select2}
+              plot_file_path2={plot_file_path2}
               columns2={columns2}
               data2={dataSource2}
-              fileState2={fileState2}
-              fileTab2={this.fileTab2}
-              downloadUrl2={downloadUrl2}
-              uploadState2={uploadState2}
-              isFontweight2={isFontweight2}
-              showUpload2={this.showUpload2}
-              plot_file_path2={plot_file_path2}
             />
 
             {/* 图表调整 */}

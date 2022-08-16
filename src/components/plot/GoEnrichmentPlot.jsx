@@ -1,11 +1,11 @@
 import React, { Component } from "react";
 import * as d3 from "d3";
-import { message, Tabs, Slider } from "antd";
+import { message, Tabs, Slider, Select, Input } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
 import ProjectSelectComponent from "../common/plotCommon/ProjectSelectComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
-import UploadEnrichment from "../common/plotCommon/UploadEnrichment";
+import ReconstructionMultipleUploadComponent from "../common/plotCommon/ReconstructionMultipleUploadComponent";
 import { colorPrefix, cloudPlotMsgSuccess } from "../../utils/utils";
 import {
   debounceOther,
@@ -35,7 +35,6 @@ import {
   getTokenFn,
   downloadArr
 } from "../common/analysisCommon/FormComponent";
-import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import {
   handleFetchPostJson,
   handleFetchGet,
@@ -46,6 +45,7 @@ import $ from "jquery";
 import "../../style/goEnrichmentPlot";
 
 const { TabPane } = Tabs;
+const { Option } = Select;
 const imageTypeArr = [
   {
     icon: "icon-g_histogram",
@@ -69,28 +69,13 @@ class GoEnrichmentPlot extends Component {
       imageType: true,
       project_id: "",
       tab: 0,
-      submitTxt: "提交绘图",
-      downloadUrl1: "",
-      downloadUrl2: "",
       plot_file_path: "",
       plot_file_path2: "",
-      select: false,
-      select2: false,
-      error: "",
-      error2: "",
-      cloudFile: false,
-      cloudFile2: false,
-      fileState: 0,
-      fileState2: 0,
       submitState: 0,
-      uploadState: false,
-      uploadState2: false,
       columns: [],
       columns2: [],
       dataSource: [],
       dataSource2: [],
-      isFontweight: false,
-      isFontweight2: false,
       chartState: false,
       themeState: false,
       xaxisState: false,
@@ -183,7 +168,6 @@ class GoEnrichmentPlot extends Component {
       modalVisible: false,
       old_obj: {}
     };
-    this.uploadTimeout = null;
   }
 
   componentDidMount() {
@@ -202,7 +186,7 @@ class GoEnrichmentPlot extends Component {
         let project_id = this.props.location.state.project_id;
         this.previewData(project_id);
       } else {
-        this.sampleFn(false);
+        this.sampleFn();
       }
     }
   }
@@ -254,7 +238,7 @@ class GoEnrichmentPlot extends Component {
         this.setState(
           {
             ...param,
-            submitState: 1,
+            submitState: 0,
             project_id: project_id,
             plot_file_path: annotation_data.data_path,
             plot_file_path2: genelist_data.data_path,
@@ -266,8 +250,6 @@ class GoEnrichmentPlot extends Component {
             chartOpen: true,
             second_y_max_length: second_y_max_length,
             plot_data: plot_data,
-            isFontweight: true,
-            isFontweight2: true,
             topN: param_data.topN,
             padjustMethod: param_data.padjustMethod
           },
@@ -412,84 +394,12 @@ class GoEnrichmentPlot extends Component {
     );
   };
 
-  componentDidUpdate() {
-    if (this.state.cloudFile && this.props.args.path) {
-      this.setState(
-        {
-          cloudFile: false,
-          submitState: 0,
-          plot_file_path: this.props.args.path
-        },
-        () => {
-          this.getCloudData(this.props.args.path, "annotation_data");
-        }
-      );
-    }
-    if (this.state.cloudFile2 && this.props.args.path) {
-      this.setState(
-        {
-          cloudFile2: false,
-          submitState: 0,
-          plot_file_path2: this.props.args.path
-        },
-        () => {
-          this.getCloudData(this.props.args.path, "genelist_data");
-        }
-      );
-    }
-  }
-
-  getCloudData = (path, tips) => {
-    getShowTableResponse(path).then(res => {
-      if (tips == "annotation_data") {
-        let obj = getShowTable(res);
-        this.setState(
-          {
-            dataSource: obj.data,
-            columns: obj.columns,
-            error: "文件上传成功",
-            uploadState: true,
-            isFontweight: true
-          },
-          () => {
-            this.uploadTimeout = setTimeout(() => {
-              this.setState({
-                uploadState: false,
-                error: ""
-              });
-            }, 3000);
-          }
-        );
-      } else {
-        let obj = getShowTable(res, "enrichment");
-        this.setState(
-          {
-            dataSource2: obj.data,
-            columns2: obj.columns,
-            error2: "文件上传成功",
-            uploadState2: true,
-            isFontweight2: true
-          },
-          () => {
-            this.uploadTimeout = setTimeout(() => {
-              this.setState({
-                uploadState2: false,
-                error2: ""
-              });
-            }, 3000);
-          }
-        );
-      }
-    });
-  };
-
   componentWillUnmount() {
     removeColPickMethod();
     removeItem("GOEnrichmentPlot");
-    clearTimeout(this.uploadTimeout);
   }
 
-  sampleFn = isFontweight => {
+  sampleFn = () => {
     handleFetchGet(cloudApi.GOenrich).then(res => {
       if (res.data.code === 2000) {
         let data_origin = { show_data: res.data.annotation_data.show_data };
@@ -526,12 +436,6 @@ class GoEnrichmentPlot extends Component {
             plot_file_path: res.data.annotation_data.data_path,
             plot_file_path2: res.data.genelist_data.data_path,
             submitState: 0,
-            error: "",
-            error2: "",
-            downloadUrl: res.data.annotation_data.data_path,
-            downloadUrl2: res.data.genelist_data.data_path,
-            isFontweight: isFontweight,
-            isFontweight2: isFontweight,
 
             second_y_max_length: second_y_max_length,
             plot_data: plot_data
@@ -540,64 +444,7 @@ class GoEnrichmentPlot extends Component {
             this.resizeChange("color_name");
           }
         );
-      } else {
-        this.setState({
-          downloadUrl: "",
-          downloadUrl2: "",
-          error: (res && res.data && res.data.message) || "示例文件出错啦",
-          error2: (res && res.data && res.data.message) || "示例文件出错啦"
-        });
       }
-    });
-  };
-
-  showUpload = () => {
-    this.setState({
-      select: !this.state.select,
-      error: ""
-    });
-  };
-
-  showUpload2 = () => {
-    this.setState({
-      select2: !this.state.select2,
-      error2: ""
-    });
-  };
-
-  fileTab = index => {
-    if (!getTokenFn() && index !== 3) {
-      return false;
-    } else if (index === 3) {
-      this.sampleFn(true);
-    }
-    if (index === 2) {
-      this.props.args.cloudFile(1);
-      this.setState({
-        cloudFile: true
-      });
-    }
-    this.setState({
-      fileState: index,
-      select: false
-    });
-  };
-
-  fileTab2 = index => {
-    if (!getTokenFn() && index !== 3) {
-      return false;
-    } else if (index === 3) {
-      this.sampleFn(true);
-    }
-    if (index === 2) {
-      this.props.args.cloudFile(1);
-      this.setState({
-        cloudFile2: true
-      });
-    }
-    this.setState({
-      fileState2: index,
-      select2: false
     });
   };
 
@@ -629,34 +476,24 @@ class GoEnrichmentPlot extends Component {
   };
 
   submitImg = () => {
-    if (!getTokenFn()) {
-      this.props.args.showPopup(1);
-      return false;
-    } else if (this.state.submitState) {
-      return false;
-    }
-
     let params = this.paramsFn();
     if (params.plot_param.topN == "") {
       message.warning("条目数目");
       return false;
     }
     this.setState({
-      submitState: 2,
-      submitTxt: "绘图中..."
+      submitState: 2
     });
 
     handleFetchPostJson(cloudApi.GOenrich, params).then(res => {
       if (res.data.code === 2000) {
         cloudPlotMsgSuccess(res.data.project_id);
         this.setState({
-          submitState: 0,
-          submitTxt: "提交绘图"
+          submitState: 0
         });
       } else {
         this.setState({
-          submitState: 0,
-          submitTxt: "提交绘图"
+          submitState: 0
         });
         message.error(res.data.message);
       }
@@ -696,8 +533,6 @@ class GoEnrichmentPlot extends Component {
       columns: stateValue.columns,
       dataSource2: stateValue.dataSource2,
       columns2: stateValue.columns2,
-      fileState: stateValue.fileState,
-      fileState2: stateValue.fileState2,
       submitState: stateValue.submitState,
       project_id: stateValue.project_id,
       plot_file_path: stateValue.plot_file_path,
@@ -1764,75 +1599,6 @@ class GoEnrichmentPlot extends Component {
       .attr("font-family", "Arial");
   };
 
-  callBackFile = (obj, success, type) => {
-    if (success) {
-      if (type == "first_props") {
-        const dataSource = dataReorganization(
-          obj.show_data.length > 51 ? obj.show_data.slice(0, 51) : obj.show_data
-        );
-        this.setState(
-          {
-            submitState: 0,
-            dataSource: dataSource.data,
-            uploadState: true,
-            columns: dataSource.columns,
-            plot_file_path: obj.file_save_path,
-            isFontweight: true,
-            error: "文件上传成功"
-          },
-          () => {
-            this.uploadTimeout = setTimeout(() => {
-              this.setState({
-                error: "",
-                uploadState: false
-              });
-            }, 3000);
-          }
-        );
-      } else {
-        let newShow = [];
-        newShow.push(["genelist"]);
-        if (obj.show_data.length > 0) {
-          obj.show_data.slice(0, 51).forEach(item => {
-            let arr = [];
-            arr[0] = item[0];
-            newShow.push(arr);
-          });
-        }
-        const dataSource = dataReorganization(newShow);
-        this.setState(
-          {
-            submitState: 0,
-            dataSource2: dataSource.data,
-            uploadState2: true,
-            columns2: dataSource.columns,
-            plot_file_path2: obj.file_save_path,
-            isFontweight2: true,
-            error2: "文件上传成功"
-          },
-          () => {
-            this.uploadTimeout = setTimeout(() => {
-              this.setState({
-                error2: "",
-                uploadState2: false
-              });
-            }, 3000);
-          }
-        );
-      }
-    } else {
-      if (type == "first_props") {
-        this.setState({
-          error: obj.error
-        });
-      } else {
-        this.setState({
-          error2: obj.error
-        });
-      }
-    }
-  };
-
   valueChange = (value, name) => {
     this.setState({
       [name]: value
@@ -1894,30 +1660,30 @@ class GoEnrichmentPlot extends Component {
     }
   };
 
+  callBackFile = (obj, type, index) => {
+    let number = index >= 1 ? index + 1 : "";
+    if (type == obj) {
+      this.sampleFn();
+    } else {
+      this.setState({
+        submitState: 0,
+        [`data${number}`]: obj.data,
+        [`columns${number}`]: obj.columns,
+        [`plot_file_path${number}`]: obj.file_save_path
+      });
+    }
+  };
   render() {
     const {
       imageType,
       tab,
       plot_file_path,
       plot_file_path2,
-      select,
-      select2,
-      error,
-      error2,
-      fileState,
-      fileState2,
-      uploadState,
-      uploadState2,
-      downloadUrl,
-      downloadUrl2,
       columns,
       columns2,
       dataSource,
       dataSource2,
       submitState,
-      submitTxt,
-      isFontweight,
-      isFontweight2,
       chartParam,
       themeParam,
       xaxisParam,
@@ -2015,39 +1781,73 @@ class GoEnrichmentPlot extends Component {
           <div className="plot-content-item2">
             <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
 
-            <UploadEnrichment
+            <ReconstructionMultipleUploadComponent
               tab={tab}
-              downloadUrl={downloadUrl}
+              uploadFileTile={["注释信息", "基因列表"]}
               plot_file_path={plot_file_path}
-              showUpload={this.showUpload}
-              select={select}
-              fileTab={this.fileTab}
-              fileState={fileState}
-              uploadState={uploadState}
-              error={error}
+              plot_file_path2={plot_file_path2}
+              callBackFile={this.callBackFile}
               columns={columns}
               data={dataSource}
-              submitState={submitState}
-              submitTxt={submitTxt}
-              submitImg={this.submitImg}
-              isFontweight={isFontweight}
-              downloadUrl2={downloadUrl2}
-              plot_file_path2={plot_file_path2}
-              showUpload2={this.showUpload2}
-              select2={select2}
-              fileTab2={this.fileTab2}
-              fileState2={fileState2}
-              uploadState2={uploadState2}
-              error2={error2}
               columns2={columns2}
               data2={dataSource2}
-              isFontweight2={isFontweight2}
-              callBackFile={this.callBackFile}
-              padjustMethod={padjustMethod}
-              topN={topN}
-              valueChange={this.valueChange}
-              isGoEnrichment={true}
-            />
+              submitState={submitState}
+              submitImg={this.submitImg}
+              args={this.props.args}
+            >
+              <div>
+                <div style={{ height: "80px" }}>
+                  <div className="upload" style={{ marginTop: "-15px" }}>
+                    <div className="upload-item1">
+                      <div
+                        className="subtitle"
+                        style={{
+                          marginRight: "20px",
+                          position: "relative",
+                          top: "8px"
+                        }}
+                      >
+                        检验方法
+                      </div>
+                      <Select
+                        value={padjustMethod}
+                        style={{ width: "180px" }}
+                        onChange={value =>
+                          this.valueChange(value, "padjustMethod")
+                        }
+                      >
+                        <Option value="BH">BH</Option>
+                        <Option value="Bonferroni">Bonferroni</Option>
+                        <Option value="Holm">Holm</Option>
+                      </Select>
+                    </div>
+                  </div>
+                </div>
+
+                <div style={{ height: "80px" }}>
+                  <div className="upload" style={{ marginTop: "-15px" }}>
+                    <div className="upload-item1">
+                      <div
+                        className="subtitle"
+                        style={{
+                          marginRight: "20px",
+                          position: "relative",
+                          top: "8px"
+                        }}
+                      >
+                        条目数目
+                      </div>
+                      <Input
+                        value={topN}
+                        onChange={e => this.valueChange(e.target.value, "topN")}
+                        style={{ width: "180px" }}
+                        placeholder="1~30之间的整数"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </ReconstructionMultipleUploadComponent>
 
             <AdjustmentListContainer tab={tab}>
               <CommonSetList

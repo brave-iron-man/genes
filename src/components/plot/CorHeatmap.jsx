@@ -2,7 +2,7 @@ import React, { Component } from "react";
 import { message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
-import UploadfileThree from "../common/plotCommon/UploadfileThree";
+import ReconstructionMultipleUploadComponent from "../common/plotCommon/ReconstructionMultipleUploadComponent";
 import {
   AdjustmentListContainer,
   CommonSetList
@@ -28,7 +28,6 @@ import {
   getItem,
   removeItem
 } from "../../utils/tableMethods";
-import { getShowTableResponse, getShowTable } from "../../utils/getShowTable";
 import {
   handleFetchPostJson,
   handleFetchGet,
@@ -65,32 +64,20 @@ class CorHeatmap extends Component {
     super(...props);
     this.state = {
       project_id: "",
-      submitTxt: "提交绘图",
       updateTxt: "更新绘图",
       tab: 0,
       submitState: 0,
       updateState: 0,
       project_path: "",
-      cloudFile: false,
-      error: "",
+
       columns: [],
       data: [],
-      uploadState: false,
       plot_file_path: "",
-      isFontweight: false,
-      downloadUrl: "",
-      fileState: 0,
-      select: false,
-      cloudFile2: false,
-      error2: "",
+
       columns2: [],
       data2: [],
-      uploadState2: false,
       plot_file_path2: "",
-      isFontweight2: false,
-      downloadUrl2: "",
-      fileState2: 0,
-      select2: false,
+
       chartState: false,
       parameterState: false,
       tagState: false,
@@ -122,7 +109,6 @@ class CorHeatmap extends Component {
       },
       chartOpen: false
     };
-    this.timeOut = null;
   }
 
   componentDidMount() {
@@ -136,7 +122,7 @@ class CorHeatmap extends Component {
         let project_id = this.props.location.state.project_id;
         this.previewData(project_id);
       } else {
-        this.sampleFn(false);
+        this.sampleFn();
       }
     }
   }
@@ -182,8 +168,6 @@ class CorHeatmap extends Component {
         this.setState(
           {
             ...param,
-            isFontweight: true,
-            isFontweight2: true,
             plot_file_path: plot_file_path,
             plot_file_path2: plot_file_path2,
             data: table.data,
@@ -192,7 +176,7 @@ class CorHeatmap extends Component {
             columns2: table2.columns,
             project_path: project_path + "?random=" + new Date().toUTCString(),
             download_obj: download_obj,
-            submitState: 2,
+            submitState: 1,
             updateState: 2,
             tab: 1,
             chartOpen: true,
@@ -205,84 +189,13 @@ class CorHeatmap extends Component {
       }
     });
   };
-  componentDidUpdate() {
-    if (this.state.cloudFile && this.props.args.path) {
-      this.setState(
-        {
-          cloudFile: false,
-          submitState: 0,
-          plot_file_path: this.props.args.path
-        },
-        () => {
-          this.getCloudData(this.props.args.path, "data_file");
-        }
-      );
-    }
-
-    if (this.state.cloudFile2 && this.props.args.path) {
-      this.setState(
-        {
-          cloudFile2: false,
-          submitState: 0,
-          plot_file_path2: this.props.args.path
-        },
-        () => {
-          this.getCloudData(this.props.args.path, "factor_file");
-        }
-      );
-    }
-  }
-
-  getCloudData = (path, tips) => {
-    getShowTableResponse(path).then(res => {
-      let obj = getShowTable(res);
-      if (tips == "data_file") {
-        this.setState(
-          {
-            data: obj.data,
-            columns: obj.columns,
-            error: "文件上传成功",
-            uploadState: true,
-            isFontweight: true
-          },
-          () => {
-            this.timeOut = setTimeout(() => {
-              this.setState({
-                uploadState: false,
-                error: ""
-              });
-            }, 3000);
-          }
-        );
-      } else {
-        this.setState(
-          {
-            data2: obj.data,
-            columns2: obj.columns,
-            error2: "文件上传成功",
-            uploadState2: true,
-            isFontweight2: true
-          },
-          () => {
-            this.timeOut = setTimeout(() => {
-              this.setState({
-                uploadState2: false,
-                error2: ""
-              });
-            }, 3000);
-          }
-        );
-      }
-    });
-  };
 
   componentWillUnmount() {
     removeColPickMethod();
     removeItem("CorHeatmap");
-    clearTimeout(this.timeOut);
   }
 
-  sampleFn = isFontweight => {
+  sampleFn = () => {
     handleFetchGet(cloudApi.CorHeatmap).then(res => {
       if (res.data.code === 2000) {
         const data = res.data.data,
@@ -296,29 +209,16 @@ class CorHeatmap extends Component {
         this.setState({
           plot_file_path: data.data_path,
           plot_file_path2: factor_data.factor_path,
-          downloadUrl: data.data_path,
-          downloadUrl2: factor_data.factor_path,
-          isFontweight: isFontweight,
-          isFontweight2: isFontweight,
           columns: dataSource.columns,
           data: dataSource.data,
-          error: "",
           columns2: factor_show.columns,
           data2: factor_show.data,
-          error2: "",
           submitState: 0,
           project_path:
             res.data.sample_data.png.preview +
             "?random=" +
             new Date().toUTCString(),
           download_obj: download_obj
-        });
-      } else {
-        this.setState({
-          downloadUrl: "",
-          downloadUrl2: "",
-          error: (res && res.data && res.data.message) || "示例文件出错啦",
-          error2: (res && res.data && res.data.message) || "示例文件出错啦"
         });
       }
     });
@@ -327,56 +227,6 @@ class CorHeatmap extends Component {
   tabFn = index => {
     this.setState({
       tab: index
-    });
-  };
-
-  fileTab = index => {
-    if (!getTokenFn() && index !== 3) {
-      return false;
-    } else if (index === 3) {
-      this.sampleFn(true);
-    }
-    if (index === 2) {
-      this.props.args.cloudFile(1);
-      this.setState({
-        cloudFile: true
-      });
-    }
-    this.setState({
-      fileState: index,
-      select: false
-    });
-  };
-
-  fileTab2 = index => {
-    if (!getTokenFn() && index !== 3) {
-      return false;
-    } else if (index === 3) {
-      this.sampleFn(true);
-    }
-    if (index === 2) {
-      this.props.args.cloudFile(1);
-      this.setState({
-        cloudFile2: true
-      });
-    }
-    this.setState({
-      fileState2: index,
-      select2: false
-    });
-  };
-
-  showUpload = () => {
-    this.setState({
-      select: !this.state.select,
-      error: ""
-    });
-  };
-
-  showUpload2 = () => {
-    this.setState({
-      select2: !this.state.select2,
-      error2: ""
     });
   };
 
@@ -463,8 +313,6 @@ class CorHeatmap extends Component {
       columns: stateValue.columns,
       data2: stateValue.data2,
       columns2: stateValue.columns2,
-      fileState: stateValue.fileState,
-      fileState2: stateValue.fileState2,
       submitState: stateValue.submitState,
       project_path: stateValue.project_path,
       download_obj: stateValue.download_obj,
@@ -475,24 +323,15 @@ class CorHeatmap extends Component {
   };
 
   submitImg = () => {
-    if (!getTokenFn()) {
-      this.props.args.showPopup(1);
-      return false;
-    }
-    if (this.state.submitState !== 0) {
-      return false;
-    }
     this.setState({
-      submitState: 1,
-      submitTxt: "绘图中..."
+      submitState: 2
     });
     handleFetchPostJson(cloudApi.CorHeatmap, this.paramsFn(true))
       .then(res => {
         if (res.data.code !== 2000) {
           this.setState({
             submitState: 0,
-            updateState: 0,
-            submitTxt: "提交绘图"
+            updateState: 0
           });
           message.warning(res.data.message);
         } else {
@@ -508,9 +347,8 @@ class CorHeatmap extends Component {
                 "?random=" +
                 new Date().toUTCString(),
               tab: 1,
-              submitState: 2,
+              submitState: 1,
               updateState: 2,
-              submitTxt: "提交绘图",
               download_obj: download_obj,
               project_id: res.data.project_id,
               chartOpen: true
@@ -524,8 +362,7 @@ class CorHeatmap extends Component {
       .catch(() => {
         this.setState({
           submitState: 0,
-          updateState: 0,
-          submitTxt: "提交绘图"
+          updateState: 0
         });
       });
   };
@@ -571,60 +408,17 @@ class CorHeatmap extends Component {
     window.location.href = this.state.download_obj[value];
   };
 
-  callBackFile = (obj, success, type) => {
-    if (success) {
-      const dataSource = dataReorganization(obj.show_data);
-      if (type == "first_props") {
-        this.setState(
-          {
-            submitState: 0,
-            data: dataSource.data,
-            uploadState: true,
-            columns: dataSource.columns,
-            plot_file_path: obj.file_save_path,
-            isFontweight: true,
-            error: "文件上传成功"
-          },
-          () => {
-            this.timeOut = setTimeout(() => {
-              this.setState({
-                error: "",
-                uploadState: false
-              });
-            }, 3000);
-          }
-        );
-      } else {
-        this.setState(
-          {
-            submitState: 0,
-            data2: dataSource.data,
-            uploadState2: true,
-            columns2: dataSource.columns,
-            plot_file_path2: obj.file_save_path,
-            isFontweight2: true,
-            error2: "文件上传成功"
-          },
-          () => {
-            this.timeOut = setTimeout(() => {
-              this.setState({
-                error2: "",
-                uploadState2: false
-              });
-            }, 3000);
-          }
-        );
-      }
+  callBackFile = (obj, type, index) => {
+    let number = index >= 1 ? index + 1 : "";
+    if (type == obj) {
+      this.sampleFn();
     } else {
-      if (type == "first_props") {
-        this.setState({
-          error: obj.error
-        });
-      } else {
-        this.setState({
-          error2: obj.error
-        });
-      }
+      this.setState({
+        submitState: 0,
+        [`data${number}`]: obj.data,
+        [`columns${number}`]: obj.columns,
+        [`plot_file_path${number}`]: obj.file_save_path
+      });
     }
   };
 
@@ -632,26 +426,13 @@ class CorHeatmap extends Component {
     const {
       tab,
       submitState,
-      submitTxt,
       project_path,
-      error,
       columns,
       data,
-      uploadState,
       plot_file_path,
-      isFontweight,
-      downloadUrl,
-      fileState,
-      select,
-      error2,
       columns2,
       data2,
-      uploadState2,
       plot_file_path2,
-      isFontweight2,
-      downloadUrl2,
-      fileState2,
-      select2,
       chartParam,
       parameterParam,
       tagParam,
@@ -692,38 +473,19 @@ class CorHeatmap extends Component {
           <div className="plot-content-item2">
             <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
 
-            <UploadfileThree
+            <ReconstructionMultipleUploadComponent
               tab={tab}
               submitState={submitState}
-              submitTxt={submitTxt}
-              /**/
-              showUpload={this.showUpload}
-              fileTab={this.fileTab}
-              showUpload2={this.showUpload2}
-              fileTab2={this.fileTab2}
+              uploadFileTile={["数据文件", "因子文件"]}
+              args={this.props.args}
               submitImg={this.submitImg}
-              /**/
+              callBackFile={this.callBackFile}
               plot_file_path={plot_file_path}
-              downloadUrl={downloadUrl}
-              select={select}
-              fileState={fileState}
-              uploadState={uploadState}
-              error={error}
               columns={columns}
               data={data}
-              isFontweight={isFontweight}
               plot_file_path2={plot_file_path2}
-              downloadUrl2={downloadUrl2}
-              select2={select2}
-              fileState2={fileState2}
-              uploadState2={uploadState2}
-              error2={error2}
               columns2={columns2}
               data2={data2}
-              isFontweight2={isFontweight2}
-              callBackFile={this.callBackFile}
-              isNotGroup={true}
-              tooltipTxt="下框仅展示部分上传数据"
             />
 
             <AdjustmentListContainer tab={tab}>
