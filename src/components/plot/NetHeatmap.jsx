@@ -389,7 +389,7 @@ export default class CirHeatmap extends Component {
                     "axis_label_color",
                 );
                 this.bindColpickMethods(
-                    "netheatSet-diaglabel-color",
+                    "#netheatSet-diaglabel-color",
                     "heatSet",
                     "diag_label_color",
                 );

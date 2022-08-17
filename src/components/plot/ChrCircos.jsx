@@ -722,7 +722,7 @@ export default class ChrCircos extends Component {
     } else {
       this.setState({
         submitState: 0,
-        data: obj.data,
+        dataSource: obj.data,
         columns: obj.columns,
         plot_file_path: obj.file_save_path
       });
