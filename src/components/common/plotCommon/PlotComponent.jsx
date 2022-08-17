@@ -1207,8 +1207,8 @@ class PureFileUploadComponent extends Component {
         if (arr.indexOf("." + strArr[strArr.length - 1]) === -1) {
           uploadCallback("error", "文件格式不正确！");
           return false;
-        } else if (file.size / 1024 / 1024 > 2) {
-          uploadCallback("error", "文件最大不超过2M！");
+        } else if (file.size / 1024 / 1024 > 50) {
+          uploadCallback("error", "文件最大不超过50M！");
           return false;
         }
       },
