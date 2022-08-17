@@ -9,7 +9,7 @@ import am4themes_moonrisekingdom from "@amcharts/amcharts4/themes/moonrisekingdo
 import { Input, message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
-import UploadfileComponentWord from "../common/plotCommon/UploadfileComponentWord";
+import ReconstructionUploadTextareaComponent from "../common/plotCommon/ReconstructionUploadTextareaComponent";
 import {
   debounceOther,
   setItem,
@@ -27,7 +27,6 @@ import {
   getTokenFn,
   downloadArr
 } from "../common/analysisCommon/FormComponent";
-import { getShowTableResponse } from "../../utils/getShowTable";
 import {
   handleFetchPostJson,
   handleFetchGet,
@@ -75,19 +74,11 @@ class WordCloud extends Component {
   constructor(...props) {
     super(...props);
     this.state = {
-      downloadUrl: "",
       project_id: "",
       tab: 0,
       plot_file_path: "",
-      select: false,
-      error: "",
-      cloudFile: false,
-      fileState: 0,
       submitState: 0,
-      uploadState: false,
       chartData: "",
-      submitTxt: "提交绘图",
-      isFontweight: false,
       chartState: false,
       tagState: false,
       chartParam: {
@@ -101,7 +92,6 @@ class WordCloud extends Component {
       show_data: "",
       chartOpen: false
     };
-    this.timeOut = null;
   }
 
   componentDidMount() {
@@ -151,8 +141,7 @@ class WordCloud extends Component {
             show_data: data_file.show_data.join(""),
             tab: 1,
             chartOpen: true,
-            chartData: chartData,
-            isFontweight: true
+            chartData: chartData
           },
           () => {
             this.resizeChange();
@@ -182,62 +171,19 @@ class WordCloud extends Component {
     }
   };
 
-  componentDidUpdate() {
-    if (this.state.cloudFile && this.props.args.path) {
-      this.setState(
-        {
-          cloudFile: false,
-          submitState: 0,
-          plot_file_path: this.props.args.path
-        },
-        () => {
-          this.getCloudData(this.props.args.path);
-        }
-      );
-    }
-  }
-
-  getCloudData = path => {
-    getShowTableResponse(path, true).then(res => {
-      if (res.data.code == 2000) {
-        this.setState(
-          {
-            error: "文件上传成功",
-            uploadState: true,
-            isFontweight: true,
-            show_data: res.data.show_data.join("")
-          },
-          () => {
-            this.timeOut = setTimeout(() => {
-              this.setState({
-                uploadState: false,
-                error: ""
-              });
-            }, 3000);
-          }
-        );
-      } else {
-        message.error(res.data.message || "文件上传失败！");
-      }
-    });
-  };
-
   componentWillUnmount() {
     removeItem("WordCloud");
     clearTimeout(this.timeOut);
   }
 
-  sampleFn = isFontweight => {
+  sampleFn = () => {
     handleFetchGet(cloudApi.InteWordCloud).then(res => {
       if (res.data.code === 2000) {
         const data = res.data;
         this.setState(
           {
             plot_file_path: data.show_data.path,
-            downloadUrl: data.show_data.path,
             show_data: data.show_data.show_data.join(""),
-            isFontweight: isFontweight,
-            error: "",
             submitState: 0,
             chartData: res.data.plot_data.plot_data || ""
           },
@@ -245,37 +191,7 @@ class WordCloud extends Component {
             this.resizeChange();
           }
         );
-      } else {
-        this.setState({
-          downloadUrl: "",
-          error: (res && res.data && res.data.message) || "示例文件出错啦"
-        });
       }
-    });
-  };
-
-  showUpload = () => {
-    this.setState({
-      select: !this.state.select,
-      error: ""
-    });
-  };
-
-  fileTab = index => {
-    if (!getTokenFn() && index !== 3) {
-      return false;
-    } else if (index === 3) {
-      this.sampleFn(true);
-    }
-    if (index === 2) {
-      this.props.args.cloudFile(1);
-      this.setState({
-        cloudFile: true
-      });
-    }
-    this.setState({
-      fileState: index,
-      select: false
     });
   };
 
@@ -331,16 +247,8 @@ class WordCloud extends Component {
   };
 
   submitImg = () => {
-    if (!getTokenFn()) {
-      this.props.args.showPopup(1);
-      return false;
-    }
-    if (this.state.submitState !== 0) {
-      return false;
-    }
     this.setState({
-      submitState: 2,
-      submitTxt: "绘图中..."
+      submitState: 2
     });
     handleFetchPostJson(cloudApi.InteWordCloud, this.paramsFn(true)).then(
       res => {
@@ -348,7 +256,6 @@ class WordCloud extends Component {
           this.setState(
             {
               submitState: 1,
-              submitTxt: "提交绘图",
               tab: 1,
               chartOpen: true,
               project_id: res.data.project_id,
@@ -361,8 +268,7 @@ class WordCloud extends Component {
           );
         } else {
           this.setState({
-            submitState: 0,
-            submitTxt: "提交绘图"
+            submitState: 0
           });
           message.error(res.data.message);
         }
@@ -431,29 +337,14 @@ class WordCloud extends Component {
     });
   };
 
-  callBackFile = (obj, success) => {
-    if (success) {
-      this.setState(
-        {
-          submitState: 0,
-          uploadState: true,
-          plot_file_path: obj.file_save_path,
-          isFontweight: true,
-          show_data: obj.show_data.join(""),
-          error: "文件上传成功"
-        },
-        () => {
-          this.timeOut = setTimeout(() => {
-            this.setState({
-              error: "",
-              uploadState: false
-            });
-          }, 3000);
-        }
-      );
+  callBackFile = (obj, type) => {
+    if (type == obj) {
+      this.sampleFn();
     } else {
       this.setState({
-        error: obj.error
+        submitState: 0,
+        show_data: obj.show_data,
+        plot_file_path: obj.file_save_path
       });
     }
   };
@@ -464,19 +355,12 @@ class WordCloud extends Component {
       width,
       tab,
       plot_file_path,
-      select,
-      error,
-      fileState,
-      uploadState,
       submitState,
-      submitTxt,
-      isFontweight,
       chartParam,
       show_data,
       chartOpen,
       chartState,
-      tagState,
-      downloadUrl
+      tagState
     } = this.state;
 
     return (
@@ -508,22 +392,14 @@ class WordCloud extends Component {
           <div className="plot-content-item2">
             <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
 
-            <UploadfileComponentWord
+            <ReconstructionUploadTextareaComponent
               tab={tab}
-              downloadUrl={downloadUrl}
               plot_file_path={plot_file_path}
-              showUpload={this.showUpload}
-              select={select}
-              fileTab={this.fileTab}
-              callBackFile={this.callBackFile}
-              fileState={fileState}
-              uploadState={uploadState}
-              error={error}
-              submitState={submitState}
-              submitTxt={submitTxt}
-              submitImg={this.submitImg}
-              isFontweight={isFontweight}
               show_data={show_data}
+              callBackFile={this.callBackFile}
+              submitState={submitState}
+              submitImg={this.submitImg}
+              args={this.props.args}
             />
 
             <AdjustmentListContainer tab={tab}>

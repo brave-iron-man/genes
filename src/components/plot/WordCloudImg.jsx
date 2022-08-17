@@ -2,7 +2,7 @@ import React, { Component } from "react";
 import { Select, message, Icon, Input, Popover, Upload, Tooltip } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
-import UploadfileComponentWordImg from "../common/plotCommon/UploadfileComponentWordImg";
+import ReconstructionUploadTextareaComponent from "../common/plotCommon/ReconstructionUploadTextareaComponent";
 import {
   AdjustmentListContainer,
   CommonSetList
@@ -25,7 +25,6 @@ import {
   getItem,
   removeItem
 } from "../../utils/tableMethods";
-import { getShowTableResponse } from "../../utils/getShowTable";
 import {
   handleFetchPostJson,
   handleFetchGet,
@@ -49,20 +48,12 @@ class WordCloudImg extends Component {
     super(...props);
     this.state = {
       project_id: "",
-      submitTxt: "提交绘图",
       updateTxt: "更新绘图",
       tab: 0,
       submitState: 0,
       updateState: 0,
       project_path: "",
-      cloudFile: false,
-      error: "",
-      uploadState: false,
       plot_file_path: "",
-      isFontweight: false,
-      downloadUrl: "",
-      fileState: 0,
-      select: false,
       chartState: false,
       borderLineState: false,
       wordState: false,
@@ -91,7 +82,6 @@ class WordCloudImg extends Component {
       imgData: "",
       chartOpen: false
     };
-    this.timeOut = null;
   }
 
   componentDidMount() {
@@ -105,7 +95,7 @@ class WordCloudImg extends Component {
         let project_id = this.props.location.state.project_id;
         this.previewData(project_id);
       } else {
-        this.sampleFn(false);
+        this.sampleFn();
       }
     }
   }
@@ -168,7 +158,7 @@ class WordCloudImg extends Component {
             plot_file_path: plot_file_path,
             project_path: project_path + "?random=" + new Date().toUTCString(),
             download_obj: download_obj,
-            submitState: 2,
+            submitState: 1,
             updateState: 2,
             tab: 1,
             chartOpen: true,
@@ -182,50 +172,10 @@ class WordCloudImg extends Component {
       }
     });
   };
-  componentDidUpdate() {
-    if (this.state.cloudFile && this.props.args.path) {
-      this.setState(
-        {
-          cloudFile: false,
-          submitState: 0,
-          plot_file_path: this.props.args.path
-        },
-        () => {
-          this.getCloudData(this.props.args.path);
-        }
-      );
-    }
-  }
-
-  getCloudData = path => {
-    getShowTableResponse(path, true).then(res => {
-      if (res.data.code == 2000) {
-        this.setState(
-          {
-            error: "文件上传成功",
-            uploadState: true,
-            isFontweight: true,
-            show_data: res.data.show_data.join("")
-          },
-          () => {
-            this.timeOut = setTimeout(() => {
-              this.setState({
-                uploadState: false,
-                error: ""
-              });
-            }, 3000);
-          }
-        );
-      } else {
-        message.error(res.data.message || "文件上传失败！");
-      }
-    });
-  };
 
   componentWillUnmount() {
     removeColPickMethod();
     removeItem("WordCloudImg");
-    clearTimeout(this.timeOut);
   }
 
   dataMethod = arr => {
@@ -246,7 +196,7 @@ class WordCloudImg extends Component {
     return new_origin_mask;
   };
 
-  sampleFn = isFontweight => {
+  sampleFn = () => {
     handleFetchGet(cloudApi.WordCloud).then(res => {
       if (res.data.code === 2000) {
         const data = res.data;
@@ -261,10 +211,7 @@ class WordCloudImg extends Component {
 
         this.setState({
           plot_file_path: data.input_demo.path,
-          downloadUrl: data.input_demo.path,
           show_data: data.input_demo.show_data.join(""),
-          isFontweight: isFontweight,
-          error: "",
           submitState: 0,
           project_path:
             data.output_demo.png.preview +
@@ -273,11 +220,6 @@ class WordCloudImg extends Component {
           download_obj: download_obj,
           new_origin_mask: new_origin_mask
         });
-      } else {
-        this.setState({
-          downloadUrl: "",
-          error: (res && res.data && res.data.message) || "示例文件出错啦"
-        });
       }
     });
   };
@@ -285,31 +227,6 @@ class WordCloudImg extends Component {
   tabFn = index => {
     this.setState({
       tab: index
-    });
-  };
-
-  fileTab = index => {
-    if (!getTokenFn() && index !== 3) {
-      return false;
-    } else if (index === 3) {
-      this.sampleFn(true);
-    }
-    if (index === 2) {
-      this.props.args.cloudFile(1);
-      this.setState({
-        cloudFile: true
-      });
-    }
-    this.setState({
-      fileState: index,
-      select: false
-    });
-  };
-
-  showUpload = () => {
-    this.setState({
-      select: !this.state.select,
-      error: ""
     });
   };
 
@@ -448,7 +365,6 @@ class WordCloudImg extends Component {
       project_id: stateValue.project_id,
       data: stateValue.data,
       columns: stateValue.columns,
-      fileState: stateValue.fileState,
       submitState: stateValue.submitState,
       project_path: stateValue.project_path,
       download_obj: stateValue.download_obj,
@@ -462,13 +378,6 @@ class WordCloudImg extends Component {
   };
 
   submitImg = () => {
-    if (!getTokenFn()) {
-      this.props.args.showPopup(1);
-      return false;
-    }
-    if (this.state.submitState !== 0) {
-      return false;
-    }
     let params = this.paramsFn(true);
     if (
       params.plot_param.mask_type == "custom" &&
@@ -477,8 +386,7 @@ class WordCloudImg extends Component {
       message.warning("图表形状为自定义状态时，上传的图片不能为空！");
     }
     this.setState({
-      submitState: 1,
-      submitTxt: "绘图中..."
+      submitState: 2
     });
     handleFetchPostJson(cloudApi.WordCloud, params)
       .then(res => {
@@ -503,10 +411,9 @@ class WordCloudImg extends Component {
                 "?random=" +
                 new Date().toUTCString(),
               tab: 1,
-              submitState: 2,
+              submitState: 1,
               updateState: 2,
               chartOpen: true,
-              submitTxt: "提交绘图",
               download_obj: download_obj,
               project_id: res.data.project_id
             },
@@ -519,8 +426,7 @@ class WordCloudImg extends Component {
       .catch(() => {
         this.setState({
           submitState: 0,
-          updateState: 0,
-          submitTxt: "提交绘图"
+          updateState: 0
         });
       });
   };
@@ -574,33 +480,6 @@ class WordCloudImg extends Component {
     window.location.href = this.state.download_obj[value];
   };
 
-  callBackFile = (obj, success) => {
-    if (success) {
-      this.setState(
-        {
-          submitState: 0,
-          uploadState: true,
-          plot_file_path: obj.file_save_path,
-          isFontweight: true,
-          show_data: obj.show_data.join(""),
-          error: "文件上传成功"
-        },
-        () => {
-          this.timeOut = setTimeout(() => {
-            this.setState({
-              error: "",
-              uploadState: false
-            });
-          }, 3000);
-        }
-      );
-    } else {
-      this.setState({
-        error: obj.error
-      });
-    }
-  };
-
   getBase64 = file => {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -628,19 +507,25 @@ class WordCloudImg extends Component {
     });
   };
 
+  callBackFile = (obj, type) => {
+    if (type == obj) {
+      this.sampleFn();
+    } else {
+      this.setState({
+        submitState: 0,
+        show_data: obj.show_data,
+        plot_file_path: obj.file_save_path
+      });
+    }
+  };
+
   render() {
     const {
       tab,
       show_data,
       submitState,
-      submitTxt,
       project_path,
-      error,
-      uploadState,
       plot_file_path,
-      isFontweight,
-      fileState,
-      select,
       chartParam,
       borderLineParam,
       wordParam,
@@ -648,7 +533,6 @@ class WordCloudImg extends Component {
       chartState,
       borderLineState,
       wordState,
-      downloadUrl,
       updateState,
       updateTxt
     } = this.state;
@@ -694,22 +578,14 @@ class WordCloudImg extends Component {
           <div className="plot-content-item2">
             <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
 
-            <UploadfileComponentWordImg
+            <ReconstructionUploadTextareaComponent
               tab={tab}
-              downloadUrl={downloadUrl}
               plot_file_path={plot_file_path}
-              showUpload={this.showUpload}
-              select={select}
-              fileTab={this.fileTab}
-              callBackFile={this.callBackFile}
-              fileState={fileState}
-              uploadState={uploadState}
-              error={error}
-              submitState={submitState}
-              submitTxt={submitTxt}
-              submitImg={this.submitImg}
-              isFontweight={isFontweight}
               show_data={show_data}
+              callBackFile={this.callBackFile}
+              submitState={submitState}
+              submitImg={this.submitImg}
+              args={this.props.args}
             />
 
             <AdjustmentListContainer tab={tab}>

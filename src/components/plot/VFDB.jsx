@@ -11,10 +11,10 @@ import {
   debounce
 } from "../../utils/tableMethods";
 import { storageFn, cloudPlotMsgSuccess } from "../../utils/utils";
+import ReconstructionUploadTextareaComponent from "../common/plotCommon/ReconstructionUploadTextareaComponent";
 import {
   TooltipComponent,
   CloudTitleComponent,
-  FileUploadComponent,
   CloudUpdateComponent
 } from "./../common/plotCommon/PlotComponent";
 import { InputAddonComponent } from "../common/analysisCommon/FormComponent";
@@ -24,15 +24,14 @@ import {
   handleFetchPostJson,
   handleFetchPut
 } from "../../request/request";
-import api from "../../fetch/cloudPlot";
 import cloudApi from "../../fetch/newCloudPlot";
 import { history } from "../../App";
 const aRe = /^(0|(0\.[0-9]?)|1)$/;
 const iRe = /^(0|([1-9][0-9]?)|100)$/;
-const eRe = /^(0|(0\.[0-9]{0,6})|[1-9][0-9]{0,2}\.[0-9]{0,6}|[1-9][0-9]{0,2}|1000)$/;
+const eRe =
+  /^(0|(0\.[0-9]{0,6})|[1-9][0-9]{0,2}\.[0-9]{0,6}|[1-9][0-9]{0,2}|1000)$/;
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-let timer = null;
 const tabEl = title => {
   return (
     <span>
@@ -85,16 +84,10 @@ const inputArr = [
 export default class VFDB extends Component {
   state = {
     tab: 0,
-    error: "",
     textarea: "",
     submitState: 0,
     updateState: 3,
-    sample_path: "",
-    cloudFile: false,
     plot_file_path: "",
-    uploadState: false,
-    isFontweight: false,
-    submitTxt: "提交分析",
     updateTxt: "更新分析",
     updateTitle: "您还未提交绘图，不可点击！",
 
@@ -131,21 +124,7 @@ export default class VFDB extends Component {
     }
   }
 
-  componentDidUpdate() {
-    if (this.state.cloudFile && this.props.args.path) {
-      this.setState(
-        {
-          cloudFile: false
-        },
-        () => {
-          this.boxFile(this.props.args.path);
-        }
-      );
-    }
-  }
-
   componentWillUnmount() {
-    clearTimeout(timer);
     sessionStorage.removeItem("vfd");
   }
 
@@ -165,7 +144,8 @@ export default class VFDB extends Component {
               data.output_demo.annotation,
               data.output_demo.compare,
               data.input_demo.path,
-              data.input_demo.show_data
+              data.input_demo.show_data,
+              type
             );
           }
         } else {
@@ -180,40 +160,6 @@ export default class VFDB extends Component {
           loading: false
         });
         message.error("获取数据失败！");
-      });
-  };
-
-  // 云端接口
-  boxFile = path => {
-    handleFetchPostJson(api.box_file, {
-      path
-    })
-      .then(({ data }) => {
-        if (data.code === 2000) {
-          this.setState(
-            {
-              submitState: 0,
-              uploadState: true,
-              isFontweight: true,
-              plot_file_path: path,
-              error: "文件上传成功！",
-              textarea: data.show_data.join("")
-            },
-            () => {
-              timer = setTimeout(() => {
-                this.setState({
-                  error: "",
-                  uploadState: false
-                });
-              }, 3000);
-            }
-          );
-        } else {
-          message.error(data.message);
-        }
-      })
-      .catch(err => {
-        message.error("获取失败！");
       });
   };
 
@@ -239,7 +185,6 @@ export default class VFDB extends Component {
         }
         this.setState({
           tab: 1,
-          submitState: 2,
           updateState: 2,
           loading: false,
           project_id: id,
@@ -255,7 +200,7 @@ export default class VFDB extends Component {
   };
 
   // 表格处理数据
-  tableData = (annotation, compare, path, show_data) => {
+  tableData = (annotation, compare, path, show_data, type) => {
     const annotationTable = dataReorganization(annotation);
     const compareTable = dataReorganization(compare);
     const tableObj =
@@ -264,9 +209,8 @@ export default class VFDB extends Component {
       {
         reSet: true,
         compareTable,
-        submitState: 0,
+        submitState: type == "default" ? 0 : 1,
         annotationTable,
-        isFontweight: false,
         plot_file_path: path,
         columns: tableObj.columns,
         dataSource: tableObj.data,
@@ -341,52 +285,6 @@ export default class VFDB extends Component {
     });
   };
 
-  // 本地上传
-  localUpload = (type, data) => {
-    if (type === "error") {
-      this.setState({
-        error: data
-      });
-    } else {
-      if (data.code === 2000) {
-        this.setState(
-          {
-            submitState: 0,
-            uploadState: true,
-            isFontweight: true,
-            error: "文件上传成功！",
-            plot_file_path: data.file_save_path,
-            textarea: data.show_data.join("")
-          },
-          () => {
-            timer = setTimeout(() => {
-              this.setState({
-                error: "",
-                uploadState: false
-              });
-            }, 3000);
-          }
-        );
-      } else {
-        this.setState({
-          error: data.message
-        });
-      }
-    }
-  };
-
-  // 文件上传选择
-  fileTab = index => {
-    if (index === 2) {
-      this.setState({
-        cloudFile: true
-      });
-      this.props.args.cloudFile(1);
-    } else if (index === 3) {
-      this.cardSample();
-    }
-  };
-
   // 图表调整
   inputFn = (type, value) => {
     if (type === "evalue") {
@@ -442,17 +340,9 @@ export default class VFDB extends Component {
 
   // 提交分析
   submitImg = () => {
-    const { submitState, plot_file_path } = this.state;
-    if (!storageFn("token")) {
-      this.props.args.showPopup(1);
-      return;
-    } else if (submitState) {
-      return;
-    }
-    if (!this.submitUpdate()) return;
+    const { plot_file_path } = this.state;
     this.setState({
-      submitState: 1,
-      submitTxt: "分析中..."
+      submitState: 2
     });
     handleFetchPostJson(cloudApi.VFDB, {
       data_file: plot_file_path,
@@ -474,7 +364,7 @@ export default class VFDB extends Component {
         }
         this.setState(
           {
-            submitState: 0,
+            submitState: 1,
             submitTxt: "提交分析"
           },
           () => {
@@ -534,19 +424,26 @@ export default class VFDB extends Component {
       });
   };
 
+  callBackFile = (obj, type) => {
+    if (type == obj) {
+      this.cardSample("default");
+    } else {
+      this.setState({
+        submitState: 0,
+        textarea: obj.show_data,
+        plot_file_path: obj.file_save_path
+      });
+    }
+  };
+
   render() {
     const {
       tab,
-      error,
       textarea,
-      submitTxt,
       updateTxt,
       updateTitle,
-      sample_path,
-      uploadState,
       submitState,
       updateState,
-      isFontweight,
       plot_file_path,
 
       reSet,
@@ -601,26 +498,19 @@ export default class VFDB extends Component {
             {/* 图表数据、图表调整头 */}
             <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
             {/* 文件上传 */}
-            <FileUploadComponent
+            <ReconstructionUploadTextareaComponent
               tab={tab}
-              error={error}
-              file_type="txt"
-              tableHide={true}
-              textarea={textarea}
-              submitTxt={submitTxt}
-              tooltipVisible={true}
-              fileTab={this.fileTab}
-              uploadState={uploadState}
-              sample_path={sample_path}
-              submitState={submitState}
-              dataSourceTitle="数据预览"
-              submitImg={this.submitImg}
-              isFontweight={isFontweight}
               plot_file_path={plot_file_path}
-              uploadCallback={this.localUpload}
-              tooltipTxt="下框仅展示部分上传数据"
+              show_data={textarea}
+              callBackFile={this.callBackFile}
+              submitState={submitState}
+              submitImg={this.submitImg}
+              args={this.props.args}
               acceptTypeArr={[".fas", ".fasta", ".faa"]}
+              acceptTypeTitle="fas、fasta、faa"
+              isSubmitTxt={true}
             />
+
             {/* 图表调整 */}
             <AdjustmentContainer tab={tab}>
               <Collapse

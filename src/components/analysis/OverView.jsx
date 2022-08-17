@@ -102,6 +102,7 @@ class OverView extends Component {
   render() {
     return (
       <div className="analysis-overView-container">
+        <div className="top-container">产品总览</div>
         <div className="overView-container">
           {this.state.list_data.map((item, index) => {
             return (
