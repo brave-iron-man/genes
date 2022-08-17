@@ -13,12 +13,12 @@ import {
   TooltipComponent,
   ChartWidthComponent,
   CloudTitleComponent,
-  FileUploadComponent,
   CustomColorComponent,
   DownloadMenuComponent,
   ThemeSetRotateComponent,
   MultiCheckedIconComponent
 } from "./../common/plotCommon/PlotComponent";
+import ReconstructionUploadTextareaComponent from "../common/plotCommon/ReconstructionUploadTextareaComponent";
 import { RadioWordwrap } from "../common/analysisCommon/FormComponent";
 import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
 import {
@@ -31,7 +31,6 @@ import cloudApi from "../../fetch/newCloudPlot";
 import $ from "jquery";
 import { history } from "../../App";
 const { Panel } = Collapse;
-let timer = null;
 let timerInput = null;
 const downloadArr = [
   {
@@ -64,15 +63,10 @@ const re = /^([0-9]{0,1}|10)$/;
 export default class IntCirEvoTree extends Component {
   state = {
     tab: 0,
-    error: "",
     textarea: "",
     submitState: 0,
     sample_path: "",
-    cloudFile: false,
     plot_file_path: "",
-    uploadState: false,
-    isFontweight: false,
-    submitTxt: "提交绘图",
 
     plotData: "",
 
@@ -160,23 +154,7 @@ export default class IntCirEvoTree extends Component {
     }
   }
 
-  componentDidUpdate() {
-    if (this.state.cloudFile && this.props.args.path) {
-      this.setState(
-        {
-          submitState: 0,
-          cloudFile: false,
-          plot_file_path: this.props.args.path
-        },
-        () => {
-          this.cloudFileFn(this.props.args.path, "data");
-        }
-      );
-    }
-  }
-
   componentWillUnmount() {
-    clearTimeout(timer);
     clearTimeout(timerInput);
     sessionStorage.removeItem("evoTree");
   }
@@ -196,7 +174,6 @@ export default class IntCirEvoTree extends Component {
             };
           }
           obj.submitState = 0;
-          obj.sample_path = data.path;
           this.setState(obj, () => {
             if (type === "default") {
               if (!data.plot_data || !data.plot_data.length || parseObj.error) {
@@ -215,44 +192,6 @@ export default class IntCirEvoTree extends Component {
       });
   };
 
-  // 云端接口
-  cloudFileFn = path => {
-    handleFetchPostJson(api.box_file, {
-      path
-    })
-      .then(({ data }) => {
-        let stateObj = {};
-        let disappear = {};
-        if (data.code === 2000) {
-          stateObj = {
-            uploadState: true,
-            isFontweight: true,
-            plot_file_path: path,
-            error: "文件上传成功！",
-            textarea: data.show_data[0]
-          };
-          disappear = {
-            error: "",
-            uploadState: false
-          };
-        } else {
-          stateObj = {
-            uploadState: false,
-            error: data.message
-          };
-        }
-        this.setState(stateObj, () => {
-          if (data.code !== 2000) return;
-          timer = setTimeout(() => {
-            this.setState(disappear);
-          }, 3000);
-        });
-      })
-      .catch(err => {
-        message.error("获取失败！");
-      });
-  };
-
   // 结果预览
   resultPreview = id => {
     handleFetchGet(`${cloudApi.CirclePhyTree}/${id}`)
@@ -262,7 +201,7 @@ export default class IntCirEvoTree extends Component {
           this.setState(
             {
               tab: 1,
-              submitState: 2,
+              submitState: 1,
               ...data.param_data,
               plotData: parseObj.data,
               plot_file_path: data.data_file.path,
@@ -285,77 +224,11 @@ export default class IntCirEvoTree extends Component {
       });
   };
 
-  // resizeFn = () => {
-  //   const { plotData } = this.state;
-  //   if (!plotData.nodes.length) return;
-  //   this.setState({
-  //     update: true,
-  //     width: this.container.clientWidth,
-  //     height: this.container.clientHeight
-  //   });
-  //   clearTimeout(timerResize);
-  //   timerResize = setTimeout(() => {
-  //     clearTimeout(timerResize);
-  //     if (this.state.update) {
-  //       this.draw();
-  //     }
-  //     this.setState({
-  //       update: false
-  //     });
-  //   }, 1000);
-  // };
-
   // 右侧图表数据、图表调整
   tabFn = index => {
     this.setState({
       tab: index
     });
-  };
-
-  // 本地上传
-  localUpload = (type, data) => {
-    if (type === "error") {
-      this.setState({
-        error: data
-      });
-    } else {
-      if (data.code === 2000) {
-        this.setState(
-          {
-            submitState: 0,
-            uploadState: true,
-            isFontweight: true,
-            error: "文件上传成功！",
-            textarea: data.show_data[0],
-            plot_file_path: data.file_save_path
-          },
-          () => {
-            timer = setTimeout(() => {
-              this.setState({
-                error: "",
-                uploadState: false
-              });
-            }, 3000);
-          }
-        );
-      } else {
-        this.setState({
-          error: data.message
-        });
-      }
-    }
-  };
-
-  // 文件上传选择
-  fileTab = index => {
-    if (index === 2) {
-      this.setState({
-        cloudFile: true
-      });
-      this.props.args.cloudFile(1);
-    } else if (index === 3) {
-      this.sampleFn("default");
-    }
   };
 
   // 选择类
@@ -372,7 +245,6 @@ export default class IntCirEvoTree extends Component {
       obj[name] = value;
     }
     this.setState(obj, () => {
-      // this.draw();
       this.updateFn();
     });
   };
@@ -389,7 +261,6 @@ export default class IntCirEvoTree extends Component {
         topShapeArr
       },
       () => {
-        // this.draw();
         this.updateFn();
       }
     );
@@ -454,7 +325,6 @@ export default class IntCirEvoTree extends Component {
           },
           () => {
             this.updateFn();
-            // this.draw();
           }
         );
         $(el).colpickHide();
@@ -466,7 +336,6 @@ export default class IntCirEvoTree extends Component {
   draw = () => {
     const {
       plotData,
-
       topColor,
       treeWidth,
       topShapeArr,
@@ -769,38 +638,20 @@ export default class IntCirEvoTree extends Component {
 
   // 保存参数
   saveArg = () => {
-    const {
-      tab,
-      error,
-      textarea,
-      plotData,
-      submitTxt,
-      cloudFile,
-      submitState,
-      sample_path,
-      uploadState,
-      isFontweight,
-      plot_file_path,
-      ...other
-    } = this.state;
+    const { tab, textarea, plotData, submitState, plot_file_path, ...other } =
+      this.state;
     return other;
   };
 
   // 提交分析
   submitImg = () => {
-    const { submitState, plot_file_path } = this.state;
-    if (!storageFn("token")) {
-      this.props.args.showPopup(1);
-      return;
-    } else if (submitState) {
-      return;
-    } else if (!plot_file_path) {
+    const { plot_file_path } = this.state;
+    if (!plot_file_path) {
       message.warning("请上传数据文件！");
       return;
     }
     this.setState({
-      submitState: 1,
-      submitTxt: "绘图中..."
+      submitState: 2
     });
 
     handleFetchPostJson(cloudApi.CirclePhyTree, {
@@ -834,8 +685,7 @@ export default class IntCirEvoTree extends Component {
         }
         this.setState(
           {
-            submitTxt: "提交绘图",
-            submitState: data.code === 2000 ? 2 : 0
+            submitState: data.code === 2000 ? 1 : 0
           },
           () => {
             if (data.code === 2000) {
@@ -844,7 +694,7 @@ export default class IntCirEvoTree extends Component {
           }
         );
       })
-      .catch(err => {
+      .catch(() => {
         message.error("提交失败！");
         this.setState({
           submitState: 0
@@ -854,9 +704,7 @@ export default class IntCirEvoTree extends Component {
 
   // 改变状态
   callbackFn = params => {
-    handleFetchPostJson(api.callback, params)
-      .then(() => {})
-      .catch(err => {});
+    handleFetchPostJson(api.callback, params).then(() => {});
   };
 
   // 更新
@@ -881,16 +729,23 @@ export default class IntCirEvoTree extends Component {
       });
   };
 
+  callBackFile = (obj, type) => {
+    if (type == obj) {
+      this.sampleFn("default");
+    } else {
+      this.setState({
+        submitState: 0,
+        textarea: obj.show_data,
+        plot_file_path: obj.file_save_path
+      });
+    }
+  };
+
   render() {
     const {
       tab,
-      error,
       textarea,
-      submitTxt,
-      sample_path,
-      uploadState,
       submitState,
-      isFontweight,
       plot_file_path,
 
       topColor,
@@ -943,26 +798,19 @@ export default class IntCirEvoTree extends Component {
             {/* 图表数据、图表调整头 */}
             <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
             {/* 文件上传 */}
-            <FileUploadComponent
+
+            <ReconstructionUploadTextareaComponent
               tab={tab}
-              error={error}
-              file_type="txt"
-              tableHide={true}
-              textarea={textarea}
-              submitTxt={submitTxt}
-              tooltipVisible={true}
-              fileTab={this.fileTab}
-              uploadState={uploadState}
-              sample_path={sample_path}
-              submitState={submitState}
-              dataSourceTitle="数据预览"
-              submitImg={this.submitImg}
-              isFontweight={isFontweight}
               plot_file_path={plot_file_path}
-              uploadCallback={this.localUpload}
-              tooltipTxt="下框仅展示部分上传数据"
+              show_data={textarea}
+              callBackFile={this.callBackFile}
+              submitState={submitState}
+              submitImg={this.submitImg}
+              args={this.props.args}
               acceptTypeArr={[".tre", ".nwk"]}
+              acceptTypeTitle="tre、tre"
             />
+
             {/* 图表调整 */}
             <AdjustmentContainer tab={tab}>
               <Collapse

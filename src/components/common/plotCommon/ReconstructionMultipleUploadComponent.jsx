@@ -587,7 +587,7 @@ class ReconstructionMultipleUploadComponent extends Component {
           );
         })}
 
-        <div className="submit-box">
+        <div className="submit-box" style={{ paddingBottom: "20px" }}>
           <YunbeiCountContainer args={args} />
           {submitState === 0 && (
             <div

@@ -45,7 +45,7 @@ class ReconstructionUploadComponent extends Component {
 
   componentDidMount() {
     handleFetchGet(cloudApi[location.pathname.split("/")[2]]).then(res => {
-      if (res.data.code === 2000) {
+      if (res.data.code === 2000 || res.status == 200) {
         if (res.data.data) {
           this.setState({
             downdloadUrl: res.data.data.data_path
@@ -67,6 +67,16 @@ class ReconstructionUploadComponent extends Component {
                 this.setState({
                   downdloadUrl: res.data.file_data.data_path
                 });
+              } else {
+                if (res.data.sample_filepath) {
+                  this.setState({
+                    downdloadUrl: res.data.sample_filepath
+                  });
+                } else {
+                  this.setState({
+                    downdloadUrl: res.data.sample_file_path
+                  });
+                }
               }
             }
           }
@@ -395,7 +405,7 @@ class ReconstructionUploadComponent extends Component {
           />
         </div>
         {/* 提交绘图 */}
-        <div className="submit-box">
+        <div className="submit-box" style={{ paddingBottom: "20px" }}>
           <YunbeiCountContainer args={args} />
           {submitState === 0 && (
             <div
