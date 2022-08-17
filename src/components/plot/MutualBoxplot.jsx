@@ -10,14 +10,14 @@ import "echarts/extension/dataTool";
 import {
   columnsData,
   storageFn,
-  storageDel,
   rotate,
   download,
   fontSizeArr
 } from "../../utils/utils";
+import { setItem, getItem, removeItem } from "../../utils/tableMethods";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
-import UploadfileComponent from "../common/plotCommon/UploadfileComponent";
+import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
 import {
   AdjustmentContainer,
   ItemListContainer
@@ -39,7 +39,6 @@ import "../../style/mutualBoxplot";
 const { Option } = Select;
 let myEcharts = null, // echarts实例
   options = {}, //echarts参数
-  timer = null, //定时器
   dataEcharts = [], // 绘图数据、异常值、x轴的label
   typeArr = ["v", "h"], // 图表类型
   otherEchartsData = [],
@@ -118,56 +117,43 @@ export default class MutualBoxplot extends Component {
   constructor(props) {
     super(props);
     // 绘图参数
-    let plot = JSON.parse(storageFn("plotMB"));
     this.state = {
-      downloadUrl: "",
-      cloudFile: false,
-      previewBool: false, // 判断是不是新的项目
-      plotTitle: "交互盒形图", //图形title
-      // plotTitle: plot ? plot.other.plotTitle : "交互盒形图", //图形title
-      tabMB: storageFn("tabMB") ? Number(storageFn("tabMB")) : 0, //图表切换0：图表数据，1：图表调整
-      submitState: plot ? plot.other.submitState : 0, //提交绘图0：提交，2：禁止提交
-      fileState: plot ? plot.other.fileSate : 0, //上传文件类型状态1：本地，2：云端，3：示例
-      select: false, //上传文件下拉true：显示，false：隐藏
-      graphState: plot ? plot.other.graphState : false, //图表设置
-      themeState: plot ? plot.other.themeState : false, //主标题设置
-      xaxisState: plot ? plot.other.xaxisState : false, //X轴设置
-      yaxisState: plot ? plot.other.yaxisState : false, //Y轴设置
+      tab: 0, //图表切换0：图表数据，1：图表调整
+      submitState: 0, //提交绘图0：提交，2：禁止提交
+      graphState: false, //图表设置
+      themeState: false, //主标题设置
+      xaxisState: false, //X轴设置
+      yaxisState: false, //Y轴设置
       uploadState: false, //文件上传成功
-      error: "", //文件上传错误
-      data: plot ? plot.other.data : [], //表格内容
-      columns: plot ? plot.other.columns : [], //表格头部
-      echartsData: plot ? plot.other.echartsData : [], //绘图数据
-      echartsLabel: plot ? plot.other.echartsLabel : [], //坐标轴label
-      plot_file_path: plot ? plot.other.plot_file_path : "", //文件路径
-      saveAsImage: plot ? plot.other.saveAsImage : false, //显示下载icon
-      submitTxt: "提交绘图",
-      color: plot ? plot.submit.color : "first_color", //图表颜色
-      type: plot ? plot.submit.type : "v", //图表类型
-      show_outlier: plot ? plot.submit.show_outlier : "TRUE", //显示异常值
-      show_legend: plot ? plot.submit.show_legend : "TRUE", //显示图注
-      legend_pos: plot ? plot.submit.legend_pos : "bottom", //图注位置;默认right;
-      maintitle: plot ? plot.submit.maintitle : "", //主标题
-      maintitle_font: plot ? plot.submit.maintitle_font : "Arial", //主标题字体
-      maintitle_fontsize: plot ? plot.submit.maintitle_fontsize : "14", //主标题字体大小
-      maintitle_color: plot ? plot.submit.maintitle_color : "#666666", //主标题字体颜色
-      maintitle_colorrgb: plot
-        ? plot.other.maintitle_colorrgb
-        : "RGB(102, 102, 102)", //主标题字体颜色rgb
-      x_axis_title: plot ? plot.submit.x_axis_title : "", //
-      x_axis_font: plot ? plot.submit.x_axis_font : "Arial", //X轴字体
-      x_axis_fontsize: plot ? plot.submit.x_axis_fontsize : "14", //X轴字体大小
-      x_axis_rotate: plot ? plot.submit.x_axis_rotate : "0", //X轴文字旋转角度
-      x_axis_color: plot ? plot.submit.x_axis_color : "#666666", //X轴字体颜色
-      x_axis_colorrgb: plot ? plot.other.x_axis_colorrgb : "RGB(102, 102, 102)", //X轴字体颜色rgb
-      y_axis_title: plot ? plot.submit.y_axis_title : "", //
-      y_axis_font: plot ? plot.submit.y_axis_font : "Arial", //Y轴字体
-      y_axis_fontsize: plot ? plot.submit.y_axis_fontsize : "14", //Y轴字体大小
-      y_axis_color: plot ? plot.submit.y_axis_color : "#666666", //Y轴字体颜色
-      y_axis_colorrgb: plot ? plot.other.y_axis_colorrgb : "RGB(102, 102, 102)", //Y轴字体颜色rgb
-      project_id: plot ? plot.other.project_id : "", //项目ID
-      chartOpen: plot ? plot.other.chartOpen : false, //判断是否提交绘图
-      isFontweight: false,
+      data: [], //表格内容
+      columns: [], //表格头部
+      echartsData: [], //绘图数据
+      echartsLabel: [], //坐标轴label
+      plot_file_path: "", //文件路径
+      saveAsImage: false, //显示下载icon
+      color: "first_color", //图表颜色
+      type: "v", //图表类型
+      show_outlier: "TRUE", //显示异常值
+      show_legend: "TRUE", //显示图注
+      legend_pos: "bottom", //图注位置;默认right;
+      maintitle: "", //主标题
+      maintitle_font: "Arial", //主标题字体
+      maintitle_fontsize: "14", //主标题字体大小
+      maintitle_color: "#666666", //主标题字体颜色
+      maintitle_colorrgb: "RGB(102, 102, 102)", //主标题字体颜色rgb
+      x_axis_title: "", //
+      x_axis_font: "Arial", //X轴字体
+      x_axis_fontsize: "14", //X轴字体大小
+      x_axis_rotate: "0", //X轴文字旋转角度
+      x_axis_color: "#666666", //X轴字体颜色
+      x_axis_colorrgb: "RGB(102, 102, 102)", //X轴字体颜色rgb
+      y_axis_title: "", //
+      y_axis_font: "Arial", //Y轴字体
+      y_axis_fontsize: "14", //Y轴字体大小
+      y_axis_color: "#666666", //Y轴字体颜色
+      y_axis_colorrgb: "RGB(102, 102, 102)", //Y轴字体颜色rgb
+      project_id: "", //项目ID
+      chartOpen: false, //判断是否提交绘图
       maintitleFont: [
         { name: "Arial", value: "Arial" },
         { name: "Times New Roman", value: "Times New Roman" },
@@ -179,66 +165,92 @@ export default class MutualBoxplot extends Component {
         { name: "黑体", value: "SimHei" }
       ]
     };
-
-    // 防止组件未挂载完就触发setState
-    this.ready = true;
-    this.documentReady = false;
   }
 
   componentDidMount() {
-    // 刷新是调用调用原来的数据
-    if (storageFn("plotMB") && storageFn("token")) {
-      this.echartsFn();
-      this.colorSelectWrap();
-    } else {
-      if (this.props.location.state) {
-        this.barPlotYun(this.props.location.state.path, true);
-      } else {
-        this.sampleFn();
-        this.colorSelectWrap();
-      }
-    }
-
-    // 判断点击事件发生在区域外的两个条件：
-    // 1.点击事件的对象不是目标区域本身
-    // 2.事件对象不是目标区域的子元素
-    $(document).mouseup(e => {
-      var popSelect = $(".upload-item2"),
-        popBtn = $(".upload-btn");
-      if (
-        !popSelect.is(e.target) &&
-        popSelect.has(e.target).length === 0 &&
-        !popBtn.is(e.target) &&
-        popBtn.has(e.target).length === 0
-      ) {
-        if (this.documentReady) {
-          this.setState({
-            select: false
-          });
-        }
-      }
-    });
-  }
-
-  componentDidUpdate() {
-    if (this.state.cloudFile && this.props.args.path) {
+    if (getItem("MutuBoxPlot")) {
       this.setState(
         {
-          cloudFile: false
+          updateState: 2,
+          ...getItem("MutuBoxPlot").submit,
+          ...getItem("MutuBoxPlot").other
         },
         () => {
-          this.barPlotYun(this.props.args.path);
+          this.echartsFn();
         }
       );
+    } else {
+      if (this.props.location.state) {
+        let project_id = this.props.location.state.project_id;
+        this.previewData(project_id);
+      } else {
+        this.sampleFn();
+      }
     }
+    this.colorSelectWrap();
   }
 
+  previewData = project_id => {
+    handleFetchGet(
+      `${cloudApi[location.pathname.split("/")[2]]}/${project_id}`
+    ).then(res => {
+      if (res.data.code === 2000) {
+        let resource = res.data.result_list[0],
+          param_data = res.data.result_list[1].para_list;
+        this.setState({
+          project_id: project_id
+        });
+        this.barPlotYun(resource.return_data_path, param_data);
+      } else {
+        message.warning(res.data.message);
+      }
+    });
+  };
+
+  //通过路径获取数据
+  barPlotYun = (path, param_data) => {
+    handleFetchPostJson(api.mutubox_yun, { yun_data_path: path }).then(res => {
+      if (res.data.code === 2000) {
+        var data = columnsData(res.data);
+        otherEchartsData = res.data.plot_data.box_data;
+        otherEchartsLabel = res.data.plot_data.header_data;
+        let params = {
+          chartOpen: true,
+          submitState: 1,
+          saveAsImage: true,
+          series: res.data.plot_data.serials,
+          categories: res.data.plot_data.category,
+          echartsLabel: otherEchartsLabel.length
+            ? otherEchartsLabel
+            : this.state.echartsLabel,
+          echartsData: otherEchartsData.length
+            ? otherEchartsData
+            : this.state.echartsData
+        };
+        param_data.forEach(item => {
+          params[item.en_name] = item.value;
+        });
+
+        this.setState(
+          {
+            ...params,
+            data: data.data,
+            columns: data.columns,
+            tab: 1,
+            plot_file_path: res.data.sample_filepath
+          },
+          () => {
+            this.saveArg();
+            this.echartsFn();
+            this.colorSelectWrap();
+          }
+        );
+      }
+    });
+  };
+
   componentWillUnmount() {
-    storageDel("tabMB");
-    storageDel("plotMB");
-    this.ready = false;
-    clearTimeout(timer);
-    this.documentReady = false;
+    removeItem("MutuBoxPlot");
   }
 
   colorSelectWrap = () => {
@@ -477,111 +489,25 @@ export default class MutualBoxplot extends Component {
     };
 
     myEcharts.setOption(options);
-    // echarts自适应
     window.onresize = myEcharts.resize;
-    // 下面写法可以让多个图例自适应
-    // window.onresize = function(){
-    //     myEcharts.resize();
-    // }
-  };
-
-  //通过路径获取数据
-  barPlotYun = (path, type) => {
-    handleFetchPostJson(api.mutubox_yun, { yun_data_path: path }).then(res => {
-      if (res.data.code === 2000) {
-        if (this.ready) {
-          var data = columnsData(res.data);
-          otherEchartsData = res.data.plot_data.box_data;
-          otherEchartsLabel = res.data.plot_data.header_data;
-          let params = type
-            ? {
-                tabMB: 1,
-                project_id: "",
-                chartOpen: true,
-                submitState: 1,
-                saveAsImage: true,
-                plotTitle: "交互盒形图",
-                series: res.data.plot_data.serials,
-                categories: res.data.plot_data.category,
-                echartsLabel: otherEchartsLabel.length
-                  ? otherEchartsLabel
-                  : this.state.echartsLabel,
-                echartsData: otherEchartsData.length
-                  ? otherEchartsData
-                  : this.state.echartsData
-              }
-            : {
-                submitState: 0
-              };
-          type &&
-            this.props.location.state &&
-            this.props.location.state.params.forEach(item => {
-              params[item.en_name] = item.value;
-            });
-
-          this.setState(
-            {
-              ...params,
-              data: data.data,
-              uploadState: true,
-              columns: data.columns,
-              plot_file_path: res.data.sample_filepath,
-              isFontweight: true,
-              error: "文件上传成功"
-            },
-            () => {
-              timer = setTimeout(() => {
-                this.setState({
-                  error: "",
-                  uploadState: false
-                });
-              }, 3000);
-              if (type) {
-                storageFn("tabMB", 1);
-                this.colorSelectWrap();
-                this.echartsFn();
-              }
-            }
-          );
-        }
-      }
-    });
   };
 
   //示例文件
-  sampleFn = index => {
+  sampleFn = () => {
     handleFetchGet(cloudApi.MutuBoxPlot).then(res => {
       if (res.data.code === 2000) {
-        if (this.ready) {
-          var data = columnsData(res.data);
-          this.setState({
-            error: "",
-            downloadUrl: res.data.sample_filepath,
-            submitState: 0,
-            data: data.data,
-            columns: data.columns,
-            plot_file_path: res.data.sample_filepath,
-            isFontweight: index === 3 ? true : false
-          });
-          otherEchartsData = res.data.plot_data.box_data;
-          otherEchartsLabel = res.data.plot_data.header_data;
-          if (index !== 3) {
-            this.setState(
-              {
-                echartsData: res.data.plot_data.box_data,
-                echartsLabel: res.data.plot_data.header_data
-              },
-              () => {
-                this.echartsFn();
-              }
-            );
-          }
-        }
-      } else {
+        var data = columnsData(res.data);
         this.setState({
-          downloadUrl: "",
-          error: (res && res.data && res.data.message) || "示例文件出错啦"
+          submitState: 0,
+          data: data.data,
+          columns: data.columns,
+          plot_file_path: res.data.sample_filepath,
+          echartsData: res.data.plot_data.box_data,
+          echartsLabel: res.data.plot_data.header_data
         });
+        otherEchartsData = res.data.plot_data.box_data;
+        otherEchartsLabel = res.data.plot_data.header_data;
+        this.echartsFn();
       }
     });
   };
@@ -589,35 +515,7 @@ export default class MutualBoxplot extends Component {
   // 图标数据
   tabFn = index => {
     this.setState({
-      tabMB: index
-    });
-    storageFn("tabMB", index.toString());
-  };
-
-  //选择上传方式
-  fileTab = index => {
-    if (!storageFn("token") && index !== 3) {
-      return;
-    } else if (index === 3) {
-      this.sampleFn(index);
-    }
-    if (index === 2) {
-      this.props.args.cloudFile(1);
-      this.setState({
-        cloudFile: true
-      });
-    }
-    this.setState({
-      fileState: index,
-      select: false
-    });
-  };
-
-  // 显示上传文件下拉
-  showUpload = () => {
-    this.setState({
-      select: this.state.select ? false : true,
-      error: ""
+      tab: index
     });
   };
 
@@ -725,7 +623,6 @@ export default class MutualBoxplot extends Component {
 
   //主题标题
   themeFn = e => {
-    // e.persist();
     let val = e.target.value;
     if (val.length <= 12) {
       this.setState(
@@ -905,13 +802,12 @@ export default class MutualBoxplot extends Component {
     var plotparams = {
       submit: this.paramsFn(),
       other: {
+        tab: this.state.tab,
         data: this.state.data,
         columns: this.state.columns,
         chartOpen: this.state.chartOpen,
         echartsData: this.state.echartsData,
         echartsLabel: this.state.echartsLabel,
-        plotTitle: this.state.plotTitle,
-        fileState: this.state.fileState,
         graphState: this.state.graphState,
         themeState: this.state.themeState,
         otherSeries: this.state.otherSeries,
@@ -926,17 +822,11 @@ export default class MutualBoxplot extends Component {
         plot_file_path: this.state.plot_file_path
       }
     };
-    storageFn("plotMB", JSON.stringify(plotparams));
+    setItem("MutuBoxPlot", plotparams);
   };
 
   //提交绘图
   submitImg = () => {
-    if (!storageFn("token")) {
-      this.props.args.showPopup(1);
-      return;
-    } else if (this.state.submitState) {
-      return;
-    }
     this.setState(
       {
         echartsLabel: otherEchartsLabel.length
@@ -945,134 +835,59 @@ export default class MutualBoxplot extends Component {
         echartsData: otherEchartsData.length
           ? otherEchartsData
           : this.state.echartsData,
-        plotTitle: "交互盒形图",
         saveAsImage: true,
-        submitState: 1,
-        previewBool: true,
-        project_id: "",
+        submitState: 2,
         chartOpen: true,
-        tabMB: 1
+        tab: 1
       },
       () => {
-        storageFn("tabMB", 1);
+        this.updateFn("submit");
         this.echartsFn();
-        this.updateFn();
       }
     );
   };
 
   //更新绘图
-  updateFn = () => {
-    var params;
-    if (this.state.project_id) {
+  updateFn = type => {
+    let params;
+    if (type == "submit") {
+      params = this.paramsFn();
+    } else {
       params = Object.assign(this.paramsFn(), {
         project_id: this.state.project_id
       });
-    } else if (
-      !this.state.previewBool &&
-      this.props.location.state &&
-      this.props.location.state.project_id
-    ) {
-      params = Object.assign(this.paramsFn(), {
-        project_id:
-          this.props.location.state && this.props.location.state.project_id
-      });
-    } else {
-      params = this.paramsFn();
     }
     handleFetchPostJson(cloudApi.MutuBoxPlot, params).then(res => {
       if (res.data.code === 2000) {
-        this.saveArg();
-        this.setState({
-          project_id: res.data.project_id
-        });
+        this.setState(
+          {
+            project_id: res.data.project_id,
+            submitState: 1
+          },
+          () => {
+            this.saveArg();
+          }
+        );
       } else {
         message.error(res.data.message);
       }
     });
   };
 
+  callBackFile = (obj, type) => {
+    if (type == obj) {
+      this.sampleFn();
+    } else {
+      this.setState({
+        submitState: 0,
+        dataSource: obj.data,
+        columns: obj.columns,
+        plot_file_path: obj.file_save_path
+      });
+    }
+  };
+
   render() {
-    this.documentReady = true;
-    // 本地文件上传
-    const uploadProps = {
-      showUploadList: false,
-      accept: ".txt, .csv, .tsv",
-      beforeUpload: file => {
-        var arr = [".txt", ".tsv", ".csv"];
-        var name = file.name.substr(file.name.length - 4);
-        if (arr.indexOf(name) === -1) {
-          this.setState({
-            error: "文件格式不正确！"
-          });
-          return false;
-        } else if (file.size / 1024 / 1024 > 50) {
-          this.setState({
-            error: "文件最大不超过50M！"
-          });
-          return false;
-        }
-      },
-      onError(err) {
-        this.setState({
-          error: "文件上传失败"
-        });
-      },
-      customRequest: ({ file, onError }) => {
-        handleFetchGet(api.storage).then(res => {
-          if (res.data.code === 2000) {
-            let storage =
-              res.data.storage.indexOf("M") !== -1
-                ? res.data.storage.replace(/M/, "") / 1024
-                : Number(res.data.storage.replace(/G/, ""));
-            let storageAll = Number(res.data.total_storage.replace(/G/, ""));
-            if (storage + 0.2 + file.size / 1024 / 1024 <= storageAll) {
-              const formData = new FormData();
-              formData.append("localfile", file);
-              handleFetchPostJson(api.mutubox_local, formData)
-                .then(res => {
-                  if (res.data.code === 2000) {
-                    if (this.ready) {
-                      var data = columnsData(res.data);
-                      otherEchartsData = res.data.plot_data.box_data;
-                      otherEchartsLabel = res.data.plot_data.header_data;
-                      this.setState(
-                        {
-                          submitState: 0,
-                          uploadState: true,
-                          data: data.data,
-                          columns: data.columns,
-                          plot_file_path: res.data.local_filepath,
-                          isFontweight: true,
-                          error: "文件上传成功",
-                          project_id: ""
-                        },
-                        () => {
-                          timer = setTimeout(() => {
-                            this.setState({
-                              error: "",
-                              uploadState: false
-                            });
-                          }, 3000);
-                        }
-                      );
-                    }
-                  } else {
-                    this.setState({
-                      error:
-                        (res && res.data && res.data.message) ||
-                        "文件格式有问题，请重新上传！"
-                    });
-                  }
-                })
-                .catch(onError);
-            } else {
-              message.error("存储空间已达上限！");
-            }
-          }
-        });
-      }
-    };
     return (
       <div className="plot mutual-boxplot">
         <div className="plot-content">
@@ -1094,30 +909,21 @@ export default class MutualBoxplot extends Component {
           {/* 右侧内容 */}
           <div className="plot-content-item2">
             {/* 图表头部切换 */}
-            <ChartTitleComponent tabFn={this.tabFn} tab={this.state.tabMB} />
+            <ChartTitleComponent tabFn={this.tabFn} tab={this.state.tab} />
 
             {/* 文件上传 */}
-            <UploadfileComponent
-              tab={this.state.tabMB}
-              downloadUrl={this.state.downloadUrl}
+            <ReconstructionUploadComponent
+              tab={this.state.tab}
               plot_file_path={this.state.plot_file_path}
-              showUpload={this.showUpload}
-              select={this.state.select}
-              fileTab={this.fileTab}
-              uploadProps={uploadProps}
-              fileState={this.state.fileState}
-              uploadState={this.state.uploadState}
-              error={this.state.error}
+              callBackFile={this.callBackFile}
               columns={this.state.columns}
               data={this.state.data}
               submitState={this.state.submitState}
-              submitTxt={this.state.submitTxt}
               submitImg={this.submitImg}
-              isFontweight={this.state.isFontweight}
-              isElse={true}
+              args={this.props.args}
             />
 
-            <AdjustmentContainer tab={this.state.tabMB}>
+            <AdjustmentContainer tab={this.state.tab}>
               <ul className="tab-right-ul">
                 <ChartSet
                   graphState={this.state.graphState}

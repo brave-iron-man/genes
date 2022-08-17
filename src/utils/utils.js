@@ -70,19 +70,6 @@ export const folder = /^[a-zA-Z0-9-_\u4e00-\u9fa5\.]+$/;
 export const forbidFile =
   /\.(php|php3|php5|phtml|asp|aspx|ascx|jsp|cfm|cfc|pl|bat|exe|dll|cgi|reg)$/i;
 
-// 交互图形router's name
-export const interacteRouter = [
-  "BarPlot",
-  "PiePlot",
-  "VennPlot",
-  "ChordPlot",
-  "NetWorkPlot",
-  "MutuBoxPlot",
-  "ScatterPlot",
-  "InteAbundancePlot",
-  "InteStripBarplot"
-];
-
 //保留两位小数
 export const keepTwoDec = dot => {
   dot = dot.toString();
@@ -570,7 +557,8 @@ export const fontFatherArr = {
   富集分析: "icon-enrichment1",
   降维分析: "icon-cca",
   韦恩图: "icon-venn",
-  Circos图: "icon-circos"
+  Circos图: "icon-circos",
+  差异分析: "icon-circos"
 };
 
 export const fontFamilyImgArr = [];

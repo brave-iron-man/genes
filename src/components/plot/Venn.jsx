@@ -1,15 +1,11 @@
 import React, { Component } from "react";
 import { Input, Icon, Select, message } from "antd";
 import ExportJsonExcel from "js-export-excel";
-import {
-  columnsData,
-  storageFn,
-  storageDel,
-  fontSizeArr
-} from "../../utils/utils";
+import { columnsData, storageFn, fontSizeArr } from "../../utils/utils";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
-import UploadfileComponent from "../common/plotCommon/UploadfileComponent";
+import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
+import { setItem, getItem, removeItem } from "../../utils/tableMethods";
 import { handleFetchPostJson, handleFetchGet } from "../../request/request";
 import {
   AdjustmentContainer,
@@ -104,25 +100,16 @@ export default class Venn extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      downloadUrl: "",
-      cloudFile: false,
-      previewBool: false,
-      plotTitle: "韦恩图", //图形title
-      tab: -1, //图表切换0：图表数据，1：图表调整
+      tab: 0, //图表切换0：图表数据，1：图表调整
       submitState: 0, //提交绘图0：提交，2：禁止提交
-      fileState: 0, //上传文件类型状态1：本地，2：云端，3：示例
-      select: false, //上传文件下拉true：显示，false：隐藏
       graphState: false, //图表设置
       themeState: false, //主标题设置
       xaxisState: false, //X轴设置
-      uploadState: false, //文件上传成功
-      error: "", //文件上传错误
       columns: [], //表格头部
       data: [], //表格内容
       series: [], //
       otherSeries: [], //
       plot_file_path: "", //文件路径
-      submitTxt: "提交绘图",
       plot_style: "classic", //图表样式
       class_font: "Arial", //类别字体
       class_fontsize: "12", //类别字号
@@ -157,30 +144,21 @@ export default class Venn extends Component {
         "rgba(255, 117, 0)",
         "rgba(192, 152, 83)"
       ],
-      isFontweight: false
+      chartOpen: false
     };
 
-    // 防止组件未挂载完就触发setState
-    this.ready = true;
-    this.documentReady = false;
-    this.timer = null; //定时器
     this.chartInstance = null; //绘图实例
     this.chartPlot = "successed"; //绘图成功
     this.fontIndex = 0; //类别标签字体index
     this.fillIndex = 0; //类别标签填充色index
-    this.chartOpen = false; //图表调整
   }
 
   componentDidMount() {
-    this.setState({
-      tab: storageFn("tab") ? Number(storageFn("tab")) : 0
-    });
     // 刷新是调用调用原来的数据
-    if (storageFn("plot")) {
-      var plot = JSON.parse(storageFn("plot"));
+    if (getItem("VennPlot")) {
+      var plot = getItem("VennPlot");
       this.fontIndex = plot.noState.fontIndex;
       this.fillIndex = plot.noState.fillIndex;
-      this.chartOpen = plot.noState.chartOpen;
       this.setState(
         {
           ...plot.submit,
@@ -193,54 +171,33 @@ export default class Venn extends Component {
       );
     } else {
       if (this.props.location.state) {
-        this.barPlotYun(this.props.location.state.path, true);
+        let project_id = this.props.location.state.project_id;
+        this.setState({ project_id: project_id });
+        this.previewData(project_id);
       } else {
         this.sampleFn();
         this.colorSelectWrap();
       }
     }
+  }
 
-    // 判断点击事件发生在区域外的两个条件：
-    // 1.点击事件的对象不是目标区域本身
-    // 2.事件对象不是目标区域的子元素
-    $(document).mouseup(e => {
-      var popSelect = $(".upload-item2"),
-        popBtn = $(".upload-btn");
-      if (
-        !popSelect.is(e.target) &&
-        popSelect.has(e.target).length === 0 &&
-        !popBtn.is(e.target) &&
-        popBtn.has(e.target).length === 0
-      ) {
-        if (this.documentReady) {
-          this.setState({
-            select: false
-          });
-        }
+  previewData = project_id => {
+    handleFetchGet(
+      `${cloudApi[location.pathname.split("/")[2]]}/${project_id}`
+    ).then(res => {
+      if (res.data.code === 2000) {
+        let resource = res.data.result_list[0],
+          param_data = res.data.result_list[1].para_list;
+        this.barPlotYun(resource.return_data_path, param_data);
+      } else {
+        message.warning(res.data.message);
       }
     });
-  }
-
-  componentDidUpdate() {
-    if (this.state.cloudFile && this.props.args.path) {
-      this.setState(
-        {
-          cloudFile: false
-        },
-        () => {
-          this.barPlotYun(this.props.args.path);
-        }
-      );
-    }
-  }
+  };
 
   componentWillUnmount() {
-    storageDel("tab");
-    storageDel("plot");
-    this.ready = false;
-    this.documentReady = false;
+    removeItem("VennPlot");
     this.chartInstance = null;
-    clearTimeout(this.timer);
   }
 
   //绘图venn
@@ -350,100 +307,68 @@ export default class Venn extends Component {
   };
 
   //通过路径获取数据
-  barPlotYun = (path, type) => {
+  barPlotYun = (path, param_data) => {
     handleFetchPostJson(api.vennplot_yun, { yun_data_path: path }).then(res => {
       if (res.data.code === 2000) {
-        if (this.ready) {
-          var data = columnsData(res.data);
-          var arr = [];
-          res.data.plot_data.forEach(val => {
-            arr.push(val.name);
-          });
-          let params = type
-            ? {
-                tab: 1,
-                project_id: "",
-                submitState: 1,
-                plotTitle: "韦恩图",
-                series: res.data.plot_data.serials
-              }
-            : {
-                submitState: 0
-              };
-          type &&
-            this.props.location.state &&
-            this.props.location.state.params.forEach(item => {
-              params[item.en_name] = item.value;
-            });
-          this.setState(
-            {
-              ...params,
-              data: data.data,
-              uploadState: true,
-              labelOtherArr: arr,
-              columns: data.columns,
-              plot_file_path: res.data.sample_filepath,
-              isFontweight: true,
-              otherSeries: res.data.plot_data,
-              error: "文件上传成功"
-            },
-            () => {
-              this.timer = setTimeout(() => {
-                this.setState({
-                  error: "",
-                  uploadState: false
-                });
-              }, 3000);
-              if (type) {
-                this.chartOpen = true;
-                this.colorSelectWrap();
-                this.vennFn();
-                this.updateFn();
-              }
-            }
-          );
-        }
+        var data = columnsData(res.data);
+        var arr = [];
+        res.data.plot_data.forEach(val => {
+          arr.push(val.name);
+        });
+        let params = {
+          tab: 1,
+          submitState: 1,
+          series: res.data.plot_data.serials
+        };
+        param_data.forEach(item => {
+          params[item.en_name] = item.value;
+        });
+
+        this.setState(
+          {
+            chartOpen: true,
+            ...params,
+            data: data.data,
+            labelOtherArr: arr,
+            columns: data.columns,
+            plot_file_path: res.data.sample_filepath,
+            otherSeries: res.data.plot_data
+          },
+          () => {
+            this.colorSelectWrap();
+            this.vennFn();
+            this.updateFn();
+          }
+        );
       }
     });
   };
   //示例文件
-  sampleFn = index => {
+  sampleFn = () => {
     handleFetchGet(cloudApi.VennPlot).then(res => {
       if (res.data.code === 2000) {
-        if (this.ready) {
-          var data = columnsData(res.data);
-          var arr = [];
-          res.data.plot_data.forEach(val => {
-            arr.push(val.name);
-          });
-          this.setState(
-            {
-              error: "",
-              submitState: 0,
-              data: data.data,
-              labelArr: arr,
-              labelOtherArr: arr,
-              columns: data.columns,
-              series: res.data.plot_data,
-              otherSeries: res.data.plot_data,
-              downloadUrl: res.data.sample_filepath,
-              plot_file_path: res.data.sample_filepath,
-              isFontweight: index === 3 ? true : false,
-              labelName: res.data.plot_data[0].name,
-              labelFill: res.data.plot_data[0].name
-            },
-            () => {
-              if (index !== 3) {
-                this.vennFn();
-              }
-            }
-          );
-        }
-      } else {
-        this.setState({
-          downloadUrl: "",
-          error: (res && res.data && res.data.message) || "示例文件出错啦"
+        var data = columnsData(res.data);
+        var arr = [];
+        res.data.plot_data.forEach(val => {
+          arr.push(val.name);
         });
+        this.setState(
+          {
+            submitState: 0,
+            data: data.data,
+            labelArr: arr,
+            labelOtherArr: arr,
+            columns: data.columns,
+            series: res.data.plot_data,
+            otherSeries: res.data.plot_data,
+            plot_file_path: res.data.sample_filepath,
+            labelName: res.data.plot_data[0].name,
+            labelFill: res.data.plot_data[0].name
+          },
+          () => {
+            this.vennFn();
+          }
+        );
       }
     });
   };
@@ -453,46 +378,11 @@ export default class Venn extends Component {
     this.setState({
       tab: index
     });
-    storageFn("tab", index.toString());
-  };
-
-  //选择上传方式
-  fileTab = index => {
-    if (!storageFn("token") && index !== 3) {
-      return;
-    } else if (index === 3) {
-      this.sampleFn(index);
-    }
-    if (index === 2) {
-      this.props.args.cloudFile(1);
-      this.setState({
-        cloudFile: true
-      });
-    }
-    this.setState({
-      fileState: index,
-      select: false
-    });
-  };
-
-  // 显示上传文件下拉
-  showUpload = () => {
-    if (this.state.select) {
-      this.setState({
-        select: false,
-        error: ""
-      });
-    } else {
-      this.setState({
-        select: true,
-        error: ""
-      });
-    }
   };
 
   // 图表调整切换
   diagramFn = name => {
-    if (!storageFn("token") || !this.chartOpen) return;
+    if (!storageFn("token") || !this.state.chartOpen) return;
     switch (name) {
       case "graph":
         if (this.state.graphState) {
@@ -671,6 +561,7 @@ export default class Venn extends Component {
     var plotparams = {
       submit: this.paramsFn(),
       other: {
+        tab: this.state.tab,
         data: this.state.data,
         colors: this.state.colors,
         series: this.state.series,
@@ -690,71 +581,59 @@ export default class Venn extends Component {
         project_id: this.state.project_id,
         fontColorState: this.state.fontColorState,
         fillColorState: this.state.fillColorState,
-        num_fontcolorrgb: this.state.num_fontcolorrgb
+        num_fontcolorrgb: this.state.num_fontcolorrgb,
+        chartOpen: this.state.chartOpen
       },
       noState: {
         fontIndex: this.fontIndex,
-        fillIndex: this.fillIndex,
-        chartOpen: this.chartOpen
+        fillIndex: this.fillIndex
       }
     };
-    storageFn("plot", JSON.stringify(plotparams));
+    setItem("VennPlot", plotparams);
   };
 
   //提交绘图
   submitImg = () => {
-    if (!storageFn("token")) {
-      this.props.args.showPopup(1);
-      return;
-    } else if (this.state.submitState) {
-      return;
-    }
-    this.chartOpen = true;
     this.setState(
       {
         series: this.state.otherSeries,
         labelArr: this.state.labelOtherArr,
         labelName: this.state.labelOtherArr[0],
         labelFill: this.state.labelOtherArr[0],
-        plotTitle: "韦恩图",
-        submitState: 1,
-        previewBool: true,
-        project_id: "",
-        tab: 1
+        submitState: 2,
+        tab: 1,
+        chartOpen: true
       },
       () => {
         this.vennFn();
-        this.updateFn();
-        storageFn("tab", this.state.tab);
+        this.updateFn("submit");
       }
     );
   };
 
   //更新绘图
-  updateFn = () => {
+  updateFn = type => {
     var params;
-    if (this.state.project_id) {
+    if (type == "submit") {
+      params = this.paramsFn();
+    } else {
       params = Object.assign(this.paramsFn(), {
         project_id: this.state.project_id
       });
-    } else if (
-      !this.state.previewBool &&
-      this.props.location.state &&
-      this.props.location.state.project_id
-    ) {
-      params = Object.assign(this.paramsFn(), {
-        project_id:
-          this.props.location.state && this.props.location.state.project_id
-      });
-    } else {
-      params = this.paramsFn();
     }
+    params.plot_filepath = this.state.plot_file_path;
     handleFetchPostJson(cloudApi.VennPlot, params).then(res => {
       if (res.data.code === 2000) {
         this.saveArg();
-        this.setState({
-          project_id: res.data.project_id
-        });
+        this.setState(
+          {
+            project_id: res.data.project_id,
+            submitState: 1
+          },
+          () => {
+            this.saveArg();
+          }
+        );
       } else {
         message.error(res.data.message);
       }
@@ -773,91 +652,20 @@ export default class Venn extends Component {
     }
   };
 
+  callBackFile = (obj, type) => {
+    if (type == obj) {
+      this.sampleFn();
+    } else {
+      this.setState({
+        submitState: 0,
+        dataSource: obj.data,
+        columns: obj.columns,
+        plot_file_path: obj.file_save_path
+      });
+    }
+  };
+
   render() {
-    this.documentReady = true;
-    // 本地文件上传
-    const uploadProps = {
-      showUploadList: false,
-      accept: ".txt, .csv, .tsv",
-      beforeUpload: file => {
-        var arr = [".txt", ".tsv", ".csv"];
-        var name = file.name.substr(file.name.length - 4);
-        if (arr.indexOf(name) === -1) {
-          this.setState({
-            error: "文件格式不正确！"
-          });
-          return false;
-        } else if (file.size / 1024 / 1024 > 50) {
-          this.setState({
-            error: "文件最大不超过50M！"
-          });
-          return false;
-        }
-      },
-      onError(err) {
-        this.setState({
-          error: "文件上传失败"
-        });
-      },
-      customRequest: ({ file, onError }) => {
-        handleFetchGet(api.storage).then(res => {
-          if (res.data.code === 2000) {
-            let storage =
-              res.data.storage.indexOf("M") !== -1
-                ? res.data.storage.replace(/M/, "") / 1024
-                : Number(res.data.storage.replace(/G/, ""));
-            let storageAll = Number(res.data.total_storage.replace(/G/, ""));
-            if (storage + 0.2 + file.size / 1024 / 1024 <= storageAll) {
-              const formData = new FormData();
-              formData.append("localfile", file);
-              handleFetchPostJson(api.vennplotLocal, formData)
-                .then(res => {
-                  if (res.data.code === 2000) {
-                    if (this.ready) {
-                      var data = columnsData(res.data);
-                      var arr = [];
-                      res.data.plot_data.forEach(val => {
-                        arr.push(val.name);
-                      });
-                      this.setState(
-                        {
-                          submitState: 0,
-                          data: data.data,
-                          uploadState: true,
-                          labelOtherArr: arr,
-                          columns: data.columns,
-                          plot_file_path: res.data.local_filepath,
-                          isFontweight: true,
-                          otherSeries: res.data.plot_data,
-                          error: "文件上传成功",
-                          project_id: ""
-                        },
-                        () => {
-                          this.timer = setTimeout(() => {
-                            this.setState({
-                              error: "",
-                              uploadState: false
-                            });
-                          }, 3000);
-                        }
-                      );
-                    }
-                  } else {
-                    this.setState({
-                      error:
-                        (res && res.data && res.data.message) ||
-                        "文件格式有问题，请重新上传！"
-                    });
-                  }
-                })
-                .catch(onError);
-            } else {
-              message.error("存储空间已达上限！");
-            }
-          }
-        });
-      }
-    };
     return (
       <div className="plot venn-plot">
         <div className="plot-content">
@@ -873,7 +681,7 @@ export default class Venn extends Component {
             />
             <div className="plot-content-img-box">
               {/* 展示绘图 */}
-              <div className="example-box">
+              <div className="example-box-plot">
                 <div id="example" className="plot-content-top"></div>
               </div>
               <div className="plot-content-bottom">
@@ -907,31 +715,22 @@ export default class Venn extends Component {
             <ChartTitleComponent tabFn={this.tabFn} tab={this.state.tab} />
 
             {/* 文件上传 */}
-            <UploadfileComponent
+            <ReconstructionUploadComponent
               tab={this.state.tab}
               plot_file_path={this.state.plot_file_path}
-              showUpload={this.showUpload}
-              downloadUrl={this.state.downloadUrl}
-              select={this.state.select}
-              fileTab={this.fileTab}
-              uploadProps={uploadProps}
-              fileState={this.state.fileState}
-              uploadState={this.state.uploadState}
-              error={this.state.error}
+              callBackFile={this.callBackFile}
               columns={this.state.columns}
               data={this.state.data}
               submitState={this.state.submitState}
-              submitTxt={this.state.submitTxt}
               submitImg={this.submitImg}
-              isElse={true}
-              isFontweight={this.state.isFontweight}
+              args={this.props.args}
             />
             <AdjustmentContainer tab={this.state.tab}>
               <ul className="tab-right-ul">
                 <ChartSet
                   graphState={this.state.graphState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={this.state.chartOpen}
                 />
                 <ItemListContainer tips={this.state.graphState}>
                   {/* 图表类型 */}
@@ -982,7 +781,7 @@ export default class Venn extends Component {
                 <CategorySet
                   themeState={this.state.themeState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={this.state.chartOpen}
                 />
 
                 <ItemListContainer tips={this.state.themeState}>
@@ -1090,7 +889,7 @@ export default class Venn extends Component {
                 <NumberSet
                   xaxisState={this.state.xaxisState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={this.state.chartOpen}
                 />
                 <ItemListContainer tips={this.state.xaxisState}>
                   <div className="third-title">文本样式</div>

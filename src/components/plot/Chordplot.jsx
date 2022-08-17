@@ -4,14 +4,14 @@ import Dependencywheel from "highcharts/modules/dependency-wheel";
 import Sankey from "highcharts/modules/sankey";
 import Oldie from "highcharts/modules/oldie";
 import Exporting from "highcharts/modules/exporting";
-import { Input, Select, message } from "antd";
+import { Input, Select } from "antd";
 import {
   columnsData,
   storageFn,
-  storageDel,
   colorPrefix,
   fontSizeArr
 } from "../../utils/utils";
+import { setItem, getItem, removeItem } from "../../utils/tableMethods";
 import {
   discreteColorsArr,
   CloudTitleComponent,
@@ -19,7 +19,7 @@ import {
   discreteColorsCollection
 } from "../common/plotCommon/PlotComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
-import UploadfileComponent from "../common/plotCommon/UploadfileComponent";
+import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
 import {
   AdjustmentContainer,
   ItemListContainer
@@ -41,28 +41,17 @@ export default class Chordplot extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      downloadUrl: "",
-      previewBool: false,
-      cloudFile: false,
-      plotTitle: "和弦图", //图形title
-      tab: -1, //图表切换0：图表数据，1：图表调整
-      fileState: 0, //上传文件类型状态1：本地，2：云端，3：示例
+      tab: 0, //图表切换0：图表数据，1：图表调整
       submitState: 0, //提交绘图0：提交，1：绘图中，2：禁止提交
-      select: false, //上传文件下拉true：显示，false：隐藏
       chartState: false,
       themeState: false, //主标题设置
       tagState: false, //X轴设置
-      uploadState: false, //文件上传成功true，失败false
-      error: "", //文件上传错误
       columns: [], //表格头部
       data: [], //表格内容
       series: [], //
       otherSeries: [], //
       plot_file_path: "", //文件路径
-      submitTxt: "提交绘图",
-
       color_name: "JAMA",
-
       maintitle: "", //主标题
       maintitle_font: "Arial", //主标题字体;默认arial
       maintitle_fontsize: "14", //主标题字体大小;默认12
@@ -95,93 +84,95 @@ export default class Chordplot extends Component {
         "14",
         "15",
         "16"
-      ], //主标题字体大小;默认14
-      isFontweight: false
+      ],
+      chartOpen: false //主标题字体大小;默认14
     };
-
-    // 防止组件未挂载完就触发setState
-    this.ready = true;
-    this.documentReady = false;
-    this.timer = null; //定时器
     this.chartInstance = null; //绘图实例
     this.project_state = "successed"; //绘图成功
-    this.chartOpen = false; //图表调整
   }
 
   componentDidMount() {
-    this.setState({
-      tab: storageFn("tab") ? Number(storageFn("tab")) : 0
-    });
-    // 刷新是调用调用原来的数据
-    if (storageFn("plot")) {
-      var plot = JSON.parse(storageFn("plot"));
-      this.chartOpen = plot.noState.chartOpen;
+    if (getItem("ChordPlot")) {
       this.setState(
         {
-          ...plot.submit,
-          ...plot.other
+          updateState: 2,
+          ...getItem("ChordPlot").submit,
+          ...getItem("ChordPlot").other
         },
         () => {
           this.highchartsFn();
-          this.colorSelectWrap();
         }
       );
     } else {
       if (this.props.location.state) {
-        this.barPlotYun(this.props.location.state.path, true);
+        let project_id = this.props.location.state.project_id;
+        this.setState({
+          project_id: project_id
+        });
+        this.previewData(project_id);
       } else {
         this.sampleFn();
-        this.colorSelectWrap();
       }
     }
+    this.colorSelectWrap();
+  }
 
-    // 判断点击事件发生在区域外的两个条件：
-    // 1.点击事件的对象不是目标区域本身
-    // 2.事件对象不是目标区域的子元素
-    $(document).mouseup(e => {
-      var popSelect = $(".upload-item2"),
-        popBtn = $(".upload-btn");
-      if (
-        !popSelect.is(e.target) &&
-        popSelect.has(e.target).length === 0 &&
-        !popBtn.is(e.target) &&
-        popBtn.has(e.target).length === 0
-      ) {
-        if (this.documentReady) {
-          this.setState({
-            select: false
-          });
-        }
+  previewData = project_id => {
+    handleFetchGet(
+      `${cloudApi[location.pathname.split("/")[2]]}/${project_id}`
+    ).then(res => {
+      if (res.data.code === 2000) {
+        let resource = res.data.result_list[0],
+          param_data = res.data.result_list[1].para_list;
+        this.barPlotYun(resource.return_data_path, param_data);
+      } else {
+        message.warning(res.data.message);
       }
     });
-  }
+  };
 
-  componentDidUpdate() {
-    if (this.state.cloudFile && this.props.args.path) {
+  //通过路径获取数据
+  barPlotYun = (path, param_data) => {
+    handleFetchPostJson(api.chorplot_yun, { yun_data_path: path }).then(res => {
+      var data = columnsData(res.data);
+      let params = {
+        submitState: 1,
+        series: res.data.plot_data.serials,
+        categories: res.data.plot_data.category
+      };
+      param_data.forEach(item => {
+        params[item.en_name] = item.value;
+      });
       this.setState(
         {
-          cloudFile: false
+          ...params,
+          tab: 1,
+          data: data.data,
+          columns: data.columns,
+          series: res.data.plot_data,
+          otherSeries: res.data.plot_data,
+          plot_file_path: res.data.sample_filepath,
+          chartOpen: true
         },
         () => {
-          this.barPlotYun(this.props.args.path);
+          this.saveArg();
+          this.highchartsFn();
+          this.updateFn();
+          this.colorSelectWrap();
         }
       );
-    }
-  }
+    });
+  };
 
   componentWillUnmount() {
-    storageDel("tab");
-    storageDel("plot");
-    this.ready = false;
-    this.documentReady = false;
+    removeItem("ChordPlot");
     this.chartInstance = null;
-    clearTimeout(this.timer);
   }
 
   // 绘图方法
   highchartsFn = () => {
     let { color_name } = this.state;
-    Highcharts.error = function (code) {
+    Highcharts.error = function () {
       this.project_state = "failed";
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
@@ -337,96 +328,24 @@ export default class Chordplot extends Component {
     });
   };
 
-  //通过路径获取数据
-  barPlotYun = (path, type) => {
-    handleFetchPostJson(api.chorplot_yun, { yun_data_path: path })
-      .then(res => {
-        if (this.ready) {
-          var data = columnsData(res.data);
-          let params = type
-            ? {
-                tab: 1,
-                project_id: "",
-                submitState: 1,
-                plotTitle: "和弦图",
-                series: res.data.plot_data.serials,
-                categories: res.data.plot_data.category
-              }
-            : {
-                submitState: 0
-              };
-          type &&
-            this.props.location.state &&
-            this.props.location.state.params.forEach(item => {
-              params[item.en_name] = item.value;
-            });
-          this.setState(
-            {
-              ...params,
-              data: data.data,
-              uploadState: true,
-              columns: data.columns,
-              series: res.data.plot_data,
-              otherSeries: res.data.plot_data,
-              plot_file_path: res.data.sample_filepath,
-              isFontweight: true,
-              error: "文件上传成功"
-            },
-            () => {
-              this.timer = setTimeout(() => {
-                this.setState({
-                  error: "",
-                  uploadState: false
-                });
-              }, 3000);
-              if (type) {
-                this.chartOpen = true;
-                this.colorSelectWrap();
-                this.highchartsFn();
-                this.updateFn();
-                storageFn("tab", this.state.tab);
-              }
-            }
-          );
-        }
-      })
-      .catch(err => {});
-  };
-
   //示例文件
-  sampleFn = index => {
-    handleFetchGet(cloudApi.ChordPlot)
-      .then(res => {
-        if (this.ready) {
-          var data = columnsData(res.data);
-          this.setState(
-            {
-              submitState: 0,
-              data: data.data,
-              columns: data.columns,
-              series: res.data.plot_data,
-              otherSeries: res.data.plot_data,
-              downloadUrl: res.data.sample_filepath,
-              plot_file_path: res.data.sample_filepath,
-              isFontweight: index === 3 ? true : false,
-              error: ""
-            },
-            () => {
-              if (index !== 3) {
-                this.highchartsFn();
-              }
-            }
-          );
+  sampleFn = () => {
+    handleFetchGet(cloudApi.ChordPlot).then(res => {
+      var data = columnsData(res.data);
+      this.setState(
+        {
+          submitState: 0,
+          data: data.data,
+          columns: data.columns,
+          series: res.data.plot_data,
+          otherSeries: res.data.plot_data,
+          plot_file_path: res.data.sample_filepath
+        },
+        () => {
+          this.highchartsFn();
         }
-      })
-      .catch(err => {
-        this.setState({
-          downloadUrl: "",
-          error:
-            (err.response && err.response.data && err.response.data.message) ||
-            "示例文件出错啦"
-        });
-      });
+      );
+    });
   };
 
   // 图标数据
@@ -434,46 +353,11 @@ export default class Chordplot extends Component {
     this.setState({
       tab: index
     });
-    storageFn("tab", index.toString());
-  };
-
-  //选择上传方式
-  fileTab = index => {
-    if (!storageFn("token") && index !== 3) {
-      return;
-    } else if (index === 3) {
-      this.sampleFn(index);
-    }
-    if (index === 2) {
-      this.props.args.cloudFile(1);
-      this.setState({
-        cloudFile: true
-      });
-    }
-    this.setState({
-      fileState: index,
-      select: false
-    });
-  };
-
-  // 显示上传文件下拉
-  showUpload = e => {
-    if (this.state.select) {
-      this.setState({
-        select: false,
-        error: ""
-      });
-    } else {
-      this.setState({
-        select: true,
-        error: ""
-      });
-    }
   };
 
   // 图表调整切换
   diagramFn = name => {
-    if (!storageFn("token") || !this.chartOpen) return;
+    if (!storageFn("token") || !this.state.chartOpen) return;
     switch (name) {
       case "graph":
         this.setState({
@@ -609,74 +493,9 @@ export default class Chordplot extends Component {
     );
   };
 
-  //判断文件类型及大小
-  beforeUpload = file => {
-    var arr = [".txt", ".tsv", ".csv"];
-    var name = file.name.substr(file.name.length - 4);
-    if (arr.indexOf(name) === -1) {
-      this.setState({
-        error: "文件格式不正确！"
-      });
-      return false;
-    } else if (file.size / 1024 / 1024 > 50) {
-      this.setState({
-        error: "文件最大不超过50M！"
-      });
-      return false;
-    }
-  };
-
-  //文件上传
-  fileChange = file => {
-    if (file.file.status === "done") {
-      const formData = new FormData();
-      formData.append("localfile", file.file.originFileObj);
-      handleFetchPostJson(api.chordplotLocal, formData)
-        .then(res => {
-          if (this.ready) {
-            var data = columnsData(res.data);
-            this.setState(
-              {
-                submitState: 0,
-                uploadState: true,
-                data: data.data,
-                error: "文件上传成功",
-                columns: data.columns,
-                otherSeries: res.data.plot_data,
-                plot_file_path: res.data.local_filepath,
-                isFontweight: true
-              },
-              () => {
-                this.timer = setTimeout(() => {
-                  this.setState({
-                    error: "",
-                    uploadState: false
-                  });
-                }, 3000);
-              }
-            );
-          }
-        })
-        .catch(err => {
-          this.setState({
-            error:
-              (err.response &&
-                err.response.data &&
-                err.response.data.message) ||
-              "文件格式有问题，请重新上传！"
-          });
-        });
-    } else if (file.file.status === "error") {
-      this.setState({
-        error: "文件上传失败"
-      });
-    }
-  };
-
   // 花瓣图参数
   paramsFn = () => {
     var params = {
-      plot_filepath: this.state.plot_file_path,
       maintitle: this.state.maintitle,
       project_state: this.project_state,
       maintitle_font: this.state.maintitle_font,
@@ -694,11 +513,10 @@ export default class Chordplot extends Component {
     var plotparams = {
       submit: this.paramsFn(),
       other: {
+        tab: this.state.tab,
         data: this.state.data,
         series: this.state.series,
         columns: this.state.columns,
-        plotTitle: this.state.plotTitle,
-        fileState: this.state.fileState,
         chartState: this.state.chartState,
         themeState: this.state.themeState,
         tagState: this.state.tagState,
@@ -706,147 +524,71 @@ export default class Chordplot extends Component {
         otherSeries: this.state.otherSeries,
         submitState: this.state.submitState,
         maintitle_colorrgb: this.state.maintitle_colorrgb,
-        class_fontcolorrgb: this.state.class_fontcolorrgb
-      },
-      noState: {
-        chartOpen: this.chartOpen
+        class_fontcolorrgb: this.state.class_fontcolorrgb,
+        plot_file_path: this.state.plot_file_path,
+        chartOpen: this.state.chartOpen
       }
     };
-    storageFn("plot", JSON.stringify(plotparams));
+    setItem("ChordPlot", plotparams);
   };
 
   //提交绘图
   submitImg = () => {
-    if (!storageFn("token")) {
-      this.props.args.showPopup(1);
-      return;
-    } else if (this.state.submitState) {
-      return;
-    }
-    this.chartOpen = true;
     this.setState(
       {
         series: this.state.otherSeries,
-        plotTitle: "和弦图",
-        submitState: 1,
-        project_id: "",
-        previewBool: true,
-        tab: 1
+        submitState: 2,
+        tab: 1,
+        chartOpen: true
       },
       () => {
         this.highchartsFn();
-        this.updateFn();
-        storageFn("tab", this.state.tab);
+        this.updateFn("submit");
       }
     );
   };
 
   //更新绘图
-  updateFn = () => {
-    var params;
-    if (this.state.project_id) {
+  updateFn = type => {
+    let params;
+    if (type == "submit") {
+      params = this.paramsFn();
+    } else {
       params = Object.assign(this.paramsFn(), {
         project_id: this.state.project_id
       });
-    } else if (
-      !this.state.previewBool &&
-      this.props.location.state &&
-      this.props.location.state.project_id
-    ) {
-      params = Object.assign(this.paramsFn(), {
-        project_id:
-          this.props.location.state && this.props.location.state.project_id
-      });
-    } else {
-      params = this.paramsFn();
     }
-    handleFetchPostJson(cloudApi.ChordPlot, params)
-      .then(res => {
-        this.setState({
-          project_id: res.data.project_id
-        });
-        this.saveArg();
-      })
-      .catch(err => {});
+    params.plot_filepath = this.state.plot_file_path;
+
+    handleFetchPostJson(cloudApi.ChordPlot, params).then(res => {
+      this.setState(
+        {
+          project_id: res.data.project_id,
+          submitState: 1
+        },
+        () => {
+          this.saveArg();
+        }
+      );
+    });
+  };
+
+  callBackFile = (obj, type) => {
+    if (type == obj) {
+      this.sampleFn();
+    } else {
+      this.setState({
+        submitState: 0,
+        data: obj.data,
+        columns: obj.columns,
+        plot_file_path: obj.file_save_path
+      });
+    }
   };
 
   render() {
-    this.documentReady = true;
     let { color_name } = this.state;
-    // 本地文件上传
-    const uploadProps = {
-      showUploadList: false,
-      accept: ".txt, .csv, .tsv",
-      beforeUpload: file => {
-        var arr = [".txt", ".tsv", ".csv"];
-        var name = file.name.substr(file.name.length - 4);
-        if (arr.indexOf(name) === -1) {
-          this.setState({
-            error: "文件格式不正确！"
-          });
-          return false;
-        } else if (file.size / 1024 / 1024 > 50) {
-          this.setState({
-            error: "文件最大不超过50M！"
-          });
-          return false;
-        }
-      },
-      onError() {
-        this.setState({
-          error: "文件上传失败"
-        });
-      },
-      customRequest: ({ file, onError }) => {
-        handleFetchGet(api.storage)
-          .then(res => {
-            if (res.data.code === 2000) {
-              let storage =
-                res.data.storage.indexOf("M") !== -1
-                  ? res.data.storage.replace(/M/, "") / 1024
-                  : Number(res.data.storage.replace(/G/, ""));
-              let storageAll = Number(res.data.total_storage.replace(/G/, ""));
-              if (
-                storage + 0.2 + file.size / 1024 / 1024 / 1024 <=
-                storageAll
-              ) {
-                const formData = new FormData();
-                formData.append("localfile", file);
-                handleFetchPostJson(api.chordplotLocal, formData)
-                  .then(res => {
-                    if (this.ready) {
-                      var data = columnsData(res.data);
-                      this.setState(
-                        {
-                          submitState: 0,
-                          uploadState: true,
-                          data: data.data,
-                          error: "文件上传成功",
-                          columns: data.columns,
-                          otherSeries: res.data.plot_data,
-                          plot_file_path: res.data.local_filepath,
-                          isFontweight: true
-                        },
-                        () => {
-                          this.timer = setTimeout(() => {
-                            this.setState({
-                              error: "",
-                              uploadState: false
-                            });
-                          }, 3000);
-                        }
-                      );
-                    }
-                  })
-                  .catch(onError);
-              } else {
-                message.error("存储空间已达上限！");
-              }
-            }
-          })
-          .catch(err => {});
-      }
-    };
+
     return (
       <div className="plot chord-plot">
         <div className="plot-content">
@@ -871,31 +613,22 @@ export default class Chordplot extends Component {
             <ChartTitleComponent tabFn={this.tabFn} tab={this.state.tab} />
 
             {/* 文件上传 */}
-            <UploadfileComponent
+            <ReconstructionUploadComponent
               tab={this.state.tab}
               plot_file_path={this.state.plot_file_path}
-              showUpload={this.showUpload}
-              downloadUrl={this.state.downloadUrl}
-              select={this.state.select}
-              fileTab={this.fileTab}
-              beforeUpload={this.beforeUpload}
-              uploadProps={uploadProps}
-              uploadState={this.state.uploadState}
-              error={this.state.error}
+              callBackFile={this.callBackFile}
               columns={this.state.columns}
               data={this.state.data}
               submitState={this.state.submitState}
-              submitTxt={this.state.submitTxt}
               submitImg={this.submitImg}
-              isElse={true}
-              isFontweight={this.state.isFontweight}
+              args={this.props.args}
             />
             <AdjustmentContainer tab={this.state.tab}>
               <ul className="tab-right-ul">
                 <ChartSet
                   isDensity={true}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={this.state.chartOpen}
                   graphState={this.state.chartState}
                 />
                 <ItemListContainer tips={this.state.chartState}>
@@ -926,7 +659,7 @@ export default class Chordplot extends Component {
                 <ThemeSet
                   themeState={this.state.themeState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={this.state.chartOpen}
                 />
                 <ItemListContainer tips={this.state.themeState}>
                   <div className="third-title">文本样式</div>
@@ -994,7 +727,7 @@ export default class Chordplot extends Component {
                 <TagSet
                   tagState={this.state.tagState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={this.state.chartOpen}
                 />
                 <ItemListContainer tips={this.state.tagState}>
                   {/* 显示类别设置 */}

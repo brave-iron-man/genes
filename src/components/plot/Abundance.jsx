@@ -4,7 +4,6 @@ import { Input, Select, Checkbox, Radio, message } from "antd";
 import {
   columnsData,
   storageFn,
-  storageDel,
   urlPrefix,
   fontFamily,
   fontSize,
@@ -26,6 +25,12 @@ import {
 } from "../common/plotCommon/SetComponent";
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
 import {
+  setItem,
+  getItem,
+  removeItem,
+  dataReorganization
+} from "../../utils/tableMethods";
+import {
   handleFetchPostJson,
   handleFetchGet,
   handleFetchPut
@@ -34,7 +39,6 @@ import cloudApi from "../../fetch/newCloudPlot";
 import $ from "jquery";
 
 const { Option } = Select;
-let plot = JSON.parse(storageFn("plotAbu"));
 //下载类型
 const downloadArr = [
   {
@@ -61,52 +65,67 @@ export default class Abundance extends Component {
       updateTxt: "更新绘图",
       fileIndex: -1, //下载文件类型
       downloadState: false, //隐藏下载下拉
-      tabAbu: storageFn("tabAbu") ? Number(storageFn("tabAbu")) : 0, //图表切换0：图表数据，1：图表调整
-      submitState: plot ? plot.other.submitState : 0, //提交绘图0：提交，1：绘图中，2：禁止提交
-      updateState: plot ? 2 : 0, //更新视图0：禁止更新，1：更新中,2：更新
-      graphState: plot ? plot.other.graphState : false, //图表设置
-      themeState: plot ? plot.other.themeState : false, //主标题设置
-      xaxisState: plot ? plot.other.xaxisState : false, //X轴设置
-      yaxisState: plot ? plot.other.yaxisState : false, //Y轴设置
-      data: plot ? plot.other.data : [], //表格内容
-      columns: plot ? plot.other.columns : [], //表格头部
-      plot_file_path: plot ? plot.submit.plot_file_path : "", //文件路径
-      project_path: plot ? plot.other.project_path : "", //图片路径
-      color: plot ? plot.submit.color : "Accent", //图表默认brgb
-      style: plot ? (plot.submit.style === "1" ? true : false) : true, //图表样式
-      maintitle: plot ? plot.submit.maintitle : "Rank Abundance Curve", //主标题
-      maintitle_font: plot ? plot.submit.maintitle_font : "sans", //主标题字体;默认arial
-      maintitle_fontsize: plot ? plot.submit.maintitle_fontsize : "14", //主标题字体大小;默认12
-      maintitle_color: plot ? plot.submit.maintitle_color : "#000000", //主标题颜色
-      x_axis_title: plot ? plot.submit.x_axis_title : "", //X轴标题
-      x_axis_font: plot ? plot.submit.x_axis_font : "sans", //X轴字体;默认arial
-      x_axis_fontsize: plot ? plot.submit.x_axis_fontsize : "12", //X轴字体大小;默认12
-      x_axis_color: plot ? plot.submit.x_axis_color : "#000000", //支持hex、rgba;X轴字体颜色
-      y_axis_transform: plot ? plot.submit.y_axis_transform : "log2", //Y轴数组转换
-      y_axis_title: plot ? plot.submit.y_axis_title : "", //Y轴标题
-      y_axis_font: plot ? plot.submit.y_axis_font : "sans", //Y轴字体;默认arial
-      y_axis_fontsize: plot ? plot.submit.y_axis_fontsize : "12", //Y轴字体大小;默认12
-      y_axis_color: plot ? plot.submit.y_axis_color : "#000000", //Y轴字体颜色
-      x_axis_colorrgb: plot ? plot.other.x_axis_colorrgb : "RGB(0, 0, 0)",
-      y_axis_colorrgb: plot ? plot.other.y_axis_colorrgb : "RGB(0, 0, 0)",
-      maintitle_colorrgb: plot ? plot.other.maintitle_colorrgb : "RGB(0, 0, 0)",
-      zoomInState: false //判断是不是默认图，默认图不放大
+      tabAbu: 0, //图表切换0：图表数据，1：图表调整
+      submitState: 0, //提交绘图0：提交，1：绘图中，2：禁止提交
+      updateState: 0, //更新视图0：禁止更新，1：更新中,2：更新
+      graphState: false, //图表设置
+      themeState: false, //主标题设置
+      xaxisState: false, //X轴设置
+      yaxisState: false, //Y轴设置
+      data: [], //表格内容
+      columns: [], //表格头部
+      plot_file_path: "", //文件路径
+      project_path: "", //图片路径
+      color: "Accent", //图表默认brgb
+      style: true, //图表样式
+      maintitle: "Rank Abundance Curve", //主标题
+      maintitle_font: "sans", //主标题字体;默认arial
+      maintitle_fontsize: "14", //主标题字体大小;默认12
+      maintitle_color: "#000000", //主标题颜色
+      x_axis_title: "", //X轴标题
+      x_axis_font: "sans", //X轴字体;默认arial
+      x_axis_fontsize: "12", //X轴字体大小;默认12
+      x_axis_color: "#000000", //支持hex、rgba;X轴字体颜色
+      y_axis_transform: "log2", //Y轴数组转换
+      y_axis_title: "", //Y轴标题
+      y_axis_font: "sans", //Y轴字体;默认arial
+      y_axis_fontsize: "12", //Y轴字体大小;默认12
+      y_axis_color: "#000000", //Y轴字体颜色
+      x_axis_colorrgb: "RGB(0, 0, 0)",
+      y_axis_colorrgb: "RGB(0, 0, 0)",
+      maintitle_colorrgb: "RGB(0, 0, 0)"
     };
   }
 
   componentDidMount() {
     // 刷新是调用调用原来的数据
-    if (storageFn("plotAbu")) {
-      this.props.args.zoomInFn(1, plot.other.project_path);
-      this.colorSelectWrap();
+    if (getItem("AbundancePlot")) {
+      this.setState({
+        updateState: 2,
+        ...getItem("AbundancePlot").submit,
+        ...getItem("AbundancePlot").other
+      });
     } else {
       if (this.props.location.state) {
-        const { state } = this.props.location;
-        storageFn("tabAbu", 1);
-        let d = new Date();
-        this.props.args.zoomInFn(1, state.img + "?random=" + d.toUTCString());
-        let params = {};
-        state.params.forEach(item => {
+        let project_id = this.props.location.state.project_id;
+        this.previewData(project_id);
+      } else {
+        this.sampleFn();
+      }
+    }
+    this.colorSelectWrap();
+  }
+
+  previewData = project_id => {
+    handleFetchGet(
+      `${cloudApi[location.pathname.split("/")[2]]}/${project_id}`
+    ).then(res => {
+      if (res.data.code === 2000) {
+        let params = {},
+          param_data = res.data.result_list[2].para_list;
+        let resource = res.data.result_list[1],
+          table = dataReorganization(resource.show_data);
+        param_data.forEach(item => {
           params[item.en_name] =
             item.en_name === "style"
               ? item.value === "1"
@@ -116,30 +135,31 @@ export default class Abundance extends Component {
         });
         this.setState(
           {
+            project_path:
+              res.data.result_list[0].png_file_path +
+              "?random=" +
+              new Date().toUTCString(),
+            plot_file_path: resource.return_data_path,
+            data: table.data,
+            columns: table.columns,
             ...params,
-            project_path: state.img + "?random=" + d.toUTCString(),
-            tabAbu: 1,
             submitState: 1,
             updateState: 2,
-            zoomInState: true,
-            plot_file_path: state.path
+            tabAbu: 1
           },
           () => {
             this.saveArg();
           }
         );
       } else {
-        this.sampleFn();
-        this.colorSelectWrap();
+        message.warning(res.data.message);
       }
-    }
-  }
+    });
+  };
 
   componentWillUnmount() {
-    storageDel("tabAbu");
-    storageDel("plotAbu");
+    removeItem("AbundancePlot");
   }
-
   colorSelectWrap = () => {
     // 主题颜色
     this.colorSelect(
@@ -187,14 +207,15 @@ export default class Abundance extends Component {
   // 显示隐藏下载下拉
   downloadFn = () => {
     this.setState({
-      downloadState: this.state.downloadState ? false : true
+      downloadState: !this.state.downloadState
     });
   };
 
   // 选择下载文件类型
   downloadFile = index => {
     this.setState({
-      fileIndex: index
+      fileIndex: index,
+      downloadState: false
     });
     if (index !== 4) {
       // 保存
@@ -229,7 +250,6 @@ export default class Abundance extends Component {
     this.setState({
       tabAbu: index
     });
-    storageFn("tabAbu", index.toString());
   };
 
   // 图表调整切换
@@ -377,6 +397,7 @@ export default class Abundance extends Component {
     var plotparams = {
       submit: this.paramsFn(),
       other: {
+        tabAbu: this.state.tabAbu,
         data: this.state.data,
         columns: this.state.columns,
         graphState: this.state.graphState,
@@ -384,21 +405,15 @@ export default class Abundance extends Component {
         xaxisState: this.state.xaxisState,
         yaxisState: this.state.yaxisState,
         submitState: this.state.submitState,
-        zoomInState: this.state.zoomInState,
-        project_path: this.state.project_path,
+        updateState: this.state.updateState,
+        updateTxt: this.state.updateTxt,
         x_axis_colorrgb: this.state.x_axis_colorrgb,
         y_axis_colorrgb: this.state.y_axis_colorrgb,
-        maintitle_colorrgb: this.state.maintitle_colorrgb
+        maintitle_colorrgb: this.state.maintitle_colorrgb,
+        project_path: this.state.project_path
       }
     };
-    storageFn("plotAbu", JSON.stringify(plotparams));
-  };
-
-  //允许放大图片
-  zoomInFn = () => {
-    if (this.state.zoomInState) {
-      this.props.args.zoomInFn();
-    }
+    setItem("AbundancePlot", plotparams);
   };
 
   //提交绘图
@@ -419,7 +434,6 @@ export default class Abundance extends Component {
             message.error(res.data.message);
           }
         } else {
-          storageFn("tabAbu", 1);
           var d = new Date();
           this.setState(
             {
@@ -427,16 +441,11 @@ export default class Abundance extends Component {
                 res.data.output_filepath + "?random=" + d.toUTCString(),
               tabAbu: 1,
               submitState: 1,
-              updateState: 2,
-              zoomInState: true
+              updateState: 2
             },
             () => {
               this.saveArg();
             }
-          );
-          this.props.args.zoomInFn(
-            1,
-            res.data.output_filepath + "?random=" + d.toUTCString()
           );
         }
       })
@@ -464,7 +473,6 @@ export default class Abundance extends Component {
         this.setState(
           {
             updateState: 2,
-            zoomInState: true,
             updateTxt: "更新绘图",
             project_path:
               res.data.output_filepath + "?random=" + d.toUTCString()
@@ -472,10 +480,6 @@ export default class Abundance extends Component {
           () => {
             this.saveArg();
           }
-        );
-        this.props.args.zoomInFn(
-          1,
-          res.data.output_filepath + "?random=" + d.toUTCString()
         );
       } else {
         this.setState({
@@ -515,7 +519,6 @@ export default class Abundance extends Component {
               <div className="plot-content-img-download">
                 <img
                   src={this.state.project_path}
-                  onClick={this.zoomInFn}
                   style={{
                     position: "absolute",
                     width: "60%",
@@ -524,12 +527,11 @@ export default class Abundance extends Component {
                     transform: "translate(-50%, -50%)"
                   }}
                   className={`${this.state.updateState ? "cursor" : ""}`}
-                  alt=""
                 />
               </div>
               {/* 下载 */}
               <DownloadComponent
-                submitState={this.state.submitState}
+                submitState={2}
                 downloadState={this.state.downloadState}
                 fileIndex={this.state.fileIndex}
                 downloadFn={this.downloadFn}
@@ -581,7 +583,7 @@ export default class Abundance extends Component {
                     <div className="chart-style-item1">图表样式</div>
                     <div className="chart-style-item2">
                       <Checkbox
-                        checked={this.state.style}
+                        checked={this.state.style == "1" ? true : false}
                         onChange={this.plotStyleFn}
                       >
                         <span className="check-val">添加网格线</span>

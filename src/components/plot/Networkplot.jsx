@@ -7,13 +7,13 @@ import { Input, Select, Switch, message } from "antd";
 import {
   columnsData,
   storageFn,
-  storageDel,
   colorPrefix,
   fontSizeArr
 } from "../../utils/utils";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
-import UploadfileComponent from "../common/plotCommon/UploadfileComponent";
+import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
+import { setItem, getItem, removeItem } from "../../utils/tableMethods";
 import {
   AdjustmentContainer,
   ItemListContainer
@@ -34,18 +34,10 @@ export default class Networkplot extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      downloadUrl: "",
-      previewBool: false,
-      cloudFile: false,
-      plotTitle: "网络图", //图形title
-      tab: -1, //图表切换0：图表数据，1：图表调整
-      fileState: 0, //上传文件类型状态1：本地，2：云端，3：示例
+      tab: 0, //图表切换0：图表数据，1：图表调整
       submitState: 0, //提交绘图0：提交，1：绘图中，2：禁止提交
-      select: false, //上传文件下拉true：显示，false：隐藏
       themeState: false, //主标题设置
       tagState: false, //X轴设置
-      uploadState: false, //文件上传成功true，失败false
-      error: "", //文件上传错误
       max_key: "", //最大值
       columns: [], //表格头部
       data: [], //表格内容
@@ -75,86 +67,52 @@ export default class Networkplot extends Component {
         { name: "黑体", value: "SimHei" }
       ],
       maintitleFontsize: ["12", "13", "14", "15", "16"], //主标题字体大小;默认14
-      isFontweight: false
+      chartOpen: false
     };
-
-    // 防止组件未挂载完就触发setState
-    this.ready = true;
-    this.documentReady = false;
-    this.timer = null; //定时器
     this.chartInstance = null; //绘图实例
     this.project_state = "successed"; //绘图成功
-    this.chartOpen = false; //图表调整
   }
 
   componentDidMount() {
-    this.setState({
-      tab: storageFn("tab") ? Number(storageFn("tab")) : 0
-    });
     // 刷新是调用调用原来的数据
-    if (storageFn("plot")) {
-      var plot = JSON.parse(storageFn("plot"));
-      this.chartOpen = plot.noState.chartOpen;
+    if (getItem("NetWorkPlot")) {
       this.setState(
         {
-          ...plot.submit,
-          ...plot.other,
-          show_class_set: JSON.parse(plot.submit.show_class_set)
+          updateState: 2,
+          ...getItem("NetWorkPlot").submit,
+          ...getItem("NetWorkPlot").other
         },
         () => {
           this.highchartsFn();
-          this.colorSelectWrap();
         }
       );
     } else {
       if (this.props.location.state) {
-        this.barPlotYun(this.props.location.state.path, true);
+        let project_id = this.props.location.state.project_id;
+        this.setState({ project_id: project_id });
+        this.previewData(project_id);
       } else {
         this.sampleFn();
-        this.colorSelectWrap();
       }
     }
+    this.colorSelectWrap();
+  }
 
-    // 判断点击事件发生在区域外的两个条件：
-    // 1.点击事件的对象不是目标区域本身
-    // 2.事件对象不是目标区域的子元素
-    $(document).mouseup(e => {
-      var popSelect = $(".upload-item2"),
-        popBtn = $(".upload-btn");
-      if (
-        !popSelect.is(e.target) &&
-        popSelect.has(e.target).length === 0 &&
-        !popBtn.is(e.target) &&
-        popBtn.has(e.target).length === 0
-      ) {
-        if (this.documentReady) {
-          this.setState({
-            select: false
-          });
-        }
+  previewData = project_id => {
+    handleFetchGet(
+      `${cloudApi[location.pathname.split("/")[2]]}/${project_id}`
+    ).then(res => {
+      if (res.data.code === 2000) {
+        this.barPlotYun(res.data.sample_filepath);
+      } else {
+        message.warning(res.data.message);
       }
     });
-  }
-  componentDidUpdate() {
-    if (this.state.cloudFile && this.props.args.path) {
-      this.setState(
-        {
-          cloudFile: false
-        },
-        () => {
-          this.barPlotYun(this.props.args.path);
-        }
-      );
-    }
-  }
+  };
 
   componentWillUnmount() {
-    storageDel("tab");
-    storageDel("plot");
-    this.ready = false;
-    this.documentReady = false;
+    removeItem("NetWorkPlot");
     this.chartInstance = null;
-    clearTimeout(this.timer);
   }
 
   // 绘图方法
@@ -354,94 +312,57 @@ export default class Networkplot extends Component {
   };
 
   //通过路径获取数据
-  barPlotYun = (path, type) => {
+  barPlotYun = path => {
     handleFetchPostJson(api.network_yun, { yun_data_path: path }).then(res => {
       if (res.data.code === 2000) {
-        if (this.ready) {
-          var data = columnsData(res.data);
-          let params = type
-            ? {
-                tab: 1,
-                project_id: "",
-                submitState: 1,
-                plotTitle: "网络图",
-                series: res.data.plot_data.serials,
-                categories: res.data.plot_data.category
-              }
-            : {
-                submitState: 0
-              };
-          type &&
-            this.props.location.state &&
-            this.props.location.state.params.forEach(item => {
-              params[item.en_name] =
-                item.en_name === "show_class_set"
-                  ? JSON.parse(item.value)
-                  : item.value;
-            });
-          this.setState(
-            {
-              ...params,
-              data: data.data,
-              uploadState: true,
-              columns: data.columns,
-              max_key: res.data.plot_data.max_key,
-              series: res.data.plot_data.out_list,
-              otherSeries: res.data.plot_data.out_list,
-              plot_file_path: res.data.sample_filepath,
-              isFontweight: true,
-              error: "文件上传成功"
-            },
-            () => {
-              this.timer = setTimeout(() => {
-                this.setState({
-                  error: "",
-                  uploadState: false
-                });
-              }, 3000);
-              if (type) {
-                this.chartOpen = true;
-                this.colorSelectWrap();
-                this.highchartsFn();
-              }
-            }
-          );
-        }
+        console.log(res.data);
+        var data = columnsData(res.data);
+        let params = {
+          tab: 1,
+          submitState: 1,
+          series: res.data.plot_data.serials,
+          categories: res.data.plot_data.category
+        };
+        this.setState(
+          {
+            ...params,
+            data: data.data,
+            uploadState: true,
+            columns: data.columns,
+            max_key: res.data.plot_data.max_key,
+            series: res.data.plot_data.out_list,
+            otherSeries: res.data.plot_data.out_list,
+            plot_file_path: res.data.sample_filepath,
+            chartOpen: true
+          },
+          () => {
+            this.colorSelectWrap();
+            this.highchartsFn();
+          }
+        );
       }
     });
   };
 
   //示例文件
-  sampleFn = index => {
+  sampleFn = () => {
     handleFetchGet(cloudApi.NetWorkPlot).then(res => {
       if (res.data.code === 2000) {
-        if (this.ready) {
-          var data = columnsData(res.data);
-          this.setState(
-            {
-              submitState: 0,
-              columns: data.columns,
-              data: data.data,
-              downloadUrl: res.data.sample_filepath,
-              max_key: res.data.plot_data.max_key,
-              series: res.data.plot_data.out_list,
-              otherSeries: res.data.plot_data.out_list,
-              plot_file_path: res.data.sample_filepath,
-              isFontweight: index === 3 ? true : false,
-              error: ""
-            },
-            () => {
-              if (index !== 3) {
-                this.highchartsFn();
-              }
-            }
-          );
-        }
-      } else {
-        this.setState({
-          downloadUrl: "",
-          error: (res && res.data && res.data.message) || "示例文件出错啦"
-        });
+        var data = columnsData(res.data);
+        this.setState(
+          {
+            submitState: 0,
+            columns: data.columns,
+            data: data.data,
+            max_key: res.data.plot_data.max_key,
+            series: res.data.plot_data.out_list,
+            otherSeries: res.data.plot_data.out_list,
+            plot_file_path: res.data.sample_filepath
+          },
+          () => {
+            this.highchartsFn();
+          }
+        );
       }
     });
   };
@@ -451,46 +372,11 @@ export default class Networkplot extends Component {
     this.setState({
       tab: index
     });
-    storageFn("tab", index.toString());
-  };
-
-  //选择上传方式
-  fileTab = index => {
-    if (!storageFn("token") && index !== 3) {
-      return;
-    } else if (index === 3) {
-      this.sampleFn(index);
-    }
-    if (index === 2) {
-      this.props.args.cloudFile(1);
-      this.setState({
-        cloudFile: true
-      });
-    }
-    this.setState({
-      fileState: index,
-      select: false
-    });
-  };
-
-  // 显示上传文件下拉
-  showUpload = () => {
-    if (this.state.select) {
-      this.setState({
-        select: false,
-        error: ""
-      });
-    } else {
-      this.setState({
-        select: true,
-        error: ""
-      });
-    }
   };
 
   // 图表调整切换
   diagramFn = name => {
-    if (!storageFn("token") || !this.chartOpen) return;
+    if (!storageFn("token") || !this.state.chartOpen) return;
     switch (name) {
       case "theme":
         if (this.state.themeState) {
@@ -662,11 +548,11 @@ export default class Networkplot extends Component {
     var plotparams = {
       submit: this.paramsFn(),
       other: {
+        tab: this.state.tab,
         data: this.state.data,
         series: this.state.series,
         columns: this.state.columns,
         max_key: this.state.max_key,
-        plotTitle: this.state.plotTitle,
         fileState: this.state.fileState,
         themeState: this.state.themeState,
         tagState: this.state.tagState,
@@ -674,153 +560,71 @@ export default class Networkplot extends Component {
         otherSeries: this.state.otherSeries,
         submitState: this.state.submitState,
         maintitle_colorrgb: this.state.maintitle_colorrgb,
-        class_fontcolorrgb: this.state.class_fontcolorrgb
-      },
-      noState: {
-        chartOpen: this.chartOpen
+        class_fontcolorrgb: this.state.class_fontcolorrgb,
+        chartOpen: this.state.chartOpen
       }
     };
-    storageFn("plot", JSON.stringify(plotparams));
+    setItem("NetWorkPlot", plotparams);
   };
 
   //提交绘图
   submitImg = () => {
-    if (!storageFn("token")) {
-      this.props.args.showPopup(1);
-      return;
-    } else if (this.state.submitState) {
-      return;
-    }
-    this.chartOpen = true;
     this.setState(
       {
         series: this.state.otherSeries,
-        plotTitle: "网络图",
-        submitState: 1,
-        project_id: "",
-        previewBool: true,
+        submitState: 2,
+        chartOpen: true,
         tab: 1
       },
       () => {
         this.highchartsFn();
-        this.updateFn();
-        storageFn("tab", this.state.tab);
+        this.updateFn("submit");
       }
     );
   };
 
   //更新绘图
-  updateFn = () => {
+  updateFn = type => {
     var params;
-    if (this.state.project_id) {
+    if (type == "submit") {
+      params = this.paramsFn();
+    } else {
       params = Object.assign(this.paramsFn(), {
         project_id: this.state.project_id
       });
-    } else if (
-      !this.state.previewBool &&
-      this.props.location.state &&
-      this.props.location.state.project_id
-    ) {
-      params = Object.assign(this.paramsFn(), {
-        project_id:
-          this.props.location.state && this.props.location.state.project_id
-      });
-    } else {
-      params = this.paramsFn();
     }
+    params.plot_filepath = this.state.plot_file_path;
     handleFetchPostJson(cloudApi.NetWorkPlot, params).then(res => {
       if (res.data.code === 2000) {
-        this.setState({
-          project_id: res.data.project_id
-        });
-        this.saveArg();
+        this.setState(
+          {
+            project_id: res.data.project_id,
+            submitState: 1
+          },
+          () => {
+            this.saveArg();
+          }
+        );
       } else {
         message.error(res.data.message);
       }
     });
   };
 
+  callBackFile = (obj, type) => {
+    if (type == obj) {
+      this.sampleFn();
+    } else {
+      this.setState({
+        submitState: 0,
+        dataSource: obj.data,
+        columns: obj.columns,
+        plot_file_path: obj.file_save_path
+      });
+    }
+  };
+
   render() {
-    this.documentReady = true;
-    // 本地文件上传
-    const uploadProps = {
-      showUploadList: false,
-      accept: ".txt, .csv, .tsv",
-      beforeUpload: file => {
-        var arr = [".txt", ".tsv", ".csv"];
-        var name = file.name.substr(file.name.length - 4);
-        if (arr.indexOf(name) === -1) {
-          this.setState({
-            error: "文件格式不正确！"
-          });
-          return false;
-        } else if (file.size / 1024 / 1024 > 50) {
-          this.setState({
-            error: "文件最大不超过50M！"
-          });
-          return false;
-        }
-      },
-      onError(err) {
-        this.setState({
-          error: "文件上传失败"
-        });
-      },
-      customRequest: ({ file, onError }) => {
-        handleFetchGet(api.storage).then(res => {
-          if (res.data.code === 2000) {
-            let storage =
-              res.data.storage.indexOf("M") !== -1
-                ? res.data.storage.replace(/M/, "") / 1024
-                : Number(res.data.storage.replace(/G/, ""));
-            let storageAll = Number(res.data.total_storage.replace(/G/, ""));
-            if (storage + 0.2 + file.size / 1024 / 1024 / 1024 <= storageAll) {
-              const formData = new FormData();
-              formData.append("localfile", file);
-              handleFetchPostJson(api.networkLocal, formData)
-                .then(res => {
-                  if (res.data.code === 2000) {
-                    if (this.ready) {
-                      var data = columnsData(res.data);
-                      this.setState(
-                        {
-                          submitState: 0,
-                          uploadState: true,
-                          data: data.data,
-                          error: "文件上传成功",
-                          columns: data.columns,
-                          max_key: res.data.plot_data.max_key,
-                          otherSeries: res.data.plot_data.out_list,
-                          plot_file_path: res.data.local_filepath,
-                          isFontweight: true,
-                          project_id: ""
-                        },
-                        () => {
-                          this.timer = setTimeout(() => {
-                            this.setState({
-                              error: "",
-                              uploadState: false
-                            });
-                          }, 3000);
-                        }
-                      );
-                    }
-                  } else {
-                    this.setState({
-                      error:
-                        (res && res.data && res.data.message) ||
-                        "文件格式有问题，请重新上传！"
-                    });
-                  }
-                })
-                .catch(onError);
-            } else {
-              message.error("存储空间已达上限！");
-            }
-          }
-        });
-      }
-    };
     return (
       <div className="plot network-plot">
         <div className="plot-content">
@@ -844,24 +648,15 @@ export default class Networkplot extends Component {
             <ChartTitleComponent tabFn={this.tabFn} tab={this.state.tab} />
 
             {/* 文件上传 */}
-            <UploadfileComponent
+            <ReconstructionUploadComponent
               tab={this.state.tab}
-              downloadUrl={this.state.downloadUrl}
               plot_file_path={this.state.plot_file_path}
-              showUpload={this.showUpload}
-              select={this.state.select}
-              fileTab={this.fileTab}
-              uploadProps={uploadProps}
-              fileState={this.state.fileState}
-              uploadState={this.state.uploadState}
-              error={this.state.error}
+              callBackFile={this.callBackFile}
               columns={this.state.columns}
               data={this.state.data}
               submitState={this.state.submitState}
-              submitTxt={this.state.submitTxt}
               submitImg={this.submitImg}
-              isElse={true}
-              isFontweight={this.state.isFontweight}
+              args={this.props.args}
             />
 
             <AdjustmentContainer tab={this.state.tab}>
@@ -870,7 +665,7 @@ export default class Networkplot extends Component {
                 <ThemeSet
                   themeState={this.state.themeState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={this.state.chartOpen}
                 />
                 <ItemListContainer tips={this.state.themeState}>
                   <div className="third-title">文本样式</div>
@@ -938,7 +733,7 @@ export default class Networkplot extends Component {
                 <TagSet
                   tagState={this.state.tagState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={this.state.chartOpen}
                 />
                 <ItemListContainer tips={this.state.tagState}>
                   {/* 显示类别设置 */}
@@ -1017,7 +812,6 @@ export default class Networkplot extends Component {
               </ul>
             </AdjustmentContainer>
           </div>
-          ``
         </div>
       </div>
     );

@@ -13,19 +13,13 @@ import BreadcrumbOwn from "../common/BreadcrumbOwn";
 import PreviewInfo from "../common/PreviewInfo";
 import { history } from "../../App";
 import api from "../../fetch/fetch";
-import cloudApi from "../../fetch/newCloudPlot";
 import manageApi from "../../fetch/manageApi";
 import processApi from "../../fetch/processApi";
 import traApi from "../../fetch/transcriptome";
 import bsaApi from "../../fetch/bsaAnalysisApi";
 import { handleFetchGet, handleFetchPostJson } from "../../request/request";
 import { IconFont } from "../../components/common/IconFontComponent";
-import {
-  folder,
-  fileType,
-  interacteRouter,
-  forbidFile
-} from "../../utils/utils";
+import { folder, fileType, forbidFile } from "../../utils/utils";
 import { direct_obj } from "../analysis/OverView";
 import "../../style/projectDetail";
 
@@ -907,11 +901,7 @@ class EditableTable extends Component {
       return;
     } else {
       if (state && state.type === "plot") {
-        if (interacteRouter.indexOf(state.en_name) !== -1) {
-          this.previewjsFn();
-        } else {
-          this.preveiwFn();
-        }
+        this.preveiwFn();
       } else if (state || this.blankType) {
         if (this.state.project_state === "successed") {
           if (!this.state.sample_info_file) {
@@ -1009,29 +999,6 @@ class EditableTable extends Component {
         project_id: state.project_id
       }
     });
-  };
-
-  //文件预览js(云图汇)
-  previewjsFn = () => {
-    const { state } = this.props.location;
-    if (state) {
-      handleFetchGet(`${cloudApi[state.en_name]}/${state.project_id}`).then(
-        res => {
-          if (res.data.code === 2000) {
-            history.push({
-              pathname: "/chart/" + state.en_name,
-              state: {
-                project_id: state.project_id,
-                path: res.data.result_list[0].return_data_path,
-                params: res.data.result_list[1].para_list
-              }
-            });
-          } else {
-            message.warning(res.data.message);
-          }
-        }
-      );
-    }
   };
 
   // 新建文件件接口

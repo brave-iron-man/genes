@@ -5,17 +5,17 @@ import { Input, Select, Radio, message } from "antd";
 import {
   columnsData,
   storageFn,
-  storageDel,
   colorPrefix,
   fontSizeArr
 } from "../../utils/utils";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
-import UploadfileComponent from "../common/plotCommon/UploadfileComponent";
 import {
   AdjustmentContainer,
   ItemListContainer
 } from "../common/plotCommon/AdjustmentContainer";
+import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
+import { setItem, getItem, removeItem } from "../../utils/tableMethods";
 import {
   ChartSet,
   ThemeSet,
@@ -32,7 +32,6 @@ import "../../style/barplot";
 
 const { Option } = Select;
 Exporting(Highcharts);
-let timer = null; //定时器
 // 图注位置
 const legendPos = {
   top: {
@@ -163,21 +162,13 @@ export default class Barplot extends PureComponent {
   constructor(props) {
     super(props);
     this.state = {
-      downloadUrl: "",
-      previewBool: false,
-      cloudFile: false,
-      submitTxt: "提交绘图",
-      plotTitle: "交互散点图", //图形title
-      tab: -1, //图表切换0：图表数据，1：图表调整
+      tab: 0, //图表切换0：图表数据，1：图表调整
       submitState: 0, //提交绘图0：提交，2：禁止提交
-      fileState: 0, //上传文件类型状态1：本地，2：云端，3：示例
-      select: false, //上传文件下拉true：显示，false：隐藏
       graphState: false, //图表设置
       themeState: false, //主标题设置
       xaxisState: false, //X轴设置
       yaxisState: false, //Y轴设置
       uploadState: false, //文件上传成功
-      error: "", //文件上传错误
       columns: [], //表格头部
       data: [], //表格内容
       series: [], //
@@ -208,33 +199,24 @@ export default class Barplot extends PureComponent {
       y_axis_colorrgb: "RGB(102, 102, 102)", //Y轴字体颜色rgb
       xaxisRotate: ["0", "45", "90"], //X轴文字旋转角度;默认0
       project_id: "", //项目ID
-      isFontweight: false,
       legend: [],
       color: [],
       otherColor: [],
-      otherColor: []
+      otherColor: [],
+      chartOpen: false
     };
-
-    // 防止组件未挂载完就触发setState
-    this.ready = true;
-    this.documentReady = false;
     this.chartInstance = null; //绘图实例
     this.project_state = "successed"; //绘图成功
-    this.chartOpen = false; //图表调整
   }
 
   componentDidMount() {
-    this.setState({
-      tab: storageFn("tab") ? Number(storageFn("tab")) : 0
-    });
     // 刷新是调用调用原来的数据
-    if (storageFn("plot")) {
-      var plot = JSON.parse(storageFn("plot"));
-      this.chartOpen = plot.noState.chartOpen;
+    if (getItem("ScatterPlot")) {
       this.setState(
         {
-          ...plot.submit,
-          ...plot.other
+          updateState: 2,
+          ...getItem("ScatterPlot").submit,
+          ...getItem("ScatterPlot").other
         },
         () => {
           this.highchartsFn();
@@ -243,54 +225,35 @@ export default class Barplot extends PureComponent {
       );
     } else {
       if (this.props.location.state) {
-        this.barPlotYun(this.props.location.state.path, true);
+        let project_id = this.props.location.state.project_id;
+        this.previewData(project_id);
       } else {
         this.sampleFn();
         this.colorSelectWrap();
       }
     }
+  }
 
-    // 判断点击事件发生在区域外的两个条件：
-    // 1.点击事件的对象不是目标区域本身
-    // 2.事件对象不是目标区域的子元素
-    $(document).mouseup(e => {
-      var popSelect = $(".upload-item2"),
-        popBtn = $(".upload-btn");
-      if (
-        !popSelect.is(e.target) &&
-        popSelect.has(e.target).length === 0 &&
-        !popBtn.is(e.target) &&
-        popBtn.has(e.target).length === 0
-      ) {
-        if (this.documentReady) {
-          this.setState({
-            select: false
-          });
-        }
+  previewData = project_id => {
+    handleFetchGet(
+      `${cloudApi[location.pathname.split("/")[2]]}/${project_id}`
+    ).then(res => {
+      if (res.data.code === 2000) {
+        let resource = res.data.result_list[0],
+          param_data = res.data.result_list[1].para_list;
+        this.setState({
+          project_id: project_id
+        });
+        this.barPlotYun(resource.return_data_path, param_data);
+      } else {
+        message.warning(res.data.message);
       }
     });
-  }
-
-  componentDidUpdate() {
-    if (this.state.cloudFile && this.props.args.path) {
-      this.setState(
-        {
-          cloudFile: false
-        },
-        () => {
-          this.barPlotYun(this.props.args.path);
-        }
-      );
-    }
-  }
+  };
 
   componentWillUnmount() {
-    storageDel("tab");
-    storageDel("plot");
-    this.ready = false;
-    this.documentReady = false;
+    removeItem("ScatterPlot");
     this.chartInstance = null;
-    clearTimeout(timer);
   }
 
   colorSelectWrap = () => {
@@ -524,7 +487,6 @@ export default class Barplot extends PureComponent {
               this.chartInstance.update({
                 colors: this.highchartsColors()
               });
-              // this.highchartsFn();
               this.updateFn();
             }
           );
@@ -535,106 +497,67 @@ export default class Barplot extends PureComponent {
   };
 
   //通过路径获取数据
-  barPlotYun = (path, type) => {
+  barPlotYun = (path, param_data) => {
     handleFetchPostJson(api.scatter_yun, { yun_data_path: path }).then(res => {
       if (res.data.code === 2000) {
-        if (this.ready) {
-          var data = columnsData(res.data);
-          let series = plotData(res.data.plot_data.out);
-          let params = type
-            ? {
-                tab: 1,
-                project_id: "",
-                submitState: 1,
-                plotTitle: "交互散点图",
-                series: [...series.data],
-                legend: [...series.legend],
-                color: [...series.color],
-                classValue: 5,
-                classShape: "circle",
-                classColor: "#7cb5ec"
-              }
-            : {
-                submitState: 0,
-                error: "文件上传成功"
-              };
-          type &&
-            this.props.location.state &&
-            this.props.location.state.params.forEach(item => {
-              params[item.en_name] = item.value;
-            });
-          this.setState(
-            {
-              ...params,
-              data: data.data,
-              uploadState: true,
-              isFontweight: true,
-              columns: data.columns,
-              otherColor: [...series.color],
-              otherLegend: [...series.legend],
-              otherSeries: [...series.data],
-              plot_file_path: res.data.yun_data_path
-            },
-            () => {
-              timer = setTimeout(() => {
-                this.setState({
-                  error: "",
-                  uploadState: false
-                });
-              }, 3000);
-              if (type) {
-                this.chartOpen = true;
-                this.colorSelectWrap();
-                this.highchartsFn();
-              }
-            }
-          );
-        }
+        var data = columnsData(res.data);
+        let series = plotData(res.data.plot_data.out);
+        let params = {
+          tab: 1,
+          submitState: 1,
+          series: [...series.data],
+          legend: [...series.legend],
+          color: [...series.color],
+          classValue: 5,
+          classShape: "circle",
+          classColor: "#7cb5ec"
+        };
+        param_data.forEach(item => {
+          params[item.en_name] = item.value;
+        });
+        this.setState(
+          {
+            ...params,
+            data: data.data,
+            columns: data.columns,
+            otherColor: [...series.color],
+            otherLegend: [...series.legend],
+            otherSeries: [...series.data],
+            plot_file_path: res.data.yun_data_path,
+            chartOpen: true
+          },
+          () => {
+            this.colorSelectWrap();
+            this.highchartsFn();
+          }
+        );
       }
     });
   };
 
   //示例文件
-  sampleFn = index => {
+  sampleFn = () => {
     handleFetchGet(cloudApi.ScatterPlot).then(res => {
       if (res.data.code === 2000) {
-        if (this.ready) {
-          let data = columnsData(res.data);
-          let series = plotData(res.data.plot_data.out);
-          this.setState({
-            error: "",
+        let data = columnsData(res.data);
+        let series = plotData(res.data.plot_data.out);
+        this.setState(
+          {
             submitState: 0,
             data: data.data,
             columns: data.columns,
             otherSeries: [...series.data],
             otherLegend: [...series.legend],
             otherColor: [...series.color],
-            downloadUrl: res.data.sample_filepath,
-            plot_file_path: res.data.sample_filepath
-          });
-          if (index === 3) {
-            this.setState({
-              isFontweight: true
-            });
-          } else {
-            this.setState(
-              {
-                isFontweight: false,
-                series: [...series.data],
-                legend: [...series.legend],
-                color: [...series.color]
-              },
-              () => {
-                this.highchartsFn();
-              }
-            );
+            plot_file_path: res.data.sample_filepath,
+            series: [...series.data],
+            legend: [...series.legend],
+            color: [...series.color]
+          },
+          () => {
+            this.highchartsFn();
           }
-        }
-      } else {
-        this.setState({
-          downloadUrl: "",
-          error: (res && res.data && res.data.message) || "示例文件出错啦"
-        });
+        );
       }
     });
   };
@@ -644,39 +567,11 @@ export default class Barplot extends PureComponent {
     this.setState({
       tab: index
     });
-    storageFn("tab", index);
-  };
-
-  //选择上传方式
-  fileTab = index => {
-    if (!storageFn("token") && index !== 3) {
-      return;
-    } else if (index === 3) {
-      this.sampleFn(index);
-    }
-    if (index === 2) {
-      this.props.args.cloudFile(1);
-      this.setState({
-        cloudFile: true
-      });
-    }
-    this.setState({
-      fileState: index,
-      select: false
-    });
-  };
-
-  // 显示上传文件下拉
-  showUpload = () => {
-    this.setState(state => ({
-      error: "",
-      select: state.state ? false : true
-    }));
   };
 
   // 图表调整切换
   diagramFn = name => {
-    if (!storageFn("token") || !this.chartOpen) return;
+    if (!storageFn("token") || !this.state.chartOpen) return;
     switch (name) {
       case "graph":
         this.setState(({ graphState }) => ({
@@ -706,10 +601,15 @@ export default class Barplot extends PureComponent {
     let legend = [...this.state.legend];
     let index = legend.findIndex(val => val.name === value);
     legend[0][type].index = index;
-    this.setState({
-      legend: legend,
-      [type]: legend[index][type].value
-    });
+    this.setState(
+      {
+        legend: legend,
+        [type]: legend[index][type].value
+      },
+      () => {
+        this.updateFn();
+      }
+    );
   };
 
   // 选择类别形状、类别大小
@@ -936,71 +836,6 @@ export default class Barplot extends PureComponent {
     );
   };
 
-  //文件上传前判断文件类型及大小
-  beforeUpload = file => {
-    var arr = [".txt", ".tsv", ".csv"];
-    var name = file.name.substr(file.name.length - 4);
-    if (arr.indexOf(name) === -1) {
-      this.setState({
-        error: "文件格式不正确！"
-      });
-      return false;
-    } else if (file.size / 1024 / 1024 > 50) {
-      this.setState({
-        error: "文件最大不超过50M！"
-      });
-      return false;
-    }
-  };
-
-  //文件上传
-  fileChange = file => {
-    if (file.file.status === "done") {
-      const formData = new FormData();
-      formData.append("localfile", file.file.originFileObj);
-      handleFetchPostJson(api.scatter_local, formData).then(res => {
-        if (res.data.code === 2000) {
-          if (this.ready) {
-            var data = columnsData(res.data);
-            let series = plotData(res.data.plot_data.out);
-            this.setState(
-              {
-                submitState: 0,
-                data: data.data,
-                uploadState: true,
-                isFontweight: true,
-                columns: data.columns,
-                plot_file_path: res.data.local_filepath,
-                otherSeries: [...series.data],
-                otherLegend: [...series.legend],
-                ohterColor: [...series.color],
-                error: "文件上传成功"
-              },
-              () => {
-                timer = setTimeout(() => {
-                  this.setState({
-                    error: "",
-                    uploadState: false
-                  });
-                }, 3000);
-              }
-            );
-          }
-        } else {
-          this.setState({
-            error:
-              (res && res.data && res.data.message) ||
-              "文件格式有问题，请重新上传！"
-          });
-        }
-      });
-    } else if (file.file.status === "error") {
-      this.setState({
-        error: "文件上传失败"
-      });
-    }
-  };
-
   // 柱状图参数
   paramsFn = () => {
     let legend = legendJoin(this.state.legend);
@@ -1033,6 +868,7 @@ export default class Barplot extends PureComponent {
     var plotparams = {
       submit: this.paramsFn(),
       other: {
+        tab: this.state.tab,
         data: this.state.data,
         align: this.state.align,
         layout: this.state.layout,
@@ -1054,167 +890,82 @@ export default class Barplot extends PureComponent {
         verticalAlign: this.state.verticalAlign,
         x_axis_colorrgb: this.state.x_axis_colorrgb,
         y_axis_colorrgb: this.state.y_axis_colorrgb,
-        maintitle_colorrgb: this.state.maintitle_colorrgb
-      },
-      noState: {
-        chartOpen: this.chartOpen
+        maintitle_colorrgb: this.state.maintitle_colorrgb,
+        chartOpen: this.state.chartOpen
       }
     };
-    storageFn("plot", JSON.stringify(plotparams));
+    setItem("ScatterPlot", plotparams);
   };
 
   //提交绘图
   submitImg = () => {
-    if (!storageFn("token")) {
-      this.props.args.showPopup(1);
-      return;
-    } else if (this.state.submitState) {
-      return;
-    }
     if (this.state.series.length) {
       if (this.state.otherSeries[0].data[0].length !== 2) {
         message.warning("数据格式有误！");
         return;
       }
     }
-    this.chartOpen = true;
     this.setState(
       {
-        plotTitle: "交互散点图",
-        submitState: 1,
-        project_id: "",
+        submitState: 2,
         tab: 1,
         classValue: 5,
         classShape: "circle",
         classColor: "#7cb5ec",
-        previewBool: true,
         color: [...this.state.otherColor],
         series: [...this.state.otherSeries],
-        legend: [...this.state.otherLegend]
+        legend: [...this.state.otherLegend],
+        chartOpen: true
       },
       () => {
         this.highchartsFn();
-        this.updateFn();
+        this.updateFn("submit");
       }
     );
   };
 
   //更新绘图
-  updateFn = () => {
+  updateFn = type => {
     var params;
-    if (this.state.project_id) {
+    if (type == "submit") {
+      params = this.paramsFn();
+    } else {
       params = Object.assign(this.paramsFn(), {
         project_id: this.state.project_id
       });
-    } else if (
-      !this.state.previewBool &&
-      this.props.location.state &&
-      this.props.location.state.project_id
-    ) {
-      params = Object.assign(this.paramsFn(), {
-        project_id:
-          this.props.location.state && this.props.location.state.project_id
-      });
-    } else {
-      params = this.paramsFn();
     }
-    handleFetchPostJson(cloudApi.ScatterPlot, params)
-      .then(res => {
-        if (res.data.code === 2000) {
-          this.saveArg();
-          this.setState({
+    handleFetchPostJson(cloudApi.ScatterPlot, params).then(res => {
+      if (res.data.code === 2000) {
+        this.setState(
+          {
             project_id: res.data.project_id
-          });
-        } else {
-          message.error(res.data.message);
-        }
-      })
-      .catch(err => {});
+          },
+          () => {
+            this.saveArg();
+          }
+        );
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  };
+
+  callBackFile = (obj, type) => {
+    if (type == obj) {
+      this.sampleFn();
+    } else {
+      this.setState({
+        submitState: 0,
+        dataSource: obj.data,
+        columns: obj.columns,
+        plot_file_path: obj.file_save_path
+      });
+    }
   };
 
   render() {
-    this.documentReady = true;
     const { legend } = this.state;
-    // 本地文件上传
-    const uploadProps = {
-      showUploadList: false,
-      accept: ".txt, .csv, .tsv",
-      beforeUpload: file => {
-        var arr = [".txt", ".tsv", ".csv"];
-        var name = file.name.substr(file.name.length - 4);
-        if (arr.indexOf(name) === -1) {
-          this.setState({
-            error: "文件格式不正确！"
-          });
-          return false;
-        } else if (file.size / 1024 / 1024 > 50) {
-          this.setState({
-            error: "文件最大不超过50M！"
-          });
-          return false;
-        }
-      },
-      onError() {
-        this.setState({
-          error: "文件上传失败"
-        });
-      },
-      customRequest: ({ file, onError }) => {
-        handleFetchGet(api.storage).then(res => {
-          if (res.data.code === 2000) {
-            let storage =
-              res.data.storage.indexOf("M") !== -1
-                ? res.data.storage.replace(/M/, "") / 1024
-                : Number(res.data.storage.replace(/G/, ""));
-            let storageAll = Number(res.data.total_storage.replace(/G/, ""));
-            if (storage + 0.2 + file.size / 1024 / 1024 <= storageAll) {
-              const formData = new FormData();
-              formData.append("localfile", file);
-              handleFetchPostJson(api.scatter_local, formData)
-                .then(res => {
-                  if (res.data.code === 2000) {
-                    if (this.ready) {
-                      var data = columnsData(res.data);
-                      let series = plotData(res.data.plot_data.out);
-                      this.setState(
-                        {
-                          submitState: 0,
-                          data: data.data,
-                          uploadState: true,
-                          isFontweight: true,
-                          columns: data.columns,
-                          plot_file_path: res.data.local_filepath,
-                          otherSeries: [...series.data],
-                          otherLegend: [...series.legend],
-                          ohterColor: [...series.color],
-                          error: "文件上传成功"
-                        },
-                        () => {
-                          timer = setTimeout(() => {
-                            this.setState({
-                              error: "",
-                              uploadState: false
-                            });
-                          }, 3000);
-                        }
-                      );
-                    }
-                  } else {
-                    this.setState({
-                      error:
-                        (res && res.data && res.data.message) ||
-                        "文件格式有问题，请重新上传！"
-                    });
-                  }
-                })
-                .catch(onError);
-            } else {
-              message.error("存储空间已达上限！");
-            }
-          }
-        });
-      }
-    };
+
     return (
       <div className="plot bar-plot">
         <div className="plot-content">
@@ -1239,24 +990,15 @@ export default class Barplot extends PureComponent {
             <ChartTitleComponent tabFn={this.tabFn} tab={this.state.tab} />
 
             {/* 文件上传 */}
-            <UploadfileComponent
+            <ReconstructionUploadComponent
               tab={this.state.tab}
-              downloadUrl={this.state.downloadUrl}
               plot_file_path={this.state.plot_file_path}
-              showUpload={this.showUpload}
-              select={this.state.select}
-              fileTab={this.fileTab}
-              uploadProps={uploadProps}
-              fileState={this.state.fileState}
-              uploadState={this.state.uploadState}
-              error={this.state.error}
+              callBackFile={this.callBackFile}
               columns={this.state.columns}
               data={this.state.data}
               submitState={this.state.submitState}
-              submitTxt={this.state.submitTxt}
               submitImg={this.submitImg}
-              isElse={true}
-              isFontweight={this.state.isFontweight}
+              args={this.props.args}
             />
 
             {/*分界线*/}

@@ -1,18 +1,22 @@
 import React, { Component } from "react";
 import { saveAs } from "file-saver";
-import { Input, Icon, Select, Radio, message } from "antd";
+import { Input, Icon, Select, Radio } from "antd";
 import {
   columnsData,
   storageFn,
-  storageDel,
   urlPrefix,
   colorPrefix
 } from "../../utils/utils";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import DownloadComponent from "../common/plotCommon/DownloadComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
-import UploadfileComponent from "../common/plotCommon/UploadfileComponent";
-
+import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
+import {
+  setItem,
+  getItem,
+  removeItem,
+  dataReorganization
+} from "../../utils/tableMethods";
 import {
   AdjustmentContainer,
   ItemListContainer
@@ -30,13 +34,13 @@ import {
   handleFetchGet,
   handleFetchPut
 } from "../../request/request";
-import api from "../../fetch/fetch";
 import cloudApi from "../../fetch/newCloudPlot";
 import { history } from "../../App";
 import $ from "jquery";
 import "../../style/boxplot";
+import Zmage from "react-zmage";
+
 const { Option } = Select;
-let timer = null; //定时器
 const bpColor = {
   first_color: "AAAS",
   seventh_color: "NPG",
@@ -59,28 +63,22 @@ export default class Boxplot extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      cloudFile: false, //判断从云端获取文件
       fileIndex: -1, //下载文件类型
       downloadState: false, //隐藏下载下拉
-      tab: -1, //图表切换0：图表数据，1：图表调整
-      fileState: 0, //上传文件类型状态1：本地，2：云端，3：示例
+      tab: 0, //图表切换0：图表数据，1：图表调整
       submitState: 0, //提交绘图0：提交，1：绘图中，2：禁止提交
       updateState: 0, //更新视图0：禁止更新，1：更新中,2：更新
-      select: false, //上传文件下拉true：显示，false：隐藏
       chartState: 0, //图表类型
       graphState: false, //图表设置
       themeState: false, //主标题设置
       xaxisState: false, //X轴设置
       yaxisState: false, //Y轴设置
-      uploadState: false, //文件上传成功
-      error: "", //文件上传错误
       columns: [], //表格头部
       data: [], //表格内容
       plot_file_path: "", //文件路径
       project_path: "", //图片路径
-      submitTxt: "提交绘图",
       updateTxt: "更新绘图",
-      bp_color: "first_color", //图表默认brgb
+      bp_color1: "first_color", //图表默认brgb
       bp_type: "boxplot", //图表类型默认boxplot
       bp_fig_direction: "v", //图表类型方向默认v
       bp_legend_pos: "right", //图注位置;默认right;
@@ -93,25 +91,6 @@ export default class Boxplot extends Component {
       y_axis_font: "serif", //Y轴字体;默认arial
       y_axis_fontsize: "13", //Y轴字体大小;默认12
       y_axis_transform: "raw", //Y轴数值转换;默认raw
-      bpColor: [
-        "Accent",
-        "BrBG",
-        "Dark2",
-        "Paired",
-        "Pastel1",
-        "Pastel2",
-        "PiYG",
-        "PRGn",
-        "PuOr",
-        "RdBu",
-        "RdGy",
-        "RdYlBu",
-        "RdYlGn",
-        "Set1",
-        "Set2",
-        "Set3",
-        "Spectral"
-      ], //图表颜色;默认brgb
       bpType: [
         ["boxplot", "v"],
         ["dotboxplot", "v"],
@@ -134,8 +113,6 @@ export default class Boxplot extends Component {
       y_axis_title: "Value", //Yzhou标题
       y_axis_color: "#666666", //支持hex、rgba;Y轴字体颜色
       y_axis_colorrgb: "RGB(102, 102, 102)",
-      zoomInState: false, //判断是不是默认图，默认图不放大
-      downloadUrl: "",
       downloadArr: [
         //下载类型
         {
@@ -158,139 +135,72 @@ export default class Boxplot extends Component {
           name: "boxplot.eps",
           type: "application/postscript"
         }
-      ],
-      isFontweight: false
+      ]
     };
-
-    // 防止组件未挂载完就触发setState
-    this.ready = true;
-    this.documentReady = false;
   }
 
   componentDidMount() {
-    this.setState({
-      tab: storageFn("tab") ? Number(storageFn("tab")) : 0
-    });
     // 刷新是调用调用原来的数据
-    if (storageFn("plot")) {
-      var plot = JSON.parse(storageFn("plot"));
-      this.props.args.zoomInFn(1, plot.other.project_path);
-      this.setState(
-        {
-          ...plot.submit,
-          ...plot.other,
-          updateState: 2
-        },
-        () => {
-          this.colorSelectWrap();
-        }
-      );
+    if (getItem("BoxPlot")) {
+      this.setState({
+        updateState: 2,
+        ...getItem("BoxPlot").submit,
+        ...getItem("BoxPlot").other
+      });
     } else {
       if (this.props.location.state) {
-        storageFn("tab", 1);
-        let d = new Date();
-        this.props.args.zoomInFn(
-          1,
-          this.props.location.state.img + "?random=" + d.toUTCString()
-        );
-        let params = {};
-        this.props.location.state.params.forEach(item => {
+        let project_id = this.props.location.state.project_id;
+        this.previewData(project_id);
+      } else {
+        this.sampleFn();
+      }
+      this.colorSelectWrap();
+    }
+  }
+
+  previewData = project_id => {
+    handleFetchGet(
+      `${cloudApi[location.pathname.split("/")[2]]}/${project_id}`
+    ).then(res => {
+      if (res.data.code === 2000) {
+        let params = {},
+          param_data = res.data.result_list[2].para_list;
+        let resource = res.data.result_list[1],
+          table = dataReorganization(resource.show_data);
+        param_data.forEach(item => {
           params[item.en_name] = item.value;
         });
+        for (let key in bpColor) {
+          if (bpColor[key] == params.bp_color) {
+            params.bp_color1 = key;
+          }
+        }
         this.setState(
           {
-            ...params,
             project_path:
-              this.props.location.state.img + "?random=" + d.toUTCString(),
-            tab: 1,
-            submitState: 2,
+              res.data.result_list[0].png_file_path +
+              "?random=" +
+              new Date().toUTCString(),
+            plot_file_path: resource.return_data_path,
+            data: table.data,
+            columns: table.columns,
+            ...params,
+            submitState: 1,
             updateState: 2,
-            zoomInState: true,
-            plot_file_path: this.props.location.state.path,
-            isFontweight: true
+            tab: 1
           },
           () => {
             this.saveArg();
           }
         );
       } else {
-        this.sampleFn(false);
-        this.colorSelectWrap();
-      }
-    }
-
-    // 判断点击事件发生在区域外的两个条件：
-    // 1.点击事件的对象不是目标区域本身
-    // 2.事件对象不是目标区域的子元素
-    $(document).mouseup(e => {
-      var popSelect = $(".upload-item2"),
-        popBtn = $(".upload-btn"),
-        downloadBtn = $(".download-btn-child");
-      if (
-        !popSelect.is(e.target) &&
-        popSelect.has(e.target).length === 0 &&
-        !popBtn.is(e.target) &&
-        popBtn.has(e.target).length === 0 &&
-        !downloadBtn.is(e.target) &&
-        downloadBtn.has(e.target).length === 0
-      ) {
-        if (this.documentReady) {
-          this.setState({
-            select: false,
-            downloadState: false
-          });
-        }
+        message.warning(res.data.message);
       }
     });
-  }
-
-  componentDidUpdate() {
-    if (this.state.cloudFile && this.props.args.path) {
-      this.setState(
-        {
-          cloudFile: false
-        },
-        () => {
-          handleFetchPostJson(api.select_pdata, {
-            select_path: this.props.args.path
-          }).then(res => {
-            if (res.data.code === 2000) {
-              if (this.ready) {
-                var data = columnsData(res.data);
-                this.setState(
-                  {
-                    plot_file_path: res.data.data_path,
-                    isFontweight: true,
-                    columns: data.columns,
-                    data: data.data,
-                    error: "文件上传成功",
-                    submitState: 0,
-                    uploadState: true
-                  },
-                  () => {
-                    timer = setTimeout(() => {
-                      this.setState({
-                        uploadState: false,
-                        error: ""
-                      });
-                      clearTimeout(timer);
-                    }, 3000);
-                  }
-                );
-              }
-            }
-          });
-        }
-      );
-    }
-  }
+  };
 
   componentWillUnmount() {
-    storageDel("tab");
-    storageDel("plot");
-    this.ready = false;
-    this.documentReady = false;
-    clearTimeout(timer);
+    removeItem("BoxPlot");
   }
 
   colorSelectWrap = () => {
@@ -346,21 +256,16 @@ export default class Boxplot extends Component {
 
   // 显示隐藏下载下拉
   downloadFn = () => {
-    if (this.state.downloadState) {
-      this.setState({
-        downloadState: false
-      });
-    } else {
-      this.setState({
-        downloadState: true
-      });
-    }
+    this.setState({
+      downloadState: !this.state.downloadState
+    });
   };
 
   // 选择下载文件类型
   downloadFile = index => {
     this.setState({
-      fileIndex: index
+      fileIndex: index,
+      downloadState: false
     });
     if (index !== 4) {
       // 保存
@@ -377,26 +282,16 @@ export default class Boxplot extends Component {
   };
 
   //示例文件
-  sampleFn = isFontweight => {
+  sampleFn = () => {
     handleFetchGet(cloudApi.BoxPlot).then(res => {
       if (res.data.code === 2000) {
-        if (this.ready) {
-          var data = columnsData(res.data);
-          this.setState({
-            plot_file_path: res.data.sample_file_path,
-            isFontweight: isFontweight,
-            columns: data.columns,
-            data: data.data,
-            error: "",
-            downloadUrl: res.data.sample_file_path,
-            submitState: 0,
-            project_path: res.data.sample_png_path
-          });
-        }
-      } else {
+        var data = columnsData(res.data);
         this.setState({
-          downloadUrl: "",
-          error: "示例文件出错啦"
+          plot_file_path: res.data.sample_file_path,
+          columns: data.columns,
+          data: data.data,
+          submitState: 0,
+          project_path: res.data.sample_png_path
         });
       }
     });
@@ -407,41 +302,6 @@ export default class Boxplot extends Component {
     this.setState({
       tab: index
     });
-    storageFn("tab", index.toString());
-  };
-
-  //选择上传方式
-  fileTab = index => {
-    if (!storageFn("token") && index !== 3) {
-      return;
-    } else if (index === 3) {
-      this.sampleFn(true);
-    }
-    if (index === 2) {
-      this.props.args.cloudFile(1);
-      this.setState({
-        cloudFile: true
-      });
-    }
-    this.setState({
-      fileState: index,
-      select: false
-    });
-  };
-
-  // 显示上传文件下拉
-  showUpload = () => {
-    if (this.state.select) {
-      this.setState({
-        select: false,
-        error: ""
-      });
-    } else {
-      this.setState({
-        select: true,
-        error: ""
-      });
-    }
   };
 
   // 图表调整切换
@@ -498,7 +358,7 @@ export default class Boxplot extends Component {
   //选择图表颜色
   chartColorFn = value => {
     this.setState({
-      bp_color: value
+      bp_color1: value
     });
   };
   selectChartChange = (value, name) => {
@@ -610,7 +470,7 @@ export default class Boxplot extends Component {
   paramsFn = () => {
     var params = {
       plot_file_path: this.state.plot_file_path,
-      bp_color: this.state.bp_color,
+      bp_color1: this.state.bp_color1,
       bp_type: this.state.bp_type,
       outline: this.state.outline,
       bp_legend_pos: this.state.bp_legend_pos,
@@ -637,30 +497,24 @@ export default class Boxplot extends Component {
     var plotparams = {
       submit: this.paramsFn(),
       other: {
+        updateState: this.state.updateState,
+        updateTxt: this.state.updateTxt,
+        tab: this.state.tab,
         data: this.state.data,
         columns: this.state.columns,
-        fileState: this.state.fileState,
         chartState: this.state.chartState,
         graphState: this.state.graphState,
         themeState: this.state.themeState,
         xaxisState: this.state.xaxisState,
         yaxisState: this.state.yaxisState,
         submitState: this.state.submitState,
-        zoomInState: this.state.zoomInState,
         project_path: this.state.project_path,
         x_axis_colorrgb: this.state.x_axis_colorrgb,
         y_axis_colorrgb: this.state.y_axis_colorrgb,
         bp_maintitle_colorrgb: this.state.bp_maintitle_colorrgb
       }
     };
-    storageFn("plot", JSON.stringify(plotparams));
-  };
-
-  //允许放大图片
-  zoomInFn = () => {
-    if (this.state.zoomInState) {
-      this.props.args.zoomInFn();
-    }
+    setItem("BoxPlot", plotparams);
   };
 
   linkBtn = () => {
@@ -669,48 +523,32 @@ export default class Boxplot extends Component {
 
   //提交绘图
   submitImg = () => {
-    if (!storageFn("token")) {
-      this.props.args.showPopup(1);
-      return;
-    }
-    if (this.state.submitState !== 0) return;
     this.setState({
-      submitState: 1,
-      submitTxt: "绘图中..."
+      submitState: 2
     });
     handleFetchPostJson(cloudApi.BoxPlot, {
       ...this.paramsFn(),
-      bp_color: bpColor[this.state.bp_color]
+      bp_color: bpColor[this.state.bp_color1]
     }).then(res => {
       if (res.data.code !== 2000) {
         this.setState({
-          submitState: 2,
-          updateState: 0,
-          submitTxt: "提交绘图"
+          submitState: 0,
+          updateState: 0
         });
       } else {
-        if (this.ready) {
-          storageFn("tab", 1);
-          var d = new Date();
-          this.props.args.zoomInFn(
-            1,
-            res.data.output_filepath + "?random=" + d.toUTCString()
-          );
-          this.setState(
-            {
-              project_path:
-                res.data.output_filepath + "?random=" + d.toUTCString(),
-              tab: 1,
-              submitState: 2,
-              updateState: 2,
-              zoomInState: true,
-              submitTxt: "提交绘图"
-            },
-            () => {
-              this.saveArg();
-            }
-          );
-        }
+        var d = new Date();
+        this.setState(
+          {
+            project_path:
+              res.data.output_filepath + "?random=" + d.toUTCString(),
+            tab: 1,
+            submitState: 1,
+            updateState: 2
+          },
+          () => {
+            this.saveArg();
+          }
+        );
       }
     });
   };
@@ -726,30 +564,23 @@ export default class Boxplot extends Component {
       { project_path: this.state.project_path },
       this.paramsFn(),
       {
-        bp_color: bpColor[this.state.bp_color]
+        bp_color: bpColor[this.state.bp_color1]
       }
     );
     handleFetchPut(cloudApi.BoxPlot, params).then(res => {
       if (res.data.code === 2000) {
-        if (this.ready) {
-          var d = new Date();
-          this.setState(
-            {
-              updateState: 2,
-              zoomInState: true,
-              updateTxt: "更新绘图",
-              project_path:
-                res.data.output_filepath + "?random=" + d.toUTCString()
-            },
-            () => {
-              this.saveArg();
-            }
-          );
-          this.props.args.zoomInFn(
-            1,
-            res.data.output_filepath + "?random=" + d.toUTCString()
-          );
-        }
+        var d = new Date();
+        this.setState(
+          {
+            updateState: 2,
+            updateTxt: "更新绘图",
+            project_path:
+              res.data.output_filepath + "?random=" + d.toUTCString()
+          },
+          () => {
+            this.saveArg();
+          }
+        );
       } else {
         this.setState({
           updateState: 2,
@@ -759,88 +590,20 @@ export default class Boxplot extends Component {
     });
   };
 
+  callBackFile = (obj, type) => {
+    if (type == obj) {
+      this.sampleFn();
+    } else {
+      this.setState({
+        submitState: 0,
+        data: obj.data,
+        columns: obj.columns,
+        plot_file_path: obj.file_save_path
+      });
+    }
+  };
+
   render() {
-    this.documentReady = true;
-    // 本地文件上传
-    const uploadProps = {
-      showUploadList: false,
-      accept: ".txt, .csv, .tsv",
-      beforeUpload: file => {
-        var arr = [".txt", ".tsv", ".csv"];
-        var name = file.name.substr(file.name.length - 4);
-        if (arr.indexOf(name) === -1) {
-          this.setState({
-            error: "文件格式不正确！"
-          });
-          return false;
-        } else if (file.size / 1024 / 1024 > 50) {
-          this.setState({
-            error: "文件最大不超过50M！"
-          });
-          return false;
-        }
-      },
-      onError() {
-        this.setState({
-          error: "文件上传失败"
-        });
-      },
-      customRequest: ({ file, onError }) => {
-        handleFetchGet(api.storage).then(res => {
-          if (res.data.code === 2000) {
-            let storage =
-              res.data.storage.indexOf("M") !== -1
-                ? res.data.storage.replace(/M/, "") / 1024
-                : Number(res.data.storage.replace(/G/, ""));
-            let storageAll = Number(res.data.total_storage.replace(/G/, ""));
-            if (storage + 0.2 + file.size / 1024 / 1024 / 1024 <= storageAll) {
-              const formData = new FormData();
-              formData.append("localfile", file);
-              handleFetchPostJson(api.uploadlocal, formData)
-                .then(res => {
-                  if (res.data.code === 2000) {
-                    if (this.ready) {
-                      var data = columnsData(res.data);
-                      this.setState(
-                        {
-                          plot_file_path: res.data.file_save_path,
-                          isFontweight: true,
-                          columns: data.columns,
-                          data: data.data,
-                          error: "文件上传成功",
-                          submitState: 0,
-                          uploadState: true
-                        },
-                        () => {
-                          timer = setTimeout(() => {
-                            this.setState({
-                              uploadState: false,
-                              error: ""
-                            });
-                          }, 3000);
-                        }
-                      );
-                    }
-                  } else {
-                    this.setState({
-                      error:
-                        (res &&
-                          res.data &&
-                          (res.data.message ||
-                            (res.data.non_field_errors &&
-                              res.data.non_field_errors[0]))) ||
-                        "文件格式有问题，请重新上传！"
-                    });
-                  }
-                })
-                .catch(onError);
-            } else {
-              message.error("存储空间已达上限！");
-            }
-          }
-        });
-      }
-    };
     return (
       <div className="plot box-plot">
         <div className="plot-content">
@@ -856,9 +619,7 @@ export default class Boxplot extends Component {
             <div className="plot-content-img-box">
               {/* 展示绘图 */}
               <div className="plot-content-img-download">
-                <img
-                  src={this.state.project_path}
-                  onClick={this.zoomInFn}
+                <Zmage
                   style={{
                     position: "absolute",
                     width: "60%",
@@ -867,18 +628,20 @@ export default class Boxplot extends Component {
                     transform: "translate(-50%, -50%)"
                   }}
                   className={`${this.state.updateState ? "cursor" : ""}`}
-                  alt=""
+                  src={this.state.project_path}
                 />
               </div>
               {/* 下载 */}
-              <DownloadComponent
-                submitState={this.state.submitState}
-                downloadState={this.state.downloadState}
-                fileIndex={this.state.fileIndex}
-                downloadFn={this.downloadFn}
-                downloadFile={this.downloadFile}
-                isEPS={true}
-              />
+              {this.state.submitState == 1 && (
+                <DownloadComponent
+                  submitState={2}
+                  downloadState={this.state.downloadState}
+                  fileIndex={this.state.fileIndex}
+                  downloadFn={this.downloadFn}
+                  downloadFile={this.downloadFile}
+                  isEPS={true}
+                />
+              )}
             </div>
           </div>
 
@@ -888,24 +651,17 @@ export default class Boxplot extends Component {
             <ChartTitleComponent tabFn={this.tabFn} tab={this.state.tab} />
 
             {/* 文件上传 */}
-            <UploadfileComponent
+            <ReconstructionUploadComponent
               tab={this.state.tab}
               plot_file_path={this.state.plot_file_path}
-              showUpload={this.showUpload}
-              downloadUrl={this.state.downloadUrl}
-              select={this.state.select}
-              fileTab={this.fileTab}
-              uploadProps={uploadProps}
-              fileState={this.state.fileState}
-              uploadState={this.state.uploadState}
-              error={this.state.error}
+              callBackFile={this.callBackFile}
               columns={this.state.columns}
               data={this.state.data}
               submitState={this.state.submitState}
-              submitTxt={this.state.submitTxt}
               submitImg={this.submitImg}
-              isFontweight={this.state.isFontweight}
+              args={this.props.args}
             />
+
             <AdjustmentContainer tab={this.state.tab}>
               <ul className="tab-right-ul">
                 {/* 
@@ -918,11 +674,11 @@ export default class Boxplot extends Component {
                 <ItemListContainer tips={this.state.graphState}>
                   {/* 图表颜色 */}
                   <SelectIconColumnStyle
-                    value={this.state.bp_color}
+                    value={this.state.bp_color1}
                     labelName="图表颜色"
                     colorBool={true}
                     selectChartChange={value =>
-                      this.selectChartChange(value, "bp_color")
+                      this.selectChartChange(value, "bp_color1")
                     }
                   />
                   {/* 图表类型 */}

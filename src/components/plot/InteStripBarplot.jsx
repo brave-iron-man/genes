@@ -3,7 +3,7 @@ import * as d3 from "d3";
 import { message } from "antd";
 import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
-import UploadfileComponent from "../common/plotCommon/UploadfileComponent";
+import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
 import { columnsData } from "../../utils/utils";
 import {
   dataConversion,
@@ -37,28 +37,18 @@ import {
 import { handleFetchPostJson, handleFetchGet } from "../../request/request";
 import cloudApi from "../../fetch/newCloudPlot";
 import $ from "jquery";
-import api from "../../fetch/fetch";
 import "../../style/InteStripBarplot";
 
 class InteStripBarplot extends Component {
   constructor(...props) {
     super(...props);
     this.state = {
-      downloadUrl: "",
-      previewBool: false,
       project_id: "",
       tab: 0,
       plot_file_path: "",
-      select: false,
-      error: "",
-      cloudFile: false,
-      fileState: 0,
       submitState: 0,
-      uploadState: false,
       columns: [],
       dataSource: [],
-      submitTxt: "提交绘图",
-      isFontweight: false,
       chartState: false,
       themeState: false,
       xaxisState: false,
@@ -121,7 +111,6 @@ class InteStripBarplot extends Component {
       chartOpen: false,
       old_obj: {}
     };
-    this.timeOut = null;
   }
 
   componentDidMount() {
@@ -137,12 +126,28 @@ class InteStripBarplot extends Component {
       );
     } else {
       if (this.props.location.state) {
-        this.barPlotYun(this.props.location.state.path, true);
+        let project_id = this.props.location.state.project_id;
+        this.previewData(project_id);
       } else {
         this.sampleFn();
       }
     }
   }
+
+  previewData = project_id => {
+    handleFetchGet(
+      `${cloudApi[location.pathname.split("/")[2]]}/${project_id}`
+    ).then(res => {
+      if (res.data.code === 2000) {
+        let resource = res.data.result_list[0],
+          param_data = res.data.result_list[1].para_list;
+        this.setState({ project_id: project_id });
+        this.barPlotYun(resource.return_data_path, param_data);
+      } else {
+        message.warning(res.data.message);
+      }
+    });
+  };
 
   resizeChange = name => {
     const resize_node = document.getElementById("plot-content-img-box");
@@ -241,26 +246,12 @@ class InteStripBarplot extends Component {
     }
   };
 
-  componentDidUpdate() {
-    if (this.state.cloudFile && this.props.args.path) {
-      this.setState(
-        {
-          cloudFile: false
-        },
-        () => {
-          this.barPlotYun(this.props.args.path);
-        }
-      );
-    }
-  }
-
   componentWillUnmount() {
     removeColPickMethod();
     removeItem("InteStripBarplot");
-    clearTimeout(this.timeOut);
   }
 
-  sampleFn = isFontweight => {
+  sampleFn = () => {
     handleFetchGet(cloudApi.InteStripBarplot).then(res => {
       if (res.data.code === 2000) {
         const data = columnsData(res.data);
@@ -271,9 +262,6 @@ class InteStripBarplot extends Component {
             columns: data.columns,
             plot_file_path: res.data.sample_filepath,
             submitState: 0,
-            error: "",
-            downloadUrl: res.data.sample_filepath,
-            isFontweight: isFontweight,
             dataSource_chart: dataSource_chart,
             columns_chart: res.data.plot_data.samples,
             samples: res.data.plot_data.columns,
@@ -283,37 +271,7 @@ class InteStripBarplot extends Component {
             this.resizeChange("color_name");
           }
         );
-      } else {
-        this.setState({
-          downloadUrl: "",
-          error: (res && res.data && res.data.message) || "示例文件出错啦"
-        });
       }
-    });
-  };
-
-  showUpload = () => {
-    this.setState({
-      select: !this.state.select,
-      error: ""
-    });
-  };
-
-  fileTab = index => {
-    if (!getTokenFn() && index !== 3) {
-      return false;
-    } else if (index === 3) {
-      this.sampleFn(index);
-    }
-    if (index === 2) {
-      this.props.args.cloudFile(1);
-      this.setState({
-        cloudFile: true
-      });
-    }
-    this.setState({
-      fileState: index,
-      select: false
     });
   };
 
@@ -498,18 +456,9 @@ class InteStripBarplot extends Component {
   };
 
   submitImg = () => {
-    if (!getTokenFn()) {
-      this.props.args.showPopup(1);
-      return false;
-    }
-    if (this.state.submitState !== 0) {
-      return false;
-    }
     this.setState(
       {
-        previewBool: true,
-        submitState: 2,
-        submitTxt: "绘图中..."
+        submitState: 2
       },
       () => {
         this.updateFn(true);
@@ -520,21 +469,14 @@ class InteStripBarplot extends Component {
   updateFn = debounce(isRender => {
     const { project_id } = this.state;
     let params;
-    if (project_id) {
+    if (isRender) {
+      params = this.paramsFn();
+    } else {
       params = Object.assign(this.paramsFn(), {
         project_id: project_id
       });
-    } else if (
-      !this.state.previewBool &&
-      this.props.location.state &&
-      this.props.location.state.project_id
-    ) {
-      params = Object.assign(this.paramsFn(), {
-        project_id: this.props.location.state.project_id
-      });
-    } else {
-      params = this.paramsFn();
     }
+
     handleFetchPostJson(cloudApi.InteStripBarplot, params).then(res => {
       if (res.data.code === 2000) {
         this.state.project_id = res.data.project_id;
@@ -542,7 +484,6 @@ class InteStripBarplot extends Component {
           {
             submitState: 1,
             tab: 1,
-            submitTxt: "提交绘图",
             chartOpen: true
           },
           () => {
@@ -594,7 +535,6 @@ class InteStripBarplot extends Component {
       columns_chart: stateValue.columns_chart,
       samples: stateValue.samples,
       eventsArr: stateValue.eventsArr,
-      fileState: stateValue.fileState,
       submitState: stateValue.submitState,
       project_id: stateValue.project_id,
       plot_file_path: stateValue.plot_file_path,
@@ -606,7 +546,7 @@ class InteStripBarplot extends Component {
     setItem("InteStripBarplot", plotparams);
   };
 
-  barPlotYun = (path, type) => {
+  barPlotYun = (path, param_data) => {
     handleFetchPostJson("plot/strip_yun/", { yun_data_path: path }).then(
       res => {
         if (res.data.code === 2000) {
@@ -614,15 +554,7 @@ class InteStripBarplot extends Component {
           const dataSource_chart = dataConversion(
             res.data.plot_data.dataSource
           );
-          let params = type
-            ? {
-                tab: 1,
-                project_id: "",
-                submitState: 1
-              }
-            : {
-                submitState: 0
-              };
+
           const {
             chartParam,
             themeParam,
@@ -638,65 +570,45 @@ class InteStripBarplot extends Component {
             yaxisParam: yaxisParam,
             legendParam: legendParam
           };
-          if (
-            type &&
-            this.props.location.state &&
-            this.props.location.state.params
-          ) {
-            let param_data = this.props.location.state.params;
-            for (let key in param_data) {
-              let value = param_data[key];
-              if (chartParam.hasOwnProperty(key)) {
-                param.chartParam[key] = value;
-              }
-              if (themeParam.hasOwnProperty(key)) {
-                param.themeParam[key] = value;
-              }
-              if (xaxisParam.hasOwnProperty(key)) {
-                param.xaxisParam[key] = value;
-              }
-              if (yaxisParam.hasOwnProperty(key)) {
-                param.yaxisParam[key] = value;
-              }
-              if (legendParam.hasOwnProperty(key)) {
-                param.legendParam[key] = value;
-              }
+
+          for (let key in param_data) {
+            let value = param_data[key];
+            if (chartParam.hasOwnProperty(key)) {
+              param.chartParam[key] = value;
+            }
+            if (themeParam.hasOwnProperty(key)) {
+              param.themeParam[key] = value;
+            }
+            if (xaxisParam.hasOwnProperty(key)) {
+              param.xaxisParam[key] = value;
+            }
+            if (yaxisParam.hasOwnProperty(key)) {
+              param.yaxisParam[key] = value;
+            }
+            if (legendParam.hasOwnProperty(key)) {
+              param.legendParam[key] = value;
             }
           }
+
           this.setState(
             {
-              ...params,
               ...param,
+              tab: 1,
+              submitState: 1,
               dataSource: data.data,
-              uploadState: true,
               columns: data.columns,
               plot_file_path: res.data.yun_data_path,
-              isFontweight: true,
               dataSource_chart: dataSource_chart,
               columns_chart: res.data.plot_data.samples,
               samples: res.data.plot_data.columns,
               eventsArr: res.data.plot_data.columns,
-              error: "文件上传成功"
+              chartOpen: true
             },
             () => {
-              this.timeOut = setTimeout(() => {
-                this.setState({
-                  error: "",
-                  uploadState: false
-                });
-              }, 3000);
-              if (type) {
-                this.setState({
-                  chartOpen: true
-                });
-                this.resizeChange("color_name");
-              }
+              this.saveArg();
+              this.resizeChange("color_name");
             }
           );
-        } else {
-          this.setState({
-            error: res.data.message
-          });
         }
       }
     );
@@ -1289,20 +1201,26 @@ class InteStripBarplot extends Component {
     );
   };
 
+  callBackFile = (obj, type) => {
+    if (type == obj) {
+      this.sampleFn();
+    } else {
+      this.setState({
+        submitState: 0,
+        dataSource: obj.data,
+        columns: obj.columns,
+        plot_file_path: obj.file_save_path
+      });
+    }
+  };
+
   render() {
     const {
       tab,
       plot_file_path,
-      select,
-      error,
-      fileState,
-      uploadState,
       columns,
       dataSource,
       submitState,
-      submitTxt,
-      downloadUrl,
-      isFontweight,
       chartParam,
       themeParam,
       xaxisParam,
@@ -1319,95 +1237,6 @@ class InteStripBarplot extends Component {
       legendState,
       old_obj
     } = this.state;
-
-    const uploadProps = {
-      showUploadList: false,
-      accept: ".txt, .csv, .tsv",
-      beforeUpload: file => {
-        var arr = [".txt", ".tsv", ".csv"];
-        var name = file.name.substr(file.name.length - 4);
-        if (arr.indexOf(name) === -1) {
-          this.setState({
-            error: "文件格式不正确！"
-          });
-          return false;
-        } else if (file.size / 1024 / 1024 > 50) {
-          this.setState({
-            error: "文件最大不超过50M！"
-          });
-          return false;
-        }
-      },
-      onError() {
-        this.setState({
-          error: "文件上传失败"
-        });
-      },
-      customRequest: ({ file, onError }) => {
-        handleFetchGet(api.storage)
-          .then(res => {
-            if (res.data.code === 2000) {
-              let storage =
-                res.data.storage.indexOf("M") !== -1
-                  ? res.data.storage.replace(/M/, "") / 1024
-                  : Number(res.data.storage.replace(/G/, ""));
-              let storageAll = Number(res.data.total_storage.replace(/G/, ""));
-              if (
-                storage + 0.2 + file.size / 1024 / 1024 / 1024 <=
-                storageAll
-              ) {
-                const formData = new FormData();
-                formData.append("localfile", file);
-                handleFetchPostJson("plot/strip_local/", formData)
-                  .then(res => {
-                    if (res.data.code === 2000) {
-                      var data = columnsData(res.data);
-                      const dataSource_chart = dataConversion(
-                        res.data.plot_data.dataSource
-                      );
-                      this.setState(
-                        {
-                          submitState: 0,
-                          dataSource: data.data,
-                          uploadState: true,
-                          columns: data.columns,
-                          plot_file_path: res.data.local_filepath,
-                          isFontweight: true,
-                          error: "文件上传成功",
-                          dataSource_chart: dataSource_chart,
-                          columns_chart: res.data.plot_data.samples,
-                          samples: res.data.plot_data.columns,
-                          eventsArr: res.data.plot_data.columns,
-                          project_id: ""
-                        },
-                        () => {
-                          this.timeOut = setTimeout(() => {
-                            this.setState({
-                              error: "",
-                              uploadState: false
-                            });
-                          }, 2000);
-                        }
-                      );
-                    } else {
-                      this.setState({
-                        error:
-                          (res && res.data && res.data.message) ||
-                          "文件格式有问题，请重新上传！"
-                      });
-                    }
-                  })
-                  .catch(onError);
-              } else {
-                message.error("存储空间已达上限！");
-              }
-            }
-          })
-          .catch(err => {
-            message.error(err);
-          });
-      }
-    };
 
     return (
       <div className="plot bar-plot">
@@ -1460,24 +1289,15 @@ class InteStripBarplot extends Component {
 
           <div className="plot-content-item2">
             <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
-            <UploadfileComponent
+            <ReconstructionUploadComponent
               tab={tab}
-              downloadUrl={downloadUrl}
               plot_file_path={plot_file_path}
-              showUpload={this.showUpload}
-              select={select}
-              fileTab={this.fileTab}
-              uploadProps={uploadProps}
-              fileState={fileState}
-              uploadState={uploadState}
-              error={error}
+              callBackFile={this.callBackFile}
               columns={columns}
               data={dataSource}
               submitState={submitState}
-              submitTxt={submitTxt}
               submitImg={this.submitImg}
-              isElse={true}
-              isFontweight={isFontweight}
+              args={this.props.args}
             />
 
             <AdjustmentListContainer tab={tab}>

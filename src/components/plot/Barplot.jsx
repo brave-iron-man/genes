@@ -7,12 +7,12 @@ import {
   fontSizeArr,
   columnsData,
   storageFn,
-  storageDel,
   colorPrefix
 } from "../../utils/utils";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
-import UploadfileComponent from "../common/plotCommon/UploadfileComponent";
+import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
+import { setItem, getItem, removeItem } from "../../utils/tableMethods";
 import {
   AdjustmentContainer,
   ItemListContainer
@@ -109,25 +109,17 @@ const chartType = [
     select: false
   }
 ];
-let timer = null; //定时器
 const barPaddingArr = [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4];
 export default class Barplot extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      previewBool: false,
-      cloudFile: false,
-      plotTitle: "柱状图", //图形title
-      tab: -1, //图表切换0：图表数据，1：图表调整
+      tab: 0, //图表切换0：图表数据，1：图表调整
       submitState: 0, //提交绘图0：提交，2：禁止提交
-      fileState: 0, //上传文件类型状态1：本地，2：云端，3：示例
-      select: false, //上传文件下拉true：显示，false：隐藏
       graphState: false, //图表设置
       themeState: false, //主标题设置
       xaxisState: false, //X轴设置
       yaxisState: false, //Y轴设置
-      uploadState: false, //文件上传成功
-      error: "", //文件上传错误
       columns: [], //表格头部
       data: [], //表格内容
       categories: [], //x轴lables
@@ -143,7 +135,6 @@ export default class Barplot extends Component {
       verticalAlign: "bottom", //legend垂直方向的位置
       layout: "horizontal", //
       plot_file_path: "", //文件路径
-      submitTxt: "提交绘图",
       plot_color: "first_color", //图表颜色
       plot_style: "0", //图表样式
       add_grid: true,
@@ -188,7 +179,6 @@ export default class Barplot extends Component {
       maintitleFontsize: ["12", "13", "14", "15", "16"], //主标题字体大小列表
       xaxisRotate: ["0", "45", "90"], //X轴文字旋转角度;默认0
       project_id: "", //项目ID
-      downloadUrl: "",
       chartType: [...JSON.parse(JSON.stringify(chartType))],
       plotStyle: [
         {
@@ -364,29 +354,21 @@ export default class Barplot extends Component {
           title: "3D百分比堆积图"
         }
       ],
-      isFontweight: false
+      chartOpen: false
     };
 
     // 防止组件未挂载完就触发setState
-    this.ready = true;
-    this.documentReady = false;
     this.chartInstance = null; //绘图实例
     this.chartPlot = "successed"; //绘图成功
-    this.chartOpen = false; //图表调整
   }
 
   componentDidMount() {
-    this.setState({
-      tab: storageFn("tab") ? Number(storageFn("tab")) : 0
-    });
     // 刷新是调用调用原来的数据
-    if (storageFn("plot")) {
-      var plot = JSON.parse(storageFn("plot"));
-      this.chartOpen = plot.noState.chartOpen;
+    if (getItem("BarPlot")) {
       this.setState(
         {
-          ...plot.submit,
-          ...plot.other
+          ...getItem("BarPlot").submit,
+          ...getItem("BarPlot").other
         },
         () => {
           this.highchartsFn();
@@ -395,54 +377,33 @@ export default class Barplot extends Component {
       );
     } else {
       if (this.props.location.state) {
-        this.barPlotYun(this.props.location.state.path, true);
+        let project_id = this.props.location.state.project_id;
+        this.setState({ project_id: project_id });
+        this.previewData(project_id);
       } else {
         this.sampleFn();
         this.colorSelectWrap();
       }
     }
+  }
 
-    // 判断点击事件发生在区域外的两个条件：
-    // 1.点击事件的对象不是目标区域本身
-    // 2.事件对象不是目标区域的子元素
-    $(document).mouseup(e => {
-      var popSelect = $(".upload-item2"),
-        popBtn = $(".upload-btn");
-      if (
-        !popSelect.is(e.target) &&
-        popSelect.has(e.target).length === 0 &&
-        !popBtn.is(e.target) &&
-        popBtn.has(e.target).length === 0
-      ) {
-        if (this.documentReady) {
-          this.setState({
-            select: false
-          });
-        }
+  previewData = project_id => {
+    handleFetchGet(
+      `${cloudApi[location.pathname.split("/")[2]]}/${project_id}`
+    ).then(res => {
+      if (res.data.code === 2000) {
+        let resource = res.data.result_list[0],
+          param_data = res.data.result_list[1].para_list;
+        this.barPlotYun(resource.return_data_path, param_data);
+      } else {
+        message.warning(res.data.message);
       }
     });
-  }
-
-  componentDidUpdate() {
-    if (this.state.cloudFile && this.props.args.path) {
-      this.setState(
-        {
-          cloudFile: false
-        },
-        () => {
-          this.barPlotYun(this.props.args.path);
-        }
-      );
-    }
-  }
+  };
 
   componentWillUnmount() {
-    storageDel("tab");
-    storageDel("plot");
-    this.ready = false;
-    this.documentReady = false;
+    removeItem("BarPlot");
     this.chartInstance = null;
-    clearTimeout(timer);
   }
 
   colorSelectWrap = () => {
@@ -743,7 +704,7 @@ export default class Barplot extends Component {
   };
 
   //通过路径获取数据
-  barPlotYun = (path, type) => {
+  barPlotYun = (path, param_data) => {
     handleFetchPostJson(api.barplot_yun, { yun_data_path: path }).then(res => {
       if (res.data.code === 2000) {
         let singleSeries = [
@@ -751,115 +712,68 @@ export default class Barplot extends Component {
             data: []
           }
         ];
-        res.data.plot_data.serials.forEach((item, index) => {
+        res.data.plot_data.serials.forEach(item => {
           singleSeries[0].data.push([item.name, item.data[0]]);
         });
-        if (this.ready) {
-          var data = columnsData(res.data);
-          let params = type
-            ? {
-                tab: 1,
-                project_id: "",
-                submitState: 1,
-                plotTitle: "柱状图",
-                series: res.data.plot_data.serials,
-                categories: res.data.plot_data.category
-              }
-            : {
-                submitState: 0
-              };
-          type &&
-            this.props.location.state &&
-            this.props.location.state.params.forEach(item => {
-              params[item.en_name] = item.value;
-            });
-          this.setState(
-            {
-              ...params,
-              singleSeries,
-              data: data.data,
-              uploadState: true,
-              isFontweight: true,
-              columns: data.columns,
-              plot_file_path: res.data.sample_filepath,
-              otherCategories: res.data.plot_data.category,
-              otherSeries: res.data.plot_data.serials,
-              error: "文件上传成功"
-            },
-            () => {
-              timer = setTimeout(() => {
-                this.setState({
-                  error: "",
-                  uploadState: false
-                });
-              }, 3000);
-              if (type) {
-                this.chartOpen = true;
-                this.colorSelectWrap();
-                this.highchartsFn();
-              }
-            }
-          );
-        }
+        var data = columnsData(res.data);
+        let params = {
+          tab: 1,
+          submitState: 1,
+          series: res.data.plot_data.serials,
+          categories: res.data.plot_data.category
+        };
+        param_data.forEach(item => {
+          params[item.en_name] = item.value;
+        });
+        this.setState(
+          {
+            ...params,
+            chartOpen: true,
+            singleSeries,
+            data: data.data,
+            columns: data.columns,
+            plot_file_path: res.data.sample_filepath,
+            otherCategories: res.data.plot_data.category,
+            otherSeries: res.data.plot_data.serials
+          },
+          () => {
+            this.colorSelectWrap();
+            this.highchartsFn();
+          }
+        );
       }
     });
   };
 
   //示例文件
-  sampleFn = index => {
+  sampleFn = () => {
     handleFetchGet(cloudApi.BarPlot).then(res => {
       if (res.data.code === 2000) {
-        let downloadUrl = res.data.sample_filepath;
-        if (this.ready) {
-          let singleSeries = [
-            {
-              data: []
-            }
-          ];
-          res.data.plot_data.serials.forEach(item => {
-            singleSeries[0].data.push([item.name, item.data[0]]);
-          });
-          var data = columnsData(res.data);
-          if (index === 3) {
-            this.setState({
-              downloadUrl,
-              singleSeries,
-              submitState: 0,
-              data: data.data,
-              columns: data.columns,
-              otherSeries: res.data.plot_data.serials,
-              plot_file_path: res.data.sample_filepath,
-              isFontweight: true,
-              otherCategories: res.data.plot_data.category,
-              error: ""
-            });
-          } else {
-            this.setState(
-              {
-                downloadUrl,
-                singleSeries,
-                data: data.data,
-                columns: data.columns,
-                series: res.data.plot_data.serials,
-                otherSeries: res.data.plot_data.serials,
-                categories: res.data.plot_data.category,
-                otherCategories: res.data.plot_data.category,
-                plot_file_path: res.data.sample_filepath,
-                isFontweight: false,
-                submitState: 0,
-                error: ""
-              },
-              () => {
-                this.highchartsFn();
-              }
-            );
+        let singleSeries = [
+          {
+            data: []
           }
-        }
-      } else {
-        this.setState({
-          downloadUrl: "",
-          error: (res && res.data && res.data.message) || "示例文件出错啦"
+        ];
+        res.data.plot_data.serials.forEach(item => {
+          singleSeries[0].data.push([item.name, item.data[0]]);
         });
+        var data = columnsData(res.data);
+        this.setState(
+          {
+            singleSeries,
+            data: data.data,
+            columns: data.columns,
+            series: res.data.plot_data.serials,
+            otherSeries: res.data.plot_data.serials,
+            categories: res.data.plot_data.category,
+            otherCategories: res.data.plot_data.category,
+            plot_file_path: res.data.sample_filepath,
+            submitState: 0
+          },
+          () => {
+            this.highchartsFn();
+          }
+        );
       }
     });
   };
@@ -869,46 +783,11 @@ export default class Barplot extends Component {
     this.setState({
       tab: index
     });
-    storageFn("tab", index.toString());
-  };
-
-  //选择上传方式
-  fileTab = index => {
-    if (!storageFn("token") && index !== 3) {
-      return;
-    } else if (index === 3) {
-      this.sampleFn(index);
-    }
-    if (index === 2) {
-      this.props.args.cloudFile(1);
-      this.setState({
-        cloudFile: true
-      });
-    }
-    this.setState({
-      fileState: index,
-      select: false
-    });
-  };
-
-  // 显示上传文件下拉
-  showUpload = () => {
-    if (this.state.select) {
-      this.setState({
-        select: false,
-        error: ""
-      });
-    } else {
-      this.setState({
-        select: true,
-        error: ""
-      });
-    }
   };
 
   // 图表调整切换
   diagramFn = name => {
-    if (!storageFn("token") || !this.chartOpen) return;
+    if (!storageFn("token") || !this.state.chartOpen) return;
     switch (name) {
       case "graph":
         if (this.state.graphState) {
@@ -970,6 +849,7 @@ export default class Barplot extends Component {
     this.chartInstance.update({
       colors: valueArr[value]
     });
+    this.updateFn();
   };
 
   // 切换图表类型
@@ -1384,6 +1264,7 @@ export default class Barplot extends Component {
     var plotparams = {
       submit: this.paramsFn(),
       other: {
+        tab: this.state.tab,
         chartType: this.state.chartType,
         singleSeries: this.state.singleSeries,
         data: this.state.data,
@@ -1396,7 +1277,6 @@ export default class Barplot extends Component {
         columns: this.state.columns,
         enabled3d: this.state.enabled3d,
         plotTitle: this.state.plotTitle,
-        fileState: this.state.fileState,
         categories: this.state.categories,
         graphState: this.state.graphState,
         themeState: this.state.themeState,
@@ -1411,162 +1291,72 @@ export default class Barplot extends Component {
         y_axis_colorrgb: this.state.y_axis_colorrgb,
         x_label_colorrgb: this.state.x_label_colorrgb,
         y_label_colorrgb: this.state.y_label_colorrgb,
-        maintitle_colorrgb: this.state.maintitle_colorrgb
-      },
-      noState: {
-        chartOpen: this.chartOpen
+        maintitle_colorrgb: this.state.maintitle_colorrgb,
+        chartOpen: this.state.chartOpen
       }
     };
-    storageFn("plot", JSON.stringify(plotparams));
+    setItem("BarPlot", plotparams);
   };
 
   //提交绘图
   submitImg = () => {
-    if (!storageFn("token")) {
-      this.props.args.showPopup(1);
-      return;
-    } else if (this.state.submitState) {
-      return;
-    }
-    this.chartOpen = true;
     this.setState(
       {
         categories: this.state.otherCategories,
         series: this.state.otherSeries,
-        plotTitle: "柱状图",
-        submitState: 1,
-        previewBool: true,
-        project_id: "",
+        submitState: 2,
         tab: 1
       },
       () => {
         this.highchartsFn();
-        this.updateFn();
+        this.updateFn("submit");
       }
     );
   };
 
   //更新绘图
-  updateFn = () => {
-    var params;
-    if (this.state.project_id) {
-      params = Object.assign(this.paramsFn(), {
-        project_id: this.state.project_id
-      });
-    } else if (
-      !this.state.previewBool &&
-      this.props.location.state &&
-      this.props.location.state.project_id
-    ) {
-      params = Object.assign(this.paramsFn(), {
-        project_id:
-          this.props.location.state && this.props.location.state.project_id
-      });
-    } else {
+  updateFn = type => {
+    const { project_id } = this.state;
+    let params;
+    if (type == "submit") {
       params = this.paramsFn();
+    } else {
+      params = Object.assign(this.paramsFn(), {
+        project_id: project_id
+      });
     }
     handleFetchPostJson(cloudApi.BarPlot, params).then(res => {
       if (res.data.code === 2000) {
-        this.saveArg();
-        this.setState({
-          project_id: res.data.project_id
-        });
+        this.setState(
+          {
+            project_id: res.data.project_id,
+            chartOpen: true,
+            submitState: 1
+          },
+          () => {
+            this.saveArg();
+          }
+        );
       } else {
         message.error(res.data.message);
       }
     });
   };
 
+  callBackFile = (obj, type) => {
+    if (type == obj) {
+      this.sampleFn();
+    } else {
+      this.setState({
+        submitState: 0,
+        data: obj.data,
+        columns: obj.columns,
+        plot_file_path: obj.file_save_path
+      });
+    }
+  };
+
   render() {
-    this.documentReady = true;
-    // 本地文件上传
-    const uploadProps = {
-      showUploadList: false,
-      accept: ".txt, .csv, .tsv",
-      beforeUpload: file => {
-        var arr = [".txt", ".tsv", ".csv"];
-        var name = file.name.substr(file.name.length - 4);
-        if (arr.indexOf(name) === -1) {
-          this.setState({
-            error: "文件格式不正确！"
-          });
-          return false;
-        } else if (file.size / 1024 / 1024 > 50) {
-          this.setState({
-            error: "文件最大不超过50M！"
-          });
-          return false;
-        }
-      },
-      onError() {
-        this.setState({
-          error: "文件上传失败"
-        });
-      },
-      customRequest: ({ file, onError }) => {
-        handleFetchGet(api.storage).then(res => {
-          if (res.data.code === 2000) {
-            let storage =
-              res.data.storage.indexOf("M") !== -1
-                ? res.data.storage.replace(/M/, "") / 1024
-                : Number(res.data.storage.replace(/G/, ""));
-            let storageAll = Number(res.data.total_storage.replace(/G/, ""));
-            if (storage + 0.2 + file.size / 1024 / 1024 / 1024 <= storageAll) {
-              const formData = new FormData();
-              formData.append("localfile", file);
-              handleFetchPostJson(api.barplotLocal, formData)
-                .then(res => {
-                  if (res.data.code === 2000) {
-                    if (this.ready) {
-                      let singleSeries = [
-                        {
-                          data: []
-                        }
-                      ];
-                      res.data.plot_data.serials.forEach(item => {
-                        singleSeries[0].data.push([item.name, item.data[0]]);
-                      });
-                      var data = columnsData(res.data);
-                      this.setState(
-                        {
-                          singleSeries,
-                          submitState: 0,
-                          data: data.data,
-                          uploadState: true,
-                          columns: data.columns,
-                          plot_file_path: res.data.local_filepath,
-                          isFontweight: true,
-                          otherCategories: res.data.plot_data.category,
-                          otherSeries: res.data.plot_data.serials,
-                          error: "文件上传成功",
-                          project_id: ""
-                        },
-                        () => {
-                          timer = setTimeout(() => {
-                            this.setState({
-                              error: "",
-                              uploadState: false
-                            });
-                          }, 3000);
-                        }
-                      );
-                    }
-                  } else {
-                    this.setState({
-                      error:
-                        (res && res.data && res.data.message) ||
-                        "文件格式有问题，请重新上传！"
-                    });
-                  }
-                })
-                .catch(onError);
-            } else {
-              message.error("存储空间已达上限！");
-            }
-          }
-        });
-      }
-    };
     const {
       add_grid,
       point_padding,
@@ -1602,24 +1392,15 @@ export default class Barplot extends Component {
             {/* 图表头部切换 */}
             <ChartTitleComponent tabFn={this.tabFn} tab={this.state.tab} />
 
-            <UploadfileComponent
+            <ReconstructionUploadComponent
               tab={this.state.tab}
               plot_file_path={this.state.plot_file_path}
-              showUpload={this.showUpload}
-              downloadUrl={this.state.downloadUrl}
-              select={this.state.select}
-              fileTab={this.fileTab}
-              uploadProps={uploadProps}
-              fileState={this.state.fileState}
-              uploadState={this.state.uploadState}
-              error={this.state.error}
+              callBackFile={this.callBackFile}
               columns={this.state.columns}
               data={this.state.data}
               submitState={this.state.submitState}
-              submitTxt={this.state.submitTxt}
               submitImg={this.submitImg}
-              isElse={true}
-              isFontweight={this.state.isFontweight}
+              args={this.props.args}
             />
 
             <AdjustmentContainer tab={this.state.tab}>
@@ -1627,7 +1408,7 @@ export default class Barplot extends Component {
                 <ChartSet
                   graphState={this.state.graphState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={this.state.chartOpen}
                 />
 
                 <ItemListContainer tips={this.state.graphState}>
@@ -1714,7 +1495,7 @@ export default class Barplot extends Component {
                 <ThemeSet
                   themeState={this.state.themeState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={this.state.chartOpen}
                 />
                 <ItemListContainer tips={this.state.themeState}>
                   <div className="third-title">文本样式</div>
@@ -1782,7 +1563,7 @@ export default class Barplot extends Component {
                 <XaxisSet
                   xaxisState={this.state.xaxisState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={this.state.chartOpen}
                 />
                 <ItemListContainer tips={this.state.xaxisState}>
                   <div className="third-title">文本样式</div>
@@ -1912,7 +1693,7 @@ export default class Barplot extends Component {
                 <YaxisSet
                   yaxisState={this.state.yaxisState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={this.state.chartOpen}
                 />
                 <ItemListContainer tips={this.state.yaxisState}>
                   <div className="third-title">文本样式</div>

@@ -127,10 +127,17 @@ class ReconstructionMultipleUploadComponent extends Component {
                   downdloadUrl3: res.data.map_file.data_path
                 });
               } else {
-                this.setState({
-                  downdloadUrl: res.data.link.data_path,
-                  downdloadUrl2: res.data.node.data_path
-                });
+                if (res.data.spec_data) {
+                  this.setState({
+                    downdloadUrl: res.data.spec_data.data_path,
+                    downdloadUrl2: res.data.env_data.data_path
+                  });
+                } else {
+                  this.setState({
+                    downdloadUrl: res.data.link.data_path,
+                    downdloadUrl2: res.data.node.data_path
+                  });
+                }
               }
             }
           }

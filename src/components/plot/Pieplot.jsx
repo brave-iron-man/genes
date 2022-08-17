@@ -6,7 +6,6 @@ import { Input, Icon, Select, Checkbox, Radio, message } from "antd";
 import {
   columnsData,
   storageFn,
-  storageDel,
   fontSizeArr,
   colorPrefix
 } from "../../utils/utils";
@@ -17,7 +16,8 @@ import {
   discreteColorsCollection
 } from "../common/plotCommon/PlotComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
-import UploadfileComponent from "../common/plotCommon/UploadfileComponent";
+import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
+import { setItem, getItem, removeItem } from "../../utils/tableMethods";
 import {
   AdjustmentContainer,
   ItemListContainer
@@ -44,21 +44,13 @@ export default class Pieplot extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      downloadUrl: "",
-      previewBool: false,
-      cloudFile: false,
-      plotTitle: "饼状图", //图形title
-      tab: -1, //图表切换0：图表数据，1：图表调整
-      fileState: 0, //上传文件类型状态1：本地，2：云端，3：示例
+      tab: 0, //图表切换0：图表数据，1：图表调整
       submitState: 0, //提交绘图0：提交，1：绘图中，2：禁止提交
-      select: false, //上传文件下拉true：显示，false：隐藏
       chartState: 0, //图表类型
       graphState: false, //图表设置
       themeState: false, //主标题设置
       tagState: false, //X轴设置
       legendState: false,
-      uploadState: false, //文件上传成功true，失败false
-      error: "", //文件上传错误
       columns: [], //表格头部
       data: [], //表格内容
       series: [], //
@@ -173,32 +165,20 @@ export default class Pieplot extends Component {
           title: "3D饼图"
         }
       ],
-      isFontweight: false
+      chartOpen: false
     };
-
-    // 防止组件未挂载完就触发setState
-    this.ready = true;
-    this.documentReady = false;
-    this.timer = null; //定时器
     this.chartInstance = null; //绘图实例
     this.chartPlot = "successed"; //绘图成功
-    this.chartOpen = false; //图表调整
   }
 
   componentDidMount() {
-    this.setState({
-      tab: storageFn("tab") ? Number(storageFn("tab")) : 0
-    });
     // 刷新是调用调用原来的数据
-    if (storageFn("plot")) {
-      var plot = JSON.parse(storageFn("plot"));
-      this.chartOpen = plot.noState.chartOpen;
+    if (getItem("PiePlot")) {
       this.setState(
         {
-          ...plot.submit,
-          ...plot.other,
-          show_class_set: JSON.parse(plot.submit.show_class_set),
-          show_data_tag: JSON.parse(plot.submit.show_data_tag)
+          updateState: 2,
+          ...getItem("PiePlot").submit,
+          ...getItem("PiePlot").other
         },
         () => {
           this.highchartsFn();
@@ -207,54 +187,35 @@ export default class Pieplot extends Component {
       );
     } else {
       if (this.props.location.state) {
-        this.barPlotYun(this.props.location.state.path, true);
+        let project_id = this.props.location.state.project_id;
+        this.previewData(project_id);
       } else {
         this.sampleFn();
         this.colorSelectWrap();
       }
     }
+  }
 
-    // 判断点击事件发生在区域外的两个条件：
-    // 1.点击事件的对象不是目标区域本身
-    // 2.事件对象不是目标区域的子元素
-    $(document).mouseup(e => {
-      var popSelect = $(".upload-item2"),
-        popBtn = $(".upload-btn");
-      if (
-        !popSelect.is(e.target) &&
-        popSelect.has(e.target).length === 0 &&
-        !popBtn.is(e.target) &&
-        popBtn.has(e.target).length === 0
-      ) {
-        if (this.documentReady) {
-          this.setState({
-            select: false
-          });
-        }
+  previewData = project_id => {
+    handleFetchGet(
+      `${cloudApi[location.pathname.split("/")[2]]}/${project_id}`
+    ).then(res => {
+      if (res.data.code === 2000) {
+        let resource = res.data.result_list[0],
+          param_data = res.data.result_list[1].para_list;
+        this.setState({
+          project_id: project_id
+        });
+        this.barPlotYun(resource.return_data_path, param_data);
+      } else {
+        message.warning(res.data.message);
       }
     });
-  }
-
-  componentDidUpdate() {
-    if (this.state.cloudFile && this.props.args.path) {
-      this.setState(
-        {
-          cloudFile: false
-        },
-        () => {
-          this.barPlotYun(this.props.args.path);
-        }
-      );
-    }
-  }
+  };
 
   componentWillUnmount() {
-    storageDel("tab");
-    storageDel("plot");
-    this.ready = false;
-    this.documentReady = false;
+    removeItem("PiePlot");
     this.chartInstance = null;
-    clearTimeout(this.timer);
   }
 
   // 绘图方法
@@ -533,104 +494,57 @@ export default class Pieplot extends Component {
   };
 
   //通过路径获取数据
-  barPlotYun = (path, type) => {
+  barPlotYun = (path, param_data) => {
     handleFetchPostJson(api.pieplot_yun, { yun_data_path: path }).then(res => {
       if (res.data.code === 2000) {
-        if (this.ready) {
-          var data = columnsData(res.data);
-          let params = type
-            ? {
-                tab: 1,
-                project_id: "",
-                submitState: 1,
-                plotTitle: "饼状图",
-                series: res.data.plot_data
-              }
-            : {
-                submitState: 0
-              };
-
-          type &&
-            this.props.location.state &&
-            this.props.location.state.params.forEach(item => {
-              params[item.en_name] =
-                item.en_name === "show_class_set" ||
-                item.en_name === "show_data_tag"
-                  ? JSON.parse(item.value)
-                  : item.value;
-            });
-          this.setState(
-            {
-              ...params,
-              data: data.data,
-              uploadState: true,
-              columns: data.columns,
-              plot_file_path: res.data.sample_filepath,
-              isFontweight: true,
-              otherSeries: res.data.plot_data,
-              error: "文件上传成功"
-            },
-            () => {
-              this.timer = setTimeout(() => {
-                this.setState({
-                  error: "",
-                  uploadState: false
-                });
-              }, 3000);
-              if (type) {
-                this.chartOpen = true;
-                this.highchartsFn();
-                this.updateFn();
-              }
-            }
-          );
-        }
+        var data = columnsData(res.data);
+        let params = {
+          tab: 1,
+          submitState: 1,
+          series: res.data.plot_data
+        };
+        param_data.forEach(item => {
+          params[item.en_name] =
+            item.en_name === "show_class_set" ||
+            item.en_name === "show_data_tag"
+              ? JSON.parse(item.value)
+              : item.value;
+        });
+        this.setState(
+          {
+            ...params,
+            data: data.data,
+            columns: data.columns,
+            plot_file_path: res.data.sample_filepath,
+            otherSeries: res.data.plot_data
+          },
+          () => {
+            this.highchartsFn();
+            this.updateFn();
+          }
+        );
       }
     });
   };
 
   //示例文件
-  sampleFn = index => {
+  sampleFn = () => {
     handleFetchGet(cloudApi.PiePlot).then(res => {
       if (res.data.code === 2000) {
-        let downloadUrl = res.data.sample_filepath;
-        if (this.ready) {
-          var data = columnsData(res.data);
-          if (index === 3) {
-            this.setState({
-              downloadUrl,
-              submitState: 0,
-              data: data.data,
-              columns: data.columns,
-              otherSeries: res.data.plot_data,
-              plot_file_path: res.data.sample_filepath,
-              isFontweight: true,
-              error: ""
-            });
-          } else {
-            this.setState(
-              {
-                downloadUrl,
-                submitState: 0,
-                data: data.data,
-                columns: data.columns,
-                series: res.data.plot_data,
-                otherSeries: res.data.plot_data,
-                plot_file_path: res.data.sample_filepath,
-                isFontweight: false,
-                error: ""
-              },
-              () => {
-                this.highchartsFn();
-              }
-            );
+        var data = columnsData(res.data);
+        this.setState(
+          {
+            submitState: 0,
+            data: data.data,
+            columns: data.columns,
+            series: res.data.plot_data,
+            otherSeries: res.data.plot_data,
+            plot_file_path: res.data.sample_filepath
+          },
+          () => {
+            this.highchartsFn();
           }
-        }
-      } else {
-        this.setState({
-          downloadUrl: "",
-          error: (rese && res.data && res.data.message) || "示例文件出错啦"
-        });
+        );
       }
     });
   };
@@ -640,46 +554,11 @@ export default class Pieplot extends Component {
     this.setState({
       tab: index
     });
-    storageFn("tab", index.toString());
-  };
-
-  //选择上传方式
-  fileTab = index => {
-    if (!storageFn("token") && index !== 3) {
-      return;
-    } else if (index === 3) {
-      this.sampleFn(index);
-    }
-    if (index === 2) {
-      this.props.args.cloudFile(1);
-      this.setState({
-        cloudFile: true
-      });
-    }
-    this.setState({
-      fileState: index,
-      select: false
-    });
-  };
-
-  // 显示上传文件下拉
-  showUpload = () => {
-    if (this.state.select) {
-      this.setState({
-        select: false,
-        error: ""
-      });
-    } else {
-      this.setState({
-        select: true,
-        error: ""
-      });
-    }
   };
 
   // 图表调整切换
   diagramFn = name => {
-    if (!storageFn("token") || !this.chartOpen) return;
+    if (!storageFn("token") || !this.state.chartOpen) return;
     switch (name) {
       case "graph":
         if (this.state.graphState) {
@@ -1272,8 +1151,6 @@ export default class Pieplot extends Component {
         series: this.state.series,
         columns: this.state.columns,
         enabled3d: this.state.enabled3d,
-        plotTitle: this.state.plotTitle,
-        fileState: this.state.fileState,
         graphState: this.state.graphState,
         themeState: this.state.themeState,
         tagState: this.state.tagState,
@@ -1284,63 +1161,43 @@ export default class Pieplot extends Component {
         submitState: this.state.submitState,
         verticalAlign: this.state.verticalAlign,
         maintitle_colorrgb: this.state.maintitle_colorrgb,
+        chartOpen: this.state.chartOpen,
         class_colorrgb: this.state.show_class_set
           ? this.state.class_colorrgb
           : "RGB(102, 102, 102)",
         tag_colorrgb: this.state.show_data_tag
           ? this.state.tag_colorrgb
           : "RGB(102, 102, 102)"
-      },
-      noState: {
-        chartOpen: this.chartOpen
       }
     };
-    storageFn("plot", JSON.stringify(plotparams));
+    setItem("PiePlot", plotparams);
   };
 
   //提交绘图
   submitImg = () => {
-    if (!storageFn("token")) {
-      this.props.args.showPopup(1);
-      return;
-    } else if (this.state.submitState) {
-      return;
-    }
-    this.chartOpen = true;
     this.setState(
       {
         series: this.state.otherSeries,
-        plotTitle: "饼状图",
-        submitState: 1,
-        project_id: "",
-        previewBool: true,
-        tab: 1
+        submitState: 2,
+        tab: 1,
+        chartOpen: true
       },
       () => {
         this.highchartsFn();
-        this.updateFn();
+        this.updateFn("submit");
       }
     );
   };
 
   //更新绘图
-  updateFn = () => {
+  updateFn = type => {
     var params;
-    if (this.state.project_id) {
+    if (type == "submit") {
+      params = this.paramsFn();
+    } else {
       params = Object.assign(this.paramsFn(), {
         project_id: this.state.project_id
       });
-    } else if (
-      !this.state.previewBool &&
-      this.props.location.state &&
-      this.props.location.state.project_id
-    ) {
-      params = Object.assign(this.paramsFn(), {
-        project_id:
-          this.props.location.state && this.props.location.state.project_id
-      });
-    } else {
-      params = this.paramsFn();
     }
     handleFetchPostJson(cloudApi.PiePlot, params).then(res => {
       if (res.data.code === 2000) {
@@ -1354,87 +1211,21 @@ export default class Pieplot extends Component {
     });
   };
 
+  callBackFile = (obj, type) => {
+    if (type == obj) {
+      this.sampleFn();
+    } else {
+      this.setState({
+        submitState: 0,
+        dataSource: obj.data,
+        columns: obj.columns,
+        plot_file_path: obj.file_save_path
+      });
+    }
+  };
+
   render() {
-    this.documentReady = true;
     let { plot_color } = this.state;
-    // 本地文件上传
-    const uploadProps = {
-      showUploadList: false,
-      accept: ".txt, .csv, .tsv",
-      beforeUpload: file => {
-        var arr = [".txt", ".tsv", ".csv"];
-        var name = file.name.substr(file.name.length - 4);
-        if (arr.indexOf(name) === -1) {
-          this.setState({
-            error: "文件格式不正确！"
-          });
-          return false;
-        } else if (file.size / 1024 / 1024 > 50) {
-          this.setState({
-            error: "文件最大不超过50M！"
-          });
-          return false;
-        }
-      },
-      onError() {
-        this.setState({
-          error: "文件上传失败"
-        });
-      },
-      customRequest: ({ file, onError }) => {
-        handleFetchGet(api.storage).then(res => {
-          if (res.data.code === 2000) {
-            let storage =
-              res.data.storage.indexOf("M") !== -1
-                ? res.data.storage.replace(/M/, "") / 1024
-                : Number(res.data.storage.replace(/G/, ""));
-            let storageAll = Number(res.data.total_storage.replace(/G/, ""));
-            if (storage + 0.2 + file.size / 1024 / 1024 / 1024 <= storageAll) {
-              const formData = new FormData();
-              formData.append("localfile", file);
-              handleFetchPostJson(api.pieplotLocal, formData)
-                .then(res => {
-                  if (res.data.code === 2000) {
-                    if (this.ready) {
-                      var data = columnsData(res.data);
-                      this.setState(
-                        {
-                          data: data.data,
-                          submitState: 0,
-                          uploadState: true,
-                          error: "文件上传成功",
-                          columns: data.columns,
-                          otherSeries: res.data.plot_data,
-                          plot_file_path: res.data.local_filepath,
-                          isFontweight: true,
-                          project_id: ""
-                        },
-                        () => {
-                          this.timer = setTimeout(() => {
-                            this.setState({
-                              error: "",
-                              uploadState: false
-                            });
-                          }, 3000);
-                        }
-                      );
-                    }
-                  } else {
-                    this.setState({
-                      error:
-                        (res && res.data && res.data.message) ||
-                        "文件格式有问题，请重新上传！"
-                    });
-                  }
-                })
-                .catch(onError);
-            } else {
-              message.error("存储空间已达上限！");
-            }
-          }
-        });
-      }
-    };
     return (
       <div className="plot pie-plot">
         <div className="plot-content">
@@ -1458,26 +1249,16 @@ export default class Pieplot extends Component {
             <ChartTitleComponent tabFn={this.tabFn} tab={this.state.tab} />
 
             {/* 文件上传 */}
-            <UploadfileComponent
+            <ReconstructionUploadComponent
               tab={this.state.tab}
               plot_file_path={this.state.plot_file_path}
-              showUpload={this.showUpload}
-              downloadUrl={this.state.downloadUrl}
-              select={this.state.select}
-              fileTab={this.fileTab}
-              uploadProps={uploadProps}
-              fileState={this.state.fileState}
-              uploadState={this.state.uploadState}
-              error={this.state.error}
+              callBackFile={this.callBackFile}
               columns={this.state.columns}
               data={this.state.data}
               submitState={this.state.submitState}
-              submitTxt={this.state.submitTxt}
               submitImg={this.submitImg}
-              isElse={true}
-              isFontweight={this.state.isFontweight}
+              args={this.props.args}
             />
-
             <AdjustmentContainer tab={this.state.tab}>
               <ul className="tab-right-ul">
                 <ChartSet

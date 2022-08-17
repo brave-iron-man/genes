@@ -38,9 +38,8 @@ class AbundanceComponent extends Component {
   constructor(...props) {
     super(...props);
     this.state = {
-      previewBool: false,
       project_id: "",
-      tab: -1,
+      tab: 0,
       plot_file_path: "",
       submitState: 0,
       columns: [],
@@ -74,18 +73,12 @@ class AbundanceComponent extends Component {
       }
     };
     this.Highcharts = null;
-    this.chartOpen = false;
   }
 
   componentDidMount() {
     this.colorSelectWrap();
-    this.setState({
-      tab: getItem("tab") ? Number(getItem("tab")) : 0
-    });
-
     if (getItem("AbundancePlot")) {
       var plot = getItem("AbundancePlot");
-      this.chartOpen = plot.noState.chartOpen;
       this.setState(
         {
           ...plot.submit,
@@ -97,12 +90,30 @@ class AbundanceComponent extends Component {
       );
     } else {
       if (this.props.location.state) {
-        this.barPlotYun(this.props.location.state.path, true);
+        let project_id = this.props.location.state.project_id;
+        this.setState({
+          project_id: project_id
+        });
+        this.previewData(project_id);
       } else {
         this.sampleFn();
       }
     }
   }
+
+  previewData = project_id => {
+    handleFetchGet(
+      `${cloudApi[location.pathname.split("/")[2]]}/${project_id}`
+    ).then(res => {
+      if (res.data.code === 2000) {
+        let resource = res.data.result_list[0],
+          param_data = res.data.result_list[1].para_list;
+        this.barPlotYun(resource.return_data_path, param_data);
+      } else {
+        message.warning(res.data.message);
+      }
+    });
+  };
 
   componentWillUnmount() {
     removeColPickMethod();
@@ -131,12 +142,12 @@ class AbundanceComponent extends Component {
     this.setState({
       tab: index
     });
-    setItem("tab", index.toString());
   };
 
   diagramFn = name => {
-    const { graphState, themeState, xaxisState, yaxisState } = this.state;
-    if (!getTokenFn() || !this.chartOpen) return;
+    const { graphState, themeState, xaxisState, yaxisState, chartOpen } =
+      this.state;
+    if (!getTokenFn() || !chartOpen) return;
     switch (name) {
       case "graph":
         this.setState({
@@ -394,30 +405,23 @@ class AbundanceComponent extends Component {
   };
 
   updateFn = debounce(isRender => {
+    const { project_id } = this.state;
     let params;
-    if (this.state.project_id && !this.state.previewBool) {
-      params = Object.assign(this.paramsFn(), {
-        project_id: this.state.project_id
-      });
-    } else if (
-      !this.state.previewBool &&
-      this.props.location.state &&
-      this.props.location.state.project_id
-    ) {
-      params = Object.assign(this.paramsFn(), {
-        project_id: this.props.location.state.project_id
-      });
-    } else {
+    if (isRender) {
       params = this.paramsFn();
+    } else {
+      params = Object.assign(this.paramsFn(), {
+        project_id: project_id
+      });
     }
     handleFetchPostJson(cloudApi.InteAbundancePlot, params).then(res => {
       if (res.data.code === 2000) {
-        this.state.project_id = res.data.project_id;
-        this.chartOpen = true;
         this.setState(
           {
             submitState: 1,
-            tab: 1
+            tab: 1,
+            project_id: res.data.project_id,
+            chartOpen: true
           },
           () => {
             this.saveArg();
@@ -457,6 +461,7 @@ class AbundanceComponent extends Component {
         yaxisParam: this.state.yaxisParam
       },
       other: {
+        tab: this.state.tab,
         dataSource: this.state.dataSource,
         columns: this.state.columns,
         abundanceData: this.state.abundanceData,
@@ -465,70 +470,57 @@ class AbundanceComponent extends Component {
         xaxisState: this.state.xaxisState,
         yaxisState: this.state.yaxisState,
         submitState: this.state.submitState,
-        project_id: this.state.project_id
-      },
-      noState: {
-        chartOpen: this.chartOpen
+        project_id: this.state.project_id,
+        chartOpen: this.state.chartOpen
       }
     };
     setItem("AbundancePlot", plotparams);
   };
 
-  barPlotYun = (path, type) => {
+  barPlotYun = (path, param_data) => {
     handleFetchPostJson("plot/iabun_yun/", { yun_data_path: path }).then(
       res => {
         if (res.data.code === 2000) {
           var data = columnsData(res.data);
-          let params = type
-            ? {
-                tab: 1,
-                project_id: "",
-                submitState: 1,
-                abundanceData: res.data.plot_data
-              }
-            : {
-                submitState: 0
-              };
+
           let param = {
             chartParam: this.state.chartParam,
             themeParam: this.state.themeParam,
             xaxisParam: this.state.xaxisParam,
             yaxisParam: this.state.yaxisParam
           };
-          type &&
-            this.props.location.state &&
-            this.props.location.state.params.forEach(item => {
-              if (item.en_name == "color" || item.en_name == "style") {
-                param["chartParam"][item.en_name] = item.value;
-              }
-              if (
-                item.en_name == "maintitle" ||
-                item.en_name.split("_")[0] == "maintitle"
-              ) {
-                param["themeParam"][item.en_name] = item.value;
-              }
-              if (item.en_name.split("_")[0] == "x") {
-                param["xaxisParam"][item.en_name] = item.value;
-              }
-              if (item.en_name.split("_")[0] == "y") {
-                param["yaxisParam"][item.en_name] = item.value;
-              }
-            });
+          param_data.forEach(item => {
+            if (item.en_name == "color" || item.en_name == "style") {
+              param["chartParam"][item.en_name] = item.value;
+            }
+            if (
+              item.en_name == "maintitle" ||
+              item.en_name.split("_")[0] == "maintitle"
+            ) {
+              param["themeParam"][item.en_name] = item.value;
+            }
+            if (item.en_name.split("_")[0] == "x") {
+              param["xaxisParam"][item.en_name] = item.value;
+            }
+            if (item.en_name.split("_")[0] == "y") {
+              param["yaxisParam"][item.en_name] = item.value;
+            }
+          });
           this.setState(
             {
               ...param,
-              ...params,
+              tab: 1,
+              submitState: 1,
+              abundanceData: res.data.plot_data,
               dataSource: data.data,
               columns: data.columns,
               plot_file_path: res.data.yun_data_path,
-              abundanceData: res.data.plot_data
+              abundanceData: res.data.plot_data,
+              chartOpen: true
             },
             () => {
-              if (type) {
-                this.chartOpen = true;
-                this.colorSelectWrap();
-                this.drawChartMethod();
-              }
+              this.colorSelectWrap();
+              this.drawChartMethod();
             }
           );
         }
@@ -559,7 +551,8 @@ class AbundanceComponent extends Component {
       chartParam,
       themeParam,
       xaxisParam,
-      yaxisParam
+      yaxisParam,
+      chartOpen
     } = this.state;
 
     return (
@@ -597,7 +590,7 @@ class AbundanceComponent extends Component {
                 <ChartSet
                   graphState={this.state.graphState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={this.state.graphState}>
                   <div className="chart-color" style={{ borderBottom: "none" }}>
@@ -632,7 +625,7 @@ class AbundanceComponent extends Component {
                 <ThemeSet
                   themeState={this.state.themeState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={this.state.themeState}>
                   <div className="third-title">文本样式</div>
@@ -717,7 +710,7 @@ class AbundanceComponent extends Component {
                 <XaxisSet
                   xaxisState={this.state.xaxisState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={this.state.xaxisState}>
                   <div className="third-title">文本样式</div>
@@ -798,7 +791,7 @@ class AbundanceComponent extends Component {
                 <YaxisSet
                   yaxisState={this.state.yaxisState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
                 <ItemListContainer tips={this.state.yaxisState}>
                   <div className="third-title">文本样式</div>
