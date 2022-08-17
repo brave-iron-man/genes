@@ -477,7 +477,8 @@ class ReconstructionMultipleUploadComponent extends Component {
               </div>
               <div
                 className={`file-err${
-                  this.state[`error${index >= 1 ? index + 1 : ""}`]
+                  this.state[`error${index >= 1 ? index + 1 : ""}`] ==
+                  "文件上传成功"
                     ? " success-color"
                     : ""
                 }`}
