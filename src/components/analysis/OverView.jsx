@@ -106,8 +106,7 @@ class OverView extends Component {
           {this.state.list_data.map((item, index) => {
             return (
               <div className="list-details" key={index}>
-                <div className="top-border"></div>
-                <div className="image-container">
+                <div className={`top-img background-image${index}`}>
                   <img src={item.app_image} />
                 </div>
                 <div className="title">
