@@ -1003,8 +1003,6 @@ export default class SpeciesCircos extends Component {
                   {/* 绘图标题 */}
                   <CloudTitleComponent
                      helpBool={true}
-                     title="物种关系circos图"
-                     helpTitle="绘图指南"
                      resultBool={true}
                      downloadState={true}
                      downloadButton={this.downloadButton}
@@ -1102,7 +1100,6 @@ export default class SpeciesCircos extends Component {
                         dataSourceTitle="数据预览"
                         submitImg={this.submitImg}
                         submitHide={true}
-                        // submitState={submitState}
                         onCancelBtn={true}
                         tooltipStyle={{
                            marginBottom: 10

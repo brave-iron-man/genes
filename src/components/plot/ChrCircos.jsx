@@ -8,6 +8,7 @@ import ProjectSelectComponent from "../common/plotCommon/ProjectSelectComponent"
 import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
 import { IconFont } from "../common/IconFontComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
+import { discreteColors_first, gradientColor_second } from './../../utils/colorsSet'
 import {
   handleFetchGet,
   handleFetchPut,
@@ -100,6 +101,14 @@ const showTextReverse = {
   true: "TRUE",
   false: "FALSE"
 };
+
+// const netheatColorarrs = [
+//   ...gradientColor_second
+// ];
+// //离散色
+// const barplotcolors = [
+//   ...discreteColors_first
+// ]
 
 const colorIcon = {
   AAAS: "first_color",
@@ -553,8 +562,6 @@ export default class ChrCircos extends Component {
 
   // 选择类
   selectChange = (value, name, type) => {
-    console.log(value);
-    console.log(name);
     let obj = {};
     if (name === "shading_model") {
       obj[name] = value;
@@ -563,6 +570,8 @@ export default class ChrCircos extends Component {
       obj[name] = showTextReverse[value];
     } else if (name === "track_color") {
       obj[name] = colorValue[value];
+      // obj[name] = value;
+      obj[name] = value;
     } else {
       obj[name] = value;
     }
@@ -597,6 +606,9 @@ export default class ChrCircos extends Component {
       if (key === "color_name") {
         // 热图颜色
         obj[data][index][key] = colorValue[value];
+        // obj[data][index][key] = value;
+        obj[data][index][key] = value;
+
       } else if (key === "barplot_width_type") {
         // 宽度系数
         obj[key] = value;
@@ -771,7 +783,6 @@ export default class ChrCircos extends Component {
             {/* 绘图标题 */}
             <CloudTitleComponent
               helpBool={true}
-              title="染色体Circos图"
               helpTitle="查看帮助"
               resultBool={true}
               downloadState={true}
@@ -1014,6 +1025,8 @@ export default class ChrCircos extends Component {
                               />
                               <SelectIconColumnStyle
                                 value={colorIcon[item.color_name]}
+                                // value={item.color_name}
+                                // colorArr={netheatColorarrs}
                                 labelName="热图颜色"
                                 colorBool={true}
                                 selectChartChange={value =>
@@ -1257,7 +1270,9 @@ export default class ChrCircos extends Component {
                             item.type === "barplot" ? (
                             <Fragment>
                               <SelectIconColumnStyle
-                                value={colorIcon[item.color_name]}
+                                value={colorIcon[item.color_name]}   
+                                // value={item.color_name}
+                                // colorArr={barplotcolors}
                                 labelName="柱形颜色"
                                 colorBool={true}
                                 selectChartChange={value =>
@@ -1417,6 +1432,7 @@ export default class ChrCircos extends Component {
                       />
                       <SelectIconColumnStyle
                         value={colorIcon[track_color]}
+                        // value={track_color}
                         labelName=" "
                         colorBool={true}
                         selectChartChange={value =>

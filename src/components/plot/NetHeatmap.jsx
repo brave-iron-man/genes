@@ -262,7 +262,7 @@ export default class CirHeatmap extends Component {
         r_legend_title: "",//相关性图例标题
         p_legend_title: "",//显著性图例标题
         activeKey: [],//控制图表调整分组的开关
-
+        activeKey1: ["1"]
 
 
     }
@@ -429,6 +429,7 @@ export default class CirHeatmap extends Component {
                             project_id: id,
                             updateState: 2,
                             submitState: 1,
+                            // activeKey:["heatSet"], 展开一级分组
                             downloadUrl: {
                                 ...data.plot_data
                             },
@@ -567,7 +568,7 @@ export default class CirHeatmap extends Component {
         }
         location.href = downloadUrl[type].down_url;
     };
- 
+
     onChange = e => {
         console.log("radio checked", e.target.value);
         this.setState({
@@ -752,29 +753,29 @@ export default class CirHeatmap extends Component {
     };
 
     callBackFile = (obj, type, index) => {
-         let number = index >= 1 ? index : "";
+        let number = index >= 1 ? index : "";
         if (type == obj) {
-          this.sampleFn("default");
+            this.sampleFn("default");
         } else {
-          this.setState({
-            submitState: 0,
-            [`plot_file_path${number}`]: obj.file_save_path
-          });
-          if(index==0){
             this.setState({
-                dataSource: obj.data,
-                columns: obj.columns,
-               
-              });
-          }
-          if(index==1){
-            this.setState({
-                groupDataSource: obj.data,
-                groupColumns: obj.columns,
-              });
-          }
+                submitState: 0,
+                [`plot_file_path${number}`]: obj.file_save_path
+            });
+            if (index == 0) {
+                this.setState({
+                    dataSource: obj.data,
+                    columns: obj.columns,
+
+                });
+            }
+            if (index == 1) {
+                this.setState({
+                    groupDataSource: obj.data,
+                    groupColumns: obj.columns,
+                });
+            }
         }
-      };
+    };
 
     render() {
         const {
@@ -828,7 +829,7 @@ export default class CirHeatmap extends Component {
             p_legend_title,
             project_id,
             activeKey,
-
+            activeKey1
 
         } = this.state
         return (
@@ -838,8 +839,6 @@ export default class CirHeatmap extends Component {
                         {/* 绘图标题 */}
                         <CloudTitleComponent
                             helpBool={true}
-                            title="网络热图"
-                            helpTitle="绘图指南"
                             resultBool={true}
                             downloadState={true}
                             downloadButton={this.downloadButton}
@@ -1035,8 +1034,7 @@ export default class CirHeatmap extends Component {
                                         onChange={key => this.collapseChange(key)}
                                         bordered={false}
                                         className="netheat-subtitle-set2"
-                                        defaultActiveKey={['1']}
-                                        activeKey={activeKey}
+                                        activeKey={activeKey1}
                                     >
                                         <Panel
                                             forceRender={true}
@@ -1072,7 +1070,7 @@ export default class CirHeatmap extends Component {
                                                 customColorStyle={{
                                                     marginTop: 25,
                                                     paddingLeft: 35,
-                                                    marginBottom: 25
+                                                    marginBottom: 0
                                                 }}
                                                 labelNameStyle={{
                                                     display: "block",
@@ -1096,15 +1094,16 @@ export default class CirHeatmap extends Component {
                                                     marginRight: 15
                                                 }}
                                                 iconStyle={{
-                                                    fontSize: 30
+                                                    fontSize: 34
                                                 }}
                                                 iconContainerStyle={{
                                                     marginBottom: 20,
-                                                    marginRight: 30
+                                                    marginRight: 15,
+                                                    marginTop: 20
                                                 }}
                                                 multiCheckedIconStyle={{
                                                     paddingLeft: 35,
-                                                    marginTop: 25,
+                                                    marginTop: 0,
                                                     marginBottom: 0,
                                                     alignItems: "center"
                                                 }}

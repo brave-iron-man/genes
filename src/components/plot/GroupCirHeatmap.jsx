@@ -679,7 +679,6 @@ export default class CirHeatmap extends Component {
                         {/* 绘图标题 */}
                         <CloudTitleComponent
                             helpBool={true}
-                            title="分组环形热图"
                             helpTitle="查看帮助"
                             resultBool={true}
                             downloadState={true}

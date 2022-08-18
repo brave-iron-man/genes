@@ -3811,28 +3811,7 @@ class SelectNode extends Component {
 // 添加节点弹框
 class RelationModal extends Component {
   state = { visible: false, inputErr: "", inputValue: "" };
-  // debounce = (fn, ms = 500) => {
-  //   let timeoutId;
-  //   return function (e) {
-  //     console.log(e)
-  //     clearTimeout(timeoutId);
-  //     timeoutId = setTimeout(() => {
-  //       fn.apply(this, arguments)
-  //     }, ms)
-  //   }
-  // }
 
-  // const debounceOther = (func, wait = 800) => {
-  //   let timeout; // 定时器变量
-  //   return function () {
-  //     clearTimeout(timeout); // 每次触发时先清除上一次的定时器,然后重新计时
-  //     // event.persist && event.persist(); //保留对事件的引用
-  //     //const event = e && {...e}   //深拷贝事件对象
-  //     timeout = setTimeout(() => {
-  //       func(arguments);
-  //     }, wait); // 指定 xx ms 后触发真正想进行的操作 handler
-  //   };
-  // };
   getInputValue = debounceOther(() => {
     let { specSelect } = this.props;
     let index = specSelect.findIndex(
@@ -3922,7 +3901,7 @@ class RelationModal extends Component {
           <Input
             value={inputValue}
             onInput={this.getInputValue}
-            onChange={this.inputChange} //this.debounce就是一个定时器
+            onChange={this.inputChange}
             style={{ width: 218, marginLeft: 10, ...inputStyle }}
             {...other}
           />

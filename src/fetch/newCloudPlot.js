@@ -121,6 +121,8 @@ export default {
   GroupCirHeatmap: "plottool/GroupCirHeatmap",
   SpeciesCircos: "plottool/SpeciesCircos",
   NetHeatmap: "plottool/NetHeatmap",
+  TrendAnalysis:"plottool/TrendAnalysis",
+  GSEA:"plottool/GSEA",
 
   GOEnrichFactor: "plottool/GOEnrichFactor",
   DiffExp: "plottool/DiffExp"
