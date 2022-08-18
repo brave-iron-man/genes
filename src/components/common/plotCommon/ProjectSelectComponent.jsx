@@ -14,12 +14,17 @@ class ProjectSelectComponent extends Component {
       project_arr: [],
       number: 0
     };
+    this.timeOut = null;
   }
 
   componentDidMount() {
     this.timeOut = setTimeout(() => {
       this.getHistoryList();
     }, 150);
+  }
+
+  componentWillUnmount() {
+    clearTimeout(this.timeOut);
   }
 
   getHistoryList = () => {
