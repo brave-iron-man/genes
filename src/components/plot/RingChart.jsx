@@ -1362,8 +1362,6 @@ export default class RingChart extends Component {
           >
             {/* 绘图标题 */}
             <CloudTitleComponent
-              title="交互环形图"
-              helpTitle="查看帮助"
               helpBool={true}
               downloadState={true}
               zoomIn={this.zoomInFn}

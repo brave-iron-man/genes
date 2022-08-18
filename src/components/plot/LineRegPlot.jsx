@@ -586,8 +586,6 @@ export default class LineRegPlot extends Component {
             {/* 绘图标题 */}
             <CloudTitleComponent
               helpBool={true}
-              title="线性回归图"
-              helpTitle="查看帮助"
               downloadState={true}
               downloadButton={this.downloadButton}
             />

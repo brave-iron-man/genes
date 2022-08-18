@@ -1430,13 +1430,11 @@ class PureFileUploadComponent extends Component {
 const CloudTitleComponent = props => {
   const {
     type,
-    // title,
     zoomIn,
     linkBtn,
     lintTxt,
     helpBool,
     helpRoute,
-    helpTitle,
     resultBool,
     linkStatus,
     resultRoute,

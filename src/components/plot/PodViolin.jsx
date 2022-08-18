@@ -548,8 +548,6 @@ export default class PodViolin extends Component {
             {/* 绘图标题 */}
             <CloudTitleComponent
               helpBool={true}
-              title="豆荚小提琴图"
-              helpTitle="查看帮助"
               downloadState={true}
               downloadButton={this.downloadButton}
             />

@@ -662,8 +662,6 @@ class ColorBubblePlot extends Component {
           <div className="plot-content-item1">
             <CloudTitleComponent
               helpBool={true}
-              title="色轴气泡图"
-              helpTitle="查看帮助"
               downloadState={true}
               downloadArr={downloadArr}
               downloadButton={this.downloadButton}

@@ -613,8 +613,6 @@ export default class DensityPlot extends Component {
             {/* 绘图标题 */}
             <CloudTitleComponent
               helpBool={true}
-              title="密度图"
-              helpTitle="查看帮助"
               downloadState={true}
               downloadButton={this.downloadButton}
             />

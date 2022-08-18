@@ -668,9 +668,7 @@ export default class SurfacePlot extends Component {
           >
             {/* 绘图标题 */}
             <CloudTitleComponent
-              title="3D曲面图"
               helpBool={true}
-              helpTitle="查看帮助"
               downloadState={true}
               zoomIn={this.zoomInFn}
               fullscreenState={true}

@@ -840,8 +840,6 @@ class NtgaleRosePlot extends Component {
           <div className="plot-content-item1">
             <CloudTitleComponent
               helpBool={true}
-              title="南丁格尔玫瑰图"
-              helpTitle="查看帮助"
               downloadState={true}
               downloadArr={downloadArr}
               downloadButton={this.downloadButton}

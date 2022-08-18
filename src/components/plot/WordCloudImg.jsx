@@ -551,8 +551,6 @@ class WordCloudImg extends Component {
           <div className="plot-content-item1">
             <CloudTitleComponent
               helpBool={true}
-              helpTitle="查看帮助"
-              title="词云图"
               downloadState={true}
               downloadArr={downloadImgTableArr}
               downloadButton={this.downloadButton}

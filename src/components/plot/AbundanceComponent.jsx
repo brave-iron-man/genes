@@ -559,11 +559,7 @@ class AbundanceComponent extends Component {
       <div className="plot bar-plot">
         <div className="plot-content">
           <div className="plot-content-item1">
-            <CloudTitleComponent
-              helpBool={true}
-              title="交互丰度图"
-              helpTitle="查看帮助"
-            />
+            <CloudTitleComponent helpBool={true} helpTitle="查看帮助" />
             <div className="plot-content-img-box">
               <div className="plot-content-img-download">
                 <div id="highcharts-box" className="plot-area"></div>

@@ -1078,9 +1078,7 @@ export default class BulletPlot extends Component {
           >
             {/* 绘图标题 */}
             <CloudTitleComponent
-              title="子弹图"
               helpBool={true}
-              helpTitle="查看帮助"
               downloadState={true}
               zoomIn={this.zoomInFn}
               fullscreenState={true}

@@ -695,8 +695,6 @@ class RadarChart extends Component {
           <div className="plot-content-item1">
             <CloudTitleComponent
               helpBool={true}
-              title="交互雷达图"
-              helpTitle="查看帮助"
               downloadState={true}
               downloadArr={downloadArr}
               downloadButton={this.downloadButton}

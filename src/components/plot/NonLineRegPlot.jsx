@@ -767,9 +767,7 @@ export default class NonLineRegPlot extends Component {
           >
             {/* 绘图标题 */}
             <CloudTitleComponent
-              title="非线性回归图"
               helpBool={true}
-              helpTitle="查看帮助"
               downloadState={true}
               zoomIn={this.zoomInFn}
               fullscreenState={true}

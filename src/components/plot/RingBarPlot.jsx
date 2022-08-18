@@ -879,8 +879,6 @@ class RingBarPlot extends Component {
           <div className="plot-content-item1">
             <CloudTitleComponent
               helpBool={true}
-              title="环形分组柱状图"
-              helpTitle="查看帮助"
               downloadState={true}
               downloadArr={downloadArr}
               downloadButton={this.downloadButton}

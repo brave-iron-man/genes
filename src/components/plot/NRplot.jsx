@@ -33,7 +33,8 @@ import { handleFetchGet, handleFetchPostJson } from "../../request/request";
 import api from "../../fetch/cloudPlot";
 const aRe = /^(0|(0\.[0-9]?)|1)$/;
 const iRe = /^(0|([1-9][0-9]?)|100)$/;
-const eRe = /^(0|(0\.[0-9]{0,6})|[1-9][0-9]{0,2}\.[0-9]{0,6}|[1-9][0-9]{0,2}|1000)$/;
+const eRe =
+  /^(0|(0\.[0-9]{0,6})|[1-9][0-9]{0,2}\.[0-9]{0,6}|[1-9][0-9]{0,2}|1000)$/;
 const { Panel } = Collapse;
 let timer = null;
 
@@ -489,9 +490,7 @@ export default class VFDB extends Component {
           <div className="plot-content-item1">
             {/* 绘图标题 */}
             <CloudTitleComponent
-              title="NR数据库注释"
               resultTitle="查看结果"
-              helpTitle="查看帮助"
               resultBool={true}
               helpBool={true}
             />

@@ -693,11 +693,7 @@ export default class PieNetwork extends Component {
         <div className="plot-content">
           {/* 左侧内容  */}
           <div className="plot-content-item1">
-            <CloudTitleComponent
-              helpBool={true}
-              title="饼状网络图"
-              helpTitle="查看帮助"
-            />
+            <CloudTitleComponent helpBool={true} />
             <div className="plot-content-img-box">
               {/* 展示绘图 */}
               <div className="plot-content-img-download">

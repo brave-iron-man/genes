@@ -1419,11 +1419,7 @@ class DensityMap extends Component {
       <div className="plot flower-plot">
         <div className="plot-content">
           <div className="plot-content-item1">
-            <CloudTitleComponent
-              helpBool={true}
-              helpTitle="查看帮助"
-              title="组合密度图"
-            />
+            <CloudTitleComponent helpBool={true} />
             <div className="plot-content-img-box">
               <div className="plot-content-img-download">
                 {isSpin ? (

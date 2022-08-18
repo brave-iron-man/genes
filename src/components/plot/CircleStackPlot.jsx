@@ -666,9 +666,7 @@ export default class CircleStackPlot extends Component {
           >
             {/* 绘图标题 */}
             <CloudTitleComponent
-              title="圆堆积图"
               helpBool={true}
-              helpTitle="查看帮助"
               downloadState={true}
               zoomIn={this.zoomInFn}
               fullscreenState={true}

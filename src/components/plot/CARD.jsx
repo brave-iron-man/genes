@@ -484,9 +484,7 @@ export default class VFDB extends Component {
           <div className="plot-content-item1">
             {/* 绘图标题 */}
             <CloudTitleComponent
-              title="CARD数据库注释"
               resultTitle="查看结果"
-              helpTitle="查看帮助"
               resultBool={true}
               helpBool={true}
             />

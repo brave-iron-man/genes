@@ -957,8 +957,6 @@ export default class HighBoxplot extends Component {
             {/* 绘图标题 */}
             <CloudTitleComponent
               helpBool={true}
-              title="高级盒形图"
-              helpTitle="查看帮助"
               downloadState={true}
               downloadButton={this.downloadButton}
             />

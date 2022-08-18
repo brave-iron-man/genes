@@ -707,8 +707,6 @@ class RdaAnalysis extends Component {
           <div className="plot-content-item1">
             <CloudTitleComponent
               helpBool={true}
-              title="RDA冗余分析"
-              helpTitle="查看帮助"
               downloadState={true}
               downloadArr={downloadImgTableOtherArr}
               downloadButton={this.downloadButton}
