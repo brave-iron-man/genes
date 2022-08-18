@@ -107,7 +107,6 @@ class App extends Component {
             />
             <Route path="/project" component={ProjectManageContainer} />
             <Route path="/video" component={VideoContainer} />
-            {/* <Route path="/UpdateSuccess" component={UpdateSuccess} /> */}
             <Route path="/sportContainer" component={SportContainer} />
             <Route path="/invite" component={InviteFriendsContainer} />
             <Route path="/questionnaire" component={Questionnaire} />

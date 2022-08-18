@@ -309,13 +309,9 @@ class ChartOverview extends Component {
   // 点赞
   thumbsUpFn = (params, search) => {
     handleFetchPut(`${api.thumbs_up}?${search}`, params).then(res => {
-      if (res.status === 200) {
-        this.setState({ data: res.data });
-      } else {
-        this.setState({
-          data: []
-        });
-      }
+      this.setState({
+        data: res.status === 200 ? res.data : []
+      });
     });
   };
 

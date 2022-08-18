@@ -7,21 +7,19 @@ export default class WxLogin extends Component {
   componentDidMount() {
     handleFetchPostJson(api.wx_login, {
       code: GetQueryValue("code")
-    })
-      .then(({ data }) => {
-        if (data.code === 2000) {
-          if (data.token) {
-            localStorage.setItem("wxLogin", 0);
-            localStorage.setItem("token", data.token);
-          } else {
-            localStorage.setItem("wxLogin", 1);
-          }
+    }).then(({ data }) => {
+      if (data.code === 2000) {
+        if (data.token) {
+          localStorage.setItem("wxLogin", 0);
+          localStorage.setItem("token", data.token);
         } else {
-          localStorage.setItem("wxLogin", 2);
-          localStorage.setItem("wxError", data.message);
+          localStorage.setItem("wxLogin", 1);
         }
-      })
-      .catch(err => {});
+      } else {
+        localStorage.setItem("wxLogin", 2);
+        localStorage.setItem("wxError", data.message);
+      }
+    });
   }
   render() {
     return (

@@ -1,7 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { history } from "../../App";
-import { Icon } from "antd";
 import { IconFont } from "../common/IconFontComponent";
 import InviteRewardComponent from "./../common/InviteRewardComponent";
 import "../../style/logResNav";
@@ -40,15 +39,6 @@ class LogResNav extends React.Component {
                 fontSize: 31
               }}
             />
-
-            {/* <img
-                src={require("../../logo_2.svg")}
-                style={{ height: 32 }}
-                src={require("../../image/logo.png")}
-                alt=""
-                onClick={this.goHome}
-                className="bn-logo"
-              /> */}
           </Link>
           {/* <div
             style={{
@@ -82,13 +72,6 @@ class LogResNav extends React.Component {
               </div>
             </div>
           </div> */}
-          {/* <img
-            src={require("./../../logo_2.svg")}
-            alt=""
-            onClick={this.goHome}
-            className="nav-item1"
-            style={{ height: "32px" }}
-          /> */}
           <div className="nav-item2" style={{ whiteSpace: "nowrap" }}>
             <InviteRewardComponent boxStyle={{ marginTop: -7 }} />
             <div className={this.state.login === "login" ? "show" : "hide"}>

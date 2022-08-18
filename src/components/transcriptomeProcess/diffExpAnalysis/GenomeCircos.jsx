@@ -1,7 +1,7 @@
 import React, { Component } from "react";
 import Zmage from "react-zmage";
 import PubSub from "pubsub-js";
-import { Tabs, Icon, Collapse, message } from "antd";
+import { Tabs, Icon, message } from "antd";
 import { history } from "./../../../App";
 import store from "../../../redux/config/Store";
 import { genomeCircos_data } from "../../../utils/collapseData";

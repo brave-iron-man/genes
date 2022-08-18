@@ -202,13 +202,8 @@ const plotStyle = [
 const barPaddingArr = [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4];
 const chartSet = {
   color_name: "first_color",
-  // option3d: false,
-  // inverted: false,
-  // legendEnable: true,
-  // label: true,
   bar_padding: 0.1,
   index: 0,
-  // selected: [true, false],
   checkedArr: [
     {
       txt: "添加网络线",
@@ -280,17 +275,6 @@ class InDel extends Component {
 
       categories: [],
       plotData: [],
-      // categories: ["S1", "S2", "S3", "S4", "S5"],
-      // plotData: [
-      //   {
-      //     name: "Hete",
-      //     data: [321, 348, 321, 348, 335]
-      //   },
-      //   {
-      //     name: "Homo",
-      //     data: [321, 348, 321, 348, 335]
-      //   }
-      // ],
       compareGroup: [],
 
       activeKey: "1",
@@ -536,15 +520,7 @@ class InDel extends Component {
         lineColor: "#666",
         tickColor: "#666"
       },
-      // tooltip: {
-      //   formatter: function() {
-      //     return `<span>
-      //   <span>X: </span><span style="font-size: 14px; font-weight: bold">${this.key}</span>
-      //   <br />
-      //   <span>Y: </span><span>${this.point.y}</span>
-      // </span>`;
-      //   }
-      // },
+
       plotOptions: {
         column: {
           stacking: plotStyle[chartSet.index].stacking
@@ -697,14 +673,8 @@ class InDel extends Component {
   bindColpickMethods = (type, obj_name, name) => {
     let params = {};
     const obj = this.state;
-    const {
-      chartSet,
-      themeSet,
-      xAxisSet,
-      yAxisSet,
-      legendSet,
-      plotData
-    } = this.state;
+    const { chartSet, themeSet, xAxisSet, yAxisSet, legendSet, plotData } =
+      this.state;
     $(type).colpick({
       layout: "rgbhex",
       livePreview: true,
@@ -1431,21 +1401,7 @@ class InDel extends Component {
                               onClick={() => this.modalContent(true)}
                             />
                           </div>
-                          {/* <div className="form-details">
-                            <span
-                              className="form-label"
-                              style={{ verticalAlign: "super" }}
-                            >
-                              图表类型
-                            </span>
-                            <div className="form-element">
-                              <SelectedIcon
-                                selectClick={this.selectClick}
-                                selected={chartSet.selected}
-                                iconSelectedArr={iconSelectedArr}
-                              />
-                            </div>
-                          </div> */}
+
                           <ChartSwitch
                             labelName="图表类型"
                             chartArr={chartSet.iconSelectedArr}
@@ -1670,20 +1626,6 @@ class InDel extends Component {
                     </Panel>
                   </Collapse>
                 </div>
-                {/* <div
-                  className="update-chart-container"
-                  style={{ paddingBottom: "10px" }}
-                >
-                  {drawing ? (
-                    <div className="button-element">
-                      <Icon type="loading" /> 更新中
-                    </div>
-                  ) : (
-                    <div className="button-element" onClick={this.updateChart}>
-                      更新绘图
-                    </div>
-                  )}
-                </div> */}
               </TabPane>
             </Tabs>
           </div>

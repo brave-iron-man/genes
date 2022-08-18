@@ -304,7 +304,6 @@ class ReconstructionMultipleUploadComponent extends Component {
       tooltips,
       tab,
       submitState,
-      args,
       titleNode,
       isSingle,
       children,
@@ -589,7 +588,7 @@ class ReconstructionMultipleUploadComponent extends Component {
         })}
 
         <div className="submit-box" style={{ paddingBottom: "20px" }}>
-          <YunbeiCountContainer args={args} />
+          <YunbeiCountContainer />
           {submitState === 0 && (
             <div
               onClick={this.submitImg}

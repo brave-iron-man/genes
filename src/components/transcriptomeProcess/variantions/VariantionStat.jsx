@@ -895,8 +895,6 @@ class FpkmDistribution extends Component {
                       width: "auto",
                       height: "calc(100% - 35px)",
                       marginTop: 35
-                      // height: "calc(100% - 52px)",
-                      // paddingBottom: 20
                     }}
                   ></div>
                 </div>

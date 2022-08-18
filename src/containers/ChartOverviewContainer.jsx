@@ -23,10 +23,10 @@ class ChartOverviewContainer extends Component {
     super(props);
     this.state = {
       plotData: [],
-      cloudState: false, //云端文件
-      visibleState: false, //在未登录状态下显示弹出框
-      plotImg: "", //放大图片
-      zoomIn: false, //放大状态
+      cloudState: false,
+      visibleState: false,
+      plotImg: "",
+      zoomIn: false,
       fileType: "",
       backTop: false,
       floatState: false
@@ -42,14 +42,8 @@ class ChartOverviewContainer extends Component {
   }
 
   floatReload = pathname => {
-    let floatState = false;
-    if (pathname === "/chart/chartOverview") {
-      floatState = false;
-    } else {
-      floatState = true;
-    }
     this.setState({
-      floatState
+      floatState: pathname === "/chart/chartOverview" ? false : true
     });
   };
 

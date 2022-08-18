@@ -8,7 +8,6 @@ import { customPanelStyle } from "../../../utils/utils";
 import { RadioAnalysisComponent } from "../../common/analysisCommon/FormComponent";
 import store from "../../../redux/config/Store";
 import { PICRUSt2_data } from "../../../utils/collapseData";
-import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import AnalysisSetComponent from "../../common/AnalysisSetComponent";
@@ -105,7 +104,6 @@ class PICRUSt2 extends Component {
       let recordParams = "origin";
       let { state } = this.props.location;
       if (data.route !== location.pathname) return;
-      // if (data.analysisType === "diversity") {
       if (
         data.operateType === "recordDelete" ||
         data.operateType === "setDelete"
@@ -135,7 +133,6 @@ class PICRUSt2 extends Component {
         ...requestParams,
         project_id: this.state.project_id
       });
-      // }
     });
     handleFetchPostJson("imdiv/pic2_db/", {
       project_id: this.state.project_id
@@ -222,7 +219,6 @@ class PICRUSt2 extends Component {
         } else {
           this.setState({
             recordValue: res.data.rnumber
-            // updateing: false
           });
           this.sequence({
             project_id: this.state.project_id,
@@ -403,7 +399,6 @@ class PICRUSt2 extends Component {
                       rename: false,
                       qzv: false,
                       analysisType: "diversity",
-                      // isDelete: true,
                       reload: () => {
                         this.sequence(
                           {

@@ -65,7 +65,7 @@ export default class Abundance extends Component {
       updateTxt: "更新绘图",
       fileIndex: -1, //下载文件类型
       downloadState: false, //隐藏下载下拉
-      tabAbu: 0, //图表切换0：图表数据，1：图表调整
+      tab: 0, //图表切换0：图表数据，1：图表调整
       submitState: 0, //提交绘图0：提交，1：绘图中，2：禁止提交
       updateState: 0, //更新视图0：禁止更新，1：更新中,2：更新
       graphState: false, //图表设置
@@ -145,7 +145,7 @@ export default class Abundance extends Component {
             ...params,
             submitState: 1,
             updateState: 2,
-            tabAbu: 1
+            tab: 1
           },
           () => {
             this.saveArg();
@@ -248,7 +248,7 @@ export default class Abundance extends Component {
   // 图标数据
   tabFn = index => {
     this.setState({
-      tabAbu: index
+      tab: index
     });
   };
 
@@ -397,7 +397,7 @@ export default class Abundance extends Component {
     var plotparams = {
       submit: this.paramsFn(),
       other: {
-        tabAbu: this.state.tabAbu,
+        tab: this.state.tab,
         data: this.state.data,
         columns: this.state.columns,
         graphState: this.state.graphState,
@@ -439,7 +439,7 @@ export default class Abundance extends Component {
             {
               project_path:
                 res.data.output_filepath + "?random=" + d.toUTCString(),
-              tabAbu: 1,
+              tab: 1,
               submitState: 1,
               updateState: 2
             },
@@ -544,11 +544,11 @@ export default class Abundance extends Component {
           {/* 右侧内容 */}
           <div className="plot-content-item2">
             {/* 图表头部切换 */}
-            <ChartTitleComponent tabFn={this.tabFn} tab={this.state.tabAbu} />
+            <ChartTitleComponent tabFn={this.tabFn} tab={this.state.tab} />
 
             {/* 文件上传 */}
             <ReconstructionUploadComponent
-              tab={this.state.tabAbu}
+              tab={this.state.tab}
               plot_file_path={this.state.plot_file_path}
               callBackFile={this.callBackFile}
               columns={this.state.columns}
@@ -558,7 +558,7 @@ export default class Abundance extends Component {
               args={this.props.args}
             />
 
-            <AdjustmentContainer tab={this.state.tabAbu}>
+            <AdjustmentContainer tab={this.state.tab}>
               <ul className="tab-right-ul">
                 <ChartSet
                   graphState={this.state.graphState}
@@ -809,7 +809,7 @@ export default class Abundance extends Component {
                 </ItemListContainer>
               </ul>
             </AdjustmentContainer>
-            {this.state.tabAbu === 1 && (
+            {this.state.tab === 1 && (
               <UpdateComponent
                 updateImg={this.updateImg}
                 updateState={this.state.updateState}

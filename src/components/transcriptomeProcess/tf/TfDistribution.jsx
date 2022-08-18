@@ -129,7 +129,6 @@ const yAxisSet = {
 };
 
 const long_chapter = "9_tf/9.1_tfDistribution";
-const chapter = "tfDistribution";
 class TfDistribution extends Component {
   constructor(props) {
     super(props);

@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Collapse, Radio, message, Button, Checkbox, Input } from "antd";
+import { Tabs, Icon, Collapse, message, Button, Input } from "antd";
 import * as d3 from "d3";
 import $ from "jquery";
 import PubSub from "pubsub-js";
@@ -13,21 +13,18 @@ import AnalysisSetComponent from "../../common/AnalysisSetComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import SelectedIcon from "../../common/analysisCommon/SelectedIconComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
-import { IconFont, IconFontSymbol } from "../../common/IconFontComponent";
+import { IconFont } from "../../common/IconFontComponent";
 import {
   SelectIconColumnComponent,
-  valueArr,
   valueRgbArr,
   flowerColors,
   flowerArr,
-  SelectOtherComponent,
   ColpickComponent,
   SelectComponent,
   SelectColpickComponent,
   MultiSelectComponent,
   Transparency,
   LabelSwitchComponent,
-  RadioWordwrap,
   IconFoldComponent,
   InputAddonComponent
 } from "../../common/analysisCommon/FormComponent";
@@ -304,7 +301,7 @@ class FlowerComponent extends Component {
       store.getState().paramData.param_data.project_id;
   }
 
-  componentDidMount () {
+  componentDidMount() {
     this.container = document.getElementById("flower-venn");
     let requestParams = {};
     let { state } = this.props.location;
@@ -326,7 +323,6 @@ class FlowerComponent extends Component {
       let recordParams = "origin";
       let { state } = this.props.location;
       if (data.route !== location.pathname) return;
-      // if (data.analysisType === "diversity") {
       if (
         data.operateType === "recordDelete" ||
         data.operateType === "setDelete"
@@ -343,8 +339,8 @@ class FlowerComponent extends Component {
         requestParams =
           data.state === "successful"
             ? {
-              record: data.name
-            }
+                record: data.name
+              }
             : {};
         recordParams = data.state === "successful" ? data.name : "origin";
       }
@@ -356,11 +352,10 @@ class FlowerComponent extends Component {
         ...requestParams,
         project_id: this.project_id
       });
-      // }
     });
     $(window).bind("resize", this.resizeFn);
   }
-  componentWillUnmount () {
+  componentWillUnmount() {
     $(window).unbind("resize", this.resizeFn);
     clearTimeout(this.timer);
     removeColPickMethod();
@@ -598,16 +593,7 @@ class FlowerComponent extends Component {
 
   bindColpickMethods = (type, obj_name, name) => {
     const obj = this.state;
-    const {
-      // chartSet,
-      // classSet,
-      // themeSet,
-      // labelSet,
-      // numberSet,
-      selectArr,
-      colors,
-      labelColors
-    } = this.state;
+    const { selectArr, colors, labelColors } = this.state;
     $(type).colpick({
       layout: "rgbhex",
       livePreview: true,
@@ -754,15 +740,8 @@ class FlowerComponent extends Component {
   };
 
   drawFlower = () => {
-    let {
-      width,
-      height,
-      chartSet,
-      themeSet,
-      labelSet,
-      labelSelect,
-      flower_data
-    } = this.state;
+    let { width, height, chartSet, labelSet, labelSelect, flower_data } =
+      this.state;
     if (!flower_data.length) return;
     let svg = d3
       .select("#flower-container")
@@ -770,33 +749,6 @@ class FlowerComponent extends Component {
       .attr("id", "svg")
       .attr("width", "100%")
       .attr("height", "100%");
-
-    // this.scaleSequential = d3
-    //   .scaleSequential()
-    //   .domain([0, flower_data.length])
-    //   .interpolator(d3.interpolateRainbow);
-    // this.colors = [
-    //   "rgb(241, 43, 11)",
-    //   "rgb(237, 42, 20)",
-    //   "rgb(217, 34, 67)",
-    //   "rgb(198, 27, 114)",
-    //   "rgb(178, 20, 161)",
-    //   "rgb(166, 15, 189)",
-    //   "rgb(0, 128, 0)",
-    //   "rgb(38, 147, 0)",
-    //   "rgb(102, 179, 0)",
-    //   "rgb(153, 204, 0)",
-    //   "rgb(204, 230, 0)",
-    //   "rgb(242, 249, 0)",
-    //   "rgb(255, 192, 203)",
-    //   "rgb(230, 173, 208)",
-    //   "rgb(191, 144, 216)",
-    //   "rgb(128, 96, 229)",
-    //   "rgb(64, 48, 242)",
-    //   "rgb(13, 10, 252)",
-    //   "rgb(0, 255, 220)",
-    //   "rgb(0, 217, 225)"
-    // ];
 
     svg
       .append("g")
@@ -864,7 +816,8 @@ class FlowerComponent extends Component {
       .text(themeSet.main_title)
       .attr(
         "transform",
-        `translate(${width / 2}, ${parseInt(width / 9) - 60 > 20 ? parseInt(width / 9) - 60 : 20
+        `translate(${width / 2}, ${
+          parseInt(width / 9) - 60 > 20 ? parseInt(width / 9) - 60 : 20
         })`
       )
       .attr("font-size", themeSet.main_title_size)
@@ -1249,14 +1202,14 @@ class FlowerComponent extends Component {
 
           iconSelectedArr[0].disabled =
             json_data.venn_data.length &&
-              json_data.venn_data.length >= 2 &&
-              json_data.venn_data.length <= 6
+            json_data.venn_data.length >= 2 &&
+            json_data.venn_data.length <= 6
               ? false
               : true;
           iconSelectedArr[1].disabled =
             json_data.venn_data.length &&
-              json_data.venn_data.length >= 2 &&
-              json_data.venn_data.length <= 6
+            json_data.venn_data.length >= 2 &&
+            json_data.venn_data.length <= 6
               ? false
               : true;
           json_data.flower_data.forEach((item, index) => {
@@ -1492,7 +1445,7 @@ class FlowerComponent extends Component {
     this.vennPlot(params, "exist");
   };
 
-  render () {
+  render() {
     const {
       tableTitle,
       plainOptions,
@@ -1525,7 +1478,6 @@ class FlowerComponent extends Component {
         <HeaderComponent
           firstTitle="物种差异与标志物种分析"
           secondTitle="ASV/OTU韦恩图"
-        // detail={{ ...this.props.param_data.callbackParams }}
         />
         <div className="analysis-process-content">
           <div className="left-process-content">
@@ -1594,21 +1546,22 @@ class FlowerComponent extends Component {
 
                     <div
                       style={{
-                        display: 'flex',
-                        flexDirection: 'column',
-                        alignItems: 'center'
+                        display: "flex",
+                        flexDirection: "column",
+                        alignItems: "center"
                       }}
-                      className={chartSet.plot_mode !== "flower" ? "" : "hide"}>
-
+                      className={chartSet.plot_mode !== "flower" ? "" : "hide"}
+                    >
                       <div
                         id="venn-container"
-                        style={{
-
-                          // position: "absolute",
-                          // left: "50%",
-                          // top: "50%",
-                          // transform: "translate(-50%, -50%)"
-                        }}
+                        style={
+                          {
+                            // position: "absolute",
+                            // left: "50%",
+                            // top: "50%",
+                            // transform: "translate(-50%, -50%)"
+                          }
+                        }
                       ></div>
                       <div
                         style={{
@@ -1616,7 +1569,7 @@ class FlowerComponent extends Component {
                           flexDirection: "column",
                           alignItems: "center",
                           justifyContent: "center",
-                          width: '80%',
+                          width: "80%",
                           marginTop: 20,
                           marginBottom: 20
                         }}
@@ -1688,8 +1641,6 @@ class FlowerComponent extends Component {
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
-                    // columns={columns}
-                    // dataSource={dataSource}
                     downloadOptions={downloadOptions}
                     reSet={reSet}
                     fileName={tableTitle}

@@ -284,7 +284,7 @@ class ClassifiedStatistics extends Component {
       colors.push(item.color);
     });
 
-    Highcharts.error = function (code) {
+    Highcharts.error = function () {
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
         .attr({

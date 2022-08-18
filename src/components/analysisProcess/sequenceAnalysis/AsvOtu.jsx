@@ -159,41 +159,10 @@ class AsvOtu extends Component {
         <HeaderComponent
           firstTitle="序列处理分析"
           secondTitle="ASV/OTU表抽平"
-          // detail={{ ...this.props.param_data.callbackParams }}
         />
         <div className="analysis-process-content">
           <div className="left-process-content">
             <Tabs defaultActiveKey="firstTab" className="lp-content-center">
-              {/* <TabPane
-                tab={
-                  <span>
-                    <IconFont
-                      icon="icon-image"
-                      style={{ marginRight: "5px" }}
-                    />
-                    图(Figures)
-                  </span>
-                }
-                key="firstTab"
-              >
-                <div className="project-overview">
-                  <div
-                    style={{
-                      position: "absolute",
-                      left: "50%",
-                      top: "50%",
-                      transform: "translate(-50%, -50%)",
-                      textAlign: "center"
-                    }}
-                  >
-                    <img
-                      style={{ width: 200 }}
-                      src={require("../../../image/no_image.png")}
-                    />
-                    <div>暂无图片</div>
-                  </div>
-                </div>
-              </TabPane> */}
               <TabPane
                 tab={
                   <span>

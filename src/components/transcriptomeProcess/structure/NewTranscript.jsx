@@ -285,8 +285,6 @@ class NewTranscript extends Component {
               barData: data.res.json_file.plot_data.bar_plot
             },
             () => {
-              // this.highchartsPieFn();
-              // this.highchartsBarFn();
               this.resizeChange("color_name");
             }
           );
@@ -298,13 +296,8 @@ class NewTranscript extends Component {
   };
   // 绘图方法饼图
   highchartsPieFn = () => {
-    const {
-      chartSet,
-      themeSet,
-      legendSet,
-      pieData,
-      category_color
-    } = this.state;
+    const { chartSet, themeSet, legendSet, pieData, category_color } =
+      this.state;
     let colors = [];
     category_color.forEach(item => {
       colors.push(item.color);
@@ -524,7 +517,6 @@ class NewTranscript extends Component {
         series: {
           color: chartSet.chartBg,
           pointPadding: chartSet.bar_padding,
-          // groupPadding: 0,
           depth: 25,
           dataLabels: {
             style: {
@@ -655,7 +647,6 @@ class NewTranscript extends Component {
       xAxisSet,
       yAxisSet,
       legendSet,
-      activeTab,
       pieData,
       barData
     } = this.state;
@@ -1490,14 +1481,6 @@ class NewTranscript extends Component {
                     暂无设置
                   </div>
                 </div>
-                {/* <div className="button-container">
-                  <div
-                    className="form-content-button"
-                    // onClick={this.submitClick}
-                  >
-                    运行
-                  </div>
-                </div> */}
               </TabPane>
               <TabPane tab="图表调整" key="3">
                 <div className="right-process-overview chart-adjustment-conatiner">

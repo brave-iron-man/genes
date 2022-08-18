@@ -26,7 +26,6 @@ export default class AnalysisProcess extends Component {
 
   goAnalysis = name => {
     history.push(routeObj[name]);
-    // history.push("/analysis/diversityAnalysis");
   };
   render() {
     return (

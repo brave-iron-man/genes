@@ -294,25 +294,23 @@ class Login extends Component {
     this.setState({
       lStart: true
     });
-    GETSERIALIZE(api.telunique, this.state.tel)
-      .then(res => {
-        if (res.data.code === 2000) {
-          if (res.data.tel_count !== 0) {
-            this.getVerifyBtn();
-          } else {
-            this.setState({
-              tState: 1,
-              lStart: false,
-              tVal: "该手机未注册！"
-            });
-          }
+    GETSERIALIZE(api.telunique, this.state.tel).then(res => {
+      if (res.data.code === 2000) {
+        if (res.data.tel_count !== 0) {
+          this.getVerifyBtn();
         } else {
           this.setState({
-            lStart: false
+            tState: 1,
+            lStart: false,
+            tVal: "该手机未注册！"
           });
         }
-      })
-      .catch(err => {});
+      } else {
+        this.setState({
+          lStart: false
+        });
+      }
+    });
   };
 
   // 发送验证码

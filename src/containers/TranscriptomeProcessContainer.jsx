@@ -13,11 +13,6 @@ import "../style/projectOverview";
 import "../style/goEnrichmentPlot";
 
 class TranscriptomeProcessContainer extends Component {
-  constructor(props) {
-    super(props);
-    this.state = {};
-  }
-
   componentDidMount() {
     const hiddenProperty =
       "hidden" in document

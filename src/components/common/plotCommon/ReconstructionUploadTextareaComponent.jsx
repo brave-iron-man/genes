@@ -220,7 +220,6 @@ class ReconstructionUploadTextareaComponent extends Component {
       plot_file_path,
       isModalTable,
       show_data,
-      args,
       submitState,
       onCancel,
       tab,
@@ -380,7 +379,7 @@ class ReconstructionUploadTextareaComponent extends Component {
         {/* 提交绘图 */}
 
         <div className="submit-box" style={{ paddingBottom: "20px" }}>
-          <YunbeiCountContainer args={args} />
+          <YunbeiCountContainer />
           {submitState === 0 && (
             <div
               onClick={this.submitImg}

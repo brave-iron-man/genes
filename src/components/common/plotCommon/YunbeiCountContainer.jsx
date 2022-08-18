@@ -13,7 +13,7 @@ class YunbeiCountContainer extends Component {
   }
   componentDidMount() {
     this.timeOut = setTimeout(() => {
-      let plot_list = store.getState().menuData.data || this.props.args.data,
+      let plot_list = store.getState().menuData.data,
         plot_type = window.location.pathname.split("/")[2];
       let yunbei_count = 0,
         activity_name,

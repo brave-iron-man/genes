@@ -273,7 +273,6 @@ let xAxisSetObj = {
   x_title_size: "13",
   x_text_size: "13",
   x_text_font: "Arial",
-  // x_text_rotate: "0",
   x_title_color: "#000000",
   x_text_color: "#000000"
 };
@@ -422,7 +421,6 @@ class PcoaAnalysis extends Component {
       let recordParams = "origin";
       let { state } = this.props.location;
       if (data.route !== location.pathname) return;
-      // if (data.analysisType === "diversity") {
       if (
         data.operateType === "recordDelete" ||
         data.operateType === "setDelete"
@@ -452,7 +450,6 @@ class PcoaAnalysis extends Component {
         ...requestParams,
         project_id: this.project_id
       });
-      // }
     });
     $(window).bind("resize", this.resizeFn);
   }
@@ -3142,7 +3139,7 @@ class PcoaAnalysis extends Component {
     } = this.state;
     const menu = (
       <Menu>
-        {flatArr.map((item, index) => (
+        {flatArr.map(item => (
           <Menu.Item key={item.type}>
             <div
               style={{

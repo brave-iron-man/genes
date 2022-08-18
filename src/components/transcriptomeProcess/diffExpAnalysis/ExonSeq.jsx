@@ -1,9 +1,8 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Collapse, message, Tooltip } from "antd";
+import { Tabs, Collapse, message, Tooltip } from "antd";
 import Zmage from "react-zmage";
 import store from "../../../redux/config/Store";
 import { IconFont } from "../../common/IconFontComponent";
-import { customPanelStyle } from "../../../utils/utils";
 import { exonDEXSeq_data } from "../../../utils/collapseData";
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
@@ -13,21 +12,9 @@ import {
   checkBoxChangeMethod,
   searchMethod,
   dataReorganization,
-  debounce,
-  removeColPickMethod
+  debounce
 } from "../../../utils/tableMethods";
-import {
-  ColpickComponent,
-  MultiCheckboxComponent,
-  SelectComponent,
-  IconFoldComponent,
-  valueArr,
-  RadioWordwrap,
-  SelectIconColumnComponent,
-  SelectOwnComponent,
-  AlternativeScheme,
-  InputAddonComponent
-} from "../../common/analysisCommon/FormComponent";
+import { IconFoldComponent } from "../../common/analysisCommon/FormComponent";
 import { handleFetchPostJson } from "../../../request/request";
 import api from "../../../fetch/transcriptome";
 import {
@@ -35,18 +22,8 @@ import {
   storageRequest
 } from "../../common/analysisCommon/StorageReport";
 const { TabPane } = Tabs;
-const { Panel } = Collapse;
 const long_chapter = "5_diffExp/5.9_exonDEXSeq";
-const exportArr = [
-  {
-    value: "下载 png",
-    type: "png"
-  },
-  {
-    value: "下载 pdf",
-    type: "pdf"
-  }
-];
+
 class ExonSeq extends Component {
   constructor(props) {
     super(props);
@@ -156,7 +133,6 @@ class ExonSeq extends Component {
       dataSource,
       reSet,
       loading,
-      activeKey,
       isFold,
       downloadOptions,
       img_data,

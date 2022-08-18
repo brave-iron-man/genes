@@ -34,7 +34,6 @@ class ConstructionTrees extends Component {
     super(props);
     this.state = {
       topData: "",
-      // tree_file_url: "",
       dataSource: []
     };
   }
@@ -44,19 +43,8 @@ class ConstructionTrees extends Component {
     let param = {
       project_id: param_data ? param_data.project_id : ""
     };
-    // this.dataFromRequest(param);
     this.getTree(param);
   }
-
-  // dataFromRequest = param => {
-  //   handleFetchPostJson(processApi.constructionTreesApi, param).then(res => {
-  //     if (res.data && res.data.code === 2000) {
-  //       this.setState({
-  //         tree_file_url: res.data.tree_file_url
-  //       });
-  //     }
-  //   });
-  // };
 
   // 获取各种树文件
   getTree = param => {
@@ -94,9 +82,6 @@ class ConstructionTrees extends Component {
       location.href = url;
     }
   };
-  // downLoadTreeFile = () => {
-  //   window.location.href = this.state.tree_file_url;
-  // };
 
   selectChange = (name, value) => {
     this.setState({ [name]: value });
@@ -117,41 +102,10 @@ class ConstructionTrees extends Component {
         <HeaderComponent
           firstTitle="序列处理分析"
           secondTitle="构建系统发育树"
-          // detail={{ ...this.props.param_data.callbackParams }}
         />
         <div className="analysis-process-content">
           <div className="left-process-content">
             <Tabs defaultActiveKey="firstTab" className="lp-content-center">
-              {/* <TabPane
-                tab={
-                  <span>
-                    <IconFont
-                      icon="icon-image"
-                      style={{ marginRight: "5px" }}
-                    />
-                    图(Figures)
-                  </span>
-                }
-                key="firstTab"
-              >
-                <div className="project-overview">
-                  <div
-                    style={{
-                      position: "absolute",
-                      left: "50%",
-                      top: "50%",
-                      transform: "translate(-50%, -50%)",
-                      textAlign: "center"
-                    }}
-                  >
-                    <img
-                      style={{ width: 200 }}
-                      src={require("../../../image/no_image.png")}
-                    />
-                    <div>暂无图片</div>
-                  </div>
-                </div>
-              </TabPane> */}
               <TabPane
                 tab={
                   <span>
@@ -165,7 +119,6 @@ class ConstructionTrees extends Component {
                 key="secondTab"
               >
                 <div className="project-overview">
-                  {/* <a onClick={this.downLoadTreeFile}>点击下载树文件</a> */}
                   <div style={{ textAlign: "center" }}>树文件下载列表</div>
                   <div style={{ marginTop: "20px" }}>
                     <Table

@@ -65,9 +65,6 @@ const AsyncCcaAnalysis = asyncComponent(() =>
 const AsyncIntPlanarPCA = asyncComponent(() =>
   import("../components/plot/IntPlanarPCA")
 );
-const AsyncRelateNetwork = asyncComponent(() =>
-  import("../components/plot/RelateNetwork")
-);
 const AsyncViolinPlot = asyncComponent(() =>
   import("../components/plot/ViolinPlot")
 );
@@ -403,11 +400,6 @@ class ChartRouter extends React.Component {
         <Route path="/chart/Volcano" exact component={AsyncVolcanoPlot} />
         <Route path="/chart/CCA" exact component={AsyncCcaAnalysis} />
         <Route path="/chart/IntePCA" exact component={AsyncIntPlanarPCA} />
-        <Route
-          path="/chart/relateNetwork"
-          exact
-          component={AsyncRelateNetwork}
-        />
         <Route path="/chart/ViolinPlot" exact component={AsyncViolinPlot} />
         <Route
           path="/chart/KEGGenrich"

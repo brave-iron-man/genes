@@ -260,7 +260,6 @@ let xAxisSet = {
   x_title_size: "13",
   x_text_size: "13",
   x_text_font: "Arial",
-  // x_text_rotate: "0",
   x_title_color: "#000000",
   x_text_color: "#000000"
 };

@@ -403,25 +403,23 @@ class PPI extends Component {
   statsRlist = () => {
     handleFetchPostJson(api.stats_rlist, {
       project_id: this.project_id
-    })
-      .then(({ data }) => {
-        if (data.code === 2000) {
-          let record_list = [];
-          data.record_list.forEach((item, index) => {
-            record_list.push({
-              ...item,
-              name: item.record,
-              value: item.record
-            });
+    }).then(({ data }) => {
+      if (data.code === 2000) {
+        let record_list = [];
+        data.record_list.forEach((item, index) => {
+          record_list.push({
+            ...item,
+            name: item.record,
+            value: item.record
           });
-          this.setState({
-            record_list
-          });
-        } else {
-          message.error(data.message);
-        }
-      })
-      .catch(err => {});
+        });
+        this.setState({
+          record_list
+        });
+      } else {
+        message.error(data.message);
+      }
+    });
   };
 
   // 蛋白网络互作分析比较组方案获取

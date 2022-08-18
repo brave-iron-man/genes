@@ -36,7 +36,7 @@ import $ from "jquery";
 import { history } from "../../../App";
 import { sequenceLength_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
-import { handleFetchPostJson, handleFetchPost } from "../../../request/request";
+import { handleFetchPostJson } from "../../../request/request";
 import {
   StorageReport,
   storageRequest
@@ -44,7 +44,6 @@ import {
 Exporting(Highcharts);
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-const yAxisTitle = ["Number of Sequences", "Percent of Sequences(%)"];
 const iconSelectedArr = [
   {
     icon: "icon-single_horizontal_histogram",
@@ -60,20 +59,6 @@ const iconSelectedArr = [
 
 const barPaddingArr = [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4];
 
-const downloadType = {
-  png: {
-    type: "image/png",
-    filename: "序列长度分布"
-  },
-  pdf: {
-    type: "application/pdf",
-    filename: "序列长度分布"
-  },
-  svg: {
-    type: "image/svg+xml",
-    filename: "序列长度分布"
-  }
-};
 const exportArr = [
   {
     value: "下载 png",
@@ -132,7 +117,6 @@ class SequentialDenoising extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      // downloadOptions: [],
       searchValue: "",
       plainOptions: [],
       columns: [],
@@ -199,7 +183,6 @@ class SequentialDenoising extends Component {
       let recordParams = "origin";
       let { state } = this.props.location;
       if (data.route !== location.pathname) return;
-      // if (data.analysisType === "diversity") {
       if (
         data.operateType === "recordDelete" ||
         data.operateType === "setDelete"
@@ -229,7 +212,6 @@ class SequentialDenoising extends Component {
         ...requestParams,
         project_id: this.project_id
       });
-      // }
     });
   }
 
@@ -239,9 +221,9 @@ class SequentialDenoising extends Component {
   }
 
   // 绘图方法
-  highchartsFn = index => {
+  highchartsFn = () => {
     const { chartSet, themeSet, xAxisSet, yAxisSet } = this.state;
-    Highcharts.error = function (code) {
+    Highcharts.error = function () {
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
         .attr({
@@ -1063,7 +1045,6 @@ class SequentialDenoising extends Component {
       columns,
       plainOptions,
       dataSource,
-      // downloadOptions,
       loading,
       selected,
       chartSet,
@@ -1075,18 +1056,13 @@ class SequentialDenoising extends Component {
       recordValue,
       propertion,
       process,
-      resultArr,
       activeKey,
       runBool,
       delGroup
     } = this.state;
     return (
       <div className="analysis-container">
-        <HeaderComponent
-          firstTitle="序列处理分析"
-          secondTitle="序列长度分布"
-          // detail={{ ...this.props.param_data.callbackParams }}
-        />
+        <HeaderComponent firstTitle="序列处理分析" secondTitle="序列长度分布" />
         <div className="analysis-process-content">
           <div
             className="left-process-content"
@@ -1098,12 +1074,7 @@ class SequentialDenoising extends Component {
                 storageButton: this.storageButton
               }}
             />
-            <Tabs
-              defaultActiveKey="firstTab"
-              // style={{ height: "100%" }}
-              className="lp-content-center"
-              // className="tabs-height"
-            >
+            <Tabs defaultActiveKey="firstTab" className="lp-content-center">
               <TabPane
                 tab={
                   <span>
@@ -1168,7 +1139,6 @@ class SequentialDenoising extends Component {
                     plainOptions={plainOptions}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
-                    // downloadOptions={downloadOptions}
                     columns={columns}
                     dataSource={dataSource}
                     reSet={reSet}
@@ -1279,7 +1249,6 @@ class SequentialDenoising extends Component {
                 </div>
                 <div className="button-container">
                   <Button
-                    // className="form-content-button"
                     className="button-container-custom"
                     onClick={this.submitClick}
                   >
@@ -1311,24 +1280,10 @@ class SequentialDenoising extends Component {
                     >
                       <div className="chart-adjustment-detail">
                         <div className="adjustment-form-container">
-                          {/* <SelectComponent
-                            selectOptionsArr={plotColor}
-                            value={chartSet.color_name}
-                            labelName="图表颜色"
-                            selectChartChange={value =>
-                              this.selectChartChange(
-                                value,
-                                "chartSet",
-                                "color_name"
-                              )
-                            }
-                          /> */}
                           <ColpickComponent
                             label_name="图表颜色"
                             bg_color={chartSet.color}
                             color_button="color-button-chartSet-title"
-                            // bg_color={xAxisSet.x_title_color}
-                            // color_button={"color-button-xAxis-title"}
                           />
                           <div
                             className="form-details"

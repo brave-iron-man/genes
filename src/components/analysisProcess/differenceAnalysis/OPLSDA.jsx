@@ -46,7 +46,6 @@ import {
   SelectAnalysisComponent,
   ColpickComponent,
   InputAddonComponent,
-  SelectOwnComponent,
   IconFoldComponent
 } from "../../common/analysisCommon/FormComponent";
 import { OPLSDA_data } from "../../../utils/collapseData";
@@ -3193,7 +3192,6 @@ class PcoaAnalysis extends Component {
         <HeaderComponent
           firstTitle="物种差异与标志物种分析"
           secondTitle="OPLS-DA分析"
-          // detail={{ ...this.props.param_data.callbackParams }}
         />
         <div className="analysis-process-content">
           <div className="left-process-content">

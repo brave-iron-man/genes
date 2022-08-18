@@ -71,10 +71,6 @@ class ProjectOverview extends Component {
           name: "项目类别",
           detail: ""
         },
-        // {
-        //   name: "项目描述",
-        //   detail: ""
-        // },
         {
           name: "项目类型",
           detail: ""
@@ -170,9 +166,7 @@ class ProjectOverview extends Component {
           project_info.project_name || project_info.analysis_project_name;
         first_data[4]["detail"] =
           project_info.project_class || project_info.analysis_project_class;
-        // first_data[5]["detail"] =
-        //   project_info.project_description ||
-        //   project_info.analysis_project_description;
+
         first_data[5]["detail"] = project_info.project_type;
         first_data[6]["detail"] =
           project_info.project_endtime || project_info.share_time

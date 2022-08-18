@@ -11,8 +11,6 @@ import store from "../../redux/config/Store";
 import $ from "jquery";
 import "../../style/homeNav";
 
-const yao_img = require("../../image/invitation_gift.gif");
-
 class HomeNav extends React.Component {
   constructor(props) {
     super(props);
@@ -26,18 +24,8 @@ class HomeNav extends React.Component {
   componentDidMount() {
     // 这个是防止登录成功后刷新页面出现注册登录按钮
     this.setState({
-      login: true
+      login: storageFn("token") ? true : false
     });
-
-    if (storageFn("token")) {
-      this.setState({
-        login: true
-      });
-    } else {
-      this.setState({
-        login: false
-      });
-    }
 
     // 个人信息展示
     $(".h-login-header, .h-login-info-wrap")
@@ -80,19 +68,14 @@ class HomeNav extends React.Component {
   };
 
   goBack = value => {
-    if (value === "chart") {
-      history.push({
-        pathname: "/chart"
-      });
-    } else if (value === "analysis") {
-      history.push({
-        pathname: "/analysis/overView"
-      });
-    } else {
-      history.push({
-        pathname: "/cloudClassroom"
-      });
-    }
+    history.push({
+      pathname:
+        value == "chart"
+          ? "/chart"
+          : value === "analysis"
+          ? "/analysis/overView"
+          : "/cloudClassroom"
+    });
   };
 
   goMail = () => {
@@ -184,27 +167,6 @@ class HomeNav extends React.Component {
           ) : null}
           <div className="h-login-container">
             <InviteRewardComponent isColor={isColor} />
-            {/* <div
-              style={{
-                marginRight: 15,
-                cursor: "pointer",
-                marginTop: -2
-              }}
-              onClick={this.inviteClick}
-            >
-              <img src={yao_img} style={{ width: "32px", height: "32px" }} />
-              <span
-                style={{
-                  color: isColor ? "#999999" : "#ffffff",
-                  opacity: 0.8,
-                  position: "relative",
-                  top: 5,
-                  marginLeft: 4
-                }}
-              >
-                邀请有礼
-              </span>
-            </div> */}
 
             {/* the tab of login and register  */}
             <div
@@ -235,27 +197,7 @@ class HomeNav extends React.Component {
             {/* <div className="h-login"> */}
             <div className={`h-login${this.state.login ? "" : " hide"}`}>
               {/* 个人信息头像 */}
-              {/* <div
-              style={{
-                marginRight: 15,
-                cursor: "pointer",
-                marginTop: -2
-              }}
-              onClick={this.inviteClick}
-            >
-              <img src={yao_img} style={{ width: "32px", height: "32px" }} />
-              <span
-                style={{
-                  color: isColor ? "#999999" : "#ffffff",
-                  opacity: 0.8,
-                  position: "relative",
-                  top: 5,
-                  marginLeft: 4
-                }}
-              >
-                邀请有礼
-              </span>
-            </div> */}
+
               <div
                 onClick={() => this.modalClick(true)}
                 style={{ cursor: "pointer" }}

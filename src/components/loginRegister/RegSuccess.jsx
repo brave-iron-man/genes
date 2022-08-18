@@ -1,7 +1,6 @@
 import React, { Component } from "react";
 import { history } from "../../App";
 import "../../style/regSuccess";
-import { createRequireFromPath } from "module";
 
 class regSuccess extends Component {
   constructor(props) {

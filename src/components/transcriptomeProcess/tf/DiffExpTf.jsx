@@ -1044,10 +1044,6 @@ class InDel extends Component {
     if (obj_name === "chartSet") {
       chartSet[name] = value;
       if (name === "color_name") {
-        // this.setState({
-        //   chartSet: chartSet
-        // });
-        // this.resizeChange("color_name");
       } else {
         params = {
           plotOptions: {
@@ -1547,8 +1543,6 @@ class InDel extends Component {
                       selectValue={record}
                       selectChange={(value, option) => {
                         this.setState({
-                          // compare_group:
-                          //   record_list[option.props.index].compare_detail[0],
                           FC: record_list[option.props.index].FC,
                           record: record_list[option.props.index].record,
                           sigLevel: record_list[option.props.index].sigLevel,

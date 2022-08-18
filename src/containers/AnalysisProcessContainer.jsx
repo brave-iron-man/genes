@@ -15,11 +15,6 @@ import "../style/projectOverview";
 import "../style/goEnrichmentPlot";
 
 class AnalysisProcessContainer extends Component {
-  constructor(props) {
-    super(props);
-    this.state = {};
-  }
-
   componentDidMount() {
     const hiddenProperty =
       "hidden" in document

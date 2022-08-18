@@ -888,8 +888,6 @@ class Register extends Component {
       mess_code: this.state.verify,
       username: this.state.username,
       password: this.state.password,
-      // password2: this.state.affirmpass,
-      // agree_deal: this.state.checkVal,
       user_uuid: uuid()
     };
 
@@ -1433,27 +1431,13 @@ class Register extends Component {
                 match.params.inviteCode ? "" : " hide"
               }`}
             ></div>
-            {/* <div className="email-box">
-                            <Input placeholder="请输入您的邮箱" className="email" />
-                            <div className="r-error">
-                                <Icon type="caret-left" className="r-error-row" />
-                                <div className="r-error-txt">
-                                    <div className="empty">
-                                        <span className="dot empty-item1"></span>
-                                        <span className="empty-item2">请输入您的邮箱</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div> */}
 
             <div className="protocol-box">
               <Checkbox
                 onChange={this.checkFn}
                 className="protocol"
                 disabled={false}
-              >
-                {/* <span className="protocol-item2">《隐私政策声明》</span> */}
-              </Checkbox>
+              ></Checkbox>
               <span className="protocol-item1" onClick={this.protocolBox}>
                 《基因云用户协议》
               </span>

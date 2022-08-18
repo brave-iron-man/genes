@@ -421,7 +421,6 @@ class FunctionalUnit extends Component {
       let recordParams = "origin";
       let { state } = this.props.location;
       if (data.route !== location.pathname) return;
-      // if (data.analysisType === "diversity") {
       if (
         data.operateType === "recordDelete" ||
         data.operateType === "setDelete"
@@ -451,7 +450,6 @@ class FunctionalUnit extends Component {
         ...requestParams,
         project_id: this.project_id
       });
-      // }
     });
     $(window).bind("resize", this.resizeFn);
   }
@@ -2535,13 +2533,9 @@ class FunctionalUnit extends Component {
       recordValue,
       checkedArr,
       selected,
-      // groupArr,
       selectLeftValue,
       selectRightValue,
       selectLeftArr,
-      // selectLeftSizeValue,
-      // selectRightSizeValue,
-      // selectLeftSizeArr,
       method,
       c_level,
       tab,
@@ -2595,7 +2589,6 @@ class FunctionalUnit extends Component {
         <HeaderComponent
           firstTitle="功能潜能预测"
           secondTitle="功能单元PCoA分析"
-          // detail={{ ...this.props.param_data.callbackParams }}
         />
         <div className="analysis-process-content">
           <div className="left-process-content">
@@ -2667,10 +2660,6 @@ class FunctionalUnit extends Component {
                 key="secondTab"
               >
                 <div className="project-overview left-process-overview asvOtu-project-overview">
-                  {/* <div className="no-table">
-                    <img src={require("../../../image/no_data.png")} />
-                    <div className="bottom-text">暂无表格数据</div>
-                  </div> */}
                   <Tooltip
                     title={
                       <span>
@@ -2900,30 +2889,6 @@ class FunctionalUnit extends Component {
                             }}
                           />
 
-                          {/* <MultiSelectComponent
-                            {...{
-                              labelName: "点的大小",
-                              selectLeftValue: selectLeftSizeValue,
-                              selectRightValue: selectRightSizeValue,
-                              selectLeftArr: selectLeftSizeArr,
-                              selectRightArr: symbolR,
-                              selectContainer: {
-                                marginTop: 30,
-                                marginBottom: 15
-                              },
-                              selectLeftChange: this.selectLeftSizeChange,
-                              selectRightChange: this.selectRightSizeChange,
-                              selectStyle: {
-                                marginLeft: 34
-                              },
-                              selectLeftStyle: {
-                                fontWeight: "normal"
-                              },
-                              selectRightStyle: {
-                                fontWeight: "normal"
-                              }
-                            }}
-                          /> */}
                           <SelectComponent
                             selectOptionsArr={symbolR}
                             value={chartSet.dotSize}
@@ -3067,7 +3032,6 @@ class FunctionalUnit extends Component {
                           color_button={"color-button-xAxis-text"}
                           type="tag"
                           isRotate={false}
-                          // rotateValue={xAxisSet.x_text_rotate}
                           fontsizeValue={xAxisSet.x_text_size}
                           fontValue={xAxisSet.x_text_font}
                           selecteOtherChange={(value, type) => {
@@ -3113,7 +3077,6 @@ class FunctionalUnit extends Component {
                           bg_color={yAxisSet.y_text_color}
                           color_button={"color-button-yAxis-text"}
                           type="tag"
-                          // rotateValue={yAxisSet.y_text_rotate}
                           fontsizeValue={yAxisSet.y_text_size}
                           fontValue={yAxisSet.y_text_font}
                           selecteOtherChange={(value, type) => {

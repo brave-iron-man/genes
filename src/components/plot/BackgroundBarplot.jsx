@@ -374,7 +374,6 @@ export default class BackgroundBarplot extends Component {
         [name]: value
       },
       () => {
-        clearTimeout(timerSelect);
         timerSelect = setTimeout(() => {
           this.updateFn();
           this.bgBarChart();
@@ -393,7 +392,6 @@ export default class BackgroundBarplot extends Component {
         [name]: value
       },
       () => {
-        clearTimeout(timerSelect);
         timerSelect = setTimeout(() => {
           this.bgBarChart();
           this.updateFn();

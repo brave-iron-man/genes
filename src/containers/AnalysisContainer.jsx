@@ -5,11 +5,6 @@ import AnalysisRouter from "../routers/AnalysisRouter";
 import { AnalysisRoutes } from "../utils/routes-config.js";
 
 class AnalysisContainer extends Component {
-  constructor(props) {
-    super(props);
-    this.state = {};
-  }
-
   render() {
     return (
       <div className="backend-container">

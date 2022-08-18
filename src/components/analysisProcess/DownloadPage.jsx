@@ -181,12 +181,6 @@ const DownloadPage = () => {
     <div className="appendix-container">
       <div className="details-content">
         <div className="content-body" style={{ paddingTop: "20px" }}>
-          {/* <div
-            className="top-title"
-            style={{ fontWeight: "600", fontSize: "24px" }}
-          > */}
-          {/* <span style={{ color: "red", fontStyle: "italic" }}>NEW！</span>
-            标书撰写大礼包 */}
           <IconFontSymbol
             icon="icon-bg_title"
             style={{
@@ -194,7 +188,6 @@ const DownloadPage = () => {
               height: "100px"
             }}
           />
-          {/* </div> */}
           <div className="content-body-details" style={{ paddingTop: "0px" }}>
             <p
               className="article-container"

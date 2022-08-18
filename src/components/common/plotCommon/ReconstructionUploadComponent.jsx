@@ -243,7 +243,6 @@ class ReconstructionUploadComponent extends Component {
       isModalTable,
       columns,
       data,
-      args,
       submitState,
       onCancel,
       tab
@@ -406,7 +405,7 @@ class ReconstructionUploadComponent extends Component {
         </div>
         {/* 提交绘图 */}
         <div className="submit-box" style={{ paddingBottom: "20px" }}>
-          <YunbeiCountContainer args={args} />
+          <YunbeiCountContainer />
           {submitState === 0 && (
             <div
               onClick={this.submitImg}

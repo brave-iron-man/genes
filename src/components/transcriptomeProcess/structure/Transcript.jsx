@@ -1,30 +1,22 @@
 import React, { Component } from "react";
-import { Tabs, Icon, Collapse, message } from "antd";
+import { Tabs, message } from "antd";
 import store from "../../../redux/config/Store";
-import { customPanelStyle } from "../../../utils/utils";
 import { IconFont } from "../../common/IconFontComponent";
 import { transcript_data } from "../../../utils/collapseData";
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import TranscriptomeHeaderComponent from "../../common/analysisCommon/TranscriptomeHeaderComponent";
-import {
-  ColpickComponent,
-  MultiCheckboxComponent,
-  SelectComponent,
-  IconFoldComponent
-} from "../../common/analysisCommon/FormComponent";
+import { IconFoldComponent } from "../../common/analysisCommon/FormComponent";
 import {
   checkBoxChangeMethod,
   searchMethod,
   dataReorganization,
-  debounce,
-  removeColPickMethod
+  debounce
 } from "../../../utils/tableMethods";
 import { handleFetchPostJson } from "../../../request/request";
 import api from "../../../fetch/transcriptome";
 const { TabPane } = Tabs;
-const { Panel } = Collapse;
 
 class ExonSeq extends Component {
   constructor(props) {
@@ -141,20 +133,6 @@ class ExonSeq extends Component {
         <div className="analysis-process-content">
           <div className="left-process-content">
             <Tabs defaultActiveKey="firstTab">
-              {/* <TabPane
-                tab={
-                  <span>
-                    <IconFont
-                      icon="icon-image"
-                      style={{ marginRight: "5px" }}
-                    />
-                    图(Figures)
-                  </span>
-                }
-                key="firstTab"
-              >
-                <div className="project-overview"></div>
-              </TabPane> */}
               <TabPane
                 tab={
                   <span>
@@ -216,84 +194,13 @@ class ExonSeq extends Component {
                 <div style={{ color: "#ccc", textAlign: "center" }}>
                   暂无设置
                 </div>
-                {/* <div className="right-process-overview">
-                  <div className="form-container"></div>
-                </div>
-                <div className="button-container">
-                  <div
-                    className="form-content-button"
-                    // onClick={this.submitClick}
-                  >
-                    运行
-                  </div>
-                </div> */}
               </TabPane>
               <TabPane tab="图表调整" key="3">
                 <div className="right-process-overview chart-adjustment-conatiner">
                   <div style={{ color: "#ccc", textAlign: "center" }}>
                     暂无图表调整
                   </div>
-                  {/* <Collapse
-                    bordered={false}
-                    defaultActiveKey={[]}
-                    expandIcon={({ isActive }) => (
-                      <Icon type="caret-right" rotate={isActive ? 90 : 0} />
-                    )}
-                    // onChange={this.collapseChange}
-                  >
-                    <Panel
-                      header="全局设置"
-                      key="chartSet"
-                      style={customPanelStyle}
-                    >
-                      <div className="chart-adjustment-detail">
-                        <div className="adjustment-form-container"></div>
-                      </div>
-                    </Panel>
-                    <Panel
-                      header="主标题设置"
-                      key="themeSet"
-                      style={customPanelStyle}
-                    >
-                      <div className="chart-adjustment-detail"></div>
-                    </Panel>
-                    <Panel
-                      header="X轴设置"
-                      key="xAxisSet"
-                      style={customPanelStyle}
-                    >
-                      <div className="chart-adjustment-detail"></div>
-                    </Panel>
-                    <Panel
-                      header="Y轴设置"
-                      key="yAxisSet"
-                      style={customPanelStyle}
-                    >
-                      <div className="chart-adjustment-detail"></div>
-                    </Panel>
-                    <Panel
-                      header="图例设置"
-                      key="legendSet"
-                      style={customPanelStyle}
-                    >
-                      <div className="chart-adjustment-detail"></div>
-                    </Panel>
-                  </Collapse> */}
                 </div>
-                {/* <div
-                  className="update-chart-container"
-                  style={{ paddingBottom: "10px" }}
-                >
-                  {drawing ? (
-                    <div className="button-element">
-                      <Icon type="loading" /> 更新中
-                    </div>
-                  ) : (
-                    <div className="button-element" onClick={this.updateChart}>
-                      更新绘图
-                    </div>
-                  )}
-                </div> */}
               </TabPane>
             </Tabs>
           </div>
