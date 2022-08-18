@@ -110,9 +110,16 @@ class ReconstructionMultipleUploadComponent extends Component {
           });
         } else {
           if (res.data.data) {
-            this.setState({
-              downdloadUrl: res.data.data.data_path
-            });
+            if (res.data.factor) {
+              this.setState({
+                downdloadUrl: res.data.data && res.data.data.data_path,
+                downdloadUrl2: res.data.factor && res.data.factor.factor_path
+              });
+            } else {
+              this.setState({
+                downdloadUrl: res.data.data.data_path
+              });
+            }
           } else {
             if (res.data.annotation_data) {
               this.setState({
