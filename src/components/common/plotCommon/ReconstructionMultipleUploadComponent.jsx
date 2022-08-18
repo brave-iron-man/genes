@@ -133,10 +133,18 @@ class ReconstructionMultipleUploadComponent extends Component {
                     downdloadUrl2: res.data.env_data.data_path
                   });
                 } else {
-                  this.setState({
-                    downdloadUrl: res.data.link.data_path,
-                    downdloadUrl2: res.data.node.data_path
-                  });
+                  if (res.data.fpkm) {
+                    this.setState({
+                      downdloadUrl: res.data.fpkm.data_path,
+                      downdloadUrl2: res.data.map.data_path,
+                      downdloadUrl3: res.data.list.data_path
+                    });
+                  } else {
+                    this.setState({
+                      downdloadUrl: res.data.link.data_path,
+                      downdloadUrl2: res.data.node.data_path
+                    });
+                  }
                 }
               }
             }
