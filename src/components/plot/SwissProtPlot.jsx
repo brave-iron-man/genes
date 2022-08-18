@@ -11,6 +11,7 @@ import {
 } from "../../utils/tableMethods";
 import { storageFn, cloudPlotMsgSuccess } from "../../utils/utils";
 import ReconstructionUploadTextareaComponent from "../common/plotCommon/ReconstructionUploadTextareaComponent";
+import ProjectSelectComponent from "../common/plotCommon/ProjectSelectComponent";
 import {
   TooltipComponent,
   CloudTitleComponent,
@@ -358,6 +359,30 @@ export default class VFDB extends Component {
     }
   };
 
+  projectCallBack = (value, type) => {
+    if (type == "change") {
+      this.setState({
+        project_id: value
+      });
+      if (value == "") {
+        this.sampleFn("default");
+        this.setState({
+          updateState: 3
+        });
+      } else {
+        this.resultPreview(value);
+      }
+    } else {
+      if (value) {
+        this.setState({
+          project_id: "",
+          updateState: 3
+        });
+        this.sampleFn("default");
+      }
+    }
+  };
+
   render() {
     const {
       tab,
@@ -372,7 +397,8 @@ export default class VFDB extends Component {
       loading,
       columns,
       dataSource,
-      plainOptions
+      plainOptions,
+      project_id
     } = this.state;
     return (
       <div className="plot">
@@ -385,6 +411,13 @@ export default class VFDB extends Component {
               helpTitle="查看帮助"
               resultBool={true}
               helpBool={true}
+            />
+            <ProjectSelectComponent
+              {...{
+                project_id: project_id,
+                projectCallBack: this.projectCallBack,
+                isSubmitTxt: true
+              }}
             />
             {/* 表格数据 */}
             <div

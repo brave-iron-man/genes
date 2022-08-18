@@ -37,7 +37,6 @@ import { history } from "../../App";
 const { Panel } = Collapse;
 HighchartsMore(Highcharts);
 
-let timer = null;
 let timerSelect = null;
 const rotateArr = [0, 30, 45, 60, 90, 270];
 const bubbleImg = require("./../../image/bubble.svg");
@@ -164,7 +163,6 @@ export default class BubblePlot extends Component {
   }
 
   componentWillUnmount() {
-    clearTimeout(timer);
     sessionStorage.removeItem("BubblePlot");
   }
 

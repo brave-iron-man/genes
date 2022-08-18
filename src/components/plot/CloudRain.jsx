@@ -35,7 +35,6 @@ import $ from "jquery";
 import { history } from "../../App";
 const { Panel } = Collapse;
 
-let timer = null;
 const vSize = /^([0-9]|10)?$/;
 const bSize = /^([0-9]|(1[0-9]?)|20)?$/;
 const offsetRe = /^(([0-1](\.?|\.[0-9]?))|2)?$/;
@@ -340,7 +339,6 @@ export default class CloudRain extends Component {
   }
 
   componentWillUnmount() {
-    clearTimeout(timer);
     sessionStorage.removeItem("cloudRain");
   }
 

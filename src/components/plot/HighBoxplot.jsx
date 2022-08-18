@@ -33,7 +33,6 @@ import $ from "jquery";
 import { history } from "../../App";
 const { Panel } = Collapse;
 
-let timer = null;
 const bSize = /^([0-9]|(1[0-9]?)|20)?$/;
 const sizeRe = /^(([0-1](\.?|\.[0-9]?))|2)?$/;
 const opacityRe = /^((0(\.|(\.\d{0,1})?))|1)?$/;
@@ -416,7 +415,6 @@ export default class HighBoxplot extends Component {
   }
 
   componentWillUnmount() {
-    clearTimeout(timer);
     sessionStorage.removeItem("MatchstickPlot");
   }
 

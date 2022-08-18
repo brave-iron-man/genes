@@ -38,7 +38,6 @@ import cloudApi from "../../fetch/newCloudPlot";
 import { history } from "../../App";
 const { Panel } = Collapse;
 
-let timer = null;
 let timerSelect = null;
 const opacityRe = /^((0(\.|(\.\d{0,2})?))|1)?$/;
 
@@ -168,7 +167,6 @@ export default class BackgroundBarplot extends Component {
   }
 
   componentWillUnmount() {
-    clearTimeout(timer);
     clearTimeout(timerSelect);
     sessionStorage.removeItem("BackgroundBarplot");
   }

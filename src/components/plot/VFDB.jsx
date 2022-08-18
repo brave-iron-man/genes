@@ -12,6 +12,7 @@ import {
 } from "../../utils/tableMethods";
 import { storageFn, cloudPlotMsgSuccess } from "../../utils/utils";
 import ReconstructionUploadTextareaComponent from "../common/plotCommon/ReconstructionUploadTextareaComponent";
+import ProjectSelectComponent from "../common/plotCommon/ProjectSelectComponent";
 import {
   TooltipComponent,
   CloudTitleComponent,
@@ -436,6 +437,30 @@ export default class VFDB extends Component {
     }
   };
 
+  projectCallBack = (value, type) => {
+    if (type == "change") {
+      this.setState({
+        project_id: value
+      });
+      if (value == "") {
+        this.cardSample("default");
+        this.setState({
+          updateState: 3
+        });
+      } else {
+        this.cardPreview(value);
+      }
+    } else {
+      if (value) {
+        this.setState({
+          project_id: "",
+          updateState: 3
+        });
+        this.cardSample("default");
+      }
+    }
+  };
+
   render() {
     const {
       tab,
@@ -450,7 +475,8 @@ export default class VFDB extends Component {
       loading,
       columns,
       dataSource,
-      plainOptions
+      plainOptions,
+      project_id
     } = this.state;
     return (
       <div className="plot">
@@ -464,13 +490,20 @@ export default class VFDB extends Component {
               resultBool={true}
               helpBool={true}
             />
+            <ProjectSelectComponent
+              {...{
+                project_id: project_id,
+                projectCallBack: this.projectCallBack,
+                isSubmitTxt: true
+              }}
+            />
             {/* 表格数据 */}
             <div className="plot-content-img-box">
               <Tabs
                 defaultActiveKey="annotationTable"
                 onChange={this.tabPaneFn}
               >
-                {tabPaneArr.map((item, index) => (
+                {tabPaneArr.map(item => (
                   <TabPane tab={tabEl(item.title)} key={item.type}>
                     <div style={{ position: "relative" }}>
                       <TableTitleComponent

@@ -36,7 +36,6 @@ import * as d3 from "d3";
 import { history } from "../../App";
 const { Panel } = Collapse;
 
-let timer = null;
 let timerResize = null;
 let timerSelect = null;
 const rotateArr = [0, 30, 45, 60, 90];
@@ -160,7 +159,6 @@ export default class BulletPlot extends Component {
   }
 
   componentWillUnmount() {
-    clearTimeout(timer);
     clearTimeout(timerResize);
     clearTimeout(timerSelect);
     sessionStorage.removeItem("BulletPlot");

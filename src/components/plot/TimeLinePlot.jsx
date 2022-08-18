@@ -29,7 +29,6 @@ import { history } from "../../App";
 
 const { Panel } = Collapse;
 
-let timer = null;
 let resizeTimer = null;
 const margin = { top: 20, right: 30, bottom: 30, left: 40 };
 export const downloadArr = [
@@ -155,7 +154,6 @@ export default class TimeLinePlot extends Component {
   }
 
   componentWillUnmount() {
-    clearTimeout(timer);
     $(window).unbind("resize", this.resizeFn);
     sessionStorage.removeItem("gradientLine");
   }

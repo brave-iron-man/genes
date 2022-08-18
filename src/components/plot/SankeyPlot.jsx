@@ -32,7 +32,6 @@ import "../../utils/sankey.js";
 import "../../utils/dragdealer.js";
 const { Panel } = Collapse;
 
-let timer = null;
 let timerInput = null;
 let timerResize = null;
 const nodeLink = /^[0-3]$/;
@@ -160,7 +159,6 @@ export default class SankeyPlot extends Component {
   }
 
   componentWillUnmount() {
-    clearTimeout(timer);
     clearTimeout(timerInput);
     clearTimeout(timerResize);
     $(window).unbind("resize", this.resizeFn);

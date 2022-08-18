@@ -33,7 +33,6 @@ import $ from "jquery";
 import { history } from "../../App";
 const { Panel } = Collapse;
 
-let timer = null;
 let timerSelect = null;
 const downloadArr = [
   {
@@ -103,7 +102,6 @@ export default class MultiAngleRadar extends Component {
   }
 
   componentWillUnmount() {
-    clearTimeout(timer);
     sessionStorage.removeItem("MultiAngleRadar");
   }
 

@@ -32,7 +32,6 @@ import $ from "jquery";
 import { history } from "../../App";
 const { Panel } = Collapse;
 
-let timer = null;
 let timerSelect = null;
 const rotateArr = [0, 30, 45, 60];
 
@@ -96,7 +95,6 @@ export default class GanttPlot extends Component {
   }
 
   componentWillUnmount() {
-    clearTimeout(timer);
     sessionStorage.removeItem("GanttPlot");
   }
 

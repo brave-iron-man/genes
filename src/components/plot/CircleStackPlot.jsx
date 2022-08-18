@@ -37,7 +37,6 @@ import { history } from "../../App";
 const { Panel } = Collapse;
 HighchartsMore(Highcharts);
 
-let timer = null;
 let timerSelect = null;
 const bubbleRe = /^([0-9]|1[0-9]?|20)?$/;
 const labelRe = /^(0|[1-9][0-9]*)?$/;
@@ -108,7 +107,6 @@ export default class CircleStackPlot extends Component {
   }
 
   componentWillUnmount() {
-    clearTimeout(timer);
     sessionStorage.removeItem("CircleStackPlot");
   }
 

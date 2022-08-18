@@ -10,6 +10,7 @@ import {
   dataReorganization,
   debounce
 } from "../../utils/tableMethods";
+import ProjectSelectComponent from "../common/plotCommon/ProjectSelectComponent";
 import { storageFn, cloudPlotMsgSuccess } from "../../utils/utils";
 import ReconstructionUploadTextareaComponent from "../common/plotCommon/ReconstructionUploadTextareaComponent";
 import {
@@ -24,7 +25,6 @@ import {
   handleFetchPostJson,
   handleFetchPut
 } from "../../request/request";
-import api from "../../fetch/cloudPlot";
 import cloudApi from "../../fetch/newCloudPlot";
 import { history } from "../../App";
 const aRe = /^(0|(0\.[0-9]?)|1)$/;
@@ -437,6 +437,30 @@ export default class VFDB extends Component {
     }
   };
 
+  projectCallBack = (value, type) => {
+    if (type == "change") {
+      this.setState({
+        project_id: value
+      });
+      if (value == "") {
+        this.cardSample("default");
+        this.setState({
+          updateState: 3
+        });
+      } else {
+        this.cardPreview(value);
+      }
+    } else {
+      if (value) {
+        this.setState({
+          project_id: "",
+          updateState: 3
+        });
+        this.cardSample("default");
+      }
+    }
+  };
+
   render() {
     const {
       tab,
@@ -451,7 +475,8 @@ export default class VFDB extends Component {
       loading,
       columns,
       dataSource,
-      plainOptions
+      plainOptions,
+      project_id
     } = this.state;
     return (
       <div className="plot">
@@ -464,6 +489,13 @@ export default class VFDB extends Component {
               helpTitle="查看帮助"
               resultBool={true}
               helpBool={true}
+            />
+            <ProjectSelectComponent
+              {...{
+                project_id: project_id,
+                projectCallBack: this.projectCallBack,
+                isSubmitTxt: true
+              }}
             />
             {/* 表格数据 */}
             <div className="plot-content-img-box">

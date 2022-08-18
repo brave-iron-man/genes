@@ -30,7 +30,6 @@ import $ from "jquery";
 import { history } from "../../App";
 const { Panel } = Collapse;
 
-let timer = null;
 const sizeRe = /^(([0-1](\.?|\.[0-9]?))|2)?$/;
 const bottomRe = /^((0|[1-9][0-9]*)(\.|(\.\d{0,2})?))?$/;
 const markersizeRe = /^(([1-9]|([1-2][0-9]?))(\.?|(\.[0-9]?))|30)?$/;
@@ -264,7 +263,6 @@ export default class VerticalLollipop extends Component {
   }
 
   componentWillUnmount() {
-    clearTimeout(timer);
     sessionStorage.removeItem("VerticalLollipop");
   }
 

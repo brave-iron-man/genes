@@ -43,7 +43,7 @@ import {
 import cloudApi from "../../fetch/newCloudPlot";
 import { history } from "../../App";
 const { Panel } = Collapse;
-let timer = null;
+
 let timerResize = null;
 let timerInput = null;
 const addLine = {
@@ -208,7 +208,6 @@ export default class VFDB extends Component {
   }
 
   componentWillUnmount() {
-    clearTimeout(timer);
     clearTimeout(timerInput);
     clearTimeout(timerResize);
     $(window).unbind("resize", this.resizeFn);

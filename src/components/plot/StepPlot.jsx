@@ -30,7 +30,6 @@ import $ from "jquery";
 import { history } from "../../App";
 const { Panel } = Collapse;
 
-let timer = null;
 let timerSelect = null;
 const opacityRe = /^(0(\.|\.[0-9])?|1)?$/;
 const blurObj = {
@@ -105,7 +104,6 @@ export default class StepPlot extends Component {
   }
 
   componentWillUnmount() {
-    clearTimeout(timer);
     sessionStorage.removeItem("StepPlot");
   }
 

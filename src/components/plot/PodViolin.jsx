@@ -35,7 +35,6 @@ import $ from "jquery";
 import { history } from "../../App";
 const { Panel } = Collapse;
 
-let timer = null;
 const gRe = /^(0|[1-9][0-9]*)?$/;
 const opacityRe = /^((0(\.|(\.\d{0,1})?))|1)?$/;
 
@@ -167,7 +166,6 @@ export default class PodViolin extends Component {
   }
 
   componentWillUnmount() {
-    clearTimeout(timer);
     sessionStorage.removeItem("PodViolin");
   }
 

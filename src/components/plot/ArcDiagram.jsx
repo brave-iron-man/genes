@@ -29,7 +29,6 @@ import $ from "jquery";
 import { history } from "../../App";
 const { Panel } = Collapse;
 
-let timer = null;
 let timerInput = null;
 let timerResize = null;
 let timerTransition = null;
@@ -164,7 +163,6 @@ export default class ArcDiagram extends Component {
   }
 
   componentWillUnmount() {
-    clearTimeout(timer);
     clearTimeout(timerInput);
     clearTimeout(timerResize);
     clearTimeout(timerTransition);

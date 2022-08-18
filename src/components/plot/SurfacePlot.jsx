@@ -35,7 +35,6 @@ import { history } from "../../App";
 import $ from "jquery";
 const { Panel } = Collapse;
 
-let timer = null;
 let timerSelect = null;
 const opacityRe = /^((0(\.|(\.\d{0,1})?))|1)?$/;
 const sizeRe = /^(([0-4](\.|(\.\d{0,1})?))|5)?$/;
@@ -148,7 +147,6 @@ export default class SurfacePlot extends Component {
   }
 
   componentWillUnmount() {
-    clearTimeout(timer);
     clearTimeout(timerSelect);
     sessionStorage.removeItem("SurfacePlot");
   }

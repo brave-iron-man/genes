@@ -41,7 +41,6 @@ import cloudApi from "../../fetch/newCloudPlot";
 import $ from "jquery";
 import { history } from "../../App";
 const { Panel } = Collapse;
-let timer = null;
 let timerResize = null;
 let timerSelect = null;
 let currentProvince = null;
@@ -348,7 +347,6 @@ export default class ProvincialBubbleMap extends Component {
   }
 
   componentWillUnmount() {
-    clearTimeout(timer);
     clearTimeout(timerResize);
     clearTimeout(timerSelect);
     sessionStorage.removeItem("ProvincialBubbleMap");

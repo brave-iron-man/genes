@@ -128,7 +128,9 @@ class ProjectSelectComponent extends Component {
                         />
                       </span>
                       {item.plot_project_id == ""
-                        ? "示例图片"
+                        ? this.props.isSubmitTxt
+                          ? "示例分析"
+                          : "示例图片"
                         : item.plot_project_id}
                     </div>
                     {item.plot_project_id !== "" ? (

@@ -27,19 +27,15 @@ import {
   discreteColorsArr,
   CloudTitleComponent,
   ChartColorsComponent,
-  TableSubmitComponent,
   ThemeSetRotateComponent,
-  discreteColorsCollection,
-  PureFileUploadComponent
+  discreteColorsCollection
 } from "../common/plotCommon/PlotComponent";
 import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
 import cloudApi from "../../fetch/newCloudPlot";
-import fetch from "../../fetch/fetch";
 import { history } from "../../App";
 import $ from "jquery";
 const { Panel } = Collapse;
 
-let timer = null;
 let timerSelect = null;
 const radiusRe = /^(0(\.[0-9]?)?|1)?$/;
 const blurObj = {
@@ -96,7 +92,6 @@ export default class PolarBoxPlot extends Component {
   }
 
   componentWillUnmount() {
-    clearTimeout(timer);
     sessionStorage.removeItem("PolarBoxPlot");
   }
 

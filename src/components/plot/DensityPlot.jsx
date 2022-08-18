@@ -24,23 +24,20 @@ import {
   ThemeSetComponent,
   CloudTitleComponent,
   CustomColorComponent,
-  TableSubmitComponent,
-  PureFileUploadComponent,
   MultiCheckedIconOtherComponent
 } from "../common/plotCommon/PlotComponent";
+import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
 import {
   RadioWordwrap,
   InputAddonComponent,
   SelectIconColumnStyle
 } from "../common/analysisCommon/FormComponent";
 import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
-import fetch from "../../fetch/fetch";
 import cloudApi from "../../fetch/newCloudPlot";
 import $ from "jquery";
 import { history } from "../../App";
 const { Panel } = Collapse;
 
-let timer = null;
 const gridsizeRe = /^([1-9][0-9]*)?$/;
 const alphaRe = /^((0(\.|(\.\d{0,1})?))|1)?$/;
 const bwJustRe = /^(([0-4](\.|(\.\d{0,1})?))|5)?$/;
@@ -143,18 +140,12 @@ const blurObj = {
 export default class DensityPlot extends Component {
   state = {
     tab: 0,
-    error: "",
     updateState: 0,
     loading: false,
     project_id: "",
     submitState: 0,
-    sample_path: "",
-    cloudFile: false,
     plot_file_path: "",
     tableVisible: false,
-    uploadState: false,
-    isFontweight: false,
-    submitTxt: "提交绘图",
     updateTxt: "更新绘图",
 
     columns: [],
@@ -174,7 +165,6 @@ export default class DensityPlot extends Component {
     cumulative: false,
     gridsize: 200,
     alpha: 0.6,
-    // style: "ticks",
     multiple: "layer",
 
     title: "",
@@ -211,23 +201,7 @@ export default class DensityPlot extends Component {
     }
   }
 
-  componentDidUpdate() {
-    if (this.state.cloudFile && this.props.args.path) {
-      this.setState(
-        {
-          submitState: 0,
-          cloudFile: false,
-          plot_file_path: this.props.args.path
-        },
-        () => {
-          this.cloudFileFn(this.props.args.path);
-        }
-      );
-    }
-  }
-
   componentWillUnmount() {
-    clearTimeout(timer);
     sessionStorage.removeItem("DensityPlot");
   }
 
@@ -256,96 +230,14 @@ export default class DensityPlot extends Component {
                 new Date().getTime();
             }
           }
-          obj.sample_path = data.input_demo.path;
           this.setState(obj);
         } else {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("获取数据失败！");
       });
-  };
-
-  // 云端接口
-  cloudFileFn = path => {
-    handleFetchPostJson(fetch.select_pdata, {
-      select_path: path
-    })
-      .then(({ data }) => {
-        let stateObj = {};
-        let disappear = {};
-        if (data.code === 2000) {
-          let dataObj = columnsData({
-            show_data: data.show_data
-          });
-          stateObj = {
-            submitState: 0,
-            uploadState: true,
-            isFontweight: true,
-            error: "文件上传成功！",
-            columns: dataObj.columns,
-            dataSource: dataObj.data,
-            plot_data: data.show_data,
-            plot_file_path: data.data_path
-          };
-          disappear = {
-            error: "",
-            uploadState: false
-          };
-        } else {
-          stateObj = {
-            uploadState: false,
-            error: data.message
-          };
-        }
-        this.setState(stateObj, () => {
-          if (data.code !== 2000) return;
-          timer = setTimeout(() => {
-            this.setState(disappear);
-          }, 3000);
-        });
-      })
-      .catch(err => {
-        message.error("获取失败！");
-      });
-  };
-
-  // 本地上传
-  localUpload = (type, data) => {
-    if (type === "error") {
-      this.setState({
-        error: data
-      });
-    } else {
-      if (data.code === 2000) {
-        const tableObj = columnsData(data);
-        this.setState(
-          {
-            submitState: 0,
-            uploadState: true,
-            isFontweight: true,
-            error: "文件上传成功！",
-            columns: tableObj.columns,
-            dataSource: tableObj.data,
-            plot_data: data.show_data,
-            plot_file_path: data.file_save_path
-          },
-          () => {
-            timer = setTimeout(() => {
-              this.setState({
-                error: "",
-                uploadState: false
-              });
-            }, 3000);
-          }
-        );
-      } else {
-        this.setState({
-          error: data.message
-        });
-      }
-    }
   };
 
   // 结果预览
@@ -359,7 +251,7 @@ export default class DensityPlot extends Component {
               tab: 1,
               project_id: id,
               updateState: 2,
-              submitState: 2,
+              submitState: 1,
               downloadUrl: {
                 ...data.plot_data
               },
@@ -391,11 +283,8 @@ export default class DensityPlot extends Component {
 
   // 提交分析
   submitImg = () => {
-    const { loading, plot_data, submitState, plot_file_path } = this.state;
-    if (!storageFn("token")) {
-      this.props.args.showPopup(1);
-      return;
-    } else if (submitState || loading) {
+    const { loading, plot_data, plot_file_path } = this.state;
+    if (loading) {
       return;
     } else if (!plot_file_path) {
       message.warning("请上传数据文件！");
@@ -403,8 +292,7 @@ export default class DensityPlot extends Component {
     } else if (this.condition()) return;
     this.setState({
       loading: true,
-      submitState: 1,
-      submitTxt: "绘图中..."
+      submitState: 2
     });
     handleFetchPostJson(cloudApi.DensityPlot, {
       data_file: plot_file_path,
@@ -436,8 +324,7 @@ export default class DensityPlot extends Component {
           {
             ...obj,
             loading: false,
-            submitTxt: "提交绘图",
-            submitState: data.code === 2000 ? 2 : 0
+            submitState: data.code === 2000 ? 1 : 0
           },
           () => {
             if (data.code === 2000) {
@@ -446,7 +333,7 @@ export default class DensityPlot extends Component {
           }
         );
       })
-      .catch(err => {
+      .catch(() => {
         message.error("提交失败！");
         this.setState({
           submitState: 0,
@@ -530,20 +417,8 @@ export default class DensityPlot extends Component {
     });
   };
 
-  // 文件上传选择
-  fileTab = index => {
-    if (index === 2) {
-      this.setState({
-        cloudFile: true
-      });
-      this.props.args.cloudFile(1);
-    } else if (index === 3) {
-      this.sampleFn("reset");
-    }
-  };
-
   // 选择类
-  selectChange = (value, name, type) => {
+  selectChange = (value, name) => {
     this.setState({
       [name]: name === "log_scale" ? logScaleObj[value] : value
     });
@@ -641,11 +516,9 @@ export default class DensityPlot extends Component {
   saveArg = () => {
     const {
       tab,
-      error,
       loading,
       columns,
       plotImg,
-      cloudFile,
       updateTxt,
       submitTxt,
       project_id,
@@ -653,9 +526,6 @@ export default class DensityPlot extends Component {
       submitState,
       updateState,
       tableVisible,
-      sample_path,
-      uploadState,
-      isFontweight,
       plot_file_path,
       downloadUrl,
       plot_data,
@@ -675,26 +545,33 @@ export default class DensityPlot extends Component {
     };
   };
 
+  callBackFile = (obj, type) => {
+    if (type == obj) {
+      this.sampleFn("default");
+    } else {
+      this.setState({
+        submitState: 0,
+        dataSource: obj.data,
+        columns: obj.columns,
+        plot_file_path: obj.file_save_path
+      });
+    }
+  };
+
   render() {
     const {
       tab,
-      error,
       loading,
-      submitTxt,
       updateTxt,
-      sample_path,
-      uploadState,
       updateState,
       submitState,
       tableVisible,
-      isFontweight,
       plot_file_path,
 
       plotImg,
       columns,
       dataSource,
 
-      // style,
       color,
       multiple,
       log_scale,
@@ -772,35 +649,16 @@ export default class DensityPlot extends Component {
           <div className="plot-content-item2">
             {/* 图表数据、图表调整头 */}
             <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
-            <PureFileUploadComponent
+            <ReconstructionUploadComponent
               tab={tab}
-              error={error}
-              fileTab={this.fileTab}
-              uploadState={uploadState}
-              sample_path={sample_path}
-              isFontweight={isFontweight}
               plot_file_path={plot_file_path}
-              uploadCallback={this.localUpload}
-            />
-
-            <TableSubmitComponent
-              tab={tab}
+              callBackFile={this.callBackFile}
               columns={columns}
-              textareaHide={true}
-              tooltipVisible={true}
-              submitTxt={submitTxt}
-              dataSource={dataSource}
-              dataSourceTitle="数据预览"
-              submitImg={this.submitImg}
+              data={dataSource}
               submitState={submitState}
-              onCancelBtn={true}
-              tooltipStyle={{
-                marginBottom: 10
-              }}
-              tableBoxStyle={{
-                marginTop: 0
-              }}
-              tooltipTxt="下框仅展示部分上传数据"
+              submitImg={this.submitImg}
+              args={this.props.args}
+              isModalTable={true}
               onCancel={() => this.selectChange(true, "tableVisible")}
             />
             <TableModal

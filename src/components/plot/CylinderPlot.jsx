@@ -27,7 +27,6 @@ import { history } from "../../App";
 
 const { Panel } = Collapse;
 
-let timer = null;
 let timerInput = null;
 let re = /^(0|[1-9][0-9]?|100)$/;
 
@@ -120,7 +119,6 @@ export default class CylinderPlot extends Component {
   }
 
   componentWillUnmount() {
-    clearTimeout(timer);
     clearTimeout(timerInput);
     sessionStorage.removeItem("cylinder");
   }

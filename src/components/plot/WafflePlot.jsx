@@ -34,7 +34,6 @@ import $ from "jquery";
 import { history } from "../../App";
 const { Panel } = Collapse;
 
-let timer = null;
 let timerSelect = null;
 
 const chartType = [
@@ -158,7 +157,6 @@ export default class WafflePlot extends Component {
   }
 
   componentWillUnmount() {
-    clearTimeout(timer);
     sessionStorage.removeItem("WafflePlot");
   }
 

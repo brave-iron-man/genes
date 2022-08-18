@@ -41,7 +41,6 @@ const orderRe = /^(([1-5][0-9]?)?|[1-9]|60)$/;
 const scatterRe = /^(([1][0-9]?)|[1-9]|20|0)?$/;
 const lineRe = /^([1-9]|10)?$/;
 
-let timer = null;
 let timerSelect = null;
 
 const blurObj = {
@@ -207,7 +206,6 @@ export default class NonLineRegPlot extends Component {
   }
 
   componentWillUnmount() {
-    clearTimeout(timer);
     clearTimeout(timerSelect);
     sessionStorage.removeItem("NonLineRegPlot");
   }

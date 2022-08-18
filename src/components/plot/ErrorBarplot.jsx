@@ -48,7 +48,6 @@ import { history } from "../../App";
 
 const { Panel } = Collapse;
 
-let timer = null;
 const re = /^(0|[1-9]+[0-9]*)$/;
 const capsizeRe = /^(0\.?|0\.0[0-9]*|0\.1?)$/;
 const percentRe = /^(0\.?|0\.0[0-9]*|0\.1?|[1-9][0-9]?(\.?|\.[0-9]*)|100)$/;
@@ -224,7 +223,6 @@ export default class ErrorBarplot extends Component {
   }
 
   componentWillUnmount() {
-    clearTimeout(timer);
     sessionStorage.removeItem("errorBar");
     $(window).unbind("resize", this.resizeFn);
   }

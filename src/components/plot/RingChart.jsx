@@ -28,7 +28,6 @@ import $ from "jquery";
 import { history } from "../../App";
 const { Panel } = Collapse;
 
-let timer = null;
 let timerResize = null;
 let timerInput = null;
 const percentRe = /^((0(\.|(\.\d{0,2})?))|1)?$/;
@@ -230,7 +229,6 @@ export default class RingChart extends Component {
   }
 
   componentWillUnmount() {
-    clearTimeout(timer);
     clearTimeout(timerInput);
     clearTimeout(timerResize);
     $(window).unbind("resize", this.resizeFn);

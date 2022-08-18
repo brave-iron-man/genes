@@ -27,7 +27,6 @@ import {
 import cloudApi from "../../fetch/newCloudPlot";
 import { history } from "../../App";
 const { Panel } = Collapse;
-let timer = null;
 const freRe = /^([1-9][0-9]?)$/;
 const coeRe = /^((0\.?[1-9]?)|[1])$/;
 const pvaRe = /^((0(\.[0-9]{0,2})?)|[1])$/;
@@ -124,7 +123,6 @@ export default class AssoNetWorkPlot extends Component {
   }
 
   componentWillUnmount() {
-    clearTimeout(timer);
     sessionStorage.removeItem("assoNetWorkPlot");
   }
 

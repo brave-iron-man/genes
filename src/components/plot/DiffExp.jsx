@@ -308,8 +308,7 @@ class DiffExp extends Component {
   };
 
   formValueChange = (value, name, param) => {
-    this.state[param][name] =
-      name == "FC" || name == "sigLevel" ? Number(value) : value;
+    this.state[param][name] = value;
     this.forceUpdate();
     if (param !== "paramterParam") {
       this.updateMethod(param, name);

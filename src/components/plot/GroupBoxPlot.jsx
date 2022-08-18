@@ -36,7 +36,6 @@ import $ from "jquery";
 import { history } from "../../App";
 const { Panel } = Collapse;
 
-let timer = null;
 let timerSelect = null;
 
 const rotateArr = [0, 30, 45, 60, 90];
@@ -115,7 +114,6 @@ export default class GroupBoxPlot extends Component {
   }
 
   componentWillUnmount() {
-    clearTimeout(timer);
     clearTimeout(timerSelect);
     sessionStorage.removeItem("GroupBoxPlot");
   }
