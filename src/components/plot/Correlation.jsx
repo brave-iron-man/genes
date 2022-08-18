@@ -607,8 +607,6 @@ class Correlation extends Component {
           <div className="plot-content-item1">
             <CloudTitleComponent
               helpBool={true}
-              helpTitle="查看帮助"
-              title="相关系数图"
               downloadState={true}
               downloadArr={downloadImgTableOtherArr}
               downloadButton={this.downloadButton}

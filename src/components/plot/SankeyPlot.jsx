@@ -836,12 +836,7 @@ export default class SankeyPlot extends Component {
         <div className="plot-content">
           <div className="plot-content-item1">
             {/* 绘图标题 */}
-            <CloudTitleComponent
-              title="交互桑基图"
-              resultTitle="查看结果"
-              helpTitle="查看帮助"
-              helpBool={true}
-            />
+            <CloudTitleComponent resultTitle="查看结果" helpBool={true} />
             {/* 表格数据 */}
             <div className="plot-content-img-box">
               <DownloadMenuComponent

@@ -637,9 +637,7 @@ export default class StepPlot extends Component {
           >
             {/* 绘图标题 */}
             <CloudTitleComponent
-              title="阶梯图"
               helpBool={true}
-              helpTitle="查看帮助"
               downloadState={true}
               zoomIn={this.zoomInFn}
               fullscreenState={true}

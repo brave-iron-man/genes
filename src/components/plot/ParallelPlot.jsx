@@ -825,9 +825,7 @@ export default class ParallelPlot extends Component {
           >
             {/* 绘图标题 */}
             <CloudTitleComponent
-              title="平行线图"
               helpBool={true}
-              helpTitle="查看帮助"
               downloadState={true}
               zoomIn={this.zoomInFn}
               fullscreenState={true}

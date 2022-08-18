@@ -659,8 +659,6 @@ class RadarArea extends Component {
           <div className="plot-content-item1">
             <CloudTitleComponent
               helpBool={true}
-              title="极坐标面积图"
-              helpTitle="查看帮助"
               downloadState={true}
               downloadArr={downloadArr}
               downloadButton={this.downloadButton}

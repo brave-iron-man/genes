@@ -469,11 +469,7 @@ export default class AssoNetWorkPlot extends Component {
         <div className="plot-content">
           <div className="plot-content-item1" style={{ position: "relative" }}>
             {/* 绘图标题 */}
-            <CloudTitleComponent
-              title="关联网络分析"
-              helpTitle="查看帮助"
-              helpBool={true}
-            />
+            <CloudTitleComponent helpBool={true} />
             {/* 表格数据 */}
             <div className="plot-content-img-box">
               <DownloadMenuComponent

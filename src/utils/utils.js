@@ -558,7 +558,7 @@ export const fontFatherArr = {
   降维分析: "icon-cca",
   韦恩图: "icon-venn",
   Circos图: "icon-circos",
-  差异分析: ""
+  差异分析: "icon-DF"
 };
 
 export const fontFamilyImgArr = [];

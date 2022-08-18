@@ -797,11 +797,7 @@ export default class DumbbellPlot extends Component {
         <div className="plot-content">
           <div className="plot-content-item1">
             {/* 绘图标题 */}
-            <CloudTitleComponent
-              title="哑铃图"
-              helpBool={true}
-              helpTitle="查看帮助"
-            />
+            <CloudTitleComponent helpBool={true} />
             {/* 表格数据 */}
             <div className="plot-content-img-box">
               <DownloadMenuComponent

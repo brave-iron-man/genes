@@ -886,9 +886,7 @@ export default class BubblePlot extends Component {
           >
             {/* 绘图标题 */}
             <CloudTitleComponent
-              title="3D气泡图"
               helpBool={true}
-              helpTitle="查看帮助"
               downloadState={true}
               zoomIn={this.zoomInFn}
               fullscreenState={true}

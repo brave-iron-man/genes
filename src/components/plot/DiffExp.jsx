@@ -791,9 +791,7 @@ class DiffExp extends Component {
           <div className="plot-content-item1">
             <CloudTitleComponent
               helpBool={true}
-              title="差异表达分析"
               resultTitle="查看结果"
-              helpTitle="查看帮助"
               resultBool={true}
               downloadState={true}
               downloadArr={downloadArr}

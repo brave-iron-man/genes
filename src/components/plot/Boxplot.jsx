@@ -610,9 +610,7 @@ export default class Boxplot extends Component {
           {/* 左侧内容  */}
           <div className="plot-content-item1">
             <CloudTitleComponent
-              title="盒形图"
               helpBool={true}
-              helpTitle="查看帮助"
               linkStatus={true}
               linkBtn={this.linkBtn}
             />

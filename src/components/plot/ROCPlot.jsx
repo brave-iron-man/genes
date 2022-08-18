@@ -560,8 +560,6 @@ class ROCPlot extends Component {
           <div className="plot-content-item1">
             <CloudTitleComponent
               helpBool={true}
-              helpTitle="查看帮助"
-              title="ROC曲线"
               downloadState={true}
               downloadArr={downloadImgArr}
               downloadButton={this.downloadButton}

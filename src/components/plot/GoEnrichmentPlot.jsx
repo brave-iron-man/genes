@@ -1720,9 +1720,7 @@ class GoEnrichmentPlot extends Component {
         <div className="plot-content">
           <div className="plot-content-item1">
             <CloudTitleComponent
-              title="GO富集分析"
               resultTitle="查看结果"
-              helpTitle="查看帮助"
               resultBool={true}
               helpBool={true}
               downloadState={true}

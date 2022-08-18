@@ -597,9 +597,7 @@ export default class GanttPlot extends Component {
           >
             {/* 绘图标题 */}
             <CloudTitleComponent
-              title="甘特图"
               helpBool={true}
-              helpTitle="查看帮助"
               downloadState={true}
               zoomIn={this.zoomInFn}
               fullscreenState={true}

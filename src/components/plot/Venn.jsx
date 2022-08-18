@@ -672,9 +672,7 @@ export default class Venn extends Component {
           {/* 左侧内容  */}
           <div className="plot-content-item1">
             <CloudTitleComponent
-              title="韦恩图"
               helpBool={true}
-              helpTitle="查看帮助"
               downloadState={true}
               downloadArr={downloadArr}
               downloadButton={this.downloadButton}
