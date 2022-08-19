@@ -17,7 +17,12 @@ import {
 } from "../common/plotCommon/PlotComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
-import { setItem, getItem, removeItem } from "../../utils/tableMethods";
+import {
+  setItem,
+  getItem,
+  removeItem,
+  debounceOther
+} from "../../utils/tableMethods";
 import {
   AdjustmentContainer,
   ItemListContainer
@@ -1190,9 +1195,9 @@ export default class Pieplot extends Component {
   };
 
   //更新绘图
-  updateFn = type => {
+  updateFn = debounceOther(type => {
     var params;
-    if (type == "submit") {
+    if (type[0] == "submit") {
       params = this.paramsFn();
     } else {
       params = Object.assign(this.paramsFn(), {
@@ -1209,7 +1214,7 @@ export default class Pieplot extends Component {
         message.error(res.data.message);
       }
     });
-  };
+  });
 
   callBackFile = (obj, type) => {
     if (type == obj) {

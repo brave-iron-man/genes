@@ -5,7 +5,12 @@ import { columnsData, storageFn, fontSizeArr } from "../../utils/utils";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
-import { setItem, getItem, removeItem } from "../../utils/tableMethods";
+import {
+  setItem,
+  getItem,
+  removeItem,
+  debounceOther
+} from "../../utils/tableMethods";
 import { handleFetchPostJson, handleFetchGet } from "../../request/request";
 import {
   AdjustmentContainer,
@@ -612,9 +617,9 @@ export default class Venn extends Component {
   };
 
   //更新绘图
-  updateFn = type => {
+  updateFn = debounceOther(type => {
     var params;
-    if (type == "submit") {
+    if (type[0] == "submit") {
       params = this.paramsFn();
     } else {
       params = Object.assign(this.paramsFn(), {
@@ -638,7 +643,7 @@ export default class Venn extends Component {
         message.error(res.data.message);
       }
     });
-  };
+  });
 
   downloadButton = type => {
     if (!this.state.series.length) {

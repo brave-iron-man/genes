@@ -22,7 +22,7 @@ export const direct_obj = {
     type: "transcriptome"
   },
   BS: { url: "/bsaAnalysisProcess/bsaAnalysisOverview", type: "bsaAnalysis" },
-  SC: { url: "https://develop.genescloud.cn/scbrowser" }
+  SC: { url: "/scbrowser" }
 };
 
 class OverView extends Component {

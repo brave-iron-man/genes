@@ -11,7 +11,12 @@ import {
   colorPrefix,
   fontSizeArr
 } from "../../utils/utils";
-import { setItem, getItem, removeItem } from "../../utils/tableMethods";
+import {
+  setItem,
+  getItem,
+  removeItem,
+  debounceOther
+} from "../../utils/tableMethods";
 import {
   discreteColorsArr,
   CloudTitleComponent,
@@ -496,6 +501,7 @@ export default class Chordplot extends Component {
   // 花瓣图参数
   paramsFn = () => {
     var params = {
+      plot_filepath: this.state.plot_file_path,
       maintitle: this.state.maintitle,
       project_state: this.project_state,
       maintitle_font: this.state.maintitle_font,
@@ -549,16 +555,15 @@ export default class Chordplot extends Component {
   };
 
   //更新绘图
-  updateFn = type => {
+  updateFn = debounceOther(type => {
     let params;
-    if (type == "submit") {
+    if (type[0] == "submit") {
       params = this.paramsFn();
     } else {
       params = Object.assign(this.paramsFn(), {
         project_id: this.state.project_id
       });
     }
-    params.plot_filepath = this.state.plot_file_path;
 
     handleFetchPostJson(cloudApi.ChordPlot, params).then(res => {
       this.setState(
@@ -571,7 +576,7 @@ export default class Chordplot extends Component {
         }
       );
     });
-  };
+  });
 
   callBackFile = (obj, type) => {
     if (type == obj) {

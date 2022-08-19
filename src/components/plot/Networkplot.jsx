@@ -13,7 +13,12 @@ import {
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
-import { setItem, getItem, removeItem } from "../../utils/tableMethods";
+import {
+  setItem,
+  getItem,
+  removeItem,
+  debounceOther
+} from "../../utils/tableMethods";
 import {
   AdjustmentContainer,
   ItemListContainer
@@ -103,7 +108,9 @@ export default class Networkplot extends Component {
       `${cloudApi[location.pathname.split("/")[2]]}/${project_id}`
     ).then(res => {
       if (res.data.code === 2000) {
-        this.barPlotYun(res.data.sample_filepath);
+        let resource = res.data.result_list[0],
+          param_data = res.data.result_list[1].para_list;
+        this.barPlotYun(resource.return_data_path, param_data);
       } else {
         message.warning(res.data.message);
       }
@@ -315,7 +322,6 @@ export default class Networkplot extends Component {
   barPlotYun = path => {
     handleFetchPostJson(api.network_yun, { yun_data_path: path }).then(res => {
       if (res.data.code === 2000) {
-        console.log(res.data);
         var data = columnsData(res.data);
         let params = {
           tab: 1,
@@ -584,9 +590,9 @@ export default class Networkplot extends Component {
   };
 
   //更新绘图
-  updateFn = type => {
+  updateFn = debounceOther(type => {
     var params;
-    if (type == "submit") {
+    if (type[0] == "submit") {
       params = this.paramsFn();
     } else {
       params = Object.assign(this.paramsFn(), {
@@ -609,7 +615,7 @@ export default class Networkplot extends Component {
         message.error(res.data.message);
       }
     });
-  };
+  });
 
   callBackFile = (obj, type) => {
     if (type == obj) {
