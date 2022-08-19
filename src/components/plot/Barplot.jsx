@@ -1309,8 +1309,7 @@ export default class Barplot extends Component {
       {
         categories: this.state.otherCategories,
         series: this.state.otherSeries,
-        submitState: 2,
-        tab: 1
+        submitState: 2
       },
       () => {
         this.highchartsFn();
@@ -1336,7 +1335,8 @@ export default class Barplot extends Component {
           {
             project_id: res.data.project_id,
             chartOpen: true,
-            submitState: 1
+            submitState: 1,
+            tab: 1
           },
           () => {
             this.saveArg();

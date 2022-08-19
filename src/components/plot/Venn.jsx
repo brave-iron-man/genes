@@ -606,7 +606,6 @@ export default class Venn extends Component {
         labelName: this.state.labelOtherArr[0],
         labelFill: this.state.labelOtherArr[0],
         submitState: 2,
-        tab: 1,
         chartOpen: true
       },
       () => {
@@ -633,7 +632,8 @@ export default class Venn extends Component {
         this.setState(
           {
             project_id: res.data.project_id,
-            submitState: 1
+            submitState: 1,
+            tab: 1
           },
           () => {
             this.saveArg();

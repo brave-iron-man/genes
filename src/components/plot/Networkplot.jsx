@@ -83,7 +83,6 @@ export default class Networkplot extends Component {
     if (getItem("NetWorkPlot")) {
       this.setState(
         {
-          updateState: 2,
           ...getItem("NetWorkPlot").submit,
           ...getItem("NetWorkPlot").other
         },
@@ -541,7 +540,7 @@ export default class Networkplot extends Component {
       maintitle_font: this.state.maintitle_font,
       maintitle_fontsize: this.state.maintitle_fontsize,
       maintitle_color: this.state.maintitle_color,
-      show_class_set: JSON.stringify(this.state.show_class_set),
+      show_class_set: this.state.show_class_set,
       class_font: this.state.class_font,
       class_fontsize: this.state.class_fontsize,
       class_fontcolor: this.state.class_fontcolor
@@ -579,8 +578,7 @@ export default class Networkplot extends Component {
       {
         series: this.state.otherSeries,
         submitState: 2,
-        chartOpen: true,
-        tab: 1
+        chartOpen: true
       },
       () => {
         this.highchartsFn();
@@ -605,7 +603,8 @@ export default class Networkplot extends Component {
         this.setState(
           {
             project_id: res.data.project_id,
-            submitState: 1
+            submitState: 1,
+            tab: 1
           },
           () => {
             this.saveArg();

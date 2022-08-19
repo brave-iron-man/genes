@@ -119,43 +119,78 @@ const sourceMaterial = {
 const backendRoutesAdmin = [...backendRoutes, center];
 const backendRoutesAdminSource = [...backendRoutes, center, sourceMaterial];
 const backendRoutesManage = [...JSON.parse(JSON.stringify(backendRoutes))];
-const AnalysisRoutes = [
-  {
-    path: "/overView",
-    name: "产品总览",
-    key: "overView",
-    icon: "icon-p_overview",
-    selected: false
-  },
-  {
-    path: "/diversityAnalysis",
-    name: "微生物多样性分析",
-    key: "diversityAnalysis",
-    icon: "icon-microbio",
-    selected: false
-  },
-  {
-    path: "/transcriptome",
-    name: "真核有参转录组分析",
-    key: "transcriptome",
-    icon: "icon-transcription",
-    selected: false
-  },
-  {
-    path: "/bsaAnalysis",
-    name: "BSA性状定位分析",
-    key: "bsaAnalysis",
-    icon_symbol: "icon-BSA",
-    selected: false
-  },
-  {
-    path: "/unicellularAnalysis",
-    name: "单细胞浏览器",
-    key: "unicellularAnalysis",
-    icon_symbol: "icon-unicellular",
-    selected: false
-  }
-];
+const AnalysisRoutes =
+  location.origin == "https://develop.genescloud.cn/" ||
+  location.origin == "https://test.genescloud.cn/"
+    ? [
+        {
+          path: "/overView",
+          name: "产品总览",
+          key: "overView",
+          icon: "icon-p_overview",
+          selected: false
+        },
+        {
+          path: "/diversityAnalysis",
+          name: "微生物多样性分析",
+          key: "diversityAnalysis",
+          icon: "icon-microbio",
+          selected: false
+        },
+        {
+          path: "/transcriptome",
+          name: "真核有参转录组分析",
+          key: "transcriptome",
+          icon: "icon-transcription",
+          selected: false
+        },
+        {
+          path: "/bsaAnalysis",
+          name: "BSA性状定位分析",
+          key: "bsaAnalysis",
+          icon_symbol: "icon-BSA",
+          selected: false
+        },
+        {
+          path: "/unicellularAnalysis",
+          name: "单细胞浏览器",
+          key: "unicellularAnalysis",
+          icon_symbol: "icon-unicellular",
+          selected: false
+        }
+      ]
+    : [
+        {
+          path: "/overView",
+          name: "产品总览",
+          key: "overView",
+          icon: "icon-p_overview",
+          selected: false
+        },
+        {
+          path: "/diversityAnalysis",
+          name: "微生物多样性分析",
+          key: "diversityAnalysis",
+          icon: "icon-microbio",
+          selected: false
+        },
+        {
+          path: "/transcriptome",
+          name: "真核有参转录组分析",
+          key: "transcriptome",
+          icon: "icon-transcription",
+          selected: false
+        },
+        {
+          path: "/bsaAnalysis",
+          name: "BSA性状定位分析",
+          key: "bsaAnalysis",
+          icon_symbol: "icon-BSA",
+          selected: false
+        }
+      ];
+
+console.log(location.origin);
 
 const BsaAnalysisProcessRouters = [
   {

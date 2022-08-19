@@ -1184,7 +1184,6 @@ export default class Pieplot extends Component {
       {
         series: this.state.otherSeries,
         submitState: 2,
-        tab: 1,
         chartOpen: true
       },
       () => {
@@ -1207,7 +1206,9 @@ export default class Pieplot extends Component {
     handleFetchPostJson(cloudApi.PiePlot, params).then(res => {
       if (res.data.code === 2000) {
         this.setState({
-          project_id: res.data.project_id
+          project_id: res.data.project_id,
+          tab: 1,
+          submitState: 1
         });
         this.saveArg();
       } else {
