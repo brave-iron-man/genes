@@ -38,7 +38,6 @@ import $ from "jquery";
 import { history } from "../../App";
 const { Panel } = Collapse;
 
-let timer = null;
 const lRe = /^([1-4](\.|(\.[0-9])?)|5)?$/;
 const sRe = /^([1-9]|[1-4][0-9]?(\.|(\.[0-9])?)|50)?$/;
 const xRe = /^([1-9][0-9]*)?$/;
@@ -176,7 +175,6 @@ export default class LineRegPlot extends Component {
   }
 
   componentWillUnmount() {
-    clearTimeout(timer);
     sessionStorage.removeItem("LineRegPlot");
   }
 

@@ -406,7 +406,7 @@ class HeatMapPlot extends Component {
     removeItem("HeatMapPlot");
   }
 
-  sampleFn = isFontweight => {
+  sampleFn = () => {
     handleFetchGet(cloudApi.InteHeatMap).then(res => {
       if (res.data.code === 2000) {
         let data_origin = { show_data: res.data.data.show_data };

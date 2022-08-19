@@ -30,7 +30,6 @@ import $ from "jquery";
 import { history } from "../../App";
 const { Panel } = Collapse;
 
-let timer = null;
 const sizeRe = /^(([0-1](\.?|\.[0-9]?))|2)?$/;
 const opacityRe = /^((0(\.|(\.\d{0,2})?))|1)?$/;
 const middleSizeRe = /^(([0-4](\.?|\.[0-9]?))|5)?$/;
@@ -280,7 +279,6 @@ export default class MatchstickPlot extends Component {
   }
 
   componentWillUnmount() {
-    clearTimeout(timer);
     sessionStorage.removeItem("MatchstickPlot");
   }
 

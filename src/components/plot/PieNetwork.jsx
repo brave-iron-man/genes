@@ -241,7 +241,7 @@ export default class PieNetwork extends Component {
   };
 
   componentWillUnmount() {
-    removeItem("PieNetwork");
+    removeItem("PieNetWorkPlot");
   }
 
   colorSelectWrap = () => {

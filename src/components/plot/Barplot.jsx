@@ -12,7 +12,12 @@ import {
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
-import { setItem, getItem, removeItem } from "../../utils/tableMethods";
+import {
+  setItem,
+  getItem,
+  removeItem,
+  debounceOther
+} from "../../utils/tableMethods";
 import {
   AdjustmentContainer,
   ItemListContainer
@@ -1315,10 +1320,10 @@ export default class Barplot extends Component {
   };
 
   //更新绘图
-  updateFn = type => {
+  updateFn = debounceOther(type => {
     const { project_id } = this.state;
     let params;
-    if (type == "submit") {
+    if (type[0] == "submit") {
       params = this.paramsFn();
     } else {
       params = Object.assign(this.paramsFn(), {
@@ -1341,7 +1346,7 @@ export default class Barplot extends Component {
         message.error(res.data.message);
       }
     });
-  };
+  }, 800);
 
   callBackFile = (obj, type) => {
     if (type == obj) {

@@ -127,7 +127,6 @@ class ErrorLinePlot extends Component {
       modalVisible: false,
       old_obj: {}
     };
-    this.timeOut = null;
   }
 
   componentDidMount() {
