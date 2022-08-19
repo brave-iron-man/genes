@@ -1289,3 +1289,9 @@
   -ms-transform: rotate(-45deg);
   transform: rotate(-45deg);
 }
+.netheat-set-component-style {
+  padding-left: 0 !important;
+}
+.netheat-fontsize-selct {
+  display: flex;
+}
