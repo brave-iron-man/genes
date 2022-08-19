@@ -14,14 +14,15 @@
   .overView-container {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: start;
     flex-wrap: wrap;
     .list-details {
-      width: 24%;
+      width: 290px;
       height: 270px;
       background: #ffffff;
       position: relative;
       margin-bottom: 30px;
+      margin-right: 20px;
       .top-img {
         height: 110px;
         width: 100%;
@@ -86,6 +87,9 @@
           margin-top: 20px;
         }
       }
+    }
+    .list-details:nth-child(4n) {
+      margin-right: 0px;
     }
   }
 }
