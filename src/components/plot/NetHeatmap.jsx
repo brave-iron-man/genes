@@ -209,6 +209,59 @@ const legendpositionArr = [
   },
 ];
 
+let states = {
+  columns: [],
+  dataSource: [],
+
+  groupColumns: [],
+  groupDataSource: [],
+  plotImg: "",
+  downloadUrl: {},
+
+  specSelect: [],
+  specSelectList: [],
+  relationVisible: false,
+
+  spec_dist_method: "bray", //丰度算法
+  env_scale: "FALSE", //是否标准化
+  env_dist_method: "euclidean", //因子距离算法
+  correlate_method: "pearson", //因子丰度算法
+  heatmap_color: "Gwr", //热图颜色
+  heatmap_grid_color: "#000000", //边框色
+  heatmap_location: "upper", //热图位置
+  heatmap_coloronly: "FALSE", //相关性表示
+
+  show_sig_thres: "sig", //显著性 标签类型
+  sig_thres_size: 5, //标签大小
+  sig_thres_color: "#000000", //标签颜色
+  show_axis_label: "TRUE", //是否显示行列标签
+  axis_label_color: "#000000", //标签颜色
+  axis_label_size: 20, //标签字号
+
+  show_diag_label: "TRUE", //是否显示对角线标签
+  diag_label_color: "#000000", //标签颜色
+  diag_label_size: 20, //标签字号
+  diag_label_angle: 0, //旋转角度
+
+  link_color: "Funny", //网络图连线颜色
+  link_size_min: 0.5, //最小值
+  link_size_max: 5, //最大值
+  show_link_label: "TRUE", //是否显示连线节点标签
+  link_label_color: "#000000", //节点标签颜色
+  link_label_size: 20, //节点标签字号
+
+  show_legend: "TRUE", //是否显示图例
+  legend_position: "left-bottom", //图例位置
+  cor_legend_title: "Pearson's r", //图例标题
+  r_legend_title: "Mantel's r", //相关性图例标题
+  p_legend_title: "Mantel's p", //显著性图例标题
+  legend_title_font: "sans", //图例标题字体
+  legend_title_size: "20", //图例标题字号
+  legend_text_font: "sans", //图例标题字体
+  legend_text_size: "18", //图例标题字号
+  activeKey: [], //控制图表调整分组的开关
+  activeKey1: ["1"],
+};
 export default class CirHeatmap extends Component {
   state = {
     tab: 0,
@@ -219,59 +272,8 @@ export default class CirHeatmap extends Component {
     plot_file_path1: "",
     updateTxt: "更新绘图",
     tableVisible: false,
-    multiTableActive: 0,
 
-    columns: [],
-    dataSource: [],
-
-    groupColumns: [],
-    groupDataSource: [],
-    plotImg: "",
-    downloadUrl: {},
-
-    specSelect: [],
-    specSelectList: [],
-    relationVisible: false,
-
-    spec_dist_method: "bray", //丰度算法
-    env_scale: "FALSE", //是否标准化
-    env_dist_method: "euclidean", //因子距离算法
-    correlate_method: "pearson", //因子丰度算法
-    heatmap_color: "Gwr", //热图颜色
-    heatmap_grid_color: "#000000", //边框色
-    heatmap_location: "upper", //热图位置
-    heatmap_coloronly: "FALSE", //相关性表示
-
-    show_sig_thres: "sig", //显著性 标签类型
-    sig_thres_size: 5, //标签大小
-    sig_thres_color: "#000000", //标签颜色
-    show_axis_label: "TRUE", //是否显示行列标签
-    axis_label_color: "#000000", //标签颜色
-    axis_label_size: 20, //标签字号
-
-    show_diag_label: "TRUE", //是否显示对角线标签
-    diag_label_color: "#000000", //标签颜色
-    diag_label_size: 20, //标签字号
-    diag_label_angle: 0, //旋转角度
-
-    link_color: "Funny", //网络图连线颜色
-    link_size_min: 0.5, //最小值
-    link_size_max: 5, //最大值
-    show_link_label: "TRUE", //是否显示连线节点标签
-    link_label_color: "#000000", //节点标签颜色
-    link_label_size: 20, //节点标签字号
-
-    show_legend: "TRUE", //是否显示图例
-    legend_position: "left-bottom", //图例位置
-    cor_legend_title: "Pearson's r", //图例标题
-    r_legend_title: "Mantel's r", //相关性图例标题
-    p_legend_title: "Mantel's p", //显著性图例标题
-    legend_title_font: "sans", //图例标题字体
-    legend_title_size: "20", //图例标题字号
-    legend_text_font: "sans", //图例标题字体
-    legend_text_size: "18", //图例标题字号
-    activeKey: [], //控制图表调整分组的开关
-    activeKey1: ["1"],
+    ...JSON.parse(JSON.stringify(states)),
   };
   componentDidMount() {
     const { state } = this.props.location;
@@ -698,15 +700,16 @@ export default class CirHeatmap extends Component {
   };
 
   stateChange = () => {
-    this.sampleFn("default");
     this.setState({
+      ...JSON.parse(JSON.stringify(states)),
       updateState: 0,
       activeKey: [],
     });
+    this.sampleFn("default");
   };
 
   projectCallBack = (value, type) => {
-    console.log(value, type);
+    history.replace(location.pathname);
     if (type == "change") {
       this.setState({
         project_id: value,
