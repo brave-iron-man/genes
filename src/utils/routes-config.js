@@ -190,8 +190,6 @@ const AnalysisRoutes =
         }
       ];
 
-console.log(location.origin);
-
 const BsaAnalysisProcessRouters = [
   {
     path: "/bsaAnalysisOverview",
