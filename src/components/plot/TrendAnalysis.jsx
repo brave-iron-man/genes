@@ -12,13 +12,15 @@ import {
   handleFetchPut,
   handleFetchPostJson,
 } from "../../request/request";
-import { storageFn, columnsData } from "../../utils/utils";
+import { storageFn, columnsData, fontSizeStaticArr } from "../../utils/utils";
 import {
   SelectNode,
   RelationModal,
   SelectComponent,
   TooltipComponent,
+  LineStyleComponent,
   SingleCheckbox,
+  FontSizeComponent,
   CloudTitleComponent,
   CustomColorComponent,
   MultiCheckedIconOtherComponent,
@@ -41,20 +43,138 @@ import $ from "jquery";
 const { Panel } = Collapse;
 let timerInput = null;
 
+const subclusterRe = /^(([1][0-9]?)|[1-9]|20)?$/;
+
 const clusteringdArr = [
   {
-    name: "manhattan",
-    value: "manhattan",
+    name: "complete",
+    value: "complete",
   },
+  {
+    name: "average",
+    value: "average",
+  },
+  {
+    name: "single",
+    value: "single",
+  },
+];
+const distanceArr = [
   {
     name: "euclidean",
     value: "euclidean",
   },
   {
-    name: "canberra",
-    value: "canberra",
+    name: "manhattan",
+    value: "manhattan",
   },
 ];
+const blurValueObj = {
+  subcluster: 9,
+};
+const scaleArr = [
+  {
+    name: "none",
+    value: "none",
+  },
+  {
+    name: "log10",
+    value: "log10",
+  },
+  {
+    name: "row",
+    value: "row",
+  },
+];
+const dataproArr = [
+  {
+    name: "是",
+    value: "T",
+  },
+  {
+    name: "否",
+    value: "F",
+  },
+];
+
+const imageArr = [
+  { img: "straigh_line", value: "solid" },
+  { img: "short_straight_line", value: "dashed" },
+  { img: "point", value: "dotted" },
+  { img: "dash_dot", value: "dotdash" },
+  { img: "long_dash", value: "longdash" },
+];
+const lineShapeArr = [];
+imageArr.forEach((item) => {
+  let obj = {};
+  obj.img = require(`../../image/${item.img}.png`);
+  obj.value = item.value;
+  lineShapeArr.push(obj);
+});
+const familyArr = [
+  {
+    name: "Arial",
+    value: "Arial",
+  },
+  {
+    name: "Times New Roman",
+    value: "Times New Roman",
+  },
+  {
+    name: "Calibri",
+    value: "Calibri",
+  },
+  {
+    name: "verdana",
+    value: "verdana",
+  },
+  {
+    name: "宋体",
+    value: "宋体",
+  },
+  {
+    name: "仿宋",
+    value: "仿宋",
+  },
+  {
+    name: "楷体",
+    value: "楷体",
+  },
+  {
+    name: "黑体",
+    value: "黑体",
+  },
+];
+
+let states = {
+  columns: [],
+  dataSource: [],
+  columns2: [],
+  dataSource2: [],
+  columns3: [],
+  dataSource3: [],
+
+  plotImg: "",
+  downloadUrl: {},
+
+  specSelect: [],
+  specSelectList: [],
+  relationVisible: false,
+
+  activeKey: [],
+  clustering_method: "complete", //聚类算法
+  clustering_distance: "euclidean", //距离算法
+  subcluster: 9, //subcluster数
+  scale: "row", //标准化
+  data_processing: "F", //数据处理
+  linetype: "solid", //线条类型
+  linecolor: "#0000FF", // 线条颜色
+  xtitlefont: "Arial", //x轴字体
+  xtitlesize: "15", //x轴字号
+  xtitlecolor: "#000000", //x轴颜色
+  xangle: "90", //x轴字体旋转角度
+};
+
 export default class CirHeatmap extends Component {
   state = {
     tab: 0,
@@ -68,21 +188,7 @@ export default class CirHeatmap extends Component {
     tableVisible: false,
     multiTableActive: 0,
 
-    columns: [],
-    dataSource: [],
-    columns2: [],
-    dataSource2: [],
-    columns3: [],
-    dataSource3: [],
-
-    plotImg: "",
-    downloadUrl: {},
-
-    specSelect: [],
-    specSelectList: [],
-    relationVisible: false,
-
-    activeKey: [],
+    ...JSON.parse(JSON.stringify(states)),
   };
 
   componentDidMount() {
@@ -121,36 +227,21 @@ export default class CirHeatmap extends Component {
     this.setState({
       activeKey: key,
     });
-    if (key.includes("heatSet")) {
+    if (key.includes("trendlineSet")) {
       this.setState({}, () => {
         this.bindColpickMethods(
-          "#chartSet-heatmap-border-color",
-          "heatSet",
-          "heatmap_grid_color"
-        );
-        this.bindColpickMethods(
-          "#heatSet-nethtat-label-color",
-          "heatSet",
-          "sig_thres_color"
-        );
-        this.bindColpickMethods(
-          "#netheatSet-label-color",
-          "heatSet",
-          "axis_label_color"
-        );
-        this.bindColpickMethods(
-          "#netheatSet-diaglabel-color",
-          "heatSet",
-          "diag_label_color"
+          "#chartSet-trendAnlysis-border-color",
+          "trendlineSet",
+          "linecolor"
         );
       });
     }
-    if (key.includes("neheatmapSet")) {
+    if (key.includes("trendXSet")) {
       this.setState({}, () => {
         this.bindColpickMethods(
-          "#netheatSet-linklabel-color",
-          "neheatmapSet",
-          "link_label_color"
+          "#xSet-trendAnlysis-border-color",
+          "trendXSet",
+          "xtitlecolor"
         );
       });
     }
@@ -446,18 +537,8 @@ export default class CirHeatmap extends Component {
   };
 
   inputChange = (value, name) => {
-    if (name === "sig_thres_size") {
-      if (!sigthressizeRe.test(value)) return;
-    } else if (name === "axis_label_size") {
-      if (!axislabelsizeRe.test(value)) return;
-    } else if (name === "diag_label_size") {
-      if (!axislabelsizeRe.test(value)) return;
-    } else if (name === "link_label_size") {
-      if (!axislabelsizeRe.test(value)) return;
-    } else if (name === "link_size_min" || name === "link_size_max") {
-      if (!linksizeRe.test(value)) return;
-    } else if (name === "diag_label_angle") {
-      if (!diagangleRe.test(value)) return;
+    if (name === "subcluster") {
+      if (!subclusterRe.test(value)) return;
     }
     this.setState({
       [name]: value,
@@ -465,11 +546,11 @@ export default class CirHeatmap extends Component {
   };
 
   blurChange = (value, key) => {
-    console.log(value, key);
-    if (key === "sig_thres_size") {
-      if (!(value && sigthressizeRe.test(value))) {
-        value = blurValueObj[key];
-      }
+    if (
+      key === "subcluster" &&
+      !(value && subclusterRe.test(value) && value > 1)
+    ) {
+      value = blurValueObj[key];
     } else if (
       key === "axis_label_size" &&
       !(value && axislabelsizeRe.test(value) && value > 4)
@@ -502,11 +583,12 @@ export default class CirHeatmap extends Component {
   };
 
   stateChange = () => {
-    this.sampleFn("default");
     this.setState({
+      ...JSON.parse(JSON.stringify(states)),
       updateState: 0,
       activeKey: [],
     });
+    this.sampleFn("default");
   };
 
   projectCallBack = (value, type) => {
@@ -636,6 +718,18 @@ export default class CirHeatmap extends Component {
 
       project_id,
       activeKey,
+
+      clustering_method,
+      clustering_distance,
+      subcluster,
+      scale,
+      data_processing,
+      linetype,
+      linecolor,
+      xtitlefont,
+      xtitlesize,
+      xtitlecolor,
+      xangle,
     } = this.state;
     return (
       <div className="plot">
@@ -726,25 +820,254 @@ export default class CirHeatmap extends Component {
                     paddingTop: 0,
                   }}
                 >
-                  {/* <SelectComponent
+                  <SelectComponent
                     labelName="聚类算法"
-                    value={clustering_distance}
+                    value={clustering_method}
                     selectArr={clusteringdArr}
                     selectChange={(value) =>
-                      this.selectChange(value, "clustering_distance")
+                      this.selectChange(value, "clustering_method")
                     }
                     selectStyle={{
                       marginLeft: 15,
                       width: 210,
                     }}
                     selectBox={{
-                      paddingLeft: 0,
+                      paddingLeft: 5,
                     }}
                     labelNameStyle={{
                       marginRight: 30,
                     }}
-                  /> */}
+                  />
+                  <RadioWordwrap
+                    value={clustering_distance}
+                    labelName="距离算法"
+                    radioArr={distanceArr}
+                    radioStyle={{
+                      paddingLeft: 5,
+                      marginTop: 20,
+                      marginBottom: 20,
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 20,
+                    }}
+                    radioChange={(value) =>
+                      this.selectChange(value, "clustering_distance")
+                    }
+                  />
+                  <InputAddonComponent
+                    labelName="subcluster数"
+                    value={subcluster}
+                    inputAddonStyle={{
+                      paddingLeft: 5,
+                      marginTop: 20,
+                      marginBottom: 20,
+                    }}
+                    inputStyle={{
+                      width: 210,
+                      marginLeft: 10,
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 5,
+                    }}
+                    placeholder="取值范围[2-20]，默认值9"
+                    onChange={(e) =>
+                      this.inputChange(e.target.value, "subcluster")
+                    }
+                    onBlur={(e) =>
+                      this.blurChange(e.target.value, "subcluster")
+                    }
+                  />
+                  <RadioWordwrap
+                    value={scale}
+                    labelName="标准化"
+                    radioArr={scaleArr}
+                    radioStyle={{
+                      paddingLeft: 5,
+                      marginTop: 20,
+                      marginBottom: 20,
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 20,
+                    }}
+                    radioChange={(value) => this.selectChange(value, "scale")}
+                  />
+                  <RadioWordwrap
+                    value={data_processing}
+                    labelName="数据处理"
+                    radioArr={dataproArr}
+                    radioStyle={{
+                      paddingLeft: 5,
+                      marginTop: 20,
+                      marginBottom: 0,
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 20,
+                    }}
+                    radioChange={(value) =>
+                      this.selectChange(value, "data_processing")
+                    }
+                  />
                 </Panel>
+                <Panel
+                  className="header-new-location-set"
+                  key="trendlineSet"
+                  forceRender={true}
+                  header={
+                    <TooltipComponent
+                      content="趋势线设置"
+                      status={updateState}
+                    />
+                  }
+                  // disabled={storageFn("token") && updateState ? false : true}
+                  style={{
+                    paddingTop: 0,
+                  }}
+                >
+                  <LineStyleComponent
+                    lineShapeArr={lineShapeArr}
+                    value={linetype}
+                    selectChange={(value) =>
+                      this.selectChange(value, "linetype")
+                    }
+                    labelNameStyle={{
+                      marginRight: 30,
+                    }}
+                    selectStyle={{
+                      width: 210,
+                    }}
+                    lineStyleBox={{
+                      marginTop: 5,
+                      paddingLeft: 5,
+                    }}
+                    selectImgStyle={{ width: 180 }}
+                  />
+                  <CustomColorComponent
+                    labelName="颜色"
+                    colorBg={linecolor}
+                    colorClass="chartSet-trendAnlysis-border-color"
+                    customColorStyle={{
+                      marginTop: 20,
+                      marginBottom: 5,
+                      paddingLeft: 5,
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 0,
+                    }}
+                    customTemplatStyle={{
+                      width: 210,
+                      background: "#fff",
+                    }}
+                  />
+                </Panel>
+                <Panel
+                  className="header-new-location-set"
+                  key="trendXSet"
+                  forceRender={true}
+                  header={
+                    <TooltipComponent content="X轴设置" status={updateState} />
+                  }
+                  // disabled={storageFn("token") && updateState ? false : true}
+                  style={{
+                    paddingTop: 0,
+                  }}
+                >
+                  <div className="trendAnalysis-self-title">标签样式</div>
+                  <FontSizeComponent
+                    labeltitle="字体"
+                    sizeValue={xtitlesize}
+                    familyValue={xtitlefont}
+                    familyArr={familyArr}
+                    sizeArr={fontSizeStaticArr}
+                    selectChange={(value, type) => {
+                      let font = type === "size" ? "xtitlesize" : "xtitlefont";
+                      this.selectChange(value, font, "trendXSet");
+                    }}
+                    fontStyle={{
+                      paddingLeft: 10,
+                      marginTop: 20,
+                    }}
+                    labelNameOtherStyle={{
+                      paddingLeft: 10,
+                      paddingTop: 4,
+                      display: "block",
+                      width: 70,
+                      marginRight: 10,
+                      marginLeft: -5,
+                    }}
+                    selectFontStyle={{
+                      marginLeft: 10,
+                      width: 135,
+                      marginRight: 10,
+                      marginBottom: 20,
+                    }}
+                    selectSizeStyle={{
+                      width: 65,
+                    }}
+                  />
+                  <CustomColorComponent
+                    labelName="颜色"
+                    colorBg={xtitlecolor}
+                    colorClass="xSet-trendAnlysis-border-color"
+                    customColorStyle={{
+                      marginTop: 0,
+                      marginBottom: 0,
+                      paddingLeft: 15,
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 0,
+                    }}
+                    customTemplatStyle={{
+                      width: 210,
+                      marginLeft: -5,
+                      background: "#fff",
+                    }}
+                  />
+                  <InputAddonComponent
+                    labelName="角度"
+                    value={xangle}
+                    inputAddonStyle={{
+                      paddingLeft: 15,
+                      marginTop: 20,
+                      marginBottom: 5,
+                    }}
+                    inputStyle={{
+                      width: 210,
+                      marginLeft: -5,
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 5,
+                    }}
+                    placeholder="取值范围[0-360]，默认值90"
+                    onChange={(e) => this.inputChange(e.target.value, "xangle")}
+                    onBlur={(e) => this.blurChange(e.target.value, "xangle")}
+                  />
+                </Panel>
+                <Panel
+                  className="header-new-location-set"
+                  key="trendlineSet"
+                  forceRender={true}
+                  header={
+                    <TooltipComponent content="Y轴设置" status={updateState} />
+                  }
+                  // disabled={storageFn("token") && updateState ? false : true}
+                  style={{
+                    paddingTop: 0,
+                  }}
+                ></Panel>
               </Collapse>
             </AdjustmentContainer>
           </div>
