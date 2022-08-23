@@ -16,7 +16,8 @@ import {
   ChartSelectPlot,
   ChartRadioComponent,
   ChartSelectIconPlot,
-  ChartCheckComponent
+  ChartCheckComponent,
+  downloadImgNoSvgArr
 } from "../common/analysisCommon/FormComponent";
 import {
   removeColPickMethod,
@@ -35,16 +36,6 @@ import { cloudPlotMsgSuccess } from "../../utils/utils";
 import $ from "jquery";
 import Zmage from "react-zmage";
 
-const downloadImgArr = [
-  {
-    type: "png",
-    txt: "下载 PNG 图片"
-  },
-  {
-    type: "pdf",
-    txt: "下载 PDF 文件"
-  }
-];
 const style_icon = [
   { name: "circle", value: "circle", icon: "icon-circle1" },
   { name: "color", value: "color", icon: "icon-heatmap1" },
@@ -455,7 +446,7 @@ class PPIPlot extends Component {
               resultBool={true}
               helpBool={true}
               downloadState={true}
-              downloadArr={downloadImgArr}
+              downloadArr={downloadImgNoSvgArr}
               downloadButton={this.downloadButton}
             />
             <ProjectSelectComponent

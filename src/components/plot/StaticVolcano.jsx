@@ -15,7 +15,8 @@ import {
   ColorColpickComponent,
   TextStyleComponent,
   TagStyleComponent,
-  ChartInputNumberPlot
+  ChartInputNumberPlot,
+  downloadImgNoSvgArr
 } from "../common/analysisCommon/FormComponent";
 import {
   removeColPickMethod,
@@ -33,17 +34,6 @@ import cloudApi from "../../fetch/newCloudPlot";
 import { cloudPlotMsgSuccess } from "../../utils/utils";
 import $ from "jquery";
 import Zmage from "react-zmage";
-
-const downloadImgArr = [
-  {
-    type: "png",
-    txt: "下载 PNG 图片"
-  },
-  {
-    type: "pdf",
-    txt: "下载 PDF 文件"
-  }
-];
 
 class StaticVolcano extends Component {
   constructor(...props) {
@@ -585,7 +575,7 @@ class StaticVolcano extends Component {
               resultBool={true}
               helpBool={true}
               downloadState={true}
-              downloadArr={downloadImgArr}
+              downloadArr={downloadImgNoSvgArr}
               downloadButton={this.downloadButton}
             />
             <ProjectSelectComponent
@@ -673,8 +663,7 @@ class StaticVolcano extends Component {
                     param_name: "chartParam",
                     name: "ylimit",
                     element_name: "Y轴限度",
-                    formValueChange: this.formValueChange,
-                    placeholder: "整数值或不填，默认不填"
+                    formValueChange: this.formValueChange
                   }}
                 />
                 <ChartInputNumberPlot

@@ -18,7 +18,6 @@ import {
   TextStyleComponent,
   ColorColpickComponent,
   getTokenFn,
-  downloadArr,
   ChartSelectPlotType
 } from "../common/analysisCommon/FormComponent";
 import {
@@ -35,6 +34,29 @@ import $ from "jquery";
 import { cloudPlotMsgSuccess } from "../../utils/utils";
 
 const { Option } = Select;
+
+const downloadArr = [
+  {
+    type: "png",
+    txt: "下载 PNG 图片"
+  },
+  {
+    type: "jpg",
+    txt: "下载 JPG 图片"
+  },
+  {
+    type: "pdf",
+    txt: "下载 PDF 文件"
+  },
+  {
+    type: "svg",
+    txt: "下载 SVG 文件"
+  },
+  {
+    type: "file",
+    txt: "下载 表格 文件"
+  }
+];
 
 const imageTypeArr = [
   {
@@ -79,6 +101,7 @@ class DiffExp extends Component {
       columns3: [],
       data3: [],
       plot_file_path3: "",
+      result_zip: "",
       chartState: false,
       themeState: false,
       xaxisState: false,
@@ -181,7 +204,8 @@ class DiffExp extends Component {
           map_file = res.data.map_file,
           contrast_file = res.data.contrast_file,
           plot_data = res.data.res.json_data.plot_data,
-          param_data = res.data.param_data;
+          param_data = res.data.param_data,
+          result_zip = res.data.res.result_zip;
 
         let input_file_show = dataReorganization(input_file.show_data),
           map_file_show = dataReorganization(map_file.show_data),
@@ -224,7 +248,8 @@ class DiffExp extends Component {
             columns2: map_file_show.columns,
             data3: contrast_file_show.data,
             columns3: contrast_file_show.columns,
-            plot_data: plot_data
+            plot_data: plot_data,
+            result_zip: result_zip
           },
           () => {
             this.resizeChange();
@@ -259,13 +284,14 @@ class DiffExp extends Component {
     removeItem("DiffExp");
   }
 
-  sampleFn = isFontweight => {
+  sampleFn = () => {
     handleFetchGet(cloudApi.DiffExp).then(res => {
       if (res.data.code === 2000) {
         const input_file = res.data.input_file,
           map_file = res.data.map_file,
           contrast_file = res.data.contrast_file,
-          plot_data = res.data.res.json_data.plot_data;
+          plot_data = res.data.res.json_data.plot_data,
+          result_zip = res.data.res.result_zip;
 
         const input_file_show = dataReorganization(input_file.show_data),
           map_file_show = dataReorganization(map_file.show_data),
@@ -283,7 +309,8 @@ class DiffExp extends Component {
             columns3: contrast_file_show.columns,
             data3: contrast_file_show.data,
             submitState: 0,
-            plot_data: plot_data
+            plot_data: plot_data,
+            result_zip: result_zip
           },
           () => {
             this.resizeChange();
@@ -688,24 +715,28 @@ class DiffExp extends Component {
   };
 
   downloadButton = value => {
-    const svg = document.querySelector(".highcharts-root");
-    svg.removeAttribute("style");
-    svg.removeAttribute("viewBox");
-    const width = svg.clientWidth;
-    const height = svg.clientHeight;
-    if (svg == null) {
-      message.info("绘图失败，暂不支持下载！");
-      return;
+    if (value == "file") {
+      window.location.href = this.state.result_zip;
+    } else {
+      const svg = document.querySelector(".highcharts-root");
+      svg.removeAttribute("style");
+      svg.removeAttribute("viewBox");
+      const width = svg.clientWidth;
+      const height = svg.clientHeight;
+      if (svg == null) {
+        message.info("绘图失败，暂不支持下载！");
+        return;
+      }
+      const xml = new XMLSerializer().serializeToString(svg);
+      handleFetchPostJson("transformer/svg", {
+        source: xml,
+        prefix: "差异表达分析",
+        type: value,
+        size: [width, height]
+      }).then(res => {
+        window.location.href = res.data.file_url;
+      });
     }
-    const xml = new XMLSerializer().serializeToString(svg);
-    handleFetchPostJson("transformer/svg", {
-      source: xml,
-      prefix: "差异表达分析",
-      type: value,
-      size: [width, height]
-    }).then(res => {
-      window.location.href = res.data.file_url;
-    });
   };
 
   setStateMethod = () => {
