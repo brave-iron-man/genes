@@ -1044,7 +1044,7 @@ export default class CirHeatmap extends Component {
                     }}
                     inputStyle={{
                       width: 210,
-                      marginLeft: -5,
+                      marginLeft: -10,
                     }}
                     labelNameStyle={{
                       display: "block",
@@ -1058,7 +1058,7 @@ export default class CirHeatmap extends Component {
                 </Panel>
                 <Panel
                   className="header-new-location-set"
-                  key="trendlineSet"
+                  key="trendYSet"
                   forceRender={true}
                   header={
                     <TooltipComponent content="Y轴设置" status={updateState} />

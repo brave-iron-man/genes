@@ -792,22 +792,59 @@ export default class CirHeatmap extends Component {
     if (type == obj) {
       this.sampleFn("default");
     } else {
+      let states = {};
+      // this.setState({
+      //   submitState: 0,
+      //   [`plot_file_path${number}`]: obj.file_save_path,
+      // });
+
+      let specSelect = [
+        {
+          group: "node",
+          checked: true,
+          children: [],
+        },
+      ];
+      let specSelectList = [];
+
+      obj.columns.slice(1).forEach((item) => {
+        specSelectList.push({
+          label: item.title,
+          checked: false,
+        });
+        specSelect[0].children.push({
+          label: item.title,
+        });
+      });
+
+      if (index == 0) {
+        states = {
+          specSelect,
+          specSelectList,
+          dataSource: obj.data,
+          columns: obj.columns,
+        };
+        // this.setState({
+        //   dataSource: obj.data,
+        //   columns: obj.columns,
+        // });
+      }
+      if (index == 1) {
+        states = {
+          groupDataSource: obj.data,
+          groupColumns: obj.columns,
+        };
+        // this.setState({
+        //   groupDataSource: obj.data,
+        //   groupColumns: obj.columns,
+        // });
+      }
+
       this.setState({
+        ...states,
         submitState: 0,
         [`plot_file_path${number}`]: obj.file_save_path,
       });
-      if (index == 0) {
-        this.setState({
-          dataSource: obj.data,
-          columns: obj.columns,
-        });
-      }
-      if (index == 1) {
-        this.setState({
-          groupDataSource: obj.data,
-          groupColumns: obj.columns,
-        });
-      }
     }
   };
 

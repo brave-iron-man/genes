@@ -104,14 +104,10 @@ const showTextReverse = {
   true: "TRUE",
   false: "FALSE",
 };
-
-// const netheatColorarrs = [
-//   ...gradientColor_second
-// ];
+// 热图主题色
+const netheatColorarrs = [...gradientColor_second];
 // //离散色
-// const barplotcolors = [
-//   ...discreteColors_first
-// ]
+const barplotcolors = [...discreteColors_first];
 
 const colorIcon = {
   AAAS: "first_color",
@@ -615,8 +611,7 @@ export default class ChrCircos extends Component {
     } else {
       if (key === "color_name") {
         // 热图颜色
-        obj[data][index][key] = colorValue[value];
-        // obj[data][index][key] = value;
+        // obj[data][index][key] = colorValue[value];
         obj[data][index][key] = value;
       } else if (key === "barplot_width_type") {
         // 宽度系数
@@ -743,7 +738,13 @@ export default class ChrCircos extends Component {
     if (type == obj) {
       this.sampleFn("default");
     } else {
+      let dataValue = [];
+      obj.columns.slice(1).forEach((item) => {
+        dataValue.push(item.title);
+      });
+      this.plotDataFn(dataValue);
       this.setState({
+        dataValue,
         submitState: 0,
         dataSource: obj.data,
         columns: obj.columns,
@@ -1045,11 +1046,12 @@ export default class ChrCircos extends Component {
                                 }
                               />
                               <SelectIconColumnStyle
-                                value={colorIcon[item.color_name]}
-                                // value={item.color_name}
+                                // value={colorIcon[item.color_name]}
+                                value={item.color_name}
                                 // colorArr={netheatColorarrs}
                                 labelName="热图颜色"
-                                colorBool={true}
+                                colorBool={false}
+                                colorsArr={gradientColor_second}
                                 selectChartChange={(value) =>
                                   this.multiSelectChange(
                                     value,
@@ -1293,11 +1295,11 @@ export default class ChrCircos extends Component {
                           item.type === "barplot" ? (
                             <Fragment>
                               <SelectIconColumnStyle
-                                value={colorIcon[item.color_name]}
-                                // value={item.color_name}
-                                // colorArr={barplotcolors}
+                                // value={colorIcon[item.color_name]}
+                                value={item.color_name}
+                                colorsArr={discreteColors_first}
                                 labelName="柱形颜色"
-                                colorBool={true}
+                                colorBool={false}
                                 selectChartChange={(value) =>
                                   this.multiSelectChange(
                                     value,
