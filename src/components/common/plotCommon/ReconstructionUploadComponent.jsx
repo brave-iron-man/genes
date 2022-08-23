@@ -202,7 +202,12 @@ class ReconstructionUploadComponent extends Component {
               ) {
                 const formData = new FormData();
                 formData.append("localfile", file);
-                handleFetchPostJson("plot/uploadlocal/", formData)
+                handleFetchPostJson(
+                  this.props.uploadApi
+                    ? this.props.uploadApi
+                    : "plot/uploadlocal/",
+                  formData
+                )
                   .then(res => {
                     if (res.data.code === 2000) {
                       const show_data = res.data.show_data;

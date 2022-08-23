@@ -108,7 +108,7 @@ class AbundanceComponent extends Component {
       if (res.data.code === 2000) {
         let resource = res.data.result_list[0],
           param_data = res.data.result_list[1].para_list;
-        this.barPlotYun(resource.return_data_path, param_data);
+        this.barPlotYun(resource.return_data_path, param_data, true);
       } else {
         message.warning(res.data.message);
       }
@@ -477,7 +477,7 @@ class AbundanceComponent extends Component {
     setItem("AbundancePlot", plotparams);
   };
 
-  barPlotYun = (path, param_data) => {
+  barPlotYun = (path, param_data, type) => {
     handleFetchPostJson("plot/iabun_yun/", { yun_data_path: path }).then(
       res => {
         if (res.data.code === 2000) {
@@ -489,28 +489,31 @@ class AbundanceComponent extends Component {
             xaxisParam: this.state.xaxisParam,
             yaxisParam: this.state.yaxisParam
           };
-          param_data.forEach(item => {
-            if (item.en_name == "color" || item.en_name == "style") {
-              param["chartParam"][item.en_name] = item.value;
-            }
-            if (
-              item.en_name == "maintitle" ||
-              item.en_name.split("_")[0] == "maintitle"
-            ) {
-              param["themeParam"][item.en_name] = item.value;
-            }
-            if (item.en_name.split("_")[0] == "x") {
-              param["xaxisParam"][item.en_name] = item.value;
-            }
-            if (item.en_name.split("_")[0] == "y") {
-              param["yaxisParam"][item.en_name] = item.value;
-            }
-          });
+          if (type) {
+            param_data.forEach(item => {
+              if (item.en_name == "color" || item.en_name == "style") {
+                param["chartParam"][item.en_name] = item.value;
+              }
+              if (
+                item.en_name == "maintitle" ||
+                item.en_name.split("_")[0] == "maintitle"
+              ) {
+                param["themeParam"][item.en_name] = item.value;
+              }
+              if (item.en_name.split("_")[0] == "x") {
+                param["xaxisParam"][item.en_name] = item.value;
+              }
+              if (item.en_name.split("_")[0] == "y") {
+                param["yaxisParam"][item.en_name] = item.value;
+              }
+            });
+          }
+
           this.setState(
             {
               ...param,
-              tab: 1,
-              submitState: 1,
+              tab: type ? 1 : 0,
+              submitState: type ? 1 : 0,
               abundanceData: res.data.plot_data,
               dataSource: data.data,
               columns: data.columns,
@@ -519,8 +522,10 @@ class AbundanceComponent extends Component {
               chartOpen: true
             },
             () => {
-              this.colorSelectWrap();
-              this.drawChartMethod();
+              if (type) {
+                this.colorSelectWrap();
+                this.drawChartMethod();
+              }
             }
           );
         }
@@ -528,16 +533,21 @@ class AbundanceComponent extends Component {
     );
   };
 
-  callBackFile = (obj, type) => {
+  callBackFile = (obj, type, originData) => {
     if (type == obj) {
       this.sampleFn();
     } else {
-      this.setState({
-        submitState: 0,
-        dataSource: obj.data,
-        columns: obj.columns,
-        plot_file_path: obj.file_save_path
-      });
+      if (type == "cloud") {
+        this.barPlotYun(obj.file_save_path, {}, false);
+      } else {
+        this.setState({
+          submitState: 0,
+          dataSource: obj.data,
+          columns: obj.columns,
+          plot_file_path: originData.local_filepath,
+          abundanceData: originData.plot_data
+        });
+      }
     }
   };
 
@@ -579,6 +589,7 @@ class AbundanceComponent extends Component {
               submitState={submitState}
               submitImg={this.submitImg}
               args={this.props.args}
+              uploadApi="plot/iabun_local/"
             />
 
             <AdjustmentContainer tab={tab}>
@@ -694,7 +705,6 @@ class AbundanceComponent extends Component {
                         <div className="theme-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
@@ -775,7 +785,6 @@ class AbundanceComponent extends Component {
                         <div className="xaxis-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>

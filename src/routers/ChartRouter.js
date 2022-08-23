@@ -359,6 +359,7 @@ const AsyncDiffExp = asyncComponent(() => import("../components/plot/DiffExp"));
 const AsyncStaticVolcano = asyncComponent(() =>
   import("../components/plot/StaticVolcano")
 );
+const AsyncPPIPlot = asyncComponent(() => import("../components/plot/PPIPlot"));
 
 class ChartRouter extends React.Component {
   render() {
@@ -697,6 +698,7 @@ class ChartRouter extends React.Component {
           path="/chart/StaticVolcano"
           component={AsyncStaticVolcano}
         />
+        <Route exact path="/chart/PPIPlot" component={AsyncPPIPlot} />
       </Switch>
     );
   }

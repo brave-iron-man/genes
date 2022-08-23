@@ -126,5 +126,6 @@ export default {
 
   GOEnrichFactor: "plottool/GOEnrichFactor",
   DiffExp: "plottool/DiffExp",
-  StaticVolcano: "plottool/StaticVolcano"
+  StaticVolcano: "plottool/StaticVolcano",
+  PPIPlot: "plottool/PPIPlot"
 };

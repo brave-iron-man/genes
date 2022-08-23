@@ -1,0 +1,708 @@
+import React, { Component } from "react";
+import { message } from "antd";
+import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
+import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
+import ReconstructionMultipleUploadComponent from "../common/plotCommon/ReconstructionMultipleUploadComponent";
+import {
+  AdjustmentListContainer,
+  CommonSetList
+} from "../common/plotCommon/AdjustmentContainer";
+import ProjectSelectComponent from "../common/plotCommon/ProjectSelectComponent";
+import UpdateComponent from "../common/plotCommon/UpdateComponent";
+import {
+  getTokenFn,
+  ColorColpickComponent,
+  ChartInputNumberPlot,
+  ChartSelectPlot,
+  ChartRadioComponent,
+  ChartSelectIconPlot,
+  ChartCheckComponent
+} from "../common/analysisCommon/FormComponent";
+import {
+  removeColPickMethod,
+  setItem,
+  getItem,
+  removeItem,
+  dataReorganization
+} from "../../utils/tableMethods";
+import {
+  handleFetchPostJson,
+  handleFetchGet,
+  handleFetchPut
+} from "../../request/request";
+import cloudApi from "../../fetch/newCloudPlot";
+import { cloudPlotMsgSuccess } from "../../utils/utils";
+import $ from "jquery";
+import Zmage from "react-zmage";
+
+const downloadImgArr = [
+  {
+    type: "png",
+    txt: "下载 PNG 图片"
+  },
+  {
+    type: "pdf",
+    txt: "下载 PDF 文件"
+  }
+];
+const style_icon = [
+  { name: "circle", value: "circle", icon: "icon-circle1" },
+  { name: "color", value: "color", icon: "icon-heatmap1" },
+  { name: "ellipse", value: "ellipse", icon: "icon-oval" },
+  { name: "number", value: "number", icon: "icon-number" },
+  { name: "pie", value: "pie", icon: "icon-pie" },
+  { name: "shade", value: "shade", icon: "icon-shadow" },
+  { name: "square", value: "square", icon: "icon-Square" }
+];
+const layoutArr = [
+  "graphopt",
+  "star",
+  "tree",
+  "circle",
+  "nicely",
+  "gride",
+  "sphere",
+  "randomly",
+  "dh",
+  "fr",
+  "gem",
+  "kk",
+  "lgl",
+  "mds",
+  "sugiyama"
+];
+
+class PPIPlot extends Component {
+  constructor(...props) {
+    super(...props);
+    this.state = {
+      project_id: "",
+      updateTxt: "更新绘图",
+      tab: 0,
+      submitState: 0,
+      updateState: 0,
+      project_path: "",
+      columns: [],
+      data: [],
+      plot_file_path: "",
+      columns2: [],
+      data2: [],
+      plot_file_path2: "",
+      download_obj: {},
+      chartState: false,
+      nodeState: false,
+      chartParam: {
+        layout: "graphopt",
+        label_color: "#000000",
+        edge_color: "#000000",
+        label_size: 10
+      },
+      nodeParam: {
+        type: "DESeq",
+        nodesize: 1,
+        Upcol: "#FF0000",
+        Downcol: "#0000FF",
+        Nodiffcol: "#C0C0C0",
+        mRNAshape: "circle",
+        miRNAshape: "circle",
+        LncRNAshape: "circle",
+        CircRNAshape: "circle",
+        lengend: true
+      },
+      chartOpen: false
+    };
+  }
+
+  componentDidMount() {
+    if (getItem("PPIPlot")) {
+      this.setState({
+        ...getItem("PPIPlot")
+      });
+    } else {
+      if (this.props.location.state) {
+        let project_id = this.props.location.state.project_id;
+        this.previewData(project_id);
+      } else {
+        this.sampleFn();
+      }
+    }
+  }
+
+  previewData = project_id => {
+    let { chartParam, nodeParam } = this.state;
+    let param = {
+      chartParam: chartParam,
+      nodeParam: nodeParam
+    };
+    handleFetchGet(`${cloudApi.PPIPlot}/${project_id}`).then(res => {
+      if (res.data.code === 2000) {
+        let resource = res.data;
+        let plot_file_path = resource.netfile.data_path,
+          plot_file_path2 = resource.attfile.data_path;
+        let table = dataReorganization(resource.netfile.show_data),
+          table2 = dataReorganization(resource.attfile.show_data);
+        let project_path = resource.plot_data.png.preview;
+        const download_obj = { png: "", pdf: "" };
+        download_obj.pdf = resource.plot_data.pdf.down_url;
+        download_obj.png = resource.plot_data.png.down_url;
+        for (let key in resource.param_data) {
+          let value = resource.param_data[key];
+          if (chartParam.hasOwnProperty(key)) {
+            param.chartParam[key] = value;
+          }
+        }
+        for (let key in resource.param_data) {
+          let value = resource.param_data[key];
+          if (nodeParam.hasOwnProperty(key)) {
+            param.nodeParam[key] = value;
+          }
+        }
+        this.setState(
+          {
+            ...param,
+            plot_file_path: plot_file_path,
+            plot_file_path2: plot_file_path2,
+            project_path: project_path + "?random=" + new Date().toUTCString(),
+            submitState: 2,
+            updateState: 2,
+            tab: 1,
+            columns: table.columns,
+            data: table.data,
+            columns2: table2.columns,
+            data2: table2.data,
+            download_obj: download_obj,
+            chartOpen: true,
+            project_id: project_id
+          },
+          () => {
+            this.saveArg();
+          }
+        );
+      }
+    });
+  };
+
+  componentWillUnmount() {
+    removeColPickMethod();
+    removeItem("PPIPlot");
+  }
+
+  sampleFn = () => {
+    handleFetchGet(cloudApi.PPIPlot).then(res => {
+      if (res.data.code === 2000) {
+        const data = res.data;
+        const dataSource1 = dataReorganization(data.netfile.show_data);
+        const dataSource2 = dataReorganization(data.attfile.show_data);
+        const download_obj = { png: "", pdf: "" };
+        download_obj.pdf = data.sample_data.pdf.down_url;
+        download_obj.png = data.sample_data.png.down_url;
+        this.setState({
+          plot_file_path: data.netfile.data_path,
+          plot_file_path2: data.attfile.data_path,
+          submitState: 0,
+          columns: dataSource1.columns,
+          data: dataSource1.data,
+          columns2: dataSource2.columns,
+          data2: dataSource2.data,
+          download_obj: download_obj,
+          project_path:
+            data.sample_data.png.preview + "?random=" + new Date().toUTCString()
+        });
+      }
+    });
+  };
+
+  tabFn = index => {
+    this.setState({
+      tab: index
+    });
+  };
+
+  diagramFn = name => {
+    if (!getTokenFn() || !this.state.chartOpen) {
+      return false;
+    }
+    this.colorSelectWrap();
+    this.setState({
+      [name]: !this.state[name]
+    });
+  };
+
+  formValueChange = (value, name, param) => {
+    this.state[param][name] = value;
+    this.forceUpdate();
+  };
+
+  colorSelectWrap = () => {
+    const { chartParam, nodeParam } = this.state;
+    this.colorSelect(chartParam, "label_color", ".label-color");
+    this.colorSelect(chartParam, "edge_color", ".edge-color");
+    this.colorSelect(nodeParam, "Upcol", ".Upcol-color");
+    this.colorSelect(nodeParam, "Downcol", ".Downcol-color");
+    this.colorSelect(nodeParam, "Nodiffcol", ".Nodiffcol-color");
+  };
+
+  colorSelect = (param, key, val) => {
+    $(val).colpick({
+      layout: "rgbhex",
+      color: param[key],
+      onSubmit: (...args) => {
+        param[key] = "#" + args[1];
+        this.forceUpdate();
+        $(val).colpickHide();
+      }
+    });
+  };
+
+  paramsFn = submit => {
+    const params = {};
+    const {
+      chartParam,
+      nodeParam,
+      plot_file_path,
+      plot_file_path2,
+      project_id
+    } = this.state;
+    params.plot_param = Object.assign({}, chartParam, nodeParam);
+    if (submit) {
+      params.netfile = plot_file_path;
+      if (plot_file_path2 != "") {
+        params.attfile = plot_file_path2;
+      }
+    } else {
+      params.project_id = project_id;
+    }
+    return params;
+  };
+
+  saveArg = () => {
+    const stateValue = this.state;
+    const plotparams = {
+      plot_file_path: stateValue.plot_file_path,
+      plot_file_path2: stateValue.plot_file_path2,
+      chartParam: stateValue.chartParam,
+      nodeParam: stateValue.nodeParam,
+      project_id: stateValue.project_id,
+      data: stateValue.data,
+      columns: stateValue.columns,
+      data2: stateValue.data2,
+      columns2: stateValue.columns2,
+      submitState: stateValue.submitState,
+      updateState: stateValue.updateState,
+      project_path: stateValue.project_path,
+      download_obj: stateValue.download_obj,
+      tab: stateValue.tab,
+      chartOpen: stateValue.chartOpen
+    };
+    setItem("PPIPlot", plotparams);
+  };
+
+  beforeMethod = params => {
+    if (
+      params.plot_param.label_size < 1 ||
+      params.plot_param.label_size > 20 ||
+      params.plot_param.label_size == null
+    ) {
+      message.warning("标签字号取值范围为[1,20]");
+      return;
+    }
+  };
+
+  submitImg = () => {
+    let params = this.paramsFn(true);
+    this.beforeMethod(params);
+    this.setState({
+      submitState: 2
+    });
+    handleFetchPostJson(cloudApi.PPIPlot, params)
+      .then(res => {
+        if (res.data.code !== 2000) {
+          this.setState({
+            submitState: 0,
+            updateState: 0
+          });
+          message.warning(res.data.message);
+        } else {
+          cloudPlotMsgSuccess(res.data.project_id);
+          this.setState(
+            {
+              submitState: 0
+            },
+            () => {
+              this.saveArg();
+            }
+          );
+        }
+      })
+      .catch(() => {
+        this.setState({
+          submitState: 0,
+          updateState: 0
+        });
+      });
+  };
+
+  updateImg = () => {
+    if (!this.state.updateState) {
+      return false;
+    }
+    let params = this.paramsFn(false);
+    this.beforeMethod(params);
+    this.setState({
+      updateState: 1,
+      updateTxt: "更新中..."
+    });
+    handleFetchPut(cloudApi.PPIPlot, params).then(res => {
+      if (res.data.code === 2000) {
+        cloudPlotMsgSuccess(this.state.project_id);
+        this.setState(
+          {
+            updateState: 2,
+            updateTxt: "更新绘图"
+          },
+          () => {
+            this.saveArg();
+          }
+        );
+      } else {
+        message.error("更新失败");
+      }
+    });
+  };
+
+  downloadButton = value => {
+    window.location.href = this.state.download_obj[value];
+  };
+
+  callBackFile = (obj, type) => {
+    if (type == obj) {
+      this.sampleFn();
+    } else {
+      this.setState({
+        submitState: 0,
+        data: obj.data,
+        columns: obj.columns,
+        plot_file_path: obj.file_save_path
+      });
+    }
+  };
+
+  setStateMethod = () => {
+    this.setState({
+      chartOpen: false,
+      chartState: false,
+      nodeState: false,
+      tab: 0,
+      updateState: 0
+    });
+  };
+
+  projectCallBack = (value, type) => {
+    if (type == "change") {
+      this.setState({
+        project_id: value
+      });
+      if (value == "") {
+        this.sampleFn();
+        this.setStateMethod();
+      } else {
+        this.previewData(value);
+      }
+    } else {
+      if (value) {
+        this.setState({
+          project_id: ""
+        });
+        this.sampleFn();
+        this.setStateMethod();
+      }
+    }
+  };
+
+  clearFile = value => {
+    this.state[`plot_file_path${value > 0 && value + 1}`] = "";
+    this.state[`columns${value > 0 && value + 1}`] = [];
+    this.state[`data${value > 0 && value + 1}`] = [];
+    this.forceUpdate();
+  };
+
+  render() {
+    const {
+      tab,
+      submitState,
+      project_path,
+      plot_file_path,
+      columns,
+      data,
+      plot_file_path2,
+      columns2,
+      data2,
+      chartParam,
+      nodeParam,
+      chartOpen,
+      chartState,
+      nodeState,
+      updateState,
+      updateTxt,
+      project_id
+    } = this.state;
+
+    return (
+      <div className="plot flower-plot">
+        <div className="plot-content">
+          <div className="plot-content-item1">
+            <CloudTitleComponent
+              resultBool={true}
+              helpBool={true}
+              downloadState={true}
+              downloadArr={downloadImgArr}
+              downloadButton={this.downloadButton}
+            />
+            <ProjectSelectComponent
+              {...{
+                project_id: project_id,
+                projectCallBack: this.projectCallBack
+              }}
+            />
+            <div className="plot-content-img-box">
+              <div
+                style={{
+                  marginTop: "35px",
+                  height: "90%",
+                  overflow: "auto",
+                  textAlign: "center"
+                }}
+              >
+                <Zmage
+                  className="zmage-container"
+                  style={{ width: "80%" }}
+                  src={project_path}
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="plot-content-item2">
+            <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
+
+            <ReconstructionMultipleUploadComponent
+              tab={tab}
+              plot_file_path={plot_file_path}
+              callBackFile={this.callBackFile}
+              uploadFileTile={["数据文件", "节点文件"]}
+              columns={columns}
+              data={data}
+              plot_file_path2={plot_file_path2}
+              columns2={columns2}
+              data2={data2}
+              submitState={submitState}
+              submitImg={this.submitImg}
+              args={this.props.args}
+              isDelete={[1]}
+              clearFile={this.clearFile}
+            />
+
+            <AdjustmentListContainer tab={tab}>
+              <CommonSetList
+                {...{
+                  commonState: chartState,
+                  diagramFn: () => {
+                    this.diagramFn("chartState");
+                  },
+                  chartOpen: chartOpen,
+                  name: "图表设置"
+                }}
+              >
+                <ChartSelectPlot
+                  {...{
+                    param_name: "chartParam",
+                    param: chartParam,
+                    name: "layout",
+                    formValueChange: this.formValueChange,
+                    element_name: "图表布局",
+                    selectArr: layoutArr
+                  }}
+                />
+                <ColorColpickComponent
+                  {...{
+                    classType: "edge-color",
+                    colpick_color: chartParam.edge_color,
+                    title: "连线颜色"
+                  }}
+                />
+                <ColorColpickComponent
+                  {...{
+                    classType: "label-color",
+                    colpick_color: chartParam.label_color,
+                    title: "标签颜色"
+                  }}
+                />
+                <ChartInputNumberPlot
+                  {...{
+                    param: chartParam,
+                    param_name: "chartParam",
+                    name: "label_size",
+                    element_name: "标签字号",
+                    formValueChange: this.formValueChange,
+                    placeholder: "默认值10，取值范围[1,20]"
+                  }}
+                />
+              </CommonSetList>
+
+              <CommonSetList
+                {...{
+                  commonState: nodeState,
+                  diagramFn: () => {
+                    this.diagramFn("nodeState");
+                  },
+                  chartOpen: chartOpen,
+                  name: "节点设置"
+                }}
+              >
+                <div
+                  style={{
+                    fontSize: "14px",
+                    fontWeight: 500,
+                    marginTop: "20px"
+                  }}
+                >
+                  全局设置
+                </div>
+                <ChartInputNumberPlot
+                  {...{
+                    param: nodeParam,
+                    param_name: "nodeParam",
+                    name: "nodesize",
+                    element_name: "节点缩放",
+                    formValueChange: this.formValueChange,
+                    placeholder: "默认值1"
+                  }}
+                />
+                <ChartRadioComponent
+                  {...{
+                    param_name: "nodeParam",
+                    param: nodeParam,
+                    name: "type",
+                    element_name: "作图类型",
+                    formValueChange: this.formValueChange,
+                    radioArr: [
+                      { name: "DESeq", value: "DESeq" },
+                      { name: "all", value: "all" }
+                    ]
+                  }}
+                />
+                <div
+                  style={{
+                    fontSize: "14px",
+                    fontWeight: 500,
+                    marginTop: "40px"
+                  }}
+                >
+                  颜色设置
+                </div>
+                <ColorColpickComponent
+                  {...{
+                    classType: "Upcol-color",
+                    colpick_color: nodeParam.Upcol,
+                    title: "上调基因"
+                  }}
+                />
+                <ColorColpickComponent
+                  {...{
+                    classType: "Downcol-color",
+                    colpick_color: nodeParam.Downcol,
+                    title: "下调基因"
+                  }}
+                />
+                <ColorColpickComponent
+                  {...{
+                    classType: "Nodiffcol-color",
+                    colpick_color: nodeParam.Nodiffcol,
+                    title: "无差异基因"
+                  }}
+                />
+                <div
+                  style={{
+                    fontSize: "14px",
+                    fontWeight: 500,
+                    marginTop: "40px"
+                  }}
+                >
+                  形状设置
+                </div>
+                <ChartSelectIconPlot
+                  {...{
+                    param_name: "nodeParam",
+                    name: "mRNAshape",
+                    param: nodeParam,
+                    element_name: "mRNA",
+                    selectIconList: style_icon,
+                    formValueChange: this.formValueChange
+                  }}
+                />
+                <ChartSelectIconPlot
+                  {...{
+                    param_name: "nodeParam",
+                    name: "miRNAshape",
+                    param: nodeParam,
+                    element_name: "miRNA",
+                    selectIconList: style_icon,
+                    formValueChange: this.formValueChange
+                  }}
+                />
+                <ChartSelectIconPlot
+                  {...{
+                    param_name: "nodeParam",
+                    name: "LncRNAshape",
+                    param: nodeParam,
+                    element_name: "LncRNA",
+                    selectIconList: style_icon,
+                    formValueChange: this.formValueChange
+                  }}
+                />
+                <ChartSelectIconPlot
+                  {...{
+                    param_name: "nodeParam",
+                    name: "CircRNAshape",
+                    param: nodeParam,
+                    element_name: "CirRNA",
+                    selectIconList: style_icon,
+                    formValueChange: this.formValueChange
+                  }}
+                />
+                <div
+                  style={{
+                    fontSize: "14px",
+                    fontWeight: 500,
+                    marginTop: "40px"
+                  }}
+                >
+                  图例设置
+                </div>
+                <ChartCheckComponent
+                  {...{
+                    param_name: "nodeParam",
+                    name: "lengend",
+                    param: nodeParam,
+                    element_name: "图例",
+                    check_name: "显示",
+                    formValueChange: this.formValueChange
+                  }}
+                />
+              </CommonSetList>
+            </AdjustmentListContainer>
+            {tab === 1 && (
+              <UpdateComponent
+                updateImg={this.updateImg}
+                updateState={updateState}
+                updateTxt={updateTxt}
+              />
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+}
+
+export default PPIPlot;

@@ -142,7 +142,7 @@ class InteStripBarplot extends Component {
         let resource = res.data.result_list[0],
           param_data = res.data.result_list[1].para_list;
         this.setState({ project_id: project_id });
-        this.barPlotYun(resource.return_data_path, param_data);
+        this.barPlotYun(resource.return_data_path, param_data, true);
       } else {
         message.warning(res.data.message);
       }
@@ -479,6 +479,7 @@ class InteStripBarplot extends Component {
 
     handleFetchPostJson(cloudApi.InteStripBarplot, params).then(res => {
       if (res.data.code === 2000) {
+        console.log(res.data);
         this.state.project_id = res.data.project_id;
         this.setState(
           {
@@ -546,7 +547,7 @@ class InteStripBarplot extends Component {
     setItem("InteStripBarplot", plotparams);
   };
 
-  barPlotYun = (path, param_data) => {
+  barPlotYun = (path, param_data, type) => {
     handleFetchPostJson("plot/strip_yun/", { yun_data_path: path }).then(
       res => {
         if (res.data.code === 2000) {
@@ -571,30 +572,32 @@ class InteStripBarplot extends Component {
             legendParam: legendParam
           };
 
-          for (let key in param_data) {
-            let value = param_data[key];
-            if (chartParam.hasOwnProperty(key)) {
-              param.chartParam[key] = value;
-            }
-            if (themeParam.hasOwnProperty(key)) {
-              param.themeParam[key] = value;
-            }
-            if (xaxisParam.hasOwnProperty(key)) {
-              param.xaxisParam[key] = value;
-            }
-            if (yaxisParam.hasOwnProperty(key)) {
-              param.yaxisParam[key] = value;
-            }
-            if (legendParam.hasOwnProperty(key)) {
-              param.legendParam[key] = value;
+          if (type) {
+            for (let key in param_data) {
+              let value = param_data[key];
+              if (chartParam.hasOwnProperty(key)) {
+                param.chartParam[key] = value;
+              }
+              if (themeParam.hasOwnProperty(key)) {
+                param.themeParam[key] = value;
+              }
+              if (xaxisParam.hasOwnProperty(key)) {
+                param.xaxisParam[key] = value;
+              }
+              if (yaxisParam.hasOwnProperty(key)) {
+                param.yaxisParam[key] = value;
+              }
+              if (legendParam.hasOwnProperty(key)) {
+                param.legendParam[key] = value;
+              }
             }
           }
 
           this.setState(
             {
               ...param,
-              tab: 1,
-              submitState: 1,
+              tab: type ? 1 : 0,
+              submitState: type ? 1 : 0,
               dataSource: data.data,
               columns: data.columns,
               plot_file_path: res.data.yun_data_path,
@@ -605,8 +608,10 @@ class InteStripBarplot extends Component {
               chartOpen: true
             },
             () => {
-              this.saveArg();
-              this.resizeChange("color_name");
+              if (type) {
+                this.saveArg();
+                this.resizeChange("color_name");
+              }
             }
           );
         }
@@ -1201,16 +1206,28 @@ class InteStripBarplot extends Component {
     );
   };
 
-  callBackFile = (obj, type) => {
+  callBackFile = (obj, type, originData) => {
     if (type == obj) {
       this.sampleFn();
     } else {
-      this.setState({
-        submitState: 0,
-        dataSource: obj.data,
-        columns: obj.columns,
-        plot_file_path: obj.file_save_path
-      });
+      if (type == "cloud") {
+        this.barPlotYun(obj.file_save_path, {}, false);
+      } else {
+        const dataSource_chart = dataConversion(
+          originData.plot_data.dataSource
+        );
+        this.setState({
+          submitState: 0,
+          dataSource: obj.data,
+          columns: obj.columns,
+          plot_file_path: originData.local_filepath,
+
+          dataSource_chart: dataSource_chart,
+          columns_chart: originData.plot_data.samples,
+          samples: originData.plot_data.columns,
+          eventsArr: originData.plot_data.columns
+        });
+      }
     }
   };
 
@@ -1296,6 +1313,7 @@ class InteStripBarplot extends Component {
               submitState={submitState}
               submitImg={this.submitImg}
               args={this.props.args}
+              uploadApi="plot/strip_local/"
             />
 
             <AdjustmentListContainer tab={tab}>

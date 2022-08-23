@@ -122,8 +122,7 @@ class StaticVolcano extends Component {
   componentDidMount() {
     if (getItem("StaticVolcano")) {
       this.setState({
-        ...getItem("StaticVolcano"),
-        updateState: 2
+        ...getItem("StaticVolcano")
       });
     } else {
       if (this.props.location.state) {
@@ -523,7 +522,8 @@ class StaticVolcano extends Component {
       xaxisState: false,
       yaxisState: false,
       legendState: false,
-      tab: 0
+      tab: 0,
+      updateState: 0
     });
   };
 

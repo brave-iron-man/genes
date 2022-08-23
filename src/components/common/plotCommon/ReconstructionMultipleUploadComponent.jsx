@@ -9,6 +9,7 @@ import { handleFetchPostJson, handleFetchGet } from "../../../request/request";
 import { getTokenFn } from "../analysisCommon/FormComponent";
 import api from "../../../fetch/fetch";
 import cloudApi from "../../../fetch/newCloudPlot";
+import { IconFontSymbol, IconFont } from "../IconFontComponent";
 import { storageFn } from "../../../utils/utils";
 import YunbeiCountContainer from "./YunbeiCountContainer";
 import "../../../style/pca3d";
@@ -146,7 +147,7 @@ class ReconstructionMultipleUploadComponent extends Component {
                       downdloadUrl2: res.data.map.data_path,
                       downdloadUrl3: res.data.list.data_path
                     });
-                  } else {
+                  } else if (res.data.link) {
                     this.setState({
                       downdloadUrl: res.data.link.data_path,
                       downdloadUrl2: res.data.node.data_path
@@ -322,7 +323,8 @@ class ReconstructionMultipleUploadComponent extends Component {
       titleNode,
       isSingle,
       children,
-      isModalTable
+      isModalTable,
+      isDelete
     } = this.props;
     return (
       <div
@@ -363,8 +365,19 @@ class ReconstructionMultipleUploadComponent extends Component {
                     className="upload-in"
                     style={
                       this.state[`isFontweight${index >= 1 ? index + 1 : ""}`]
-                        ? { color: "black", width: "180px" }
-                        : { width: "180px" }
+                        ? {
+                            color: "black",
+                            width:
+                              isDelete && isDelete.indexOf(index) != -1
+                                ? "160px"
+                                : "180px"
+                          }
+                        : {
+                            width:
+                              isDelete && isDelete.indexOf(index) != -1
+                                ? "160px"
+                                : "180px"
+                          }
                     }
                   />
                   <div
@@ -374,6 +387,22 @@ class ReconstructionMultipleUploadComponent extends Component {
                     <img src={require("../../../image/upload-icon.png")} />
                     <span>文件上传</span>
                   </div>
+                  {isDelete && isDelete.indexOf(index) != -1 && (
+                    <Tooltip placement="top" title="清空文件">
+                      <div onClick={() => this.props.clearFile(index)}>
+                        <IconFont
+                          icon="icon-delete"
+                          style={{
+                            fontSize: "18px",
+                            marginLeft: "10px",
+                            position: "relative",
+                            top: "5px",
+                            cursor: "pointer"
+                          }}
+                        />
+                      </div>
+                    </Tooltip>
+                  )}
                 </div>
                 {/* 上传方式 */}
                 <div
