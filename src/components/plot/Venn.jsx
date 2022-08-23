@@ -588,7 +588,8 @@ export default class Venn extends Component {
         fontColorState: this.state.fontColorState,
         fillColorState: this.state.fillColorState,
         num_fontcolorrgb: this.state.num_fontcolorrgb,
-        chartOpen: this.state.chartOpen
+        chartOpen: this.state.chartOpen,
+        plot_file_path: this.state.plot_file_path
       },
       noState: {
         fontIndex: this.fontIndex,
