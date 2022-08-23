@@ -1217,15 +1217,28 @@ export default class Pieplot extends Component {
     });
   });
 
-  callBackFile = (obj, type) => {
+  callBackFile = (obj, type, originData) => {
     if (type == obj) {
       this.sampleFn();
     } else {
+      let plot_data = [];
+      originData.show_data.forEach((item, index) => {
+        if (index > 0) {
+          let obj = {};
+          obj.name = item[0];
+          obj.y = Number(item[1]);
+          plot_data.push(obj);
+        }
+      });
+
       this.setState({
         submitState: 0,
         dataSource: obj.data,
         columns: obj.columns,
-        plot_file_path: obj.file_save_path
+        plot_file_path: obj.file_save_path,
+
+        series: plot_data,
+        otherSeries: plot_data
       });
     }
   };

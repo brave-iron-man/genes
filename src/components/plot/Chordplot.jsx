@@ -578,15 +578,32 @@ export default class Chordplot extends Component {
     });
   });
 
-  callBackFile = (obj, type) => {
+  callBackFile = (obj, type, originData) => {
     if (type == obj) {
       this.sampleFn();
     } else {
+      let plot_data = [];
+      originData.show_data.forEach((item, index) => {
+        if (index > 0) {
+          originData.show_data[0].forEach((data, i) => {
+            if (i > 0) {
+              let arr = [];
+              arr[0] = item[0];
+              arr[1] = data;
+              arr[2] = Number(item[i]);
+              plot_data.push(arr);
+            }
+          });
+        }
+      });
       this.setState({
         submitState: 0,
         data: obj.data,
         columns: obj.columns,
-        plot_file_path: obj.file_save_path
+        plot_file_path: obj.file_save_path,
+
+        series: plot_data,
+        otherSeries: plot_data
       });
     }
   };

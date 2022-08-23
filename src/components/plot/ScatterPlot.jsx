@@ -950,15 +950,49 @@ export default class Barplot extends PureComponent {
     });
   };
 
-  callBackFile = (obj, type) => {
+  callBackFile = (obj, type, originData) => {
     if (type == obj) {
       this.sampleFn();
     } else {
+      let plot_data = [],
+        group = [];
+      originData.show_data.forEach((item, index) => {
+        if (index > 0 && group.indexOf(item[0]) == -1) {
+          group.push(item[0]);
+        }
+      });
+      group.forEach(item => {
+        let obj = {};
+        obj.group = item;
+        obj.value = [];
+        plot_data.push(obj);
+      });
+      plot_data.forEach((data, i) => {
+        originData.show_data.forEach((item, index) => {
+          if (index > 0) {
+            if (data.group == item[0]) {
+              let arr = [];
+              arr[0] = Number(item[1]);
+              arr[1] = Number(item[2]);
+              data.value.push(arr);
+            }
+          }
+        });
+      });
+
+      let series = plotData(plot_data);
       this.setState({
         submitState: 0,
-        dataSource: obj.data,
+        data: obj.data,
         columns: obj.columns,
-        plot_file_path: obj.file_save_path
+        plot_file_path: obj.file_save_path,
+
+        otherSeries: [...series.data],
+        otherLegend: [...series.legend],
+        otherColor: [...series.color],
+        series: [...series.data],
+        legend: [...series.legend],
+        color: [...series.color]
       });
     }
   };
