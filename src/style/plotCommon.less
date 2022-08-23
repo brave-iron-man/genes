@@ -835,7 +835,6 @@ table {
       .flex-align;
       margin-top: 20px;
       padding-bottom: 15px;
-      // border-bottom: @borderdashed204;
     }
 
     .chart-color-item1,
@@ -855,6 +854,37 @@ table {
     .chart-common-plot {
       padding: 0 !important;
       margin-top: 30px;
+    }
+
+    .right-gene-list-container {
+      width: 200px;
+      height: 168px;
+      border-radius: 2px;
+      border: 1px solid #cccccc;
+      padding: 10px;
+      font-size: 16px;
+      overflow-y: auto;
+      div {
+        display: flex;
+        align-items: center;
+        span {
+          display: inline-block;
+          height: 30px;
+          line-height: 30px;
+        }
+        span:nth-child(1) {
+          width: 150px;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          display: -webkit-box;
+          opacity: 0.8;
+        }
+        span:nth-child(2) {
+          i {
+            cursor: pointer;
+          }
+        }
+      }
     }
 
     .other-class-radio {

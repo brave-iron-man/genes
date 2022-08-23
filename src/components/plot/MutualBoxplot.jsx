@@ -879,16 +879,32 @@ export default class MutualBoxplot extends Component {
     });
   });
 
-  callBackFile = (obj, type) => {
+  callBackFile = (obj, type, originData) => {
     if (type == obj) {
       this.sampleFn();
     } else {
+      let header_data = [],
+        box_data = [];
+      originData.show_data[0].forEach((item, index) => {
+        header_data.push(item);
+        box_data.push([]);
+        originData.show_data.forEach((data, i) => {
+          if (i > 0) {
+            box_data[index].push(data[index]);
+          }
+        });
+      });
       this.setState({
         submitState: 0,
         dataSource: obj.data,
         columns: obj.columns,
-        plot_file_path: obj.file_save_path
+        plot_file_path: obj.file_save_path,
+
+        echartsData: box_data,
+        echartsLabel: header_data
       });
+      otherEchartsData = box_data;
+      otherEchartsLabel = header_data;
     }
   };
 

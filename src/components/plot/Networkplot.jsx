@@ -616,7 +616,24 @@ export default class Networkplot extends Component {
     });
   });
 
-  callBackFile = (obj, type) => {
+  findMost = arr => {
+    if (!arr.length) return;
+    if (arr.length === 1) return 1;
+    let res = {};
+    let maxName,
+      maxNum = 0;
+    // 遍历数组
+    arr.forEach(item => {
+      res[item] ? (res[item] += 1) : (res[item] = 1);
+      if (res[item] > maxNum) {
+        maxName = item;
+        maxNum = res[item];
+      }
+    });
+    return maxName;
+  };
+
+  callBackFile = (obj, type, originData) => {
     if (type == obj) {
       this.sampleFn();
     } else {
@@ -624,7 +641,11 @@ export default class Networkplot extends Component {
         submitState: 0,
         dataSource: obj.data,
         columns: obj.columns,
-        plot_file_path: obj.file_save_path
+        plot_file_path: obj.file_save_path,
+
+        max_key: this.findMost(originData.show_data.flat(Infinity)),
+        series: originData.show_data,
+        otherSeries: originData.show_data
       });
     }
   };

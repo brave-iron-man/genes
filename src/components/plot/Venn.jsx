@@ -357,6 +357,7 @@ export default class Venn extends Component {
         res.data.plot_data.forEach(val => {
           arr.push(val.name);
         });
+
         this.setState(
           {
             submitState: 0,
@@ -657,15 +658,40 @@ export default class Venn extends Component {
     }
   };
 
-  callBackFile = (obj, type) => {
+  callBackFile = (obj, type, originData) => {
     if (type == obj) {
       this.sampleFn();
     } else {
+      let plot_data = [];
+      originData.show_data[0].forEach((item, index) => {
+        let obj = {};
+        obj.name = item;
+        obj.data = [];
+        originData.show_data.forEach((data, i) => {
+          if (i > 0) {
+            obj.data.push(data[index]);
+          }
+        });
+        plot_data.push(obj);
+      });
+
+      var arr = [];
+      plot_data.forEach(val => {
+        arr.push(val.name);
+      });
+
       this.setState({
         submitState: 0,
-        dataSource: obj.data,
+        data: obj.data,
         columns: obj.columns,
-        plot_file_path: obj.file_save_path
+        plot_file_path: obj.file_save_path,
+
+        labelArr: arr,
+        labelOtherArr: arr,
+        series: plot_data,
+        otherSeries: plot_data,
+        labelName: plot_data[0].name,
+        labelFill: plot_data[0].name
       });
     }
   };

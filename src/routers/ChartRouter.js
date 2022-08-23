@@ -269,9 +269,7 @@ const AsyncNetHeatmap = asyncComponent(() =>
 const AsyncTrendAnalysis = asyncComponent(() =>
   import("../components/plot/TrendAnalysis")
 );
-const AsyncGSEA = asyncComponent(() =>
-  import("../components/plot/GSEA")
-);
+const AsyncGSEA = asyncComponent(() => import("../components/plot/GSEA"));
 
 const AsyncLineRegPlot = asyncComponent(() =>
   import("../components/plot/LineRegPlot")
@@ -358,6 +356,9 @@ const AsyncGOEnrichFactor = asyncComponent(() =>
   import("../components/plot/GOEnrichFactor")
 );
 const AsyncDiffExp = asyncComponent(() => import("../components/plot/DiffExp"));
+const AsyncStaticVolcano = asyncComponent(() =>
+  import("../components/plot/StaticVolcano")
+);
 
 class ChartRouter extends React.Component {
   render() {
@@ -588,9 +589,12 @@ class ChartRouter extends React.Component {
           component={AsyncSpeciesCircos}
         />
         <Route exact path="/chart/NetHeatmap" component={AsyncNetHeatmap} />
-        <Route exact path="/chart/TrendAnalysis" component={AsyncTrendAnalysis} />
+        <Route
+          exact
+          path="/chart/TrendAnalysis"
+          component={AsyncTrendAnalysis}
+        />
         <Route exact path="/chart/GSEA" component={AsyncGSEA} />
-        
 
         <Route exact path="/chart/RingPlot" component={AsyncRingPlot} />
         <Route
@@ -688,6 +692,11 @@ class ChartRouter extends React.Component {
           component={AsyncGOEnrichFactor}
         />
         <Route exact path="/chart/DiffExp" component={AsyncDiffExp} />
+        <Route
+          exact
+          path="/chart/StaticVolcano"
+          component={AsyncStaticVolcano}
+        />
       </Switch>
     );
   }

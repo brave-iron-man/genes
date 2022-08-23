@@ -42,6 +42,7 @@ import api from "../../fetch/fetch";
 import cloudApi from "../../fetch/newCloudPlot";
 import $ from "jquery";
 import "../../style/barplot";
+import { interpolateMagma } from "d3";
 
 const { Option } = Select;
 Exporting(Highcharts);
@@ -1348,15 +1349,50 @@ export default class Barplot extends Component {
     });
   }, 800);
 
-  callBackFile = (obj, type) => {
+  callBackFile = (obj, type, originData) => {
     if (type == obj) {
       this.sampleFn();
     } else {
+      let plot_data = {
+        category: [],
+        serials: []
+      };
+      originData.show_data[0].forEach((item, index) => {
+        if (index > 0) {
+          plot_data.category.push(item);
+        }
+      });
+      originData.show_data.forEach((item, index) => {
+        if (index > 0) {
+          let obj = {};
+          obj.name = item[0];
+          obj.data = [];
+          plot_data.serials.push(obj);
+        }
+      });
+
+      plot_data.serials.forEach(item => {
+        originData.show_data.forEach((data, index) => {
+          if (index > 0) {
+            if (data[0] == item.name) {
+              data.splice(1, data.length - 1).forEach(d => {
+                item.data.push(Number(d));
+              });
+            }
+          }
+        });
+      });
+
       this.setState({
         submitState: 0,
         data: obj.data,
         columns: obj.columns,
-        plot_file_path: obj.file_save_path
+        plot_file_path: obj.file_save_path,
+
+        series: plot_data.serials,
+        otherSeries: plot_data.serials,
+        categories: plot_data.category,
+        otherCategories: plot_data.category
       });
     }
   };
