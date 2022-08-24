@@ -12,6 +12,7 @@ if (process.env.NODE_ENV === "development") {
   // baseURL = "https://www.genescloud.cn:8888/api/v1/";
   // baseURL = "https://www.genescloud.cn/api/v1/";
   //baseURL = "http://47.103.176.40:9999/api/v1/";
+  // baseURL = "https://debug.genescloud.cn/api/v1/";
   baseURL = "https://develop.genescloud.cn/api/v1/";
   loginRedirect =
     "https%3A%2F%2Fwww.genescloud.cn%3A9090%2Fdummy%2Fweb%2FwxLogin";
@@ -25,10 +26,10 @@ if (process.env.NODE_ENV === "development") {
 
 const instance = axios.create({
   baseURL,
-  headers: REQUEST_HEADERS
+  headers: REQUEST_HEADERS,
 });
 const cacheMap = new Map();
-const wrapperAdapter = adapter => config => {
+const wrapperAdapter = (adapter) => (config) => {
   const cache = config.cache || false;
   if (cache && cacheMap.has(config.url)) {
     return new Promise((resolve, reject) => {
@@ -40,7 +41,7 @@ const wrapperAdapter = adapter => config => {
 
 // 请求拦截
 instance.interceptors.request.use(
-  config => {
+  (config) => {
     config.params = { ...config.params };
     config.headers["Authorization"] = storageFn("token")
       ? "Bearer " + storageFn("token")
@@ -53,14 +54,14 @@ instance.interceptors.request.use(
     config.adapter = wrapperAdapter(config.adapter); // 包装请求处理方法在请求之前查看缓存
     return config;
   },
-  error => {
+  (error) => {
     Promise.reject(error);
   }
 );
 
 // 响应拦截
 instance.interceptors.response.use(
-  response => {
+  (response) => {
     if (response.config.cache) {
       const cacheKey = response.config.url; // 使用缓存 根据请求地址 忽略参数
       cacheMap.set(cacheKey, response);
@@ -76,7 +77,7 @@ instance.interceptors.response.use(
     }
     return response;
   },
-  error => {
+  (error) => {
     // token失效
     if (error.response) {
       if (
@@ -89,12 +90,12 @@ instance.interceptors.response.use(
         storageDel("plot");
 
         history.push({
-          pathname: "/login"
+          pathname: "/login",
         });
       } else if (error.response.status === 500) {
       } else if (error.response.status === 404) {
         history.push({
-          pathname: "/sportContainer"
+          pathname: "/sportContainer",
         });
       }
       // 返回 response 里的错误信息
@@ -120,5 +121,5 @@ export default {
     return instance.delete(...options);
   },
   loginRedirect,
-  bindRedirect
+  bindRedirect,
 };

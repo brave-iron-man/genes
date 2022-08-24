@@ -44,6 +44,7 @@ const { Panel } = Collapse;
 let timerInput = null;
 
 const subclusterRe = /^(([1][0-9]?)|[1-9]|20)?$/;
+const xangleRe = /^\d|[0-3]\d{1,2}$/;
 
 const clusteringdArr = [
   {
@@ -71,6 +72,7 @@ const distanceArr = [
 ];
 const blurValueObj = {
   subcluster: 9,
+  xangle: 90,
 };
 const scaleArr = [
   {
@@ -157,10 +159,6 @@ let states = {
   plotImg: "",
   downloadUrl: {},
 
-  specSelect: [],
-  specSelectList: [],
-  relationVisible: false,
-
   activeKey: [],
   clustering_method: "complete", //聚类算法
   clustering_distance: "euclidean", //距离算法
@@ -170,12 +168,16 @@ let states = {
   linetype: "solid", //线条类型
   linecolor: "#0000FF", // 线条颜色
   xtitlefont: "Arial", //x轴字体
-  xtitlesize: "15", //x轴字号
+  xtitlesize: 15, //x轴字号
   xtitlecolor: "#000000", //x轴颜色
-  xangle: "90", //x轴字体旋转角度
+  xangle: 90, //x轴字体旋转角度
+  ytitlefont: "Arial",
+  ytitlesize: 15,
+  ytitlecolor: "#000000",
+  ytitle: "",
 };
 
-export default class CirHeatmap extends Component {
+export default class TrendAnalysis extends Component {
   state = {
     tab: 0,
     loading: false,
@@ -185,8 +187,6 @@ export default class CirHeatmap extends Component {
     plot_file_path2: "",
     plot_file_path3: "",
     updateTxt: "更新绘图",
-    tableVisible: false,
-    multiTableActive: 0,
 
     ...JSON.parse(JSON.stringify(states)),
   };
@@ -242,6 +242,15 @@ export default class CirHeatmap extends Component {
           "#xSet-trendAnlysis-border-color",
           "trendXSet",
           "xtitlecolor"
+        );
+      });
+    }
+    if (key.includes("trendYSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#ySet-trendAnlysis-border-color",
+          "trendYSet",
+          "ytitlecolor"
         );
       });
     }
@@ -353,7 +362,7 @@ export default class CirHeatmap extends Component {
 
   // 提交分析
   submitImg = () => {
-    const { loading, plot_file_path, plot_file_path1, plot_file_path2 } =
+    const { loading, plot_file_path, plot_file_path2, plot_file_path3 } =
       this.state;
     if (loading) {
       return;
@@ -362,19 +371,16 @@ export default class CirHeatmap extends Component {
       return;
     }
 
-    let params = this.saveArg();
-    if (!params.spec_select.length) {
-      message.warning("关联节点至少选中一个！");
-      return;
-    }
-
     this.setState({
       submitState: 2,
     });
     handleFetchPostJson(cloudApi.TrendAnalysis, {
-      spec_file: plot_file_path,
-      env_file: plot_file_path2,
-      plot_param: params,
+      fpkm: plot_file_path,
+      list: plot_file_path3,
+      map: plot_file_path2,
+      plot_param: {
+        ...this.saveArg(),
+      },
     })
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -383,12 +389,18 @@ export default class CirHeatmap extends Component {
           this.setState({
             submitState: 1,
           });
+          // obj = {
+          //   updateState: 0,
+          //   project_id: data.project_id,
+          // };
         } else {
           message.error(data.message);
         }
         this.setState(
           {
+            // ...obj,
             loading: false,
+            // submitState: data.code === 2000 ? 1 : 0,
           },
           () => {
             if (data.code === 2000) {
@@ -414,10 +426,10 @@ export default class CirHeatmap extends Component {
     const { project_id, loading } = this.state;
     if (!project_id || loading) return;
     let params = this.saveArg();
-    if (!params.spec_select.length) {
-      message.warning("关联节点至少选中一个！");
-      return;
-    }
+    // if (!params.spec_select.length) {
+    //   message.warning("关联节点至少选中一个！");
+    //   return;
+    // }
 
     this.setState({
       updateState: 1,
@@ -502,43 +514,45 @@ export default class CirHeatmap extends Component {
     });
   };
 
-  clickChange = (key, value, type, inputValue) => {
-    console.log(key, value, type);
-    let obj = {};
-    let { specSelect, specSelectList } = this.state;
+  // clickChange = (key, value, type, inputValue) => {
+  //   console.log(key, value, type);
+  //   let obj = {};
+  //   let { specSelect, specSelectList } = this.state;
 
-    if (type === "specSelect" || type === "specSelectList") {
-      this.state[type][key].checked = !value;
-      obj[type] = this.state[type];
-    } else if (key === "del") {
-      specSelect = specSelect.filter((item) => item.checked === false);
-      obj.specSelect = specSelect;
-    } else if (key === "plus") {
-      obj.relationVisible = true;
-    } else if (key === "relationVisible") {
-      obj[key] = value;
-      if (type === "ok") {
-        let arr = specSelectList.filter((item) => item.checked === true);
-        console.log(arr);
-        console.log(specSelect);
-        specSelect.push({
-          group: inputValue,
-          checked: true,
-          children: arr,
-        });
-        obj.specSelect = specSelect;
-      }
-      specSelectList.forEach((item) => {
-        item.checked = false;
-      });
-      obj.specSelectList = specSelectList;
-    }
-    this.setState(obj);
-  };
+  //   if (type === "specSelect" || type === "specSelectList") {
+  //     this.state[type][key].checked = !value;
+  //     obj[type] = this.state[type];
+  //   } else if (key === "del") {
+  //     specSelect = specSelect.filter((item) => item.checked === false);
+  //     obj.specSelect = specSelect;
+  //   } else if (key === "plus") {
+  //     obj.relationVisible = true;
+  //   } else if (key === "relationVisible") {
+  //     obj[key] = value;
+  //     if (type === "ok") {
+  //       let arr = specSelectList.filter((item) => item.checked === true);
+  //       console.log(arr);
+  //       console.log(specSelect);
+  //       specSelect.push({
+  //         group: inputValue,
+  //         checked: true,
+  //         children: arr,
+  //       });
+  //       obj.specSelect = specSelect;
+  //     }
+  //     specSelectList.forEach((item) => {
+  //       item.checked = false;
+  //     });
+  //     obj.specSelectList = specSelectList;
+  //   }
+  //   this.setState(obj);
+  // };
 
   inputChange = (value, name) => {
     if (name === "subcluster") {
       if (!subclusterRe.test(value)) return;
+    } else if (name === "xangle") {
+      if (!xangleRe.test(value)) return;
     }
     this.setState({
       [name]: value,
@@ -552,28 +566,8 @@ export default class CirHeatmap extends Component {
     ) {
       value = blurValueObj[key];
     } else if (
-      key === "axis_label_size" &&
-      !(value && axislabelsizeRe.test(value) && value > 4)
-    ) {
-      value = blurValueObj[key];
-    } else if (
-      key === "diag_label_size" &&
-      !(value && axislabelsizeRe.test(value) && value > 4)
-    ) {
-      value = blurValueObj[key];
-    } else if (
-      key === "link_label_size" &&
-      !(value && axislabelsizeRe.test(value) && value > 4)
-    ) {
-      value = blurValueObj[key];
-    } else if (
-      (key === "link_size_min" || key === "link_size_max") &&
-      !(value && linksizeRe.test(value) && value >= 0.5 && value <= 10)
-    ) {
-      value = blurValueObj[key];
-    } else if (
-      key === "diag_label_angle" &&
-      !(value && diagangleRe.test(value) && -90 <= value && value <= 90)
+      key === "xangle" &&
+      !(value && xangleRe.test(value) && value < 361)
     ) {
       value = blurValueObj[key];
     }
@@ -617,6 +611,9 @@ export default class CirHeatmap extends Component {
       loading,
       iconArr,
       plot_file_path,
+      plot_file_path2,
+      plot_file_path3,
+
       plotImg,
       submitState,
       updateState,
@@ -628,42 +625,16 @@ export default class CirHeatmap extends Component {
       tableVisible,
       columns2,
       dataSource2,
+      columns3,
+      dataSource3,
       uploadState1,
       activeKey,
 
       ...other
     } = this.state;
-    let spec_select = [];
-    let arr = other.specSelect.filter((item) => item.checked === true);
-    arr.forEach((item) => {
-      let obj = {
-        name: item.group,
-        values: [],
-      };
-      item.children.forEach((value) => {
-        obj.values.push(value.label);
-      });
-      spec_select.push(obj);
-    });
-
-    let obj = {};
-    let keys = [
-      "sig_thres_size",
-      "axis_label_size",
-      "diag_label_size",
-      "diag_label_angle",
-      "link_size_min",
-      "link_size_max",
-      "link_label_size",
-    ];
-    keys.forEach((item) => {
-      obj[item] = Number(other[item]);
-    });
 
     return {
       ...other,
-      ...obj,
-      spec_select,
     };
   };
 
@@ -703,11 +674,8 @@ export default class CirHeatmap extends Component {
       plot_file_path2,
       plot_file_path3,
       plotImg,
-      updateTxt,
+
       submitState,
-      specSelect,
-      specSelectList,
-      relationVisible,
 
       dataSource3,
       dataSource2,
@@ -730,6 +698,10 @@ export default class CirHeatmap extends Component {
       xtitlesize,
       xtitlecolor,
       xangle,
+      ytitlefont,
+      ytitlesize,
+      ytitlecolor,
+      ytitle,
     } = this.state;
     return (
       <div className="plot">
@@ -1067,7 +1039,81 @@ export default class CirHeatmap extends Component {
                   style={{
                     paddingTop: 0,
                   }}
-                ></Panel>
+                >
+                  <div className="trendAnalysis-self-title">标题样式</div>
+                  <InputAddonComponent
+                    labelName="标题"
+                    value={ytitle}
+                    inputAddonStyle={{
+                      paddingLeft: 15,
+                      marginTop: 15,
+                      marginBottom: 20,
+                    }}
+                    inputStyle={{
+                      width: 210,
+                      marginLeft: -5,
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                    }}
+                    placeholder="请输入y轴标题"
+                    onChange={(e) => this.inputChange(e.target.value, "ytitle")}
+                  />
+                  <div className="trendAnalysis-self-title">标签样式</div>
+                  <FontSizeComponent
+                    labeltitle="字体"
+                    sizeValue={ytitlesize}
+                    familyValue={ytitlefont}
+                    familyArr={familyArr}
+                    sizeArr={fontSizeStaticArr}
+                    selectChange={(value, type) => {
+                      let font = type === "size" ? "ytitlesize" : "ytitlefont";
+                      this.selectChange(value, font, "trendYSet");
+                    }}
+                    fontStyle={{
+                      paddingLeft: 10,
+                      marginTop: 15,
+                    }}
+                    labelNameOtherStyle={{
+                      paddingLeft: 10,
+                      paddingTop: 4,
+                      display: "block",
+                      width: 70,
+                      marginRight: 10,
+                      marginLeft: -5,
+                    }}
+                    selectFontStyle={{
+                      marginLeft: 10,
+                      width: 135,
+                      marginRight: 10,
+                      marginBottom: 20,
+                    }}
+                    selectSizeStyle={{
+                      width: 65,
+                    }}
+                  />
+                  <CustomColorComponent
+                    labelName="颜色"
+                    colorBg={ytitlecolor}
+                    colorClass="ySet-trendAnlysis-border-color"
+                    customColorStyle={{
+                      marginTop: 0,
+                      marginBottom: 0,
+                      paddingLeft: 15,
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 0,
+                    }}
+                    customTemplatStyle={{
+                      width: 210,
+                      marginLeft: -5,
+                      background: "#fff",
+                    }}
+                  />
+                </Panel>
               </Collapse>
             </AdjustmentContainer>
           </div>

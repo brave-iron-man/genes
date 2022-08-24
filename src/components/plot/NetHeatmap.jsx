@@ -262,7 +262,7 @@ let states = {
   activeKey: [], //控制图表调整分组的开关
   activeKey1: ["1"],
 };
-export default class CirHeatmap extends Component {
+export default class NetHeatmap extends Component {
   state = {
     tab: 0,
     loading: false,
@@ -476,10 +476,10 @@ export default class CirHeatmap extends Component {
     }
 
     let params = this.saveArg();
-    if (!params.spec_select.length) {
-      message.warning("关联节点至少选中一个！");
-      return;
-    }
+    // if (!params.spec_select.length) {
+    //   message.warning("关联节点至少选中一个！");
+    //   return;
+    // }
 
     this.setState({
       submitState: 2,
@@ -799,23 +799,23 @@ export default class CirHeatmap extends Component {
       // });
 
       let specSelect = [
-        {
-          group: "node",
-          checked: true,
-          children: [],
-        },
+        // {
+        //   group: "node",
+        //   checked: true,
+        //   children: [],
+        // },
       ];
       let specSelectList = [];
 
-      obj.columns.slice(1).forEach((item) => {
-        specSelectList.push({
-          label: item.title,
-          checked: false,
-        });
-        specSelect[0].children.push({
-          label: item.title,
-        });
-      });
+      // obj.columns.slice(1).forEach((item) => {
+      //   specSelectList.push({
+      //     label: item.title,
+      //     checked: false,
+      //   });
+      //   specSelect[0].children.push({
+      //     label: item.title,
+      //   });
+      // });
 
       if (index == 0) {
         states = {
