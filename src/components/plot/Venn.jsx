@@ -664,23 +664,25 @@ export default class Venn extends Component {
       this.sampleFn();
     } else {
       let plot_data = [];
-      originData.show_data[0].forEach((item, index) => {
+      originData.show_data[0].forEach(item => {
         let obj = {};
         obj.name = item;
         obj.data = [];
+        plot_data.push(obj);
+      });
+
+      plot_data.forEach((item, index) => {
         originData.show_data.forEach((data, i) => {
           if (i > 0) {
-            obj.data.push(data[index]);
+            item.data.push(data[index] == undefined ? "" : data[index]);
           }
         });
-        plot_data.push(obj);
       });
 
       var arr = [];
       plot_data.forEach(val => {
         arr.push(val.name);
       });
-
       this.setState({
         submitState: 0,
         data: obj.data,
