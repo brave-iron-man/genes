@@ -323,7 +323,7 @@ export default class Venn extends Component {
         let params = {
           tab: 1,
           submitState: 1,
-          series: res.data.plot_data.serials
+          series: res.data.plot_data
         };
         param_data.forEach(item => {
           params[item.en_name] = item.value;
