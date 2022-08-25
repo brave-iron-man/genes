@@ -131,7 +131,10 @@ class ReconstructionMultipleUploadComponent extends Component {
     });
   };
 
-  fileTab = (index, type) => {
+  fileTab = (index, type, tips) => {
+    if (tips) {
+      return false;
+    }
     this.setState({
       [`fileState${index >= 1 ? index + 1 : ""}`]: type,
       [`select${index >= 1 ? index + 1 : ""}`]: false
@@ -283,7 +286,8 @@ class ReconstructionMultipleUploadComponent extends Component {
       onCancel,
       isToBottom,
       toBottomArr,
-      bottomNumber
+      bottomNumber,
+      isVisable
     } = this.props;
     return (
       <div
@@ -299,7 +303,11 @@ class ReconstructionMultipleUploadComponent extends Component {
             <div
               style={
                 isToBottom && toBottomArr && toBottomArr.indexOf(index) !== -1
-                  ? { height: "80px", marginTop: `${bottomNumber}px` }
+                  ? {
+                      height: "80px",
+                      marginTop: `${bottomNumber}px`,
+                      display: isVisable
+                    }
                   : { height: "80px" }
               }
               key={index}
@@ -418,10 +426,26 @@ class ReconstructionMultipleUploadComponent extends Component {
                     </div>
                     {/* 云端文件 */}
                     <div
-                      onClick={() => this.fileTab(index, "cloud")}
+                      onClick={() =>
+                        this.fileTab(
+                          index,
+                          "cloud",
+                          isToBottom &&
+                            toBottomArr &&
+                            toBottomArr.indexOf(index) !== -1 &&
+                            true
+                        )
+                      }
                       className={`cloud-box${
                         storageFn("token") ? " cloud-hover" : " not-allowed"
                       }`}
+                      style={
+                        isToBottom &&
+                        toBottomArr &&
+                        toBottomArr.indexOf(index) !== -1 && {
+                          cursor: "not-allowed"
+                        }
+                      }
                     >
                       <div
                         className={`cloud${
@@ -446,8 +470,24 @@ class ReconstructionMultipleUploadComponent extends Component {
                     </div>
                     {/* 示例文件 */}
                     <div
-                      onClick={() => this.fileTab(index, "sample")}
+                      onClick={() =>
+                        this.fileTab(
+                          index,
+                          "sample",
+                          isToBottom &&
+                            toBottomArr &&
+                            toBottomArr.indexOf(index) !== -1 &&
+                            true
+                        )
+                      }
                       className="example-box"
+                      style={
+                        isToBottom &&
+                        toBottomArr &&
+                        toBottomArr.indexOf(index) !== -1 && {
+                          cursor: "not-allowed"
+                        }
+                      }
                     >
                       <div
                         className={`example${
