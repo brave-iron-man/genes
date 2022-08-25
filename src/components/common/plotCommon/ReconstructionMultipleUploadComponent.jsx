@@ -287,7 +287,7 @@ class ReconstructionMultipleUploadComponent extends Component {
       isToBottom,
       toBottomArr,
       bottomNumber,
-      isVisable
+      isShow
     } = this.props;
     return (
       <div
@@ -306,7 +306,7 @@ class ReconstructionMultipleUploadComponent extends Component {
                   ? {
                       height: "80px",
                       marginTop: `${bottomNumber}px`,
-                      display: isVisable ? true : false
+                      display: isShow ? "block" : "none"
                     }
                   : { height: "80px" }
               }
