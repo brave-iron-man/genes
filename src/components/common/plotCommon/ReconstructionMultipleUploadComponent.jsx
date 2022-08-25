@@ -279,7 +279,8 @@ class ReconstructionMultipleUploadComponent extends Component {
       isSingle,
       children,
       isModalTable,
-      isDelete
+      isDelete,
+      onCancel
     } = this.props;
     return (
       <div

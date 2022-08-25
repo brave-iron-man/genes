@@ -365,15 +365,16 @@ class PPIPlot extends Component {
     window.location.href = this.state.download_obj[value];
   };
 
-  callBackFile = (obj, type) => {
+  callBackFile = (obj, type, index) => {
+    let number = index >= 1 ? index + 1 : "";
     if (type == obj) {
       this.sampleFn();
     } else {
       this.setState({
         submitState: 0,
-        data: obj.data,
-        columns: obj.columns,
-        plot_file_path: obj.file_save_path
+        [`data${number}`]: obj.data,
+        [`columns${number}`]: obj.columns,
+        [`plot_file_path${number}`]: obj.file_save_path
       });
     }
   };
