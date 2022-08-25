@@ -306,7 +306,7 @@ class ReconstructionMultipleUploadComponent extends Component {
                   ? {
                       height: "80px",
                       marginTop: `${bottomNumber}px`,
-                      display: isVisable
+                      display: isVisable ? true : false
                     }
                   : { height: "80px" }
               }
