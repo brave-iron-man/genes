@@ -442,9 +442,11 @@ class ReconstructionMultipleUploadComponent extends Component {
                       style={
                         isToBottom &&
                         toBottomArr &&
-                        toBottomArr.indexOf(index) !== -1 && {
-                          cursor: "not-allowed"
-                        }
+                        toBottomArr.indexOf(index) !== -1
+                          ? {
+                              cursor: "not-allowed"
+                            }
+                          : {}
                       }
                     >
                       <div
@@ -484,9 +486,11 @@ class ReconstructionMultipleUploadComponent extends Component {
                       style={
                         isToBottom &&
                         toBottomArr &&
-                        toBottomArr.indexOf(index) !== -1 && {
-                          cursor: "not-allowed"
-                        }
+                        toBottomArr.indexOf(index) !== -1
+                          ? {
+                              cursor: "not-allowed"
+                            }
+                          : {}
                       }
                     >
                       <div
