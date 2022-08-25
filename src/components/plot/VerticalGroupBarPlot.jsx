@@ -344,7 +344,7 @@ class VerticalGroupBarPlot extends Component {
         });
         this.setState(
           {
-            width: clientWidth * 0.9 + margin.right,
+            width: clientWidth * 0.85 + margin.right,
             height:
               chart_columns.length + groupArr.length < 20
                 ? clientHeight * 0.95

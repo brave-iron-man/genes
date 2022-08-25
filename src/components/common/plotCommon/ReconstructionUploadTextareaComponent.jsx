@@ -5,7 +5,6 @@ import { getShowTableResponse } from "../../../utils/getShowTable";
 import { handleFetchPostJson, handleFetchGet } from "../../../request/request";
 import { getTokenFn } from "../analysisCommon/FormComponent";
 import { storageFn } from "../../../utils/utils";
-import cloudApi from "../../../fetch/newCloudPlot";
 import YunbeiCountContainer from "./YunbeiCountContainer";
 const { TextArea } = Input;
 
@@ -39,24 +38,16 @@ class ReconstructionUploadTextareaComponent extends Component {
   }
 
   componentDidMount() {
-    handleFetchGet(cloudApi[location.pathname.split("/")[2]]).then(res => {
-      if (res.data.code === 2000 || res.status == 200) {
-        if (res.data.show_data) {
-          if (res.data.path) {
-            this.setState({
-              downdloadUrl: res.data.path
-            });
-          } else {
-            this.setState({
-              downdloadUrl: res.data.show_data.path
-            });
-          }
-        } else {
-          this.setState({
-            downdloadUrl: res.data.input_demo.path
-          });
-        }
+    handleFetchGet(
+      `plottool/down_file/${location.pathname.split("/")[2]}`
+    ).then(res => {
+      let obj = { downdloadUrl: "" };
+      if (res.data.code == 2000) {
+        obj.downdloadUrl = res.data.sample_url[0];
       }
+      this.setState({
+        ...obj
+      });
     });
   }
 

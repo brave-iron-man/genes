@@ -8,7 +8,6 @@ import {
 import { handleFetchPostJson, handleFetchGet } from "../../../request/request";
 import { getTokenFn } from "../analysisCommon/FormComponent";
 import api from "../../../fetch/fetch";
-import cloudApi from "../../../fetch/newCloudPlot";
 import { IconFontSymbol, IconFont } from "../IconFontComponent";
 import { storageFn } from "../../../utils/utils";
 import YunbeiCountContainer from "./YunbeiCountContainer";
@@ -99,66 +98,22 @@ class ReconstructionMultipleUploadComponent extends Component {
   };
 
   componentDidMount() {
-    handleFetchGet(cloudApi[location.pathname.split("/")[2]]).then(res => {
-      if (res.data.code === 2000) {
-        if (res.data.group) {
-          this.setState({
-            downdloadUrl: res.data.data && res.data.data.data_path,
-            downdloadUrl2: res.data.factor
-              ? res.data.factor.factor_path
-              : res.data.group.group_path,
-            downdloadUrl3: res.data.group && res.data.group.group_path
-          });
-        } else {
-          if (res.data.data) {
-            if (res.data.factor) {
-              this.setState({
-                downdloadUrl: res.data.data && res.data.data.data_path,
-                downdloadUrl2: res.data.factor && res.data.factor.factor_path
-              });
-            } else {
-              this.setState({
-                downdloadUrl: res.data.data.data_path
-              });
-            }
+    handleFetchGet(
+      `plottool/down_file/${location.pathname.split("/")[2]}`
+    ).then(res => {
+      let obj = { downdloadUrl: "", downdloadUrl2: "", downdloadUrl3: "" };
+      if (res.data.code == 2000) {
+        res.data.sample_url.forEach((item, index) => {
+          if (index == 0) {
+            obj.downdloadUrl = item;
           } else {
-            if (res.data.annotation_data) {
-              this.setState({
-                downdloadUrl: res.data.annotation_data.data_path,
-                downdloadUrl2: res.data.genelist_data.data_path
-              });
-            } else {
-              if (res.data.contrast_file) {
-                this.setState({
-                  downdloadUrl: res.data.contrast_file.data_path,
-                  downdloadUrl2: res.data.input_file.data_path,
-                  downdloadUrl3: res.data.map_file.data_path
-                });
-              } else {
-                if (res.data.spec_data) {
-                  this.setState({
-                    downdloadUrl: res.data.spec_data.data_path,
-                    downdloadUrl2: res.data.env_data.data_path
-                  });
-                } else {
-                  if (res.data.fpkm) {
-                    this.setState({
-                      downdloadUrl: res.data.fpkm.data_path,
-                      downdloadUrl2: res.data.map.data_path,
-                      downdloadUrl3: res.data.list.data_path
-                    });
-                  } else if (res.data.link) {
-                    this.setState({
-                      downdloadUrl: res.data.link.data_path,
-                      downdloadUrl2: res.data.node.data_path
-                    });
-                  }
-                }
-              }
-            }
+            obj[`downdloadUrl${index + 1}`] = item;
           }
-        }
+        });
       }
+      this.setState({
+        ...obj
+      });
     });
   }
 

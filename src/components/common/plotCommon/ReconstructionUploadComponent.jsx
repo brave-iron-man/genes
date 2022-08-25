@@ -10,7 +10,6 @@ import { IconFontSymbol } from "../IconFontComponent";
 import { getTokenFn } from "../analysisCommon/FormComponent";
 import { dataReorganization } from "../../../utils/tableMethods";
 import { storageFn } from "../../../utils/utils";
-import cloudApi from "../../../fetch/newCloudPlot";
 import api from "../../../fetch/fetch";
 import "../../../style/plotComponent";
 
@@ -44,48 +43,16 @@ class ReconstructionUploadComponent extends Component {
   }
 
   componentDidMount() {
-    handleFetchGet(cloudApi[location.pathname.split("/")[2]]).then(res => {
-      if (res.data.code === 2000 || res.status == 200) {
-        if (res.data.data) {
-          this.setState({
-            downdloadUrl: res.data.data.data_path
-          });
-        } else {
-          if (res.data.data_file) {
-            this.setState({
-              downdloadUrl: res.data.data_file.file_path
-                ? res.data.data_file.file_path
-                : res.data.data_file.path
-            });
-          } else {
-            if (res.data.input_demo) {
-              this.setState({
-                downdloadUrl: res.data.input_demo.path
-              });
-            } else {
-              if (res.data.file_data && res.data.file_data.data_path) {
-                this.setState({
-                  downdloadUrl: res.data.file_data.data_path
-                });
-              } else {
-                if (res.data.sample_filepath) {
-                  this.setState({
-                    downdloadUrl: res.data.sample_filepath
-                  });
-                } else if (res.data.sample_file_path) {
-                  this.setState({
-                    downdloadUrl: res.data.sample_file_path
-                  });
-                } else if (res.data.spec_data) {
-                  this.setState({
-                    downdloadUrl: res.data.spec_data.data_path
-                  });
-                }
-              }
-            }
-          }
-        }
+    handleFetchGet(
+      `plottool/down_file/${location.pathname.split("/")[2]}`
+    ).then(res => {
+      let obj = { downdloadUrl: "" };
+      if (res.data.code == 2000) {
+        obj.downdloadUrl = res.data.sample_url[0];
       }
+      this.setState({
+        ...obj
+      });
     });
   }
 
