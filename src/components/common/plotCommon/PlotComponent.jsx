@@ -3695,11 +3695,6 @@ class EditEmailComponent extends Component {
 
 //选择节点
 class SelectNode extends Component {
-  // onClick = () => {};
-  // onClick = () => {
-  //   alert("hhhh")
-  //
-
   delBtnStatus = () => {
     let { relationList } = this.props;
     let index = (relationList || []).findIndex((item) => item.checked === true);
@@ -3833,15 +3828,19 @@ class RelationModal extends Component {
 
   handleOkCancel = (type) => {
     let { inputValue } = this.state;
-    let { clickChange, modalType, specSelectList } = this.props;
+    let { clickChange, modalType, specSelectList, specSelect } = this.props;
 
     if (type === "ok") {
       let arr = specSelectList.filter((item) => item.checked === true);
+      let nodeIndex = specSelect.findIndex((item) => item.group === inputValue);
       if (!inputValue) {
         message.warning("请输入节点名称！");
         return;
       } else if (!arr.length) {
         message.warning("请选择丰度数据！");
+        return;
+      } else if (nodeIndex !== -1) {
+        message.warning("关联节点名称重复！");
         return;
       }
     }
@@ -3934,25 +3933,27 @@ class RelationModal extends Component {
           <div className="netheat-modal-spe-data">
             {(specSelectList || []).map((item, index) => (
               <li className="net-heatmap-modal" key={item.label}>
-                <Button
-                  size={size}
-                  onClick={() =>
-                    clickChange && clickChange(index, item.checked, type)
-                  }
-                  className={`netheat-modal-spedata-node ${
-                    item.checked ? "netheat-modal-spedata-node--active" : ""
-                  }`}
-                >
-                  {item.label}
-                  <div
-                    className={`node-content-node-block ${
-                      item.checked ? "" : " hide"
+                <Tooltip placement="bottom" title={item.label}>
+                  <Button
+                    size={size}
+                    onClick={() =>
+                      clickChange && clickChange(index, item.checked, type)
+                    }
+                    className={`netheat-modal-spedata-node ${
+                      item.checked ? "netheat-modal-spedata-node--active" : ""
                     }`}
                   >
-                    <div className="node-content-node-triangle"></div>
-                    <div className="node-content-node-checked"></div>
-                  </div>
-                </Button>
+                    {item.label}
+                    <div
+                      className={`node-content-node-block ${
+                        item.checked ? "" : " hide"
+                      }`}
+                    >
+                      <div className="node-content-node-triangle"></div>
+                      <div className="node-content-node-checked"></div>
+                    </div>
+                  </Button>
+                </Tooltip>
               </li>
             ))}
           </div>

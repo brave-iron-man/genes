@@ -128,32 +128,32 @@ const labelArr = [
     value: "downward",
   },
 ];
-const taxonomyArr = [
-  {
-    name: "phylum",
-    value: "phylum",
-  },
-  {
-    name: "class",
-    value: "class",
-  },
-  {
-    name: "order",
-    value: "order",
-  },
-  {
-    name: "family",
-    value: "family",
-  },
-  {
-    name: "genus",
-    value: "genus",
-  },
-  {
-    name: "species",
-    value: "species",
-  },
-];
+// const taxonomyArr = [
+//   {
+//     name: "phylum",
+//     value: "phylum",
+//   },
+//   {
+//     name: "class",
+//     value: "class",
+//   },
+//   {
+//     name: "order",
+//     value: "order",
+//   },
+//   {
+//     name: "family",
+//     value: "family",
+//   },
+//   {
+//     name: "genus",
+//     value: "genus",
+//   },
+//   {
+//     name: "species",
+//     value: "species",
+//   },
+// ];
 const caculationSample = [
   {
     name: "按样本",
@@ -211,7 +211,8 @@ let states = {
   downloadUrl: {},
   submitStatus: true,
 
-  taxonomy: "phylum", //分类水平
+  taxonomyArr: [],
+  taxonomy: "", //分类水平
   abund_top: 10, //丰度数目
   caculation: "sample", //均值计算
   caculationStatus: true,
@@ -437,6 +438,7 @@ export default class SpeciesCircos extends Component {
                 "?random=" +
                 new Date().getTime(),
             };
+            this.getTax(data.data.data_path);
           }
           obj.submitState = 0;
           obj.sample_path = data.data.data_path;
@@ -476,6 +478,7 @@ export default class SpeciesCircos extends Component {
             error: "",
             uploadState: false,
           };
+          this.getTax(path);
         } else {
           stateObj = {
             uploadState: false,
@@ -538,6 +541,7 @@ export default class SpeciesCircos extends Component {
 
   // 本地上传
   localUpload = (type, data) => {
+    console.log(type, data);
     if (type === "error") {
       this.setState({
         error: data,
@@ -564,6 +568,7 @@ export default class SpeciesCircos extends Component {
             }, 3000);
           }
         );
+        this.getTax(data.file_save_path);
       } else {
         this.setState({
           error: data.message,
@@ -607,6 +612,27 @@ export default class SpeciesCircos extends Component {
     }
   };
 
+  // 获取分类水平
+  getTax = (data_file) => {
+    handleFetchPostJson(cloudApi.GetTax, {
+      data_file,
+    })
+      .then(({ data }) => {
+        let obj = {
+          taxonomyArr: [],
+          taxonomy: "",
+        };
+        if (data.code === 2000) {
+          obj = {
+            taxonomyArr: data.tax_list,
+            taxonomy: data.tax_list.length ? data.tax_list[0] : "",
+          };
+        }
+        this.setState(obj);
+      })
+      .catch(() => {});
+  };
+
   // 结果预览
   resultPreview = (id) => {
     handleFetchGet(`${cloudApi.SpeciesCircos}/${id}`)
@@ -644,6 +670,7 @@ export default class SpeciesCircos extends Component {
               );
             }
           );
+          // this.getTax(data.data_file.path, "result");
         } else {
           message.error(data.message);
         }
@@ -655,7 +682,7 @@ export default class SpeciesCircos extends Component {
 
   // 提交分析
   submitImg = () => {
-    const { loading, submitState, plot_file_path, plot_file_path1 } =
+    const { loading, submitState, plot_file_path, plot_file_path1, taxonomy } =
       this.state;
     if (!storageFn("token")) {
       this.props.args.showPopup(1);
@@ -664,6 +691,9 @@ export default class SpeciesCircos extends Component {
       return;
     } else if (!plot_file_path) {
       message.warning("请上传数据文件！");
+      return;
+    } else if (!taxonomy) {
+      message.warning("上传文件数据有误，请重新上传!");
       return;
     }
 
@@ -985,6 +1015,7 @@ export default class SpeciesCircos extends Component {
       dataSource,
       groupDataSource,
 
+      taxonomyArr,
       taxonomy,
       abund_top,
       caculation,

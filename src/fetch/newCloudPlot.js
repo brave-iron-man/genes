@@ -120,6 +120,7 @@ export default {
   CirHeatmap: "plottool/CirHeatmap",
   GroupCirHeatmap: "plottool/GroupCirHeatmap",
   SpeciesCircos: "plottool/SpeciesCircos",
+  GetTax: "plottool/get_tax",
   NetHeatmap: "plottool/NetHeatmap",
   TrendAnalysis: "plottool/TrendAnalysis",
   GSEA: "plottool/GSEA",
@@ -127,5 +128,5 @@ export default {
   GOEnrichFactor: "plottool/GOEnrichFactor",
   DiffExp: "plottool/DiffExp",
   StaticVolcano: "plottool/StaticVolcano",
-  PPIPlot: "plottool/PPIPlot"
+  PPIPlot: "plottool/PPIPlot",
 };

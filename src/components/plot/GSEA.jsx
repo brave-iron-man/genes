@@ -26,6 +26,7 @@ import {
 import {
   RadioWordwrap,
   InputAddonComponent,
+  MultiCheckboxComponent,
   SelectIconColumnStyle,
 } from "../common/analysisCommon/FormComponent";
 import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
@@ -41,13 +42,95 @@ import $ from "jquery";
 const { Panel } = Collapse;
 let timerInput = null;
 
+const nPermRe = /^([0-9]*[1-9][0-9]*)?$/;
+const pvalueCutoffRe = /^((0(\.[0-9]?)?)|1)?$/;
+const GSSizeRe = /^(\d+)?$/;
+const plotnumRe = /^(([1-4][0-9]?)?|[1-9]|50)$/;
+
 let states = {
   columns: [],
   dataSource: [],
 
   plotImg: "",
   downloadUrl: {},
+  activeKey: [], //控制图表调整分组的开关
+
+  id_type: "Symbol", //geneID类型
+  nPerm: 1000, //置换次数
+  pvalueCutoff: 1, //pvalue 阈值
+  pAdjustMethod: "BH", //p值矫正算法
+  minGSSize: 10, //最小基因集
+  maxGSSize: 500, //最大基因集
+  plot_num: 10, //输出图片数量
+  plot_layout: "png", //输出图片格式
+  plotlayoutArr: [
+    {
+      checked: false,
+      txt: "png",
+    },
+    {
+      checked: true,
+      txt: "pdf",
+    },
+    {
+      checked: false,
+      txt: "svg",
+    },
+  ],
 };
+const idtypeArr = [
+  {
+    name: "Symbol",
+    value: "Symbol",
+  },
+  {
+    name: "ENTREZID",
+    value: "ENTREZID",
+  },
+];
+const pAdjustMethodArr = [
+  {
+    name: "holm",
+    value: "holm",
+  },
+  {
+    name: "hochberg",
+    value: "hochberg",
+  },
+  {
+    name: "hommel",
+    value: "hommel",
+  },
+  {
+    name: "bonferroni",
+    value: "bonferroni",
+  },
+  {
+    name: "BH",
+    value: "BH",
+  },
+  {
+    name: "BY",
+    value: "BY",
+  },
+  {
+    name: "fdr",
+    value: "fdr",
+  },
+  {
+    name: "none",
+    value: "none",
+  },
+];
+
+const blurValueObj = {
+  nPerm: 1000,
+  pvalueCutoff: 1,
+  minGSSize: 10,
+  maxGSSize: 500,
+  plot_num: 10,
+};
+
 export default class GSEA extends Component {
   state = {
     tab: 0,
@@ -405,18 +488,16 @@ export default class GSEA extends Component {
   };
 
   inputChange = (value, name) => {
-    if (name === "sig_thres_size") {
-      if (!sigthressizeRe.test(value)) return;
-    } else if (name === "axis_label_size") {
-      if (!axislabelsizeRe.test(value)) return;
-    } else if (name === "diag_label_size") {
-      if (!axislabelsizeRe.test(value)) return;
-    } else if (name === "link_label_size") {
-      if (!axislabelsizeRe.test(value)) return;
-    } else if (name === "link_size_min" || name === "link_size_max") {
-      if (!linksizeRe.test(value)) return;
-    } else if (name === "diag_label_angle") {
-      if (!diagangleRe.test(value)) return;
+    if (name === "nPerm") {
+      if (!nPermRe.test(value)) return;
+    } else if (name === "pvalueCutoff") {
+      if (!pvalueCutoffRe.test(value)) return;
+    } else if (name === "minGSSize") {
+      if (!GSSizeRe.test(value)) return;
+    } else if (name === "maxGSSize") {
+      if (!GSSizeRe.test(value)) return;
+    } else if (name === "plot_num") {
+      if (!plotnumRe.test(value)) return;
     }
     this.setState({
       [name]: value,
@@ -425,39 +506,40 @@ export default class GSEA extends Component {
 
   blurChange = (value, key) => {
     console.log(value, key);
-    if (key === "sig_thres_size") {
-      if (!(value && sigthressizeRe.test(value))) {
-        value = blurValueObj[key];
-      }
-    } else if (
-      key === "axis_label_size" &&
-      !(value && axislabelsizeRe.test(value) && value > 4)
+    if (
+      key === "nPerm" &&
+      !(value && nPermRe.test(value) && 99 < value && value < 100001)
     ) {
       value = blurValueObj[key];
     } else if (
-      key === "diag_label_size" &&
-      !(value && axislabelsizeRe.test(value) && value > 4)
+      key === "pvalueCutoff" &&
+      !(value && pvalueCutoffRe.test(value) && value > 0)
     ) {
       value = blurValueObj[key];
-    } else if (
-      key === "link_label_size" &&
-      !(value && axislabelsizeRe.test(value) && value > 4)
-    ) {
+    } else if (key === "minGSSize" && !(value && GSSizeRe.test(value))) {
       value = blurValueObj[key];
-    } else if (
-      (key === "link_size_min" || key === "link_size_max") &&
-      !(value && linksizeRe.test(value) && value >= 0.5 && value <= 10)
-    ) {
+    } else if (key === "maxGSSize" && !(value && GSSizeRe.test(value))) {
       value = blurValueObj[key];
-    } else if (
-      key === "diag_label_angle" &&
-      !(value && diagangleRe.test(value) && -90 <= value && value <= 90)
-    ) {
+    } else if (key === "plot_num" && !(value && plotnumRe.test(value))) {
       value = blurValueObj[key];
     }
     this.setState({
       [key]: value,
     });
+  };
+
+  // 图表类型、样式
+  multiChange = (value, index, type) => {
+    let { plotlayoutArr } = this.state;
+    plotlayoutArr[index].checked = value;
+    this.setState(
+      {
+        plotlayoutArr,
+      },
+      () => {
+        this.updateFn();
+      }
+    );
   };
 
   stateChange = () => {
@@ -510,37 +592,9 @@ export default class GSEA extends Component {
 
       ...other
     } = this.state;
-    let spec_select = [];
-    let arr = other.specSelect.filter((item) => item.checked === true);
-    arr.forEach((item) => {
-      let obj = {
-        name: item.group,
-        values: [],
-      };
-      item.children.forEach((value) => {
-        obj.values.push(value.label);
-      });
-      spec_select.push(obj);
-    });
-
-    let obj = {};
-    let keys = [
-      "sig_thres_size",
-      "axis_label_size",
-      "diag_label_size",
-      "diag_label_angle",
-      "link_size_min",
-      "link_size_max",
-      "link_label_size",
-    ];
-    keys.forEach((item) => {
-      obj[item] = Number(other[item]);
-    });
 
     return {
       ...other,
-      ...obj,
-      spec_select,
     };
   };
 
@@ -586,8 +640,18 @@ export default class GSEA extends Component {
       dataSource,
       columns,
       groupColumns,
-
+      activeKey,
       project_id,
+
+      id_type,
+      nPerm,
+      pvalueCutoff,
+      pAdjustMethod,
+      minGSSize,
+      maxGSSize,
+      plot_num,
+      plot_layout,
+      plotlayoutArr,
     } = this.state;
     return (
       <div className="plot">
@@ -638,6 +702,219 @@ export default class GSEA extends Component {
             {/* 表头 */}
             <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
             {/* 文件上传 */}
+
+            {/* 图表调整 */}
+            <AdjustmentContainer tab={tab}>
+              <Collapse
+                className="chart-adjust-collapse-style"
+                expandIcon={({ isActive }) => (
+                  <Icon type="caret-right" rotate={isActive ? 90 : 0} />
+                )}
+                onChange={(key) => this.collapseChange(key)}
+                activeKey={activeKey}
+              >
+                <Panel
+                  className="header-new-location-set"
+                  key="dataSet"
+                  forceRender={true}
+                  header={
+                    <TooltipComponent content="数据设置" status={updateState} />
+                  }
+                  // disabled={storageFn("token") && updateState ? false : true}
+                  style={{
+                    paddingTop: 0,
+                  }}
+                >
+                  <RadioWordwrap
+                    value={id_type}
+                    labelName="geneID类型"
+                    radioArr={idtypeArr}
+                    radioStyle={{
+                      paddingLeft: 5,
+                      marginTop: 5,
+                      marginBottom: 5,
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 20,
+                    }}
+                    radioChange={(value) => this.selectChange(value, "id_type")}
+                  />
+                  <InputAddonComponent
+                    labelName="置换次数"
+                    value={nPerm}
+                    inputAddonStyle={{
+                      paddingLeft: 5,
+                      marginTop: 20,
+                      marginBottom: 15,
+                    }}
+                    inputStyle={{
+                      width: 210,
+                      marginLeft: 10,
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 5,
+                    }}
+                    placeholder="取值范围[100-100000]，默认值1000"
+                    onChange={(e) => this.inputChange(e.target.value, "nPerm")}
+                    onBlur={(e) => this.blurChange(e.target.value, "nPerm")}
+                  />
+                  <InputAddonComponent
+                    labelName="pvalue阈值"
+                    value={pvalueCutoff}
+                    inputAddonStyle={{
+                      paddingLeft: 5,
+                      marginTop: 20,
+                      marginBottom: 15,
+                    }}
+                    inputStyle={{
+                      width: 210,
+                      marginLeft: 10,
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 5,
+                    }}
+                    placeholder="取值范围(0-1]，默认值1"
+                    onChange={(e) =>
+                      this.inputChange(e.target.value, "pvalueCutoff")
+                    }
+                    onBlur={(e) =>
+                      this.blurChange(e.target.value, "pvalueCutoff")
+                    }
+                  />
+                  <SelectComponent
+                    labelName="p值矫正"
+                    value={pAdjustMethod}
+                    selectArr={pAdjustMethodArr}
+                    selectChange={(value) =>
+                      this.selectChange(value, "pAdjustMethod")
+                    }
+                    selectStyle={{
+                      marginLeft: 20,
+                      width: 210,
+                    }}
+                    selectBox={{
+                      paddingLeft: 5,
+                    }}
+                    labelNameStyle={{
+                      marginRight: 30,
+                    }}
+                  />
+                  <InputAddonComponent
+                    labelName="最小基因集"
+                    value={minGSSize}
+                    inputAddonStyle={{
+                      paddingLeft: 5,
+                      marginTop: 20,
+                      marginBottom: 15,
+                    }}
+                    inputStyle={{
+                      width: 210,
+                      marginLeft: 10,
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 5,
+                    }}
+                    placeholder="默认值10,取整数"
+                    onChange={(e) =>
+                      this.inputChange(e.target.value, "minGSSize")
+                    }
+                    onBlur={(e) => this.blurChange(e.target.value, "minGSSize")}
+                  />
+                  <InputAddonComponent
+                    labelName="最大基因集"
+                    value={maxGSSize}
+                    inputAddonStyle={{
+                      paddingLeft: 5,
+                      marginTop: 20,
+                      marginBottom: 15,
+                    }}
+                    inputStyle={{
+                      width: 210,
+                      marginLeft: 10,
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 5,
+                    }}
+                    placeholder="默认值500,取整数"
+                    onChange={(e) =>
+                      this.inputChange(e.target.value, "maxGSSize")
+                    }
+                    onBlur={(e) => this.blurChange(e.target.value, "maxGSSize")}
+                  />
+                </Panel>
+                <Panel
+                  className="header-new-location-set"
+                  key="outSet"
+                  forceRender={true}
+                  header={
+                    <TooltipComponent content="输出设置" status={updateState} />
+                  }
+                  // disabled={storageFn("token") && updateState ? false : true}
+                  style={{
+                    paddingTop: 0,
+                  }}
+                >
+                  <InputAddonComponent
+                    labelName="图片数量"
+                    value={plot_num}
+                    inputAddonStyle={{
+                      paddingLeft: 5,
+                      marginTop: 5,
+                      marginBottom: 15,
+                    }}
+                    inputStyle={{
+                      width: 210,
+                      marginLeft: 10,
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 5,
+                    }}
+                    placeholder="取值范围[1-50]，默认值10"
+                    onChange={(e) =>
+                      this.inputChange(e.target.value, "plot_num")
+                    }
+                    onBlur={(e) => this.blurChange(e.target.value, "plot_num")}
+                  />
+                  <MultiCheckboxComponent
+                    labelName="文件格式"
+                    checkedArr={plotlayoutArr}
+                    checkboxChartChange={(value, index) =>
+                      this.multiChange(value, index, "plot_layout")
+                    }
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 10,
+                    }}
+                    checkBoxStyle={{
+                      paddingLeft: 5,
+                    }}
+                    checkedStyle={{
+                      marginLeft: 5,
+                    }}
+                    checkboxStyle={{
+                      marginBottom: 20,
+                    }}
+                    checkedContainer={{
+                      marginTop: 25,
+                      paddingLeft: 25,
+                    }}
+                  />
+                </Panel>
+              </Collapse>
+            </AdjustmentContainer>
           </div>
         </div>
       </div>

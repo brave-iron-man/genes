@@ -44,7 +44,7 @@ const { Panel } = Collapse;
 let timerInput = null;
 
 const subclusterRe = /^(([1][0-9]?)|[1-9]|20)?$/;
-const xangleRe = /^\d|[0-3]\d{1,2}$/;
+const xangleRe = /^(\d|[0-3]\d{1,2})?$/;
 
 const clusteringdArr = [
   {

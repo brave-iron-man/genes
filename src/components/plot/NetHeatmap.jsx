@@ -799,23 +799,22 @@ export default class NetHeatmap extends Component {
       // });
 
       let specSelect = [
-        // {
-        //   group: "node",
-        //   checked: true,
-        //   children: [],
-        // },
+        {
+          group: "node",
+          checked: true,
+          children: [],
+        },
       ];
       let specSelectList = [];
-
-      // obj.columns.slice(1).forEach((item) => {
-      //   specSelectList.push({
-      //     label: item.title,
-      //     checked: false,
-      //   });
-      //   specSelect[0].children.push({
-      //     label: item.title,
-      //   });
-      // });
+      obj.columns.slice(1).forEach((item) => {
+        specSelectList.push({
+          label: item.title,
+          checked: false,
+        });
+        specSelect[0].children.push({
+          label: item.title,
+        });
+      });
 
       if (index == 0) {
         states = {
@@ -1834,7 +1833,7 @@ export default class NetHeatmap extends Component {
             marginRight: 20,
           }}
           inputStyle={{
-            width: 270,
+            width: 312,
           }}
         ></RelationModal>
       </div>
