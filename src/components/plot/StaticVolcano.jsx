@@ -412,7 +412,7 @@ class StaticVolcano extends Component {
           cloudPlotMsgSuccess(res.data.project_id);
           this.setState(
             {
-              submitState: 1
+              submitState: 0
             },
             () => {
               this.saveArg();
