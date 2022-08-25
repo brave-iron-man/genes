@@ -558,7 +558,14 @@ class ReconstructionMultipleUploadComponent extends Component {
         <div> {children}</div>
 
         {/* 查看数据 */}
-        <div className="subtitle" style={{ marginTop: "-15px" }}>
+        <div
+          className="subtitle"
+          style={
+            isToBottom && !isShow
+              ? { marginTop: `${this.props.top}px` }
+              : { marginTop: "-15px" }
+          }
+        >
           查看数据
           <Tooltip
             placement="top"
