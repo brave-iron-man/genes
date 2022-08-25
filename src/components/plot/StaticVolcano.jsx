@@ -199,7 +199,7 @@ class StaticVolcano extends Component {
             ...param,
             plot_file_path: plot_file_path,
             project_path: project_path + "?random=" + new Date().toUTCString(),
-            submitState: 2,
+            submitState: 1,
             updateState: 2,
             tab: 1,
             columns: table.columns,
@@ -324,6 +324,9 @@ class StaticVolcano extends Component {
     } else {
       params.project_id = project_id;
     }
+    if (params.plot_param.ylimit == null) {
+      params.plot_param.ylimit = "";
+    }
     return params;
   };
 
@@ -342,6 +345,7 @@ class StaticVolcano extends Component {
       data: stateValue.data,
       columns: stateValue.columns,
       submitState: stateValue.submitState,
+      updateState: stateValue.updateState,
       project_path: stateValue.project_path,
       download_obj: stateValue.download_obj,
       tab: stateValue.tab,
@@ -409,10 +413,22 @@ class StaticVolcano extends Component {
           });
           message.warning(res.data.message);
         } else {
-          cloudPlotMsgSuccess(res.data.project_id);
+          message.success("绘图成功");
+          const download_obj = { png: "", pdf: "" };
+          download_obj.pdf = res.data.plot_data.pdf.down_url;
+          download_obj.png = res.data.plot_data.png.down_url;
           this.setState(
             {
-              submitState: 0
+              project_path:
+                res.data.plot_data.png.preview +
+                "?random=" +
+                new Date().toUTCString(),
+              tab: 1,
+              chartOpen: true,
+              submitState: 1,
+              updateState: 2,
+              download_obj: download_obj,
+              project_id: res.data.project_id
             },
             () => {
               this.saveArg();
@@ -439,12 +455,22 @@ class StaticVolcano extends Component {
       updateTxt: "更新中..."
     });
     handleFetchPut(cloudApi.StaticVolcano, params).then(res => {
+      this.setState({
+        updateState: 2,
+        updateTxt: "更新绘图"
+      });
       if (res.data.code === 2000) {
-        cloudPlotMsgSuccess(this.state.project_id);
+        message.success("更新成功");
+        const download_obj = { png: "", pdf: "" };
+        download_obj.pdf = res.data.plot_data.pdf.down_url;
+        download_obj.png = res.data.plot_data.png.down_url;
         this.setState(
           {
-            updateState: 2,
-            updateTxt: "更新绘图"
+            project_path:
+              res.data.plot_data.png.preview +
+              "?random=" +
+              new Date().toUTCString(),
+            download_obj: download_obj
           },
           () => {
             this.saveArg();
@@ -493,52 +519,6 @@ class StaticVolcano extends Component {
     }
   };
 
-  deleteClick = value => {
-    const geneParam = this.state.geneParam;
-    const genelist = geneParam.genelist;
-    const arr = genelist.split(",");
-    arr.splice(value, 1);
-    geneParam.genelist = arr.toString();
-    this.setState({
-      geneParam: geneParam
-    });
-  };
-
-  setStateMethod = () => {
-    this.setState({
-      chartOpen: false,
-      chartState: false,
-      themeState: false,
-      xaxisState: false,
-      yaxisState: false,
-      legendState: false,
-      tab: 0,
-      updateState: 0
-    });
-  };
-
-  projectCallBack = (value, type) => {
-    if (type == "change") {
-      this.setState({
-        project_id: value
-      });
-      if (value == "") {
-        this.sampleFn();
-        this.setStateMethod();
-      } else {
-        this.previewData(value);
-      }
-    } else {
-      if (value) {
-        this.setState({
-          project_id: ""
-        });
-        this.sampleFn();
-        this.setStateMethod();
-      }
-    }
-  };
-
   render() {
     const {
       tab,
@@ -563,8 +543,7 @@ class StaticVolcano extends Component {
       yaxisState,
       legendState,
       updateState,
-      updateTxt,
-      project_id
+      updateTxt
     } = this.state;
 
     return (
@@ -572,17 +551,10 @@ class StaticVolcano extends Component {
         <div className="plot-content">
           <div className="plot-content-item1">
             <CloudTitleComponent
-              resultBool={true}
               helpBool={true}
               downloadState={true}
               downloadArr={downloadImgNoSvgArr}
               downloadButton={this.downloadButton}
-            />
-            <ProjectSelectComponent
-              {...{
-                project_id: project_id,
-                projectCallBack: this.projectCallBack
-              }}
             />
             <div className="plot-content-img-box">
               <div
