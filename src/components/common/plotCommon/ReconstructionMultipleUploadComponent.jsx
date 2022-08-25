@@ -280,16 +280,30 @@ class ReconstructionMultipleUploadComponent extends Component {
       children,
       isModalTable,
       isDelete,
-      onCancel
+      onCancel,
+      isToBottom,
+      toBottomArr,
+      bottomNumber
     } = this.props;
     return (
       <div
         className={`chart-data chart-tab-left ${tab === 0 ? " show" : " hide"}`}
-        style={{ marginTop: "40px" }}
+        style={
+          isToBottom
+            ? { marginTop: "40px", position: "relative" }
+            : { marginTop: "40px" }
+        }
       >
         {uploadFileTile.map((item, index) => {
           return (
-            <div style={{ height: "80px" }} key={index}>
+            <div
+              style={
+                isToBottom && toBottomArr && toBottomArr.indexOf(index) !== -1
+                  ? { height: "80px", marginTop: `${bottomNumber}px` }
+                  : { height: "80px" }
+              }
+              key={index}
+            >
               <div className="upload" style={{ marginTop: "-10px" }}>
                 <div className="upload-item1">
                   <div
