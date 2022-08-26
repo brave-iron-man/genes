@@ -246,7 +246,7 @@ export default class GSEA extends Component {
           let obj = {};
           if (type === "default") {
             const tableObj1 = columnsData(data.fc);
-            console.log(tableObj1);
+            const gmt_list = data.gmt_list;
             obj = {
               downloadUrl: {
                 ...data.sample_data,
@@ -254,11 +254,13 @@ export default class GSEA extends Component {
               columns: tableObj1.columns,
               dataSource: tableObj1.data,
               plot_file_path: data.fc.data_path,
+              gmt_list: gmt_list,
               plotImg:
                 data.sample_data.png.preview +
                 "?random=" +
                 new Date().getTime(),
             };
+            console.log(obj.gmt_list);
           }
           obj.submitState = 0;
           this.setState(obj);
@@ -457,39 +459,39 @@ export default class GSEA extends Component {
     });
   };
 
-  clickChange = (key, value, type, inputValue) => {
-    console.log(key, value, type);
-    let obj = {};
-    let { specSelect, specSelectList } = this.state;
+  // clickChange = (key, value, type, inputValue) => {
+  //   console.log(key, value, type);
+  //   let obj = {};
+  //   let { specSelect, specSelectList } = this.state;
 
-    if (type === "specSelect" || type === "specSelectList") {
-      this.state[type][key].checked = !value;
-      obj[type] = this.state[type];
-    } else if (key === "del") {
-      specSelect = specSelect.filter((item) => item.checked === false);
-      obj.specSelect = specSelect;
-    } else if (key === "plus") {
-      obj.relationVisible = true;
-    } else if (key === "relationVisible") {
-      obj[key] = value;
-      if (type === "ok") {
-        let arr = specSelectList.filter((item) => item.checked === true);
-        console.log(arr);
-        console.log(specSelect);
-        specSelect.push({
-          group: inputValue,
-          checked: true,
-          children: arr,
-        });
-        obj.specSelect = specSelect;
-      }
-      specSelectList.forEach((item) => {
-        item.checked = false;
-      });
-      obj.specSelectList = specSelectList;
-    }
-    this.setState(obj);
-  };
+  //   if (type === "specSelect" || type === "specSelectList") {
+  //     this.state[type][key].checked = !value;
+  //     obj[type] = this.state[type];
+  //   } else if (key === "del") {
+  //     specSelect = specSelect.filter((item) => item.checked === false);
+  //     obj.specSelect = specSelect;
+  //   } else if (key === "plus") {
+  //     obj.relationVisible = true;
+  //   } else if (key === "relationVisible") {
+  //     obj[key] = value;
+  //     if (type === "ok") {
+  //       let arr = specSelectList.filter((item) => item.checked === true);
+  //       console.log(arr);
+  //       console.log(specSelect);
+  //       specSelect.push({
+  //         group: inputValue,
+  //         checked: true,
+  //         children: arr,
+  //       });
+  //       obj.specSelect = specSelect;
+  //     }
+  //     specSelectList.forEach((item) => {
+  //       item.checked = false;
+  //     });
+  //     obj.specSelectList = specSelectList;
+  //   }
+  //   this.setState(obj);
+  // };
 
   inputChange = (value, name) => {
     if (name === "nPerm") {
