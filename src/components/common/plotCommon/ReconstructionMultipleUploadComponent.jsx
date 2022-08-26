@@ -346,15 +346,17 @@ class ReconstructionMultipleUploadComponent extends Component {
                         ? {
                             color: "black",
                             width:
-                              isDelete && isDelete.indexOf(index) != -1
-                                ? "160px"
-                                : "180px"
+                              // isDelete && isDelete.indexOf(index) != -1
+                              //   ? "160px"
+                              // :
+                              "180px"
                           }
                         : {
                             width:
-                              isDelete && isDelete.indexOf(index) != -1
-                                ? "160px"
-                                : "180px"
+                              //   isDelete && isDelete.indexOf(index) != -1
+                              //     ? "160px"
+                              // :
+                              "180px"
                           }
                     }
                   />
@@ -367,14 +369,23 @@ class ReconstructionMultipleUploadComponent extends Component {
                   </div>
                   {isDelete && isDelete.indexOf(index) != -1 && (
                     <Tooltip placement="top" title="清空文件">
-                      <div onClick={() => this.props.clearFile(index)}>
+                      <div
+                        onClick={() => this.props.clearFile(index)}
+                        style={{
+                          position: "absolute",
+                          top: "1px",
+                          left: "220px",
+                          background: "#ffffff",
+                          height: "32px",
+                          lineHeight: "32px",
+                          textAlign: "center",
+                          width: 35
+                        }}
+                      >
                         <IconFont
                           icon="icon-delete"
                           style={{
                             fontSize: "18px",
-                            marginLeft: "10px",
-                            position: "relative",
-                            top: "5px",
                             cursor: "pointer"
                           }}
                         />
