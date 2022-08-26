@@ -260,7 +260,7 @@ export default class GSEA extends Component {
                 "?random=" +
                 new Date().getTime(),
             };
-            // console.log(obj.gmt_list);
+            console.log(obj.gmt_list);
           }
           obj.submitState = 0;
           this.setState(obj);
