@@ -116,7 +116,7 @@ class OverView extends Component {
                     <img src={require("../../image/new.png")} />
                   )}
                 </div>
-                <Tooltip placement="bottom" title={item.app_description}>
+                <Tooltip placement="top" title={item.app_description}>
                   <div className="subtitle">
                     {item.app_description.substr(0, 35).length !==
                     item.app_description.length

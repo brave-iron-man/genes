@@ -560,6 +560,7 @@ class DiffExp extends Component {
       yaxisParam: stateValue.yaxisParam,
       legendParam: stateValue.legendParam,
       project_id: stateValue.project_id,
+      submitState: stateValue.submitState,
       plot_data: stateValue.plot_data,
       chartOpen: stateValue.chartOpen,
       tab: stateValue.tab,

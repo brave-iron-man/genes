@@ -7,7 +7,6 @@ import {
   AdjustmentListContainer,
   CommonSetList
 } from "../common/plotCommon/AdjustmentContainer";
-import ProjectSelectComponent from "../common/plotCommon/ProjectSelectComponent";
 import { IconFont } from "../common/IconFontComponent";
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
 import {
@@ -31,9 +30,12 @@ import {
   handleFetchPut
 } from "../../request/request";
 import cloudApi from "../../fetch/newCloudPlot";
-import { cloudPlotMsgSuccess } from "../../utils/utils";
 import $ from "jquery";
 import Zmage from "react-zmage";
+
+const fontsize_list = [
+  15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30
+];
 
 class StaticVolcano extends Component {
   constructor(...props) {
@@ -58,13 +60,13 @@ class StaticVolcano extends Component {
       yaxisState: false,
       legendState: false,
       chartParam: {
-        up_color: "#FF0000",
-        down_color: "#0000FF",
-        nodiff_color: "#C0C0C0",
-        dotsize: 0.5,
+        up_color: "#06A6F9",
+        down_color: "#07CFA5",
+        nodiff_color: "#DDE7F0",
+        dotsize: 2,
         ylimit: "",
         width: 7,
-        height: 6
+        height: 5
       },
       parameterParam: {
         FC: 2,
@@ -79,30 +81,30 @@ class StaticVolcano extends Component {
       themeParam: {
         title: "",
         titlefont: "Arial",
-        titlesize: 12,
+        titlesize: 22,
         titlecolor: "#000000"
       },
       xaxisParam: {
         xtitle: "",
         xtitlefont: "Arial",
-        xtitlesize: 12,
+        xtitlesize: 22,
         xtitlecolor: "#000000",
         xtextfont: "Arial",
-        xtextsize: 12,
+        xtextsize: 22,
         xtextcolor: "#000000"
       },
       yaxisParam: {
         ytitle: "",
         ytitlefont: "Arial",
-        ytitlesize: 12,
+        ytitlesize: 22,
         ytitlecolor: "#000000",
         ytextfont: "Arial",
-        ytextsize: 12,
+        ytextsize: 22,
         ytextcolor: "#000000"
       },
       legendParam: {
         legendtextfont: "Arial",
-        legendtextsize: 12,
+        legendtextsize: 22,
         legendtextcolor: "#000000"
       },
       chartOpen: false
@@ -364,11 +366,11 @@ class StaticVolcano extends Component {
       return;
     }
     if (
-      params.plot_param.width < 5 ||
+      params.plot_param.width < 4 ||
       params.plot_param.width > 12 ||
       params.plot_param.width == null
     ) {
-      message.warning("图片宽度范围为[5,12]");
+      message.warning("图片宽度范围为[4,12]");
       return;
     }
     if (
@@ -450,6 +452,7 @@ class StaticVolcano extends Component {
     }
     let params = this.paramsFn(false);
     this.beforeMethod(params);
+
     this.setState({
       updateState: 1,
       updateTxt: "更新中..."
@@ -515,8 +518,16 @@ class StaticVolcano extends Component {
         this.state.geneParam.genelist == ""
           ? this.state.geneDetails
           : this.state.geneDetails + "," + this.state.geneParam.genelist;
+      this.state.geneDetails = "";
       this.forceUpdate();
     }
+  };
+
+  deleteClick = index => {
+    let genelist = this.state.geneParam.genelist.split(",");
+    genelist.splice(index, 1);
+    this.state.geneParam.genelist = genelist.toString();
+    this.forceUpdate();
   };
 
   render() {
@@ -625,8 +636,11 @@ class StaticVolcano extends Component {
                     param_name: "chartParam",
                     name: "dotsize",
                     element_name: "点大小",
+                    max: 3.2,
+                    min: 0.4,
+                    step: 0.1,
                     formValueChange: this.formValueChange,
-                    placeholder: "默认值0.5，取值范围[0.4,3.2]"
+                    placeholder: "默认值2，取值范围[0.4,3.2]"
                   }}
                 />
                 <ChartInputNumberPlot
@@ -644,6 +658,9 @@ class StaticVolcano extends Component {
                     param_name: "chartParam",
                     name: "width",
                     element_name: "图片宽度",
+                    max: 12,
+                    min: 5,
+                    step: 1,
                     formValueChange: this.formValueChange,
                     placeholder: "默认值7，取值范围[5,12]"
                   }}
@@ -654,8 +671,11 @@ class StaticVolcano extends Component {
                     param_name: "chartParam",
                     name: "height",
                     element_name: "图片高度",
+                    max: 12,
+                    min: 4,
+                    step: 1,
                     formValueChange: this.formValueChange,
-                    placeholder: "默认值6，取值范围[5,12]"
+                    placeholder: "默认值5，取值范围[4,12]"
                   }}
                 />
               </CommonSetList>
@@ -676,6 +696,9 @@ class StaticVolcano extends Component {
                     param_name: "parameterParam",
                     name: "FC",
                     element_name: "差异倍数",
+                    max: 100,
+                    min: 1,
+                    step: 1,
                     formValueChange: this.formValueChange,
                     placeholder: "默认值2，取值范围[1,100]"
                   }}
@@ -686,6 +709,9 @@ class StaticVolcano extends Component {
                     param_name: "parameterParam",
                     name: "sigLevel",
                     element_name: "显著性水平",
+                    max: 1,
+                    min: 0,
+                    step: 0.01,
                     formValueChange: this.formValueChange,
                     placeholder: "默认值0.05，取值范围[0,1]"
                   }}
@@ -759,7 +785,8 @@ class StaticVolcano extends Component {
                     text_size: "listsize",
                     formValueChange: this.formValueChange,
                     classType: "list-color",
-                    color_key: "listcolor"
+                    color_key: "listcolor",
+                    fontsize_list: fontsize_list
                   }}
                 />
               </CommonSetList>
@@ -783,7 +810,8 @@ class StaticVolcano extends Component {
                     title_size: "titlesize",
                     formValueChange: this.formValueChange,
                     classType: "title-color",
-                    color_key: "titlecolor"
+                    color_key: "titlecolor",
+                    fontsize_list: fontsize_list
                   }}
                 />
               </CommonSetList>
@@ -807,7 +835,8 @@ class StaticVolcano extends Component {
                     title_size: "xtitlesize",
                     formValueChange: this.formValueChange,
                     classType: "x-title-color",
-                    color_key: "xtitlecolor"
+                    color_key: "xtitlecolor",
+                    fontsize_list: fontsize_list
                   }}
                 />
                 <TagStyleComponent
@@ -818,7 +847,8 @@ class StaticVolcano extends Component {
                     text_size: "xtextsize",
                     formValueChange: this.formValueChange,
                     classType: "x-text-color",
-                    color_key: "xtextcolor"
+                    color_key: "xtextcolor",
+                    fontsize_list: fontsize_list
                   }}
                 />
               </CommonSetList>
@@ -842,7 +872,8 @@ class StaticVolcano extends Component {
                     title_size: "ytitlesize",
                     formValueChange: this.formValueChange,
                     classType: "y-title-color",
-                    color_key: "ytitlecolor"
+                    color_key: "ytitlecolor",
+                    fontsize_list: fontsize_list
                   }}
                 />
                 <TagStyleComponent
@@ -853,7 +884,8 @@ class StaticVolcano extends Component {
                     text_size: "ytextsize",
                     formValueChange: this.formValueChange,
                     classType: "y-text-color",
-                    color_key: "ytextcolor"
+                    color_key: "ytextcolor",
+                    fontsize_list: fontsize_list
                   }}
                 />
               </CommonSetList>
@@ -876,7 +908,8 @@ class StaticVolcano extends Component {
                     text_size: "legendtextsize",
                     formValueChange: this.formValueChange,
                     classType: "legend-text-color",
-                    color_key: "legendtextcolor"
+                    color_key: "legendtextcolor",
+                    fontsize_list: fontsize_list
                   }}
                 />
               </CommonSetList>
