@@ -1,8 +1,0 @@
-node_modules/
-public/
-src/
-config-overrides.js
-package-lock.json
-package.json
-README.md
-yarn.lock

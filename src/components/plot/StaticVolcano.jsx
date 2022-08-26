@@ -450,6 +450,7 @@ class StaticVolcano extends Component {
     }
     let params = this.paramsFn(false);
     this.beforeMethod(params);
+
     this.setState({
       updateState: 1,
       updateTxt: "更新中..."
@@ -517,6 +518,13 @@ class StaticVolcano extends Component {
           : this.state.geneDetails + "," + this.state.geneParam.genelist;
       this.forceUpdate();
     }
+  };
+
+  deleteClick = index => {
+    let genelist = this.state.geneParam.genelist.split(",");
+    genelist.splice(index, 1);
+    this.state.geneParam.genelist = genelist.toString();
+    this.forceUpdate();
   };
 
   render() {
