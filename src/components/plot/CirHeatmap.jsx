@@ -690,8 +690,9 @@ export default class CirHeatmap extends Component {
                 style={{
                   position: "absolute",
                   width: "100%",
-                  height: "100%",
                   textAlign: "center",
+                  height: "calc(100% - 51px)",
+                  overflow: "hidden",
                 }}
               >
                 <Spin

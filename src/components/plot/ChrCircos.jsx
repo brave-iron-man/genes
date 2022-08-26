@@ -814,8 +814,9 @@ export default class ChrCircos extends Component {
                 style={{
                   position: "absolute",
                   width: "100%",
-                  height: "100%",
                   textAlign: "center",
+                  height: "calc(100% - 52px)",
+                  overflow: "hidden",
                 }}
               >
                 <Spin
@@ -826,7 +827,7 @@ export default class ChrCircos extends Component {
                   <Zmage
                     src={plotImg}
                     style={{
-                      width: "56%",
+                      width: "58%",
                     }}
                     className="pcii-diagram-zmage"
                   />

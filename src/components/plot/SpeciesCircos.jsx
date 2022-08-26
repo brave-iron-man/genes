@@ -758,8 +758,9 @@ export default class SpeciesCircos extends Component {
                 style={{
                   position: "absolute",
                   width: "100%",
-                  height: "100%",
                   textAlign: "center",
+                  height: "calc(100% - 44px)",
+                  overflow: "hidden",
                 }}
               >
                 <Spin
@@ -770,7 +771,7 @@ export default class SpeciesCircos extends Component {
                   <Zmage
                     src={plotImg}
                     style={{
-                      width: "65%",
+                      width: "62%",
                     }}
                     className="pcii-diagram-zmage"
                   />

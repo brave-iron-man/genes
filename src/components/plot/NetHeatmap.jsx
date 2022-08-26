@@ -932,8 +932,9 @@ export default class NetHeatmap extends Component {
                 style={{
                   position: "absolute",
                   width: "100%",
-                  height: "100%",
                   textAlign: "center",
+                  height: "calc(100% - 44px)",
+                  overflow: "hidden",
                 }}
               >
                 <Spin
@@ -944,7 +945,7 @@ export default class NetHeatmap extends Component {
                   <Zmage
                     src={plotImg}
                     style={{
-                      width: "57%",
+                      width: "59%",
                     }}
                     className="pcii-diagram-zmage"
                   />
