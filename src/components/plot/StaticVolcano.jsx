@@ -518,6 +518,7 @@ class StaticVolcano extends Component {
         this.state.geneParam.genelist == ""
           ? this.state.geneDetails
           : this.state.geneDetails + "," + this.state.geneParam.genelist;
+      this.state.geneDetails = "";
       this.forceUpdate();
     }
   };
@@ -635,6 +636,9 @@ class StaticVolcano extends Component {
                     param_name: "chartParam",
                     name: "dotsize",
                     element_name: "点大小",
+                    max: 3.2,
+                    min: 0.4,
+                    step: 0.1,
                     formValueChange: this.formValueChange,
                     placeholder: "默认值2，取值范围[0.4,3.2]"
                   }}
@@ -654,6 +658,9 @@ class StaticVolcano extends Component {
                     param_name: "chartParam",
                     name: "width",
                     element_name: "图片宽度",
+                    max: 12,
+                    min: 5,
+                    step: 1,
                     formValueChange: this.formValueChange,
                     placeholder: "默认值7，取值范围[5,12]"
                   }}
@@ -664,6 +671,9 @@ class StaticVolcano extends Component {
                     param_name: "chartParam",
                     name: "height",
                     element_name: "图片高度",
+                    max: 12,
+                    min: 4,
+                    step: 1,
                     formValueChange: this.formValueChange,
                     placeholder: "默认值5，取值范围[4,12]"
                   }}
@@ -686,6 +696,9 @@ class StaticVolcano extends Component {
                     param_name: "parameterParam",
                     name: "FC",
                     element_name: "差异倍数",
+                    max: 100,
+                    min: 1,
+                    step: 1,
                     formValueChange: this.formValueChange,
                     placeholder: "默认值2，取值范围[1,100]"
                   }}
@@ -696,6 +709,9 @@ class StaticVolcano extends Component {
                     param_name: "parameterParam",
                     name: "sigLevel",
                     element_name: "显著性水平",
+                    max: 1,
+                    min: 0,
+                    step: 0.01,
                     formValueChange: this.formValueChange,
                     placeholder: "默认值0.05，取值范围[0,1]"
                   }}
