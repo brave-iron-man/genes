@@ -7,7 +7,6 @@ import {
   AdjustmentListContainer,
   CommonSetList
 } from "../common/plotCommon/AdjustmentContainer";
-import ProjectSelectComponent from "../common/plotCommon/ProjectSelectComponent";
 import { IconFont } from "../common/IconFontComponent";
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
 import {
@@ -31,7 +30,6 @@ import {
   handleFetchPut
 } from "../../request/request";
 import cloudApi from "../../fetch/newCloudPlot";
-import { cloudPlotMsgSuccess } from "../../utils/utils";
 import $ from "jquery";
 import Zmage from "react-zmage";
 
