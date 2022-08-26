@@ -640,15 +640,19 @@ export default class SpeciesCircos extends Component {
   };
 
   callBackFile = (obj, type, index) => {
+    console.log(obj, type, index);
     let number = index >= 1 ? index : "";
     if (type == obj) {
       this.sampleFn("default");
     } else {
-      let state = {};
+      let states = {};
       if (index == 0) {
         states = {
           dataSource: obj.data,
           columns: obj.columns,
+          groupDataSource: [],
+          groupColumns: [],
+          plot_file_path1: "",
         };
       }
       if (index == 1) {
@@ -658,11 +662,18 @@ export default class SpeciesCircos extends Component {
         };
       }
 
-      this.setState({
-        ...state,
-        submitState: 0,
-        [`plot_file_path${number}`]: obj.file_save_path,
-      });
+      this.setState(
+        {
+          ...states,
+          submitState: 0,
+          [`plot_file_path${number}`]: obj.file_save_path,
+        },
+        () => {
+          if (index === 0) {
+            this.getTax(obj.file_save_path);
+          }
+        }
+      );
     }
   };
 
