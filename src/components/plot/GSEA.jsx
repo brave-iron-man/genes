@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Collapse, Icon, message, Spin, Tabs } from "antd";
+import { Collapse, Icon, message, Spin, Radio, Select } from "antd";
 import Zmage from "react-zmage";
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
 import { cloudPlotMsgSuccess } from "../../utils/utils";
@@ -139,7 +139,11 @@ export default class GSEA extends Component {
     submitState: 0,
     plot_file_path: "",
     plot_file_path1: "",
+
+    geneColumns: [],
+    geneDataSource: [],
     updateTxt: "更新绘图",
+    isShow: true,
 
     ...JSON.parse(JSON.stringify(states)),
   };
@@ -615,11 +619,17 @@ export default class GSEA extends Component {
       }
       if (index == 1) {
         this.setState({
-          groupDataSource: obj.data,
-          groupColumns: obj.columns,
+          geneDataSource: obj.data,
+          geneColumns: obj.columns,
         });
       }
     }
+  };
+
+  onRadioChange = (e) => {
+    this.setState({
+      isShow: e.target.value,
+    });
   };
 
   render() {
@@ -639,6 +649,8 @@ export default class GSEA extends Component {
       groupDataSource,
       dataSource,
       columns,
+      geneColumns,
+      geneDataSource,
       groupColumns,
       activeKey,
       project_id,
@@ -652,6 +664,7 @@ export default class GSEA extends Component {
       plot_num,
       plot_layout,
       plotlayoutArr,
+      isShow,
     } = this.state;
     return (
       <div className="plot">
@@ -702,6 +715,56 @@ export default class GSEA extends Component {
             {/* 表头 */}
             <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
             {/* 文件上传 */}
+
+            <ReconstructionMultipleUploadComponent
+              tab={tab}
+              submitState={submitState}
+              uploadFileTile={["数据文件", ""]}
+              args={this.props.args}
+              submitImg={this.submitImg}
+              callBackFile={this.callBackFile}
+              plot_file_path={plot_file_path}
+              columns={columns}
+              data={dataSource}
+              plot_file_path2={plot_file_path1}
+              columns2={geneColumns}
+              data2={geneDataSource}
+              isToBottom={true}
+              toBottomArr={[1]}
+              bottomNumber={35}
+              isShow={!isShow}
+              top={90}
+            >
+              <div className="GESA-analysis-tabledata-gene">
+                <div className="upload-gene">
+                  <div className="gesa-subtitle">
+                    基因集
+                    <Radio.Group
+                      className="gesa-radio"
+                      onChange={this.onRadioChange}
+                      value={isShow}
+                    >
+                      <Radio value={true}>MSigDB</Radio>
+                      <Radio value={false}>自定义上传</Radio>
+                    </Radio.Group>
+                  </div>
+                  {isShow ? (
+                    <div className="gene-select">
+                      <Select
+                        defaultValue="lucy"
+                        style={{ width: 180 }}
+                        //   onChange={handleChange}
+                      >
+                        <Option value="jack">Jack</Option>
+                        <Option value="lucy">Lucy</Option>
+                        <Option value="111">111</Option>
+                        <Option value="Yiminghe">yiminghe</Option>
+                      </Select>
+                    </div>
+                  ) : null}
+                </div>
+              </div>
+            </ReconstructionMultipleUploadComponent>
 
             {/* 图表调整 */}
             <AdjustmentContainer tab={tab}>
@@ -834,7 +897,7 @@ export default class GSEA extends Component {
                     inputAddonStyle={{
                       paddingLeft: 5,
                       marginTop: 20,
-                      marginBottom: 15,
+                      marginBottom: 10,
                     }}
                     inputStyle={{
                       width: 210,
@@ -905,7 +968,7 @@ export default class GSEA extends Component {
                       marginLeft: 5,
                     }}
                     checkboxStyle={{
-                      marginBottom: 20,
+                      marginBottom: 10,
                     }}
                     checkedContainer={{
                       marginTop: 25,

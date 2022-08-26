@@ -1295,3 +1295,23 @@
 .netheat-fontsize-selct {
   display: flex;
 }
+.GESA-analysis-tabledata-gene {
+  position: absolute;
+  top: 65px;
+}
+.GESA-analysis-tabledata-gene .upload-gene .gesa-subtitle {
+  display: flex;
+  font-size: 14px;
+  font-weight: bold;
+  line-height: 20px;
+  margin-bottom: 20px;
+  color: #292423;
+}
+.GESA-analysis-tabledata-gene .upload-gene .gesa-subtitle .gesa-radio {
+  font-weight: normal;
+  padding-left: 35px;
+}
+.GESA-analysis-tabledata-gene .upload-gene .gene-select {
+  margin-left: 75px;
+  width: 120px;
+}

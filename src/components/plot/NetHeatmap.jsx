@@ -787,7 +787,7 @@ export default class NetHeatmap extends Component {
     };
   };
 
-  callBackFile = (obj, type, index) => {
+  callBackFile = (obj, type, index, originData) => {
     let number = index >= 1 ? index : "";
     if (type == obj) {
       this.sampleFn("default");
