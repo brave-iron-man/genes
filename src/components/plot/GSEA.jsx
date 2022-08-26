@@ -1,7 +1,6 @@
 import React, { Component } from "react";
 import { Collapse, Icon, message, Spin, Radio, Select } from "antd";
 import Zmage from "react-zmage";
-import UpdateComponent from "../common/plotCommon/UpdateComponent";
 import { cloudPlotMsgSuccess } from "../../utils/utils";
 import ProjectSelectComponent from "../common/plotCommon/ProjectSelectComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
@@ -77,6 +76,11 @@ let states = {
       txt: "svg",
     },
   ],
+  geneColumns: [],
+  geneDataSource: [],
+  updateTxt: "更新绘图",
+  isShow: true,
+  gmt_list: [],
 };
 const idtypeArr = [
   {
@@ -139,11 +143,6 @@ export default class GSEA extends Component {
     submitState: 0,
     plot_file_path: "",
     plot_file_path1: "",
-
-    geneColumns: [],
-    geneDataSource: [],
-    updateTxt: "更新绘图",
-    isShow: true,
 
     ...JSON.parse(JSON.stringify(states)),
   };
@@ -667,6 +666,7 @@ export default class GSEA extends Component {
       plot_layout,
       plotlayoutArr,
       isShow,
+      gmt_list,
     } = this.state;
     return (
       <div className="plot">
@@ -753,14 +753,17 @@ export default class GSEA extends Component {
                   {isShow ? (
                     <div className="gene-select">
                       <Select
-                        defaultValue="lucy"
-                        style={{ width: 180 }}
-                        //   onChange={handleChange}
+                        defaultValue="msigdb.v7.5.1"
+                        style={{ width: 185 }}
                       >
-                        <Option value="jack">Jack</Option>
-                        <Option value="lucy">Lucy</Option>
-                        <Option value="111">111</Option>
-                        <Option value="Yiminghe">yiminghe</Option>
+                        {gmt_list.map((item, index) => (
+                          <Select.Option
+                            value={typeof item === "object" ? item.value : item}
+                            key={typeof item === "object" ? item.value : item}
+                          >
+                            {typeof item === "object" ? item.name : item}
+                          </Select.Option>
+                        ))}
                       </Select>
                     </div>
                   ) : null}
