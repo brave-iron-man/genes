@@ -15,7 +15,6 @@ import {
   ChartInputNumberPlot,
   ChartSelectPlot,
   ChartRadioComponent,
-  ChartSelectIconPlot,
   ChartCheckComponent,
   downloadImgNoSvgArr
 } from "../common/analysisCommon/FormComponent";
@@ -37,13 +36,14 @@ import $ from "jquery";
 import Zmage from "react-zmage";
 
 const style_icon = [
-  { name: "circle", value: "circle", icon: "icon-circle1" },
-  { name: "color", value: "color", icon: "icon-heatmap1" },
-  { name: "ellipse", value: "ellipse", icon: "icon-oval" },
-  { name: "number", value: "number", icon: "icon-number" },
-  { name: "pie", value: "pie", icon: "icon-pie" },
-  { name: "shade", value: "shade", icon: "icon-shadow" },
-  { name: "square", value: "square", icon: "icon-Square" }
+  "circle",
+  "square",
+  "rectangle",
+  "crectangle",
+  "vrectangle",
+  "pie",
+  "raster",
+  "sphere "
 ];
 const layoutArr = [
   "graphopt",
@@ -622,44 +622,44 @@ class PPIPlot extends Component {
                 >
                   形状设置
                 </div>
-                <ChartSelectIconPlot
+                <ChartSelectPlot
                   {...{
                     param_name: "nodeParam",
+                    param: nodeParam,
                     name: "mRNAshape",
-                    param: nodeParam,
+                    formValueChange: this.formValueChange,
                     element_name: "mRNA",
-                    selectIconList: style_icon,
-                    formValueChange: this.formValueChange
+                    selectArr: style_icon
                   }}
                 />
-                <ChartSelectIconPlot
+                <ChartSelectPlot
                   {...{
                     param_name: "nodeParam",
+                    param: nodeParam,
                     name: "miRNAshape",
-                    param: nodeParam,
+                    formValueChange: this.formValueChange,
                     element_name: "miRNA",
-                    selectIconList: style_icon,
-                    formValueChange: this.formValueChange
+                    selectArr: style_icon
                   }}
                 />
-                <ChartSelectIconPlot
+                <ChartSelectPlot
                   {...{
                     param_name: "nodeParam",
+                    param: nodeParam,
                     name: "LncRNAshape",
-                    param: nodeParam,
+                    formValueChange: this.formValueChange,
                     element_name: "LncRNA",
-                    selectIconList: style_icon,
-                    formValueChange: this.formValueChange
+                    selectArr: style_icon
                   }}
                 />
-                <ChartSelectIconPlot
+                <ChartSelectPlot
                   {...{
                     param_name: "nodeParam",
-                    name: "CircRNAshape",
                     param: nodeParam,
+                    name: "CircRNAshape",
+                    formValueChange: this.formValueChange,
                     element_name: "CirRNA",
-                    selectIconList: style_icon,
-                    formValueChange: this.formValueChange
+                    selectArr: style_icon
                   }}
                 />
                 <div
