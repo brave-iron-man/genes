@@ -463,7 +463,7 @@ class VolcanoPlot extends Component {
       color: param[key],
       onSubmit: (...args) => {
         param[key] = "#" + args[1];
-        if (param == "chartParam") {
+        if (param_name == "chartParam") {
           this.createVolcanoChart();
         } else {
           if (type == "tag") {
