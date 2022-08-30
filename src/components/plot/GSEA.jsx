@@ -1,6 +1,7 @@
 import React, { Component } from "react";
 import { Collapse, Icon, message, Spin, Radio, Select } from "antd";
 import Zmage from "react-zmage";
+import UpdateComponent from "../common/plotCommon/UpdateComponent";
 import { cloudPlotMsgSuccess } from "../../utils/utils";
 import ProjectSelectComponent from "../common/plotCommon/ProjectSelectComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
@@ -447,40 +448,6 @@ export default class GSEA extends Component {
     });
   };
 
-  // clickChange = (key, value, type, inputValue) => {
-  //   console.log(key, value, type);
-  //   let obj = {};
-  //   let { specSelect, specSelectList } = this.state;
-
-  //   if (type === "specSelect" || type === "specSelectList") {
-  //     this.state[type][key].checked = !value;
-  //     obj[type] = this.state[type];
-  //   } else if (key === "del") {
-  //     specSelect = specSelect.filter((item) => item.checked === false);
-  //     obj.specSelect = specSelect;
-  //   } else if (key === "plus") {
-  //     obj.relationVisible = true;
-  //   } else if (key === "relationVisible") {
-  //     obj[key] = value;
-  //     if (type === "ok") {
-  //       let arr = specSelectList.filter((item) => item.checked === true);
-  //       console.log(arr);
-  //       console.log(specSelect);
-  //       specSelect.push({
-  //         group: inputValue,
-  //         checked: true,
-  //         children: arr,
-  //       });
-  //       obj.specSelect = specSelect;
-  //     }
-  //     specSelectList.forEach((item) => {
-  //       item.checked = false;
-  //     });
-  //     obj.specSelectList = specSelectList;
-  //   }
-  //   this.setState(obj);
-  // };
-
   inputChange = (value, name) => {
     if (name === "nPerm") {
       if (!nPermRe.test(value)) return;
@@ -632,11 +599,7 @@ export default class GSEA extends Component {
       plotImg,
       updateTxt,
       submitState,
-      specSelect,
-      specSelectList,
-      relationVisible,
 
-      groupDataSource,
       dataSource,
       columns,
       geneColumns,
@@ -682,7 +645,8 @@ export default class GSEA extends Component {
                 style={{
                   position: "absolute",
                   width: "100%",
-                  height: "100%",
+                  height: "calc(100% - 48px)",
+                  overflow: "hidden",
                   textAlign: "center",
                 }}
               >
@@ -694,7 +658,7 @@ export default class GSEA extends Component {
                   <Zmage
                     src={plotImg}
                     style={{
-                      width: "57%",
+                      width: "56%",
                     }}
                     className="pcii-diagram-zmage"
                   />

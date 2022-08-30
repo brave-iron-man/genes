@@ -168,13 +168,13 @@ let states = {
   linetype: "solid", //线条类型
   linecolor: "#0000FF", // 线条颜色
   xtitlefont: "Arial", //x轴字体
-  xtitlesize: 15, //x轴字号
+  xtitlesize: 8, //x轴字号
   xtitlecolor: "#000000", //x轴颜色
   xangle: 90, //x轴字体旋转角度
   ytitlefont: "Arial",
-  ytitlesize: 15,
+  ytitlesize: 8,
   ytitlecolor: "#000000",
-  ytitle: "",
+  ytitle: "centered log2(fpkm+1)",
 };
 
 export default class TrendAnalysis extends Component {
