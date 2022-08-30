@@ -277,9 +277,8 @@ export default class GSEA extends Component {
     handleFetchGet(`${cloudApi.GSEA}/${id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
-          const dataObj = columnsData(data.env_file);
-          const dataObj1 = columnsData(data.spec_file);
-
+          const dataObj = columnsData(data.fc);
+          const gmt_list = data.gmt_list;
           this.setState(
             {
               tab: 1,
@@ -294,10 +293,8 @@ export default class GSEA extends Component {
               ...data.param_data,
               columns: dataObj.columns,
               dataSource: dataObj.data,
-              groupColumns: dataObj1.columns,
-              groupDataSource: dataObj1.data,
-              plot_file_path: data.env_file.path,
-              plot_file_path1: data.spec_file.data_path,
+              plot_file_path: data.fc.path,
+              // plot_file_path1: data.spec_file.data_path,
               plotImg:
                 data.plot_data.png.preview + "?random=" + new Date().getTime(),
             },
@@ -325,17 +322,13 @@ export default class GSEA extends Component {
     }
 
     let params = this.saveArg();
-    if (!params.spec_select.length) {
-      message.warning("关联节点至少选中一个！");
-      return;
-    }
 
     this.setState({
       submitState: 2,
     });
     handleFetchPostJson(cloudApi.GSEA, {
-      spec_file: plot_file_path,
-      env_file: plot_file_path1,
+      fc: plot_file_path,
+      // env_file: plot_file_path1,
       plot_param: params,
     })
       .then(({ data }) => {
@@ -373,10 +366,6 @@ export default class GSEA extends Component {
     const { project_id, loading } = this.state;
     if (!project_id || loading) return;
     let params = this.saveArg();
-    if (!params.spec_select.length) {
-      message.warning("关联节点至少选中一个！");
-      return;
-    }
 
     this.setState({
       updateState: 1,
@@ -983,6 +972,13 @@ export default class GSEA extends Component {
                 </Panel>
               </Collapse>
             </AdjustmentContainer>
+            {tab === 1 && (
+              <UpdateComponent
+                updateImg={this.updateFn}
+                updateState={updateState}
+                updateTxt={updateTxt}
+              />
+            )}
           </div>
         </div>
       </div>

@@ -320,8 +320,9 @@ export default class TrendAnalysis extends Component {
     handleFetchGet(`${cloudApi.TrendAnalysis}/${id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
-          const dataObj = columnsData(data.env_file);
-          const dataObj1 = columnsData(data.spec_file);
+          const dataObj1 = columnsData(data.fpkm);
+          const dataObj2 = columnsData(data.map);
+          const dataObj3 = columnsData(data.list);
 
           this.setState(
             {
@@ -335,12 +336,15 @@ export default class TrendAnalysis extends Component {
               },
 
               ...data.param_data,
-              columns: dataObj.columns,
-              dataSource: dataObj.data,
-              columns2: dataObj1.columns,
-              dataSource2: dataObj1.data,
-              plot_file_path: data.env_file.path,
-              plot_file_path2: data.spec_file.data_path,
+              columns: dataObj1.columns,
+              dataSource: dataObj1.data,
+              columns2: dataObj2.columns,
+              dataSource2: dataObj2.data,
+              columns3: dataObj3.columns,
+              dataSource3: dataObj3.data,
+              plot_file_path: data.fpkm.data_path,
+              plot_file_path2: data.map.data_path,
+              plot_file_path3: data.list.data_path,
               plotImg:
                 data.plot_data.png.preview + "?random=" + new Date().getTime(),
             },
@@ -426,10 +430,6 @@ export default class TrendAnalysis extends Component {
     const { project_id, loading } = this.state;
     if (!project_id || loading) return;
     let params = this.saveArg();
-    // if (!params.spec_select.length) {
-    //   message.warning("关联节点至少选中一个！");
-    //   return;
-    // }
 
     this.setState({
       updateState: 1,
@@ -674,6 +674,7 @@ export default class TrendAnalysis extends Component {
       plot_file_path2,
       plot_file_path3,
       plotImg,
+      updateTxt,
 
       submitState,
 
@@ -728,7 +729,8 @@ export default class TrendAnalysis extends Component {
                 style={{
                   position: "absolute",
                   width: "100%",
-                  height: "100%",
+                  height: "calc(100% - 44px)",
+                  overflow: "hidden",
                   textAlign: "center",
                 }}
               >
@@ -787,7 +789,7 @@ export default class TrendAnalysis extends Component {
                   header={
                     <TooltipComponent content="数据设置" status={updateState} />
                   }
-                  // disabled={storageFn("token") && updateState ? false : true}
+                  disabled={storageFn("token") && updateState ? false : true}
                   style={{
                     paddingTop: 0,
                   }}
@@ -898,7 +900,7 @@ export default class TrendAnalysis extends Component {
                       status={updateState}
                     />
                   }
-                  // disabled={storageFn("token") && updateState ? false : true}
+                  disabled={storageFn("token") && updateState ? false : true}
                   style={{
                     paddingTop: 0,
                   }}
@@ -948,7 +950,7 @@ export default class TrendAnalysis extends Component {
                   header={
                     <TooltipComponent content="X轴设置" status={updateState} />
                   }
-                  // disabled={storageFn("token") && updateState ? false : true}
+                  disabled={storageFn("token") && updateState ? false : true}
                   style={{
                     paddingTop: 0,
                   }}
@@ -1035,7 +1037,7 @@ export default class TrendAnalysis extends Component {
                   header={
                     <TooltipComponent content="Y轴设置" status={updateState} />
                   }
-                  // disabled={storageFn("token") && updateState ? false : true}
+                  disabled={storageFn("token") && updateState ? false : true}
                   style={{
                     paddingTop: 0,
                   }}
@@ -1116,6 +1118,13 @@ export default class TrendAnalysis extends Component {
                 </Panel>
               </Collapse>
             </AdjustmentContainer>
+            {tab === 1 && (
+              <UpdateComponent
+                updateImg={this.updateFn}
+                updateState={updateState}
+                updateTxt={updateTxt}
+              />
+            )}
           </div>
         </div>
       </div>
