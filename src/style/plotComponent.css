@@ -188,10 +188,10 @@
   font-size: 12px;
   font-weight: bold;
   color: rgba(0, 0, 0, 0.6);
-  border-right: 1px solid #EAE9E9;
+  border-right: 1px solid #eae9e9;
 }
 .file-upload-component-style .fu-component-style-tab .fuc-style-tab-li:hover {
-  color: #53A9FF;
+  color: #53a9ff;
 }
 .file-upload-component-style .fu-component-style-tab .fuc-style-tab-li:first-child {
   padding-left: 0;
@@ -200,7 +200,7 @@
   border: none;
 }
 .file-upload-component-style .fu-component-style-tab .fuc-style-tab-li--active {
-  color: #53A9FF;
+  color: #53a9ff;
 }
 .file-upload-component-style .fu-component-style-table {
   width: 384px;
@@ -1217,7 +1217,7 @@
 }
 .netheat-modal-spe-data-box .netheat-modal-spe-data {
   margin-left: 30px;
-  border: 1px solid #E1E1E1;
+  border: 1px solid #e1e1e1;
   display: flex;
   flex-wrap: wrap;
   width: 315px;
@@ -1245,7 +1245,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.netheat-modal-spe-data-box .netheat-modal-spe-data .netheat-modal-spedata-node:nth-child(3n+1) {
+.netheat-modal-spe-data-box .netheat-modal-spe-data .netheat-modal-spedata-node:nth-child(3n + 1) {
   margin-left: 16px;
 }
 .netheat-modal-spe-data-box .netheat-modal-spe-data .netheat-modal-spedata-node:hover {
@@ -1297,10 +1297,9 @@
 }
 .GESA-analysis-tabledata-gene {
   position: absolute;
-  top: 65px;
+  top: 130px;
 }
 .GESA-analysis-tabledata-gene .upload-gene .gesa-subtitle {
-  display: flex;
   font-size: 14px;
   font-weight: bold;
   line-height: 20px;

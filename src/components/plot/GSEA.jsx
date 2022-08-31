@@ -753,9 +753,9 @@ export default class GSEA extends Component {
               data2={geneDataSource}
               isToBottom={true}
               toBottomArr={[1]}
-              bottomNumber={70}
+              bottomNumber={55}
               isShow={!isShow}
-              top={90}
+              top={70}
             >
               <div className="GESA-analysis-tabledata-gene">
                 <div className="upload-gene">
