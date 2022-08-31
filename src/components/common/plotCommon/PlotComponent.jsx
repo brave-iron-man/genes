@@ -4046,6 +4046,25 @@ class FontSizeComponent extends Component {
     );
   }
 }
+
+// 上传文件 单选组件
+class CustomRadioComponent extends Component {
+  render() {
+    const { radioValue, RadioChange, labelName, radioOptions } = this.props;
+    return (
+      <div className="gesa-subtitle">
+        {labelName}
+        <Radio.Group
+          className="gesa-radio"
+          onChange={RadioChange}
+          value={radioValue}
+          options={radioOptions}
+        ></Radio.Group>
+      </div>
+    );
+  }
+}
+
 export {
   MultiCheckedIconOtherComponent,
   MultiCheckedSvgIconComponent,
@@ -4095,4 +4114,5 @@ export {
   TableModal,
   SelectNode,
   FontSizeComponent,
+  CustomRadioComponent,
 };
