@@ -624,7 +624,11 @@ class ReconstructionMultipleUploadComponent extends Component {
           </ul>
         ) : null} */}
         <Modal
-          title={uploadFileTile[index_tip]}
+          title={
+            uploadFileTile[index_tip]
+              ? uploadFileTile[index_tip]
+              : "查看数据文件"
+          }
           visible={tableVisible}
           onCancel={() => this.handleChange(false)}
           width="750px"
