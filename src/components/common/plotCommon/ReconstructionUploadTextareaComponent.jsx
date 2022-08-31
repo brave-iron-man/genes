@@ -259,7 +259,7 @@ class ReconstructionUploadTextareaComponent extends Component {
                 className="table-btn"
                 onClick={() => this.handleChange(true)}
               >
-                <IconFont icon="icon-fenxi" />
+                <IconFont icon="icon-check_e" />
               </div>
             </Tooltip>
           </div>
