@@ -753,18 +753,32 @@ export default class GSEA extends Component {
               data2={geneDataSource}
               isToBottom={true}
               toBottomArr={[1]}
-              bottomNumber={50}
+              bottomNumber={70}
               isShow={!isShow}
               top={90}
             >
               <div className="GESA-analysis-tabledata-gene">
                 <div className="upload-gene">
+<<<<<<< HEAD
                   <CustomRadioComponent
                     RadioChange={this.onRadioChange}
                     radioValue={isShow}
                     labelName="基因集"
                     radioOptions={radioOptionsArr}
                   />
+=======
+                  <div className="gesa-subtitle">
+                    <div>基因集</div>
+                    <Radio.Group
+                      className="gesa-radio"
+                      onChange={this.onRadioChange}
+                      value={isShow}
+                    >
+                      <Radio value={true}>MSigDB</Radio>
+                      <Radio value={false}>自定义上传</Radio>
+                    </Radio.Group>
+                  </div>
+>>>>>>> d3a41ac99b28d775f46dc2e484c0ad5cd43e2aca
                   {isShow ? (
                     <div className="gene-select">
                       <Select value={gmt} style={{ width: 185 }}>

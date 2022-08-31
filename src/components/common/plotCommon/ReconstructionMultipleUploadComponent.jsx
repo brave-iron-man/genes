@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Input, Table, Upload, message, Tooltip, Icon, Modal } from "antd";
+import { Input, Table, Upload, message, Tooltip, Modal } from "antd";
 import { dataReorganization } from "../../../utils/tableMethods";
 import {
   getShowTableResponse,
@@ -11,8 +11,6 @@ import api from "../../../fetch/fetch";
 import { IconFontSymbol, IconFont } from "../IconFontComponent";
 import { storageFn } from "../../../utils/utils";
 import YunbeiCountContainer from "./YunbeiCountContainer";
-import "../../../style/pca3d";
-
 class ReconstructionMultipleUploadComponent extends Component {
   constructor(...props) {
     super(...props);
@@ -36,6 +34,15 @@ class ReconstructionMultipleUploadComponent extends Component {
       index_tip: 0,
       tableVisible: false
     };
+  }
+
+  static getDerivedStateFromProps() {
+    const tableContainer = document.querySelector("#table-container");
+    if (tableContainer !== null) {
+      tableContainer.querySelector("thead").style.transform = "translateY(0px)";
+      tableContainer.scrollTop = "0px";
+    }
+    return null;
   }
 
   componentDidUpdate() {
@@ -275,20 +282,37 @@ class ReconstructionMultipleUploadComponent extends Component {
   };
 
   handleChange = (value, index_tip) => {
-    this.setState({
-      tableVisible: value,
-      index_tip: index_tip
-    });
+    this.setState(
+      {
+        tableVisible: value,
+        index_tip: index_tip
+      },
+      () => {
+        if (this.state.tableVisible) {
+          setTimeout(() => {
+            const tableContainer = document.querySelector("#table-container");
+            if (tableContainer !== null) {
+              tableContainer.addEventListener("scroll", this.scrollHandle);
+              tableContainer.querySelector("thead").style.transform =
+                "translateY(0px)";
+              tableContainer.scrollTop = "0px";
+            }
+          }, 500);
+        }
+      }
+    );
   };
+
+  scrollHandle() {
+    const scrollTop = this.scrollTop;
+    this.querySelector("thead").style.transform = `translateY(${scrollTop}px)`;
+  }
 
   render() {
     const {
       uploadFileTile,
-      tooltips,
       tab,
       submitState,
-      titleNode,
-      isSingle,
       children,
       isModalTable,
       isDelete,
@@ -311,11 +335,11 @@ class ReconstructionMultipleUploadComponent extends Component {
               style={
                 isToBottom && toBottomArr && toBottomArr.indexOf(index) !== -1
                   ? {
-                      height: "80px",
+                      height: "84px",
                       marginTop: `${bottomNumber}px`,
                       display: isShow ? "block" : "none"
                     }
-                  : { height: "80px" }
+                  : { height: "84px" }
               }
               key={index}
             >
@@ -324,14 +348,16 @@ class ReconstructionMultipleUploadComponent extends Component {
                   className="subtitle"
                   style={{
                     fontWeight: "normal",
-                    marginBottom: "5px",
-                    marginTop: "5px"
+                    marginBottom: "10px"
                   }}
                 >
                   {item}
-                  {isDelete && isDelete.indexOf(index) == -1 && (
-                    <span style={{ color: "red" }}>（必传）</span>
-                  )}
+                  {isDelete &&
+                    (isDelete.indexOf(index) == -1 ? (
+                      <span style={{ color: "red" }}>（必传）</span>
+                    ) : (
+                      <span>（选传）</span>
+                    ))}
                 </div>
                 <div className="upload-item1">
                   <Input
@@ -365,19 +391,22 @@ class ReconstructionMultipleUploadComponent extends Component {
                     <img src={require("../../../image/upload-icon.png")} />
                     <span>上传</span>
                   </div>
-                  <div
-                    className="table-btn"
-                    onClick={() => this.handleChange(true, index)}
-                  >
-                    <IconFont icon="icon-fenxi" />
-                  </div>
+                  <Tooltip placement="top" title="查看数据">
+                    <div
+                      className="table-btn"
+                      onClick={() => this.handleChange(true, index)}
+                    >
+                      <IconFont icon="icon-fenxi" />
+                    </div>
+                  </Tooltip>
+
                   {isDelete && isDelete.indexOf(index) != -1 && (
                     <Tooltip placement="top" title="清空文件">
                       <div
                         onClick={() => this.props.clearFile(index)}
                         style={{
                           position: "absolute",
-                          top: "26px",
+                          top: "31px",
                           left: "209px",
                           background: "#ffffff",
                           height: "32px",
@@ -560,41 +589,9 @@ class ReconstructionMultipleUploadComponent extends Component {
             </div>
           );
         })}
-        {/* 
-        
-        */}
+
         <div> {children}</div>
-        {/* 查看数据 */}
-        {/* <div
-          className="subtitle"
-          style={
-            isToBottom && !isShow
-              ? { marginTop: `${this.props.top}px` }
-              : { marginTop: "-15px" }
-          }
-        >
-          查看数据
-          <Tooltip
-            placement="top"
-            title={
-              titleNode
-                ? titleNode
-                : tooltips
-                ? tooltips
-                : "下框仅展示部分上传数据"
-            }
-          >
-            <Icon
-              type="question-circle"
-              style={{
-                marginLeft: "5px",
-                fontSize: "14px",
-                cursor: "pointer",
-                color: "rgba(0, 0, 0, 0.4)"
-              }}
-            />
-          </Tooltip>
-        </div> */}
+
         {isModalTable && (
           <div
             className="file-upload-component-style"
@@ -606,23 +603,7 @@ class ReconstructionMultipleUploadComponent extends Component {
             </div>
           </div>
         )}
-        {/* {!isSingle ? (
-          <ul className="table-ul" style={{ marginTop: "-10px" }}>
-            {uploadFileTile.map((item, index) => {
-              return (
-                <li
-                  onClick={() => this.tabBable(index)}
-                  className={`${
-                    this.state.tableIndex == index ? "table-active" : ""
-                  }`}
-                  key={`li_${index}`}
-                >
-                  {item}
-                </li>
-              );
-            })}
-          </ul>
-        ) : null} */}
+
         <Modal
           title={
             uploadFileTile[index_tip]
@@ -635,58 +616,38 @@ class ReconstructionMultipleUploadComponent extends Component {
           footer={null}
           wrapClassName="upload-table-container"
         >
-          <div>
-            <Table
-              pagination={false}
-              scroll={{ x: 750, y: 500 }}
-              bordered={true}
-              columns={
-                this.props[`columns${index_tip >= 1 ? index_tip + 1 : ""}`]
-              }
-              dataSource={
-                this.props[`data${index_tip >= 1 ? index_tip + 1 : ""}`]
-              }
-              align="center"
-              rowKey={(record, indexs) => `tableKey${indexs}`}
-            />
-          </div>
-        </Modal>
-        {/* {uploadFileTile.map((item, index) => {
-          return (
+          <div className="table-paginaion-container">
             <div
-              className={`table${
-                this.state.tableIndex == index ? " show" : " hide"
+              className={`table-container ${
+                this.props[`columns${index_tip >= 1 ? index_tip + 1 : ""}`]
+                  .length !== 0
+                  ? "table-container-border-false"
+                  : ""
               }`}
-              key={`table${index}`}
+              id="table-container"
             >
               <Table
-                className={`${
-                  this.props[`columns${index >= 1 ? index + 1 : ""}`].length ===
-                  1
-                    ? "table-one"
-                    : this.props[`columns${index >= 1 ? index + 1 : ""}`]
-                        .length === 2
-                    ? "table-two"
-                    : this.props[`columns${index >= 1 ? index + 1 : ""}`]
-                        .length === 3
-                    ? "table-three"
-                    : ""
-                }`}
                 pagination={false}
-                scroll={{ x: 384, y: 197 }}
                 bordered={true}
-                columns={this.props[`columns${index >= 1 ? index + 1 : ""}`]}
-                dataSource={this.props[`data${index >= 1 ? index + 1 : ""}`]}
+                columns={
+                  this.props[`columns${index_tip >= 1 ? index_tip + 1 : ""}`]
+                }
+                dataSource={
+                  this.props[`data${index_tip >= 1 ? index_tip + 1 : ""}`]
+                }
                 align="center"
                 rowKey={(record, indexs) => `tableKey${indexs}`}
               />
             </div>
-          );
-        })} */}
+          </div>
+        </Modal>
+
         <div
           className="submit-box"
           style={
-            isToBottom && !isShow ? { marginTop: `${this.props.top}px` } : {}
+            isToBottom && !isShow
+              ? { marginTop: `${this.props.top + 20}px` }
+              : {}
           }
         >
           <YunbeiCountContainer />
