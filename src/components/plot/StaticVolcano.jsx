@@ -356,7 +356,8 @@ class StaticVolcano extends Component {
     setItem("StaticVolcano", plotparams);
   };
 
-  beforeMethod = params => {
+  submitImg = () => {
+    let params = this.paramsFn(true);
     if (
       params.plot_param.dotsize < 0.4 ||
       params.plot_param.dotsize > 3.2 ||
@@ -398,11 +399,6 @@ class StaticVolcano extends Component {
       message.warning("显著性水平范围为[0,1]");
       return;
     }
-  };
-
-  submitImg = () => {
-    let params = this.paramsFn(true);
-    this.beforeMethod(params);
     this.setState({
       submitState: 2
     });
@@ -451,8 +447,47 @@ class StaticVolcano extends Component {
       return false;
     }
     let params = this.paramsFn(false);
-    this.beforeMethod(params);
-
+    if (
+      params.plot_param.dotsize < 0.4 ||
+      params.plot_param.dotsize > 3.2 ||
+      params.plot_param.dotsize == null
+    ) {
+      message.warning("点大小取值范围为[0.4,3.2]");
+      return;
+    }
+    if (
+      params.plot_param.width < 4 ||
+      params.plot_param.width > 12 ||
+      params.plot_param.width == null
+    ) {
+      message.warning("图片宽度范围为[4,12]");
+      return;
+    }
+    if (
+      params.plot_param.height < 5 ||
+      params.plot_param.height > 12 ||
+      params.plot_param.height == null
+    ) {
+      message.warning("图片高度范围为[5,12]");
+      return;
+    }
+    if (
+      params.plot_param.FC < 1 ||
+      params.plot_param.FC > 100 ||
+      params.plot_param.FC == null ||
+      params.plot_param.FC % 1 !== 0
+    ) {
+      message.warning("差异倍数必须为整数且范围为[5,12]");
+      return;
+    }
+    if (
+      params.plot_param.sigLevel < 0 ||
+      params.plot_param.sigLevel > 1 ||
+      params.plot_param.sigLevel == null
+    ) {
+      message.warning("显著性水平范围为[0,1]");
+      return;
+    }
     this.setState({
       updateState: 1,
       updateTxt: "更新中..."
@@ -671,11 +706,11 @@ class StaticVolcano extends Component {
                     param_name: "chartParam",
                     name: "height",
                     element_name: "图片高度",
-                    max: 12,
-                    min: 4,
+                    // max: 12,
+                    // min: 5,
                     step: 1,
                     formValueChange: this.formValueChange,
-                    placeholder: "默认值5，取值范围[4,12]"
+                    placeholder: "默认值5，取值范围[5,12]"
                   }}
                 />
               </CommonSetList>

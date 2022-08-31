@@ -288,7 +288,8 @@ class PPIPlot extends Component {
     setItem("PPIPlot", plotparams);
   };
 
-  beforeMethod = params => {
+  submitImg = () => {
+    let params = this.paramsFn(true);
     if (
       params.plot_param.label_size < 1 ||
       params.plot_param.label_size > 20 ||
@@ -297,11 +298,6 @@ class PPIPlot extends Component {
       message.warning("标签字号取值范围为[1,20]");
       return;
     }
-  };
-
-  submitImg = () => {
-    let params = this.paramsFn(true);
-    this.beforeMethod(params);
     this.setState({
       submitState: 2
     });
@@ -338,7 +334,14 @@ class PPIPlot extends Component {
       return false;
     }
     let params = this.paramsFn(false);
-    this.beforeMethod(params);
+    if (
+      params.plot_param.label_size < 1 ||
+      params.plot_param.label_size > 20 ||
+      params.plot_param.label_size == null
+    ) {
+      message.warning("标签字号取值范围为[1,20]");
+      return;
+    }
     this.setState({
       updateState: 1,
       updateTxt: "更新中..."
