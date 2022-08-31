@@ -329,6 +329,9 @@ class ReconstructionMultipleUploadComponent extends Component {
                   }}
                 >
                   {item}
+                  {isDelete && isDelete.indexOf(index) == -1 && (
+                    <span style={{ color: "red" }}>（必传）</span>
+                  )}
                 </div>
                 <div className="upload-item1">
                   <Input
