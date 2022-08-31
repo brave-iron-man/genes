@@ -684,14 +684,14 @@ export default class GSEA extends Component {
               data2={geneDataSource}
               isToBottom={true}
               toBottomArr={[1]}
-              bottomNumber={50}
+              bottomNumber={70}
               isShow={!isShow}
               top={90}
             >
               <div className="GESA-analysis-tabledata-gene">
                 <div className="upload-gene">
                   <div className="gesa-subtitle">
-                    基因集
+                    <div>基因集</div>
                     <Radio.Group
                       className="gesa-radio"
                       onChange={this.onRadioChange}

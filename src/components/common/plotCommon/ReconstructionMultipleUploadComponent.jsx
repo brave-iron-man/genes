@@ -320,8 +320,7 @@ class ReconstructionMultipleUploadComponent extends Component {
       isToBottom,
       toBottomArr,
       bottomNumber,
-      isShow,
-      querySelector
+      isShow
     } = this.props;
     const { index_tip, tableVisible } = this.state;
     return (
@@ -336,11 +335,11 @@ class ReconstructionMultipleUploadComponent extends Component {
               style={
                 isToBottom && toBottomArr && toBottomArr.indexOf(index) !== -1
                   ? {
-                      height: "80px",
+                      height: "84px",
                       marginTop: `${bottomNumber}px`,
                       display: isShow ? "block" : "none"
                     }
-                  : { height: "80px" }
+                  : { height: "84px" }
               }
               key={index}
             >
@@ -349,14 +348,16 @@ class ReconstructionMultipleUploadComponent extends Component {
                   className="subtitle"
                   style={{
                     fontWeight: "normal",
-                    marginBottom: "5px",
-                    marginTop: "5px"
+                    marginBottom: "10px"
                   }}
                 >
                   {item}
-                  {isDelete && isDelete.indexOf(index) == -1 && (
-                    <span style={{ color: "red" }}>（必传）</span>
-                  )}
+                  {isDelete &&
+                    (isDelete.indexOf(index) == -1 ? (
+                      <span style={{ color: "red" }}>（必传）</span>
+                    ) : (
+                      <span>（选传）</span>
+                    ))}
                 </div>
                 <div className="upload-item1">
                   <Input
@@ -405,7 +406,7 @@ class ReconstructionMultipleUploadComponent extends Component {
                         onClick={() => this.props.clearFile(index)}
                         style={{
                           position: "absolute",
-                          top: "26px",
+                          top: "31px",
                           left: "209px",
                           background: "#ffffff",
                           height: "32px",
@@ -644,7 +645,9 @@ class ReconstructionMultipleUploadComponent extends Component {
         <div
           className="submit-box"
           style={
-            isToBottom && !isShow ? { marginTop: `${this.props.top}px` } : {}
+            isToBottom && !isShow
+              ? { marginTop: `${this.props.top + 20}px` }
+              : {}
           }
         >
           <YunbeiCountContainer />

@@ -256,7 +256,6 @@ class ReconstructionUploadComponent extends Component {
       fileState,
       downdloadUrl,
       error,
-      tooltips,
       tableVisible
     } = this.state;
     const isToken = storageFn("token");
@@ -374,10 +373,7 @@ class ReconstructionUploadComponent extends Component {
         <div>{this.props.children}</div>
 
         {isModalTable && (
-          <div
-            className="file-upload-component-style"
-            style={{ marginTop: "-10px" }}
-          >
+          <div className="file-upload-component-style">
             <div onClick={onCancel} className="fu-component-style-modal">
               <IconFontSymbol icon="icon-form1" />
               <span className="fuc-style-modal-txt">查看示例数据</span>
@@ -412,7 +408,7 @@ class ReconstructionUploadComponent extends Component {
         </Modal>
 
         {/* 提交绘图 */}
-        <div className="submit-box">
+        <div className="submit-box" style={{ marginTop: "10px" }}>
           <YunbeiCountContainer />
           {submitState === 0 && (
             <div
