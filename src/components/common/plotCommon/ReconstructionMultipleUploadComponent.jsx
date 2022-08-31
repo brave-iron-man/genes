@@ -396,7 +396,7 @@ class ReconstructionMultipleUploadComponent extends Component {
                       className="table-btn"
                       onClick={() => this.handleChange(true, index)}
                     >
-                      <IconFont icon="icon-fenxi" />
+                      <IconFont icon="icon-check_e" />
                     </div>
                   </Tooltip>
 
