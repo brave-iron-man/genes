@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Input, Table, Upload, message, Tooltip, Icon, Modal } from "antd";
+import { Input, Table, Upload, message, Tooltip, Modal } from "antd";
 import { dataReorganization } from "../../../utils/tableMethods";
 import {
   getShowTableResponse,
@@ -11,8 +11,6 @@ import api from "../../../fetch/fetch";
 import { IconFontSymbol, IconFont } from "../IconFontComponent";
 import { storageFn } from "../../../utils/utils";
 import YunbeiCountContainer from "./YunbeiCountContainer";
-import "../../../style/pca3d";
-
 class ReconstructionMultipleUploadComponent extends Component {
   constructor(...props) {
     super(...props);
@@ -284,11 +282,8 @@ class ReconstructionMultipleUploadComponent extends Component {
   render() {
     const {
       uploadFileTile,
-      tooltips,
       tab,
       submitState,
-      titleNode,
-      isSingle,
       children,
       isModalTable,
       isDelete,
@@ -365,12 +360,15 @@ class ReconstructionMultipleUploadComponent extends Component {
                     <img src={require("../../../image/upload-icon.png")} />
                     <span>上传</span>
                   </div>
-                  <div
-                    className="table-btn"
-                    onClick={() => this.handleChange(true, index)}
-                  >
-                    <IconFont icon="icon-fenxi" />
-                  </div>
+                  <Tooltip placement="top" title="查看数据">
+                    <div
+                      className="table-btn"
+                      onClick={() => this.handleChange(true, index)}
+                    >
+                      <IconFont icon="icon-fenxi" />
+                    </div>
+                  </Tooltip>
+
                   {isDelete && isDelete.indexOf(index) != -1 && (
                     <Tooltip placement="top" title="清空文件">
                       <div
@@ -560,41 +558,9 @@ class ReconstructionMultipleUploadComponent extends Component {
             </div>
           );
         })}
-        {/* 
-        
-        */}
+
         <div> {children}</div>
-        {/* 查看数据 */}
-        {/* <div
-          className="subtitle"
-          style={
-            isToBottom && !isShow
-              ? { marginTop: `${this.props.top}px` }
-              : { marginTop: "-15px" }
-          }
-        >
-          查看数据
-          <Tooltip
-            placement="top"
-            title={
-              titleNode
-                ? titleNode
-                : tooltips
-                ? tooltips
-                : "下框仅展示部分上传数据"
-            }
-          >
-            <Icon
-              type="question-circle"
-              style={{
-                marginLeft: "5px",
-                fontSize: "14px",
-                cursor: "pointer",
-                color: "rgba(0, 0, 0, 0.4)"
-              }}
-            />
-          </Tooltip>
-        </div> */}
+
         {isModalTable && (
           <div
             className="file-upload-component-style"
@@ -606,23 +572,7 @@ class ReconstructionMultipleUploadComponent extends Component {
             </div>
           </div>
         )}
-        {/* {!isSingle ? (
-          <ul className="table-ul" style={{ marginTop: "-10px" }}>
-            {uploadFileTile.map((item, index) => {
-              return (
-                <li
-                  onClick={() => this.tabBable(index)}
-                  className={`${
-                    this.state.tableIndex == index ? "table-active" : ""
-                  }`}
-                  key={`li_${index}`}
-                >
-                  {item}
-                </li>
-              );
-            })}
-          </ul>
-        ) : null} */}
+
         <Modal
           title={
             uploadFileTile[index_tip]
@@ -651,38 +601,7 @@ class ReconstructionMultipleUploadComponent extends Component {
             />
           </div>
         </Modal>
-        {/* {uploadFileTile.map((item, index) => {
-          return (
-            <div
-              className={`table${
-                this.state.tableIndex == index ? " show" : " hide"
-              }`}
-              key={`table${index}`}
-            >
-              <Table
-                className={`${
-                  this.props[`columns${index >= 1 ? index + 1 : ""}`].length ===
-                  1
-                    ? "table-one"
-                    : this.props[`columns${index >= 1 ? index + 1 : ""}`]
-                        .length === 2
-                    ? "table-two"
-                    : this.props[`columns${index >= 1 ? index + 1 : ""}`]
-                        .length === 3
-                    ? "table-three"
-                    : ""
-                }`}
-                pagination={false}
-                scroll={{ x: 384, y: 197 }}
-                bordered={true}
-                columns={this.props[`columns${index >= 1 ? index + 1 : ""}`]}
-                dataSource={this.props[`data${index >= 1 ? index + 1 : ""}`]}
-                align="center"
-                rowKey={(record, indexs) => `tableKey${indexs}`}
-              />
-            </div>
-          );
-        })} */}
+
         <div
           className="submit-box"
           style={

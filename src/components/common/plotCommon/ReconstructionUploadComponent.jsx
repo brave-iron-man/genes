@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Input, Table, Upload, message, Tooltip, Icon, Modal } from "antd";
+import { Input, Table, Upload, message, Tooltip, Modal } from "antd";
 import YunbeiCountContainer from "./YunbeiCountContainer";
 import { handleFetchPostJson, handleFetchGet } from "../../../request/request";
 import {
@@ -11,7 +11,6 @@ import { getTokenFn } from "../analysisCommon/FormComponent";
 import { dataReorganization } from "../../../utils/tableMethods";
 import { storageFn } from "../../../utils/utils";
 import api from "../../../fetch/fetch";
-import "../../../style/plotComponent";
 
 class ReconstructionUploadComponent extends Component {
   constructor(props) {
@@ -260,9 +259,14 @@ class ReconstructionUploadComponent extends Component {
               <img src={require("../../../image/upload-icon.png")} alt="" />
               <span>上传</span>
             </div>
-            <div className="table-btn" onClick={() => this.handleChange(true)}>
-              <IconFont icon="icon-fenxi" />
-            </div>
+            <Tooltip placement="top" title="查看数据">
+              <div
+                className="table-btn"
+                onClick={() => this.handleChange(true)}
+              >
+                <IconFont icon="icon-fenxi" />
+              </div>
+            </Tooltip>
           </div>
           {/* 上传方式 */}
           <div className={`upload-item2${select ? " show" : " hide"}`}>
@@ -349,23 +353,6 @@ class ReconstructionUploadComponent extends Component {
 
         <div>{this.props.children}</div>
 
-        {/* <div className="subtitle">
-          查看数据
-          <Tooltip
-            placement="top"
-            title={tooltips ? tooltips : "下框仅展示部分上传数据"}
-          >
-            <Icon
-              type="question-circle"
-              style={{
-                marginLeft: "5px",
-                fontSize: "14px",
-                cursor: "pointer",
-                color: "rgba(0, 0, 0, 0.4)"
-              }}
-            />
-          </Tooltip>
-        </div> */}
         {isModalTable && (
           <div
             className="file-upload-component-style"
