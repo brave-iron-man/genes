@@ -825,13 +825,10 @@ class ViolinPlot extends Component {
               args={this.props.args}
               isSingle={true}
             >
-              <div
-                className="upload"
-                style={{ marginTop: "-15px", marginBottom: "30px" }}
-              >
+              <div className="upload" style={{ marginTop: "20px" }}>
+                <div className="subtitle"> 分析参数 </div>
                 <div className="upload-item1">
                   <div
-                    className="subtitle"
                     style={{
                       marginRight: "20px",
                       position: "relative",

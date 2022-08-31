@@ -1793,12 +1793,12 @@ class GoEnrichmentPlot extends Component {
               submitImg={this.submitImg}
               args={this.props.args}
             >
-              <div>
+              <div style={{ marginTop: "20px" }}>
+                <div className="subtitle"> 分析参数 </div>
                 <div style={{ height: "80px" }}>
-                  <div className="upload" style={{ marginTop: "-15px" }}>
+                  <div className="upload">
                     <div className="upload-item1">
                       <div
-                        className="subtitle"
                         style={{
                           marginRight: "20px",
                           position: "relative",
@@ -1823,10 +1823,9 @@ class GoEnrichmentPlot extends Component {
                 </div>
 
                 <div style={{ height: "80px" }}>
-                  <div className="upload" style={{ marginTop: "-15px" }}>
+                  <div className="upload">
                     <div className="upload-item1">
                       <div
-                        className="subtitle"
                         style={{
                           marginRight: "20px",
                           position: "relative",

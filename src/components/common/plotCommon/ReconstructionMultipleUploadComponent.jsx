@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Input, Table, Upload, message, Tooltip, Icon } from "antd";
+import { Input, Table, Upload, message, Tooltip, Icon, Modal } from "antd";
 import { dataReorganization } from "../../../utils/tableMethods";
 import {
   getShowTableResponse,
@@ -32,7 +32,9 @@ class ReconstructionMultipleUploadComponent extends Component {
       fileState3: "",
       error3: "",
       cloudFile3: false,
-      downdloadUrl3: ""
+      downdloadUrl3: "",
+      index_tip: 0,
+      tableVisible: false
     };
   }
 
@@ -272,6 +274,13 @@ class ReconstructionMultipleUploadComponent extends Component {
     };
   };
 
+  handleChange = (value, index_tip) => {
+    this.setState({
+      tableVisible: value,
+      index_tip: index_tip
+    });
+  };
+
   render() {
     const {
       uploadFileTile,
@@ -289,15 +298,13 @@ class ReconstructionMultipleUploadComponent extends Component {
       bottomNumber,
       isShow
     } = this.props;
+    const { index_tip, tableVisible } = this.state;
     return (
       <div
         className={`chart-data chart-tab-left ${tab === 0 ? " show" : " hide"}`}
-        style={
-          isToBottom
-            ? { marginTop: "40px", position: "relative" }
-            : { marginTop: "40px" }
-        }
+        style={isToBottom && { position: "relative" }}
       >
+        <div className="subtitle">上传文件</div>
         {uploadFileTile.map((item, index) => {
           return (
             <div
@@ -312,19 +319,18 @@ class ReconstructionMultipleUploadComponent extends Component {
               }
               key={index}
             >
-              <div className="upload" style={{ marginTop: "-10px" }}>
+              <div className="upload">
+                <div
+                  className="subtitle"
+                  style={{
+                    fontWeight: "normal",
+                    marginBottom: "5px",
+                    marginTop: "5px"
+                  }}
+                >
+                  {item}
+                </div>
                 <div className="upload-item1">
-                  <div
-                    className="subtitle"
-                    style={{
-                      marginRight: "20px",
-                      position: "relative",
-                      top: "8px",
-                      width: item.length <= 3 ? "55px" : ""
-                    }}
-                  >
-                    {item}
-                  </div>
                   <Input
                     value={
                       this.props[
@@ -342,22 +348,11 @@ class ReconstructionMultipleUploadComponent extends Component {
                     placeholder="文件上传目录"
                     className="upload-in"
                     style={
-                      this.state[`isFontweight${index >= 1 ? index + 1 : ""}`]
-                        ? {
-                            color: "black",
-                            width:
-                              // isDelete && isDelete.indexOf(index) != -1
-                              //   ? "160px"
-                              // :
-                              "180px"
-                          }
-                        : {
-                            width:
-                              //   isDelete && isDelete.indexOf(index) != -1
-                              //     ? "160px"
-                              // :
-                              "180px"
-                          }
+                      this.state[
+                        `isFontweight${index >= 1 ? index + 1 : ""}`
+                      ] && {
+                        color: "black"
+                      }
                     }
                   />
                   <div
@@ -365,7 +360,13 @@ class ReconstructionMultipleUploadComponent extends Component {
                     className="upload-btn"
                   >
                     <img src={require("../../../image/upload-icon.png")} />
-                    <span>文件上传</span>
+                    <span>上传</span>
+                  </div>
+                  <div
+                    className="table-btn"
+                    onClick={() => this.handleChange(true, index)}
+                  >
+                    <IconFont icon="icon-fenxi" />
                   </div>
                   {isDelete && isDelete.indexOf(index) != -1 && (
                     <Tooltip placement="top" title="清空文件">
@@ -373,8 +374,8 @@ class ReconstructionMultipleUploadComponent extends Component {
                         onClick={() => this.props.clearFile(index)}
                         style={{
                           position: "absolute",
-                          top: "1px",
-                          left: "220px",
+                          top: "26px",
+                          left: "209px",
                           background: "#ffffff",
                           height: "32px",
                           lineHeight: "32px",
@@ -550,26 +551,18 @@ class ReconstructionMultipleUploadComponent extends Component {
                     ? " success-color"
                     : ""
                 }`}
-                style={{
-                  position: "relative",
-                  top: "-10px",
-                  left: "70px",
-                  display: "inline-block"
-                }}
               >
                 {this.state[`error${index >= 1 ? index + 1 : ""}`]}
               </div>
             </div>
           );
         })}
-
         {/* 
         
         */}
         <div> {children}</div>
-
         {/* 查看数据 */}
-        <div
+        {/* <div
           className="subtitle"
           style={
             isToBottom && !isShow
@@ -598,8 +591,7 @@ class ReconstructionMultipleUploadComponent extends Component {
               }}
             />
           </Tooltip>
-        </div>
-
+        </div> */}
         {isModalTable && (
           <div
             className="file-upload-component-style"
@@ -611,8 +603,7 @@ class ReconstructionMultipleUploadComponent extends Component {
             </div>
           </div>
         )}
-
-        {!isSingle ? (
+        {/* {!isSingle ? (
           <ul className="table-ul" style={{ marginTop: "-10px" }}>
             {uploadFileTile.map((item, index) => {
               return (
@@ -628,9 +619,32 @@ class ReconstructionMultipleUploadComponent extends Component {
               );
             })}
           </ul>
-        ) : null}
-
-        {uploadFileTile.map((item, index) => {
+        ) : null} */}
+        <Modal
+          title={uploadFileTile[index_tip]}
+          visible={tableVisible}
+          onCancel={() => this.handleChange(false)}
+          width="750px"
+          footer={null}
+          wrapClassName="upload-table-container"
+        >
+          <div>
+            <Table
+              pagination={false}
+              scroll={{ x: 750, y: 500 }}
+              bordered={true}
+              columns={
+                this.props[`columns${index_tip >= 1 ? index_tip + 1 : ""}`]
+              }
+              dataSource={
+                this.props[`data${index_tip >= 1 ? index_tip + 1 : ""}`]
+              }
+              align="center"
+              rowKey={(record, indexs) => `tableKey${indexs}`}
+            />
+          </div>
+        </Modal>
+        {/* {uploadFileTile.map((item, index) => {
           return (
             <div
               className={`table${
@@ -661,9 +675,13 @@ class ReconstructionMultipleUploadComponent extends Component {
               />
             </div>
           );
-        })}
-
-        <div className="submit-box" style={{ paddingBottom: "20px" }}>
+        })} */}
+        <div
+          className="submit-box"
+          style={
+            isToBottom && !isShow ? { marginTop: `${this.props.top}px` } : {}
+          }
+        >
           <YunbeiCountContainer />
           {submitState === 0 && (
             <div

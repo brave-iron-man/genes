@@ -1,8 +1,9 @@
 import React, { Component } from "react";
-import { Input, Upload, message, Tooltip, Icon } from "antd";
+import { Input, Upload, message, Tooltip, Icon, Modal } from "antd";
 import api from "../../../fetch/fetch";
 import { getShowTableResponse } from "../../../utils/getShowTable";
 import { handleFetchPostJson, handleFetchGet } from "../../../request/request";
+import { IconFontSymbol, IconFont } from "../IconFontComponent";
 import { getTokenFn } from "../analysisCommon/FormComponent";
 import { storageFn } from "../../../utils/utils";
 import YunbeiCountContainer from "./YunbeiCountContainer";
@@ -125,6 +126,12 @@ class ReconstructionUploadTextareaComponent extends Component {
     }
   };
 
+  handleChange = value => {
+    this.setState({
+      tableVisible: value
+    });
+  };
+
   render() {
     const that = this;
     const uploadProps = {
@@ -215,10 +222,17 @@ class ReconstructionUploadTextareaComponent extends Component {
       onCancel,
       tab,
       acceptTypeTitle,
-      isSubmitTxt
+      isSubmitTxt,
+      tooltips
     } = this.props;
-    const { isFontweight, select, fileState, downdloadUrl, error, tooltips } =
-      this.state;
+    const {
+      isFontweight,
+      select,
+      fileState,
+      downdloadUrl,
+      error,
+      tableVisible
+    } = this.state;
     const isToken = storageFn("token");
 
     return (
@@ -238,7 +252,10 @@ class ReconstructionUploadTextareaComponent extends Component {
             />
             <div onClick={this.showUpload} className="upload-btn">
               <img src={require("../../../image/upload-icon.png")} alt="" />
-              <span>文件上传</span>
+              <span>上传</span>
+            </div>
+            <div className="table-btn" onClick={() => this.handleChange(true)}>
+              <IconFont icon="icon-fenxi" />
             </div>
           </div>
           {/* 上传方式 */}
@@ -327,7 +344,7 @@ class ReconstructionUploadTextareaComponent extends Component {
         </div>
         <div>{this.props.children}</div>
         {/* 查看数据 */}
-        <div className="subtitle">
+        {/* <div className="subtitle">
           查看数据
           <Tooltip
             placement="top"
@@ -343,7 +360,7 @@ class ReconstructionUploadTextareaComponent extends Component {
               }}
             />
           </Tooltip>
-        </div>
+        </div> */}
         {isModalTable && (
           <div
             className="file-upload-component-style"
@@ -355,7 +372,26 @@ class ReconstructionUploadTextareaComponent extends Component {
             </div>
           </div>
         )}
-        <div className="table" style={{ border: "none" }}>
+        <Modal
+          title="查看数据文件"
+          visible={tableVisible}
+          onCancel={() => this.handleChange(false)}
+          width="750px"
+          footer={null}
+          wrapClassName="upload-table-container"
+        >
+          <TextArea
+            disabled={true}
+            style={{
+              height: "550px",
+              width: "100%",
+              overflow: "auto",
+              resize: "none"
+            }}
+            value={show_data}
+          />
+        </Modal>
+        {/* <div className="table" style={{ border: "none" }}>
           <TextArea
             disabled={true}
             style={{
@@ -366,10 +402,9 @@ class ReconstructionUploadTextareaComponent extends Component {
             }}
             value={show_data}
           />
-        </div>
-        {/* 提交绘图 */}
+        </div> */}
 
-        <div className="submit-box" style={{ paddingBottom: "20px" }}>
+        <div className="submit-box">
           <YunbeiCountContainer />
           {submitState === 0 && (
             <div

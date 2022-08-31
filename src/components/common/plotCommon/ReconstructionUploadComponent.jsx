@@ -1,12 +1,12 @@
 import React, { Component } from "react";
-import { Input, Table, Upload, message, Tooltip, Icon } from "antd";
+import { Input, Table, Upload, message, Tooltip, Icon, Modal } from "antd";
 import YunbeiCountContainer from "./YunbeiCountContainer";
 import { handleFetchPostJson, handleFetchGet } from "../../../request/request";
 import {
   getShowTableResponse,
   getShowTable
 } from "../../../utils/getShowTable";
-import { IconFontSymbol } from "../IconFontComponent";
+import { IconFontSymbol, IconFont } from "../IconFontComponent";
 import { getTokenFn } from "../analysisCommon/FormComponent";
 import { dataReorganization } from "../../../utils/tableMethods";
 import { storageFn } from "../../../utils/utils";
@@ -22,7 +22,8 @@ class ReconstructionUploadComponent extends Component {
       error: "",
       cloudFile: false,
       downdloadUrl: "",
-      isFontweight: false
+      isFontweight: false,
+      tableVisible: false
     };
     this.timeOut = null;
   }
@@ -129,6 +130,12 @@ class ReconstructionUploadComponent extends Component {
     }
   };
 
+  handleChange = value => {
+    this.setState({
+      tableVisible: value
+    });
+  };
+
   render() {
     const that = this;
     const uploadProps = {
@@ -214,6 +221,7 @@ class ReconstructionUploadComponent extends Component {
           });
       }
     };
+
     const {
       plot_file_path,
       isModalTable,
@@ -223,8 +231,15 @@ class ReconstructionUploadComponent extends Component {
       onCancel,
       tab
     } = this.props;
-    const { isFontweight, select, fileState, downdloadUrl, error, tooltips } =
-      this.state;
+    const {
+      isFontweight,
+      select,
+      fileState,
+      downdloadUrl,
+      error,
+      tooltips,
+      tableVisible
+    } = this.state;
     const isToken = storageFn("token");
     return (
       <div className={`chart-data chart-tab-left ${!tab ? " show" : " hide"}`}>
@@ -243,7 +258,10 @@ class ReconstructionUploadComponent extends Component {
             />
             <div onClick={this.showUpload} className="upload-btn">
               <img src={require("../../../image/upload-icon.png")} alt="" />
-              <span>文件上传</span>
+              <span>上传</span>
+            </div>
+            <div className="table-btn" onClick={() => this.handleChange(true)}>
+              <IconFont icon="icon-fenxi" />
             </div>
           </div>
           {/* 上传方式 */}
@@ -331,7 +349,7 @@ class ReconstructionUploadComponent extends Component {
 
         <div>{this.props.children}</div>
 
-        <div className="subtitle">
+        {/* <div className="subtitle">
           查看数据
           <Tooltip
             placement="top"
@@ -347,7 +365,7 @@ class ReconstructionUploadComponent extends Component {
               }}
             />
           </Tooltip>
-        </div>
+        </div> */}
         {isModalTable && (
           <div
             className="file-upload-component-style"
@@ -359,28 +377,29 @@ class ReconstructionUploadComponent extends Component {
             </div>
           </div>
         )}
-        <div className="table">
-          <Table
-            className={`${
-              columns.length === 1
-                ? "table-one"
-                : columns.length === 2
-                ? "table-two"
-                : columns.length === 3
-                ? "table-three"
-                : ""
-            }`}
-            pagination={false}
-            scroll={{ x: 384, y: 197 }}
-            bordered={true}
-            columns={columns}
-            dataSource={data}
-            align="center"
-            rowKey={(record, index) => `tableKey${index}`}
-          />
-        </div>
+        <Modal
+          title="查看数据文件"
+          visible={tableVisible}
+          onCancel={() => this.handleChange(false)}
+          width="750px"
+          footer={null}
+          wrapClassName="upload-table-container"
+        >
+          <div>
+            <Table
+              pagination={false}
+              scroll={{ x: 750, y: 500 }}
+              bordered={true}
+              columns={columns}
+              dataSource={data}
+              align="center"
+              rowKey={(record, index) => `tableKey${index}`}
+            />
+          </div>
+        </Modal>
+
         {/* 提交绘图 */}
-        <div className="submit-box" style={{ paddingBottom: "20px" }}>
+        <div className="submit-box">
           <YunbeiCountContainer />
           {submitState === 0 && (
             <div

@@ -10,7 +10,7 @@ import ReconstructionMultipleUploadComponent from "../common/plotCommon/Reconstr
 import {
   handleFetchGet,
   handleFetchPut,
-  handleFetchPostJson,
+  handleFetchPostJson
 } from "../../request/request";
 import { storageFn, columnsData } from "../../utils/utils";
 import {
@@ -21,20 +21,20 @@ import {
   SingleCheckbox,
   CloudTitleComponent,
   CustomColorComponent,
-  MultiCheckedIconOtherComponent,
+  MultiCheckedIconOtherComponent
 } from "../common/plotCommon/PlotComponent";
 import {
   RadioWordwrap,
   InputAddonComponent,
   MultiCheckboxComponent,
-  SelectIconColumnStyle,
+  SelectIconColumnStyle
 } from "../common/analysisCommon/FormComponent";
 import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
 import cloudApi from "../../fetch/newCloudPlot";
 import {
   discreteColors_first,
   discreateColorIconSpecies,
-  gradientColor_second,
+  gradientColor_second
 } from "./../../utils/colorsSet";
 import { history } from "../../App"; //忘记这个会导致提交失败
 import $ from "jquery";
@@ -66,66 +66,66 @@ let states = {
   plotlayoutArr: [
     {
       checked: false,
-      txt: "png",
+      txt: "png"
     },
     {
       checked: true,
-      txt: "pdf",
+      txt: "pdf"
     },
     {
       checked: false,
-      txt: "svg",
-    },
+      txt: "svg"
+    }
   ],
   geneColumns: [],
   geneDataSource: [],
   updateTxt: "更新绘图",
   isShow: true,
-  gmt_list: [],
+  gmt_list: []
 };
 const idtypeArr = [
   {
     name: "Symbol",
-    value: "Symbol",
+    value: "Symbol"
   },
   {
     name: "ENTREZID",
-    value: "ENTREZID",
-  },
+    value: "ENTREZID"
+  }
 ];
 const pAdjustMethodArr = [
   {
     name: "holm",
-    value: "holm",
+    value: "holm"
   },
   {
     name: "hochberg",
-    value: "hochberg",
+    value: "hochberg"
   },
   {
     name: "hommel",
-    value: "hommel",
+    value: "hommel"
   },
   {
     name: "bonferroni",
-    value: "bonferroni",
+    value: "bonferroni"
   },
   {
     name: "BH",
-    value: "BH",
+    value: "BH"
   },
   {
     name: "BY",
-    value: "BY",
+    value: "BY"
   },
   {
     name: "fdr",
-    value: "fdr",
+    value: "fdr"
   },
   {
     name: "none",
-    value: "none",
-  },
+    value: "none"
+  }
 ];
 
 const blurValueObj = {
@@ -133,7 +133,7 @@ const blurValueObj = {
   pvalueCutoff: 1,
   minGSSize: 10,
   maxGSSize: 500,
-  plot_num: 10,
+  plot_num: 10
 };
 
 export default class GSEA extends Component {
@@ -145,7 +145,7 @@ export default class GSEA extends Component {
     plot_file_path: "",
     plot_file_path1: "",
 
-    ...JSON.parse(JSON.stringify(states)),
+    ...JSON.parse(JSON.stringify(states))
   };
 
   componentDidMount() {
@@ -154,13 +154,13 @@ export default class GSEA extends Component {
       this.sampleFn("preview");
       this.resultPreview(state.project_id);
       this.setState({
-        project_id: state.project_id,
+        project_id: state.project_id
       });
     } else if (sessionStorage.getItem("GSEA")) {
       this.setState({
         loading: false,
         ...JSON.parse(sessionStorage.getItem("GSEA")),
-        tableVisible: false,
+        tableVisible: false
       });
     } else {
       this.sampleFn("default");
@@ -173,16 +173,16 @@ export default class GSEA extends Component {
   }
 
   // 右侧图表数据、图表调整
-  tabFn = (index) => {
+  tabFn = index => {
     this.setState({
-      tab: index,
+      tab: index
     });
   };
 
   // 图表展开折叠
-  collapseChange = (key) => {
+  collapseChange = key => {
     this.setState({
-      activeKey: key,
+      activeKey: key
     });
     if (key.includes("heatSet")) {
       this.setState({}, () => {
@@ -231,15 +231,15 @@ export default class GSEA extends Component {
           return;
         }
         this.setState({
-          [name]: "#" + hex,
+          [name]: "#" + hex
         });
         $(el).colpickHide();
-      },
+      }
     });
   };
 
   // 示例接口
-  sampleFn = (type) => {
+  sampleFn = type => {
     handleFetchGet(cloudApi.GSEA)
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -249,16 +249,14 @@ export default class GSEA extends Component {
             const gmt_list = data.gmt_list;
             obj = {
               downloadUrl: {
-                ...data.sample_data,
+                ...data.sample_data
               },
               columns: tableObj1.columns,
               dataSource: tableObj1.data,
               plot_file_path: data.fc.data_path,
               gmt_list: gmt_list,
               plotImg:
-                data.sample_data.png.preview +
-                "?random=" +
-                new Date().getTime(),
+                data.sample_data.png.preview + "?random=" + new Date().getTime()
             };
             console.log(obj.gmt_list);
           }
@@ -268,13 +266,13 @@ export default class GSEA extends Component {
           message.error(data.message);
         }
       })
-      .catch((err) => {
+      .catch(err => {
         message.error("获取数据失败！");
       });
   };
 
   // 结果预览
-  resultPreview = (id) => {
+  resultPreview = id => {
     handleFetchGet(`${cloudApi.GSEA}/${id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -288,7 +286,7 @@ export default class GSEA extends Component {
               updateState: 2,
               submitState: 1,
               downloadUrl: {
-                ...data.plot_data,
+                ...data.plot_data
               },
 
               ...data.param_data,
@@ -297,7 +295,7 @@ export default class GSEA extends Component {
               plot_file_path: data.fc.path,
               // plot_file_path1: data.spec_file.data_path,
               plotImg:
-                data.plot_data.png.preview + "?random=" + new Date().getTime(),
+                data.plot_data.png.preview + "?random=" + new Date().getTime()
             },
             () => {
               sessionStorage.setItem("GSEA", JSON.stringify(this.state));
@@ -307,7 +305,7 @@ export default class GSEA extends Component {
           message.error(data.message);
         }
       })
-      .catch((err) => {
+      .catch(err => {
         message.error("获取失败！");
       });
   };
@@ -325,26 +323,26 @@ export default class GSEA extends Component {
     let params = this.saveArg();
 
     this.setState({
-      submitState: 2,
+      submitState: 2
     });
     handleFetchPostJson(cloudApi.GSEA, {
       fc: plot_file_path,
       // env_file: plot_file_path1,
-      plot_param: params,
+      plot_param: params
     })
       .then(({ data }) => {
         if (data.code === 2000) {
           history.replace(location.pathname);
           cloudPlotMsgSuccess(data.project_id);
           this.setState({
-            submitState: 1,
+            submitState: 1
           });
         } else {
           message.error(data.message);
         }
         this.setState(
           {
-            loading: false,
+            loading: false
           },
           () => {
             if (data.code === 2000) {
@@ -353,11 +351,11 @@ export default class GSEA extends Component {
           }
         );
       })
-      .catch((err) => {
+      .catch(err => {
         message.error("提交失败！");
         this.setState({
           submitState: 0,
-          loading: false,
+          loading: false
         });
       });
   };
@@ -370,11 +368,11 @@ export default class GSEA extends Component {
 
     this.setState({
       updateState: 1,
-      updateTxt: "更新中...",
+      updateTxt: "更新中..."
     });
     handleFetchPut(cloudApi.GSEA, {
       project_id: project_id,
-      plot_param: params,
+      plot_param: params
     })
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -387,7 +385,7 @@ export default class GSEA extends Component {
           {
             loading: false,
             updateState: 2,
-            updateTxt: "更新绘图",
+            updateTxt: "更新绘图"
           },
           () => {
             if (data.code === 2000) {
@@ -396,18 +394,18 @@ export default class GSEA extends Component {
           }
         );
       })
-      .catch((err) => {
+      .catch(err => {
         this.setState({
           updateState: 2,
           loading: false,
-          updateTxt: "更新绘图",
+          updateTxt: "更新绘图"
         });
         message.error("更新失败！");
       });
   };
 
   // 下载
-  downloadButton = (type) => {
+  downloadButton = type => {
     let { downloadUrl } = this.state;
     if (!downloadUrl[type]) {
       message.warning("暂无数据！");
@@ -416,10 +414,10 @@ export default class GSEA extends Component {
     location.href = downloadUrl[type].down_url;
   };
 
-  onChange = (e) => {
+  onChange = e => {
     console.log("radio checked", e.target.value);
     this.setState({
-      value: e.target.value,
+      value: e.target.value
     });
   };
 
@@ -444,7 +442,7 @@ export default class GSEA extends Component {
     }
 
     this.setState({
-      ...obj,
+      ...obj
     });
   };
 
@@ -461,7 +459,7 @@ export default class GSEA extends Component {
       if (!plotnumRe.test(value)) return;
     }
     this.setState({
-      [name]: value,
+      [name]: value
     });
   };
 
@@ -485,7 +483,7 @@ export default class GSEA extends Component {
       value = blurValueObj[key];
     }
     this.setState({
-      [key]: value,
+      [key]: value
     });
   };
 
@@ -495,7 +493,7 @@ export default class GSEA extends Component {
     plotlayoutArr[index].checked = value;
     this.setState(
       {
-        plotlayoutArr,
+        plotlayoutArr
       },
       () => {
         this.updateFn();
@@ -507,14 +505,14 @@ export default class GSEA extends Component {
     this.sampleFn("default");
     this.setState({
       updateState: 0,
-      activeKey: [],
+      activeKey: []
     });
   };
 
   projectCallBack = (value, type) => {
     if (type == "change") {
       this.setState({
-        project_id: value,
+        project_id: value
       });
       if (value == "") {
         this.stateChange();
@@ -524,7 +522,7 @@ export default class GSEA extends Component {
     } else {
       if (value) {
         this.setState({
-          project_id: "",
+          project_id: ""
         });
         this.stateChange();
       }
@@ -555,7 +553,7 @@ export default class GSEA extends Component {
     } = this.state;
 
     return {
-      ...other,
+      ...other
     };
   };
 
@@ -566,26 +564,26 @@ export default class GSEA extends Component {
     } else {
       this.setState({
         submitState: 0,
-        [`plot_file_path${number}`]: obj.file_save_path,
+        [`plot_file_path${number}`]: obj.file_save_path
       });
       if (index == 0) {
         this.setState({
           dataSource: obj.data,
-          columns: obj.columns,
+          columns: obj.columns
         });
       }
       if (index == 1) {
         this.setState({
           geneDataSource: obj.data,
-          geneColumns: obj.columns,
+          geneColumns: obj.columns
         });
       }
     }
   };
 
-  onRadioChange = (e) => {
+  onRadioChange = e => {
     this.setState({
-      isShow: e.target.value,
+      isShow: e.target.value
     });
   };
 
@@ -618,7 +616,7 @@ export default class GSEA extends Component {
       plot_layout,
       plotlayoutArr,
       isShow,
-      gmt_list,
+      gmt_list
     } = this.state;
     return (
       <div className="plot">
@@ -634,7 +632,7 @@ export default class GSEA extends Component {
             <ProjectSelectComponent
               {...{
                 project_id: project_id,
-                projectCallBack: this.projectCallBack,
+                projectCallBack: this.projectCallBack
               }}
             />
             {/* 表格数据 */}
@@ -647,7 +645,7 @@ export default class GSEA extends Component {
                   width: "100%",
                   height: "calc(100% - 48px)",
                   overflow: "hidden",
-                  textAlign: "center",
+                  textAlign: "center"
                 }}
               >
                 <Spin
@@ -658,7 +656,7 @@ export default class GSEA extends Component {
                   <Zmage
                     src={plotImg}
                     style={{
-                      width: "56%",
+                      width: "56%"
                     }}
                     className="pcii-diagram-zmage"
                   />
@@ -686,7 +684,7 @@ export default class GSEA extends Component {
               data2={geneDataSource}
               isToBottom={true}
               toBottomArr={[1]}
-              bottomNumber={35}
+              bottomNumber={50}
               isShow={!isShow}
               top={90}
             >
@@ -731,7 +729,7 @@ export default class GSEA extends Component {
                 expandIcon={({ isActive }) => (
                   <Icon type="caret-right" rotate={isActive ? 90 : 0} />
                 )}
-                onChange={(key) => this.collapseChange(key)}
+                onChange={key => this.collapseChange(key)}
                 activeKey={activeKey}
               >
                 <Panel
@@ -743,7 +741,7 @@ export default class GSEA extends Component {
                   }
                   // disabled={storageFn("token") && updateState ? false : true}
                   style={{
-                    paddingTop: 0,
+                    paddingTop: 0
                   }}
                 >
                   <RadioWordwrap
@@ -753,14 +751,14 @@ export default class GSEA extends Component {
                     radioStyle={{
                       paddingLeft: 5,
                       marginTop: 5,
-                      marginBottom: 5,
+                      marginBottom: 5
                     }}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 20,
+                      marginRight: 20
                     }}
-                    radioChange={(value) => this.selectChange(value, "id_type")}
+                    radioChange={value => this.selectChange(value, "id_type")}
                   />
                   <InputAddonComponent
                     labelName="置换次数"
@@ -768,20 +766,20 @@ export default class GSEA extends Component {
                     inputAddonStyle={{
                       paddingLeft: 5,
                       marginTop: 20,
-                      marginBottom: 15,
+                      marginBottom: 15
                     }}
                     inputStyle={{
                       width: 210,
-                      marginLeft: 10,
+                      marginLeft: 10
                     }}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 5,
+                      marginRight: 5
                     }}
                     placeholder="取值范围[100-100000]，默认值1000"
-                    onChange={(e) => this.inputChange(e.target.value, "nPerm")}
-                    onBlur={(e) => this.blurChange(e.target.value, "nPerm")}
+                    onChange={e => this.inputChange(e.target.value, "nPerm")}
+                    onBlur={e => this.blurChange(e.target.value, "nPerm")}
                   />
                   <InputAddonComponent
                     labelName="pvalue阈值"
@@ -789,22 +787,22 @@ export default class GSEA extends Component {
                     inputAddonStyle={{
                       paddingLeft: 5,
                       marginTop: 20,
-                      marginBottom: 15,
+                      marginBottom: 15
                     }}
                     inputStyle={{
                       width: 210,
-                      marginLeft: 10,
+                      marginLeft: 10
                     }}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 5,
+                      marginRight: 5
                     }}
                     placeholder="取值范围(0-1]，默认值1"
-                    onChange={(e) =>
+                    onChange={e =>
                       this.inputChange(e.target.value, "pvalueCutoff")
                     }
-                    onBlur={(e) =>
+                    onBlur={e =>
                       this.blurChange(e.target.value, "pvalueCutoff")
                     }
                   />
@@ -812,18 +810,18 @@ export default class GSEA extends Component {
                     labelName="p值矫正"
                     value={pAdjustMethod}
                     selectArr={pAdjustMethodArr}
-                    selectChange={(value) =>
+                    selectChange={value =>
                       this.selectChange(value, "pAdjustMethod")
                     }
                     selectStyle={{
                       marginLeft: 20,
-                      width: 210,
+                      width: 210
                     }}
                     selectBox={{
-                      paddingLeft: 5,
+                      paddingLeft: 5
                     }}
                     labelNameStyle={{
-                      marginRight: 30,
+                      marginRight: 30
                     }}
                   />
                   <InputAddonComponent
@@ -832,22 +830,22 @@ export default class GSEA extends Component {
                     inputAddonStyle={{
                       paddingLeft: 5,
                       marginTop: 20,
-                      marginBottom: 15,
+                      marginBottom: 15
                     }}
                     inputStyle={{
                       width: 210,
-                      marginLeft: 10,
+                      marginLeft: 10
                     }}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 5,
+                      marginRight: 5
                     }}
                     placeholder="默认值10,取整数"
-                    onChange={(e) =>
+                    onChange={e =>
                       this.inputChange(e.target.value, "minGSSize")
                     }
-                    onBlur={(e) => this.blurChange(e.target.value, "minGSSize")}
+                    onBlur={e => this.blurChange(e.target.value, "minGSSize")}
                   />
                   <InputAddonComponent
                     labelName="最大基因集"
@@ -855,22 +853,22 @@ export default class GSEA extends Component {
                     inputAddonStyle={{
                       paddingLeft: 5,
                       marginTop: 20,
-                      marginBottom: 10,
+                      marginBottom: 10
                     }}
                     inputStyle={{
                       width: 210,
-                      marginLeft: 10,
+                      marginLeft: 10
                     }}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 5,
+                      marginRight: 5
                     }}
                     placeholder="默认值500,取整数"
-                    onChange={(e) =>
+                    onChange={e =>
                       this.inputChange(e.target.value, "maxGSSize")
                     }
-                    onBlur={(e) => this.blurChange(e.target.value, "maxGSSize")}
+                    onBlur={e => this.blurChange(e.target.value, "maxGSSize")}
                   />
                 </Panel>
                 <Panel
@@ -882,7 +880,7 @@ export default class GSEA extends Component {
                   }
                   // disabled={storageFn("token") && updateState ? false : true}
                   style={{
-                    paddingTop: 0,
+                    paddingTop: 0
                   }}
                 >
                   <InputAddonComponent
@@ -891,22 +889,20 @@ export default class GSEA extends Component {
                     inputAddonStyle={{
                       paddingLeft: 5,
                       marginTop: 5,
-                      marginBottom: 15,
+                      marginBottom: 15
                     }}
                     inputStyle={{
                       width: 210,
-                      marginLeft: 10,
+                      marginLeft: 10
                     }}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 5,
+                      marginRight: 5
                     }}
                     placeholder="取值范围[1-50]，默认值10"
-                    onChange={(e) =>
-                      this.inputChange(e.target.value, "plot_num")
-                    }
-                    onBlur={(e) => this.blurChange(e.target.value, "plot_num")}
+                    onChange={e => this.inputChange(e.target.value, "plot_num")}
+                    onBlur={e => this.blurChange(e.target.value, "plot_num")}
                   />
                   <MultiCheckboxComponent
                     labelName="文件格式"
@@ -917,20 +913,20 @@ export default class GSEA extends Component {
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 10,
+                      marginRight: 10
                     }}
                     checkBoxStyle={{
-                      paddingLeft: 5,
+                      paddingLeft: 5
                     }}
                     checkedStyle={{
-                      marginLeft: 5,
+                      marginLeft: 5
                     }}
                     checkboxStyle={{
-                      marginBottom: 10,
+                      marginBottom: 10
                     }}
                     checkedContainer={{
                       marginTop: 25,
-                      paddingLeft: 25,
+                      paddingLeft: 25
                     }}
                   />
                 </Panel>

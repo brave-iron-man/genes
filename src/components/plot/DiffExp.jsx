@@ -864,11 +864,13 @@ class DiffExp extends Component {
               submitImg={this.submitImg}
               args={this.props.args}
             >
-              <div style={{ height: "80px" }}>
-                <div className="upload" style={{ marginTop: "-15px" }}>
+              <div className="subtitle" style={{ marginTop: "20px" }}>
+                分析参数
+              </div>
+              <div style={{ height: "50px" }}>
+                <div className="upload">
                   <div className="upload-item1">
                     <div
-                      className="subtitle"
                       style={{
                         marginRight: "20px",
                         position: "relative",
@@ -892,11 +894,10 @@ class DiffExp extends Component {
                 </div>
               </div>
 
-              <div style={{ height: "80px" }}>
-                <div className="upload" style={{ marginTop: "-15px" }}>
+              <div style={{ height: "50px" }}>
+                <div className="upload">
                   <div className="upload-item1">
                     <div
-                      className="subtitle"
                       style={{
                         marginRight: "20px",
                         position: "relative",
@@ -921,11 +922,10 @@ class DiffExp extends Component {
                 </div>
               </div>
 
-              <div style={{ height: "65px" }}>
-                <div className="upload" style={{ marginTop: "-15px" }}>
+              <div style={{ height: "40px" }}>
+                <div className="upload">
                   <div className="upload-item1">
                     <div
-                      className="subtitle"
                       style={{
                         marginRight: "7px",
                         position: "relative",
@@ -956,11 +956,10 @@ class DiffExp extends Component {
                 </div>
               </div>
 
-              <div style={{ height: "80px" }}>
-                <div className="upload" style={{ marginTop: "-15px" }}>
+              <div style={{ height: "50px" }}>
+                <div className="upload">
                   <div className="upload-item1">
                     <div
-                      className="subtitle"
                       style={{
                         marginRight: "7px",
                         position: "relative",
