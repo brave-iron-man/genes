@@ -130,10 +130,30 @@ class ReconstructionUploadComponent extends Component {
   };
 
   handleChange = value => {
-    this.setState({
-      tableVisible: value
-    });
+    this.setState(
+      {
+        tableVisible: value
+      },
+      () => {
+        if (this.state.tableVisible) {
+          setTimeout(() => {
+            const tableContainer = document.querySelector("#table-container");
+            if (tableContainer !== null) {
+              tableContainer.addEventListener("scroll", this.scrollHandle);
+              tableContainer.querySelector("thead").style.transform =
+                "translateY(0px)";
+              tableContainer.scrollTop = "0px";
+            }
+          }, 500);
+        }
+      }
+    );
   };
+
+  scrollHandle() {
+    const scrollTop = this.scrollTop;
+    this.querySelector("thead").style.transform = `translateY(${scrollTop}px)`;
+  }
 
   render() {
     const that = this;
@@ -372,16 +392,22 @@ class ReconstructionUploadComponent extends Component {
           footer={null}
           wrapClassName="upload-table-container"
         >
-          <div>
-            <Table
-              pagination={false}
-              scroll={{ x: 750, y: 500 }}
-              bordered={true}
-              columns={columns}
-              dataSource={data}
-              align="center"
-              rowKey={(record, index) => `tableKey${index}`}
-            />
+          <div className="table-paginaion-container">
+            <div
+              className={`table-container ${
+                columns.length !== 0 ? "table-container-border-false" : ""
+              }`}
+              id="table-container"
+            >
+              <Table
+                pagination={false}
+                bordered={true}
+                columns={columns}
+                dataSource={data}
+                align="center"
+                rowKey={(record, index) => `tableKey${index}`}
+              />
+            </div>
           </div>
         </Modal>
 

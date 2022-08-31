@@ -36,6 +36,15 @@ class ReconstructionMultipleUploadComponent extends Component {
     };
   }
 
+  static getDerivedStateFromProps() {
+    const tableContainer = document.querySelector("#table-container");
+    if (tableContainer !== null) {
+      tableContainer.querySelector("thead").style.transform = "translateY(0px)";
+      tableContainer.scrollTop = "0px";
+    }
+    return null;
+  }
+
   componentDidUpdate() {
     if (this.state.cloudFile && this.props.args.path) {
       this.setState(
@@ -273,11 +282,31 @@ class ReconstructionMultipleUploadComponent extends Component {
   };
 
   handleChange = (value, index_tip) => {
-    this.setState({
-      tableVisible: value,
-      index_tip: index_tip
-    });
+    this.setState(
+      {
+        tableVisible: value,
+        index_tip: index_tip
+      },
+      () => {
+        if (this.state.tableVisible) {
+          setTimeout(() => {
+            const tableContainer = document.querySelector("#table-container");
+            if (tableContainer !== null) {
+              tableContainer.addEventListener("scroll", this.scrollHandle);
+              tableContainer.querySelector("thead").style.transform =
+                "translateY(0px)";
+              tableContainer.scrollTop = "0px";
+            }
+          }, 500);
+        }
+      }
+    );
   };
+
+  scrollHandle() {
+    const scrollTop = this.scrollTop;
+    this.querySelector("thead").style.transform = `translateY(${scrollTop}px)`;
+  }
 
   render() {
     const {
@@ -291,7 +320,8 @@ class ReconstructionMultipleUploadComponent extends Component {
       isToBottom,
       toBottomArr,
       bottomNumber,
-      isShow
+      isShow,
+      querySelector
     } = this.props;
     const { index_tip, tableVisible } = this.state;
     return (
@@ -585,20 +615,29 @@ class ReconstructionMultipleUploadComponent extends Component {
           footer={null}
           wrapClassName="upload-table-container"
         >
-          <div>
-            <Table
-              pagination={false}
-              scroll={{ x: 750, y: 500 }}
-              bordered={true}
-              columns={
+          <div className="table-paginaion-container">
+            <div
+              className={`table-container ${
                 this.props[`columns${index_tip >= 1 ? index_tip + 1 : ""}`]
-              }
-              dataSource={
-                this.props[`data${index_tip >= 1 ? index_tip + 1 : ""}`]
-              }
-              align="center"
-              rowKey={(record, indexs) => `tableKey${indexs}`}
-            />
+                  .length !== 0
+                  ? "table-container-border-false"
+                  : ""
+              }`}
+              id="table-container"
+            >
+              <Table
+                pagination={false}
+                bordered={true}
+                columns={
+                  this.props[`columns${index_tip >= 1 ? index_tip + 1 : ""}`]
+                }
+                dataSource={
+                  this.props[`data${index_tip >= 1 ? index_tip + 1 : ""}`]
+                }
+                align="center"
+                rowKey={(record, indexs) => `tableKey${indexs}`}
+              />
+            </div>
           </div>
         </Modal>
 

@@ -726,25 +726,53 @@ table {
     font-weight: 500;
     font-size: 20px;
   }
-  .table {
-    width: 384px;
-    height: auto;
-    max-height: 250px;
-    border: 1px solid #e9e9e9;
+  .table-container-border-false {
+    table {
+      border-top: none !important;
+    }
   }
-
-  .thtd {
-    display: inline-block;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  .ant-spin-nested-loading {
+    position: static !important;
   }
-
-  .ant-table-bordered .ant-table-thead > tr > th,
-  .ant-table-bordered .ant-table-tbody > tr > td {
-    .thtd;
-    width: 120px;
-    height: 50px;
+  .ant-spin-container {
+    position: static !important;
+  }
+  .table-paginaion-container {
+    display: -moz-grid;
+    display: -ms-grid;
+    display: grid;
+    position: relative;
+    .table-container {
+      overflow-x: auto;
+      max-height: 460px;
+      overflow-y: auto;
+      thead {
+        tr {
+          th {
+            border-top: 1px solid #e8e8e8 !important;
+            font-size: 14px;
+            padding: 14px 16px !important;
+          }
+        }
+      }
+      .ant-pagination {
+        position: absolute;
+        bottom: 140px;
+        right: 0px;
+      }
+    }
+    table {
+      tr td {
+        padding: 8px 16px;
+        font-size: 12px;
+      }
+      tr:nth-child(2n-1) {
+        background: rgba(239, 239, 239, 1);
+      }
+      tr:nth-child(2n) {
+        background: rgba(255, 255, 255, 1);
+      }
+    }
   }
 }
 
