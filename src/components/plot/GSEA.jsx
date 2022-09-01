@@ -15,14 +15,9 @@ import {
 import { storageFn, columnsData } from "../../utils/utils";
 import {
   CustomRadioComponent,
-  SelectNode,
-  RelationModal,
   SelectComponent,
   TooltipComponent,
-  SingleCheckbox,
   CloudTitleComponent,
-  CustomColorComponent,
-  MultiCheckedIconOtherComponent,
 } from "../common/plotCommon/PlotComponent";
 import {
   RadioWordwrap,
@@ -32,11 +27,6 @@ import {
 } from "../common/analysisCommon/FormComponent";
 import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
 import cloudApi from "../../fetch/newCloudPlot";
-import {
-  discreteColors_first,
-  discreateColorIconSpecies,
-  gradientColor_second,
-} from "./../../utils/colorsSet";
 import { history } from "../../App"; //忘记这个会导致提交失败
 import $ from "jquery";
 
@@ -297,7 +287,6 @@ export default class GSEA extends Component {
                 "?random=" +
                 new Date().getTime(),
             };
-            console.log(obj.gmt_list);
           }
           obj.submitState = 0;
           this.setState(obj);
@@ -606,6 +595,9 @@ export default class GSEA extends Component {
       updateState,
       columns,
       dataSource,
+      geneColumns,
+      geneDataSource,
+      plotlayoutArr,
       downloadUrl,
       project_id,
       updateTxt,
@@ -614,12 +606,20 @@ export default class GSEA extends Component {
       groupDataSource,
       uploadState1,
       activeKey,
+      gmt_list,
 
       ...other
     } = this.state;
 
+    let obj = {};
+    let keys = ["nPerm", "pvalueCutoff", "minGSSize", "maxGSSize", "plot_num"];
+    keys.forEach((item) => {
+      obj[item] = Number(other[item]);
+    });
+
     return {
       ...other,
+      ...obj,
     };
   };
 

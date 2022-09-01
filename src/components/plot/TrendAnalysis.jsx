@@ -14,29 +14,19 @@ import {
 } from "../../request/request";
 import { storageFn, columnsData, fontSizeStaticArr } from "../../utils/utils";
 import {
-  SelectNode,
-  RelationModal,
   SelectComponent,
   TooltipComponent,
   LineStyleComponent,
-  SingleCheckbox,
   FontSizeComponent,
   CloudTitleComponent,
   CustomColorComponent,
-  MultiCheckedIconOtherComponent,
 } from "../common/plotCommon/PlotComponent";
 import {
   RadioWordwrap,
   InputAddonComponent,
-  SelectIconColumnStyle,
 } from "../common/analysisCommon/FormComponent";
 import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
 import cloudApi from "../../fetch/newCloudPlot";
-import {
-  discreteColors_first,
-  discreateColorIconSpecies,
-  gradientColor_second,
-} from "./../../utils/colorsSet";
 import { history } from "../../App"; //忘记这个会导致提交失败
 import $ from "jquery";
 
@@ -44,7 +34,7 @@ const { Panel } = Collapse;
 let timerInput = null;
 
 const subclusterRe = /^(([1][0-9]?)|[1-9]|20)?$/;
-const xangleRe = /^(\d|[0-3]\d{1,2})?$/;
+const xangleRe = /^(\d|[0-9]\d{1,2})?$/;
 
 const clusteringdArr = [
   {
@@ -514,40 +504,6 @@ export default class TrendAnalysis extends Component {
     });
   };
 
-  // clickChange = (key, value, type, inputValue) => {
-  //   console.log(key, value, type);
-  //   let obj = {};
-  //   let { specSelect, specSelectList } = this.state;
-
-  //   if (type === "specSelect" || type === "specSelectList") {
-  //     this.state[type][key].checked = !value;
-  //     obj[type] = this.state[type];
-  //   } else if (key === "del") {
-  //     specSelect = specSelect.filter((item) => item.checked === false);
-  //     obj.specSelect = specSelect;
-  //   } else if (key === "plus") {
-  //     obj.relationVisible = true;
-  //   } else if (key === "relationVisible") {
-  //     obj[key] = value;
-  //     if (type === "ok") {
-  //       let arr = specSelectList.filter((item) => item.checked === true);
-  //       console.log(arr);
-  //       console.log(specSelect);
-  //       specSelect.push({
-  //         group: inputValue,
-  //         checked: true,
-  //         children: arr,
-  //       });
-  //       obj.specSelect = specSelect;
-  //     }
-  //     specSelectList.forEach((item) => {
-  //       item.checked = false;
-  //     });
-  //     obj.specSelectList = specSelectList;
-  //   }
-  //   this.setState(obj);
-  // };
-
   inputChange = (value, name) => {
     if (name === "subcluster") {
       if (!subclusterRe.test(value)) return;
@@ -649,19 +605,6 @@ export default class TrendAnalysis extends Component {
         [`columns${number}`]: obj.columns,
         [`plot_file_path${number}`]: obj.file_save_path,
       });
-      // if (index == 0) {
-      //     this.setState({
-      //         dataSource: obj.data,
-      //         columns: obj.columns,
-
-      //     });
-      // }
-      // if (index == 1) {
-      //     this.setState({
-      //         dataSource2: obj.data,
-      //         columns2: obj.columns,
-      //     });
-      // }
     }
   };
 
