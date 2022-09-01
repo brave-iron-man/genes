@@ -502,7 +502,7 @@ export default class GSEA extends Component {
 
   inputChange = (value, name) => {
     if (name === "nPerm") {
-      if (!nPermRe.test(value)) return;
+      if (!nPermRe.test(value) || value > 100000) return;
     } else if (name === "pvalueCutoff") {
       if (!pvalueCutoffRe.test(value)) return;
     } else if (name === "minGSSize") {
