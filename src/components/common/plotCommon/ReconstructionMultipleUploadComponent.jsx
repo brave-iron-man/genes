@@ -652,8 +652,12 @@ class ReconstructionMultipleUploadComponent extends Component {
         <div
           className="submit-box"
           style={
-            isToBottom && !isShow
-              ? { marginTop: `${this.props.top + 20}px` }
+            isToBottom
+              ? {
+                  position: "absolute",
+                  top: "250px",
+                  left: "170px"
+                }
               : {}
           }
         >
