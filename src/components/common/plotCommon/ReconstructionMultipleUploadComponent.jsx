@@ -391,14 +391,21 @@ class ReconstructionMultipleUploadComponent extends Component {
                     <img src={require("../../../image/upload-icon.png")} />
                     <span>上传</span>
                   </div>
-                  <Tooltip placement="top" title="查看数据">
-                    <div
-                      className="table-btn"
-                      onClick={() => this.handleChange(true, index)}
-                    >
+                  {this.props[`plot_file_path${index >= 1 ? index + 1 : ""}`] ==
+                  "" ? (
+                    <div className="table-btn1">
                       <IconFont icon="icon-check_e" />
                     </div>
-                  </Tooltip>
+                  ) : (
+                    <Tooltip placement="top" title="查看数据">
+                      <div
+                        className="table-btn"
+                        onClick={() => this.handleChange(true, index)}
+                      >
+                        <IconFont icon="icon-check_e" />
+                      </div>
+                    </Tooltip>
+                  )}
 
                   {isDelete && isDelete.indexOf(index) != -1 && (
                     <Tooltip placement="top" title="清空文件">
@@ -611,7 +618,7 @@ class ReconstructionMultipleUploadComponent extends Component {
               : "查看数据文件"
           }
           visible={tableVisible}
-          onCancel={() => this.handleChange(false)}
+          onCancel={() => this.handleChange(false, index_tip)}
           width="750px"
           footer={null}
           wrapClassName="upload-table-container"
