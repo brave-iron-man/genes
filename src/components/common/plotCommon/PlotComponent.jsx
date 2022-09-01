@@ -4053,7 +4053,7 @@ class CustomRadioComponent extends Component {
     const { radioValue, RadioChange, labelName, radioOptions } = this.props;
     return (
       <div className="gesa-subtitle">
-        <div style={{ marginBottom: "10px" }}>{labelName}</div>
+        <div style={{ marginBottom: "16px" }}>{labelName}</div>
         <Radio.Group
           className="gesa-radio"
           onChange={RadioChange}

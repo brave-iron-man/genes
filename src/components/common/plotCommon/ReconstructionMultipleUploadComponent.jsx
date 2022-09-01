@@ -655,7 +655,7 @@ class ReconstructionMultipleUploadComponent extends Component {
             isToBottom
               ? {
                   position: "absolute",
-                  top: "250px",
+                  top: "260px",
                   left: "170px"
                 }
               : {}
