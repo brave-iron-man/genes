@@ -23,7 +23,6 @@ import {
   RadioWordwrap,
   InputAddonComponent,
   MultiCheckboxComponent,
-  SelectIconColumnStyle,
 } from "../common/analysisCommon/FormComponent";
 import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
 import cloudApi from "../../fetch/newCloudPlot";

@@ -34,7 +34,8 @@ const { Panel } = Collapse;
 let timerInput = null;
 
 const subclusterRe = /^(([1][0-9]?)|[1-9]|20)?$/;
-const xangleRe = /^(\d|[0-9]\d{1,2})?$/;
+// const xangleRe = /^(\d|[0-9]\d{1,2})?$/;
+const xangleRe = /^([1-9]|[1-9]\d|1\d{2}|2\d{2}|3\d{2}|400)?$/;
 
 const clusteringdArr = [
   {
@@ -508,7 +509,7 @@ export default class TrendAnalysis extends Component {
     if (name === "subcluster") {
       if (!subclusterRe.test(value)) return;
     } else if (name === "xangle") {
-      if (!xangleRe.test(value)) return;
+      if (!xangleRe.test(value) || value > 360) return;
     }
     this.setState({
       [name]: value,
