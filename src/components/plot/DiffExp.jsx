@@ -864,7 +864,7 @@ class DiffExp extends Component {
               submitImg={this.submitImg}
               args={this.props.args}
             >
-              <div className="subtitle" style={{ marginTop: "20px" }}>
+              <div className="subtitle" style={{ marginTop: "10px" }}>
                 分析参数
               </div>
               <div style={{ height: "50px" }}>
@@ -872,7 +872,7 @@ class DiffExp extends Component {
                   <div className="upload-item1">
                     <div
                       style={{
-                        marginRight: "20px",
+                        marginRight: "40px",
                         position: "relative",
                         top: "8px"
                       }}
@@ -899,7 +899,7 @@ class DiffExp extends Component {
                   <div className="upload-item1">
                     <div
                       style={{
-                        marginRight: "20px",
+                        marginRight: "40px",
                         position: "relative",
                         top: "8px"
                       }}
@@ -927,7 +927,7 @@ class DiffExp extends Component {
                   <div className="upload-item1">
                     <div
                       style={{
-                        marginRight: "7px",
+                        marginRight: "30px",
                         position: "relative",
                         top: "2px"
                       }}
@@ -961,7 +961,7 @@ class DiffExp extends Component {
                   <div className="upload-item1">
                     <div
                       style={{
-                        marginRight: "7px",
+                        marginRight: "30px",
                         position: "relative",
                         top: "8px"
                       }}
