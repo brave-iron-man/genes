@@ -371,7 +371,7 @@ class ReconstructionUploadTextareaComponent extends Component {
           <TextArea
             disabled={true}
             style={{
-              height: "550px",
+              height: "460px",
               width: "100%",
               overflow: "auto",
               resize: "none"
