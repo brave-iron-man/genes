@@ -43,7 +43,7 @@ const style_icon = [
   "vrectangle",
   "pie",
   "raster",
-  "sphere "
+  "sphere"
 ];
 const layoutArr = [
   "graphopt",
@@ -96,9 +96,9 @@ class PPIPlot extends Component {
         Downcol: "#0000FF",
         Nodiffcol: "#C0C0C0",
         mRNAshape: "circle",
-        miRNAshape: "circle",
-        LncRNAshape: "circle",
-        CircRNAshape: "circle",
+        miRNAshape: "square",
+        LncRNAshape: "rectangle",
+        CircRNAshape: "crectangle",
         lengend: true
       },
       chartOpen: false
