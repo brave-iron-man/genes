@@ -83,17 +83,17 @@ class PPIPlot extends Component {
       chartState: false,
       nodeState: false,
       chartParam: {
-        layouttype: "graphopt",
+        layouttype: "sphere",
         label_color: "#000000",
-        edge_color: "#000000",
-        label_size: 40,
+        edge_color: "#918d91",
+        label_size: 30,
         nodesize: 6,
         nodes_label: true
       },
       nodeParam: {
         Type: "DESeq",
         Upcol: "#FF0000",
-        Downcol: "#0000FF",
+        Downcol: "#119138",
         Nodiffcol: "#C0C0C0",
         mRNAshape: "circle",
         miRNAshape: "square",
