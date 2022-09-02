@@ -51,7 +51,7 @@ const layoutArr = [
   "tree",
   "circle",
   "nicely",
-  "gride",
+  "grid",
   "sphere",
   "randomly",
   "dh",
@@ -83,14 +83,15 @@ class PPIPlot extends Component {
       chartState: false,
       nodeState: false,
       chartParam: {
-        layout: "graphopt",
+        layouttype: "graphopt",
         label_color: "#000000",
         edge_color: "#000000",
-        label_size: 10
+        label_size: 10,
+        nodesize: 6,
+        nodes_label: true
       },
       nodeParam: {
-        type: "DESeq",
-        nodesize: 1,
+        Type: "DESeq",
         Upcol: "#FF0000",
         Downcol: "#0000FF",
         Nodiffcol: "#C0C0C0",
@@ -512,7 +513,7 @@ class PPIPlot extends Component {
                   {...{
                     param_name: "chartParam",
                     param: chartParam,
-                    name: "layout",
+                    name: "layouttype",
                     formValueChange: this.formValueChange,
                     element_name: "图表布局",
                     selectArr: layoutArr
@@ -520,12 +521,12 @@ class PPIPlot extends Component {
                 />
                 <ChartInputNumberPlot
                   {...{
-                    param: nodeParam,
-                    param_name: "nodeParam",
+                    param: chartParam,
+                    param_name: "chartParam",
                     name: "nodesize",
                     element_name: "节点缩放",
                     formValueChange: this.formValueChange,
-                    placeholder: "默认值1"
+                    placeholder: "默认值6"
                   }}
                 />
                 <ColorColpickComponent
@@ -552,9 +553,19 @@ class PPIPlot extends Component {
                     placeholder: "默认值10，取值范围[1,20]"
                   }}
                 />
+                <ChartCheckComponent
+                  {...{
+                    param_name: "chartParam",
+                    name: "nodes_label",
+                    param: chartParam,
+                    element_name: "标签",
+                    check_name: "显示",
+                    formValueChange: this.formValueChange
+                  }}
+                />
               </CommonSetList>
 
-              {this.state.plot_file_path2 !== "" && (
+              {plot_file_path2 !== "" && (
                 <CommonSetList
                   {...{
                     commonState: nodeState,
@@ -579,7 +590,7 @@ class PPIPlot extends Component {
                     {...{
                       param_name: "nodeParam",
                       param: nodeParam,
-                      name: "type",
+                      name: "Type",
                       element_name: "作图类型",
                       formValueChange: this.formValueChange,
                       radioArr: [
