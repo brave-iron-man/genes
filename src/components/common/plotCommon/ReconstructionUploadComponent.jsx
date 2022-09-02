@@ -42,6 +42,15 @@ class ReconstructionUploadComponent extends Component {
     }
   }
 
+  static getDerivedStateFromProps() {
+    const tableContainer = document.querySelector("#table-container");
+    if (tableContainer !== null) {
+      tableContainer.querySelector("thead").style.transform = "translateY(0px)";
+      tableContainer.scrollTop = "0px";
+    }
+    return null;
+  }
+
   componentDidMount() {
     handleFetchGet(
       `plottool/down_file/${location.pathname.split("/")[2]}`
@@ -140,9 +149,6 @@ class ReconstructionUploadComponent extends Component {
             const tableContainer = document.querySelector("#table-container");
             if (tableContainer !== null) {
               tableContainer.addEventListener("scroll", this.scrollHandle);
-              tableContainer.querySelector("thead").style.transform =
-                "translateY(0px)";
-              tableContainer.scrollTop = "0px";
             }
           }, 500);
         }
