@@ -86,7 +86,7 @@ class PPIPlot extends Component {
         layouttype: "graphopt",
         label_color: "#000000",
         edge_color: "#000000",
-        label_size: 10,
+        label_size: 40,
         nodesize: 6,
         nodes_label: true
       },
@@ -292,11 +292,11 @@ class PPIPlot extends Component {
   submitImg = () => {
     let params = this.paramsFn(true);
     if (
-      params.plot_param.label_size < 1 ||
-      params.plot_param.label_size > 20 ||
+      params.plot_param.label_size < 5 ||
+      params.plot_param.label_size > 100 ||
       params.plot_param.label_size == null
     ) {
-      message.warning("标签字号取值范围为[1,20]");
+      message.warning("标签字号取值范围为[5,100]");
       return;
     }
     this.setState({
@@ -336,11 +336,11 @@ class PPIPlot extends Component {
     }
     let params = this.paramsFn(false);
     if (
-      params.plot_param.label_size < 1 ||
-      params.plot_param.label_size > 20 ||
+      params.plot_param.label_size < 5 ||
+      params.plot_param.label_size > 100 ||
       params.plot_param.label_size == null
     ) {
-      message.warning("标签字号取值范围为[1,20]");
+      message.warning("标签字号取值范围为[5,100]");
       return;
     }
     this.setState({
@@ -550,7 +550,7 @@ class PPIPlot extends Component {
                     name: "label_size",
                     element_name: "标签字号",
                     formValueChange: this.formValueChange,
-                    placeholder: "默认值10，取值范围[1,20]"
+                    placeholder: "默认值40，取值范围[5,100]"
                   }}
                 />
                 <ChartCheckComponent
