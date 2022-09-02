@@ -15,7 +15,6 @@ class ReconstructionMultipleUploadComponent extends Component {
   constructor(...props) {
     super(...props);
     this.state = {
-      tableIndex: 0,
       select: false,
       fileState: "",
       error: "",
@@ -125,12 +124,6 @@ class ReconstructionMultipleUploadComponent extends Component {
       });
     });
   }
-
-  tabBable = index => {
-    this.setState({
-      tableIndex: index
-    });
-  };
 
   showUpload = index => {
     this.setState({
