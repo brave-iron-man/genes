@@ -154,7 +154,7 @@ class PPIPlot extends Component {
             plot_file_path: plot_file_path,
             plot_file_path2: plot_file_path2,
             project_path: project_path + "?random=" + new Date().toUTCString(),
-            submitState: 2,
+            submitState: 1,
             updateState: 2,
             tab: 1,
             columns: table.columns,
@@ -518,6 +518,16 @@ class PPIPlot extends Component {
                     selectArr: layoutArr
                   }}
                 />
+                <ChartInputNumberPlot
+                  {...{
+                    param: nodeParam,
+                    param_name: "nodeParam",
+                    name: "nodesize",
+                    element_name: "节点缩放",
+                    formValueChange: this.formValueChange,
+                    placeholder: "默认值1"
+                  }}
+                />
                 <ColorColpickComponent
                   {...{
                     classType: "edge-color",
@@ -544,147 +554,140 @@ class PPIPlot extends Component {
                 />
               </CommonSetList>
 
-              <CommonSetList
-                {...{
-                  commonState: nodeState,
-                  diagramFn: () => {
-                    this.diagramFn("nodeState");
-                  },
-                  chartOpen: chartOpen,
-                  name: "节点设置"
-                }}
-              >
-                <div
-                  style={{
-                    fontSize: "14px",
-                    fontWeight: 500,
-                    marginTop: "20px"
+              {this.state.plot_file_path2 !== "" && (
+                <CommonSetList
+                  {...{
+                    commonState: nodeState,
+                    diagramFn: () => {
+                      this.diagramFn("nodeState");
+                    },
+                    chartOpen: chartOpen,
+                    name: "节点设置"
                   }}
                 >
-                  全局设置
-                </div>
-                <ChartInputNumberPlot
-                  {...{
-                    param: nodeParam,
-                    param_name: "nodeParam",
-                    name: "nodesize",
-                    element_name: "节点缩放",
-                    formValueChange: this.formValueChange,
-                    placeholder: "默认值1"
-                  }}
-                />
-                <ChartRadioComponent
-                  {...{
-                    param_name: "nodeParam",
-                    param: nodeParam,
-                    name: "type",
-                    element_name: "作图类型",
-                    formValueChange: this.formValueChange,
-                    radioArr: [
-                      { name: "DESeq", value: "DESeq" },
-                      { name: "all", value: "all" }
-                    ]
-                  }}
-                />
-                <div
-                  style={{
-                    fontSize: "14px",
-                    fontWeight: 500,
-                    marginTop: "40px"
-                  }}
-                >
-                  颜色设置
-                </div>
-                <ColorColpickComponent
-                  {...{
-                    classType: "Upcol-color",
-                    colpick_color: nodeParam.Upcol,
-                    title: "上调基因"
-                  }}
-                />
-                <ColorColpickComponent
-                  {...{
-                    classType: "Downcol-color",
-                    colpick_color: nodeParam.Downcol,
-                    title: "下调基因"
-                  }}
-                />
-                <ColorColpickComponent
-                  {...{
-                    classType: "Nodiffcol-color",
-                    colpick_color: nodeParam.Nodiffcol,
-                    title: "无差异基因"
-                  }}
-                />
-                <div
-                  style={{
-                    fontSize: "14px",
-                    fontWeight: 500,
-                    marginTop: "40px"
-                  }}
-                >
-                  形状设置
-                </div>
-                <ChartSelectPlot
-                  {...{
-                    param_name: "nodeParam",
-                    param: nodeParam,
-                    name: "mRNAshape",
-                    formValueChange: this.formValueChange,
-                    element_name: "mRNA",
-                    selectArr: style_icon
-                  }}
-                />
-                <ChartSelectPlot
-                  {...{
-                    param_name: "nodeParam",
-                    param: nodeParam,
-                    name: "miRNAshape",
-                    formValueChange: this.formValueChange,
-                    element_name: "miRNA",
-                    selectArr: style_icon
-                  }}
-                />
-                <ChartSelectPlot
-                  {...{
-                    param_name: "nodeParam",
-                    param: nodeParam,
-                    name: "LncRNAshape",
-                    formValueChange: this.formValueChange,
-                    element_name: "LncRNA",
-                    selectArr: style_icon
-                  }}
-                />
-                <ChartSelectPlot
-                  {...{
-                    param_name: "nodeParam",
-                    param: nodeParam,
-                    name: "CircRNAshape",
-                    formValueChange: this.formValueChange,
-                    element_name: "CirRNA",
-                    selectArr: style_icon
-                  }}
-                />
-                <div
-                  style={{
-                    fontSize: "14px",
-                    fontWeight: 500,
-                    marginTop: "40px"
-                  }}
-                >
-                  图例设置
-                </div>
-                <ChartCheckComponent
-                  {...{
-                    param_name: "nodeParam",
-                    name: "lengend",
-                    param: nodeParam,
-                    element_name: "图例",
-                    check_name: "显示",
-                    formValueChange: this.formValueChange
-                  }}
-                />
-              </CommonSetList>
+                  <div
+                    style={{
+                      fontSize: "14px",
+                      fontWeight: 500,
+                      marginTop: "20px"
+                    }}
+                  >
+                    全局设置
+                  </div>
+
+                  <ChartRadioComponent
+                    {...{
+                      param_name: "nodeParam",
+                      param: nodeParam,
+                      name: "type",
+                      element_name: "作图类型",
+                      formValueChange: this.formValueChange,
+                      radioArr: [
+                        { name: "DESeq", value: "DESeq" },
+                        { name: "all", value: "all" }
+                      ]
+                    }}
+                  />
+                  <div
+                    style={{
+                      fontSize: "14px",
+                      fontWeight: 500,
+                      marginTop: "40px"
+                    }}
+                  >
+                    颜色设置
+                  </div>
+                  <ColorColpickComponent
+                    {...{
+                      classType: "Upcol-color",
+                      colpick_color: nodeParam.Upcol,
+                      title: "上调基因"
+                    }}
+                  />
+                  <ColorColpickComponent
+                    {...{
+                      classType: "Downcol-color",
+                      colpick_color: nodeParam.Downcol,
+                      title: "下调基因"
+                    }}
+                  />
+                  <ColorColpickComponent
+                    {...{
+                      classType: "Nodiffcol-color",
+                      colpick_color: nodeParam.Nodiffcol,
+                      title: "无差异基因"
+                    }}
+                  />
+                  <div
+                    style={{
+                      fontSize: "14px",
+                      fontWeight: 500,
+                      marginTop: "40px"
+                    }}
+                  >
+                    形状设置
+                  </div>
+                  <ChartSelectPlot
+                    {...{
+                      param_name: "nodeParam",
+                      param: nodeParam,
+                      name: "mRNAshape",
+                      formValueChange: this.formValueChange,
+                      element_name: "mRNA",
+                      selectArr: style_icon
+                    }}
+                  />
+                  <ChartSelectPlot
+                    {...{
+                      param_name: "nodeParam",
+                      param: nodeParam,
+                      name: "miRNAshape",
+                      formValueChange: this.formValueChange,
+                      element_name: "miRNA",
+                      selectArr: style_icon
+                    }}
+                  />
+                  <ChartSelectPlot
+                    {...{
+                      param_name: "nodeParam",
+                      param: nodeParam,
+                      name: "LncRNAshape",
+                      formValueChange: this.formValueChange,
+                      element_name: "LncRNA",
+                      selectArr: style_icon
+                    }}
+                  />
+                  <ChartSelectPlot
+                    {...{
+                      param_name: "nodeParam",
+                      param: nodeParam,
+                      name: "CircRNAshape",
+                      formValueChange: this.formValueChange,
+                      element_name: "CirRNA",
+                      selectArr: style_icon
+                    }}
+                  />
+                  <div
+                    style={{
+                      fontSize: "14px",
+                      fontWeight: 500,
+                      marginTop: "40px"
+                    }}
+                  >
+                    图例设置
+                  </div>
+                  <ChartCheckComponent
+                    {...{
+                      param_name: "nodeParam",
+                      name: "lengend",
+                      param: nodeParam,
+                      element_name: "图例",
+                      check_name: "显示",
+                      formValueChange: this.formValueChange
+                    }}
+                  />
+                </CommonSetList>
+              )}
             </AdjustmentListContainer>
             {tab === 1 && (
               <UpdateComponent
