@@ -669,7 +669,8 @@ export default class Networkplot extends Component {
       maintitle_font,
       maintitle_fontsize,
       tagState,
-      show_class_set
+      show_class_set,
+      chartOpen
     } = this.state;
     return (
       <div className="plot network-plot">
