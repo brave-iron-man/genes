@@ -11,7 +11,7 @@ import { getTokenFn } from "../analysisCommon/FormComponent";
 import { dataReorganization } from "../../../utils/tableMethods";
 import { storageFn } from "../../../utils/utils";
 import api from "../../../fetch/fetch";
-
+let timeOut = null;
 class ReconstructionUploadComponent extends Component {
   constructor(props) {
     super(props);
@@ -24,7 +24,6 @@ class ReconstructionUploadComponent extends Component {
       isFontweight: false,
       tableVisible: false
     };
-    this.timeOut = null;
   }
 
   componentDidUpdate() {
@@ -65,6 +64,10 @@ class ReconstructionUploadComponent extends Component {
     });
   }
 
+  componentWillUnmount() {
+    clearTimeout(timeOut);
+  }
+
   getCloudData = path => {
     getShowTableResponse(path).then(res => {
       let obj = getShowTable(res);
@@ -76,7 +79,7 @@ class ReconstructionUploadComponent extends Component {
           isFontweight: true
         },
         () => {
-          this.timeOut = setTimeout(() => {
+          timeOut = setTimeout(() => {
             this.setState({
               error: ""
             });
@@ -145,7 +148,7 @@ class ReconstructionUploadComponent extends Component {
       },
       () => {
         if (this.state.tableVisible) {
-          setTimeout(() => {
+          timeOut = setTimeout(() => {
             const tableContainer = document.querySelector("#table-container");
             if (tableContainer !== null) {
               tableContainer.addEventListener("scroll", this.scrollHandle);
@@ -220,7 +223,7 @@ class ReconstructionUploadComponent extends Component {
                       this.setState(
                         { error: "文件上传成功", isFontweight: true },
                         () => {
-                          this.timeOut = setTimeout(() => {
+                          timeOut = setTimeout(() => {
                             this.setState({
                               error: ""
                             });

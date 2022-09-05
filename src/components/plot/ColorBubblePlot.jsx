@@ -657,7 +657,7 @@ class ColorBubblePlot extends Component {
     } = this.state;
 
     return (
-      <div className="plot bar-plot">
+      <div className="plot">
         <div className="plot-content">
           <div className="plot-content-item1">
             <CloudTitleComponent

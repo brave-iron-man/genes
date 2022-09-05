@@ -555,7 +555,7 @@ class ROCPlot extends Component {
     } = this.state;
 
     return (
-      <div className="plot flower-plot">
+      <div className="plot">
         <div className="plot-content">
           <div className="plot-content-item1">
             <CloudTitleComponent

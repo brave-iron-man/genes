@@ -11,6 +11,7 @@ import api from "../../../fetch/fetch";
 import { IconFontSymbol, IconFont } from "../IconFontComponent";
 import { storageFn } from "../../../utils/utils";
 import YunbeiCountContainer from "./YunbeiCountContainer";
+let timeOut = null;
 class ReconstructionMultipleUploadComponent extends Component {
   constructor(...props) {
     super(...props);
@@ -95,7 +96,7 @@ class ReconstructionMultipleUploadComponent extends Component {
           [`isFontweight${index >= 1 ? index + 1 : ""}`]: true
         },
         () => {
-          this.timeOut = setTimeout(() => {
+          timeOut = setTimeout(() => {
             this.setState({
               [`error${index >= 1 ? index + 1 : ""}`]: ""
             });
@@ -123,6 +124,10 @@ class ReconstructionMultipleUploadComponent extends Component {
         ...obj
       });
     });
+  }
+
+  componentWillUnmount() {
+    clearTimeout(timeOut);
   }
 
   showUpload = index => {
@@ -246,7 +251,7 @@ class ReconstructionMultipleUploadComponent extends Component {
                           [`isFontweight${index >= 1 ? index + 1 : ""}`]: true
                         },
                         () => {
-                          this.timeOut = setTimeout(() => {
+                          timeOut = setTimeout(() => {
                             this.setState({
                               [`error${index >= 1 ? index + 1 : ""}`]: ""
                             });
@@ -282,7 +287,7 @@ class ReconstructionMultipleUploadComponent extends Component {
       },
       () => {
         if (this.state.tableVisible) {
-          setTimeout(() => {
+          timeOut = setTimeout(() => {
             const tableContainer = document.querySelector("#table-container");
             if (tableContainer !== null) {
               tableContainer.addEventListener("scroll", this.scrollHandle);

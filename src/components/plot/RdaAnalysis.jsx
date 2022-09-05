@@ -702,7 +702,7 @@ class RdaAnalysis extends Component {
       is_show_species
     } = this.state;
     return (
-      <div className="plot flower-plot">
+      <div className="plot">
         <div className="plot-content">
           <div className="plot-content-item1">
             <CloudTitleComponent

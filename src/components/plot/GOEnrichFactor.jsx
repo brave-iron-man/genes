@@ -941,7 +941,7 @@ class GOEnrichFactor extends Component {
     } = this.state;
 
     return (
-      <div className="plot bar-plot">
+      <div className="plot">
         <ColorModalComponent
           {...{
             modalVisible: modalVisible,

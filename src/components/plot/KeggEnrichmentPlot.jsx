@@ -1914,7 +1914,7 @@ class KeggEnrichmentPlot extends Component {
     ];
 
     return (
-      <div className="plot bar-plot">
+      <div className="plot">
         <Modal
           centered
           visible={this.state.visible}

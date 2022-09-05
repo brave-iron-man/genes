@@ -8,7 +8,7 @@ import { getTokenFn } from "../analysisCommon/FormComponent";
 import { storageFn } from "../../../utils/utils";
 import YunbeiCountContainer from "./YunbeiCountContainer";
 const { TextArea } = Input;
-
+let timeOut = null;
 class ReconstructionUploadTextareaComponent extends Component {
   constructor(props) {
     super(props);
@@ -20,7 +20,6 @@ class ReconstructionUploadTextareaComponent extends Component {
       downdloadUrl: "",
       isFontweight: false
     };
-    this.timeOut = null;
   }
 
   componentDidUpdate() {
@@ -64,7 +63,7 @@ class ReconstructionUploadTextareaComponent extends Component {
           isFontweight: true
         },
         () => {
-          this.timeOut = setTimeout(() => {
+          timeOut = setTimeout(() => {
             this.setState({
               error: ""
             });
@@ -73,6 +72,10 @@ class ReconstructionUploadTextareaComponent extends Component {
       );
     });
   };
+
+  componentWillUnmount() {
+    clearTimeout(timeOut);
+  }
 
   showUpload = () => {
     this.setState({
@@ -176,7 +179,6 @@ class ReconstructionUploadTextareaComponent extends Component {
               ) {
                 const formData = new FormData();
                 formData.append("localfile", file);
-                formData.append("file_type", "txt");
                 handleFetchPostJson("plot/uploadlocal/", formData)
                   .then(res => {
                     if (res.data.code === 2000) {
@@ -187,7 +189,7 @@ class ReconstructionUploadTextareaComponent extends Component {
                       this.setState(
                         { error: "文件上传成功", isFontweight: true },
                         () => {
-                          this.timeOut = setTimeout(() => {
+                          timeOut = setTimeout(() => {
                             this.setState({
                               error: ""
                             });
