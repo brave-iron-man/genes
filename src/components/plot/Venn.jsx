@@ -700,6 +700,31 @@ export default class Venn extends Component {
   };
 
   render() {
+    const {
+      vennValue,
+      tab,
+      plot_file_path,
+      columns,
+      data,
+      submitState,
+      graphState,
+      chartOpen,
+      plotStyle,
+      plot_style,
+      themeState,
+      class_font,
+      class_fontsize,
+      labelName,
+      labelArr,
+      fontColorState,
+      labelFill,
+      fillColorState,
+      xaxisState,
+      num_font,
+      num_fontsize,
+      num_fontcolor,
+      num_fontcolorrgb
+    } = this.state;
     return (
       <div className="plot venn-plot">
         <div className="plot-content">
@@ -732,7 +757,7 @@ export default class Venn extends Component {
                 </div>
                 <div className="plot-content-bottom-textarea">
                   <TextArea
-                    value={this.state.vennValue}
+                    value={vennValue}
                     disabled={true}
                     className="venn-textarea"
                   />
@@ -744,27 +769,27 @@ export default class Venn extends Component {
           {/* 右侧内容 */}
           <div className="plot-content-item2">
             {/* 图表头部切换 */}
-            <ChartTitleComponent tabFn={this.tabFn} tab={this.state.tab} />
+            <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
 
             {/* 文件上传 */}
             <ReconstructionUploadComponent
-              tab={this.state.tab}
-              plot_file_path={this.state.plot_file_path}
+              tab={tab}
+              plot_file_path={plot_file_path}
               callBackFile={this.callBackFile}
-              columns={this.state.columns}
-              data={this.state.data}
-              submitState={this.state.submitState}
+              columns={columns}
+              data={data}
+              submitState={submitState}
               submitImg={this.submitImg}
               args={this.props.args}
             />
-            <AdjustmentContainer tab={this.state.tab}>
+            <AdjustmentContainer tab={tab}>
               <ul className="tab-right-ul">
                 <ChartSet
-                  graphState={this.state.graphState}
+                  graphState={graphState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.state.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.graphState}>
+                <ItemListContainer tips={graphState}>
                   {/* 图表类型 */}
                   <div className="chart-type">
                     <div className="chart-type-item1">图表类型</div>
@@ -772,12 +797,9 @@ export default class Venn extends Component {
                       <div className="chart-top">
                         {plotStyleLayout.map((val, index) => (
                           <div
-                            onClick={() =>
-                              this.chartTypeFn(this.state.plotStyle[index])
-                            }
+                            onClick={() => this.chartTypeFn(plotStyle[index])}
                             className={`tooltip-wrap ${val.chart} ${
-                              this.state.plot_style ===
-                              this.state.plotStyle[index]
+                              plot_style === plotStyle[index]
                                 ? " chart-active"
                                 : ""
                             }`}
@@ -785,8 +807,7 @@ export default class Venn extends Component {
                           >
                             <div
                               className={`${val.default} ${
-                                this.state.plot_style ===
-                                this.state.plotStyle[index]
+                                plot_style === plotStyle[index]
                                   ? val.active
                                   : ""
                               }`}
@@ -811,12 +832,12 @@ export default class Venn extends Component {
                 </ItemListContainer>
 
                 <CategorySet
-                  themeState={this.state.themeState}
+                  themeState={themeState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.state.chartOpen}
+                  chartOpen={chartOpen}
                 />
 
-                <ItemListContainer tips={this.state.themeState}>
+                <ItemListContainer tips={themeState}>
                   <div className="third-title">文本样式</div>
                   <div className="family">
                     {/* 字体 */}
@@ -824,7 +845,7 @@ export default class Venn extends Component {
                       字体
                     </div>
                     <Select
-                      value={this.state.class_font}
+                      value={class_font}
                       onChange={this.themeFontFn}
                       className="family-item2"
                     >
@@ -839,7 +860,7 @@ export default class Venn extends Component {
                       字号
                     </div>
                     <Select
-                      value={this.state.class_fontsize}
+                      value={class_fontsize}
                       onChange={this.themeFontsizeFn}
                       className="size-item2"
                     >
@@ -862,11 +883,11 @@ export default class Venn extends Component {
                         style={{ justifyContent: "inherit" }}
                       >
                         <Select
-                          value={this.state.labelName}
+                          value={labelName}
                           onChange={this.labelfontColor}
                           className="size-item2 size-width"
                         >
-                          {this.state.labelArr.map(val => (
+                          {labelArr.map(val => (
                             <Option key={val}>{val}</Option>
                           ))}
                         </Select>
@@ -877,7 +898,7 @@ export default class Venn extends Component {
                         >
                           <div
                             className="class-fontcolor-item"
-                            style={{ background: this.state.fontColorState }}
+                            style={{ background: fontColorState }}
                           ></div>
                         </div>
                       </div>
@@ -893,11 +914,11 @@ export default class Venn extends Component {
                         style={{ justifyContent: "inherit" }}
                       >
                         <Select
-                          value={this.state.labelFill}
+                          value={labelFill}
                           onChange={this.labelFillFn}
                           className="size-item2 size-width"
                         >
-                          {this.state.labelArr.map(val => (
+                          {labelArr.map(val => (
                             <Option key={val}>{val}</Option>
                           ))}
                         </Select>
@@ -908,7 +929,7 @@ export default class Venn extends Component {
                           <div
                             onClick={this.switchFillFn}
                             className="class-fontcolor-item"
-                            style={{ background: this.state.fillColorState }}
+                            style={{ background: fillColorState }}
                           ></div>
                         </div>
                       </div>
@@ -919,17 +940,17 @@ export default class Venn extends Component {
 
                 {/* 数值设置 */}
                 <NumberSet
-                  xaxisState={this.state.xaxisState}
+                  xaxisState={xaxisState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.state.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.xaxisState}>
+                <ItemListContainer tips={xaxisState}>
                   <div className="third-title">文本样式</div>
                   <div className="family">
                     {/* 字体 */}
                     <div className="family-item1">字体</div>
                     <Select
-                      value={this.state.num_font}
+                      value={num_font}
                       onChange={this.numFontFn}
                       className="family-item2"
                     >
@@ -942,7 +963,7 @@ export default class Venn extends Component {
                     {/* 字号 */}
                     <div className="size-item1">字号</div>
                     <Select
-                      value={this.state.num_fontsize}
+                      value={num_fontsize}
                       onChange={this.numFontsizeFn}
                       className="size-item2"
                     >
@@ -957,16 +978,15 @@ export default class Venn extends Component {
                       <div className="color-template-item1">颜色</div>
                       <div className="color-template-item2">
                         <div
-                          style={{ background: "#" + this.state.num_fontcolor }}
+                          style={{ background: "#" + num_fontcolor }}
                           className="color-template-bg"
                         ></div>
                         <div className="color-template-val">
-                          {this.state.num_fontcolorrgb}
+                          {num_fontcolorrgb}
                         </div>
                         <div className="number-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>

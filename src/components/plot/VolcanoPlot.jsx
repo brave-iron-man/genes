@@ -1041,7 +1041,8 @@ class VolcanoPlot extends Component {
       themeState,
       xaxisState,
       yaxisState,
-      legendState
+      legendState,
+      container_width
     } = this.state;
 
     return (
@@ -1063,7 +1064,7 @@ class VolcanoPlot extends Component {
                 className="tabs-container"
                 id="tabs-container"
                 style={{
-                  width: this.state.container_width,
+                  width: container_width,
                   paddingTop: "40px",
                   textAlign: "center"
                 }}

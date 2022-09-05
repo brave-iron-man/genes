@@ -679,6 +679,50 @@ export default class Heatmap extends Component {
   };
 
   render() {
+    const {
+      updateState,
+      updateTxt,
+      project_path,
+      submitState,
+      downloadState,
+      fileIndex,
+      tab,
+      plot_file_path,
+      columns,
+      data,
+      graphState,
+      hp_color1,
+      hp_styleleft,
+      hp_styleright,
+      hp_scale,
+      hpScale,
+      hp_cluster,
+      hpCluster,
+      themeState,
+      hp_maintitle,
+      hp_maintitle_font,
+      hpMaintitleFont,
+      hp_maintitle_fontsize,
+      hpMaintitleFontsize,
+      hp_maintitle_color,
+      hp_maintitle_colorrgb,
+      xaxisState,
+      x_axis_title,
+      x_axis_font,
+      xaxisFont,
+      x_axis_fontsize,
+      x_axis_rotate,
+      xaxisRotate,
+      x_axis_color,
+      x_axis_colorrgb,
+      yaxisState,
+      y_axis_transform,
+      y_axis_title,
+      y_axis_font,
+      y_axis_fontsize,
+      y_axis_color,
+      y_axis_colorrgb
+    } = this.state;
     return (
       <div className="plot">
         <div className="plot-content">
@@ -696,16 +740,16 @@ export default class Heatmap extends Component {
                     top: "50%",
                     transform: "translate(-50%, -50%)"
                   }}
-                  className={`${this.state.updateState ? "cursor" : ""}`}
-                  src={this.state.project_path}
+                  className={`${updateState ? "cursor" : ""}`}
+                  src={project_path}
                 />
               </div>
               {/* 下载 */}
-              {this.state.submitState == 1 && (
+              {submitState == 1 && (
                 <DownloadComponent
                   submitState={2}
-                  downloadState={this.state.downloadState}
-                  fileIndex={this.state.fileIndex}
+                  downloadState={downloadState}
+                  fileIndex={fileIndex}
                   downloadFn={this.downloadFn}
                   downloadFile={this.downloadFile}
                   isEPS={true}
@@ -717,33 +761,30 @@ export default class Heatmap extends Component {
           {/* 右侧内容 */}
           <div className="plot-content-item2">
             {/* 图表头部切换 */}
-            <ChartTitleComponent tabFn={this.tabFn} tab={this.state.tab} />
+            <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
 
             {/* 文件上传 */}
             <ReconstructionUploadComponent
-              tab={this.state.tab}
-              plot_file_path={this.state.plot_file_path}
+              tab={tab}
+              plot_file_path={plot_file_path}
               callBackFile={this.callBackFile}
-              columns={this.state.columns}
-              data={this.state.data}
-              submitState={this.state.submitState}
+              columns={columns}
+              data={data}
+              submitState={submitState}
               submitImg={this.submitImg}
               args={this.props.args}
             />
 
-            <AdjustmentContainer tab={this.state.tab}>
+            <AdjustmentContainer tab={tab}>
               <ul className="tab-right-ul">
                 {/* 
                   图表设置与详情
                 */}
-                <ChartSet
-                  graphState={this.state.graphState}
-                  diagramFn={this.diagramFn}
-                />
-                <ItemListContainer tips={this.state.graphState}>
+                <ChartSet graphState={graphState} diagramFn={this.diagramFn} />
+                <ItemListContainer tips={graphState}>
                   {/* 图表颜色 */}
                   <SelectIconStyleComponent
-                    value={this.state.hp_color1}
+                    value={hp_color1}
                     labelName="图表颜色"
                     selectChartChange={value =>
                       this.selectChartChange(value, "hp_color1")
@@ -754,13 +795,13 @@ export default class Heatmap extends Component {
                     <div className="chart-style-item1">图表样式</div>
                     <div className="chart-style-item2">
                       <Checkbox
-                        checked={this.state.hp_styleleft}
+                        checked={hp_styleleft}
                         onChange={e => this.hpStyle(e, 1)}
                       >
                         <span className="check-val">显示数值</span>
                       </Checkbox>
                       <Checkbox
-                        checked={this.state.hp_styleright}
+                        checked={hp_styleright}
                         onChange={e => this.hpStyle(e, 2)}
                       >
                         <span className="check-val">添加网格线</span>
@@ -771,11 +812,11 @@ export default class Heatmap extends Component {
                   <div className="normalize">
                     <div className="normalize-item1">标准化</div>
                     <Select
-                      value={this.state.hp_scale}
+                      value={hp_scale}
                       onChange={this.hpScaleFn}
                       className="family-item2"
                     >
-                      {this.state.hpScale.map(val => (
+                      {hpScale.map(val => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -784,11 +825,11 @@ export default class Heatmap extends Component {
                   <div className="cluster">
                     <div className="cluster-item1">聚类方式</div>
                     <Select
-                      value={this.state.hp_cluster}
+                      value={hp_cluster}
                       onChange={this.hpClusterFn}
                       className="family-item2"
                     >
-                      {this.state.hpCluster.map(val => (
+                      {hpCluster.map(val => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -816,17 +857,14 @@ export default class Heatmap extends Component {
                 </ItemListContainer>
 
                 {/* 主标题设置 */}
-                <ThemeSet
-                  themeState={this.state.themeState}
-                  diagramFn={this.diagramFn}
-                />
-                <ItemListContainer tips={this.state.themeState}>
+                <ThemeSet themeState={themeState} diagramFn={this.diagramFn} />
+                <ItemListContainer tips={themeState}>
                   <div className="third-title">文本样式</div>
                   {/* 标题 */}
                   <div className="caption">
                     <div className="caption-item1">标题</div>
                     <Input
-                      value={this.state.hp_maintitle}
+                      value={hp_maintitle}
                       onChange={this.themeFn}
                       placeholder="输入文字不超过12个字符"
                       className="caption-item2"
@@ -836,11 +874,11 @@ export default class Heatmap extends Component {
                     {/* 字体 */}
                     <div className="family-item1">字体</div>
                     <Select
-                      value={this.state.hp_maintitle_font}
+                      value={hp_maintitle_font}
                       onChange={this.themeFontFn}
                       className="family-item2"
                     >
-                      {this.state.hpMaintitleFont.map(val => (
+                      {hpMaintitleFont.map(val => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -849,11 +887,11 @@ export default class Heatmap extends Component {
                     {/* 字号 */}
                     <div className="size-item1">字号</div>
                     <Select
-                      value={this.state.hp_maintitle_fontsize}
+                      value={hp_maintitle_fontsize}
                       onChange={this.themeFontsizeFn}
                       className="size-item2"
                     >
-                      {this.state.hpMaintitleFontsize.map(val => (
+                      {hpMaintitleFontsize.map(val => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -864,16 +902,15 @@ export default class Heatmap extends Component {
                       <div className="color-template-item1">颜色</div>
                       <div className="color-template-item2">
                         <div
-                          style={{ background: this.state.hp_maintitle_color }}
+                          style={{ background: hp_maintitle_color }}
                           className="color-template-bg"
                         ></div>
                         <div className="color-template-val">
-                          {this.state.hp_maintitle_colorrgb}
+                          {hp_maintitle_colorrgb}
                         </div>
                         <div className="theme-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
@@ -883,17 +920,14 @@ export default class Heatmap extends Component {
                 </ItemListContainer>
 
                 {/* X轴设置 */}
-                <XaxisSet
-                  xaxisState={this.state.xaxisState}
-                  diagramFn={this.diagramFn}
-                />
-                <ItemListContainer tips={this.state.xaxisState}>
+                <XaxisSet xaxisState={xaxisState} diagramFn={this.diagramFn} />
+                <ItemListContainer tips={xaxisState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
                     {/* 标题 */}
                     <div className="caption-item1">标题</div>
                     <Input
-                      value={this.state.x_axis_title}
+                      value={x_axis_title}
                       onChange={this.xaxisFn}
                       placeholder="输入文字不超过12个字符"
                       className="caption-item2"
@@ -903,11 +937,11 @@ export default class Heatmap extends Component {
                     {/* 字体 */}
                     <div className="family-item1">字体</div>
                     <Select
-                      value={this.state.x_axis_font}
+                      value={x_axis_font}
                       onChange={this.xaxisFontFn}
                       className="family-item2"
                     >
-                      {this.state.xaxisFont.map(val => (
+                      {xaxisFont.map(val => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -916,11 +950,11 @@ export default class Heatmap extends Component {
                     {/* 字号 */}
                     <div className="size-item1">字号</div>
                     <Select
-                      value={this.state.x_axis_fontsize}
+                      value={x_axis_fontsize}
                       onChange={this.xaxisFontsizeFn}
                       className="size-item2"
                     >
-                      {this.state.hpMaintitleFontsize.map(val => (
+                      {hpMaintitleFontsize.map(val => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -929,11 +963,11 @@ export default class Heatmap extends Component {
                     {/* 文字旋转角度 */}
                     <div className="angle-item1">文字旋转角度</div>
                     <Select
-                      value={this.state.x_axis_rotate}
+                      value={x_axis_rotate}
                       onChange={this.xaxisRotateFn}
                       className="size-item2"
                     >
-                      {this.state.xaxisRotate.map(val => (
+                      {xaxisRotate.map(val => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -944,16 +978,15 @@ export default class Heatmap extends Component {
                       <div className="color-template-item1">颜色</div>
                       <div className="color-template-item2">
                         <div
-                          style={{ background: this.state.x_axis_color }}
+                          style={{ background: x_axis_color }}
                           className="color-template-bg"
                         ></div>
                         <div className="color-template-val">
-                          {this.state.x_axis_colorrgb}
+                          {x_axis_colorrgb}
                         </div>
                         <div className="xaxis-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
@@ -963,11 +996,8 @@ export default class Heatmap extends Component {
                 </ItemListContainer>
 
                 {/* Y轴设置 */}
-                <YaxisSet
-                  yaxisState={this.state.yaxisState}
-                  diagramFn={this.diagramFn}
-                />
-                <ItemListContainer tips={this.state.yaxisState}>
+                <YaxisSet yaxisState={yaxisState} diagramFn={this.diagramFn} />
+                <ItemListContainer tips={yaxisState}>
                   {/* 数值转换 */}
                   <div className="number">
                     <div className="number-item1">数值转换</div>
@@ -975,7 +1005,7 @@ export default class Heatmap extends Component {
                       <div className="number-top">
                         <Radio.Group
                           onChange={this.yaxisTransformFn}
-                          value={this.state.y_axis_transform}
+                          value={y_axis_transform}
                         >
                           <Radio value={"raw"}>raw</Radio>
                           <Radio value={"log10"}>log10</Radio>
@@ -989,7 +1019,7 @@ export default class Heatmap extends Component {
                   <div className="caption">
                     <div className="caption-item1">标题</div>
                     <Input
-                      value={this.state.y_axis_title}
+                      value={y_axis_title}
                       onChange={this.yaxisFn}
                       placeholder="输入文字不超过12个字符"
                       className="caption-item2"
@@ -999,11 +1029,11 @@ export default class Heatmap extends Component {
                   <div className="family">
                     <div className="family-item1">字体</div>
                     <Select
-                      value={this.state.y_axis_font}
+                      value={y_axis_font}
                       onChange={this.yaxisFontFn}
                       className="family-item2"
                     >
-                      {this.state.xaxisFont.map(val => (
+                      {xaxisFont.map(val => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -1012,11 +1042,11 @@ export default class Heatmap extends Component {
                   <div className="size">
                     <div className="size-item1">字号</div>
                     <Select
-                      value={this.state.y_axis_fontsize}
+                      value={y_axis_fontsize}
                       onChange={this.yaxisFontsizeFn}
                       className="size-item2"
                     >
-                      {this.state.hpMaintitleFontsize.map(val => (
+                      {hpMaintitleFontsize.map(val => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -1027,16 +1057,15 @@ export default class Heatmap extends Component {
                       <div className="color-template-item1">颜色</div>
                       <div className="color-template-item2">
                         <div
-                          style={{ background: this.state.y_axis_color }}
+                          style={{ background: y_axis_color }}
                           className="color-template-bg"
                         ></div>
                         <div className="color-template-val">
-                          {this.state.y_axis_colorrgb}
+                          {y_axis_colorrgb}
                         </div>
                         <div className="yaxis-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
@@ -1047,11 +1076,11 @@ export default class Heatmap extends Component {
               </ul>
             </AdjustmentContainer>
             {/* 更新视图 */}
-            {this.state.tab === 1 && (
+            {tab === 1 && (
               <UpdateComponent
                 updateImg={this.updateImg}
-                updateState={this.state.updateState}
-                updateTxt={this.state.updateTxt}
+                updateState={updateState}
+                updateTxt={updateTxt}
               />
             )}
           </div>

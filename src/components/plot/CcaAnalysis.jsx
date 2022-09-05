@@ -703,7 +703,16 @@ class CcaAnalysis extends Component {
       parameterState,
       updateState,
       updateTxt,
-      is_show_species
+      is_show_species,
+      indeterminate,
+      checkAll,
+      isFactor,
+      plainOptions,
+      checkedList,
+      indeterminate2,
+      checkAll2,
+      plainOptions2,
+      checkedList2
     } = this.state;
 
     return (
@@ -893,10 +902,10 @@ class CcaAnalysis extends Component {
                     对应因子
                   </div>
                   <Checkbox
-                    indeterminate={this.state.indeterminate}
+                    indeterminate={indeterminate}
                     onChange={value => this.onCheckAllChange(value, false)}
-                    checked={this.state.checkAll}
-                    disabled={this.state.isFactor}
+                    checked={checkAll}
+                    disabled={isFactor}
                   >
                     全部因子
                   </Checkbox>
@@ -906,10 +915,10 @@ class CcaAnalysis extends Component {
                   style={{ marginLeft: "130px" }}
                 >
                   <CheckboxGroup
-                    options={this.state.plainOptions}
-                    value={this.state.checkedList}
+                    options={plainOptions}
+                    value={checkedList}
                     onChange={value => this.onChange(value, false)}
-                    disabled={this.state.isFactor}
+                    disabled={isFactor}
                   />
                 </div>
 
@@ -918,9 +927,9 @@ class CcaAnalysis extends Component {
                     对应分组
                   </div>
                   <Checkbox
-                    indeterminate={this.state.indeterminate2}
+                    indeterminate={indeterminate2}
                     onChange={value => this.onCheckAllChange(value, true)}
-                    checked={this.state.checkAll2}
+                    checked={checkAll2}
                   >
                     全部分组
                   </Checkbox>
@@ -930,8 +939,8 @@ class CcaAnalysis extends Component {
                   style={{ marginLeft: "130px" }}
                 >
                   <CheckboxGroup
-                    options={this.state.plainOptions2}
-                    value={this.state.checkedList2}
+                    options={plainOptions2}
+                    value={checkedList2}
                     onChange={value => this.onChange(value, true)}
                   />
                 </div>

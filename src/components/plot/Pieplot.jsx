@@ -1244,7 +1244,46 @@ export default class Pieplot extends Component {
   };
 
   render() {
-    let { plot_color } = this.state;
+    let {
+      plot_color,
+      plotStyleOne,
+      chartOpen,
+      plot_file_path,
+      submitState,
+      columns,
+      data,
+      graphState,
+      show_class_set,
+      class_font,
+      class_color,
+      class_colorrgb,
+      tag_color,
+      tag_colorrgb,
+      tag_font,
+      tag_fontsize,
+      tag_style,
+      show_data_tag,
+      show_legend_pos,
+      themeState,
+      maintitle,
+      maintitleFont,
+      maintitle_color,
+      maintitle_colorrgb,
+      maintitle_font,
+      maintitle_fontsize,
+      tab,
+      plot_style,
+      tagState,
+      class_font_style,
+      class_fontsize,
+      legendState,
+      legend_label_color,
+      legend_label_colorrgb,
+      legend_label_font,
+      legend_label_fontsize,
+      legend_label_style,
+      legend_pos
+    } = this.state;
     return (
       <div className="plot pie-plot">
         <div className="plot-content">
@@ -1261,28 +1300,28 @@ export default class Pieplot extends Component {
           {/* 右侧内容 */}
           <div className="plot-content-item2">
             {/* 图表头部切换 */}
-            <ChartTitleComponent tabFn={this.tabFn} tab={this.state.tab} />
+            <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
 
             {/* 文件上传 */}
             <ReconstructionUploadComponent
-              tab={this.state.tab}
-              plot_file_path={this.state.plot_file_path}
+              tab={tab}
+              plot_file_path={plot_file_path}
               callBackFile={this.callBackFile}
-              columns={this.state.columns}
-              data={this.state.data}
-              submitState={this.state.submitState}
+              columns={columns}
+              data={data}
+              submitState={submitState}
               submitImg={this.submitImg}
               args={this.props.args}
             />
-            <AdjustmentContainer tab={this.state.tab}>
+            <AdjustmentContainer tab={tab}>
               <ul className="tab-right-ul">
                 <ChartSet
-                  graphState={this.state.graphState}
+                  graphState={graphState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
 
-                <ItemListContainer tips={this.state.graphState}>
+                <ItemListContainer tips={graphState}>
                   {/* 图表颜色 */}
                   <ChartColorsComponent
                     labelName="图表颜色"
@@ -1312,19 +1351,17 @@ export default class Pieplot extends Component {
                     <div className="chart-type-item1">图表类型</div>
                     <div className="chart-type-item2">
                       <div className="chart-top">
-                        {this.state.plotStyleOne.map((val, index) => (
+                        {plotStyleOne.map((val, index) => (
                           <div
                             onClick={() => this.chartTypeFn(index)}
                             className={`tooltip-wrap ${val.chart} ${
-                              this.state.plot_style == index
-                                ? " chart-active"
-                                : ""
+                              plot_style == index ? " chart-active" : ""
                             }`}
                             key={val.title}
                           >
                             <div
                               className={`${val.default} ${
-                                this.state.plot_style == index ? val.active : ""
+                                plot_style == index ? val.active : ""
                               }`}
                             >
                               <div className={`tooltip ${val.absolute}`}>
@@ -1348,17 +1385,17 @@ export default class Pieplot extends Component {
 
                 {/* 主标题设置 */}
                 <ThemeSet
-                  themeState={this.state.themeState}
+                  themeState={themeState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.themeState}>
+                <ItemListContainer tips={themeState}>
                   <div className="third-title">文本样式</div>
                   {/* 标题 */}
                   <div className="caption">
                     <div className="caption-item1">标题</div>
                     <Input
-                      value={this.state.maintitle}
+                      value={maintitle}
                       onChange={this.themeFn}
                       placeholder="输入文字不超过12个字符"
                       className="caption-item2"
@@ -1368,11 +1405,11 @@ export default class Pieplot extends Component {
                     {/* 字体 */}
                     <div className="family-item1">字体</div>
                     <Select
-                      value={this.state.maintitle_font}
+                      value={maintitle_font}
                       onChange={this.themeFontFn}
                       className="family-item2"
                     >
-                      {this.state.maintitleFont.map(val => (
+                      {maintitleFont.map(val => (
                         <Option key={val.value}>{val.name}</Option>
                       ))}
                     </Select>
@@ -1381,7 +1418,7 @@ export default class Pieplot extends Component {
                     {/* 字号 */}
                     <div className="size-item1">字号</div>
                     <Select
-                      value={this.state.maintitle_fontsize}
+                      value={maintitle_fontsize}
                       onChange={this.themeFontsizeFn}
                       className="size-item2"
                     >
@@ -1396,16 +1433,15 @@ export default class Pieplot extends Component {
                       <div className="color-template-item1">颜色</div>
                       <div className="color-template-item2">
                         <div
-                          style={{ background: this.state.maintitle_color }}
+                          style={{ background: maintitle_color }}
                           className="color-template-bg"
                         ></div>
                         <div className="color-template-val">
-                          {this.state.maintitle_colorrgb}
+                          {maintitle_colorrgb}
                         </div>
                         <div className="theme-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
@@ -1416,19 +1452,19 @@ export default class Pieplot extends Component {
 
                 {/* 标签设置 */}
                 <TagSet
-                  tagState={this.state.tagState}
+                  tagState={tagState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
 
-                <ItemListContainer tips={this.state.tagState}>
+                <ItemListContainer tips={tagState}>
                   {/* 显示类别设置 */}
                   <div className="third-title">
                     <label>
                       <span>显示类别设置</span>
                       <Checkbox
                         onChange={this.classCheckFn}
-                        checked={this.state.show_class_set}
+                        checked={show_class_set}
                       ></Checkbox>
                     </label>
                   </div>
@@ -1436,8 +1472,8 @@ export default class Pieplot extends Component {
                     {/* 字体 */}
                     <div className="family-item1">字体</div>
                     <Select
-                      value={this.state.class_font}
-                      disabled={this.state.show_class_set ? false : true}
+                      value={class_font}
+                      disabled={show_class_set ? false : true}
                       onChange={this.classFontFn}
                       className="family-item2"
                     >
@@ -1450,8 +1486,8 @@ export default class Pieplot extends Component {
                     {/* 字体 */}
                     <div className="family-item1">字形</div>
                     <Select
-                      value={this.state.class_font_style}
-                      disabled={this.state.show_class_set ? false : true}
+                      value={class_font_style}
+                      disabled={show_class_set ? false : true}
                       onChange={this.classFontStyleFn}
                       className="family-item2"
                     >
@@ -1464,8 +1500,8 @@ export default class Pieplot extends Component {
                     {/* 字号 */}
                     <div className="size-item1">字号</div>
                     <Select
-                      value={this.state.class_fontsize}
-                      disabled={this.state.show_class_set ? false : true}
+                      value={class_fontsize}
+                      disabled={show_class_set ? false : true}
                       onChange={this.classFontsizeFn}
                       className="size-item2"
                     >
@@ -1480,30 +1516,28 @@ export default class Pieplot extends Component {
                       <div className="color-template-item1">颜色</div>
                       <div className="color-template-item2">
                         <div
-                          style={{ background: this.state.class_color }}
+                          style={{ background: class_color }}
                           className="color-template-bg"
                         ></div>
                         <div className="color-template-val">
-                          {this.state.class_colorrgb}
+                          {class_colorrgb}
                         </div>
                         <div
                           className={`tag-class-color color-template-icon${
-                            this.state.show_class_set ? " show" : " hide"
+                            show_class_set ? " show" : " hide"
                           }`}
                         >
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                         <div
                           className={`color-template-icon${
-                            this.state.show_class_set ? " hide" : " not-allowed"
+                            show_class_set ? " hide" : " not-allowed"
                           }`}
                         >
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
@@ -1516,7 +1550,7 @@ export default class Pieplot extends Component {
                       <span>显示数值标签</span>
                       <Checkbox
                         onChange={this.numberCheckFn}
-                        checked={this.state.show_data_tag}
+                        checked={show_data_tag}
                       ></Checkbox>
                     </label>
                   </div>
@@ -1524,12 +1558,12 @@ export default class Pieplot extends Component {
                   <div className="family">
                     <div className="family-item1">字体</div>
                     <Select
-                      value={this.state.tag_font}
-                      disabled={this.state.show_data_tag ? false : true}
+                      value={tag_font}
+                      disabled={show_data_tag ? false : true}
                       onChange={this.numberFontFn}
                       className="family-item2"
                     >
-                      {this.state.maintitleFont.map(val => (
+                      {maintitleFont.map(val => (
                         <Option key={val.value}>{val.name}</Option>
                       ))}
                     </Select>
@@ -1537,8 +1571,8 @@ export default class Pieplot extends Component {
                   <div className="family">
                     <div className="family-item1">字形</div>
                     <Select
-                      value={this.state.tag_style}
-                      disabled={this.state.show_data_tag ? false : true}
+                      value={tag_style}
+                      disabled={show_data_tag ? false : true}
                       onChange={this.numberFontStyleFn}
                       className="family-item2"
                     >
@@ -1551,8 +1585,8 @@ export default class Pieplot extends Component {
                   <div className="size">
                     <div className="size-item1">字号</div>
                     <Select
-                      value={this.state.tag_fontsize}
-                      disabled={this.state.show_data_tag ? false : true}
+                      value={tag_fontsize}
+                      disabled={show_data_tag ? false : true}
                       onChange={this.numberFontsizeFn}
                       className="size-item2"
                     >
@@ -1567,30 +1601,26 @@ export default class Pieplot extends Component {
                       <div className="color-template-item1">颜色</div>
                       <div className="color-template-item2">
                         <div
-                          style={{ background: this.state.tag_color }}
+                          style={{ background: tag_color }}
                           className="color-template-bg"
                         ></div>
-                        <div className="color-template-val">
-                          {this.state.tag_colorrgb}
-                        </div>
+                        <div className="color-template-val">{tag_colorrgb}</div>
                         <div
                           className={`tag-number-color color-template-icon${
-                            this.state.show_data_tag ? " show" : " hide"
+                            show_data_tag ? " show" : " hide"
                           }`}
                         >
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                         <div
                           className={`color-template-icon${
-                            this.state.show_data_tag ? " hide" : " not-allowed"
+                            show_data_tag ? " hide" : " not-allowed"
                           }`}
                         >
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
@@ -1599,18 +1629,18 @@ export default class Pieplot extends Component {
                   </div>
                 </ItemListContainer>
                 <LegendSet
-                  legendState={this.state.legendState}
+                  legendState={legendState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.legendState}>
+                <ItemListContainer tips={legendState}>
                   {/* 显示图注 */}
                   <div className="legend showlegend legend-show">
                     <div className="legend-item1">显示图注</div>
                     <div className="legend-item2">
                       <Radio.Group
                         onChange={this.showPosition}
-                        value={this.state.show_legend_pos}
+                        value={show_legend_pos}
                       >
                         <Radio value={"true"}>
                           <span className="span-right">是</span>
@@ -1625,10 +1655,7 @@ export default class Pieplot extends Component {
                   <div className="legend legend-positon">
                     <div className="legend-item1">图注位置</div>
                     <div className="legend-item2">
-                      <Radio.Group
-                        onChange={this.legendPos}
-                        value={this.state.legend_pos}
-                      >
+                      <Radio.Group onChange={this.legendPos} value={legend_pos}>
                         <Radio value={"top"}>
                           <span className="span-right">上</span>
                         </Radio>
@@ -1647,13 +1674,13 @@ export default class Pieplot extends Component {
                   <div className="family">
                     <div className="family-item1">字体</div>
                     <Select
-                      value={this.state.legend_label_font}
+                      value={legend_label_font}
                       onChange={value =>
                         this.legendFont(value, "legend_label_font")
                       }
                       className="family-item2"
                     >
-                      {this.state.maintitleFont.map(val => (
+                      {maintitleFont.map(val => (
                         <Option key={val.value}>{val.name}</Option>
                       ))}
                     </Select>
@@ -1661,7 +1688,7 @@ export default class Pieplot extends Component {
                   <div className="family">
                     <div className="family-item1">字形</div>
                     <Select
-                      value={this.state.legend_label_style}
+                      value={legend_label_style}
                       onChange={value =>
                         this.legendFont(value, "legend_label_style")
                       }
@@ -1676,7 +1703,7 @@ export default class Pieplot extends Component {
                   <div className="size">
                     <div className="size-item1">字号</div>
                     <Select
-                      value={this.state.legend_label_fontsize}
+                      value={legend_label_fontsize}
                       onChange={value =>
                         this.legendFont(value, "legend_label_fontsize")
                       }
@@ -1694,16 +1721,15 @@ export default class Pieplot extends Component {
                       <div className="color-template-item1">颜色</div>
                       <div className="color-template-item2">
                         <div
-                          style={{ background: this.state.legend_label_color }}
+                          style={{ background: legend_label_color }}
                           className="color-template-bg"
                         ></div>
                         <div className="color-template-val">
-                          {this.state.legend_label_colorrgb}
+                          {legend_label_colorrgb}
                         </div>
                         <div className="legend-label-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>

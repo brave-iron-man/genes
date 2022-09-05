@@ -599,7 +599,8 @@ class Correlation extends Component {
       parameterState,
       themeState,
       tagState,
-      legendState
+      legendState,
+      color_tip
     } = this.state;
     return (
       <div className="plot">
@@ -646,7 +647,7 @@ class Correlation extends Component {
                     图表颜色
                   </div>
                   <Select
-                    value={this.state.color_tip}
+                    value={color_tip}
                     className="chart-color-select new-right-element"
                     onChange={value =>
                       this.formValueChange(value, "color_tip", "chartParam")

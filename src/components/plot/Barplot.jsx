@@ -1408,7 +1408,38 @@ export default class Barplot extends Component {
       y_label_font,
       y_label_color,
       y_label_fontsize,
-      y_label_colorrgb
+      y_label_colorrgb,
+      tab,
+      plot_file_path,
+      columns,
+      data,
+      submitState,
+      graphState,
+      plot_color,
+      chartType,
+      legend_pos,
+      chartOpen,
+      themeState,
+      maintitle,
+      maintitle_font,
+      maintitle_fontsize,
+      maintitleFont,
+      maintitle_color,
+      maintitle_colorrgb,
+      xaxisState,
+      x_axis_title,
+      x_axis_font,
+      x_axis_fontsize,
+      x_axis_rotate,
+      xaxisRotate,
+      x_axis_color,
+      x_axis_colorrgb,
+      yaxisState,
+      y_axis_title,
+      y_axis_font,
+      y_axis_fontsize,
+      y_axis_color,
+      y_axis_colorrgb
     } = this.state;
     return (
       <div className="plot bar-plot">
@@ -1427,31 +1458,31 @@ export default class Barplot extends Component {
           {/* 右侧内容 */}
           <div className="plot-content-item2">
             {/* 图表头部切换 */}
-            <ChartTitleComponent tabFn={this.tabFn} tab={this.state.tab} />
+            <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
 
             <ReconstructionUploadComponent
-              tab={this.state.tab}
-              plot_file_path={this.state.plot_file_path}
+              tab={tab}
+              plot_file_path={plot_file_path}
               callBackFile={this.callBackFile}
-              columns={this.state.columns}
-              data={this.state.data}
-              submitState={this.state.submitState}
+              columns={columns}
+              data={data}
+              submitState={submitState}
               submitImg={this.submitImg}
               args={this.props.args}
             />
 
-            <AdjustmentContainer tab={this.state.tab}>
+            <AdjustmentContainer tab={tab}>
               <ul className="tab-right-ul">
                 <ChartSet
-                  graphState={this.state.graphState}
+                  graphState={graphState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.state.chartOpen}
+                  chartOpen={chartOpen}
                 />
 
-                <ItemListContainer tips={this.state.graphState}>
+                <ItemListContainer tips={graphState}>
                   {/* 图表颜色 */}
                   <SelectIconColumnStyle
-                    value={this.state.plot_color}
+                    value={plot_color}
                     labelName="图表颜色"
                     selectChartChange={value =>
                       this.selectChartChange(value, "plot_color")
@@ -1461,7 +1492,7 @@ export default class Barplot extends Component {
                   <div className="chart-type">
                     <div className="chart-type-item1">图表类型</div>
                     <div className="chart-type-item2">
-                      {this.state.chartType.map((item, index) => (
+                      {chartType.map((item, index) => (
                         <Tooltip
                           title={item.txt}
                           key={item.icon}
@@ -1513,7 +1544,7 @@ export default class Barplot extends Component {
                     <div className="legend-item2">
                       <Radio.Group
                         onChange={this.radioPosition}
-                        value={this.state.legend_pos}
+                        value={legend_pos}
                       >
                         <Radio value={"top"}>
                           <span className="span-right">上</span>
@@ -1530,17 +1561,17 @@ export default class Barplot extends Component {
 
                 {/* 主标题设置 */}
                 <ThemeSet
-                  themeState={this.state.themeState}
+                  themeState={themeState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.state.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.themeState}>
+                <ItemListContainer tips={themeState}>
                   <div className="third-title">文本样式</div>
                   {/* 标题 */}
                   <div className="caption">
                     <div className="caption-item1">标题</div>
                     <Input
-                      value={this.state.maintitle}
+                      value={maintitle}
                       onChange={this.themeFn}
                       placeholder="输入文字不超过12个字符"
                       className="caption-item2"
@@ -1550,11 +1581,11 @@ export default class Barplot extends Component {
                     {/* 字体 */}
                     <div className="family-item1">字体</div>
                     <Select
-                      value={this.state.maintitle_font}
+                      value={maintitle_font}
                       onChange={this.themeFontFn}
                       className="family-item2"
                     >
-                      {this.state.maintitleFont.map(val => (
+                      {maintitleFont.map(val => (
                         <Option key={val.value}>{val.name}</Option>
                       ))}
                     </Select>
@@ -1563,7 +1594,7 @@ export default class Barplot extends Component {
                     {/* 字号 */}
                     <div className="size-item1">字号</div>
                     <Select
-                      value={this.state.maintitle_fontsize}
+                      value={maintitle_fontsize}
                       onChange={this.themeFontsizeFn}
                       className="size-item2"
                     >
@@ -1578,16 +1609,15 @@ export default class Barplot extends Component {
                       <div className="color-template-item1">颜色</div>
                       <div className="color-template-item2">
                         <div
-                          style={{ background: this.state.maintitle_color }}
+                          style={{ background: maintitle_color }}
                           className="color-template-bg"
                         ></div>
                         <div className="color-template-val">
-                          {this.state.maintitle_colorrgb}
+                          {maintitle_colorrgb}
                         </div>
                         <div className="theme-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
@@ -1598,17 +1628,17 @@ export default class Barplot extends Component {
 
                 {/* X轴设置 */}
                 <XaxisSet
-                  xaxisState={this.state.xaxisState}
+                  xaxisState={xaxisState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.state.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.xaxisState}>
+                <ItemListContainer tips={xaxisState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
                     {/* 标题 */}
                     <div className="caption-item1">标题</div>
                     <Input
-                      value={this.state.x_axis_title}
+                      value={x_axis_title}
                       onChange={this.xaxisFn}
                       placeholder="输入文字不超过12个字符"
                       className="caption-item2"
@@ -1618,11 +1648,11 @@ export default class Barplot extends Component {
                     {/* 字体 */}
                     <div className="family-item1">字体</div>
                     <Select
-                      value={this.state.x_axis_font}
+                      value={x_axis_font}
                       onChange={this.xaxisFontFn}
                       className="family-item2"
                     >
-                      {this.state.maintitleFont.map(val => (
+                      {maintitleFont.map(val => (
                         <Option key={val.value}>{val.name}</Option>
                       ))}
                     </Select>
@@ -1631,7 +1661,7 @@ export default class Barplot extends Component {
                     {/* 字号 */}
                     <div className="size-item1">字号</div>
                     <Select
-                      value={this.state.x_axis_fontsize}
+                      value={x_axis_fontsize}
                       onChange={this.xaxisFontsizeFn}
                       className="size-item2"
                     >
@@ -1644,11 +1674,11 @@ export default class Barplot extends Component {
                   <div className="angle">
                     <div className="angle-item1">旋转角度</div>
                     <Select
-                      value={this.state.x_axis_rotate}
+                      value={x_axis_rotate}
                       onChange={this.xaxisRotateFn}
                       className="size-item2"
                     >
-                      {this.state.xaxisRotate.map(val => (
+                      {xaxisRotate.map(val => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -1659,16 +1689,15 @@ export default class Barplot extends Component {
                       <div className="color-template-item1">颜色</div>
                       <div className="color-template-item2">
                         <div
-                          style={{ background: this.state.x_axis_color }}
+                          style={{ background: x_axis_color }}
                           className="color-template-bg"
                         ></div>
                         <div className="color-template-val">
-                          {this.state.x_axis_colorrgb}
+                          {x_axis_colorrgb}
                         </div>
                         <div className="xaxis-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
@@ -1684,7 +1713,7 @@ export default class Barplot extends Component {
                       onChange={this.xLabelFontFn}
                       className="family-item2"
                     >
-                      {this.state.maintitleFont.map(val => (
+                      {maintitleFont.map(val => (
                         <Option key={val.value}>{val.name}</Option>
                       ))}
                     </Select>
@@ -1717,7 +1746,6 @@ export default class Barplot extends Component {
                         <div className="xaxis-label-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
@@ -1728,17 +1756,17 @@ export default class Barplot extends Component {
 
                 {/* Y轴设置 */}
                 <YaxisSet
-                  yaxisState={this.state.yaxisState}
+                  yaxisState={yaxisState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.state.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.yaxisState}>
+                <ItemListContainer tips={yaxisState}>
                   <div className="third-title">文本样式</div>
                   {/* 标题 */}
                   <div className="caption">
                     <div className="caption-item1">标题</div>
                     <Input
-                      value={this.state.y_axis_title}
+                      value={y_axis_title}
                       onChange={this.yaxisFn}
                       placeholder="输入文字不超过12个字符"
                       className="caption-item2"
@@ -1748,11 +1776,11 @@ export default class Barplot extends Component {
                   <div className="family">
                     <div className="family-item1">字体</div>
                     <Select
-                      value={this.state.y_axis_font}
+                      value={y_axis_font}
                       onChange={this.yaxisFontFn}
                       className="family-item2"
                     >
-                      {this.state.maintitleFont.map(val => (
+                      {maintitleFont.map(val => (
                         <Option key={val.value}>{val.name}</Option>
                       ))}
                     </Select>
@@ -1761,7 +1789,7 @@ export default class Barplot extends Component {
                   <div className="size">
                     <div className="size-item1">字号</div>
                     <Select
-                      value={this.state.y_axis_fontsize}
+                      value={y_axis_fontsize}
                       onChange={this.yaxisFontsizeFn}
                       className="size-item2"
                     >
@@ -1776,16 +1804,15 @@ export default class Barplot extends Component {
                       <div className="color-template-item1">颜色</div>
                       <div className="color-template-item2">
                         <div
-                          style={{ background: this.state.y_axis_color }}
+                          style={{ background: y_axis_color }}
                           className="color-template-bg"
                         ></div>
                         <div className="color-template-val">
-                          {this.state.y_axis_colorrgb}
+                          {y_axis_colorrgb}
                         </div>
                         <div className="yaxis-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
@@ -1801,7 +1828,7 @@ export default class Barplot extends Component {
                       onChange={this.yLabelFontFn}
                       className="family-item2"
                     >
-                      {this.state.maintitleFont.map(val => (
+                      {maintitleFont.map(val => (
                         <Option key={val.value}>{val.name}</Option>
                       ))}
                     </Select>
@@ -1834,7 +1861,6 @@ export default class Barplot extends Component {
                         <div className="yaxis-label-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>

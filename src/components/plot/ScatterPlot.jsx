@@ -998,7 +998,40 @@ export default class Barplot extends PureComponent {
   };
 
   render() {
-    const { legend } = this.state;
+    const {
+      legend,
+      submitState,
+      tab,
+      chartOpen,
+      plot_file_path,
+      graphState,
+      themeState,
+      classColor,
+      columns,
+      data,
+      classShape,
+      legend_pos,
+      classValue,
+      maintitle,
+      maintitle_color,
+      maintitle_colorrgb,
+      maintitle_font,
+      maintitle_fontsize,
+      xaxisState,
+      x_axis_color,
+      x_axis_colorrgb,
+      x_axis_font,
+      x_axis_fontsize,
+      x_axis_rotate,
+      x_axis_title,
+      xaxisRotate,
+      yaxisState,
+      y_axis_color,
+      y_axis_colorrgb,
+      y_axis_font,
+      y_axis_fontsize,
+      y_axis_title
+    } = this.state;
 
     return (
       <div className="plot bar-plot">
@@ -1017,29 +1050,29 @@ export default class Barplot extends PureComponent {
           {/* 右侧内容 */}
           <div className="plot-content-item2">
             {/* 图表头部切换 */}
-            <ChartTitleComponent tabFn={this.tabFn} tab={this.state.tab} />
+            <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
 
             {/* 文件上传 */}
             <ReconstructionUploadComponent
-              tab={this.state.tab}
-              plot_file_path={this.state.plot_file_path}
+              tab={tab}
+              plot_file_path={plot_file_path}
               callBackFile={this.callBackFile}
-              columns={this.state.columns}
-              data={this.state.data}
-              submitState={this.state.submitState}
+              columns={columns}
+              data={data}
+              submitState={submitState}
               submitImg={this.submitImg}
               args={this.props.args}
             />
 
             {/*分界线*/}
-            <AdjustmentContainer tab={this.state.tab}>
+            <AdjustmentContainer tab={tab}>
               <ul className="tab-right-ul">
                 <ChartSet
-                  graphState={this.state.graphState}
+                  graphState={graphState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.graphState}>
+                <ItemListContainer tips={graphState}>
                   {/* 图表颜色 */}
                   <div className="chart-color">
                     <div className="chart-color-item1">类别形状</div>
@@ -1059,7 +1092,7 @@ export default class Barplot extends PureComponent {
                     </Select>
                     <Select
                       style={{ width: 90, marginLeft: 14 }}
-                      value={this.state.classShape}
+                      value={classShape}
                       onChange={e =>
                         this.legendValue(e, "classShape", "symbol")
                       }
@@ -1090,7 +1123,7 @@ export default class Barplot extends PureComponent {
                     </Select>
                     <Select
                       style={{ width: 90, marginLeft: 14 }}
-                      value={this.state.classValue}
+                      value={classValue}
                       onChange={e =>
                         this.legendValue(e, "classValue", "radius")
                       }
@@ -1137,7 +1170,7 @@ export default class Barplot extends PureComponent {
                           style={{
                             width: "100%",
                             height: "100%",
-                            background: `${this.state.classColor}`
+                            background: `${classColor}`
                           }}
                         ></div>
                       </div>
@@ -1152,7 +1185,7 @@ export default class Barplot extends PureComponent {
                     <div className="legend-item2">
                       <Radio.Group
                         onChange={this.radioPosition}
-                        value={this.state.legend_pos}
+                        value={legend_pos}
                       >
                         <Radio value={"top"}>
                           <span className="span-right">上</span>
@@ -1167,17 +1200,17 @@ export default class Barplot extends PureComponent {
                 </ItemListContainer>
                 {/* 主标题设置 */}
                 <ThemeSet
-                  themeState={this.state.themeState}
+                  themeState={themeState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.themeState}>
+                <ItemListContainer tips={themeState}>
                   <div className="third-title">文本样式</div>
                   {/* 标题 */}
                   <div className="caption">
                     <div className="caption-item1">标题</div>
                     <Input
-                      value={this.state.maintitle}
+                      value={maintitle}
                       onChange={this.themeFn}
                       placeholder="输入文字不超过12个字符"
                       className="caption-item2"
@@ -1187,7 +1220,7 @@ export default class Barplot extends PureComponent {
                     {/* 字体 */}
                     <div className="family-item1">字体</div>
                     <Select
-                      value={this.state.maintitle_font}
+                      value={maintitle_font}
                       onChange={this.themeFontFn}
                       className="family-item2"
                     >
@@ -1200,7 +1233,7 @@ export default class Barplot extends PureComponent {
                     {/* 字号 */}
                     <div className="size-item1">字号</div>
                     <Select
-                      value={this.state.maintitle_fontsize}
+                      value={maintitle_fontsize}
                       onChange={this.themeFontsizeFn}
                       className="size-item2"
                     >
@@ -1215,16 +1248,15 @@ export default class Barplot extends PureComponent {
                       <div className="color-template-item1">颜色</div>
                       <div className="color-template-item2">
                         <div
-                          style={{ background: this.state.maintitle_color }}
+                          style={{ background: maintitle_color }}
                           className="color-template-bg"
                         ></div>
                         <div className="color-template-val">
-                          {this.state.maintitle_colorrgb}
+                          {maintitle_colorrgb}
                         </div>
                         <div className="theme-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
@@ -1235,17 +1267,17 @@ export default class Barplot extends PureComponent {
 
                 {/* X轴设置 */}
                 <XaxisSet
-                  xaxisState={this.state.xaxisState}
+                  xaxisState={xaxisState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.xaxisState}>
+                <ItemListContainer tips={xaxisState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
                     {/* 标题 */}
                     <div className="caption-item1">标题</div>
                     <Input
-                      value={this.state.x_axis_title}
+                      value={x_axis_title}
                       onChange={this.xaxisFn}
                       placeholder="输入文字不超过12个字符"
                       className="caption-item2"
@@ -1255,7 +1287,7 @@ export default class Barplot extends PureComponent {
                     {/* 字体 */}
                     <div className="family-item1">字体</div>
                     <Select
-                      value={this.state.x_axis_font}
+                      value={x_axis_font}
                       onChange={this.xaxisFontFn}
                       className="family-item2"
                     >
@@ -1268,7 +1300,7 @@ export default class Barplot extends PureComponent {
                     {/* 字号 */}
                     <div className="size-item1">字号</div>
                     <Select
-                      value={this.state.x_axis_fontsize}
+                      value={x_axis_fontsize}
                       onChange={this.xaxisFontsizeFn}
                       className="size-item2"
                     >
@@ -1281,11 +1313,11 @@ export default class Barplot extends PureComponent {
                   <div className="angle">
                     <div className="angle-item1">文字旋转角度</div>
                     <Select
-                      value={this.state.x_axis_rotate}
+                      value={x_axis_rotate}
                       onChange={this.xaxisRotateFn}
                       className="size-item2"
                     >
-                      {this.state.xaxisRotate.map(val => (
+                      {xaxisRotate.map(val => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -1296,16 +1328,15 @@ export default class Barplot extends PureComponent {
                       <div className="color-template-item1">颜色</div>
                       <div className="color-template-item2">
                         <div
-                          style={{ background: this.state.x_axis_color }}
+                          style={{ background: x_axis_color }}
                           className="color-template-bg"
                         ></div>
                         <div className="color-template-val">
-                          {this.state.x_axis_colorrgb}
+                          {x_axis_colorrgb}
                         </div>
                         <div className="xaxis-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
@@ -1316,17 +1347,17 @@ export default class Barplot extends PureComponent {
 
                 {/* Y轴设置 */}
                 <YaxisSet
-                  yaxisState={this.state.yaxisState}
+                  yaxisState={yaxisState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.yaxisState}>
+                <ItemListContainer tips={yaxisState}>
                   <div className="third-title">文本样式</div>
                   {/* 标题 */}
                   <div className="caption">
                     <div className="caption-item1">标题</div>
                     <Input
-                      value={this.state.y_axis_title}
+                      value={y_axis_title}
                       onChange={this.yaxisFn}
                       placeholder="输入文字不超过12个字符"
                       className="caption-item2"
@@ -1336,7 +1367,7 @@ export default class Barplot extends PureComponent {
                   <div className="family">
                     <div className="family-item1">字体</div>
                     <Select
-                      value={this.state.y_axis_font}
+                      value={y_axis_font}
                       onChange={this.yaxisFontFn}
                       className="family-item2"
                     >
@@ -1349,7 +1380,7 @@ export default class Barplot extends PureComponent {
                   <div className="size">
                     <div className="size-item1">字号</div>
                     <Select
-                      value={this.state.y_axis_fontsize}
+                      value={y_axis_fontsize}
                       onChange={this.yaxisFontsizeFn}
                       className="size-item2"
                     >
@@ -1364,16 +1395,15 @@ export default class Barplot extends PureComponent {
                       <div className="color-template-item1">颜色</div>
                       <div className="color-template-item2">
                         <div
-                          style={{ background: this.state.y_axis_color }}
+                          style={{ background: y_axis_color }}
                           className="color-template-bg"
                         ></div>
                         <div className="color-template-val">
-                          {this.state.y_axis_colorrgb}
+                          {y_axis_colorrgb}
                         </div>
                         <div className="yaxis-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>

@@ -604,6 +604,46 @@ export default class Boxplot extends Component {
   };
 
   render() {
+    const {
+      updateState,
+      updateTxt,
+      project_path,
+      submitState,
+      downloadState,
+      fileIndex,
+      tab,
+      plot_file_path,
+      columns,
+      data,
+      graphState,
+      bp_color1,
+      chartState,
+      outline,
+      themeState,
+      bp_maintitle,
+      bp_maintitle_font,
+      bpMaintitleFont,
+      bpMaintitleFontsize,
+      bp_maintitle_fontsize,
+      bp_maintitle_color,
+      bp_maintitle_colorrgb,
+      xaxisState,
+      x_axis_title,
+      x_axis_font,
+      x_axis_fontsize,
+      x_axis_rotate,
+      xaxisRotate,
+      x_axis_color,
+      x_axis_colorrgb,
+      yaxisState,
+      y_axis_transform,
+      y_axis_title,
+      y_axis_font,
+      xaxisFont,
+      y_axis_fontsize,
+      y_axis_color,
+      y_axis_colorrgb
+    } = this.state;
     return (
       <div className="plot box-plot">
         <div className="plot-content">
@@ -625,16 +665,16 @@ export default class Boxplot extends Component {
                     top: "50%",
                     transform: "translate(-50%, -50%)"
                   }}
-                  className={`${this.state.updateState ? "cursor" : ""}`}
-                  src={this.state.project_path}
+                  className={`${updateState ? "cursor" : ""}`}
+                  src={project_path}
                 />
               </div>
               {/* 下载 */}
-              {this.state.submitState == 1 && (
+              {submitState == 1 && (
                 <DownloadComponent
                   submitState={2}
-                  downloadState={this.state.downloadState}
-                  fileIndex={this.state.fileIndex}
+                  downloadState={downloadState}
+                  fileIndex={fileIndex}
                   downloadFn={this.downloadFn}
                   downloadFile={this.downloadFile}
                   isEPS={true}
@@ -646,33 +686,30 @@ export default class Boxplot extends Component {
           {/* 右侧内容 */}
           <div className="plot-content-item2">
             {/* 图表头部切换 */}
-            <ChartTitleComponent tabFn={this.tabFn} tab={this.state.tab} />
+            <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
 
             {/* 文件上传 */}
             <ReconstructionUploadComponent
-              tab={this.state.tab}
-              plot_file_path={this.state.plot_file_path}
+              tab={tab}
+              plot_file_path={plot_file_path}
               callBackFile={this.callBackFile}
-              columns={this.state.columns}
-              data={this.state.data}
-              submitState={this.state.submitState}
+              columns={columns}
+              data={data}
+              submitState={submitState}
               submitImg={this.submitImg}
               args={this.props.args}
             />
 
-            <AdjustmentContainer tab={this.state.tab}>
+            <AdjustmentContainer tab={tab}>
               <ul className="tab-right-ul">
                 {/* 
                   图表设置与详情
                 */}
-                <ChartSet
-                  graphState={this.state.graphState}
-                  diagramFn={this.diagramFn}
-                />
-                <ItemListContainer tips={this.state.graphState}>
+                <ChartSet graphState={graphState} diagramFn={this.diagramFn} />
+                <ItemListContainer tips={graphState}>
                   {/* 图表颜色 */}
                   <SelectIconColumnStyle
-                    value={this.state.bp_color1}
+                    value={bp_color1}
                     labelName="图表颜色"
                     colorBool={true}
                     selectChartChange={value =>
@@ -687,12 +724,12 @@ export default class Boxplot extends Component {
                         <div
                           onClick={() => this.chartTypeFn(0)}
                           className={`tooltip-wrap chart-type-one${
-                            !this.state.chartState ? " chart-active" : ""
+                            !chartState ? " chart-active" : ""
                           }`}
                         >
                           <div
                             className={`boxplot-one-gray${
-                              !this.state.chartState ? " boxplot-one" : ""
+                              !chartState ? " boxplot-one" : ""
                             }`}
                           >
                             <div className="tooltip absolute-one">
@@ -709,12 +746,12 @@ export default class Boxplot extends Component {
                         <div
                           onClick={() => this.chartTypeFn(1)}
                           className={`tooltip-wrap chart-type-two${
-                            this.state.chartState === 1 ? " chart-active" : ""
+                            chartState === 1 ? " chart-active" : ""
                           }`}
                         >
                           <div
                             className={`boxplot-two-gray${
-                              this.state.chartState === 1 ? " boxplot-two" : ""
+                              chartState === 1 ? " boxplot-two" : ""
                             }`}
                           >
                             <div className="tooltip absolute-two">
@@ -731,14 +768,12 @@ export default class Boxplot extends Component {
                         <div
                           onClick={() => this.chartTypeFn(2)}
                           className={`tooltip-wrap chart-type-three${
-                            this.state.chartState === 2 ? " chart-active" : ""
+                            chartState === 2 ? " chart-active" : ""
                           }`}
                         >
                           <div
                             className={` boxplot-three-gray${
-                              this.state.chartState === 2
-                                ? " boxplot-three"
-                                : ""
+                              chartState === 2 ? " boxplot-three" : ""
                             }`}
                           >
                             <div className="tooltip absolute-three">
@@ -757,12 +792,12 @@ export default class Boxplot extends Component {
                         <div
                           onClick={() => this.chartTypeFn(3)}
                           className={`tooltip-wrap chart-type-four${
-                            this.state.chartState === 3 ? " chart-active" : ""
+                            chartState === 3 ? " chart-active" : ""
                           }`}
                         >
                           <div
                             className={`boxplot-four-gray${
-                              this.state.chartState === 3 ? " boxplot-four" : ""
+                              chartState === 3 ? " boxplot-four" : ""
                             }`}
                           >
                             <div className="tooltip absolute-four">
@@ -779,12 +814,12 @@ export default class Boxplot extends Component {
                         <div
                           onClick={() => this.chartTypeFn(4)}
                           className={`tooltip-wrap chart-type-five${
-                            this.state.chartState === 4 ? " chart-active" : ""
+                            chartState === 4 ? " chart-active" : ""
                           }`}
                         >
                           <div
                             className={`boxplot-five-gray${
-                              this.state.chartState === 4 ? " boxplot-five" : ""
+                              chartState === 4 ? " boxplot-five" : ""
                             }`}
                           >
                             <div className="tooltip absolute-five">
@@ -801,12 +836,12 @@ export default class Boxplot extends Component {
                         <div
                           onClick={() => this.chartTypeFn(5)}
                           className={`tooltip-wrap chart-type-six${
-                            this.state.chartState === 5 ? " chart-active" : ""
+                            chartState === 5 ? " chart-active" : ""
                           }`}
                         >
                           <div
                             className={`boxplot-six-gray${
-                              this.state.chartState === 5 ? " boxplot-six" : ""
+                              chartState === 5 ? " boxplot-six" : ""
                             }`}
                           >
                             <div className="tooltip absolute-six">
@@ -827,10 +862,7 @@ export default class Boxplot extends Component {
                   <div className="outlier">
                     <div className="outlier-item1">显示异常值</div>
                     <div className="outlier-item2">
-                      <Radio.Group
-                        onChange={this.outlineFn}
-                        value={this.state.outline}
-                      >
+                      <Radio.Group onChange={this.outlineFn} value={outline}>
                         <Radio value={"TRUE"}>
                           <span className="outlier-span">是</span>
                         </Radio>
@@ -863,17 +895,14 @@ export default class Boxplot extends Component {
                 {/* 
                   主题设置与详情
                 */}
-                <ThemeSet
-                  themeState={this.state.themeState}
-                  diagramFn={this.diagramFn}
-                />
-                <ItemListContainer tips={this.state.themeState}>
+                <ThemeSet themeState={themeState} diagramFn={this.diagramFn} />
+                <ItemListContainer tips={themeState}>
                   <div className="third-title">文本样式</div>
                   {/* 标题 */}
                   <div className="caption">
                     <div className="caption-item1">标题</div>
                     <Input
-                      value={this.state.bp_maintitle}
+                      value={bp_maintitle}
                       onChange={this.themeFn}
                       placeholder="输入文字不超过12个字符"
                       className="caption-item2"
@@ -883,11 +912,11 @@ export default class Boxplot extends Component {
                     {/* 字体 */}
                     <div className="family-item1">字体</div>
                     <Select
-                      value={this.state.bp_maintitle_font}
+                      value={bp_maintitle_font}
                       onChange={this.themeFontFn}
                       className="family-item2"
                     >
-                      {this.state.bpMaintitleFont.map(val => (
+                      {bpMaintitleFont.map(val => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -896,11 +925,11 @@ export default class Boxplot extends Component {
                     {/* 字号 */}
                     <div className="size-item1">字号</div>
                     <Select
-                      value={this.state.bp_maintitle_fontsize}
+                      value={bp_maintitle_fontsize}
                       onChange={this.themeFontsizeFn}
                       className="size-item2"
                     >
-                      {this.state.bpMaintitleFontsize.map(val => (
+                      {bpMaintitleFontsize.map(val => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -911,16 +940,15 @@ export default class Boxplot extends Component {
                       <div className="color-template-item1">颜色</div>
                       <div className="color-template-item2">
                         <div
-                          style={{ background: this.state.bp_maintitle_color }}
+                          style={{ background: bp_maintitle_color }}
                           className="color-template-bg"
                         ></div>
                         <div className="color-template-val">
-                          {this.state.bp_maintitle_colorrgb}
+                          {bp_maintitle_colorrgb}
                         </div>
                         <div className="theme-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
@@ -932,17 +960,14 @@ export default class Boxplot extends Component {
                 {/* 
                   X轴设置与详情
                 */}
-                <XaxisSet
-                  xaxisState={this.state.xaxisState}
-                  diagramFn={this.diagramFn}
-                />
-                <ItemListContainer tips={this.state.xaxisState}>
+                <XaxisSet xaxisState={xaxisState} diagramFn={this.diagramFn} />
+                <ItemListContainer tips={xaxisState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
                     {/* 标题 */}
                     <div className="caption-item1">标题</div>
                     <Input
-                      value={this.state.x_axis_title}
+                      value={x_axis_title}
                       onChange={this.xaxisFn}
                       placeholder="输入文字不超过12个字符"
                       className="caption-item2"
@@ -952,11 +977,11 @@ export default class Boxplot extends Component {
                     {/* 字体 */}
                     <div className="family-item1">字体</div>
                     <Select
-                      value={this.state.x_axis_font}
+                      value={x_axis_font}
                       onChange={this.xaxisFontFn}
                       className="family-item2"
                     >
-                      {this.state.xaxisFont.map(val => (
+                      {xaxisFont.map(val => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -965,11 +990,11 @@ export default class Boxplot extends Component {
                     {/* 字号 */}
                     <div className="size-item1">字号</div>
                     <Select
-                      value={this.state.x_axis_fontsize}
+                      value={x_axis_fontsize}
                       onChange={this.xaxisFontsizeFn}
                       className="size-item2"
                     >
-                      {this.state.bpMaintitleFontsize.map(val => (
+                      {bpMaintitleFontsize.map(val => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -978,11 +1003,11 @@ export default class Boxplot extends Component {
                   <div className="angle">
                     <div className="angle-item1">文字旋转角度</div>
                     <Select
-                      value={this.state.x_axis_rotate}
+                      value={x_axis_rotate}
                       onChange={this.xaxisRotateFn}
                       className="size-item2"
                     >
-                      {this.state.xaxisRotate.map(val => (
+                      {xaxisRotate.map(val => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -993,16 +1018,15 @@ export default class Boxplot extends Component {
                       <div className="color-template-item1">颜色</div>
                       <div className="color-template-item2">
                         <div
-                          style={{ background: this.state.x_axis_color }}
+                          style={{ background: x_axis_color }}
                           className="color-template-bg"
                         ></div>
                         <div className="color-template-val">
-                          {this.state.x_axis_colorrgb}
+                          {x_axis_colorrgb}
                         </div>
                         <div className="xaxis-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
@@ -1014,18 +1038,15 @@ export default class Boxplot extends Component {
                 {/* 
                   Y轴设置与详情
                 */}
-                <YaxisSet
-                  yaxisState={this.state.yaxisState}
-                  diagramFn={this.diagramFn}
-                />
-                <ItemListContainer tips={this.state.yaxisState}>
+                <YaxisSet yaxisState={yaxisState} diagramFn={this.diagramFn} />
+                <ItemListContainer tips={yaxisState}>
                   <div className="number">
                     <div className="number-item1">数值转换</div>
                     <div className="number-item2">
                       <div className="number-top">
                         <Radio.Group
                           onChange={this.yaxisTransformFn}
-                          value={this.state.y_axis_transform}
+                          value={y_axis_transform}
                         >
                           <Radio value={"raw"}>raw</Radio>
                           <Radio value={"log10"}>log10</Radio>
@@ -1039,7 +1060,7 @@ export default class Boxplot extends Component {
                   <div className="caption">
                     <div className="caption-item1">标题</div>
                     <Input
-                      value={this.state.y_axis_title}
+                      value={y_axis_title}
                       onChange={this.yaxisFn}
                       placeholder="输入文字不超过12个字符"
                       className="caption-item2"
@@ -1049,11 +1070,11 @@ export default class Boxplot extends Component {
                   <div className="family">
                     <div className="family-item1">字体</div>
                     <Select
-                      value={this.state.y_axis_font}
+                      value={y_axis_font}
                       onChange={this.yaxisFontFn}
                       className="family-item2"
                     >
-                      {this.state.xaxisFont.map(val => (
+                      {xaxisFont.map(val => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -1062,11 +1083,11 @@ export default class Boxplot extends Component {
                   <div className="size">
                     <div className="size-item1">字号</div>
                     <Select
-                      value={this.state.y_axis_fontsize}
+                      value={y_axis_fontsize}
                       onChange={this.yaxisFontsizeFn}
                       className="size-item2"
                     >
-                      {this.state.bpMaintitleFontsize.map(val => (
+                      {bpMaintitleFontsize.map(val => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -1077,16 +1098,15 @@ export default class Boxplot extends Component {
                       <div className="color-template-item1">颜色</div>
                       <div className="color-template-item2">
                         <div
-                          style={{ background: this.state.y_axis_color }}
+                          style={{ background: y_axis_color }}
                           className="color-template-bg"
                         ></div>
                         <div className="color-template-val">
-                          {this.state.y_axis_colorrgb}
+                          {y_axis_colorrgb}
                         </div>
                         <div className="yaxis-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
@@ -1097,11 +1117,11 @@ export default class Boxplot extends Component {
               </ul>
             </AdjustmentContainer>
             {/* 更新视图 */}
-            {this.state.tab === 1 && (
+            {tab === 1 && (
               <UpdateComponent
                 updateImg={this.updateImg}
-                updateState={this.state.updateState}
-                updateTxt={this.state.updateTxt}
+                updateState={updateState}
+                updateTxt={updateTxt}
               />
             )}
           </div>

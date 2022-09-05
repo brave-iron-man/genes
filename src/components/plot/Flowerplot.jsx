@@ -604,6 +604,48 @@ export default class Flowerplot extends Component {
   };
 
   render() {
+    const {
+      updateState,
+      updateTxt,
+      project_path,
+      submitState,
+      downloadState,
+      fileIndex,
+      tab,
+      plot_file_path,
+      columns,
+      data,
+      graphState,
+      color,
+      colorList,
+      type,
+      themeState,
+      maintitle,
+      maintitle_font,
+      maintitleFont,
+      maintitle_fontsize,
+      maintitleFontsize,
+      maintitle_color,
+      maintitle_colorrgb,
+      tagState,
+      class_font,
+      class_check,
+      classFont,
+      class_fontsize,
+      class_color,
+      class_colorrgb,
+      classFontsize,
+      number_check,
+      number_font,
+      number_fontsize,
+      number_color,
+      number_colorrgb,
+      center_check,
+      center_font,
+      center_fontsize,
+      center_color,
+      center_colorrgb
+    } = this.state;
     return (
       <div className="plot flower-plot">
         <div className="plot-content">
@@ -621,16 +663,16 @@ export default class Flowerplot extends Component {
                     top: "50%",
                     transform: "translate(-50%, -50%)"
                   }}
-                  className={`${this.state.updateState ? "cursor" : ""}`}
-                  src={this.state.project_path}
+                  className={`${updateState ? "cursor" : ""}`}
+                  src={project_path}
                 />
               </div>
               {/* 下载 */}
-              {this.state.submitState == 1 && (
+              {submitState == 1 && (
                 <DownloadComponent
                   submitState={2}
-                  downloadState={this.state.downloadState}
-                  fileIndex={this.state.fileIndex}
+                  downloadState={downloadState}
+                  fileIndex={fileIndex}
                   downloadFn={this.downloadFn}
                   downloadFile={this.downloadFile}
                   isEPS={true}
@@ -642,39 +684,36 @@ export default class Flowerplot extends Component {
           {/* 右侧内容 */}
           <div className="plot-content-item2">
             {/* 图表头部切换 */}
-            <ChartTitleComponent tabFn={this.tabFn} tab={this.state.tab} />
+            <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
 
             {/* 文件上传 */}
             <ReconstructionUploadComponent
-              tab={this.state.tab}
-              plot_file_path={this.state.plot_file_path}
+              tab={tab}
+              plot_file_path={plot_file_path}
               callBackFile={this.callBackFile}
-              columns={this.state.columns}
-              data={this.state.data}
-              submitState={this.state.submitState}
+              columns={columns}
+              data={data}
+              submitState={submitState}
               submitImg={this.submitImg}
               args={this.props.args}
             />
 
-            <AdjustmentContainer tab={this.state.tab}>
+            <AdjustmentContainer tab={tab}>
               <ul className="tab-right-ul">
                 {/* 
                   图表设置与详情
                 */}
-                <ChartSet
-                  graphState={this.state.graphState}
-                  diagramFn={this.diagramFn}
-                />
-                <ItemListContainer tips={this.state.graphState}>
+                <ChartSet graphState={graphState} diagramFn={this.diagramFn} />
+                <ItemListContainer tips={graphState}>
                   {/* 图表颜色 */}
                   <div className="chart-color">
                     <div className="chart-color-item1">图表颜色</div>
                     <Select
-                      value={this.state.color}
+                      value={color}
                       onChange={this.chartColorFn}
                       className="chart-color-select"
                     >
-                      {this.state.colorList.map(val => (
+                      {colorList.map(val => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -687,12 +726,12 @@ export default class Flowerplot extends Component {
                         <div
                           onClick={() => this.chartTypeFn(0)}
                           className={`tooltip-wrap chart-type-one${
-                            this.state.type == 1 ? " chart-active" : ""
+                            type == 1 ? " chart-active" : ""
                           }`}
                         >
                           <div
                             className={`flower-round-gray${
-                              this.state.type == 1 ? " flower-round" : ""
+                              type == 1 ? " flower-round" : ""
                             }`}
                           >
                             <div className="tooltip absolute-one">
@@ -709,12 +748,12 @@ export default class Flowerplot extends Component {
                         <div
                           onClick={() => this.chartTypeFn(1)}
                           className={`tooltip-wrap chart-type-two${
-                            this.state.type == 2 ? " chart-active" : ""
+                            type == 2 ? " chart-active" : ""
                           }`}
                         >
                           <div
                             className={`flower-long-gray${
-                              this.state.type == 2 ? " flower-long" : ""
+                              type == 2 ? " flower-long" : ""
                             }`}
                           >
                             <div className="tooltip absolute-two">
@@ -731,12 +770,12 @@ export default class Flowerplot extends Component {
                         <div
                           onClick={() => this.chartTypeFn(2)}
                           className={`tooltip-wrap chart-type-three${
-                            this.state.type == 3 ? " chart-active" : ""
+                            type == 3 ? " chart-active" : ""
                           }`}
                         >
                           <div
                             className={`flower-short-gray${
-                              this.state.type == 3 ? " flower-short" : ""
+                              type == 3 ? " flower-short" : ""
                             }`}
                           >
                             <div className="tooltip absolute-three">
@@ -756,17 +795,14 @@ export default class Flowerplot extends Component {
                 </ItemListContainer>
 
                 {/* 主标题设置 */}
-                <ThemeSet
-                  themeState={this.state.themeState}
-                  diagramFn={this.diagramFn}
-                />
-                <ItemListContainer tips={this.state.themeState}>
+                <ThemeSet themeState={themeState} diagramFn={this.diagramFn} />
+                <ItemListContainer tips={themeState}>
                   <div className="third-title">文本样式</div>
                   {/* 标题 */}
                   <div className="caption">
                     <div className="caption-item1">标题</div>
                     <Input
-                      value={this.state.maintitle}
+                      value={maintitle}
                       onChange={this.themeFn}
                       placeholder="输入文字不超过12个字符"
                       className="caption-item2"
@@ -776,11 +812,11 @@ export default class Flowerplot extends Component {
                     {/* 字体 */}
                     <div className="family-item1">字体</div>
                     <Select
-                      value={this.state.maintitle_font}
+                      value={maintitle_font}
                       onChange={this.themeFontFn}
                       className="family-item2"
                     >
-                      {this.state.maintitleFont.map(val => (
+                      {maintitleFont.map(val => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -789,11 +825,11 @@ export default class Flowerplot extends Component {
                     {/* 字号 */}
                     <div className="size-item1">字号</div>
                     <Select
-                      value={this.state.maintitle_fontsize}
+                      value={maintitle_fontsize}
                       onChange={this.themeFontsizeFn}
                       className="size-item2"
                     >
-                      {this.state.maintitleFontsize.map(val => (
+                      {maintitleFontsize.map(val => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -804,16 +840,15 @@ export default class Flowerplot extends Component {
                       <div className="color-template-item1">颜色</div>
                       <div className="color-template-item2">
                         <div
-                          style={{ background: this.state.maintitle_color }}
+                          style={{ background: maintitle_color }}
                           className="color-template-bg"
                         ></div>
                         <div className="color-template-val">
-                          {this.state.maintitle_colorrgb}
+                          {maintitle_colorrgb}
                         </div>
                         <div className="theme-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
@@ -823,18 +858,15 @@ export default class Flowerplot extends Component {
                 </ItemListContainer>
 
                 {/* 标签设置 */}
-                <TagSet
-                  tagState={this.state.tagState}
-                  diagramFn={this.diagramFn}
-                />
-                <ItemListContainer tips={this.state.tagState}>
+                <TagSet tagState={tagState} diagramFn={this.diagramFn} />
+                <ItemListContainer tips={tagState}>
                   {/* 显示类别设置 */}
                   <div className="third-title">
                     <label>
                       <span className="span-label">显示类别设置</span>
                       <Checkbox
                         onChange={this.classCheckFn}
-                        checked={this.state.class_check}
+                        checked={class_check}
                       ></Checkbox>
                     </label>
                   </div>
@@ -842,12 +874,12 @@ export default class Flowerplot extends Component {
                     {/* 字体 */}
                     <div className="family-item1">字体</div>
                     <Select
-                      value={this.state.class_font}
+                      value={class_font}
                       onChange={this.classFontFn}
                       className="family-item2"
-                      disabled={!this.state.class_check}
+                      disabled={!class_check}
                     >
-                      {this.state.classFont.map(val => (
+                      {classFont.map(val => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -856,12 +888,12 @@ export default class Flowerplot extends Component {
                     {/* 字号 */}
                     <div className="size-item1">字号</div>
                     <Select
-                      disabled={!this.state.class_check}
-                      value={this.state.class_fontsize}
+                      disabled={!class_check}
+                      value={class_fontsize}
                       onChange={this.classFontsizeFn}
                       className="size-item2"
                     >
-                      {this.state.classFontsize.map(val => (
+                      {classFontsize.map(val => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -872,30 +904,28 @@ export default class Flowerplot extends Component {
                       <div className="color-template-item1">颜色</div>
                       <div className="color-template-item2">
                         <div
-                          style={{ background: this.state.class_color }}
+                          style={{ background: class_color }}
                           className="color-template-bg"
                         ></div>
                         <div className="color-template-val">
-                          {this.state.class_colorrgb}
+                          {class_colorrgb}
                         </div>
                         <div
                           className={`tagSet-one-color color-template-icon ${
-                            this.state.class_check ? "" : " hide"
+                            class_check ? "" : " hide"
                           }`}
                         >
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                         <div
                           className={`color-template-icon ${
-                            this.state.class_check ? " hide" : ""
+                            class_check ? " hide" : ""
                           }`}
                         >
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
@@ -908,7 +938,7 @@ export default class Flowerplot extends Component {
                       <span className="span-label">显示数值标签</span>
                       <Checkbox
                         onChange={this.numberCheckFn}
-                        checked={this.state.number_check}
+                        checked={number_check}
                       ></Checkbox>
                     </label>
                   </div>
@@ -916,12 +946,12 @@ export default class Flowerplot extends Component {
                   <div className="family">
                     <div className="family-item1">字体</div>
                     <Select
-                      disabled={!this.state.number_check}
-                      value={this.state.number_font}
+                      disabled={!number_check}
+                      value={number_font}
                       onChange={this.numberFontFn}
                       className="family-item2"
                     >
-                      {this.state.classFont.map(val => (
+                      {classFont.map(val => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -930,12 +960,12 @@ export default class Flowerplot extends Component {
                   <div className="size">
                     <div className="size-item1">字号</div>
                     <Select
-                      disabled={!this.state.number_check}
-                      value={this.state.number_fontsize}
+                      disabled={!number_check}
+                      value={number_fontsize}
                       onChange={this.numberFontsizeFn}
                       className="size-item2"
                     >
-                      {this.state.classFontsize.map(val => (
+                      {classFontsize.map(val => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -946,30 +976,28 @@ export default class Flowerplot extends Component {
                       <div className="color-template-item1">颜色</div>
                       <div className="color-template-item2">
                         <div
-                          style={{ background: this.state.number_color }}
+                          style={{ background: number_color }}
                           className="color-template-bg"
                         ></div>
                         <div className="color-template-val">
-                          {this.state.number_colorrgb}
+                          {number_colorrgb}
                         </div>
                         <div
                           className={`tagSet-two-color color-template-icon ${
-                            this.state.number_check ? "" : " hide"
+                            number_check ? "" : " hide"
                           }`}
                         >
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                         <div
                           className={`color-template-icon ${
-                            this.state.number_check ? " hide" : ""
+                            number_check ? " hide" : ""
                           }`}
                         >
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
@@ -982,7 +1010,7 @@ export default class Flowerplot extends Component {
                       <span className="span-label">显示中心标签</span>
                       <Checkbox
                         onChange={this.centerCheckFn}
-                        checked={this.state.center_check}
+                        checked={center_check}
                       ></Checkbox>
                     </label>
                   </div>
@@ -990,8 +1018,8 @@ export default class Flowerplot extends Component {
                   <div className="family">
                     <div className="family-item1">字体</div>
                     <Select
-                      disabled={!this.state.center_check}
-                      value={this.state.center_font}
+                      disabled={!center_check}
+                      value={center_font}
                       onChange={this.centerFontFn}
                       className="family-item2"
                     >
@@ -1004,12 +1032,12 @@ export default class Flowerplot extends Component {
                   <div className="size">
                     <div className="size-item1">字号</div>
                     <Select
-                      disabled={!this.state.center_check}
-                      value={this.state.center_fontsize}
+                      disabled={!center_check}
+                      value={center_fontsize}
                       onChange={this.centerFontsizeFn}
                       className="size-item2"
                     >
-                      {this.state.classFontsize.map(val => (
+                      {classFontsize.map(val => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -1020,30 +1048,28 @@ export default class Flowerplot extends Component {
                       <div className="color-template-item1">颜色</div>
                       <div className="color-template-item2">
                         <div
-                          style={{ background: this.state.center_color }}
+                          style={{ background: center_color }}
                           className="color-template-bg"
                         ></div>
                         <div className="color-template-val">
-                          {this.state.center_colorrgb}
+                          {center_colorrgb}
                         </div>
                         <div
                           className={`tagSet-three-color color-template-icon ${
-                            this.state.center_check ? "" : " hide"
+                            center_check ? "" : " hide"
                           }`}
                         >
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                         <div
                           className={`color-template-icon ${
-                            this.state.center_check ? " hide" : ""
+                            center_check ? " hide" : ""
                           }`}
                         >
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
@@ -1054,11 +1080,11 @@ export default class Flowerplot extends Component {
               </ul>
             </AdjustmentContainer>
             {/* 更新视图 */}
-            {this.state.tab === 1 && (
+            {tab === 1 && (
               <UpdateComponent
                 updateImg={this.updateImg}
-                updateState={this.state.updateState}
-                updateTxt={this.state.updateTxt}
+                updateState={updateState}
+                updateTxt={updateTxt}
               />
             )}
           </div>

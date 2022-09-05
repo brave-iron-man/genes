@@ -1699,7 +1699,9 @@ class GoEnrichmentPlot extends Component {
       modalVisible,
       resetColor,
       category_color,
-      project_id
+      project_id,
+      container_width,
+      heightSecond
     } = this.state;
 
     return (
@@ -1738,7 +1740,7 @@ class GoEnrichmentPlot extends Component {
                 className="tabs-container"
                 id="tabs-container"
                 style={{
-                  width: this.state.container_width / 0.95,
+                  width: container_width / 0.95,
                   paddingTop: "5px"
                 }}
               >
@@ -1748,8 +1750,8 @@ class GoEnrichmentPlot extends Component {
                       className="chart-container-bar charts"
                       key="chart1"
                       style={{
-                        width: this.state.container_width,
-                        height: this.state.heightSecond,
+                        width: container_width,
+                        height: heightSecond,
                         overflow: "auto"
                       }}
                     >
@@ -1765,7 +1767,7 @@ class GoEnrichmentPlot extends Component {
                       className="charts2"
                       key="chart2"
                       style={{
-                        width: this.state.container_width,
+                        width: container_width,
                         overflow: "auto",
                         textAlign: "center"
                       }}

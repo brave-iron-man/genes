@@ -568,6 +568,42 @@ export default class NMDSPlot extends Component {
   };
 
   render() {
+    const {
+      columns,
+      data,
+      project_path,
+      submitState,
+      updateState,
+      updateTxt,
+      tab,
+      graphState,
+      plot_file_path,
+      color,
+      themeState,
+      maintitle,
+      maintitle_color,
+      maintitle_colorrgb,
+      maintitle_font,
+      maintitle_fontsize,
+      xaxisState,
+      x_axis_color,
+      x_axis_colorrgb,
+      x_axis_font,
+      x_axis_fontsize,
+      x_axis_title,
+      yaxisState,
+      y_axis_color,
+      y_axis_colorrgb,
+      y_axis_font,
+      y_axis_fontsize,
+      y_axis_title,
+      downloadState,
+      fileIndex,
+      styleLeft,
+      styleRight,
+      point_size,
+      alpha_value
+    } = this.state;
     return (
       <div className="plot three-dimensionpac">
         <div className="plot-content">
@@ -585,16 +621,16 @@ export default class NMDSPlot extends Component {
                     top: "50%",
                     transform: "translate(-50%, -50%)"
                   }}
-                  className={`${this.state.updateState ? "cursor" : ""}`}
-                  src={this.state.project_path}
+                  className={`${updateState ? "cursor" : ""}`}
+                  src={project_path}
                 />
               </div>
               {/* 下载 */}
-              {this.state.submitState == 1 && (
+              {submitState == 1 && (
                 <DownloadComponent
                   submitState={2}
-                  downloadState={this.state.downloadState}
-                  fileIndex={this.state.fileIndex}
+                  downloadState={downloadState}
+                  fileIndex={fileIndex}
                   downloadFn={this.downloadFn}
                   downloadFile={this.downloadFile}
                   isEPS={false}
@@ -606,32 +642,29 @@ export default class NMDSPlot extends Component {
           {/* 右侧内容 */}
           <div className="plot-content-item2">
             {/* 图表头部切换 */}
-            <ChartTitleComponent tabFn={this.tabFn} tab={this.state.tab} />
+            <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
 
             {/* 文件上传 */}
             <ReconstructionUploadComponent
-              tab={this.state.tab}
-              plot_file_path={this.state.plot_file_path}
+              tab={tab}
+              plot_file_path={plot_file_path}
               callBackFile={this.callBackFile}
-              columns={this.state.columns}
-              data={this.state.data}
-              submitState={this.state.submitState}
+              columns={columns}
+              data={data}
+              submitState={submitState}
               submitImg={this.submitImg}
               args={this.props.args}
             />
 
-            <AdjustmentContainer tab={this.state.tab}>
+            <AdjustmentContainer tab={tab}>
               <ul className="tab-right-ul">
-                <ChartSet
-                  graphState={this.state.graphState}
-                  diagramFn={this.diagramFn}
-                />
-                <ItemListContainer tips={this.state.graphState}>
+                <ChartSet graphState={graphState} diagramFn={this.diagramFn} />
+                <ItemListContainer tips={graphState}>
                   {/* 图表颜色 */}
                   <div className="chart-color" style={{ borderBottom: "none" }}>
                     <div className="chart-color-item1">图表颜色</div>
                     <Select
-                      value={this.state.color}
+                      value={color}
                       onChange={this.chartColorFn}
                       className="chart-color-select"
                     >
@@ -645,13 +678,13 @@ export default class NMDSPlot extends Component {
                     <div className="chart-style-item1">图表样式</div>
                     <div className="chart-style-item2">
                       <Checkbox
-                        checked={this.state.styleLeft}
+                        checked={styleLeft}
                         onChange={e => this.plotStyleFn(e, 1)}
                       >
                         <span className="check-val">显示标签</span>
                       </Checkbox>
                       <Checkbox
-                        checked={this.state.styleRight}
+                        checked={styleRight}
                         onChange={e => this.plotStyleFn(e, 2)}
                       >
                         <span className="check-val">添加网格线</span>
@@ -662,10 +695,7 @@ export default class NMDSPlot extends Component {
                   <div className="legend">
                     <div className="legend-item1">点的大小</div>
                     <div className="legend-item2">
-                      <Radio.Group
-                        onChange={this.pointSize}
-                        value={this.state.point_size}
-                      >
+                      <Radio.Group onChange={this.pointSize} value={point_size}>
                         <Radio value={"0"}>小</Radio>
                         <Radio value={"1"}>中</Radio>
                         <Radio value={"2"}>大</Radio>
@@ -686,10 +716,9 @@ export default class NMDSPlot extends Component {
                           height: "20px",
                           marginRight: 20
                         }}
-                        alt=""
                       />
                       <Slider
-                        value={this.state.alpha_value}
+                        value={alpha_value}
                         style={{ width: 185 }}
                         onChange={this.alphaValueFn}
                         tipFormatter={this.formatterFn}
@@ -699,17 +728,14 @@ export default class NMDSPlot extends Component {
                 </ItemListContainer>
 
                 {/* 主标题设置 */}
-                <ThemeSet
-                  themeState={this.state.themeState}
-                  diagramFn={this.diagramFn}
-                />
-                <ItemListContainer tips={this.state.themeState}>
+                <ThemeSet themeState={themeState} diagramFn={this.diagramFn} />
+                <ItemListContainer tips={themeState}>
                   <div className="third-title">文本样式</div>
                   {/* 标题 */}
                   <div className="caption">
                     <div className="caption-item1">标题</div>
                     <Input
-                      value={this.state.maintitle}
+                      value={maintitle}
                       onChange={this.themeFn}
                       placeholder="输入文字不超过12个字符"
                       className="caption-item2"
@@ -719,7 +745,7 @@ export default class NMDSPlot extends Component {
                     {/* 字体 */}
                     <div className="family-item1">字体</div>
                     <Select
-                      value={this.state.maintitle_font}
+                      value={maintitle_font}
                       onChange={this.themeFontFn}
                       className="family-item2"
                     >
@@ -732,7 +758,7 @@ export default class NMDSPlot extends Component {
                     {/* 字号 */}
                     <div className="size-item1">字号</div>
                     <Select
-                      value={this.state.maintitle_fontsize}
+                      value={maintitle_fontsize}
                       onChange={this.themeFontsizeFn}
                       className="size-item2"
                     >
@@ -747,16 +773,15 @@ export default class NMDSPlot extends Component {
                       <div className="color-template-item1">颜色</div>
                       <div className="color-template-item2">
                         <div
-                          style={{ background: this.state.maintitle_color }}
+                          style={{ background: maintitle_color }}
                           className="color-template-bg"
                         ></div>
                         <div className="color-template-val">
-                          {this.state.maintitle_colorrgb}
+                          {maintitle_colorrgb}
                         </div>
                         <div className="theme-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
@@ -766,17 +791,14 @@ export default class NMDSPlot extends Component {
                 </ItemListContainer>
 
                 {/* X轴设置 */}
-                <XaxisSet
-                  xaxisState={this.state.xaxisState}
-                  diagramFn={this.diagramFn}
-                />
-                <ItemListContainer tips={this.state.xaxisState}>
+                <XaxisSet xaxisState={xaxisState} diagramFn={this.diagramFn} />
+                <ItemListContainer tips={xaxisState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
                     {/* 标题 */}
                     <div className="caption-item1">标题</div>
                     <Input
-                      value={this.state.x_axis_title}
+                      value={x_axis_title}
                       onChange={this.xaxisFn}
                       placeholder="输入文字不超过12个字符"
                       className="caption-item2"
@@ -786,7 +808,7 @@ export default class NMDSPlot extends Component {
                     {/* 字体 */}
                     <div className="family-item1">字体</div>
                     <Select
-                      value={this.state.x_axis_font}
+                      value={x_axis_font}
                       onChange={this.xaxisFontFn}
                       className="family-item2"
                     >
@@ -799,7 +821,7 @@ export default class NMDSPlot extends Component {
                     {/* 字号 */}
                     <div className="size-item1">字号</div>
                     <Select
-                      value={this.state.x_axis_fontsize}
+                      value={x_axis_fontsize}
                       onChange={this.xaxisFontsizeFn}
                       className="size-item2"
                     >
@@ -814,16 +836,15 @@ export default class NMDSPlot extends Component {
                       <div className="color-template-item1">颜色</div>
                       <div className="color-template-item2">
                         <div
-                          style={{ background: this.state.x_axis_color }}
+                          style={{ background: x_axis_color }}
                           className="color-template-bg"
                         ></div>
                         <div className="color-template-val">
-                          {this.state.x_axis_colorrgb}
+                          {x_axis_colorrgb}
                         </div>
                         <div className="xaxis-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
@@ -833,17 +854,14 @@ export default class NMDSPlot extends Component {
                 </ItemListContainer>
 
                 {/* Y轴设置 */}
-                <YaxisSet
-                  yaxisState={this.state.yaxisState}
-                  diagramFn={this.diagramFn}
-                />
-                <ItemListContainer tips={this.state.yaxisState}>
+                <YaxisSet yaxisState={yaxisState} diagramFn={this.diagramFn} />
+                <ItemListContainer tips={yaxisState}>
                   <div className="third-title">文本样式</div>
                   {/* 标题 */}
                   <div className="caption">
                     <div className="caption-item1">标题</div>
                     <Input
-                      value={this.state.y_axis_title}
+                      value={y_axis_title}
                       onChange={this.yaxisFn}
                       placeholder="输入文字不超过12个字符"
                       className="caption-item2"
@@ -853,7 +871,7 @@ export default class NMDSPlot extends Component {
                   <div className="family">
                     <div className="family-item1">字体</div>
                     <Select
-                      value={this.state.y_axis_font}
+                      value={y_axis_font}
                       onChange={this.yaxisFontFn}
                       className="family-item2"
                     >
@@ -866,7 +884,7 @@ export default class NMDSPlot extends Component {
                   <div className="size">
                     <div className="size-item1">字号</div>
                     <Select
-                      value={this.state.y_axis_fontsize}
+                      value={y_axis_fontsize}
                       onChange={this.yaxisFontsizeFn}
                       className="size-item2"
                     >
@@ -881,11 +899,11 @@ export default class NMDSPlot extends Component {
                       <div className="color-template-item1">颜色</div>
                       <div className="color-template-item2">
                         <div
-                          style={{ background: this.state.y_axis_color }}
+                          style={{ background: y_axis_color }}
                           className="color-template-bg"
                         ></div>
                         <div className="color-template-val">
-                          {this.state.y_axis_colorrgb}
+                          {y_axis_colorrgb}
                         </div>
                         <div className="yaxis-color color-template-icon">
                           <img
@@ -900,11 +918,11 @@ export default class NMDSPlot extends Component {
                 </ItemListContainer>
               </ul>
             </AdjustmentContainer>
-            {this.state.tab === 1 && (
+            {tab === 1 && (
               <UpdateComponent
                 updateImg={this.updateImg}
-                updateState={this.state.updateState}
-                updateTxt={this.state.updateTxt}
+                updateState={updateState}
+                updateTxt={updateTxt}
               />
             )}
           </div>

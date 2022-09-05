@@ -609,7 +609,28 @@ export default class Chordplot extends Component {
   };
 
   render() {
-    let { color_name } = this.state;
+    let {
+      color_name,
+      submitState,
+      plot_file_path,
+      columns,
+      data,
+      tab,
+      chartOpen,
+      chartState,
+      tagState,
+      class_font,
+      class_fontcolor,
+      class_fontcolorrgb,
+      class_fontsize,
+      themeState,
+      maintitle,
+      maintitleFont,
+      maintitle_color,
+      maintitle_colorrgb,
+      maintitle_font,
+      maintitle_fontsize
+    } = this.state;
 
     return (
       <div className="plot chord-plot">
@@ -628,28 +649,28 @@ export default class Chordplot extends Component {
           {/* 右侧内容 */}
           <div className="plot-content-item2">
             {/* 图表头部切换 */}
-            <ChartTitleComponent tabFn={this.tabFn} tab={this.state.tab} />
+            <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
 
             {/* 文件上传 */}
             <ReconstructionUploadComponent
-              tab={this.state.tab}
-              plot_file_path={this.state.plot_file_path}
+              tab={tab}
+              plot_file_path={plot_file_path}
               callBackFile={this.callBackFile}
-              columns={this.state.columns}
-              data={this.state.data}
-              submitState={this.state.submitState}
+              columns={columns}
+              data={data}
+              submitState={submitState}
               submitImg={this.submitImg}
               args={this.props.args}
             />
-            <AdjustmentContainer tab={this.state.tab}>
+            <AdjustmentContainer tab={tab}>
               <ul className="tab-right-ul">
                 <ChartSet
                   isDensity={true}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.state.chartOpen}
-                  graphState={this.state.chartState}
+                  chartOpen={chartOpen}
+                  graphState={chartState}
                 />
-                <ItemListContainer tips={this.state.chartState}>
+                <ItemListContainer tips={chartState}>
                   <ChartColorsComponent
                     labelName="图表颜色"
                     customColor={false}
@@ -675,17 +696,17 @@ export default class Chordplot extends Component {
                 </ItemListContainer>
                 {/* 主标题设置 */}
                 <ThemeSet
-                  themeState={this.state.themeState}
+                  themeState={themeState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.state.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.themeState}>
+                <ItemListContainer tips={themeState}>
                   <div className="third-title">文本样式</div>
                   {/* 标题 */}
                   <div className="caption">
                     <div className="caption-item1">标题</div>
                     <Input
-                      value={this.state.maintitle}
+                      value={maintitle}
                       onChange={this.themeFn}
                       placeholder="输入文字不超过12个字符"
                       className="caption-item2"
@@ -695,11 +716,11 @@ export default class Chordplot extends Component {
                     {/* 字体 */}
                     <div className="family-item1">字体</div>
                     <Select
-                      value={this.state.maintitle_font}
+                      value={maintitle_font}
                       onChange={this.themeFontFn}
                       className="family-item2"
                     >
-                      {this.state.maintitleFont.map(val => (
+                      {maintitleFont.map(val => (
                         <Option key={val.value}>{val.name}</Option>
                       ))}
                     </Select>
@@ -708,7 +729,7 @@ export default class Chordplot extends Component {
                     {/* 字号 */}
                     <div className="size-item1">字号</div>
                     <Select
-                      value={this.state.maintitle_fontsize}
+                      value={maintitle_fontsize}
                       onChange={this.themeFontsizeFn}
                       className="size-item2"
                     >
@@ -723,11 +744,11 @@ export default class Chordplot extends Component {
                       <div className="color-template-item1">颜色</div>
                       <div className="color-template-item2">
                         <div
-                          style={{ background: this.state.maintitle_color }}
+                          style={{ background: maintitle_color }}
                           className="color-template-bg"
                         ></div>
                         <div className="color-template-val">
-                          {this.state.maintitle_colorrgb}
+                          {maintitle_colorrgb}
                         </div>
                         <div className="theme-color color-template-icon">
                           <img
@@ -743,22 +764,22 @@ export default class Chordplot extends Component {
 
                 {/* 标签设置 */}
                 <TagSet
-                  tagState={this.state.tagState}
+                  tagState={tagState}
                   diagramFn={this.diagramFn}
-                  chartOpen={this.state.chartOpen}
+                  chartOpen={chartOpen}
                 />
-                <ItemListContainer tips={this.state.tagState}>
+                <ItemListContainer tips={tagState}>
                   {/* 显示类别设置 */}
                   <div className="third-title">显示类别设置</div>
                   <div className="family">
                     {/* 字体 */}
                     <div className="family-item1">字体</div>
                     <Select
-                      value={this.state.class_font}
+                      value={class_font}
                       onChange={this.classFontFn}
                       className="family-item2"
                     >
-                      {this.state.maintitleFont.map(val => (
+                      {maintitleFont.map(val => (
                         <Option key={val.value}>{val.name}</Option>
                       ))}
                     </Select>
@@ -767,7 +788,7 @@ export default class Chordplot extends Component {
                     {/* 字号 */}
                     <div className="size-item1">字号</div>
                     <Select
-                      value={this.state.class_fontsize}
+                      value={class_fontsize}
                       onChange={this.classFontsizeFn}
                       className="size-item2"
                     >
@@ -782,11 +803,11 @@ export default class Chordplot extends Component {
                       <div className="color-template-item1">颜色</div>
                       <div className="color-template-item2">
                         <div
-                          style={{ background: this.state.class_fontcolor }}
+                          style={{ background: class_fontcolor }}
                           className="color-template-bg"
                         ></div>
                         <div className="color-template-val">
-                          {this.state.class_fontcolorrgb}
+                          {class_fontcolorrgb}
                         </div>
                         <div className="tag-class-color color-template-icon">
                           <img

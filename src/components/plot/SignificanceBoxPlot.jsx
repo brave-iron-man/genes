@@ -460,7 +460,7 @@ class SignificanceBoxPlot extends Component {
           </div>
 
           <div className="plot-content-item2">
-            <ChartTitleComponent tabFn={this.tabFn} tab={this.state.tab} />
+            <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
             <ReconstructionMultipleUploadComponent
               tab={tab}
               submitState={submitState}

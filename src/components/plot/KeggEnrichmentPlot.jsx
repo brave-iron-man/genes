@@ -1829,7 +1829,16 @@ class KeggEnrichmentPlot extends Component {
       old_obj,
       modalVisible,
       resetColor,
-      category_color
+      category_color,
+      visible,
+      dataSource_modal,
+      total,
+      current,
+      pageSize,
+      short_name,
+      container_width,
+      heightSecond,
+      pathway
     } = this.state;
 
     const selectList = [
@@ -1917,7 +1926,7 @@ class KeggEnrichmentPlot extends Component {
       <div className="plot">
         <Modal
           centered
-          visible={this.state.visible}
+          visible={visible}
           okText="确认"
           cancelText="取消"
           title={
@@ -1948,11 +1957,11 @@ class KeggEnrichmentPlot extends Component {
             <Table
               bordered={true}
               columns={columns_other}
-              dataSource={this.state.dataSource_modal}
+              dataSource={dataSource_modal}
               pagination={{
-                total: this.state.total,
-                current: this.state.current,
-                pageSize: this.state.pageSize,
+                total: total,
+                current: current,
+                pageSize: pageSize,
                 size: "small",
                 onChange: this.pageChage
               }}
@@ -1975,7 +1984,7 @@ class KeggEnrichmentPlot extends Component {
             >
               <span>已选择物种</span>
               <Input
-                value={this.state.short_name}
+                value={short_name}
                 disabled={true}
                 style={{ width: "120px", marginLeft: "20px" }}
               />
@@ -2014,7 +2023,7 @@ class KeggEnrichmentPlot extends Component {
                 className="tabs-container"
                 id="tabs-container"
                 style={{
-                  width: this.state.container_width / 0.95,
+                  width: container_width / 0.95,
                   paddingTop: "5px"
                 }}
               >
@@ -2024,8 +2033,8 @@ class KeggEnrichmentPlot extends Component {
                       className="chart-container-bar charts"
                       key="chart1"
                       style={{
-                        width: this.state.container_width,
-                        height: this.state.heightSecond,
+                        width: container_width,
+                        height: heightSecond,
                         overflow: "auto"
                       }}
                     >
@@ -2041,7 +2050,7 @@ class KeggEnrichmentPlot extends Component {
                       className="charts2"
                       key="chart2"
                       style={{
-                        width: this.state.container_width,
+                        width: container_width,
                         overflow: "auto",
                         textAlign: "center"
                       }}
@@ -2085,7 +2094,7 @@ class KeggEnrichmentPlot extends Component {
                       参考物种
                     </div>
                     <Select
-                      value={this.state.pathway}
+                      value={pathway}
                       style={{ width: "310px" }}
                       onChange={value => this.selectPathway(value)}
                       className="uploadfile-violin"

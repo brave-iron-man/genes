@@ -458,6 +458,34 @@ export default class Treeplot extends Component {
     }
   };
   render() {
+    const {
+      updateState,
+      updateTxt,
+      submitState,
+      plot_file_path,
+      project_path,
+      tab,
+      fileIndex,
+      downloadState,
+      columns,
+      data,
+      graphState,
+      themeState,
+      color,
+      colorList,
+      type,
+      lineWidth,
+      line_width,
+      cluster_method,
+      clusterMethod,
+      maintitle,
+      maintitle_color,
+      maintitle_colorrgb,
+      maintitle_font,
+      maintitle_fontsize,
+      maintitleFontsize,
+      maintitleFont
+    } = this.state;
     return (
       <div className="plot tree-plot">
         <div className="plot-content">
@@ -475,16 +503,16 @@ export default class Treeplot extends Component {
                     top: "50%",
                     transform: "translate(-50%, -50%)"
                   }}
-                  className={`${this.state.updateState ? "cursor" : ""}`}
-                  src={this.state.project_path}
+                  className={`${updateState ? "cursor" : ""}`}
+                  src={project_path}
                 />
               </div>
               {/* 下载 */}
-              {this.state.submitState == 1 && (
+              {submitState == 1 && (
                 <DownloadComponent
                   submitState={2}
-                  downloadState={this.state.downloadState}
-                  fileIndex={this.state.fileIndex}
+                  downloadState={downloadState}
+                  fileIndex={fileIndex}
                   downloadFn={this.downloadFn}
                   downloadFile={this.downloadFile}
                   isEPS={true}
@@ -496,40 +524,37 @@ export default class Treeplot extends Component {
           {/* 右侧内容 */}
           <div className="plot-content-item2">
             {/* 图表头部切换 */}
-            <ChartTitleComponent tabFn={this.tabFn} tab={this.state.tab} />
+            <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
 
             {/* 文件上传 */}
             <ReconstructionUploadComponent
-              tab={this.state.tab}
-              plot_file_path={this.state.plot_file_path}
+              tab={tab}
+              plot_file_path={plot_file_path}
               callBackFile={this.callBackFile}
-              columns={this.state.columns}
-              data={this.state.data}
-              submitState={this.state.submitState}
+              columns={columns}
+              data={data}
+              submitState={submitState}
               submitImg={this.submitImg}
               args={this.props.args}
             />
 
-            <AdjustmentContainer tab={this.state.tab}>
+            <AdjustmentContainer tab={tab}>
               <ul className="tab-right-ul">
                 {/* 
                   图表设置与详情
                 */}
-                <ChartSet
-                  graphState={this.state.graphState}
-                  diagramFn={this.diagramFn}
-                />
+                <ChartSet graphState={graphState} diagramFn={this.diagramFn} />
 
-                <ItemListContainer tips={this.state.graphState}>
+                <ItemListContainer tips={graphState}>
                   {/* 图表颜色 */}
                   <div className="chart-color">
                     <div className="chart-color-item1">图表颜色</div>
                     <Select
-                      value={this.state.color}
+                      value={color}
                       onChange={this.chartColorFn}
                       className="chart-color-select"
                     >
-                      {this.state.colorList.map(val => (
+                      {colorList.map(val => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -542,12 +567,12 @@ export default class Treeplot extends Component {
                         <div
                           onClick={() => this.chartTypeFn(0)}
                           className={`tooltip-wrap chart-type-one${
-                            this.state.type == 1 ? " chart-active" : ""
+                            type == 1 ? " chart-active" : ""
                           }`}
                         >
                           <div
                             className={`tree-level-gray${
-                              this.state.type == 1 ? " tree-level" : ""
+                              type == 1 ? " tree-level" : ""
                             }`}
                           >
                             <div className="tooltip absolute-one">
@@ -564,12 +589,12 @@ export default class Treeplot extends Component {
                         <div
                           onClick={() => this.chartTypeFn(1)}
                           className={`tooltip-wrap chart-type-two${
-                            this.state.type == 2 ? " chart-active" : ""
+                            type == 2 ? " chart-active" : ""
                           }`}
                         >
                           <div
                             className={`tree-vertical-gray${
-                              this.state.type == 2 ? " tree-vertical" : ""
+                              type == 2 ? " tree-vertical" : ""
                             }`}
                           >
                             <div className="tooltip absolute-two">
@@ -586,12 +611,12 @@ export default class Treeplot extends Component {
                         <div
                           onClick={() => this.chartTypeFn(2)}
                           className={`tooltip-wrap chart-type-three${
-                            this.state.type == 3 ? " chart-active" : ""
+                            type == 3 ? " chart-active" : ""
                           }`}
                         >
                           <div
                             className={`tree-growing-gray${
-                              this.state.type == 3 ? " tree-growing" : ""
+                              type == 3 ? " tree-growing" : ""
                             }`}
                           >
                             <div className="tooltip absolute-three">
@@ -610,12 +635,12 @@ export default class Treeplot extends Component {
                         <div
                           onClick={() => this.chartTypeFn(3)}
                           className={`tooltip-wrap chart-type-four${
-                            this.state.type == 4 ? " chart-active" : ""
+                            type == 4 ? " chart-active" : ""
                           }`}
                         >
                           <div
                             className={`tree-branch-gray${
-                              this.state.type == 4 ? " tree-branch" : ""
+                              type == 4 ? " tree-branch" : ""
                             }`}
                           >
                             <div className="tooltip absolute-four">
@@ -636,11 +661,11 @@ export default class Treeplot extends Component {
                   <div className="cluster">
                     <div className="cluster-item1">线条宽度</div>
                     <Select
-                      value={this.state.line_width}
+                      value={line_width}
                       onChange={this.lineWidthFn}
                       className="family-item2"
                     >
-                      {this.state.lineWidth.map(val => (
+                      {lineWidth.map(val => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -649,11 +674,11 @@ export default class Treeplot extends Component {
                   <div className="cluster tree-cluster">
                     <div className="cluster-item1">聚类方法</div>
                     <Select
-                      value={this.state.cluster_method}
+                      value={cluster_method}
                       onChange={this.clusterMethodFn}
                       className="family-item2"
                     >
-                      {this.state.clusterMethod.map((val, index) => (
+                      {clusterMethod.map((val, index) => (
                         <Option key={index} value={val}>
                           {val}
                         </Option>
@@ -663,17 +688,14 @@ export default class Treeplot extends Component {
                 </ItemListContainer>
 
                 {/* 主标题设置 */}
-                <ThemeSet
-                  themeState={this.state.themeState}
-                  diagramFn={this.diagramFn}
-                />
-                <ItemListContainer tips={this.state.themeState}>
+                <ThemeSet themeState={themeState} diagramFn={this.diagramFn} />
+                <ItemListContainer tips={themeState}>
                   <div className="third-title">文本样式</div>
                   {/* 标题 */}
                   <div className="caption">
                     <div className="caption-item1">标题</div>
                     <Input
-                      value={this.state.maintitle}
+                      value={maintitle}
                       onChange={this.themeFn}
                       placeholder="输入文字不超过12个字符"
                       className="caption-item2"
@@ -683,11 +705,11 @@ export default class Treeplot extends Component {
                   <div className="family">
                     <div className="family-item1">字体</div>
                     <Select
-                      value={this.state.maintitle_font}
+                      value={maintitle_font}
                       onChange={this.themeFontFn}
                       className="family-item2"
                     >
-                      {this.state.maintitleFont.map(val => (
+                      {maintitleFont.map(val => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -696,11 +718,11 @@ export default class Treeplot extends Component {
                     {/* 字号 */}
                     <div className="size-item1">字号</div>
                     <Select
-                      value={this.state.maintitle_fontsize}
+                      value={maintitle_fontsize}
                       onChange={this.themeFontsizeFn}
                       className="size-item2"
                     >
-                      {this.state.maintitleFontsize.map(val => (
+                      {maintitleFontsize.map(val => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -711,16 +733,15 @@ export default class Treeplot extends Component {
                       <div className="color-template-item1">颜色</div>
                       <div className="color-template-item2">
                         <div
-                          style={{ background: this.state.maintitle_color }}
+                          style={{ background: maintitle_color }}
                           className="color-template-bg"
                         ></div>
                         <div className="color-template-val">
-                          {this.state.maintitle_colorrgb}
+                          {maintitle_colorrgb}
                         </div>
                         <div className="theme-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
@@ -731,11 +752,11 @@ export default class Treeplot extends Component {
               </ul>
             </AdjustmentContainer>
             {/* 更新视图 */}
-            {this.state.tab === 1 && (
+            {tab === 1 && (
               <UpdateComponent
                 updateImg={this.updateImg}
-                updateState={this.state.updateState}
-                updateTxt={this.state.updateTxt}
+                updateState={updateState}
+                updateTxt={updateTxt}
               />
             )}
           </div>

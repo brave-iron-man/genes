@@ -1403,7 +1403,8 @@ class DensityMap extends Component {
       tableVisible,
       indeterminate,
       checkAll,
-      groupCheckAll
+      groupCheckAll,
+      checkedList
     } = this.state;
     const downMenu = (
       <Menu>
@@ -1616,7 +1617,7 @@ class DensityMap extends Component {
                     style={{ marginLeft: "95px", marginBottom: "20px" }}
                   >
                     <SortContainerChecked
-                      arr={this.state.checkedList}
+                      arr={checkedList}
                       axis="y"
                       onSortEnd={this.onSortEnd}
                       checkElementChange={this.checkElementChange}

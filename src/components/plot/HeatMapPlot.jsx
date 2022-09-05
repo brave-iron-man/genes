@@ -2211,7 +2211,11 @@ class HeatMapPlot extends Component {
       legendState,
       old_obj1,
       old_obj2,
-      isLoading
+      isLoading,
+      indeterminate,
+      checkAll,
+      plainOptions,
+      checkedList
     } = this.state;
 
     return (
@@ -2405,9 +2409,9 @@ class HeatMapPlot extends Component {
                     >
                       <div className="chart-style-item1 new-chart-title"></div>
                       <Checkbox
-                        indeterminate={this.state.indeterminate}
+                        indeterminate={indeterminate}
                         onChange={value => this.onCheckAllChange(value)}
-                        checked={this.state.checkAll}
+                        checked={checkAll}
                       >
                         全部行名
                       </Checkbox>
@@ -2417,8 +2421,8 @@ class HeatMapPlot extends Component {
                       style={{ marginLeft: "93px", width: "227px" }}
                     >
                       <CheckboxGroup
-                        options={this.state.plainOptions}
-                        value={this.state.checkedList}
+                        options={plainOptions}
+                        value={checkedList}
                         onChange={value => this.onChange(value)}
                       />
                     </div>
