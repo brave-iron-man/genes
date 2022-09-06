@@ -839,16 +839,16 @@ export default class Heatmap extends Component {
                     <div className="legend-item1">图注位置</div>
                     <div className="legend-item2">
                       <Radio.Group>
-                        <Radio disabled={true} value={"top"}>
+                        <Radio disabled={true} value="top">
                           <span className="span-right">上</span>
                         </Radio>
-                        <Radio disabled={true} value={"bottom"}>
+                        <Radio disabled={true} value="bottom">
                           <span className="span-right">下</span>
                         </Radio>
-                        <Radio disabled={true} value={"left"}>
+                        <Radio disabled={true} value="left">
                           <span className="span-right">左</span>
                         </Radio>
-                        <Radio checked={true} value={"right"}>
+                        <Radio checked={true} value="right">
                           <span>右</span>
                         </Radio>
                       </Radio.Group>
@@ -1007,9 +1007,9 @@ export default class Heatmap extends Component {
                           onChange={this.yaxisTransformFn}
                           value={y_axis_transform}
                         >
-                          <Radio value={"raw"}>raw</Radio>
-                          <Radio value={"log10"}>log10</Radio>
-                          <Radio value={"log2"}>log2</Radio>
+                          <Radio value="raw">raw</Radio>
+                          <Radio value="log10">log10</Radio>
+                          <Radio value="log2">log2</Radio>
                         </Radio.Group>
                       </div>
                     </div>

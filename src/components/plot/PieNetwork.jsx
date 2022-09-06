@@ -313,6 +313,7 @@ export default class PieNetwork extends Component {
   sampleFn = (type, allow) => {
     handleFetchGet(cloudApi.PieNetWorkPlot + "?plot_type=" + type).then(res => {
       if (res.data.code === 2000) {
+        console.log(res.data);
         if (allow) {
           this.setState(() => ({
             imgUrl: res.data.sample_png_path
@@ -688,6 +689,47 @@ export default class PieNetwork extends Component {
   };
 
   render() {
+    const {
+      imgUrl,
+      updateState,
+      updateTxt,
+      graphState,
+      downloadState,
+      fileIndex,
+      tab,
+      submitState,
+      datumColumns,
+      datumData,
+      data_file,
+      groupColumns,
+      groupData,
+      group_file,
+      network_file,
+      networkColumns,
+      networkData,
+      color,
+      type,
+      style,
+      node_shape,
+      edge_type,
+      edge_width,
+      show_legend,
+      show_label,
+      label_color,
+      label_colorrgb,
+      label_dist,
+      label_font,
+      label_fontsize,
+      label_pos,
+      labelState,
+      legend_pos,
+      themeState,
+      maintitle,
+      maintitle_color,
+      maintitle_colorrgb,
+      maintitle_font,
+      maintitle_fontsize
+    } = this.state;
     return (
       <div className="plot three-dimensionpac">
         <div className="plot-content">
@@ -698,7 +740,7 @@ export default class PieNetwork extends Component {
               {/* 展示绘图 */}
               <div className="plot-content-img-download">
                 <img
-                  src={this.state.imgUrl}
+                  src={imgUrl}
                   onClick={this.zoomInFn}
                   style={{
                     position: "absolute",
@@ -707,16 +749,15 @@ export default class PieNetwork extends Component {
                     top: "50%",
                     transform: "translate(-50%, -50%)"
                   }}
-                  className={`${this.state.updateState ? "cursor" : ""}`}
-                  alt=""
+                  className={`${updateState ? "cursor" : ""}`}
                 />
               </div>
               {/* 下载 */}
-              {this.state.submitState == 1 && (
+              {submitState == 1 && (
                 <DownloadComponent
                   submitState={2}
-                  downloadState={this.state.downloadState}
-                  fileIndex={this.state.fileIndex}
+                  downloadState={downloadState}
+                  fileIndex={fileIndex}
                   downloadFn={this.downloadFn}
                   downloadFile={this.downloadFile}
                   isEPS={false}
@@ -727,38 +768,35 @@ export default class PieNetwork extends Component {
           {/* 右侧内容 */}
           <div className="plot-content-item2">
             {/* 图表头部切换 */}
-            <ChartTitleComponent tabFn={this.tabFn} tab={this.state.tab} />
+            <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
             {/* 文件上传 */}
             <ReconstructionMultipleUploadComponent
-              tab={this.state.tab}
-              submitState={this.state.submitState}
+              tab={tab}
+              submitState={submitState}
               uploadFileTile={["数据文件", "分组文件", "网络文件"]}
               args={this.props.args}
               submitImg={this.submitImg}
               callBackFile={this.callBackFile}
-              plot_file_path={this.state.data_file}
-              columns={this.state.datumColumns}
-              data={this.state.datumData}
-              plot_file_path2={this.state.group_file}
-              columns2={this.state.groupColumns}
-              data2={this.state.groupData}
-              plot_file_path3={this.state.network_file}
-              columns3={this.state.networkColumns}
-              data3={this.state.networkData}
+              plot_file_path={data_file}
+              columns={datumColumns}
+              data={datumData}
+              plot_file_path2={group_file}
+              columns2={groupColumns}
+              data2={groupData}
+              plot_file_path3={network_file}
+              columns3={networkColumns}
+              data3={networkData}
             />
 
-            <AdjustmentContainer tab={this.state.tab}>
+            <AdjustmentContainer tab={tab}>
               <ul className="tab-right-ul">
-                <ChartSet
-                  graphState={this.state.graphState}
-                  diagramFn={this.diagramFn}
-                />
-                <ItemListContainer tips={this.state.graphState}>
+                <ChartSet graphState={graphState} diagramFn={this.diagramFn} />
+                <ItemListContainer tips={graphState}>
                   {/* 图表颜色 */}
                   <div className="chart-color">
                     <div className="chart-color-item1">图表颜色</div>
                     <Select
-                      value={this.state.color}
+                      value={color}
                       onChange={this.chartColorFn}
                       className="chart-color-select"
                     >
@@ -780,12 +818,12 @@ export default class PieNetwork extends Component {
                         >
                           <div
                             className={`node-shape-border default-border${
-                              this.state.type == index ? " shape-active" : ""
+                              type == index ? " shape-active" : ""
                             }`}
                           >
                             <div
                               className={`${
-                                this.state.type == index
+                                type == index
                                   ? val.deactive + val.active
                                   : val.deactive
                               }`}
@@ -806,10 +844,7 @@ export default class PieNetwork extends Component {
                   <div className="chart-style">
                     <div className="chart-style-item1">图表样式</div>
                     <div className="chart-style-item2">
-                      <Checkbox
-                        checked={this.state.style}
-                        onChange={this.plotStyleFn}
-                      >
+                      <Checkbox checked={style} onChange={this.plotStyleFn}>
                         <span className="check-val">显示箭头</span>
                       </Checkbox>
                     </div>
@@ -827,14 +862,12 @@ export default class PieNetwork extends Component {
                         >
                           <div
                             className={`node-shape-border${
-                              this.state.node_shape == index
-                                ? " shape-active"
-                                : ""
+                              node_shape == index ? " shape-active" : ""
                             }`}
                           >
                             <div
                               className={`${
-                                this.state.node_shape == index
+                                node_shape == index
                                   ? val.deactive + val.active
                                   : val.deactive
                               }`}
@@ -853,7 +886,7 @@ export default class PieNetwork extends Component {
                   <div className="chart-color">
                     <div className="chart-color-item1">线条宽度</div>
                     <Select
-                      value={this.state.edge_width}
+                      value={edge_width}
                       onChange={this.shapeWidthFn}
                       className="chart-color-select"
                     >
@@ -866,14 +899,13 @@ export default class PieNetwork extends Component {
                   <div className="chart-color">
                     <div className="chart-color-item1">线条类型</div>
                     <Select
-                      value={this.state.edge_type}
+                      value={edge_type}
                       onChange={this.shapeTypeFn}
                       className="chart-color-select"
                     >
                       {border.map((val, i) => (
                         <Option value={val} key={val}>
                           <img
-                            alt=""
                             src={require("../../image/" +
                               borderImg[i] +
                               ".png")}
@@ -889,12 +921,12 @@ export default class PieNetwork extends Component {
                     <div className="legend-item2">
                       <Radio.Group
                         onChange={this.showLegendFn}
-                        value={this.state.show_legend}
+                        value={show_legend}
                       >
-                        <Radio value={"TRUE"}>
+                        <Radio value="TRUE">
                           <span className="span-right">是</span>
                         </Radio>
-                        <Radio value={"FALSE"}>
+                        <Radio value="FALSE">
                           <span className="span-right">否</span>
                         </Radio>
                       </Radio.Group>
@@ -913,18 +945,12 @@ export default class PieNetwork extends Component {
                         >
                           <div
                             className={`node-shape-border${
-                              this.state.legend_pos == index + 1
-                                ? " shape-active"
-                                : ""
-                            }${
-                              this.state.show_legend === "FALSE"
-                                ? " not-allowed"
-                                : ""
-                            }`}
+                              legend_pos == index + 1 ? " shape-active" : ""
+                            }${show_legend === "FALSE" ? " not-allowed" : ""}`}
                           >
                             <div
                               className={`${
-                                this.state.legend_pos == index + 1
+                                legend_pos == index + 1
                                   ? val.deactive + val.active
                                   : val.deactive
                               }`}
@@ -941,17 +967,14 @@ export default class PieNetwork extends Component {
                 </ItemListContainer>
 
                 {/* 主标题设置 */}
-                <ThemeSet
-                  themeState={this.state.themeState}
-                  diagramFn={this.diagramFn}
-                />
-                <ItemListContainer tips={this.state.themeState}>
+                <ThemeSet themeState={themeState} diagramFn={this.diagramFn} />
+                <ItemListContainer tips={themeState}>
                   <div className="third-title">文本样式</div>
                   {/* 标题 */}
                   <div className="caption">
                     <div className="caption-item1">标题</div>
                     <Input
-                      value={this.state.maintitle}
+                      value={maintitle}
                       onChange={this.themeFn}
                       placeholder="输入文字不超过12个字符"
                       className="caption-item2"
@@ -961,7 +984,7 @@ export default class PieNetwork extends Component {
                     {/* 字体 */}
                     <div className="family-item1">字体</div>
                     <Select
-                      value={this.state.maintitle_font}
+                      value={maintitle_font}
                       onChange={this.themeFontFn}
                       className="family-item2"
                     >
@@ -974,7 +997,7 @@ export default class PieNetwork extends Component {
                     {/* 字号 */}
                     <div className="size-item1">字号</div>
                     <Select
-                      value={this.state.maintitle_fontsize}
+                      value={maintitle_fontsize}
                       onChange={this.themeFontsizeFn}
                       className="size-item2"
                     >
@@ -989,16 +1012,15 @@ export default class PieNetwork extends Component {
                       <div className="color-template-item1">颜色</div>
                       <div className="color-template-item2">
                         <div
-                          style={{ background: this.state.maintitle_color }}
+                          style={{ background: maintitle_color }}
                           className="color-template-bg"
                         ></div>
                         <div className="color-template-val">
-                          {this.state.maintitle_colorrgb}
+                          {maintitle_colorrgb}
                         </div>
                         <div className="theme-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
@@ -1016,7 +1038,7 @@ export default class PieNetwork extends Component {
                     <Icon
                       type="caret-right"
                       className={`tagSet-icon${
-                        this.state.labelState ? " icon-active" : ""
+                        labelState ? " icon-active" : ""
                       }`}
                     />
                     <div className="tagSet-txt">标签设置</div>
@@ -1024,24 +1046,19 @@ export default class PieNetwork extends Component {
                 </li>
 
                 <li
-                  className={`tagSet-content${
-                    this.state.labelState ? " show" : " hide"
-                  }`}
+                  className={`tagSet-content${labelState ? " show" : " hide"}`}
                 >
                   {/* 显示标签 */}
                   <div className="third-title">
                     <span>显示标签</span>
-                    <Switch
-                      checked={this.state.show_label}
-                      onChange={this.switchFn}
-                    />
+                    <Switch checked={show_label} onChange={this.switchFn} />
                   </div>
                   <div className="family">
                     {/* 字体 */}
                     <div className="family-item1">字体</div>
                     <Select
-                      value={this.state.label_font}
-                      disabled={this.state.show_label ? false : true}
+                      value={label_font}
+                      disabled={show_label ? false : true}
                       onChange={this.labelFontFn}
                       className="family-item2"
                     >
@@ -1054,8 +1071,8 @@ export default class PieNetwork extends Component {
                     {/* 字号 */}
                     <div className="size-item1">字号</div>
                     <Select
-                      value={this.state.label_fontsize}
-                      disabled={this.state.show_label ? false : true}
+                      value={label_fontsize}
+                      disabled={show_label ? false : true}
                       onChange={this.labelFontsizeFn}
                       className="size-item2"
                     >
@@ -1070,30 +1087,28 @@ export default class PieNetwork extends Component {
                       <div className="color-template-item1">颜色</div>
                       <div className="color-template-item2">
                         <div
-                          style={{ background: this.state.label_color }}
+                          style={{ background: label_color }}
                           className="color-template-bg"
                         ></div>
                         <div className="color-template-val">
-                          {this.state.label_colorrgb}
+                          {label_colorrgb}
                         </div>
                         <div
                           className={`label-color color-template-icon${
-                            this.state.show_label ? " show" : " hide"
+                            show_label ? " show" : " hide"
                           }`}
                         >
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                         <div
                           className={`color-template-icon${
-                            this.state.show_label ? " hide" : " not-allowed"
+                            show_label ? " hide" : " not-allowed"
                           }`}
                         >
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
@@ -1103,21 +1118,18 @@ export default class PieNetwork extends Component {
                   {/* 位置 */}
                   <div className="size">
                     <div className="size-item1">位置</div>
-                    <Radio.Group
-                      value={this.state.label_pos}
-                      onChange={this.labelPosFn}
-                    >
-                      <Radio value={"1"}>上</Radio>
-                      <Radio value={"2"}>下</Radio>
-                      <Radio value={"3"}>左</Radio>
-                      <Radio value={"4"}>右</Radio>
+                    <Radio.Group value={label_pos} onChange={this.labelPosFn}>
+                      <Radio value="1">上</Radio>
+                      <Radio value="2">下</Radio>
+                      <Radio value="3">左</Radio>
+                      <Radio value="4">右</Radio>
                     </Radio.Group>
                   </div>
                   {/* 距离 */}
                   <div className="size">
                     <div className="size-item1">距离</div>
                     <Select
-                      value={this.state.label_dist}
+                      value={label_dist}
                       onChange={this.labelDistFn}
                       className="size-item2"
                     >
@@ -1130,11 +1142,11 @@ export default class PieNetwork extends Component {
               </ul>
             </AdjustmentContainer>
             {/* 更新视图 */}
-            {this.state.tab === 1 && (
+            {tab === 1 && (
               <UpdateComponent
                 updateImg={this.updateImg}
-                updateState={this.state.updateState}
-                updateTxt={this.state.updateTxt}
+                updateState={updateState}
+                updateTxt={updateTxt}
               />
             )}
           </div>

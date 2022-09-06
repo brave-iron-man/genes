@@ -3123,7 +3123,7 @@ class PcoaAnalysis extends Component {
     } = this.state;
     const menu = (
       <Menu>
-        {flatArr.map((item, index) => (
+        {flatArr.map(item => (
           <Menu.Item key={item.type}>
             <div
               style={{

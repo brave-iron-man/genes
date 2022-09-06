@@ -1294,19 +1294,6 @@ class InDel extends Component {
                     overflow: "auto"
                   }}
                 >
-                  {/* <div
-                    style={{
-                      position: "absolute",
-                      top: 0,
-                      right: 0,
-                      zIndex: 1
-                    }}
-                  >
-                    <DownloadBtn
-                      downloadArr={exportArr}
-                      exportFile={this.exportFile}
-                    />
-                  </div> */}
                   <AnalysisRecordComponent
                     {...{
                       rename: true,
@@ -1349,7 +1336,6 @@ class InDel extends Component {
                     columns={columns}
                     dataSource={dataSource}
                     reSet={reSet}
-                    // fileName="变异检测"
                   />
                   <TableComponent
                     columns={columns}

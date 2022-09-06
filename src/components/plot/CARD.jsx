@@ -501,7 +501,7 @@ export default class VFDB extends Component {
                 defaultActiveKey="annotationTable"
                 onChange={this.tabPaneFn}
               >
-                {tabPaneArr.map((item, index) => (
+                {tabPaneArr.map(item => (
                   <TabPane tab={tabEl(item.title)} key={item.type}>
                     <div style={{ position: "relative" }}>
                       <TableTitleComponent

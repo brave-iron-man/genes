@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Tabs, Collapse, message, Tooltip } from "antd";
+import { Tabs, message, Tooltip } from "antd";
 import Zmage from "react-zmage";
 import store from "../../../redux/config/Store";
 import { IconFont } from "../../common/IconFontComponent";

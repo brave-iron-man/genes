@@ -49,20 +49,6 @@ const exportArr = [
 ];
 const fontFamilyArr = ["sans", "serif", "mono"];
 
-const fontsizeArr = [
-  "10",
-  "11",
-  "12",
-  "13",
-  "14",
-  "15",
-  "16",
-  "17",
-  "18",
-  "19",
-  "20"
-];
-
 const valueName = {
   first_color: "AAAS",
   second_color: "Lancet",
@@ -543,7 +529,7 @@ class Hclust extends Component {
           runBool: false
         });
       })
-      .catch(err => {
+      .catch(() => {
         this.setState({
           runBool: false
         });

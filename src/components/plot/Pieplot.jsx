@@ -1477,7 +1477,7 @@ export default class Pieplot extends Component {
                       onChange={this.classFontFn}
                       className="family-item2"
                     >
-                      {this.state.maintitleFont.map(val => (
+                      {maintitleFont.map(val => (
                         <Option key={val.value}>{val.name}</Option>
                       ))}
                     </Select>
@@ -1642,10 +1642,10 @@ export default class Pieplot extends Component {
                         onChange={this.showPosition}
                         value={show_legend_pos}
                       >
-                        <Radio value={"true"}>
+                        <Radio value="true">
                           <span className="span-right">是</span>
                         </Radio>
-                        <Radio value={"false"}>
+                        <Radio value="false">
                           <span className="span-right">否</span>
                         </Radio>
                       </Radio.Group>
@@ -1656,13 +1656,13 @@ export default class Pieplot extends Component {
                     <div className="legend-item1">图注位置</div>
                     <div className="legend-item2">
                       <Radio.Group onChange={this.legendPos} value={legend_pos}>
-                        <Radio value={"top"}>
+                        <Radio value="top">
                           <span className="span-right">上</span>
                         </Radio>
-                        <Radio value={"bottom"}>
+                        <Radio value="bottom">
                           <span className="span-right">下</span>
                         </Radio>
-                        <Radio value={"right"} checked={true}>
+                        <Radio value="right" checked={true}>
                           右
                         </Radio>
                       </Radio.Group>

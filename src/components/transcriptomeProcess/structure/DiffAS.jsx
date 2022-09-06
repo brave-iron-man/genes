@@ -418,7 +418,6 @@ class InDel extends Component {
     this.chartInstance = Highcharts.chart("highcharts-bar", {
       chart: {
         type: "column",
-        // inverted: chartSet.inverted
         inverted: plotStyle[chartSet.index].inverted,
         options3d: {
           enabled: plotStyle[chartSet.index].enabled,
@@ -1353,17 +1352,6 @@ class InDel extends Component {
                 <div style={{ color: "#ccc", textAlign: "center" }}>
                   暂无设置
                 </div>
-                {/* <div className="right-process-overview">
-                  <div className="form-container"></div>
-                </div>
-                <div className="button-container">
-                  <div
-                    className="form-content-button"
-                    // onClick={this.submitClick}
-                  >
-                    运行
-                  </div>
-                </div> */}
               </TabPane>
               <TabPane tab="图表调整" key="3">
                 <div className="right-process-overview chart-adjustment-conatiner">

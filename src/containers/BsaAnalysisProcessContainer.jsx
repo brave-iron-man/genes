@@ -21,7 +21,7 @@ class BsaAnalysisProcessContainer extends Component {
   componentDidMount() {
     let url = `wss://${
       window.location.origin.split("//")[1] == "localhost:3000"
-        ? "www.genescloud.cn:9090"
+        ? "develop.genescloud.cn"
         : window.location.origin.split("//")[1]
     }/ws/bsa/connect`;
     React.prototype = {};

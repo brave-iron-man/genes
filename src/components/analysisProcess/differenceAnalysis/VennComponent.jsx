@@ -696,15 +696,8 @@ class FlowerComponent extends Component {
   //绘图venn
   vennFn = () => {
     const _this = this;
-    const {
-      chartSet,
-      classSet,
-      themeSet,
-      labelSet,
-      colors,
-      labelColors,
-      venn_data
-    } = this.state;
+    const { chartSet, classSet, themeSet, colors, labelColors, venn_data } =
+      this.state;
     if (!venn_data.length) return;
     $("#venn-container").jvenn({
       displayMode: chartSet.plot_mode,
@@ -717,7 +710,6 @@ class FlowerComponent extends Component {
       titleColor: themeSet.main_title_color,
       fontSize: classSet.size + "px",
       color: "#333",
-      // color: classSet.sample_color,
       fontFamily: classSet.family,
       classFontSize: classSet.size + "px",
       classFontFamily: classSet.family,
@@ -847,8 +839,6 @@ class FlowerComponent extends Component {
       .attr("ry", chartSet.flowerWidth)
       .attr("fill", function (d, i) {
         let index = d3.select(this.parentNode).attr("index");
-        // return _this.colors[index];
-        // return _this.scaleSequential(index);
         return flowerColors[
           chartSet.color_name1
         ][index % flowerColors[chartSet.color_name1].length];
@@ -856,7 +846,6 @@ class FlowerComponent extends Component {
       .attr("fill-opacity", 0.5)
       .attr("stroke", function (d, i) {
         let index = d3.select(this.parentNode).attr("index");
-        // return _this.scaleSequential(index);
         return flowerColors[
           chartSet.color_name1
         ][index % flowerColors[chartSet.color_name1].length];
@@ -1116,13 +1105,7 @@ class FlowerComponent extends Component {
           PubSub.publish("delRecordAnalysis", {
             analysisType: "diversity"
           });
-          // if (res.data.table && res.data.table.messages) {
-          //   message.error(res.data.messages);
-          //   this.setState({
-          //     runBool: false
-          //   });
-          //   return;
-          // }
+
           let index = store
             .getState()
             .paramData.param_record.findIndex(
@@ -1194,10 +1177,6 @@ class FlowerComponent extends Component {
               labelSelect[i].disabled = false;
             });
             exportArr = [...JSON.parse(JSON.stringify(flowerExport))];
-            // exportArr.push({
-            //   value: "下载 pdf",
-            //   type: "pdf"
-            // });
           }
 
           iconSelectedArr[0].disabled =
@@ -1552,17 +1531,7 @@ class FlowerComponent extends Component {
                       }}
                       className={chartSet.plot_mode !== "flower" ? "" : "hide"}
                     >
-                      <div
-                        id="venn-container"
-                        style={
-                          {
-                            // position: "absolute",
-                            // left: "50%",
-                            // top: "50%",
-                            // transform: "translate(-50%, -50%)"
-                          }
-                        }
-                      ></div>
+                      <div id="venn-container"></div>
                       <div
                         style={{
                           display: "flex",

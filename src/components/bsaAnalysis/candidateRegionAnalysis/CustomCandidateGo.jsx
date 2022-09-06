@@ -1064,7 +1064,7 @@ class CustomCandidateGo extends Component {
       .data(number_tip)
       .enter()
       .append("circle")
-      .attr("cx", d => {
+      .attr("cx", () => {
         return 5;
       })
       .attr("cy", (d, i) => {
@@ -1106,7 +1106,7 @@ class CustomCandidateGo extends Component {
           return number_tip[2];
         }
       })
-      .attr("x", d => {
+      .attr("x", () => {
         return 0;
       })
       .attr("y", (d, i) => {

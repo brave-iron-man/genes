@@ -42,7 +42,6 @@ import api from "../../fetch/fetch";
 import cloudApi from "../../fetch/newCloudPlot";
 import $ from "jquery";
 import "../../style/barplot";
-import { interpolateMagma } from "d3";
 
 const { Option } = Select;
 Exporting(Highcharts);
@@ -1546,14 +1545,13 @@ export default class Barplot extends Component {
                         onChange={this.radioPosition}
                         value={legend_pos}
                       >
-                        <Radio value={"top"}>
+                        <Radio value="top">
                           <span className="span-right">上</span>
                         </Radio>
-                        <Radio value={"bottom"}>
+                        <Radio value="bottom">
                           <span className="span-right">下</span>
                         </Radio>
-
-                        <Radio value={"right"}>右</Radio>
+                        <Radio value="right">右</Radio>
                       </Radio.Group>
                     </div>
                   </div>

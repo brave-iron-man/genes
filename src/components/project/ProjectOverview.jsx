@@ -322,10 +322,7 @@ export default class ProjectOverview extends Component {
     history.push({
       pathname: "/project/projectList/detail",
       state: {
-        status:
-          type !== "plot"
-            ? val.analysis_project_state //supportState(val.analysis_project_state).status
-            : "",
+        status: type !== "plot" ? val.analysis_project_state : "",
         type:
           type === "plot"
             ? type

@@ -319,16 +319,9 @@ class SequentialDenoising extends Component {
           <span>Y: </span><span>${this.point.y}</span>
         </span>`;
         }
-        // headerFormat:
-        //   '<span style="font-size: 14px; font-weight: bold">{point.key}</span><br/>',
-        // pointFormat: '<b style="font-weight: normal">{point.y}</b>'
       },
       plotOptions: {
-        // column: {
-        //   colorByPoint: true
-        // },
         series: {
-          // pointWidth: 20,
           color: chartSet.color,
           pointPadding: chartSet.bar_padding,
           groupPadding: 0
@@ -405,7 +398,6 @@ class SequentialDenoising extends Component {
     } else if (obj_name === "xAxisSet") {
       xAxisSet[name] = value;
     }
-    // if (name === "color_name") return;
     if (name === "bar_padding") {
       params = {
         plotOptions: {
@@ -770,20 +762,6 @@ class SequentialDenoising extends Component {
             (res.data.is_async !== false && index === -1)
           ) {
             recordMsgSuccess(res.data.rnumber);
-            // message.success(
-            //   <span
-            //     style={{
-            //       display: "inline-block",
-            //       textAlign: "left",
-            //       verticalAlign: "top"
-            //     }}
-            //   >
-            //     分析任务已提交，请稍后选择刷新！ <br />
-            //     <span style={{ marginLeft: -25 }}>
-            //       记录号为：{res.data.rnumber}
-            //     </span>
-            //   </span>
-            // );
           } else {
             this.setState({
               recordValue: res.data.rnumber
@@ -833,12 +811,6 @@ class SequentialDenoising extends Component {
           },
           yAxisSet: {
             ...yAxisSet
-            // y_title:
-            //   yAxisTitle.indexOf(this.state.yAxisSet.y_title) === -1
-            //     ? this.state.yAxisSet.y_title
-            //     : this.state.propertion === "TRUE"
-            //     ? "Percent of Sequences(%)"
-            //     : "Number of Sequences"
           }
         }
       : {};
@@ -1033,8 +1005,6 @@ class SequentialDenoising extends Component {
     };
     this.setState({
       delGroup: value,
-      // activeKey: "2",
-      // recordValue: "origin",
       selected: [true, false]
     });
     this.sequence(params, "delete");
@@ -1159,7 +1129,6 @@ class SequentialDenoising extends Component {
               foldCallBack={this.foldCallBack}
             />
             <Tabs
-              // defaultActiveKey="1"
               activeKey={activeKey}
               onChange={key => {
                 this.setState({

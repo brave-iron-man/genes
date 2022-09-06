@@ -674,7 +674,6 @@ export default class Abundance extends Component {
                         <div className="theme-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
@@ -757,9 +756,9 @@ export default class Abundance extends Component {
                           onChange={this.yaxisTransformFn}
                           value={y_axis_transform}
                         >
-                          <Radio value={"raw"}>raw</Radio>
-                          <Radio value={"log2"}>log2</Radio>
-                          <Radio value={"log10"}>log10</Radio>
+                          <Radio value="raw">raw</Radio>
+                          <Radio value="log2">log2</Radio>
+                          <Radio value="log10">log10</Radio>
                         </Radio.Group>
                       </div>
                     </div>

@@ -1084,7 +1084,7 @@ export default class Barplot extends PureComponent {
                       className="chart-color-select"
                       style={{ width: 114 }}
                     >
-                      {legend.map((val, index) => (
+                      {legend.map(val => (
                         <Option key={val.name} value={val.name}>
                           {val.name}
                         </Option>
@@ -1097,7 +1097,7 @@ export default class Barplot extends PureComponent {
                         this.legendValue(e, "classShape", "symbol")
                       }
                     >
-                      {markerSymbol.map((item, index) => (
+                      {markerSymbol.map(item => (
                         <Option key={item.value} value={item.value}>
                           <IconFont icon={item.icon} />
                         </Option>
@@ -1115,7 +1115,7 @@ export default class Barplot extends PureComponent {
                       className="chart-color-select"
                       style={{ width: 114 }}
                     >
-                      {legend.map((val, index) => (
+                      {legend.map(val => (
                         <Option key={val.name} value={val.name}>
                           {val.name}
                         </Option>
@@ -1128,7 +1128,7 @@ export default class Barplot extends PureComponent {
                         this.legendValue(e, "classValue", "radius")
                       }
                     >
-                      {markerRadius.map((val, index) => (
+                      {markerRadius.map(val => (
                         <Option key={val} value={val}>
                           {val}
                         </Option>
@@ -1148,7 +1148,7 @@ export default class Barplot extends PureComponent {
                         className="chart-color-select"
                         style={{ width: 114 }}
                       >
-                        {legend.map((val, index) => (
+                        {legend.map(val => (
                           <Option key={val.name} value={val.name}>
                             {val.name}
                           </Option>
@@ -1187,13 +1187,13 @@ export default class Barplot extends PureComponent {
                         onChange={this.radioPosition}
                         value={legend_pos}
                       >
-                        <Radio value={"top"}>
+                        <Radio value="top">
                           <span className="span-right">上</span>
                         </Radio>
-                        <Radio value={"bottom"}>
+                        <Radio value="bottom">
                           <span className="span-right">下</span>
                         </Radio>
-                        <Radio value={"right"}>右</Radio>
+                        <Radio value="right">右</Radio>
                       </Radio.Group>
                     </div>
                   </div>

@@ -1954,13 +1954,6 @@ class LEfSe extends Component {
                             color_button={"color-sub-button-second"}
                             fontsizeValue={themeSet_second.subtitle_size}
                             fontValue={themeSet_second.subtitle_font}
-                            // inputChartChange={value =>
-                            //   this.inputChartChangeSecond(
-                            //     value,
-                            //     "themeSet_second",
-                            //     "subtitle"
-                            //   )
-                            // }
                             isSubtitle={true}
                             subtitle={themeSet_second.subtitle}
                             isImage={true}
