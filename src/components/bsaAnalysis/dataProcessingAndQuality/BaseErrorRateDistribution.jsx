@@ -176,7 +176,6 @@ class BaseErrorRateDistribution extends Component {
         }
       },
       xAxis: {
-        // categories: categories,
         tickInterval: 50,
         plotLines: [
           {

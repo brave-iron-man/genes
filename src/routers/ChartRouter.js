@@ -86,7 +86,6 @@ const AsyncPCoAEnvfit = asyncComponent(() =>
 const AsyncSankeyPlot = asyncComponent(() =>
   import("../components/plot/SankeyPlot")
 );
-const AsyncNRplot = asyncComponent(() => import("../components/plot/NRplot"));
 const AsyncSwissProtPlot = asyncComponent(() =>
   import("../components/plot/SwissProtPlot")
 );
@@ -423,7 +422,6 @@ class ChartRouter extends React.Component {
         />
         <Route path="/chart/PCoAEnvfit" exact component={AsyncPCoAEnvfit} />
         <Route path="/chart/SankeyPlot" exact component={AsyncSankeyPlot} />
-        <Route path="/chart/NRplot" exact component={AsyncNRplot} />
         <Route path="/chart/SwissProt" exact component={AsyncSwissProtPlot} />
         <Route
           path="/chart/StreamGraph"

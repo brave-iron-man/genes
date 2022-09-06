@@ -131,12 +131,7 @@ const symbolIcon = {
   triangle: d3.symbolTriangle,
   wye: d3.symbolWye
 };
-const legendClass = {
-  // ".subsymbol-pca0": ".icon-pca0",
-  // ".subsymbol-pca1": ".icon-pca1",
-  // ".subsymbol-pca2": ".icon-pca2",
-  // ".subsymbol-pca3": ".icon-pca3"
-};
+const legendClass = {};
 const addLine = {
   PC1_PC2: "PC2_PC1",
   PC2_PC3: "PC3_PC2",
@@ -298,10 +293,7 @@ class FunctionalUnit extends Component {
       runBool: false,
       xls_url: "",
 
-      symbolObj: {
-        // A: d3.symbolCircle,
-        // B: d3.symbolCircle,
-      },
+      symbolObj: {},
       chartSet: {
         ...chartSet
       },
@@ -610,7 +602,6 @@ class FunctionalUnit extends Component {
       .attr("dominant-baseline", "middle")
       .attr("text-anchor", "middle")
       .attr("transform", "rotate(-90)")
-      // .attr("transform-origin", "10px center")
       .attr("fill", `${yAxisSet.y_title_color}`)
       .attr("font-size", `${yAxisSet.y_title_size}`)
       .attr("font-family", `${yAxisSet.y_title_font}`);
@@ -629,31 +620,9 @@ class FunctionalUnit extends Component {
       .attr("y2", this.yScale(this.yDomain[1]) + padding.top)
       .attr("visibility", checkedArr[2].checked ? "visible" : "hidden");
 
-    // d3.select(".line-xAxis-pca line")
-    //   .attr("x1", this.xScale(this.xDomain[0]) + padding.left)
-    //   .attr("y1", this.yScale(this.yDomain[1]) + padding.top)
-    //   .attr("x2", this.xScale(this.xDomain[1]) + padding.left)
-    //   .attr("y2", this.yScale(this.yDomain[1]) + padding.top)
-    //   .attr(
-    //     "visibility",
-    //     checkedArr[0].checked || checkedArr[2].checked ? "visible" : "hidden"
-    //   );
-
-    // d3.select(".line-yAxis-pca line")
-    //   .attr("x1", this.xScale(this.xDomain[1]) + padding.left)
-    //   .attr("y1", this.yScale(this.yDomain[0]) + padding.top)
-    //   .attr("x2", this.xScale(this.xDomain[1]) + padding.left)
-    //   .attr("y2", this.yScale(this.yDomain[1]) + padding.top)
-    //   .attr(
-    //     "visibility",
-    //     checkedArr[0].checked || checkedArr[2].checked ? "visible" : "hidden"
-    //   );
-
     this.xAxisStyle();
     this.yAxisStyle();
-    // this.xAxisTitle();
-    // this.yAxisTitle();
-    // this.themeTitle();
+
     this.legendFn();
     this.ellipseFn();
     this.lineFn();
@@ -765,10 +734,6 @@ class FunctionalUnit extends Component {
         );
       }
     }
-
-    // this.setState({
-    //   chartSet
-    // });
   };
 
   inputChartChange = (value, obj_name, name) => {
@@ -929,7 +894,7 @@ class FunctionalUnit extends Component {
 
   // 图表样式
   checkboxChartChange = (checked, index) => {
-    let { checkedArr, initialData } = this.state;
+    let { checkedArr } = this.state;
     checkedArr[index].checked = checked;
     if (!index) {
       d3.selectAll(".x-grid-pca").attr(
@@ -940,14 +905,6 @@ class FunctionalUnit extends Component {
         "visibility",
         checked ? "visible" : "hidden"
       );
-      // d3.selectAll(".line-xAxis-pca line").attr(
-      //   "visibility",
-      //   checkedArr[2].checked ? "visible" : checked ? "visible" : "hidden"
-      // );
-      // d3.selectAll(".line-yAxis-pca line").attr(
-      //   "visibility",
-      //   checkedArr[2].checked ? "visible" : checked ? "visible" : "hidden"
-      // );
     } else if (index === 1) {
       if (checked) {
         this.lineFn();
@@ -958,14 +915,6 @@ class FunctionalUnit extends Component {
           .attr("visibility", "hidden");
       }
     } else if (index === 2) {
-      // d3.selectAll(".line-xAxis-pca line").attr(
-      //   "visibility",
-      //   checkedArr[0].checked ? "visible" : checked ? "visible" : "hidden"
-      // );
-      // d3.selectAll(".line-yAxis-pca line").attr(
-      //   "visibility",
-      //   checkedArr[0].checked ? "visible" : checked ? "visible" : "hidden"
-      // );
       d3.select(".line-xcenter-pca line").attr(
         "visibility",
         checked ? "visible" : "hidden"
@@ -1029,8 +978,7 @@ class FunctionalUnit extends Component {
     });
   };
   selectLeftSizeChange = value => {
-    const { symbolRadius, selectLeftSizeValue, selectRightSizeValue } =
-      this.state;
+    const { symbolRadius } = this.state;
     let obj = {};
     if (value !== "所有") {
       obj = {
@@ -1066,8 +1014,7 @@ class FunctionalUnit extends Component {
   };
 
   selectRightSizeChange = value => {
-    const { symbolRadius, selectLeftSizeValue, selectRightSizeValue } =
-      this.state;
+    const { symbolRadius, selectLeftSizeValue } = this.state;
     if (selectLeftSizeValue === "所有") {
       for (let key in symbolRadius) {
         symbolRadius[key] = value;
@@ -1138,10 +1085,6 @@ class FunctionalUnit extends Component {
       return d[1];
     });
 
-    // return {
-    //   xDomain: [minX * 1.2, maxX * 1.2],
-    //   yDomain: [minY * 1.2, maxY * 1.2]
-    // };
     this.xDomain = [minX - (maxX - minX) * 0.05, maxX + (maxX - minX) * 0.05];
     this.yDomain = [minY - (maxY - minY) * 0.05, maxY + (maxY - minY) * 0.05];
     // x轴取值范围
@@ -1548,90 +1491,6 @@ class FunctionalUnit extends Component {
           "%"
         : "100%";
     d3.select(".svg-pca").attr("width", svgWidth);
-    // let iUpdate = d3
-    //   .select(".legend-pca")
-    //   .selectAll(".icon-pca")
-    //   .data(initialData);
-    // let iEnter = iUpdate.enter();
-    // let iExit = iUpdate.exit();
-
-    // iUpdate
-    //   .attr(
-    //     "d",
-    //     d3
-    //       .symbol()
-    //       .type((d, i) => {
-    //         return symbolObj[d.group];
-    //       })
-    //       .size(110)
-    //   )
-    //   .attr("transform", (d, i) => {
-    //     return (
-    //       "translate(" + (width - 120) + ", " + (padding.top + 7 + 20 * i) + ")"
-    //     );
-    //   });
-    // iEnter
-    //   .append("path")
-    //   .attr(
-    //     "d",
-    //     d3
-    //       .symbol()
-    //       .type((d, i) => {
-    //         return symbolObj[d.group];
-    //       })
-    //       .size(110)
-    //   )
-    //   .attr("transform", (d, i) => {
-    //     return (
-    //       "translate(" + (width - 120) + ", " + (padding.top + 7 + 20 * i) + ")"
-    //     );
-    //   })
-    //   .attr("click", "false")
-    //   .attr("cursor", "pointer")
-    //   .attr("class", (d, i) => {
-    //     return `icon-pca${i} icon-pca`;
-    //   })
-    //   .attr("fill", (d, i) => {
-    //     return valueArr[chartSet.color_name][
-    //       i % valueArr[chartSet.color_name].length
-    //     ];
-    //   });
-    // iExit.remove();
-
-    // let tUpdate = d3
-    //   .select(".legend-pca")
-    //   .selectAll(".text-pca")
-    //   .data(initialData);
-    // let tEnter = tUpdate.enter();
-    // let tExit = tUpdate.exit();
-
-    // tUpdate
-    //   .attr("transform", (d, i) => {
-    //     return (
-    //       "translate(" + (width - 120) + ", " + (padding.top + 7 + 20 * i) + ")"
-    //     );
-    //   })
-    //   .text(d => d.group);
-
-    // tEnter
-    //   .append("text")
-    //   .text(d => d.group)
-    //   .attr("font-size", 12)
-    //   .attr("fill", "#666")
-    //   .attr("cursor", "pointer")
-    //   .attr("class", (d, i) => {
-    //     return `text-pca${i} text-pca`;
-    //   })
-    //   .attr("click", "false")
-    //   .attr("x", 10)
-    //   .attr("y", 5)
-    //   .attr("transform", (d, i) => {
-    //     return (
-    //       "translate(" + (width - 120) + ", " + (padding.top + 7 + 20 * i) + ")"
-    //     );
-    //   });
-
-    // tExit.remove();
   };
 
   symbolData = (data, type) => {
@@ -1724,7 +1583,6 @@ class FunctionalUnit extends Component {
       .attr("class", (d, i) => {
         return `subsymbol-pca${groupIndex[d.group]} subsymbol-pca ${d.group}`;
       })
-      // .attr("radius", chartSet.dotSize)
       .attr("transform", (d, i) => {
         return (
           "translate(" +
@@ -1770,7 +1628,6 @@ class FunctionalUnit extends Component {
       .attr("class", (d, i) => {
         return `subsymbol-pca${groupIndex[d.group]} subsymbol-pca ${d.group}`;
       })
-      // .attr("radius", chartSet.dotSize)
       .attr("transform", (d, i) => {
         return (
           "translate(" +
@@ -1782,7 +1639,6 @@ class FunctionalUnit extends Component {
       });
     sExit.remove();
     sExitChild.remove();
-    // sUpdateChild.exit().remove();
   };
   opacityChagne = i => {
     d3.selectAll(".polygon-pca").attr("opacity", 0.3);
@@ -1942,7 +1798,6 @@ class FunctionalUnit extends Component {
       .attr("y2", this.yScale(0) + padding.top)
       .attr("stroke", "rgba(0, 0, 0, 0.4)")
       .attr("stroke-width", 1)
-      // .style("stroke-dasharray", "5 5")
       .attr("visibility", "hidden");
 
     lineYAxisCenter
@@ -1953,7 +1808,6 @@ class FunctionalUnit extends Component {
       .attr("y2", this.yScale(this.yDomain[1]) + padding.top)
       .attr("stroke", "rgba(0, 0, 0, 0.4)")
       .attr("stroke-width", 1)
-      // .style("stroke-dasharray", "5 5")
       .attr("visibility", "hidden");
   };
 
@@ -1965,8 +1819,6 @@ class FunctionalUnit extends Component {
       .attr("fill", xAxisSet.x_text_color)
       .attr("font-size", xAxisSet.x_text_size)
       .attr("font-family", xAxisSet.x_text_font);
-    // .attr("transform", "rotate(30, 0, 13) ")
-    // .attr("text-anchor", "start");
   };
   // Y轴坐标样式
   yAxisStyle = () => {
@@ -2021,14 +1873,11 @@ class FunctionalUnit extends Component {
     yAxisTitle
       .append("text")
       .text(`${yAxisSet.y_title} [${title[endIndex]}%]`)
-      // .attr("x", "10")
-      // .attr("y", "51%")
       .attr("x", -height / 2)
       .attr("y", "20")
       .attr("dominant-baseline", "middle")
       .attr("text-anchor", "middle")
       .attr("transform", "rotate(-90)")
-      // .attr("transform-origin", "10px center")
       .attr("fill", `${yAxisSet.y_title_color}`)
       .attr("font-size", `${yAxisSet.y_title_size}`)
       .attr("font-family", `${yAxisSet.y_title_font}`);
@@ -2123,7 +1972,6 @@ class FunctionalUnit extends Component {
       .call(this.yAxis);
 
     this.gridXY();
-    // this.lineOuter();
     this.lineCenter();
 
     // 椭圆
@@ -2131,7 +1979,6 @@ class FunctionalUnit extends Component {
       .append("g")
       .attr("class", "ellipse-pca")
       .attr("visible", "false");
-    // .attr("fill-opacity", 0);
 
     // 外围连线
     let hull = svg
@@ -2157,7 +2004,6 @@ class FunctionalUnit extends Component {
 
     // 图例
     let legend = svg.append("g").attr("class", "legend-pca");
-    // .attr("transform", "translate(0, 17)");
     this.legendFn();
     this.symbolFn();
     this.xAxisStyle();
@@ -2179,12 +2025,6 @@ class FunctionalUnit extends Component {
           hull: [],
           ellipse: []
         };
-        // data[index].line[key].hull.forEach((val, j) => {
-        // arr[index].line[addLine[key]] = {
-        //   hull: [],
-        //   ellipse: []
-        // };
-        // });
       });
     });
     data.forEach((item, index) => {
@@ -2234,11 +2074,6 @@ class FunctionalUnit extends Component {
           });
         }
       });
-
-      // if (this.state.groupArr.length < 2) {
-      //   message.warning("分组数必须≥2");
-      //   return false;
-      // }
 
       if (allSample.length < 3) {
         message.warn("样本数必须≥3,建议样本数≥10！");
@@ -2304,8 +2139,6 @@ class FunctionalUnit extends Component {
   funPlot = (params, type) => {
     let symbolObj = {};
     let selectLeftArr = [];
-    // let symbolRadius = {};
-    // let selectLeftSizeArr = [];
     let { checkedArr, selected, iconSelectedArr } = this.state;
     this.setState({
       loading: true
@@ -2338,10 +2171,7 @@ class FunctionalUnit extends Component {
               value: `.subsymbol-pca${index}`
             });
             groupIndex[item.group] = index;
-            // symbolRadius[item.group] = "5";
-            // selectLeftSizeArr.push(item.group);
           });
-          // selectLeftSizeArr.push("所有");
           checkedArr.forEach((item, index) => {
             checkedArr[index].checked = index === 3 ? true : false;
             selected[index] = index ? false : true;
@@ -2357,9 +2187,6 @@ class FunctionalUnit extends Component {
               selected,
               symbolObj,
               selectLeftArr,
-              // symbolRadius,
-              // selectLeftSizeArr,
-              // loading: false,
               reSet: true,
               checkedArr,
               axisType: "PC1_PC2",
@@ -2642,7 +2469,6 @@ class FunctionalUnit extends Component {
                       position: "relative",
                       overflowX: "auto",
                       overflowY: "hidden"
-                      // paddingBottom: 20
                     }}
                   ></div>
                 </div>

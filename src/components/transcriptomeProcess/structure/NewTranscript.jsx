@@ -1439,7 +1439,6 @@ class NewTranscript extends Component {
                     columns={columns}
                     dataSource={dataSource}
                     reSet={reSet}
-                    // fileName="新转录本分析"
                     downloadOptions={downloadOptions}
                   />
                   <TableComponent

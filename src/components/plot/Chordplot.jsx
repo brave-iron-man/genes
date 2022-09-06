@@ -753,7 +753,6 @@ export default class Chordplot extends Component {
                         <div className="theme-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
@@ -812,7 +811,6 @@ export default class Chordplot extends Component {
                         <div className="tag-class-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>

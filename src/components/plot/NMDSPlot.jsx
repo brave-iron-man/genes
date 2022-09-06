@@ -696,9 +696,9 @@ export default class NMDSPlot extends Component {
                     <div className="legend-item1">点的大小</div>
                     <div className="legend-item2">
                       <Radio.Group onChange={this.pointSize} value={point_size}>
-                        <Radio value={"0"}>小</Radio>
-                        <Radio value={"1"}>中</Radio>
-                        <Radio value={"2"}>大</Radio>
+                        <Radio value="0">小</Radio>
+                        <Radio value="1">中</Radio>
+                        <Radio value="2">大</Radio>
                       </Radio.Group>
                     </div>
                   </div>

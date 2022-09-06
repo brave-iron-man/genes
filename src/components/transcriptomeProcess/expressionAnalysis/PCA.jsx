@@ -1761,7 +1761,6 @@ class PCA extends Component {
       startIndex,
       endIndex,
       category_color
-      // symbolRadius
     } = this.state;
     let sUpdate = d3
       .select(".symbol-pca")
@@ -1784,7 +1783,6 @@ class PCA extends Component {
           .type((d, i) => {
             return symbolObj[d.group];
           })
-          // .size(50)
           .size(realR[chartSet.dotSize])
       )
       .transition()
@@ -1793,7 +1791,6 @@ class PCA extends Component {
       .attr("class", (d, i) => {
         return `subsymbol-pca${groupIndex[d.group]} subsymbol-pca ${d.group}`;
       })
-      // .attr("radius", d => symbolRadius[d.group])
       .attr("transform", (d, i) => {
         return (
           "translate(" +
@@ -2009,8 +2006,7 @@ class PCA extends Component {
   };
 
   visibilityFn = (i, bool, d) => {
-    const { chartSet, initialData, checkedArr, nameObj, category_color } =
-      this.state;
+    const { chartSet, checkedArr, nameObj, category_color } = this.state;
     let ellipse =
       d3.select(".ellipse-pca").attr("visible") === "true" ? true : false;
     let hull = d3.select(".hull-pca").attr("visible") === "true" ? true : false;
@@ -2232,14 +2228,11 @@ class PCA extends Component {
     yAxisTitle
       .append("text")
       .text(`${yAxisSet.y_title} [${title[endIndex]}%]`)
-      // .attr("x", "10")
-      // .attr("y", "51%")
       .attr("x", -height / 2)
       .attr("y", "20")
       .attr("dominant-baseline", "middle")
       .attr("text-anchor", "middle")
       .attr("transform", "rotate(-90)")
-      // .attr("transform-origin", "10px center")
       .attr("fill", `${yAxisSet.y_title_color}`)
       .attr("font-size", `${yAxisSet.y_title_size}`)
       .attr("font-family", `${yAxisSet.y_title_font}`);
@@ -2247,7 +2240,7 @@ class PCA extends Component {
 
   // symbol、legend的mouse、click
   mouseClick = () => {
-    const { startIndex, endIndex, chartSet, nameObj } = this.state;
+    const { startIndex, endIndex, chartSet } = this.state;
     let _this = this;
     d3.selectAll(".symbol-pca path")
       .on("mouseover", function (d, i) {
@@ -2334,7 +2327,6 @@ class PCA extends Component {
       .call(this.yAxis);
 
     this.gridXY();
-    // this.lineOuter();
     this.lineCenter();
 
     // 椭圆
@@ -2367,7 +2359,6 @@ class PCA extends Component {
 
     // 图例
     let legend = svg.append("g").attr("class", "legend-pca");
-    // .attr("transform", "translate(0, 17)");
     this.legendFn();
     this.symbolFn();
     this.xAxisStyle();
@@ -2457,8 +2448,6 @@ class PCA extends Component {
       return d[1];
     });
 
-    // this.sxDomain = [minX * 1.2, maxX * 1.2];
-    // this.syDomain = [minY * 1.2, maxY * 1.2];
     this.sxDomain = [minX - (maxX - minX) * 0.05, maxX + (maxX - minX) * 0.05];
     this.syDomain = [minY - (maxY - minY) * 0.05, maxY + (maxY - minY) * 0.05];
     // x轴取值范围
@@ -2634,7 +2623,6 @@ class PCA extends Component {
       .attr("fill-opacity", chartSet.scatterOpacity);
     exit.remove();
 
-    // this.scatterLineOuter();
     this.sxAxisStyle();
     this.syAxisStyle();
     this.sthemeTitle();
@@ -2971,7 +2959,6 @@ class PCA extends Component {
                 resetColor: false
               });
               if (type === "exist") {
-                // if (this.state.chartSet.selectValue === "PCA") {
                 if (!data.res.list) {
                   message.error("分组或样品数据不满足要求！");
                   return;
@@ -2980,17 +2967,6 @@ class PCA extends Component {
                 } else {
                   this.chartUpdate();
                 }
-                // } else {
-                //   if (!this.state.taxaScore.length) {
-                //     message.error("分组或样品数据不满足要求！");
-                //     return;
-                //   }
-                //   if (d3.select("#svg-scatter").empty()) {
-                //     this.drawScatter();
-                //   } else {
-                //     this.scatterUpdate();
-                //   }
-                // }
               } else {
                 if (!data.res.list) {
                   message.error("分组或样品数据不满足要求！");
@@ -3483,27 +3459,7 @@ class PCA extends Component {
           ))}
       </Menu>
     );
-    const menuChart = (
-      <Menu>
-        {!!chartList.length &&
-          chartList.map((item, index) => (
-            <Menu.Item key={item.value}>
-              <div
-                style={{
-                  textAlign: "center",
-                  color:
-                    chartSet.selectValue === item.value ? "#1d6af2" : "inherit"
-                }}
-                onClick={e => {
-                  this.chartTypeChange(e, item.value);
-                }}
-              >
-                {item.name}
-              </div>
-            </Menu.Item>
-          ))}
-      </Menu>
-    );
+
     return (
       <div className="analysis-container">
         <ColorModalComponent
@@ -4013,7 +3969,6 @@ class PCA extends Component {
                           bg_color={yAxisSet.y_text_color}
                           color_button={"color-button-yAxis-text"}
                           type="tag"
-                          // rotateValue={yAxisSet.y_text_rotate}
                           fontsizeValue={yAxisSet.y_text_size}
                           fontValue={yAxisSet.y_text_font}
                           selecteOtherChange={(value, type) => {

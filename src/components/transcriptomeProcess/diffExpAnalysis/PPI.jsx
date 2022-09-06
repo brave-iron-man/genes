@@ -720,14 +720,9 @@ class PPI extends Component {
         "link",
         d3.forceLink().id(d => d.id)
       )
-      .force(
-        "charge",
-        d3.forceManyBody().strength(-0.5)
-        // .distanceMax(15)
-      )
+      .force("charge", d3.forceManyBody().strength(-0.5))
       .force("collide", d3.forceCollide())
       .force("center", d3.forceCenter(width / 2, height / 2))
-      // .force("center", d3.forceCenter(width / 2, (height - tHeight) / 2))
 
       .on("tick", ticked);
 

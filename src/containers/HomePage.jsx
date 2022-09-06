@@ -215,7 +215,6 @@ class HomePage extends Component {
                 <div className="hc-one-left">
                   <img
                     src={require("../image/bsa_title.png")}
-                    alt="图片"
                     className="hc-one-left-item1"
                   />
                   <div className="hc-one-left-item2">
@@ -231,13 +230,11 @@ class HomePage extends Component {
                 <div className="hc-one-analyze hc-one-analyze-transcriptome">
                   <img
                     src={require("../image/bsa_one.gif")}
-                    alt="bsa_one.gif"
                     className="hco-analyze-transcriptome-one"
                     style={{ width: "540px" }}
                   />
                   <img
                     src={require("../image/bsa_three.png")}
-                    alt="bsa_three.png"
                     className="hco-analyze-transcriptome-three"
                     style={{ width: "540px" }}
                   />
@@ -250,7 +247,6 @@ class HomePage extends Component {
                 <div className="hc-one-left">
                   <img
                     src={require("../image/invitation_text.png")}
-                    alt="invitation_text.png"
                     className="hc-one-left-item1"
                   />
                   <div
@@ -270,7 +266,6 @@ class HomePage extends Component {
                 <div style={{ position: "relative", textAlign: "right" }}>
                   <img
                     src={require("./../image/invite_friends_after.gif")}
-                    alt="invite_friends_after.gif"
                     style={{
                       position: "relative",
                       zIndex: 1,
@@ -280,7 +275,6 @@ class HomePage extends Component {
                   />
                   <img
                     src={require("./../image/invite_friends_before.png")}
-                    alt="invite_friends_before.png"
                     style={{
                       display: "inline-block",
                       position: "absolute",
@@ -321,7 +315,6 @@ class HomePage extends Component {
                 {moreCube.map(item => (
                   <img
                     key={item.alt}
-                    alt={item.alt}
                     src={item.img}
                     className="hs-cube-face hs-cube-button"
                     data-transform={item.transform}
@@ -354,7 +347,6 @@ class HomePage extends Component {
                 <div style={{ position: "relative", textAlign: "right" }}>
                   <img
                     src={require("../image/new_banner.png")}
-                    alt="new_banner.png"
                     style={{ width: "75%", display: "inline-block" }}
                   />
                 </div>
@@ -366,7 +358,6 @@ class HomePage extends Component {
                 <div className="hc-one-left">
                   <img
                     src={require("../image/transcriptome_tag.png")}
-                    alt="transcriptome_tag.png"
                     className="hco-left-img1"
                   />
                   <img
@@ -386,17 +377,14 @@ class HomePage extends Component {
                 <div className="hc-one-analyze hc-one-analyze-transcriptome">
                   <img
                     src={require("../image/transcriptome_two.png")}
-                    alt="transcriptome_two.png"
                     className="hco-analyze-transcriptome-two"
                   />
                   <img
                     src={require("../image/transcriptome_one.gif")}
-                    alt="transcriptome_one.gif"
                     className="hco-analyze-transcriptome-one"
                   />
                   <img
                     src={require("../image/transcriptome_three.png")}
-                    alt="transcriptome_three.png"
                     className="hco-analyze-transcriptome-three"
                   />
                 </div>
@@ -408,12 +396,10 @@ class HomePage extends Component {
                 <div className="hc-one-left">
                   <img
                     src={require("../image/banner_four_tag.png")}
-                    alt="图片"
                     className="hco-left-img1"
                   />
                   <img
                     src={require("../image/banner_four_title.png")}
-                    alt="图片"
                     className="hc-one-left-item1"
                   />
                   <div className="hc-one-left-item2">分析利器 重磅上线</div>
@@ -428,12 +414,10 @@ class HomePage extends Component {
                   <img
                     src={require("../image/banner_four.gif")}
                     className="hc-one-analyze-item1"
-                    alt="图片"
                   />
                   <img
                     src={require("../image/banner_four_shadow.png")}
                     className="hco-analyze-img1"
-                    alt="图片"
                   />
                 </div>
               </div>
@@ -459,7 +443,6 @@ class HomePage extends Component {
                 <div style={{ position: "relative", textAlign: "right" }}>
                   <img
                     src={require("../image/cloud_school.png")}
-                    alt="cloud_school.png"
                     style={{ width: "70%", display: "inline-block" }}
                   />
                 </div>
@@ -475,7 +458,7 @@ class HomePage extends Component {
               onClick={() => this.goChart("chart")}
             >
               <div>
-                <img src={require("../image/map.png")} alt="" />
+                <img src={require("../image/map.png")} />
                 <div>
                   <div className="title">云图汇</div>
                   <div className="txt">多样化的绘图服务，让科研成果</div>
@@ -489,7 +472,7 @@ class HomePage extends Component {
               onClick={() => this.goChart("analysis_all")}
             >
               <div>
-                <img src={require("../image/analysis.png")} alt="" />
+                <img src={require("../image/analysis.png")} />
                 <div>
                   <div className="title">云分析</div>
                   <div className="txt">更简单的数据分析，让数据信息</div>
@@ -503,7 +486,7 @@ class HomePage extends Component {
               onClick={() => this.goChart("cloudClassroom")}
             >
               <div>
-                <img src={require("../image/college.png")} alt="" />
+                <img src={require("../image/college.png")} />
                 <div>
                   <div className="title">云学院</div>
                   <div className="txt">多样化的在线知识，让学识技能</div>
@@ -565,7 +548,6 @@ class HomePage extends Component {
                     ) : (
                       <img
                         src={require("../image/tencent.jpg")}
-                        alt="二维码"
                         style={{
                           width: 80,
                           height: 80,

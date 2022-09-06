@@ -41,7 +41,6 @@ class AnalysisRouter extends React.Component {
           exact
           component={AsyncCourseDetails}
         />
-        {/* <Route path="/cloudClassroom/video" exact component={AsyncVideoPlay} /> */}
         <Route
           path="/cloudClassroom/video/:type/:id"
           exact
@@ -57,11 +56,6 @@ class AnalysisRouter extends React.Component {
           exact
           component={AsyncSubjectVideoScreen}
         />
-        {/* <Route
-          path="/cloudClassroom/video/:type/:id/:name"
-          exact
-          component={AsyncVideoPlay}
-        /> */}
         <Redirect to="/cloudClassroom" />
       </Switch>
     );

@@ -1023,7 +1023,7 @@ export default class Flowerplot extends Component {
                       onChange={this.centerFontFn}
                       className="family-item2"
                     >
-                      {this.state.classFont.map(val => (
+                      {classFont.map(val => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>

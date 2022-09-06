@@ -583,7 +583,7 @@ class Annovar extends Component {
   // 图表样式
   checkboxChartChange = (value, index) => {
     let params = {};
-    let { chartSet, barData, pieData } = this.state;
+    let { chartSet, barData } = this.state;
     chartSet.checkedArr[index].checked = value;
     params =
       index === 1

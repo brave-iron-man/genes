@@ -8,10 +8,10 @@ import {
   TooltipComponent,
   gradientColorsArr,
   CloudTitleComponent,
-  CloudUpdateComponent,
   DownloadMenuComponent,
   ChartColorsOtherComponent
 } from "./../common/plotCommon/PlotComponent";
+import UpdateComponent from "../common/plotCommon/UpdateComponent";
 import {
   RadioWordwrap,
   SelectOwnComponent,
@@ -71,13 +71,12 @@ export default class AssoNetWorkPlot extends Component {
     columns: [],
     columns2: [],
     submitState: 0,
-    updateState: 3,
+    updateState: 0,
     dataSource: [],
     dataSource2: [],
     plot_file_path: "",
     plot_file_path2: "",
     updateTxt: "更新分析",
-    updateTitle: "提交分析后才可以点击！",
 
     project_id: "",
     networkImage: "",
@@ -188,7 +187,6 @@ export default class AssoNetWorkPlot extends Component {
           this.setState({
             tab: 1,
             submitState: 1,
-            updateTitle: "",
             ...data.param_data,
             columns: dataObj.columns,
             dataSource: dataObj.data,
@@ -251,7 +249,6 @@ export default class AssoNetWorkPlot extends Component {
       updateState,
       submitState,
       dataSource2,
-      updateTitle,
       networkImage,
       downloadUrlObj,
       plot_file_path,
@@ -335,7 +332,6 @@ export default class AssoNetWorkPlot extends Component {
           obj = {
             tab: 1,
             updateState: 2,
-            updateTitle: "",
             project_id: data.project_id,
             downloadUrlObj: data.plot_data,
             networkImage:
@@ -435,7 +431,6 @@ export default class AssoNetWorkPlot extends Component {
       dataSource,
       updateState,
       dataSource2,
-      updateTitle,
       submitState,
       plot_file_path,
       plot_file_path2,
@@ -849,12 +844,11 @@ export default class AssoNetWorkPlot extends Component {
                 </Panel>
               </Collapse>
             </AdjustmentContainer>
-            {!!tab && (
-              <CloudUpdateComponent
-                title={updateTitle}
-                updateTxt={updateTxt}
+            {tab === 1 && (
+              <UpdateComponent
+                updateImg={this.updateImg}
                 updateState={updateState}
-                updateImg={this.updateFn}
+                updateTxt={updateTxt}
               />
             )}
           </div>

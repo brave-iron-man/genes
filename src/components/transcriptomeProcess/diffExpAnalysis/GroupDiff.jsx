@@ -2031,9 +2031,6 @@ class GroupDiff extends Component {
         return (
           -d.childrenIndex *
           ((this.bottomHeight - bottomHeightDis) / barSample.length)
-          //   +
-          // (this.bottomHeight - bottomHeightDis) / barSample.length / 2 / 2 -
-          // this.dif
         );
       });
 
@@ -2065,9 +2062,6 @@ class GroupDiff extends Component {
         return (
           -d.childrenIndex *
           ((this.bottomHeight - bottomHeightDis) / barSample.length)
-          //   +
-          // (this.bottomHeight - bottomHeightDis) / barSample.length / 2 / 2 -
-          // this.dif
         );
       });
 
@@ -2445,18 +2439,12 @@ class GroupDiff extends Component {
   bindColpickMethods = (type, obj_name, name) => {
     const obj = this.state;
     const {
-      // chartSet,
-      // classSet,
-      // themeSet,
-      // labelSet,
-      // numberSet,
       selectArr,
       colors,
       labelColors,
       venn_data,
       flower_data,
-      barCircle,
-      plot_mode
+      barCircle
     } = this.state;
     $(type).colpick({
       layout: "rgbhex",
@@ -2837,7 +2825,6 @@ class GroupDiff extends Component {
       analysis_type: "trans",
       args_info: {
         ...sourceObj,
-        // source: xml,
         prefix: plot_mode,
         size: [w, h]
       },
@@ -3148,7 +3135,6 @@ class GroupDiff extends Component {
                     downloadOptions={downloadOptions}
                     dataSource={dataSource}
                     reSet={reSet}
-                    // fileName={tableTitle}
                   />
                   <TableComponent columns={columns} dataSource={dataSource} />
                 </div>
@@ -3212,21 +3198,7 @@ class GroupDiff extends Component {
                       selectStyle={{ width: 260, marginLeft: 40 }}
                     />
                   </div>
-                  {/* <AlternativeScheme
-                    labelName="比较方案"
-                    disabled={true}
-                    selectValue={compare_name}
-                    selectArr={alternativeArr}
-                    displayArr={compare_detail}
-                    alternativeChange={value =>
-                      this.differenceChange(value, "compare_name")
-                    }
-                    alternativeContainer={{
-                      marginTop: 24,
-                      marignBottom: 24,
-                      marginLeft: 10
-                    }}
-                  /> */}
+
                   <CheckedAlternativeScheme
                     labelName="比较方案"
                     selectDisabled={true}
@@ -3258,25 +3230,7 @@ class GroupDiff extends Component {
                   >
                     显著性
                   </div>
-                  {/* <div className="form-container">
-                    <SelectOwnComponent
-                      labelName="检验方法   "
-                    />
-                    <SelectOwnComponent
-                      labelName="差异结果"
-                    />
-                  </div>     */}
-                  {/* <MultiSelectComponent
-                    labelName="显著性水平"
-                    selectLeftValue={sigMethod}
-                    selectLeftDisabled={true}
-                    selectRightValue={sigLevel}
-                    selectRightDisabled={true}
-                    selectLeftArr={[]}
-                    selectRightArr={[]}
-                    selectStyle={{ marginLeft: 26 }}
-                    selectContainer={{ marginTop: 24, marginLeft: 10 }}
-                  /> */}
+
                   <InputAddonComponent
                     labelName="检验方法"
                     inputValue={sigMethod}

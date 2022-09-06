@@ -3174,7 +3174,7 @@ class PcoaAnalysis extends Component {
     );
     const menuChart = (
       <Menu>
-        {chartList.map((item, index) => (
+        {chartList.map(item => (
           <Menu.Item key={item.value}>
             <div
               style={{

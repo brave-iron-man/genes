@@ -692,6 +692,49 @@ export default class Pca3d extends Component {
   };
 
   render() {
+    const {
+      updateState,
+      updateTxt,
+      submitState,
+      downloadState,
+      fileIndex,
+      project_path,
+      plot_file_path,
+      shape_type,
+      shape_width,
+      styleLeft,
+      styleRight,
+      columns,
+      data,
+      graphState,
+      color,
+      tab,
+      themeState,
+      maintitle,
+      maintitle_color,
+      maintitle_colorrgb,
+      maintitle_font,
+      maintitle_fontsize,
+      x_axis_color,
+      xaxisState,
+      x_axis_colorrgb,
+      x_axis_font,
+      x_axis_fontsize,
+      x_axis_title,
+      yaxisState,
+      y_axis_color,
+      y_axis_colorrgb,
+      y_axis_font,
+      y_axis_fontsize,
+      y_axis_title,
+      zaxisState,
+      z_axis_color,
+      z_axis_colorrgb,
+      z_axis_font,
+      z_axis_fontsize,
+      z_axis_title,
+      point_shape_cn
+    } = this.state;
     return (
       <div className="plot three-dimensionpac">
         <div className="plot-content">
@@ -709,16 +752,16 @@ export default class Pca3d extends Component {
                     top: "50%",
                     transform: "translate(-50%, -50%)"
                   }}
-                  className={`${this.state.updateState ? "cursor" : ""}`}
-                  src={this.state.project_path}
+                  className={`${updateState ? "cursor" : ""}`}
+                  src={project_path}
                 />
               </div>
               {/* 下载 */}
-              {this.state.submitState == 1 && (
+              {submitState == 1 && (
                 <DownloadComponent
                   submitState={2}
-                  downloadState={this.state.downloadState}
-                  fileIndex={this.state.fileIndex}
+                  downloadState={downloadState}
+                  fileIndex={fileIndex}
                   downloadFn={this.downloadFn}
                   downloadFile={this.downloadFile}
                   isEPS={false}
@@ -730,30 +773,27 @@ export default class Pca3d extends Component {
           {/* 右侧内容 */}
           <div className="plot-content-item2">
             {/* 图表头部切换 */}
-            <ChartTitleComponent tabFn={this.tabFn} tab={this.state.tab} />
+            <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
             {/* 文件上传 */}
             <ReconstructionUploadComponent
-              tab={this.state.tab}
-              plot_file_path={this.state.plot_file_path}
+              tab={tab}
+              plot_file_path={plot_file_path}
               callBackFile={this.callBackFile}
-              columns={this.state.columns}
-              data={this.state.data}
-              submitState={this.state.submitState}
+              columns={columns}
+              data={data}
+              submitState={submitState}
               submitImg={this.submitImg}
               args={this.props.args}
             />
-            <AdjustmentContainer tab={this.state.tab}>
+            <AdjustmentContainer tab={tab}>
               <ul className="tab-right-ul">
-                <ChartSet
-                  graphState={this.state.graphState}
-                  diagramFn={this.diagramFn}
-                />
-                <ItemListContainer tips={this.state.graphState}>
+                <ChartSet graphState={graphState} diagramFn={this.diagramFn} />
+                <ItemListContainer tips={graphState}>
                   {/* 图表颜色 */}
                   <div className="chart-color">
                     <div className="chart-color-item1">图表颜色</div>
                     <Select
-                      value={this.state.color}
+                      value={color}
                       onChange={this.chartColorFn}
                       className="chart-color-select"
                     >
@@ -767,13 +807,13 @@ export default class Pca3d extends Component {
                     <div className="chart-style-item1">图表样式</div>
                     <div className="chart-style-item2">
                       <Checkbox
-                        checked={this.state.styleLeft}
+                        checked={styleLeft}
                         onChange={e => this.plotStyleFn(e, 1)}
                       >
                         <span className="check-val">显示盒型</span>
                       </Checkbox>
                       <Checkbox
-                        checked={this.state.styleRight}
+                        checked={styleRight}
                         onChange={e => this.plotStyleFn(e, 2)}
                       >
                         <span className="check-val">添加网格线</span>
@@ -784,7 +824,7 @@ export default class Pca3d extends Component {
                   <div className="chart-color">
                     <div className="chart-color-item1">点的形状</div>
                     <Select
-                      value={this.state.point_shape_cn}
+                      value={point_shape_cn}
                       onChange={this.pointShapeFn}
                       className="chart-color-select"
                     >
@@ -799,7 +839,7 @@ export default class Pca3d extends Component {
                   <div className="chart-color">
                     <div className="chart-color-item1">形状宽度</div>
                     <Select
-                      value={this.state.shape_width}
+                      value={shape_width}
                       onChange={this.shapeWidthFn}
                       className="chart-color-select"
                     >
@@ -812,7 +852,7 @@ export default class Pca3d extends Component {
                   <div className="chart-color">
                     <div className="chart-color-item1">形状类型</div>
                     <Select
-                      value={this.state.shape_type}
+                      value={shape_type}
                       onChange={this.shapeTypeFn}
                       className="chart-color-select"
                     >
@@ -822,7 +862,6 @@ export default class Pca3d extends Component {
                             src={require("../../image/" +
                               borderImg[i] +
                               ".png")}
-                            alt=""
                           />
                         </Option>
                       ))}
@@ -844,17 +883,14 @@ export default class Pca3d extends Component {
                 </ItemListContainer>
 
                 {/* 主标题设置 */}
-                <ThemeSet
-                  themeState={this.state.themeState}
-                  diagramFn={this.diagramFn}
-                />
-                <ItemListContainer tips={this.state.themeState}>
+                <ThemeSet themeState={themeState} diagramFn={this.diagramFn} />
+                <ItemListContainer tips={themeState}>
                   <div className="third-title">文本样式</div>
                   {/* 标题 */}
                   <div className="caption">
                     <div className="caption-item1">标题</div>
                     <Input
-                      value={this.state.maintitle}
+                      value={maintitle}
                       onChange={this.themeFn}
                       placeholder="输入文字不超过12个字符"
                       className="caption-item2"
@@ -864,7 +900,7 @@ export default class Pca3d extends Component {
                     {/* 字体 */}
                     <div className="family-item1">字体</div>
                     <Select
-                      value={this.state.maintitle_font}
+                      value={maintitle_font}
                       onChange={this.themeFontFn}
                       className="family-item2"
                     >
@@ -877,7 +913,7 @@ export default class Pca3d extends Component {
                     {/* 字号 */}
                     <div className="size-item1">字号</div>
                     <Select
-                      value={this.state.maintitle_fontsize}
+                      value={maintitle_fontsize}
                       onChange={this.themeFontsizeFn}
                       className="size-item2"
                     >
@@ -892,16 +928,15 @@ export default class Pca3d extends Component {
                       <div className="color-template-item1">颜色</div>
                       <div className="color-template-item2">
                         <div
-                          style={{ background: this.state.maintitle_color }}
+                          style={{ background: maintitle_color }}
                           className="color-template-bg"
                         ></div>
                         <div className="color-template-val">
-                          {this.state.maintitle_colorrgb}
+                          {maintitle_colorrgb}
                         </div>
                         <div className="theme-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
@@ -911,17 +946,14 @@ export default class Pca3d extends Component {
                 </ItemListContainer>
 
                 {/* X轴设置 */}
-                <XaxisSet
-                  xaxisState={this.state.xaxisState}
-                  diagramFn={this.diagramFn}
-                />
-                <ItemListContainer tips={this.state.xaxisState}>
+                <XaxisSet xaxisState={xaxisState} diagramFn={this.diagramFn} />
+                <ItemListContainer tips={xaxisState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
                     {/* 标题 */}
                     <div className="caption-item1">标题</div>
                     <Input
-                      value={this.state.x_axis_title}
+                      value={x_axis_title}
                       onChange={this.xaxisFn}
                       placeholder="输入文字不超过12个字符"
                       className="caption-item2"
@@ -931,7 +963,7 @@ export default class Pca3d extends Component {
                     {/* 字体 */}
                     <div className="family-item1">字体</div>
                     <Select
-                      value={this.state.x_axis_font}
+                      value={x_axis_font}
                       onChange={this.xaxisFontFn}
                       className="family-item2"
                     >
@@ -944,7 +976,7 @@ export default class Pca3d extends Component {
                     {/* 字号 */}
                     <div className="size-item1">字号</div>
                     <Select
-                      value={this.state.x_axis_fontsize}
+                      value={x_axis_fontsize}
                       onChange={this.xaxisFontsizeFn}
                       className="size-item2"
                     >
@@ -959,16 +991,15 @@ export default class Pca3d extends Component {
                       <div className="color-template-item1">颜色</div>
                       <div className="color-template-item2">
                         <div
-                          style={{ background: this.state.x_axis_color }}
+                          style={{ background: x_axis_color }}
                           className="color-template-bg"
                         ></div>
                         <div className="color-template-val">
-                          {this.state.x_axis_colorrgb}
+                          {x_axis_colorrgb}
                         </div>
                         <div className="xaxis-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
@@ -978,17 +1009,14 @@ export default class Pca3d extends Component {
                 </ItemListContainer>
 
                 {/* Y轴设置 */}
-                <YaxisSet
-                  yaxisState={this.state.yaxisState}
-                  diagramFn={this.diagramFn}
-                />
-                <ItemListContainer tips={this.state.yaxisState}>
+                <YaxisSet yaxisState={yaxisState} diagramFn={this.diagramFn} />
+                <ItemListContainer tips={yaxisState}>
                   <div className="third-title">文本样式</div>
                   {/* 标题 */}
                   <div className="caption">
                     <div className="caption-item1">标题</div>
                     <Input
-                      value={this.state.y_axis_title}
+                      value={y_axis_title}
                       onChange={this.yaxisFn}
                       placeholder="输入文字不超过12个字符"
                       className="caption-item2"
@@ -998,7 +1026,7 @@ export default class Pca3d extends Component {
                   <div className="family">
                     <div className="family-item1">字体</div>
                     <Select
-                      value={this.state.y_axis_font}
+                      value={y_axis_font}
                       onChange={this.yaxisFontFn}
                       className="family-item2"
                     >
@@ -1011,7 +1039,7 @@ export default class Pca3d extends Component {
                   <div className="size">
                     <div className="size-item1">字号</div>
                     <Select
-                      value={this.state.y_axis_fontsize}
+                      value={y_axis_fontsize}
                       onChange={this.yaxisFontsizeFn}
                       className="size-item2"
                     >
@@ -1026,16 +1054,15 @@ export default class Pca3d extends Component {
                       <div className="color-template-item1">颜色</div>
                       <div className="color-template-item2">
                         <div
-                          style={{ background: this.state.y_axis_color }}
+                          style={{ background: y_axis_color }}
                           className="color-template-bg"
                         ></div>
                         <div className="color-template-val">
-                          {this.state.y_axis_colorrgb}
+                          {y_axis_colorrgb}
                         </div>
                         <div className="yaxis-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
@@ -1045,17 +1072,14 @@ export default class Pca3d extends Component {
                 </ItemListContainer>
 
                 {/* Z轴设置 */}
-                <ZaxisSet
-                  zaxisState={this.state.zaxisState}
-                  diagramFn={this.diagramFn}
-                />
-                <ItemListContainer tips={this.state.zaxisState}>
+                <ZaxisSet zaxisState={zaxisState} diagramFn={this.diagramFn} />
+                <ItemListContainer tips={zaxisState}>
                   <div className="third-title">文本样式</div>
                   {/* 标题 */}
                   <div className="caption">
                     <div className="caption-item1">标题</div>
                     <Input
-                      value={this.state.z_axis_title}
+                      value={z_axis_title}
                       onChange={this.zaxisFn}
                       placeholder="输入文字不超过12个字符"
                       className="caption-item2"
@@ -1065,7 +1089,7 @@ export default class Pca3d extends Component {
                   <div className="family">
                     <div className="family-item1">字体</div>
                     <Select
-                      value={this.state.z_axis_font}
+                      value={z_axis_font}
                       onChange={this.zaxisFontFn}
                       className="family-item2"
                     >
@@ -1078,7 +1102,7 @@ export default class Pca3d extends Component {
                   <div className="size">
                     <div className="size-item1">字号</div>
                     <Select
-                      value={this.state.z_axis_fontsize}
+                      value={z_axis_fontsize}
                       onChange={this.zaxisFontsizeFn}
                       className="size-item2"
                     >
@@ -1093,16 +1117,15 @@ export default class Pca3d extends Component {
                       <div className="color-template-item1">颜色</div>
                       <div className="color-template-item2">
                         <div
-                          style={{ background: this.state.z_axis_color }}
+                          style={{ background: z_axis_color }}
                           className="color-template-bg"
                         ></div>
                         <div className="color-template-val">
-                          {this.state.z_axis_colorrgb}
+                          {z_axis_colorrgb}
                         </div>
                         <div className="zaxis-color color-template-icon">
                           <img
                             src={require("../../image/color_template.png")}
-                            alt=""
                           />
                         </div>
                       </div>
@@ -1113,11 +1136,11 @@ export default class Pca3d extends Component {
               </ul>
             </AdjustmentContainer>
             {/* 更新视图 */}
-            {this.state.tab === 1 && (
+            {tab === 1 && (
               <UpdateComponent
                 updateImg={this.updateImg}
-                updateState={this.state.updateState}
-                updateTxt={this.state.updateTxt}
+                updateState={updateState}
+                updateTxt={updateTxt}
               />
             )}
           </div>
