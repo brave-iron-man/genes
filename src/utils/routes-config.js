@@ -120,8 +120,8 @@ const backendRoutesAdmin = [...backendRoutes, center];
 const backendRoutesAdminSource = [...backendRoutes, center, sourceMaterial];
 const backendRoutesManage = [...JSON.parse(JSON.stringify(backendRoutes))];
 const AnalysisRoutes =
-  location.origin == "https://develop.genescloud.cn/" ||
-  location.origin == "https://test.genescloud.cn/"
+  location.origin == "https://develop.genescloud.cn" ||
+  location.origin == "https://test.genescloud.cn"
     ? [
         {
           path: "/overView",
