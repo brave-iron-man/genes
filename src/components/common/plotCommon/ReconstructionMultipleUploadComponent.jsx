@@ -387,7 +387,7 @@ class ReconstructionMultipleUploadComponent extends Component {
                     <span>上传</span>
                   </div>
                   {this.props[`plot_file_path${index >= 1 ? index + 1 : ""}`] ==
-                  "" ? (
+                    "" || this.props.isHide ? (
                     <div className="table-btn1">
                       <IconFont icon="icon-check_e" />
                     </div>
