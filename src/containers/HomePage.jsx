@@ -46,7 +46,8 @@ const routeObj = {
   analysis: "/analysis/diversityAnalysis",
   transcriptome: "/analysis/transcriptome",
   bsaAnalysis: "/analysis/bsaAnalysis",
-  analysis_all: "analysis/overView"
+  analysis_all: "analysis/overView",
+  unicellularAnalysis: "/analysis/unicellularAnalysis"
 };
 
 const singleCube = [
@@ -210,6 +211,51 @@ class HomePage extends Component {
             afterChange={this.afterChange}
             className="h-carousel"
           >
+            {/* <div className="h-carousel-one carousel4">
+              <div className="h-carousel-one-child">
+                <div className="hc-one-left">
+                  <div
+                    style={{
+                      marginBottom: 10,
+                      fontWeight: "bold",
+                      fontSize: 24,
+                      color: "#fff"
+                    }}
+                  >
+                    Single Cell Browser
+                  </div>
+                  <img
+                    src={require("../image/single_cell_browser_font.png")}
+                    alt="图片"
+                    className="hc-one-left-item1"
+                  />
+                  <div className="hc-one-left-item2">
+                    <span style={{ marginRight: 30 }}>实时交互分析</span>
+                    <span>探索细胞奥秘</span>
+                  </div>
+                  <div
+                    className="hc-one-left-item3"
+                    onClick={() => this.goChart("unicellularAnalysis")}
+                  >
+                    立即体验
+                  </div>
+                </div>
+                <div className="hc-one-analyze hc-one-analyze-transcriptome">
+                  <img
+                    src={require("../image/single_cell_browser_bg.png")}
+                    alt="single_cell_browser_bg.png"
+                    className="hco-analyze-transcriptome-three"
+                    style={{ width: "540px" }}
+                  />
+                  <img
+                    src={require("../image/single_cell_browser.gif")}
+                    alt="single_cell_browser.gif"
+                    className="hco-analyze-transcriptome-one"
+                    style={{ width: "520px" }}
+                  />
+                </div>
+              </div>
+            </div> */}
             <div className="h-carousel-one carousel4">
               <div className="h-carousel-one-child">
                 <div className="hc-one-left">

@@ -301,43 +301,43 @@ export default class GSEA extends Component {
 
   // 结果预览
   resultPreview = (id) => {
-    handleFetchGet(`${cloudApi.GSEA}/${id}`)
-      .then(({ data }) => {
-        if (data.code === 2000) {
-          const dataObj = columnsData(data.fc);
-          const gmt_list = data.gmt_list;
-          this.setState(
-            {
-              tab: 1,
-              tab1: 1,
-              project_id: id,
-              updateState: 2,
-              submitState: 1,
-              downloadUrl: {
-                ...data.plot_data,
-                GSEA_file: { down_url: data.GSEA_file },
-                picture_zip: { down_url: data.picture_zip },
-              },
+    handleFetchGet(`${cloudApi.GSEA}/${id}`).then(({ data }) => {
+      if (data.code === 2000) {
+        console.log(data);
+        // const dataObj = columnsData(data.fc);
+        // const gmt_list = data.gmt_list;
+        // this.setState(
+        //   {
+        //     tab: 1,
+        //     tab1: 1,
+        //     project_id: id,
+        //     updateState: 2,
+        //     submitState: 1,
+        //     downloadUrl: {
+        //       ...data.plot_data,
+        //       GSEA_file: { down_url: data.GSEA_file },
+        //       picture_zip: { down_url: data.picture_zip },
+        //     },
 
-              ...data.param_data,
-              columns: dataObj.columns,
-              dataSource: dataObj.data,
-              // plot_file_path: data.fc.path,
-              // plot_file_path1: data.spec_file.data_path,
-              plotImg:
-                data.plot_data.png.preview + "?random=" + new Date().getTime(),
-            },
-            () => {
-              sessionStorage.setItem("GSEA", JSON.stringify(this.state));
-            }
-          );
-        } else {
-          message.error(data.message);
-        }
-      })
-      .catch((err) => {
-        message.error("获取失败！");
-      });
+        //     ...data.param_data,
+        //     columns: dataObj.columns,
+        //     dataSource: dataObj.data,
+        //     // plot_file_path: data.fc.path,
+        //     // plot_file_path1: data.spec_file.data_path,
+        //     plotImg:
+        //       data.plot_data.png.preview + "?random=" + new Date().getTime(),
+        //   },
+        //   () => {
+        //     sessionStorage.setItem("GSEA", JSON.stringify(this.state));
+        //   }
+        // );
+      } else {
+        message.error(data.message);
+      }
+    });
+    // .catch((err) => {
+    //   message.error("获取失败！");
+    // });
   };
 
   // 提交分析
@@ -378,7 +378,7 @@ export default class GSEA extends Component {
           history.replace(location.pathname);
           cloudPlotMsgSuccess(data.project_id);
           this.setState({
-            submitState: 1,
+            submitState: 0,
           });
         } else {
           message.error(data.message);
