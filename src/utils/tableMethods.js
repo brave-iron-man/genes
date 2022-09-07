@@ -78,55 +78,97 @@ const dataReorganization = (asvOtuData, isSort) => {
   let columnsData = asvOtuData[0] !== undefined ? asvOtuData[0] : [];
   let columns = [];
   let newData = [];
+  let number = [];
+  const length = columnsData.length;
+  asvOtuData.forEach(item => {
+    number.push(item.length);
+  });
+  let max = Math.max.apply(null, number);
   columnsData.map((item, index) => {
     if (item === "") {
       columnsData[index] = "#";
     }
   });
-
-  if (isSort === false) {
+  if (max > length) {
+    for (let i = 0; i < max; i++) {
+      if (columnsData[i] == undefined) {
+        columnsData[i] = i;
+      }
+    }
     columnsData.forEach(item => {
       columns.push({
-        title: item.trim() !== "" ? item : "#",
+        title:
+          Object.prototype.toString.call(item) === "[object Number]"
+            ? ""
+            : item.trim() !== ""
+            ? item
+            : "#",
         dataIndex:
-          item.trim() !== "" ? item.replace(/[&\|\\\*^%$@\-\s*]/g, "") : "#",
+          Object.prototype.toString.call(item) === "[object Number]"
+            ? item
+            : item.trim() !== ""
+            ? item.replace(/[&\|\\\*^%$@\-\s*]/g, "")
+            : "#",
         align: "center"
       });
     });
   } else {
-    columnsData.forEach(item => {
-      columns.push({
-        title: item.trim() !== "" ? item : "#",
-        dataIndex:
-          item.trim() !== "" ? item.replace(/[&\|\\\*^%$@\-\s*]/g, "") : "#",
-        align: "center",
-        sorter: (a, b) => {
-          const name =
-            item.trim() !== "" ? item.replace(/[&\|\\\*^%$@\-\s*]/g, "") : "#";
-          if (a[name] !== undefined && b[name] !== undefined) {
-            const condition = Number.isNaN(a[name] - b[name]);
-            if (condition) {
-              return a[name].toString().localeCompare(b[name].toString());
-            } else {
-              return a[name] - b[name];
+    if (isSort === false) {
+      columnsData.forEach(item => {
+        columns.push({
+          title: item.trim() !== "" ? item : "#",
+          dataIndex:
+            item.trim() !== "" ? item.replace(/[&\|\\\*^%$@\-\s*]/g, "") : "#",
+          align: "center"
+        });
+      });
+    } else {
+      columnsData.forEach(item => {
+        columns.push({
+          title: item.trim() !== "" ? item : "#",
+          dataIndex:
+            item.trim() !== "" ? item.replace(/[&\|\\\*^%$@\-\s*]/g, "") : "#",
+          align: "center",
+          sorter: (a, b) => {
+            const name =
+              item.trim() !== ""
+                ? item.replace(/[&\|\\\*^%$@\-\s*]/g, "")
+                : "#";
+            if (a[name] !== undefined && b[name] !== undefined) {
+              const condition = Number.isNaN(a[name] - b[name]);
+              if (condition) {
+                return a[name].toString().localeCompare(b[name].toString());
+              } else {
+                return a[name] - b[name];
+              }
             }
           }
-        }
+        });
       });
-    });
+    }
   }
 
-  asvOtuData.slice(1).forEach(item => {
-    let obj = {};
-    item.forEach((items, index) => {
-      obj[
-        columnsData[index].replace(/[&\|\\\*^%$@\-\s*]/g, "").trim() !== ""
-          ? columnsData[index].replace(/[&\|\\\*^%$@\-\s*]/g, "")
-          : "#"
-      ] = items;
+  if (max > length) {
+    asvOtuData.slice(1).forEach(item => {
+      let obj = {};
+      item.forEach((items, index) => {
+        obj[columns[index].dataIndex] = items;
+      });
+      newData.push(obj);
     });
-    newData.push(obj);
-  });
+  } else {
+    asvOtuData.slice(1).forEach(item => {
+      let obj = {};
+      item.forEach((items, index) => {
+        obj[
+          columnsData[index].replace(/[&\|\\\*^%$@\-\s*]/g, "").trim() !== ""
+            ? columnsData[index].replace(/[&\|\\\*^%$@\-\s*]/g, "")
+            : "#"
+        ] = items;
+      });
+      newData.push(obj);
+    });
+  }
 
   return {
     columns: columns,
