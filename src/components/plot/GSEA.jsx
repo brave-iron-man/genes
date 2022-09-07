@@ -322,7 +322,7 @@ export default class GSEA extends Component {
               ...data.param_data,
               columns: dataObj.columns,
               dataSource: dataObj.data,
-              plot_file_path: data.fc.path,
+              // plot_file_path: data.fc.path,
               // plot_file_path1: data.spec_file.data_path,
               plotImg:
                 data.plot_data.png.preview + "?random=" + new Date().getTime(),
@@ -549,10 +549,10 @@ export default class GSEA extends Component {
     this.setState(
       {
         plotlayoutArr,
-      },
-      () => {
-        this.updateFn();
       }
+      // () => {
+      //   this.updateFn();
+      // }
     );
   };
 
@@ -589,7 +589,7 @@ export default class GSEA extends Component {
       tab,
       loading,
       iconArr,
-      plot_file_path,
+      // plot_file_path,
       plotImg,
       submitState,
       updateState,
@@ -606,7 +606,7 @@ export default class GSEA extends Component {
       groupDataSource,
       uploadState1,
       activeKey,
-      gmt_list,
+      // gmt_list,
 
       ...other
     } = this.state;
@@ -624,6 +624,8 @@ export default class GSEA extends Component {
   };
 
   callBackFile = (obj, type, index) => {
+    console.log(obj);
+
     let number = index >= 1 ? index : "";
     if (type == obj) {
       this.sampleFn("default");
@@ -632,6 +634,7 @@ export default class GSEA extends Component {
         submitState: 0,
         [`plot_file_path${number}`]: obj.file_save_path,
       });
+
       if (index == 0) {
         this.setState({
           dataSource: obj.data,
