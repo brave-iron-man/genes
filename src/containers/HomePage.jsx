@@ -211,7 +211,7 @@ class HomePage extends Component {
             afterChange={this.afterChange}
             className="h-carousel"
           >
-            {/* <div className="h-carousel-one carousel4">
+            <div className="h-carousel-one carousel4">
               <div className="h-carousel-one-child">
                 <div className="hc-one-left">
                   <div
@@ -255,7 +255,7 @@ class HomePage extends Component {
                   />
                 </div>
               </div>
-            </div> */}
+            </div>
             <div className="h-carousel-one carousel4">
               <div className="h-carousel-one-child">
                 <div className="hc-one-left">
