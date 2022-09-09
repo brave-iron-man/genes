@@ -144,11 +144,11 @@ const downloadArr = [
   },
   {
     type: "GSEA_file",
-    txt: "下载 tsv 文件",
+    txt: "下载 TSV 文件",
   },
   {
     type: "picture_zip",
-    txt: "下载 zip 文件",
+    txt: "下载 ZIP 文件",
   },
 ];
 const radioOptionsArr = [
