@@ -231,8 +231,8 @@ class ReconstructionMultipleUploadComponent extends Component {
                 handleFetchPostJson(api.uploadlocal, formData)
                   .then(res => {
                     if (res.data.code === 2000) {
-                      const show_data = res.data.show_data;
-                      const dataSource = dataReorganization(
+                      let show_data = res.data.show_data;
+                      let dataSource = dataReorganization(
                         show_data.length > 51
                           ? show_data.slice(0, 51)
                           : show_data
