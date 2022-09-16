@@ -27,8 +27,10 @@ import {
   ChartInputNumberPlot
 } from "../common/analysisCommon/FormComponent";
 import {
-  AdjustmentListContainer,
-  CommonSetList
+  CollapseContainer,
+  AdjustmentContainer,
+  PanelList,
+  PanelContainer
 } from "../common/plotCommon/AdjustmentContainer";
 import {
   handleFetchPostJson,
@@ -90,8 +92,7 @@ class PriSecPiePlot extends Component {
       columns: [],
       data: [],
       chartData: {},
-      chartState: false,
-      labelState: false,
+      activeKey: [],
       chartParam: {
         color_name: "first_color",
         opacity: 1,
@@ -262,14 +263,6 @@ class PriSecPiePlot extends Component {
   tabFn = index => {
     this.setState({
       tab: index
-    });
-  };
-
-  diagramFn = name => {
-    if (!getTokenFn() || !this.state.chartOpen) return;
-    this.colorSelectWrap();
-    this.setState({
-      [name]: !this.state[name]
     });
   };
 
@@ -635,6 +628,17 @@ class PriSecPiePlot extends Component {
     );
   };
 
+  collapseChange = value => {
+    this.setState(
+      {
+        activeKey: value
+      },
+      () => {
+        this.colorSelectWrap();
+      }
+    );
+  };
+
   render() {
     const {
       tab,
@@ -645,8 +649,7 @@ class PriSecPiePlot extends Component {
       chartParam,
       labelParam,
       chartOpen,
-      chartState,
-      labelState,
+      activeKey,
       width,
       height,
       old_obj,
@@ -654,6 +657,7 @@ class PriSecPiePlot extends Component {
       modalVisible,
       resetColor
     } = this.state;
+    const panelState = getTokenFn() !== null && chartOpen ? false : true;
 
     return (
       <div className="plot">
@@ -700,108 +704,113 @@ class PriSecPiePlot extends Component {
               args={this.props.args}
             />
 
-            <AdjustmentListContainer tab={tab}>
-              <CommonSetList
+            <AdjustmentContainer tab={tab}>
+              <CollapseContainer
                 {...{
-                  commonState: chartState,
-                  diagramFn: () => {
-                    this.diagramFn("chartState");
-                  },
-                  chartOpen: chartOpen,
-                  name: "图表设置"
+                  collapseChange: this.collapseChange,
+                  activeKey: activeKey
                 }}
               >
-                <ChartColorSelect
-                  {...{
-                    param: chartParam,
-                    param_name: "chartParam",
-                    name: "color_name",
-                    formValueChange: this.formValueChange,
-                    selectList: coloArr,
-                    modalContent: this.modalContent,
-                    isModal: true
-                  }}
-                />
-                <ChartSliderInputPlot
-                  {...{
-                    param: chartParam,
-                    param_name: "chartParam",
-                    name: "opacity",
-                    element_name: "主图透明度",
-                    formValueChange: this.formValueChange,
-                    min: 0,
-                    max: 1,
-                    step: 0.1
-                  }}
-                />
-                <ChartRadioComponent
-                  {...{
-                    name: "data_type",
-                    param: chartParam,
-                    param_name: "chartParam",
-                    element_name: "数据类型",
-                    radioArr: [
-                      { name: "百分比+数值", value: "data_percent" },
-                      { name: "百分比", value: "percent" }
-                    ],
-                    formValueChange: this.formValueChange
-                  }}
-                />
-                <ChartInputNumberPlot
-                  {...{
-                    name: "point_num",
-                    param_name: "chartParam",
-                    param: chartParam,
-                    element_name: "小数位数",
-                    min: 0,
-                    max: 10,
-                    step: 1,
-                    formValueChange: this.formValueChange,
-                    placeholder: ""
-                  }}
-                />
-              </CommonSetList>
+                {PanelContainer(
+                  "图表设置",
+                  "chartParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <ChartColorSelect
+                      {...{
+                        param: chartParam,
+                        param_name: "chartParam",
+                        name: "color_name",
+                        formValueChange: this.formValueChange,
+                        selectList: coloArr,
+                        modalContent: this.modalContent,
+                        isModal: true
+                      }}
+                    />
+                    <ChartSliderInputPlot
+                      {...{
+                        param: chartParam,
+                        param_name: "chartParam",
+                        name: "opacity",
+                        element_name: "主图透明度",
+                        formValueChange: this.formValueChange,
+                        min: 0,
+                        max: 1,
+                        step: 0.1
+                      }}
+                    />
+                    <ChartRadioComponent
+                      {...{
+                        name: "data_type",
+                        param: chartParam,
+                        param_name: "chartParam",
+                        element_name: "数据类型",
+                        radioArr: [
+                          { name: "百分比+数值", value: "data_percent" },
+                          { name: "百分比", value: "percent" }
+                        ],
+                        formValueChange: this.formValueChange
+                      }}
+                    />
+                    <ChartInputNumberPlot
+                      {...{
+                        name: "point_num",
+                        param_name: "chartParam",
+                        param: chartParam,
+                        element_name: "小数位数",
+                        min: 0,
+                        max: 10,
+                        step: 1,
+                        formValueChange: this.formValueChange,
+                        placeholder: ""
+                      }}
+                    />
+                  </PanelList>
+                )}
 
-              <CommonSetList
-                {...{
-                  commonState: labelState,
-                  diagramFn: () => {
-                    this.diagramFn("labelState");
-                  },
-                  chartOpen: chartOpen,
-                  name: "标签设置"
-                }}
-              >
-                <div className="third-title tag-common-plot">主图标签样式</div>
-                <TagStyleComponent
-                  {...{
-                    param: labelParam,
-                    param_name: "labelParam",
-                    text_font: "main_label_font",
-                    text_size: "main_label_size",
-                    formValueChange: this.formValueChange,
-                    classType: "main-label-color",
-                    color_key: "main_label_color",
-                    style: { display: "none" },
-                    styleOther: { marginTop: "20px" }
-                  }}
-                />
-                <div className="third-title tag-common-plot">副图标签样式</div>
-                <TagStyleComponent
-                  {...{
-                    param: labelParam,
-                    param_name: "labelParam",
-                    text_font: "other_label_font",
-                    text_size: "other_label_size",
-                    formValueChange: this.formValueChange,
-                    classType: "other-label-color",
-                    color_key: "other_label_color",
-                    style: { display: "none" },
-                    styleOther: { marginTop: "20px" }
-                  }}
-                />
-              </CommonSetList>
-            </AdjustmentListContainer>
+                {PanelContainer(
+                  "标签设置",
+                  "labelParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <div className="third-title tag-common-plot">
+                      主图标签样式
+                    </div>
+                    <TagStyleComponent
+                      {...{
+                        param: labelParam,
+                        param_name: "labelParam",
+                        text_font: "main_label_font",
+                        text_size: "main_label_size",
+                        formValueChange: this.formValueChange,
+                        classType: "main-label-color",
+                        color_key: "main_label_color",
+                        style: { display: "none" },
+                        styleOther: { marginTop: "20px" }
+                      }}
+                    />
+                    <div className="third-title tag-common-plot">
+                      副图标签样式
+                    </div>
+                    <TagStyleComponent
+                      {...{
+                        param: labelParam,
+                        param_name: "labelParam",
+                        text_font: "other_label_font",
+                        text_size: "other_label_size",
+                        formValueChange: this.formValueChange,
+                        classType: "other-label-color",
+                        color_key: "other_label_color",
+                        style: { display: "none" },
+                        styleOther: { marginTop: "20px" }
+                      }}
+                    />
+                  </PanelList>
+                )}
+              </CollapseContainer>
+            </AdjustmentContainer>
           </div>
         </div>
       </div>

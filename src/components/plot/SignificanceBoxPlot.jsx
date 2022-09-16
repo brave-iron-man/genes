@@ -4,8 +4,10 @@ import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import ReconstructionMultipleUploadComponent from "../common/plotCommon/ReconstructionMultipleUploadComponent";
 import {
-  AdjustmentListContainer,
-  CommonSetList
+  CollapseContainer,
+  AdjustmentContainer,
+  PanelList,
+  PanelContainer
 } from "../common/plotCommon/AdjustmentContainer";
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
 import {
@@ -61,11 +63,7 @@ class SignificanceBoxPlot extends Component {
       columns2: [],
       data2: [],
       plot_file_path2: "",
-      chartState: false,
-      xaxisState: false,
-      yaxisState: false,
-      legendState: false,
-      panelState: false,
+      activeKey: [],
       chartParam: {
         color_tip: "seventh_color",
         color: "NPG"
@@ -223,14 +221,6 @@ class SignificanceBoxPlot extends Component {
   tabFn = index => {
     this.setState({
       tab: index
-    });
-  };
-
-  diagramFn = name => {
-    if (!getTokenFn() || !this.state.chartOpen) return false;
-    this.colorSelectWrap();
-    this.setState({
-      [name]: !this.state[name]
     });
   };
 
@@ -417,6 +407,17 @@ class SignificanceBoxPlot extends Component {
     }
   };
 
+  collapseChange = value => {
+    this.setState(
+      {
+        activeKey: value
+      },
+      () => {
+        this.colorSelectWrap();
+      }
+    );
+  };
+
   render() {
     const {
       tab,
@@ -434,14 +435,12 @@ class SignificanceBoxPlot extends Component {
       legendParam,
       panelParam,
       chartOpen,
-      chartState,
-      xaxisState,
-      yaxisState,
-      legendState,
-      panelState,
       updateState,
-      updateTxt
+      updateTxt,
+      activeKey
     } = this.state;
+    const panelState = getTokenFn() !== null && chartOpen ? false : true;
+
     return (
       <div className="plot">
         <div className="plot-content">
@@ -476,159 +475,151 @@ class SignificanceBoxPlot extends Component {
               data2={data2}
             />
 
-            <AdjustmentListContainer tab={tab}>
-              <CommonSetList
+            <AdjustmentContainer tab={tab}>
+              <CollapseContainer
                 {...{
-                  commonState: chartState,
-                  diagramFn: () => {
-                    this.diagramFn("chartState");
-                  },
-                  chartOpen: chartOpen,
-                  name: "图表设置"
+                  collapseChange: this.collapseChange,
+                  activeKey: activeKey
                 }}
               >
-                <ChartColorSelect
-                  {...{
-                    param: chartParam,
-                    param_name: "chartParam",
-                    name: "color_tip",
-                    formValueChange: this.formValueChange,
-                    selectList: colorsList
-                  }}
-                />
-              </CommonSetList>
+                {PanelContainer(
+                  "图表设置",
+                  "chartParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <ChartColorSelect
+                      {...{
+                        param: chartParam,
+                        param_name: "chartParam",
+                        name: "color_tip",
+                        formValueChange: this.formValueChange,
+                        selectList: colorsList
+                      }}
+                    />
+                  </PanelList>
+                )}
 
-              <CommonSetList
-                {...{
-                  commonState: xaxisState,
-                  diagramFn: () => {
-                    this.diagramFn("xaxisState");
-                  },
-                  chartOpen: chartOpen,
-                  name: "X轴设置"
-                }}
-              >
-                <TagStyleComponent
-                  {...{
-                    param: xaxisParam,
-                    param_name: "xaxisParam",
-                    text_font: "x_text_font",
-                    text_size: "x_text_size",
-                    formValueChange: this.formValueChange,
-                    classType: "xaxis-text-color",
-                    color_key: "x_text_color",
-                    font_list: font_list_image
-                  }}
-                />
-                <ChartSelectPlot
-                  {...{
-                    param: xaxisParam,
-                    param_name: "xaxisParam",
-                    name: "x_text_rotate",
-                    formValueChange: this.formValueChange,
-                    selectArr: ["0", "30", "45", "60", "90"],
-                    element_name: "角度",
-                    style: { paddingTop: 0 }
-                  }}
-                />
-              </CommonSetList>
+                {PanelContainer(
+                  "X轴设置",
+                  "xaxisParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <TagStyleComponent
+                      {...{
+                        param: xaxisParam,
+                        param_name: "xaxisParam",
+                        text_font: "x_text_font",
+                        text_size: "x_text_size",
+                        formValueChange: this.formValueChange,
+                        classType: "xaxis-text-color",
+                        color_key: "x_text_color",
+                        font_list: font_list_image
+                      }}
+                    />
+                    <ChartSelectPlot
+                      {...{
+                        param: xaxisParam,
+                        param_name: "xaxisParam",
+                        name: "x_text_rotate",
+                        formValueChange: this.formValueChange,
+                        selectArr: ["0", "30", "45", "60", "90"],
+                        element_name: "角度",
+                        style: { paddingTop: 0 }
+                      }}
+                    />
+                  </PanelList>
+                )}
 
-              <CommonSetList
-                {...{
-                  commonState: yaxisState,
-                  diagramFn: () => {
-                    this.diagramFn("yaxisState");
-                  },
-                  chartOpen: chartOpen,
-                  name: "Y轴设置"
-                }}
-              >
-                <TagStyleComponent
-                  {...{
-                    param: yaxisParam,
-                    param_name: "yaxisParam",
-                    text_font: "y_text_font",
-                    text_size: "y_text_size",
-                    formValueChange: this.formValueChange,
-                    classType: "yaxis-text-color",
-                    color_key: "y_text_color",
-                    font_list: font_list_image
-                  }}
-                />
-                <ChartSelectPlot
-                  {...{
-                    param: yaxisParam,
-                    param_name: "yaxisParam",
-                    name: "y_text_rotate",
-                    formValueChange: this.formValueChange,
-                    selectArr: ["0", "30", "45", "60", "90"],
-                    element_name: "角度",
-                    style: { paddingTop: 0 }
-                  }}
-                />
-              </CommonSetList>
+                {PanelContainer(
+                  "Y轴设置",
+                  "yaxisParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <TagStyleComponent
+                      {...{
+                        param: yaxisParam,
+                        param_name: "yaxisParam",
+                        text_font: "y_text_font",
+                        text_size: "y_text_size",
+                        formValueChange: this.formValueChange,
+                        classType: "yaxis-text-color",
+                        color_key: "y_text_color",
+                        font_list: font_list_image
+                      }}
+                    />
+                    <ChartSelectPlot
+                      {...{
+                        param: yaxisParam,
+                        param_name: "yaxisParam",
+                        name: "y_text_rotate",
+                        formValueChange: this.formValueChange,
+                        selectArr: ["0", "30", "45", "60", "90"],
+                        element_name: "角度",
+                        style: { paddingTop: 0 }
+                      }}
+                    />
+                  </PanelList>
+                )}
 
-              <CommonSetList
-                {...{
-                  commonState: legendState,
-                  diagramFn: () => {
-                    this.diagramFn("legendState");
-                  },
-                  chartOpen: chartOpen,
-                  name: "图例设置"
-                }}
-              >
-                <TextStyleComponent
-                  {...{
-                    param: legendParam,
-                    param_name: "legendParam",
-                    title: "legend_title",
-                    title_font: "legend_title_font",
-                    title_size: "legend_title_size",
-                    formValueChange: this.formValueChange,
-                    classType: "legend-color",
-                    color_key: "legend_title_color",
-                    font_list: font_list_image
-                  }}
-                />
-                <TagStyleComponent
-                  {...{
-                    param: legendParam,
-                    param_name: "legendParam",
-                    text_font: "legend_text_font",
-                    text_size: "legend_text_size",
-                    formValueChange: this.formValueChange,
-                    classType: "legend-text-color",
-                    color_key: "legend_text_color",
-                    font_list: font_list_image
-                  }}
-                />
-              </CommonSetList>
+                {PanelContainer(
+                  "图例设置",
+                  "legendParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <TextStyleComponent
+                      {...{
+                        param: legendParam,
+                        param_name: "legendParam",
+                        title: "legend_title",
+                        title_font: "legend_title_font",
+                        title_size: "legend_title_size",
+                        formValueChange: this.formValueChange,
+                        classType: "legend-color",
+                        color_key: "legend_title_color",
+                        font_list: font_list_image
+                      }}
+                    />
+                    <TagStyleComponent
+                      {...{
+                        param: legendParam,
+                        param_name: "legendParam",
+                        text_font: "legend_text_font",
+                        text_size: "legend_text_size",
+                        formValueChange: this.formValueChange,
+                        classType: "legend-text-color",
+                        color_key: "legend_text_color",
+                        font_list: font_list_image
+                      }}
+                    />
+                  </PanelList>
+                )}
 
-              <CommonSetList
-                {...{
-                  commonState: panelState,
-                  diagramFn: () => {
-                    this.diagramFn("panelState");
-                  },
-                  chartOpen: chartOpen,
-                  name: "面板设置"
-                }}
-              >
-                <TagStyleComponent
-                  {...{
-                    param: panelParam,
-                    param_name: "panelParam",
-                    text_font: "strip_title_font",
-                    text_size: "strip_title_size",
-                    formValueChange: this.formValueChange,
-                    classType: "panel-text-color",
-                    color_key: "strip_title_color",
-                    font_list: font_list_image
-                  }}
-                />
-              </CommonSetList>
-            </AdjustmentListContainer>
+                {PanelContainer(
+                  "面板设置",
+                  "panelParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <TagStyleComponent
+                      {...{
+                        param: panelParam,
+                        param_name: "panelParam",
+                        text_font: "strip_title_font",
+                        text_size: "strip_title_size",
+                        formValueChange: this.formValueChange,
+                        classType: "panel-text-color",
+                        color_key: "strip_title_color",
+                        font_list: font_list_image
+                      }}
+                    />
+                  </PanelList>
+                )}
+              </CollapseContainer>
+            </AdjustmentContainer>
             {tab === 1 && (
               <UpdateComponent
                 updateImg={this.updateImg}

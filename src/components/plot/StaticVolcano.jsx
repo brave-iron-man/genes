@@ -4,8 +4,10 @@ import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
 import {
-  AdjustmentListContainer,
-  CommonSetList
+  CollapseContainer,
+  AdjustmentContainer,
+  PanelList,
+  PanelContainer
 } from "../common/plotCommon/AdjustmentContainer";
 import { IconFont } from "../common/IconFontComponent";
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
@@ -52,13 +54,7 @@ class StaticVolcano extends Component {
       plot_file_path: "",
       download_obj: {},
       geneDetails: "",
-      chartState: false,
-      parameterState: false,
-      geneState: false,
-      themeState: false,
-      xaxisState: false,
-      yaxisState: false,
-      legendState: false,
+      activeKey: [],
       chartParam: {
         up_color: "#06A6F9",
         down_color: "#07CFA5",
@@ -159,43 +155,26 @@ class StaticVolcano extends Component {
           if (chartParam.hasOwnProperty(key)) {
             param.chartParam[key] = value;
           }
-        }
-        for (let key in resource.param_data) {
-          let value = resource.param_data[key];
           if (parameterParam.hasOwnProperty(key)) {
             param.parameterParam[key] = value;
           }
-        }
-        for (let key in resource.param_data) {
-          let value = resource.param_data[key];
           if (geneParam.hasOwnProperty(key)) {
             param.geneParam[key] = value;
           }
-        }
-        for (let key in resource.param_data) {
-          let value = resource.param_data[key];
           if (themeParam.hasOwnProperty(key)) {
             param.themeParam[key] = value;
           }
-        }
-        for (let key in resource.param_data) {
-          let value = resource.param_data[key];
           if (xaxisParam.hasOwnProperty(key)) {
             param.xaxisParam[key] = value;
           }
-        }
-        for (let key in resource.param_data) {
-          let value = resource.param_data[key];
           if (yaxisParam.hasOwnProperty(key)) {
             param.yaxisParam[key] = value;
           }
-        }
-        for (let key in resource.param_data) {
-          let value = resource.param_data[key];
           if (legendParam.hasOwnProperty(key)) {
             param.legendParam[key] = value;
           }
         }
+
         this.setState(
           {
             ...param,
@@ -247,16 +226,6 @@ class StaticVolcano extends Component {
   tabFn = index => {
     this.setState({
       tab: index
-    });
-  };
-
-  diagramFn = name => {
-    if (!getTokenFn() || !this.state.chartOpen) {
-      return false;
-    }
-    this.colorSelectWrap();
-    this.setState({
-      [name]: !this.state[name]
     });
   };
 
@@ -565,6 +534,17 @@ class StaticVolcano extends Component {
     this.forceUpdate();
   };
 
+  collapseChange = value => {
+    this.setState(
+      {
+        activeKey: value
+      },
+      () => {
+        this.colorSelectWrap();
+      }
+    );
+  };
+
   render() {
     const {
       tab,
@@ -581,16 +561,11 @@ class StaticVolcano extends Component {
       yaxisParam,
       legendParam,
       chartOpen,
-      chartState,
-      parameterState,
-      geneState,
-      themeState,
-      xaxisState,
-      yaxisState,
-      legendState,
+      activeKey,
       updateState,
       updateTxt
     } = this.state;
+    const panelState = getTokenFn() !== null && chartOpen ? false : true;
 
     return (
       <div className="plot">
@@ -633,322 +608,307 @@ class StaticVolcano extends Component {
               submitImg={this.submitImg}
               args={this.props.args}
             />
-            <AdjustmentListContainer tab={tab}>
-              <CommonSetList
+            <AdjustmentContainer tab={tab}>
+              <CollapseContainer
                 {...{
-                  commonState: chartState,
-                  diagramFn: () => {
-                    this.diagramFn("chartState");
-                  },
-                  chartOpen: chartOpen,
-                  name: "图表设置"
+                  collapseChange: this.collapseChange,
+                  activeKey: activeKey
                 }}
               >
-                <ColorColpickComponent
-                  {...{
-                    classType: "up-color",
-                    colpick_color: chartParam.up_color,
-                    title: "上调基因"
-                  }}
-                />
-                <ColorColpickComponent
-                  {...{
-                    classType: "down-color",
-                    colpick_color: chartParam.down_color,
-                    title: "下调基因"
-                  }}
-                />
-                <ColorColpickComponent
-                  {...{
-                    classType: "nodiff-color",
-                    colpick_color: chartParam.nodiff_color,
-                    title: "无差异基因"
-                  }}
-                />
-                <ChartInputNumberPlot
-                  {...{
-                    param: chartParam,
-                    param_name: "chartParam",
-                    name: "dotsize",
-                    element_name: "点大小",
-                    max: 3.2,
-                    min: 0.4,
-                    step: 0.1,
-                    formValueChange: this.formValueChange,
-                    placeholder: "默认值2，取值范围[0.4,3.2]"
-                  }}
-                />
-                <ChartInputNumberPlot
-                  {...{
-                    param: chartParam,
-                    param_name: "chartParam",
-                    name: "ylimit",
-                    element_name: "Y轴限度",
-                    formValueChange: this.formValueChange
-                  }}
-                />
-                <ChartInputNumberPlot
-                  {...{
-                    param: chartParam,
-                    param_name: "chartParam",
-                    name: "width",
-                    element_name: "图片宽度",
-                    max: 12,
-                    min: 5,
-                    step: 1,
-                    formValueChange: this.formValueChange,
-                    placeholder: "默认值7，取值范围[5,12]"
-                  }}
-                />
-                <ChartInputNumberPlot
-                  {...{
-                    param: chartParam,
-                    param_name: "chartParam",
-                    name: "height",
-                    element_name: "图片高度",
-                    // max: 12,
-                    // min: 5,
-                    step: 1,
-                    formValueChange: this.formValueChange,
-                    placeholder: "默认值5，取值范围[5,12]"
-                  }}
-                />
-              </CommonSetList>
-
-              <CommonSetList
-                {...{
-                  commonState: parameterState,
-                  diagramFn: () => {
-                    this.diagramFn("parameterState");
-                  },
-                  chartOpen: chartOpen,
-                  name: "参数设置"
-                }}
-              >
-                <ChartInputNumberPlot
-                  {...{
-                    param: parameterParam,
-                    param_name: "parameterParam",
-                    name: "FC",
-                    element_name: "差异倍数",
-                    max: 100,
-                    min: 1,
-                    step: 1,
-                    formValueChange: this.formValueChange,
-                    placeholder: "默认值2，取值范围[1,100]"
-                  }}
-                />
-                <ChartInputNumberPlot
-                  {...{
-                    param: parameterParam,
-                    param_name: "parameterParam",
-                    name: "sigLevel",
-                    element_name: "显著性水平",
-                    max: 1,
-                    min: 0,
-                    step: 0.01,
-                    formValueChange: this.formValueChange,
-                    placeholder: "默认值0.05，取值范围[0,1]"
-                  }}
-                />
-              </CommonSetList>
-
-              <CommonSetList
-                {...{
-                  commonState: geneState,
-                  diagramFn: () => {
-                    this.diagramFn("geneState");
-                  },
-                  chartOpen: chartOpen,
-                  name: "标记基因"
-                }}
-              >
-                <div className="chart-style cancel-border-bottom chart-common-plot">
-                  <div className="chart-color-item1 new-chart-title">
-                    选择基因
-                  </div>
-
-                  <Input
-                    value={this.state.geneDetails}
-                    onChange={this.inputGene}
-                    placeholder="请输入要标记的基因"
-                    className="chart-color-select new-right-element"
-                  />
-
-                  <div onClick={this.addGene}>
-                    <IconFont
-                      icon="icon-add_group"
-                      style={{
-                        fontSize: "25px",
-                        marginLeft: "10px",
-                        cursor: "pointer"
+                {PanelContainer(
+                  "图表设置",
+                  "chartParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <ColorColpickComponent
+                      {...{
+                        classType: "up-color",
+                        colpick_color: chartParam.up_color,
+                        title: "上调基因"
                       }}
                     />
-                  </div>
-                </div>
+                    <ColorColpickComponent
+                      {...{
+                        classType: "down-color",
+                        colpick_color: chartParam.down_color,
+                        title: "下调基因"
+                      }}
+                    />
+                    <ColorColpickComponent
+                      {...{
+                        classType: "nodiff-color",
+                        colpick_color: chartParam.nodiff_color,
+                        title: "无差异基因"
+                      }}
+                    />
+                    <ChartInputNumberPlot
+                      {...{
+                        param: chartParam,
+                        param_name: "chartParam",
+                        name: "dotsize",
+                        element_name: "点大小",
+                        max: 3.2,
+                        min: 0.4,
+                        step: 0.1,
+                        formValueChange: this.formValueChange,
+                        placeholder: "默认值2，取值范围[0.4,3.2]"
+                      }}
+                    />
+                    <ChartInputNumberPlot
+                      {...{
+                        param: chartParam,
+                        param_name: "chartParam",
+                        name: "ylimit",
+                        element_name: "Y轴限度",
+                        formValueChange: this.formValueChange
+                      }}
+                    />
+                    <ChartInputNumberPlot
+                      {...{
+                        param: chartParam,
+                        param_name: "chartParam",
+                        name: "width",
+                        element_name: "图片宽度",
+                        max: 12,
+                        min: 5,
+                        step: 1,
+                        formValueChange: this.formValueChange,
+                        placeholder: "默认值7，取值范围[5,12]"
+                      }}
+                    />
+                    <ChartInputNumberPlot
+                      {...{
+                        param: chartParam,
+                        param_name: "chartParam",
+                        name: "height",
+                        element_name: "图片高度",
+                        // max: 12,
+                        // min: 5,
+                        step: 1,
+                        formValueChange: this.formValueChange,
+                        placeholder: "默认值5，取值范围[5,12]"
+                      }}
+                    />
+                  </PanelList>
+                )}
 
-                <div className="chart-style cancel-border-bottom chart-common-plot">
-                  <div
-                    className="chart-color-item1 new-chart-title"
-                    style={{ top: "-75px", position: "relative" }}
-                  >
-                    标记基因
-                  </div>
-                  <div className="right-gene-list-container">
-                    {geneParam.genelist.length > 0 &&
-                      geneParam.genelist.split(",").map((item, index) => {
-                        return (
-                          <div key={item}>
-                            <span>{item}</span>
-                            <span
-                              onClick={() => {
-                                this.deleteClick(index);
-                              }}
-                            >
-                              <IconFont icon="icon-delete" />
-                            </span>
-                          </div>
-                        );
-                      })}
-                  </div>
-                </div>
-                <TagStyleComponent
-                  {...{
-                    param: geneParam,
-                    param_name: "geneParam",
-                    text_font: "listfont",
-                    text_size: "listsize",
-                    formValueChange: this.formValueChange,
-                    classType: "list-color",
-                    color_key: "listcolor",
-                    fontsize_list: fontsize_list
-                  }}
-                />
-              </CommonSetList>
+                {PanelContainer(
+                  "参数调整",
+                  "parameterParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <ChartInputNumberPlot
+                      {...{
+                        param: parameterParam,
+                        param_name: "parameterParam",
+                        name: "FC",
+                        element_name: "差异倍数",
+                        max: 100,
+                        min: 1,
+                        step: 1,
+                        formValueChange: this.formValueChange,
+                        placeholder: "默认值2，取值范围[1,100]"
+                      }}
+                    />
+                    <ChartInputNumberPlot
+                      {...{
+                        param: parameterParam,
+                        param_name: "parameterParam",
+                        name: "sigLevel",
+                        element_name: "显著性水平",
+                        max: 1,
+                        min: 0,
+                        step: 0.01,
+                        formValueChange: this.formValueChange,
+                        placeholder: "默认值0.05，取值范围[0,1]"
+                      }}
+                    />
+                  </PanelList>
+                )}
 
-              <CommonSetList
-                {...{
-                  commonState: themeState,
-                  diagramFn: () => {
-                    this.diagramFn("themeState");
-                  },
-                  chartOpen: chartOpen,
-                  name: "主标题设置"
-                }}
-              >
-                <TextStyleComponent
-                  {...{
-                    param: themeParam,
-                    param_name: "themeParam",
-                    title: "title",
-                    title_font: "titlefont",
-                    title_size: "titlesize",
-                    formValueChange: this.formValueChange,
-                    classType: "title-color",
-                    color_key: "titlecolor",
-                    fontsize_list: fontsize_list
-                  }}
-                />
-              </CommonSetList>
+                {PanelContainer(
+                  "标记基因",
+                  "geneParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <div className="chart-style cancel-border-bottom chart-common-plot">
+                      <div className="chart-color-item1 new-chart-title">
+                        选择基因
+                      </div>
 
-              <CommonSetList
-                {...{
-                  commonState: xaxisState,
-                  diagramFn: () => {
-                    this.diagramFn("xaxisState");
-                  },
-                  chartOpen: chartOpen,
-                  name: "X轴设置"
-                }}
-              >
-                <TextStyleComponent
-                  {...{
-                    param: xaxisParam,
-                    param_name: "xaxisParam",
-                    title: "xtitle",
-                    title_font: "xtitlefont",
-                    title_size: "xtitlesize",
-                    formValueChange: this.formValueChange,
-                    classType: "x-title-color",
-                    color_key: "xtitlecolor",
-                    fontsize_list: fontsize_list
-                  }}
-                />
-                <TagStyleComponent
-                  {...{
-                    param: xaxisParam,
-                    param_name: "xaxisParam",
-                    text_font: "xtextfont",
-                    text_size: "xtextsize",
-                    formValueChange: this.formValueChange,
-                    classType: "x-text-color",
-                    color_key: "xtextcolor",
-                    fontsize_list: fontsize_list
-                  }}
-                />
-              </CommonSetList>
+                      <Input
+                        value={this.state.geneDetails}
+                        onChange={this.inputGene}
+                        placeholder="请输入要标记的基因"
+                        className="chart-color-select new-right-element"
+                      />
 
-              <CommonSetList
-                {...{
-                  commonState: yaxisState,
-                  diagramFn: () => {
-                    this.diagramFn("yaxisState");
-                  },
-                  chartOpen: chartOpen,
-                  name: "Y轴设置"
-                }}
-              >
-                <TextStyleComponent
-                  {...{
-                    param: yaxisParam,
-                    param_name: "yaxisParam",
-                    title: "ytitle",
-                    title_font: "ytitlefont",
-                    title_size: "ytitlesize",
-                    formValueChange: this.formValueChange,
-                    classType: "y-title-color",
-                    color_key: "ytitlecolor",
-                    fontsize_list: fontsize_list
-                  }}
-                />
-                <TagStyleComponent
-                  {...{
-                    param: yaxisParam,
-                    param_name: "yaxisParam",
-                    text_font: "ytextfont",
-                    text_size: "ytextsize",
-                    formValueChange: this.formValueChange,
-                    classType: "y-text-color",
-                    color_key: "ytextcolor",
-                    fontsize_list: fontsize_list
-                  }}
-                />
-              </CommonSetList>
+                      <div onClick={this.addGene}>
+                        <IconFont
+                          icon="icon-add_group"
+                          style={{
+                            fontSize: "25px",
+                            marginLeft: "10px",
+                            cursor: "pointer"
+                          }}
+                        />
+                      </div>
+                    </div>
+                    <div className="chart-style cancel-border-bottom chart-common-plot">
+                      <div
+                        className="chart-color-item1 new-chart-title"
+                        style={{ top: "-75px", position: "relative" }}
+                      >
+                        标记基因
+                      </div>
+                      <div className="right-gene-list-container">
+                        {geneParam.genelist.length > 0 &&
+                          geneParam.genelist.split(",").map((item, index) => {
+                            return (
+                              <div key={item}>
+                                <span>{item}</span>
+                                <span
+                                  onClick={() => {
+                                    this.deleteClick(index);
+                                  }}
+                                >
+                                  <IconFont icon="icon-delete" />
+                                </span>
+                              </div>
+                            );
+                          })}
+                      </div>
+                    </div>
+                    <TagStyleComponent
+                      {...{
+                        param: geneParam,
+                        param_name: "geneParam",
+                        text_font: "listfont",
+                        text_size: "listsize",
+                        formValueChange: this.formValueChange,
+                        classType: "list-color",
+                        color_key: "listcolor",
+                        fontsize_list: fontsize_list
+                      }}
+                    />
+                  </PanelList>
+                )}
 
-              <CommonSetList
-                {...{
-                  commonState: legendState,
-                  diagramFn: () => {
-                    this.diagramFn("legendState");
-                  },
-                  chartOpen: chartOpen,
-                  name: "图例设置"
-                }}
-              >
-                <TagStyleComponent
-                  {...{
-                    param: legendParam,
-                    param_name: "legendParam",
-                    text_font: "legendtextfont",
-                    text_size: "legendtextsize",
-                    formValueChange: this.formValueChange,
-                    classType: "legend-text-color",
-                    color_key: "legendtextcolor",
-                    fontsize_list: fontsize_list
-                  }}
-                />
-              </CommonSetList>
-            </AdjustmentListContainer>
+                {PanelContainer(
+                  "主标题设置",
+                  "themeParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <TextStyleComponent
+                      {...{
+                        param: themeParam,
+                        param_name: "themeParam",
+                        title: "title",
+                        title_font: "titlefont",
+                        title_size: "titlesize",
+                        formValueChange: this.formValueChange,
+                        classType: "title-color",
+                        color_key: "titlecolor",
+                        fontsize_list: fontsize_list
+                      }}
+                    />
+                  </PanelList>
+                )}
+
+                {PanelContainer(
+                  "X轴设置",
+                  "xaxisParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <TextStyleComponent
+                      {...{
+                        param: xaxisParam,
+                        param_name: "xaxisParam",
+                        title: "xtitle",
+                        title_font: "xtitlefont",
+                        title_size: "xtitlesize",
+                        formValueChange: this.formValueChange,
+                        classType: "x-title-color",
+                        color_key: "xtitlecolor",
+                        fontsize_list: fontsize_list
+                      }}
+                    />
+                    <TagStyleComponent
+                      {...{
+                        param: xaxisParam,
+                        param_name: "xaxisParam",
+                        text_font: "xtextfont",
+                        text_size: "xtextsize",
+                        formValueChange: this.formValueChange,
+                        classType: "x-text-color",
+                        color_key: "xtextcolor",
+                        fontsize_list: fontsize_list
+                      }}
+                    />
+                  </PanelList>
+                )}
+
+                {PanelContainer(
+                  "Y轴设置",
+                  "yaxisParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <TextStyleComponent
+                      {...{
+                        param: yaxisParam,
+                        param_name: "yaxisParam",
+                        title: "ytitle",
+                        title_font: "ytitlefont",
+                        title_size: "ytitlesize",
+                        formValueChange: this.formValueChange,
+                        classType: "y-title-color",
+                        color_key: "ytitlecolor",
+                        fontsize_list: fontsize_list
+                      }}
+                    />
+                    <TagStyleComponent
+                      {...{
+                        param: yaxisParam,
+                        param_name: "yaxisParam",
+                        text_font: "ytextfont",
+                        text_size: "ytextsize",
+                        formValueChange: this.formValueChange,
+                        classType: "y-text-color",
+                        color_key: "ytextcolor",
+                        fontsize_list: fontsize_list
+                      }}
+                    />
+                  </PanelList>
+                )}
+
+                {PanelContainer(
+                  "图例设置",
+                  "legendParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <TagStyleComponent
+                      {...{
+                        param: legendParam,
+                        param_name: "legendParam",
+                        text_font: "legendtextfont",
+                        text_size: "legendtextsize",
+                        formValueChange: this.formValueChange,
+                        classType: "legend-text-color",
+                        color_key: "legendtextcolor",
+                        fontsize_list: fontsize_list
+                      }}
+                    />
+                  </PanelList>
+                )}
+              </CollapseContainer>
+            </AdjustmentContainer>
             {tab === 1 && (
               <UpdateComponent
                 updateImg={this.updateImg}

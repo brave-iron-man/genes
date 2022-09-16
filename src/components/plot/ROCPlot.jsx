@@ -4,8 +4,10 @@ import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
 import {
-  AdjustmentListContainer,
-  CommonSetList
+  CollapseContainer,
+  AdjustmentContainer,
+  PanelList,
+  PanelContainer
 } from "../common/plotCommon/AdjustmentContainer";
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
 import {
@@ -131,13 +133,7 @@ class ROCPlot extends Component {
       data: [],
       plot_file_path: "",
       download_obj: {},
-      chartState: false,
-      ROCState: false,
-      CiState: false,
-      themeState: false,
-      xaxisState: false,
-      yaxisState: false,
-      legendState: false,
+      activeKey: [],
       chartParam: {
         color_map: "Set2",
         theme: "theme_classic",
@@ -236,48 +232,32 @@ class ROCPlot extends Component {
         download_obj.pdf = resource.plot_data.pdf;
         download_obj.png = resource.plot_data.png;
         download_obj.svg = resource.plot_data.svg;
+
         for (let key in resource.param_data) {
           let value = resource.param_data[key];
           if (chartParam.hasOwnProperty(key)) {
             param.chartParam[key] = value;
           }
-        }
-        for (let key in resource.param_data) {
-          let value = resource.param_data[key];
           if (ROCParam.hasOwnProperty(key)) {
             param.ROCParam[key] = value;
           }
-        }
-        for (let key in resource.param_data) {
-          let value = resource.param_data[key];
           if (CiParam.hasOwnProperty(key)) {
             param.CiParam[key] = value;
           }
-        }
-        for (let key in resource.param_data) {
-          let value = resource.param_data[key];
           if (themeParam.hasOwnProperty(key)) {
             param.themeParam[key] = value;
           }
-        }
-        for (let key in resource.param_data) {
-          let value = resource.param_data[key];
           if (xaxisParam.hasOwnProperty(key)) {
             param.xaxisParam[key] = value;
           }
-        }
-        for (let key in resource.param_data) {
-          let value = resource.param_data[key];
           if (yaxisParam.hasOwnProperty(key)) {
             param.yaxisParam[key] = value;
           }
-        }
-        for (let key in resource.param_data) {
-          let value = resource.param_data[key];
           if (legendParam.hasOwnProperty(key)) {
             param.legendParam[key] = value;
           }
         }
+
         this.setState(
           {
             ...param,
@@ -330,16 +310,6 @@ class ROCPlot extends Component {
   tabFn = index => {
     this.setState({
       tab: index
-    });
-  };
-
-  diagramFn = name => {
-    if (!getTokenFn() || !this.state.chartOpen) {
-      return false;
-    }
-    this.colorSelectWrap();
-    this.setState({
-      [name]: !this.state[name]
     });
   };
 
@@ -527,6 +497,17 @@ class ROCPlot extends Component {
     }
   };
 
+  collapseChange = value => {
+    this.setState(
+      {
+        activeKey: value
+      },
+      () => {
+        this.colorSelectWrap();
+      }
+    );
+  };
+
   render() {
     const {
       tab,
@@ -543,16 +524,11 @@ class ROCPlot extends Component {
       yaxisParam,
       legendParam,
       chartOpen,
-      chartState,
-      CiState,
-      ROCState,
-      themeState,
-      xaxisState,
-      yaxisState,
-      legendState,
+      activeKey,
       updateState,
       updateTxt
     } = this.state;
+    const panelState = getTokenFn() !== null && chartOpen ? false : true;
 
     return (
       <div className="plot">
@@ -595,413 +571,401 @@ class ROCPlot extends Component {
               submitImg={this.submitImg}
               args={this.props.args}
             />
-            <AdjustmentListContainer tab={tab}>
-              <CommonSetList
+            <AdjustmentContainer tab={tab}>
+              <CollapseContainer
                 {...{
-                  commonState: chartState,
-                  diagramFn: () => {
-                    this.diagramFn("chartState");
-                  },
-                  chartOpen: chartOpen,
-                  name: "图表设置"
+                  collapseChange: this.collapseChange,
+                  activeKey: activeKey
                 }}
               >
-                <div className="chart-color cancel-border-bottom">
-                  <div className="chart-color-item1 new-chart-title">
-                    图表颜色
-                  </div>
-                  <Select
-                    value={chartParam.color_map}
-                    className="chart-color-select new-right-element"
-                    onChange={value =>
-                      this.formValueChange(value, "color_map", "chartParam")
-                    }
-                  >
-                    <OptGroup label="离散型">
-                      {dispersedColor.map((item, index) => {
-                        return (
-                          <Option key={index} value={item.name}>
-                            <div className="select-icon-column">
-                              <IconFontSymbol icon={item.icon} />
-                              <span>{item.name}</span>
-                            </div>
-                          </Option>
-                        );
-                      })}
-                    </OptGroup>
-                    <OptGroup label="渐变型">
-                      {gradualColor.map((item, index) => {
-                        return (
-                          <Option key={index} value={item.name}>
-                            <div className="select-icon-column">
-                              <IconFontSymbol icon={item.icon} />
-                              <span>{item.name}</span>
-                            </div>
-                          </Option>
-                        );
-                      })}
-                    </OptGroup>
-                  </Select>
-                </div>
-                <ChartSelectPlotType
-                  {...{
-                    imageTypeArr: imageTypeArr,
-                    name: "theme",
-                    param: chartParam,
-                    param_name: "chartParam",
-                    formValueChange: this.formValueChange
-                  }}
-                />
-                <ChartCheckComponent
-                  {...{
-                    param_name: "chartParam",
-                    name: "show_guides",
-                    param: chartParam,
-                    element_name: "图表样式",
-                    check_name: "显示参考线",
-                    formValueChange: this.formValueChange,
-                    style: { marginTop: "15px" }
-                  }}
-                />
-                <ChartSelectPlot
-                  {...{
-                    param: chartParam,
-                    param_name: "chartParam",
-                    name: "smooth_curve",
-                    element_name: "平滑曲线",
-                    selectArr: [
-                      { name: "不平滑", value: "none" },
-                      { name: "S-G滤波器", value: "sg_filter" },
-                      { name: "贝塞尔", value: "bezier" },
-                      { name: "高阶贝塞尔", value: "n_bezier" }
-                    ],
-                    formValueChange: this.formValueChange
-                  }}
-                />
-                {chartParam.smooth_curve !== "none" && (
-                  <ChartRadioComponent
-                    {...{
-                      name: "smooth_guides",
-                      param: chartParam,
-                      param_name: "chartParam",
-                      element_name: "真实数据",
-                      radioArr: [
-                        { name: "显示", value: true },
-                        { name: "隐藏", value: false }
-                      ],
-                      formValueChange: this.formValueChange
-                    }}
-                  />
-                )}
-                <ChartRadioComponent
-                  {...{
-                    name: "coordinate",
-                    param: chartParam,
-                    param_name: "chartParam",
-                    element_name: "坐标系统",
-                    className: "other-class-radio",
-                    radioArr: [
-                      { name: "敏感性-特异性", value: "sen" },
-                      { name: "真阳性-假阳性", value: "tpr" }
-                    ],
-                    formValueChange: this.formValueChange,
-                    style: { marginTop: "20px" }
-                  }}
-                />
-              </CommonSetList>
-              <CommonSetList
-                {...{
-                  commonState: ROCState,
-                  diagramFn: () => {
-                    this.diagramFn("ROCState");
-                  },
-                  chartOpen: chartOpen,
-                  name: "ROC曲线设置"
-                }}
-              >
-                <ChartSliderInputPlot
-                  {...{
-                    param: ROCParam,
-                    param_name: "ROCParam",
-                    name: "line_width",
-                    element_name: "线条粗细",
-                    formValueChange: this.formValueChange,
-                    min: 1,
-                    max: 10,
-                    step: 1
-                  }}
-                />
-                <ChartSelectPlot
-                  {...{
-                    param: ROCParam,
-                    param_name: "ROCParam",
-                    name: "line_style",
-                    element_name: "线条样式",
-                    selectArr: lineShapeArr,
-                    formValueChange: this.formValueChange
-                  }}
-                />
-              </CommonSetList>
-
-              <CommonSetList
-                {...{
-                  commonState: CiState,
-                  diagramFn: () => {
-                    this.diagramFn("CiState");
-                  },
-                  chartOpen: chartOpen,
-                  name: "置信度设置"
-                }}
-              >
-                <ChartRadioComponent
-                  {...{
-                    name: "ci",
-                    param: CiParam,
-                    param_name: "CiParam",
-                    element_name: "置信度",
-                    radioArr: [
-                      { name: "无", value: "none" },
-                      { name: "0.95", value: 95 },
-                      { name: "0.99", value: 99 }
-                    ],
-                    formValueChange: this.formValueChange
-                  }}
-                />
-                <ChartSelectPlotType
-                  {...{
-                    imageTypeArr: imageTypeArr2,
-                    name: "type",
-                    param: CiParam,
-                    param_name: "CiParam",
-                    element_name: "类型",
-                    formValueChange: this.formValueChange
-                  }}
-                />
-                {CiParam.type == "shape" ? (
-                  <div>
-                    <ColorColpickComponent
+                {PanelContainer(
+                  "图表设置",
+                  "chartParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <div className="chart-color cancel-border-bottom">
+                      <div className="chart-color-item1 new-chart-title">
+                        图表颜色
+                      </div>
+                      <Select
+                        value={chartParam.color_map}
+                        className="chart-color-select new-right-element"
+                        onChange={value =>
+                          this.formValueChange(value, "color_map", "chartParam")
+                        }
+                      >
+                        <OptGroup label="离散型">
+                          {dispersedColor.map((item, index) => {
+                            return (
+                              <Option key={index} value={item.name}>
+                                <div className="select-icon-column">
+                                  <IconFontSymbol icon={item.icon} />
+                                  <span>{item.name}</span>
+                                </div>
+                              </Option>
+                            );
+                          })}
+                        </OptGroup>
+                        <OptGroup label="渐变型">
+                          {gradualColor.map((item, index) => {
+                            return (
+                              <Option key={index} value={item.name}>
+                                <div className="select-icon-column">
+                                  <IconFontSymbol icon={item.icon} />
+                                  <span>{item.name}</span>
+                                </div>
+                              </Option>
+                            );
+                          })}
+                        </OptGroup>
+                      </Select>
+                    </div>
+                    <ChartSelectPlotType
                       {...{
-                        classType: "shape-fill-color",
-                        colpick_color: CiParam.shape_fill_color,
-                        title: "填充色",
+                        imageTypeArr: imageTypeArr,
+                        name: "theme",
+                        param: chartParam,
+                        param_name: "chartParam",
+                        formValueChange: this.formValueChange
+                      }}
+                    />
+                    <ChartCheckComponent
+                      {...{
+                        param_name: "chartParam",
+                        name: "show_guides",
+                        param: chartParam,
+                        element_name: "图表样式",
+                        check_name: "显示参考线",
+                        formValueChange: this.formValueChange,
                         style: { marginTop: "15px" }
                       }}
                     />
-                    <ColorColpickComponent
+                    <ChartSelectPlot
                       {...{
-                        classType: "shape-border-color",
-                        colpick_color: CiParam.shape_border_color,
-                        title: "边缘线颜色"
+                        param: chartParam,
+                        param_name: "chartParam",
+                        name: "smooth_curve",
+                        element_name: "平滑曲线",
+                        selectArr: [
+                          { name: "不平滑", value: "none" },
+                          { name: "S-G滤波器", value: "sg_filter" },
+                          { name: "贝塞尔", value: "bezier" },
+                          { name: "高阶贝塞尔", value: "n_bezier" }
+                        ],
+                        formValueChange: this.formValueChange
                       }}
                     />
+                    {chartParam.smooth_curve !== "none" && (
+                      <ChartRadioComponent
+                        {...{
+                          name: "smooth_guides",
+                          param: chartParam,
+                          param_name: "chartParam",
+                          element_name: "真实数据",
+                          radioArr: [
+                            { name: "显示", value: true },
+                            { name: "隐藏", value: false }
+                          ],
+                          formValueChange: this.formValueChange
+                        }}
+                      />
+                    )}
+                    <ChartRadioComponent
+                      {...{
+                        name: "coordinate",
+                        param: chartParam,
+                        param_name: "chartParam",
+                        element_name: "坐标系统",
+                        className: "other-class-radio",
+                        radioArr: [
+                          { name: "敏感性-特异性", value: "sen" },
+                          { name: "真阳性-假阳性", value: "tpr" }
+                        ],
+                        formValueChange: this.formValueChange,
+                        style: { marginTop: "20px" }
+                      }}
+                    />
+                  </PanelList>
+                )}
+
+                {PanelContainer(
+                  "ROC曲线设置",
+                  "RocParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
                     <ChartSliderInputPlot
                       {...{
-                        param: CiParam,
-                        param_name: "CiParam",
-                        name: "shape_border_width",
-                        element_name: "边缘线粗细",
+                        param: ROCParam,
+                        param_name: "ROCParam",
+                        name: "line_width",
+                        element_name: "线条粗细",
                         formValueChange: this.formValueChange,
                         min: 1,
                         max: 10,
                         step: 1
                       }}
                     />
-                  </div>
-                ) : (
-                  <div>
                     <ChartSelectPlot
                       {...{
-                        param: CiParam,
-                        param_name: "CiParam",
-                        name: "error_frequence",
-                        element_name: "抽样频率",
-                        selectArr: [5, 10, 20],
-                        formValueChange: this.formValueChange,
-                        style: { marginTop: "15px" }
+                        param: ROCParam,
+                        param_name: "ROCParam",
+                        name: "line_style",
+                        element_name: "线条样式",
+                        selectArr: lineShapeArr,
+                        formValueChange: this.formValueChange
                       }}
                     />
-                    <ChartSliderInputPlot
-                      {...{
-                        param: CiParam,
-                        param_name: "CiParam",
-                        name: "eline_width",
-                        element_name: "线条粗细",
-                        formValueChange: this.formValueChange,
-                        min: 1,
-                        max: 5,
-                        step: 1
-                      }}
-                    />
-                    <ChartSliderInputPlot
-                      {...{
-                        param: CiParam,
-                        param_name: "CiParam",
-                        name: "capthick",
-                        element_name: "帽子厚度",
-                        formValueChange: this.formValueChange,
-                        min: 0,
-                        max: 5,
-                        step: 1
-                      }}
-                    />
-                    <ChartSliderInputPlot
-                      {...{
-                        param: CiParam,
-                        param_name: "CiParam",
-                        name: "capsize",
-                        element_name: "帽子宽度",
-                        formValueChange: this.formValueChange,
-                        min: 0,
-                        max: 5,
-                        step: 1
-                      }}
-                    />
-                  </div>
+                  </PanelList>
                 )}
-              </CommonSetList>
-              <CommonSetList
-                {...{
-                  commonState: themeState,
-                  diagramFn: () => {
-                    this.diagramFn("themeState");
-                  },
-                  chartOpen: chartOpen,
-                  name: "主标题设置"
-                }}
-              >
-                <TextStyleComponent
-                  {...{
-                    param: themeParam,
-                    param_name: "themeParam",
-                    title: "title_t",
-                    title_font: "title_family",
-                    title_size: "title_fontsize",
-                    formValueChange: this.formValueChange,
-                    classType: "title-fontcolor",
-                    color_key: "title_color",
-                    fontsize_list: fontsize_list
-                  }}
-                />
-              </CommonSetList>
 
-              <CommonSetList
-                {...{
-                  commonState: xaxisState,
-                  diagramFn: () => {
-                    this.diagramFn("xaxisState");
-                  },
-                  chartOpen: chartOpen,
-                  name: "X轴设置"
-                }}
-              >
-                <TextStyleComponent
-                  {...{
-                    param: xaxisParam,
-                    param_name: "xaxisParam",
-                    title: "x_label_xlabel",
-                    title_font: "x_label_family",
-                    title_size: "x_label_fontsize",
-                    formValueChange: this.formValueChange,
-                    classType: "x-label-fontcolor",
-                    color_key: "x_label_color",
-                    fontsize_list: fontsize_list
-                  }}
-                />
-                <div className="third-title tag-common-plot">标签样式</div>
-                <ChartSelectPlot
-                  {...{
-                    param: xaxisParam,
-                    param_name: "xaxisParam",
-                    name: "x_ticks_labelsize",
-                    element_name: "字体大小",
-                    selectArr: fontsize_list,
-                    formValueChange: this.formValueChange
-                  }}
-                />
-                <ColorColpickComponent
-                  {...{
-                    classType: "x-ticks-color",
-                    colpick_color: xaxisParam.x_ticks_labelcolor,
-                    title: "字体颜色"
-                  }}
-                />
-              </CommonSetList>
+                {PanelContainer(
+                  "置信度设置",
+                  "CiParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <ChartRadioComponent
+                      {...{
+                        name: "ci",
+                        param: CiParam,
+                        param_name: "CiParam",
+                        element_name: "置信度",
+                        radioArr: [
+                          { name: "无", value: "none" },
+                          { name: "0.95", value: 95 },
+                          { name: "0.99", value: 99 }
+                        ],
+                        formValueChange: this.formValueChange
+                      }}
+                    />
+                    <ChartSelectPlotType
+                      {...{
+                        imageTypeArr: imageTypeArr2,
+                        name: "type",
+                        param: CiParam,
+                        param_name: "CiParam",
+                        element_name: "类型",
+                        formValueChange: this.formValueChange
+                      }}
+                    />
+                    {CiParam.type == "shape" ? (
+                      <div>
+                        <ColorColpickComponent
+                          {...{
+                            classType: "shape-fill-color",
+                            colpick_color: CiParam.shape_fill_color,
+                            title: "填充色",
+                            style: { marginTop: "15px" }
+                          }}
+                        />
+                        <ColorColpickComponent
+                          {...{
+                            classType: "shape-border-color",
+                            colpick_color: CiParam.shape_border_color,
+                            title: "边缘线颜色"
+                          }}
+                        />
+                        <ChartSliderInputPlot
+                          {...{
+                            param: CiParam,
+                            param_name: "CiParam",
+                            name: "shape_border_width",
+                            element_name: "边缘线粗细",
+                            formValueChange: this.formValueChange,
+                            min: 1,
+                            max: 10,
+                            step: 1
+                          }}
+                        />
+                      </div>
+                    ) : (
+                      <div>
+                        <ChartSelectPlot
+                          {...{
+                            param: CiParam,
+                            param_name: "CiParam",
+                            name: "error_frequence",
+                            element_name: "抽样频率",
+                            selectArr: [5, 10, 20],
+                            formValueChange: this.formValueChange,
+                            style: { marginTop: "15px" }
+                          }}
+                        />
+                        <ChartSliderInputPlot
+                          {...{
+                            param: CiParam,
+                            param_name: "CiParam",
+                            name: "eline_width",
+                            element_name: "线条粗细",
+                            formValueChange: this.formValueChange,
+                            min: 1,
+                            max: 5,
+                            step: 1
+                          }}
+                        />
+                        <ChartSliderInputPlot
+                          {...{
+                            param: CiParam,
+                            param_name: "CiParam",
+                            name: "capthick",
+                            element_name: "帽子厚度",
+                            formValueChange: this.formValueChange,
+                            min: 0,
+                            max: 5,
+                            step: 1
+                          }}
+                        />
+                        <ChartSliderInputPlot
+                          {...{
+                            param: CiParam,
+                            param_name: "CiParam",
+                            name: "capsize",
+                            element_name: "帽子宽度",
+                            formValueChange: this.formValueChange,
+                            min: 0,
+                            max: 5,
+                            step: 1
+                          }}
+                        />
+                      </div>
+                    )}
+                  </PanelList>
+                )}
 
-              <CommonSetList
-                {...{
-                  commonState: yaxisState,
-                  diagramFn: () => {
-                    this.diagramFn("yaxisState");
-                  },
-                  chartOpen: chartOpen,
-                  name: "Y轴设置"
-                }}
-              >
-                <TextStyleComponent
-                  {...{
-                    param: yaxisParam,
-                    param_name: "yaxisParam",
-                    title: "y_label_ylabel",
-                    title_font: "y_label_family",
-                    title_size: "y_label_fontsize",
-                    formValueChange: this.formValueChange,
-                    classType: "y-label-fontcolor",
-                    color_key: "y_label_color",
-                    fontsize_list: fontsize_list
-                  }}
-                />
-                <div className="third-title tag-common-plot">标签样式</div>
-                <ChartSelectPlot
-                  {...{
-                    param: yaxisParam,
-                    param_name: "yaxisParam",
-                    name: "y_ticks_labelsize",
-                    element_name: "字体大小",
-                    selectArr: fontsize_list,
-                    formValueChange: this.formValueChange
-                  }}
-                />
-                <ColorColpickComponent
-                  {...{
-                    classType: "y-ticks-color",
-                    colpick_color: yaxisParam.y_ticks_labelcolor,
-                    title: "字体颜色"
-                  }}
-                />
-              </CommonSetList>
+                {PanelContainer(
+                  "主标题设置",
+                  "themeParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <TextStyleComponent
+                      {...{
+                        param: themeParam,
+                        param_name: "themeParam",
+                        title: "title_t",
+                        title_font: "title_family",
+                        title_size: "title_fontsize",
+                        formValueChange: this.formValueChange,
+                        classType: "title-fontcolor",
+                        color_key: "title_color",
+                        fontsize_list: fontsize_list
+                      }}
+                    />
+                  </PanelList>
+                )}
 
-              <CommonSetList
-                {...{
-                  commonState: legendState,
-                  diagramFn: () => {
-                    this.diagramFn("legendState");
-                  },
-                  chartOpen: chartOpen,
-                  name: "图例设置"
-                }}
-              >
-                <ChartSelectPlot
-                  {...{
-                    param: legendParam,
-                    param_name: "legendParam",
-                    name: "legend_size",
-                    element_name: "字体大小",
-                    selectArr: fontsize_list,
-                    formValueChange: this.formValueChange
-                  }}
-                />
-                <ChartSelectPlot
-                  {...{
-                    param: legendParam,
-                    param_name: "legendParam",
-                    name: "legend_family",
-                    element_name: "字体",
-                    selectArr: font_list,
-                    formValueChange: this.formValueChange
-                  }}
-                />
-              </CommonSetList>
-            </AdjustmentListContainer>
+                {PanelContainer(
+                  "X轴设置",
+                  "xaxisParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <TextStyleComponent
+                      {...{
+                        param: xaxisParam,
+                        param_name: "xaxisParam",
+                        title: "x_label_xlabel",
+                        title_font: "x_label_family",
+                        title_size: "x_label_fontsize",
+                        formValueChange: this.formValueChange,
+                        classType: "x-label-fontcolor",
+                        color_key: "x_label_color",
+                        fontsize_list: fontsize_list
+                      }}
+                    />
+                    <div className="third-title tag-common-plot">标签样式</div>
+                    <ChartSelectPlot
+                      {...{
+                        param: xaxisParam,
+                        param_name: "xaxisParam",
+                        name: "x_ticks_labelsize",
+                        element_name: "字体大小",
+                        selectArr: fontsize_list,
+                        formValueChange: this.formValueChange
+                      }}
+                    />
+                    <ColorColpickComponent
+                      {...{
+                        classType: "x-ticks-color",
+                        colpick_color: xaxisParam.x_ticks_labelcolor,
+                        title: "字体颜色"
+                      }}
+                    />
+                  </PanelList>
+                )}
+
+                {PanelContainer(
+                  "Y轴设置",
+                  "yaxisParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <TextStyleComponent
+                      {...{
+                        param: yaxisParam,
+                        param_name: "yaxisParam",
+                        title: "y_label_ylabel",
+                        title_font: "y_label_family",
+                        title_size: "y_label_fontsize",
+                        formValueChange: this.formValueChange,
+                        classType: "y-label-fontcolor",
+                        color_key: "y_label_color",
+                        fontsize_list: fontsize_list
+                      }}
+                    />
+                    <div className="third-title tag-common-plot">标签样式</div>
+                    <ChartSelectPlot
+                      {...{
+                        param: yaxisParam,
+                        param_name: "yaxisParam",
+                        name: "y_ticks_labelsize",
+                        element_name: "字体大小",
+                        selectArr: fontsize_list,
+                        formValueChange: this.formValueChange
+                      }}
+                    />
+                    <ColorColpickComponent
+                      {...{
+                        classType: "y-ticks-color",
+                        colpick_color: yaxisParam.y_ticks_labelcolor,
+                        title: "字体颜色"
+                      }}
+                    />
+                  </PanelList>
+                )}
+
+                {PanelContainer(
+                  "图例设置",
+                  "legendParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <ChartSelectPlot
+                      {...{
+                        param: legendParam,
+                        param_name: "legendParam",
+                        name: "legend_size",
+                        element_name: "字体大小",
+                        selectArr: fontsize_list,
+                        formValueChange: this.formValueChange
+                      }}
+                    />
+                    <ChartSelectPlot
+                      {...{
+                        param: legendParam,
+                        param_name: "legendParam",
+                        name: "legend_family",
+                        element_name: "字体",
+                        selectArr: font_list,
+                        formValueChange: this.formValueChange
+                      }}
+                    />
+                  </PanelList>
+                )}
+              </CollapseContainer>
+            </AdjustmentContainer>
             {tab === 1 && (
               <UpdateComponent
                 updateImg={this.updateImg}

@@ -29,8 +29,10 @@ import {
   ChartCheckBoxPlot
 } from "../common/analysisCommon/FormComponent";
 import {
-  AdjustmentListContainer,
-  CommonSetList
+  CollapseContainer,
+  AdjustmentContainer,
+  PanelList,
+  PanelContainer
 } from "../common/plotCommon/AdjustmentContainer";
 import {
   handleFetchPostJson,
@@ -39,6 +41,7 @@ import {
 } from "../../request/request";
 import cloudApi from "../../fetch/newCloudPlot";
 import $ from "jquery";
+
 highchartsMore(Highcharts);
 
 class SectorPlot extends Component {
@@ -51,8 +54,7 @@ class SectorPlot extends Component {
       submitState: 0,
       columns: [],
       data: [],
-      chartState: false,
-      themeState: false,
+      activeKey: [],
       chartParam: {
         color_name: "third_color",
         opacity: 1,
@@ -242,14 +244,6 @@ class SectorPlot extends Component {
   tabFn = index => {
     this.setState({
       tab: index
-    });
-  };
-
-  diagramFn = name => {
-    if (!getTokenFn() || !this.state.chartOpen) return;
-    this.colorSelectWrap();
-    this.setState({
-      [name]: !this.state[name]
     });
   };
 
@@ -650,6 +644,17 @@ class SectorPlot extends Component {
     );
   };
 
+  collapseChange = value => {
+    this.setState(
+      {
+        activeKey: value
+      },
+      () => {
+        this.colorSelectWrap();
+      }
+    );
+  };
+
   render() {
     const {
       width,
@@ -664,15 +669,13 @@ class SectorPlot extends Component {
       tagParam,
       legendParam,
       chartOpen,
-      chartState,
-      themeState,
-      tagState,
-      legendState,
+      activeKey,
       category_color,
       modalVisible,
       resetColor,
       old_obj
     } = this.state;
+    const panelState = getTokenFn() !== null && chartOpen ? false : true;
 
     return (
       <div className="plot">
@@ -721,221 +724,196 @@ class SectorPlot extends Component {
               args={this.props.args}
             />
 
-            <AdjustmentListContainer tab={tab}>
-              <CommonSetList
+            <AdjustmentContainer tab={tab}>
+              <CollapseContainer
                 {...{
-                  commonState: chartState,
-                  diagramFn: () => {
-                    this.diagramFn("chartState");
-                  },
-                  chartOpen: chartOpen,
-                  name: "图表设置"
+                  collapseChange: this.collapseChange,
+                  activeKey: activeKey
                 }}
               >
-                <ChartColorSelect
-                  {...{
-                    param: chartParam,
-                    param_name: "chartParam",
-                    name: "color_name",
-                    selectList: coloArr,
-                    formValueChange: this.formValueChange,
-                    modalContent: this.modalContent,
-                    isModal: true
-                  }}
-                />
-                <ChartSliderInputPlot
-                  {...{
-                    param: chartParam,
-                    param_name: "chartParam",
-                    name: "opacity",
-                    element_name: "透明度",
-                    formValueChange: this.formValueChange,
-                    min: 0,
-                    max: 1,
-                    step: 0.01
-                  }}
-                />
-                <ChartSliderInputPlot
-                  {...{
-                    param: chartParam,
-                    param_name: "chartParam",
-                    name: "start_angle",
-                    element_name: "开始角度",
-                    formValueChange: this.formValueChange,
-                    min: 0,
-                    max: 180,
-                    step: 10,
-                    prevIcon: "icon-starting_angle",
-                    nextIcon: "icon-starting_end_angle"
-                  }}
-                />
-                <ChartSliderInputPlot
-                  {...{
-                    param: chartParam,
-                    param_name: "chartParam",
-                    name: "end_angle",
-                    element_name: "结束角度",
-                    formValueChange: this.formValueChange,
-                    min: 0,
-                    max: 180,
-                    step: 10,
-                    prevIcon: "icon-starting_angle",
-                    nextIcon: "icon-end_angle"
-                  }}
-                />
-                <ChartSliderInputPlot
-                  {...{
-                    param: chartParam,
-                    param_name: "chartParam",
-                    name: "tag_pos",
-                    element_name: "标签位置",
-                    formValueChange: this.formValueChange,
-                    min: -100,
-                    max: 100,
-                    step: 10,
-                    prevIcon: "icon-within_the_circle",
-                    nextIcon: "icon-outside_the_circle"
-                  }}
-                />
-                <ChartSliderInputPlot
-                  {...{
-                    param: chartParam,
-                    param_name: "chartParam",
-                    name: "inside_radius",
-                    element_name: "内径大小",
-                    formValueChange: this.formValueChange,
-                    min: 0,
-                    max: 100,
-                    step: 1,
-                    prevIcon: "icon-Small_inner_diameter",
-                    nextIcon: "icon-large_inner_diameter"
-                  }}
-                />
-              </CommonSetList>
-
-              <CommonSetList
-                {...{
-                  commonState: themeState,
-                  diagramFn: () => {
-                    this.diagramFn("themeState");
-                  },
-                  chartOpen: chartOpen,
-                  name: "主标题设置"
-                }}
-              >
-                <TextStyleComponent
-                  {...{
-                    param: themeParam,
-                    param_name: "themeParam",
-                    title: "main_title",
-                    title_font: "main_title_font",
-                    title_size: "main_title_size",
-                    formValueChange: this.formValueChange,
-                    classType: "theme-color",
-                    color_key: "main_title_color"
-                  }}
-                />
-              </CommonSetList>
-              <CommonSetList
-                {...{
-                  commonState: tagState,
-                  diagramFn: () => {
-                    this.diagramFn("tagState");
-                  },
-                  chartOpen: chartOpen,
-                  name: "标签设置"
-                }}
-              >
-                {/* <ChartCheckComponent
-                  {...{
-                    param: tagParam,
-                    param_name: "tagParam",
-                    name: "tag_enabled",
-                    element_name: "标签",
-                    check_name: "显示",
-                    formValueChange: this.formValueChange,
-                    style: { marginBottom: "30px" }
-                  }}
-                />
-                <ChartCheckComponent
-                  {...{
-                    param: legendParam,
-                    param_name: "legendParam",
-                    name: "legend_enabled",
-                    element_name: "图例",
-                    check_name: "显示",
-                    formValueChange: this.formValueChange,
-                    style: { marginBottom: "30px" }
-                  }}
-                /> */}
-                <ChartCheckBoxPlot
-                  {...{
-                    param: tagParam,
-                    param_name: "tagParam",
-                    checkArr: [
-                      { name: "type", check_name: "类别名称" },
-                      { name: "number", check_name: "数值" }
-                    ],
-                    element_name: "标签",
-                    formValueChange: this.formValueChange
-                  }}
-                />
-                {(tagParam.type || tagParam.number) && (
-                  <TagStyleComponent
-                    {...{
-                      param: tagParam,
-                      param_name: "tagParam",
-                      text_font: "tag_font",
-                      text_size: "tag_size",
-                      formValueChange: this.formValueChange,
-                      classType: "tag-text-color",
-                      color_key: "tag_color",
-                      style: { display: "none" },
-                      styleOther: { marginTop: "30px" }
-                    }}
-                  />
+                {PanelContainer(
+                  "图表设置",
+                  "chartParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <ChartColorSelect
+                      {...{
+                        param: chartParam,
+                        param_name: "chartParam",
+                        name: "color_name",
+                        selectList: coloArr,
+                        formValueChange: this.formValueChange,
+                        modalContent: this.modalContent,
+                        isModal: true
+                      }}
+                    />
+                    <ChartSliderInputPlot
+                      {...{
+                        param: chartParam,
+                        param_name: "chartParam",
+                        name: "opacity",
+                        element_name: "透明度",
+                        formValueChange: this.formValueChange,
+                        min: 0,
+                        max: 1,
+                        step: 0.01
+                      }}
+                    />
+                    <ChartSliderInputPlot
+                      {...{
+                        param: chartParam,
+                        param_name: "chartParam",
+                        name: "start_angle",
+                        element_name: "开始角度",
+                        formValueChange: this.formValueChange,
+                        min: 0,
+                        max: 180,
+                        step: 10,
+                        prevIcon: "icon-starting_angle",
+                        nextIcon: "icon-starting_end_angle"
+                      }}
+                    />
+                    <ChartSliderInputPlot
+                      {...{
+                        param: chartParam,
+                        param_name: "chartParam",
+                        name: "end_angle",
+                        element_name: "结束角度",
+                        formValueChange: this.formValueChange,
+                        min: 0,
+                        max: 180,
+                        step: 10,
+                        prevIcon: "icon-starting_angle",
+                        nextIcon: "icon-end_angle"
+                      }}
+                    />
+                    <ChartSliderInputPlot
+                      {...{
+                        param: chartParam,
+                        param_name: "chartParam",
+                        name: "tag_pos",
+                        element_name: "标签位置",
+                        formValueChange: this.formValueChange,
+                        min: -100,
+                        max: 100,
+                        step: 10,
+                        prevIcon: "icon-within_the_circle",
+                        nextIcon: "icon-outside_the_circle"
+                      }}
+                    />
+                    <ChartSliderInputPlot
+                      {...{
+                        param: chartParam,
+                        param_name: "chartParam",
+                        name: "inside_radius",
+                        element_name: "内径大小",
+                        formValueChange: this.formValueChange,
+                        min: 0,
+                        max: 100,
+                        step: 1,
+                        prevIcon: "icon-Small_inner_diameter",
+                        nextIcon: "icon-large_inner_diameter"
+                      }}
+                    />
+                  </PanelList>
                 )}
-              </CommonSetList>
-              <CommonSetList
-                {...{
-                  commonState: legendState,
-                  diagramFn: () => {
-                    this.diagramFn("legendState");
-                  },
-                  chartOpen: chartOpen,
-                  name: "图例设置"
-                }}
-              >
-                <ChartCheckComponent
-                  {...{
-                    param: legendParam,
-                    param_name: "legendParam",
-                    name: "legend_enabled",
-                    element_name: "图例",
-                    check_name: "显示",
-                    formValueChange: this.formValueChange,
-                    style: { marginBottom: "30px" }
-                  }}
-                />
-                {legendParam.legend_enabled && (
-                  <div>
-                    <TagStyleComponent
+
+                {PanelContainer(
+                  "主标题设置",
+                  "themeParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <TextStyleComponent
+                      {...{
+                        param: themeParam,
+                        param_name: "themeParam",
+                        title: "main_title",
+                        title_font: "main_title_font",
+                        title_size: "main_title_size",
+                        formValueChange: this.formValueChange,
+                        classType: "theme-color",
+                        color_key: "main_title_color"
+                      }}
+                    />
+                  </PanelList>
+                )}
+
+                {PanelContainer(
+                  "标签设置",
+                  "tagParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <ChartCheckBoxPlot
+                      {...{
+                        param: tagParam,
+                        param_name: "tagParam",
+                        checkArr: [
+                          { name: "type", check_name: "类别名称" },
+                          { name: "number", check_name: "数值" }
+                        ],
+                        element_name: "标签",
+                        formValueChange: this.formValueChange
+                      }}
+                    />
+                    {(tagParam.type || tagParam.number) && (
+                      <TagStyleComponent
+                        {...{
+                          param: tagParam,
+                          param_name: "tagParam",
+                          text_font: "tag_font",
+                          text_size: "tag_size",
+                          formValueChange: this.formValueChange,
+                          classType: "tag-text-color",
+                          color_key: "tag_color",
+                          style: { display: "none" },
+                          styleOther: { marginTop: "30px" }
+                        }}
+                      />
+                    )}
+                  </PanelList>
+                )}
+
+                {PanelContainer(
+                  "图例设置",
+                  "legendParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <ChartCheckComponent
                       {...{
                         param: legendParam,
                         param_name: "legendParam",
-                        text_font: "legend_text_font",
-                        text_size: "legend_text_size",
+                        name: "legend_enabled",
+                        element_name: "图例",
+                        check_name: "显示",
                         formValueChange: this.formValueChange,
-                        classType: "legend-text-color",
-                        color_key: "legend_text_color",
-                        style: { display: "none" },
-                        styleOther: { marginTop: "15px" }
+                        style: { marginBottom: "30px" }
                       }}
                     />
-                  </div>
+                    {legendParam.legend_enabled && (
+                      <div>
+                        <TagStyleComponent
+                          {...{
+                            param: legendParam,
+                            param_name: "legendParam",
+                            text_font: "legend_text_font",
+                            text_size: "legend_text_size",
+                            formValueChange: this.formValueChange,
+                            classType: "legend-text-color",
+                            color_key: "legend_text_color",
+                            style: { display: "none" },
+                            styleOther: { marginTop: "15px" }
+                          }}
+                        />
+                      </div>
+                    )}
+                  </PanelList>
                 )}
-              </CommonSetList>
-            </AdjustmentListContainer>
+              </CollapseContainer>
+            </AdjustmentContainer>
           </div>
         </div>
       </div>

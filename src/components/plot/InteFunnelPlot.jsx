@@ -27,8 +27,10 @@ import {
   downloadArr
 } from "../common/analysisCommon/FormComponent";
 import {
-  AdjustmentListContainer,
-  CommonSetList
+  CollapseContainer,
+  AdjustmentContainer,
+  PanelList,
+  PanelContainer
 } from "../common/plotCommon/AdjustmentContainer";
 import {
   handleFetchPostJson,
@@ -69,9 +71,7 @@ class InteFunnelPlot extends Component {
       submitState: 0,
       columns: [],
       data: [],
-      chartState: false,
-      xaxisState: false,
-      tagState: false,
+      activeKey: [],
       chartParam: {
         color_name: "first_color",
         style: "3d",
@@ -137,15 +137,9 @@ class InteFunnelPlot extends Component {
           if (chartParam.hasOwnProperty(key)) {
             param.chartParam[key] = value;
           }
-        }
-        for (let key in param_data) {
-          let value = param_data[key];
           if (xaxisParam.hasOwnProperty(key)) {
             param.xaxisParam[key] = value;
           }
-        }
-        for (let key in param_data) {
-          let value = param_data[key];
           if (tagParam.hasOwnProperty(key)) {
             param.tagParam[key] = value;
           }
@@ -297,14 +291,6 @@ class InteFunnelPlot extends Component {
   tabFn = index => {
     this.setState({
       tab: index
-    });
-  };
-
-  diagramFn = name => {
-    if (!getTokenFn() || !this.state.chartOpen) return;
-    this.colorSelectWrap();
-    this.setState({
-      [name]: !this.state[name]
     });
   };
 
@@ -496,6 +482,17 @@ class InteFunnelPlot extends Component {
     );
   };
 
+  collapseChange = value => {
+    this.setState(
+      {
+        activeKey: value
+      },
+      () => {
+        this.colorSelectWrap();
+      }
+    );
+  };
+
   render() {
     const {
       tab,
@@ -510,11 +507,10 @@ class InteFunnelPlot extends Component {
       modalVisible,
       resetColor,
       chartOpen,
-      chartState,
-      xaxisState,
-      tagState,
+      activeKey,
       old_obj
     } = this.state;
+    const panelState = getTokenFn() !== null && chartOpen ? false : true;
 
     return (
       <div className="plot">
@@ -571,127 +567,125 @@ class InteFunnelPlot extends Component {
               args={this.props.args}
             />
 
-            <AdjustmentListContainer tab={tab}>
-              <CommonSetList
+            <AdjustmentContainer tab={tab}>
+              <CollapseContainer
                 {...{
-                  commonState: chartState,
-                  diagramFn: () => {
-                    this.diagramFn("chartState");
-                  },
-                  chartOpen: chartOpen,
-                  name: "图表设置"
+                  collapseChange: this.collapseChange,
+                  activeKey: activeKey
                 }}
               >
-                <ChartColorSelect
-                  {...{
-                    param: chartParam,
-                    param_name: "chartParam",
-                    name: "color_name",
-                    formValueChange: this.formValueChange,
-                    modalContent: this.modalContent,
-                    isModal: true,
-                    selectList: coloArr
-                  }}
-                />
-                <ChartSelectPlotType
-                  {...{
-                    imageTypeArr: imageTypeArr,
-                    name: "style",
-                    param: chartParam,
-                    param_name: "chartParam",
-                    formValueChange: this.formValueChange
-                  }}
-                />
-                <ChartRadioComponent
-                  {...{
-                    name: "percentage",
-                    param: chartParam,
-                    param_name: "chartParam",
-                    element_name: "统计方法",
-                    radioArr: [
-                      { name: "相对比值", value: "previous" },
-                      { name: "初始比值", value: "first" }
-                    ],
-                    formValueChange: this.formValueChange,
-                    style: { marginTop: "10px" }
-                  }}
-                />
-                <ChartRadioComponent
-                  {...{
-                    name: "percent",
-                    param: chartParam,
-                    param_name: "chartParam",
-                    element_name: "百分比数值",
-                    radioArr: [
-                      { name: "展示", value: true },
-                      { name: "不展示", value: false }
-                    ],
-                    formValueChange: this.formValueChange
-                  }}
-                />
-              </CommonSetList>
+                {PanelContainer(
+                  "图表设置",
+                  "chartParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <ChartColorSelect
+                      {...{
+                        param: chartParam,
+                        param_name: "chartParam",
+                        name: "color_name",
+                        formValueChange: this.formValueChange,
+                        modalContent: this.modalContent,
+                        isModal: true,
+                        selectList: coloArr
+                      }}
+                    />
+                    <ChartSelectPlotType
+                      {...{
+                        imageTypeArr: imageTypeArr,
+                        name: "style",
+                        param: chartParam,
+                        param_name: "chartParam",
+                        formValueChange: this.formValueChange
+                      }}
+                    />
+                    <ChartRadioComponent
+                      {...{
+                        name: "percentage",
+                        param: chartParam,
+                        param_name: "chartParam",
+                        element_name: "统计方法",
+                        radioArr: [
+                          { name: "相对比值", value: "previous" },
+                          { name: "初始比值", value: "first" }
+                        ],
+                        formValueChange: this.formValueChange,
+                        style: { marginTop: "10px" }
+                      }}
+                    />
+                    <ChartRadioComponent
+                      {...{
+                        name: "percent",
+                        param: chartParam,
+                        param_name: "chartParam",
+                        element_name: "百分比数值",
+                        radioArr: [
+                          { name: "展示", value: true },
+                          { name: "不展示", value: false }
+                        ],
+                        formValueChange: this.formValueChange
+                      }}
+                    />
+                  </PanelList>
+                )}
 
-              <CommonSetList
-                {...{
-                  commonState: xaxisState,
-                  diagramFn: () => {
-                    this.diagramFn("xaxisState");
-                  },
-                  chartOpen: chartOpen,
-                  name: "数值设置"
-                }}
-              >
-                <div className="third-title"></div>
-                <TagStyleComponent
-                  {...{
-                    param: xaxisParam,
-                    param_name: "xaxisParam",
-                    text_font: "number_font",
-                    text_size: "number_size",
-                    formValueChange: this.formValueChange,
-                    classType: "number-text-color",
-                    color_key: "number_color"
-                  }}
-                />
-                <ChartRadioComponent
-                  {...{
-                    name: "format",
-                    param: xaxisParam,
-                    param_name: "xaxisParam",
-                    element_name: "格式化",
-                    radioArr: [
-                      { name: "是", value: true },
-                      { name: "否", value: false }
-                    ],
-                    formValueChange: this.formValueChange
-                  }}
-                />
-              </CommonSetList>
+                {PanelContainer(
+                  "数值设置",
+                  "xaxisParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <div className="third-title"></div>
+                    <TagStyleComponent
+                      {...{
+                        param: xaxisParam,
+                        param_name: "xaxisParam",
+                        text_font: "number_font",
+                        text_size: "number_size",
+                        formValueChange: this.formValueChange,
+                        classType: "number-text-color",
+                        color_key: "number_color"
+                      }}
+                    />
+                    <ChartRadioComponent
+                      {...{
+                        name: "format",
+                        param: xaxisParam,
+                        param_name: "xaxisParam",
+                        element_name: "格式化",
+                        radioArr: [
+                          { name: "是", value: true },
+                          { name: "否", value: false }
+                        ],
+                        formValueChange: this.formValueChange
+                      }}
+                    />
+                  </PanelList>
+                )}
 
-              <CommonSetList
-                {...{
-                  commonState: tagState,
-                  diagramFn: () => {
-                    this.diagramFn("tagState");
-                  },
-                  chartOpen: chartOpen,
-                  name: "标签设置"
-                }}
-              >
-                <div className="third-title"></div>
-                <TagStyleComponent
-                  {...{
-                    param: tagParam,
-                    param_name: "tagParam",
-                    text_font: "label_font",
-                    text_size: "label_size",
-                    formValueChange: this.formValueChange,
-                    classType: "tag-text-color",
-                    color_key: "label_color"
-                  }}
-                />
-              </CommonSetList>
-            </AdjustmentListContainer>
+                {PanelContainer(
+                  "标签设置",
+                  "tagParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <div className="third-title"></div>
+                    <TagStyleComponent
+                      {...{
+                        param: tagParam,
+                        param_name: "tagParam",
+                        text_font: "label_font",
+                        text_size: "label_size",
+                        formValueChange: this.formValueChange,
+                        classType: "tag-text-color",
+                        color_key: "label_color"
+                      }}
+                    />
+                  </PanelList>
+                )}
+              </CollapseContainer>
+            </AdjustmentContainer>
           </div>
         </div>
       </div>
