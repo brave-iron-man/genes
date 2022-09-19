@@ -142,6 +142,19 @@ class GOEnrichCirclePlot extends Component {
         ) {
           checkedList = resource.param_data.nsub;
           param.chartParam.type = "topn";
+          if (
+            resource.param_data.nsub.length == resource.param_data.go_ids.length
+          ) {
+            this.setState({
+              indeterminate: true,
+              checkAll: true
+            });
+          } else {
+            this.setState({
+              indeterminate: false,
+              checkAll: false
+            });
+          }
         } else {
           param.chartParam.type = "other";
         }
@@ -281,7 +294,11 @@ class GOEnrichCirclePlot extends Component {
       project_path: stateValue.project_path,
       download_obj: stateValue.download_obj,
       tab: stateValue.tab,
-      chartOpen: stateValue.chartOpen
+      chartOpen: stateValue.chartOpen,
+      indeterminate: stateValue.indeterminate,
+      checkedList: stateValue.checkedList,
+      checkAll: stateValue.checkAll,
+      plainOptions: stateValue.plainOptions
     };
     setItem("GOEnrichCirclePlot", plotparams);
   };
