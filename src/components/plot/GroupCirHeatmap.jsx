@@ -156,8 +156,8 @@ const legendLocatArr = [
   },
 ];
 const blurValueObj = {
-  rownames_fontsize: 15,
-  colnames_fontsize: 15,
+  rownames_fontsize: 8,
+  colnames_fontsize: 8,
   rowtree_height: 10,
   legend_height: 30,
   group_fontsize: 25,
@@ -189,11 +189,11 @@ let states = {
 
   show_rownames: "TRUE", //是否显示行名
   rownames_fontcolor: "#000000", //行标签颜色
-  rownames_fontsize: 15, //行名字号
+  rownames_fontsize: 8, //行名字号
 
   show_colnames: "TRUE", //是否显示列名
   colnames_fontcolor: "#000000", //列标签颜色
-  colnames_fontsize: 15, //列名字号
+  colnames_fontsize: 8, //列名字号
 
   show_legend: "TRUE", //是否显示图例
   legend_title: "", //图例标题
@@ -1225,7 +1225,7 @@ export default class CirHeatmap extends Component {
                         display: "block",
                         width: 86,
                       }}
-                      placeholder="取值范围[5-40]，默认值15"
+                      placeholder="取值范围[5-40]，默认值8"
                       onChange={(e) =>
                         this.inputChange(e.target.value, "rownames_fontsize")
                       }
@@ -1287,7 +1287,7 @@ export default class CirHeatmap extends Component {
                         display: "block",
                         width: 86,
                       }}
-                      placeholder="取值范围[5-40]，默认值15"
+                      placeholder="取值范围[5-40]，默认值8"
                       onChange={(e) =>
                         this.inputChange(e.target.value, "colnames_fontsize")
                       }
