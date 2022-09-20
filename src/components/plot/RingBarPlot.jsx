@@ -30,8 +30,10 @@ import {
   ChartSliderInputPlot
 } from "../common/analysisCommon/FormComponent";
 import {
-  AdjustmentListContainer,
-  CommonSetList
+  CollapseContainer,
+  AdjustmentContainer,
+  PanelList,
+  PanelContainer
 } from "../common/plotCommon/AdjustmentContainer";
 import {
   handleFetchPostJson,
@@ -40,7 +42,6 @@ import {
 } from "../../request/request";
 import cloudApi from "../../fetch/newCloudPlot";
 import $ from "jquery";
-
 const downloadArr = [
   {
     type: "png",
@@ -81,11 +82,7 @@ class RingBarPlot extends Component {
       columns: [],
       data: [],
       chartData: [],
-      chartState: false,
-      xaxisState: false,
-      yaxisState: false,
-      groupState: false,
-      labelState: false,
+      activeKey: [],
       chartParam: {
         color_name: "first_color",
         color_name_bar: "fourth_color",
@@ -349,14 +346,6 @@ class RingBarPlot extends Component {
   tabFn = index => {
     this.setState({
       tab: index
-    });
-  };
-
-  diagramFn = name => {
-    if (!getTokenFn() || !this.state.chartOpen) return;
-    this.colorSelectWrap();
-    this.setState({
-      [name]: !this.state[name]
     });
   };
 
@@ -817,6 +806,17 @@ class RingBarPlot extends Component {
     );
   };
 
+  collapseChange = value => {
+    this.setState(
+      {
+        activeKey: value
+      },
+      () => {
+        this.colorSelectWrap();
+      }
+    );
+  };
+
   render() {
     const {
       height,
@@ -838,14 +838,12 @@ class RingBarPlot extends Component {
       modalVisible_bar,
       resetColor_bar,
       chartOpen,
-      chartState,
-      xaxisState,
-      yaxisState,
-      groupState,
-      labelState,
+      activeKey,
       old_obj,
       old_obj_bar
     } = this.state;
+
+    const panelState = getTokenFn() !== null && chartOpen ? false : true;
 
     return (
       <div className="plot">
@@ -908,225 +906,219 @@ class RingBarPlot extends Component {
               args={this.props.args}
             />
 
-            <AdjustmentListContainer tab={tab}>
-              <CommonSetList
+            <AdjustmentContainer tab={tab}>
+              <CollapseContainer
                 {...{
-                  commonState: chartState,
-                  diagramFn: () => {
-                    this.diagramFn("chartState");
-                  },
-                  chartOpen: chartOpen,
-                  name: "图表设置"
+                  collapseChange: this.collapseChange,
+                  activeKey: activeKey
                 }}
               >
-                <ChartColorSelect
-                  {...{
-                    param: chartParam,
-                    param_name: "chartParam",
-                    name: "color_name",
-                    element_name: "分组颜色",
-                    formValueChange: this.formValueChange,
-                    modalContent: this.modalContent,
-                    isModal: true,
-                    selectList: coloArr
-                  }}
-                />
-                <ChartColorSelect
-                  {...{
-                    param: chartParam,
-                    param_name: "chartParam",
-                    name: "color_name_bar",
-                    element_name: "柱形颜色",
-                    formValueChange: this.formValueChange,
-                    modalContent: this.modalContent_bar,
-                    isModal: true,
-                    selectList: heatMapcoloArr
-                  }}
-                />
-                <ChartSelectPlot
-                  {...{
-                    param: chartParam,
-                    param_name: "chartParam",
-                    name: "grid_style",
-                    element_name: "网格线样式",
-                    selectArr: lineShapeArr,
-                    formValueChange: this.formValueChange
-                  }}
-                />
-                <ChartSliderInputPlot
-                  {...{
-                    param: chartParam,
-                    param_name: "chartParam",
-                    name: "grid_opacity",
-                    element_name: "网格线透明度",
-                    formValueChange: this.formValueChange,
-                    min: 0,
-                    max: 1,
-                    step: 0.1
-                  }}
-                />
-                <ChartSliderInputPlot
-                  {...{
-                    param: chartParam,
-                    param_name: "chartParam",
-                    name: "inner_size",
-                    element_name: "内径大小",
-                    formValueChange: this.formValueChange,
-                    min: 0,
-                    max: 100,
-                    step: 10
-                  }}
-                />
-                <ChartSliderInputPlot
-                  {...{
-                    param: chartParam,
-                    param_name: "chartParam",
-                    name: "out_size",
-                    element_name: "外径大小",
-                    formValueChange: this.formValueChange,
-                    min: 0,
-                    max: 100,
-                    step: 10
-                  }}
-                />
-                <div
-                  className="chart-color cancel-border-bottom"
-                  style={{ marginTop: "30px", paddingBottom: 0 }}
-                >
-                  <div className="chart-style-item1 new-chart-title">
-                    Y轴范围
-                  </div>
-                  <div className="chart-style-item2">
-                    <Input
-                      value={chartParam.start_number}
-                      onChange={e =>
-                        this.formValueChange(
-                          e.target.value,
-                          "start_number",
-                          "chartParam"
-                        )
-                      }
-                      style={{ width: "70px", fontSize: "12px" }}
-                      className="caption-item2"
+                {PanelContainer(
+                  "图表设置",
+                  "chartParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <ChartColorSelect
+                      {...{
+                        param: chartParam,
+                        param_name: "chartParam",
+                        name: "color_name",
+                        element_name: "分组颜色",
+                        formValueChange: this.formValueChange,
+                        modalContent: this.modalContent,
+                        isModal: true,
+                        selectList: coloArr
+                      }}
                     />
-                    <span style={{ marginRight: "10px", marginLeft: "10px" }}>
-                      —
-                    </span>
-                    <Input
-                      value={chartParam.end_number}
-                      onChange={e =>
-                        this.formValueChange(
-                          e.target.value,
-                          "end_number",
-                          "chartParam"
-                        )
-                      }
-                      style={{ width: "70px", fontSize: "12px" }}
-                      className="caption-item2"
+                    <ChartColorSelect
+                      {...{
+                        param: chartParam,
+                        param_name: "chartParam",
+                        name: "color_name_bar",
+                        element_name: "柱形颜色",
+                        formValueChange: this.formValueChange,
+                        modalContent: this.modalContent_bar,
+                        isModal: true,
+                        selectList: heatMapcoloArr
+                      }}
                     />
-                    <Button
-                      style={{ marginLeft: "5px", height: "35px" }}
-                      onClick={this.submitClick}
+                    <ChartSelectPlot
+                      {...{
+                        param: chartParam,
+                        param_name: "chartParam",
+                        name: "grid_style",
+                        element_name: "网格线样式",
+                        selectArr: lineShapeArr,
+                        formValueChange: this.formValueChange
+                      }}
+                    />
+                    <ChartSliderInputPlot
+                      {...{
+                        param: chartParam,
+                        param_name: "chartParam",
+                        name: "grid_opacity",
+                        element_name: "网格线透明度",
+                        formValueChange: this.formValueChange,
+                        min: 0,
+                        max: 1,
+                        step: 0.1
+                      }}
+                    />
+                    <ChartSliderInputPlot
+                      {...{
+                        param: chartParam,
+                        param_name: "chartParam",
+                        name: "inner_size",
+                        element_name: "内径大小",
+                        formValueChange: this.formValueChange,
+                        min: 0,
+                        max: 100,
+                        step: 10
+                      }}
+                    />
+                    <ChartSliderInputPlot
+                      {...{
+                        param: chartParam,
+                        param_name: "chartParam",
+                        name: "out_size",
+                        element_name: "外径大小",
+                        formValueChange: this.formValueChange,
+                        min: 0,
+                        max: 100,
+                        step: 10
+                      }}
+                    />
+                    <div
+                      className="chart-color cancel-border-bottom"
+                      style={{ marginTop: "30px", paddingBottom: 0 }}
                     >
-                      确定
-                    </Button>
-                  </div>
-                </div>
-              </CommonSetList>
+                      <div className="chart-style-item1 new-chart-title">
+                        Y轴范围
+                      </div>
+                      <div className="chart-style-item2">
+                        <Input
+                          value={chartParam.start_number}
+                          onChange={e =>
+                            this.formValueChange(
+                              e.target.value,
+                              "start_number",
+                              "chartParam"
+                            )
+                          }
+                          style={{ width: "60px", fontSize: "12px" }}
+                          className="caption-item2"
+                        />
+                        <span
+                          style={{ marginRight: "10px", marginLeft: "10px" }}
+                        >
+                          —
+                        </span>
+                        <Input
+                          value={chartParam.end_number}
+                          onChange={e =>
+                            this.formValueChange(
+                              e.target.value,
+                              "end_number",
+                              "chartParam"
+                            )
+                          }
+                          style={{ width: "60px", fontSize: "12px" }}
+                          className="caption-item2"
+                        />
+                        <Button
+                          style={{ marginLeft: "5px", height: "35px" }}
+                          onClick={this.submitClick}
+                        >
+                          确定
+                        </Button>
+                      </div>
+                    </div>
+                  </PanelList>
+                )}
 
-              <CommonSetList
-                {...{
-                  commonState: xaxisState,
-                  diagramFn: () => {
-                    this.diagramFn("xaxisState");
-                  },
-                  chartOpen: chartOpen,
-                  name: "X轴设置"
-                }}
-              >
-                <TagStyleComponent
-                  {...{
-                    param: xaxisParam,
-                    param_name: "xaxisParam",
-                    text_font: "x_text_font",
-                    text_size: "x_text_size",
-                    formValueChange: this.formValueChange,
-                    classType: "xaxis-text-color",
-                    color_key: "x_text_color"
-                  }}
-                />
-              </CommonSetList>
+                {PanelContainer(
+                  "X轴设置",
+                  "xaxisParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <TagStyleComponent
+                      {...{
+                        param: xaxisParam,
+                        param_name: "xaxisParam",
+                        text_font: "x_text_font",
+                        text_size: "x_text_size",
+                        formValueChange: this.formValueChange,
+                        classType: "xaxis-text-color",
+                        color_key: "x_text_color"
+                      }}
+                    />
+                  </PanelList>
+                )}
 
-              <CommonSetList
-                {...{
-                  commonState: yaxisState,
-                  diagramFn: () => {
-                    this.diagramFn("yaxisState");
-                  },
-                  chartOpen: chartOpen,
-                  name: "Y轴设置"
-                }}
-              >
-                <TagStyleComponent
-                  {...{
-                    param: yaxisParam,
-                    param_name: "yaxisParam",
-                    text_font: "y_text_font",
-                    text_size: "y_text_size",
-                    formValueChange: this.formValueChange,
-                    classType: "yaxis-text-color",
-                    color_key: "y_text_color"
-                  }}
-                />
-              </CommonSetList>
+                {PanelContainer(
+                  "Y轴设置",
+                  "yaxisParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <TagStyleComponent
+                      {...{
+                        param: yaxisParam,
+                        param_name: "yaxisParam",
+                        text_font: "y_text_font",
+                        text_size: "y_text_size",
+                        formValueChange: this.formValueChange,
+                        classType: "yaxis-text-color",
+                        color_key: "y_text_color"
+                      }}
+                    />
+                  </PanelList>
+                )}
 
-              <CommonSetList
-                {...{
-                  commonState: groupState,
-                  diagramFn: () => {
-                    this.diagramFn("groupState");
-                  },
-                  chartOpen: chartOpen,
-                  name: "分组设置"
-                }}
-              >
-                <TagStyleComponent
-                  {...{
-                    param: groupParam,
-                    param_name: "groupParam",
-                    text_font: "group_font",
-                    text_size: "group_size",
-                    formValueChange: this.formValueChange,
-                    classType: "group-text-color",
-                    color_key: "group_color"
-                  }}
-                />
-              </CommonSetList>
+                {PanelContainer(
+                  "分组设置",
+                  "groupParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <TagStyleComponent
+                      {...{
+                        param: groupParam,
+                        param_name: "groupParam",
+                        text_font: "group_font",
+                        text_size: "group_size",
+                        formValueChange: this.formValueChange,
+                        classType: "group-text-color",
+                        color_key: "group_color"
+                      }}
+                    />
+                  </PanelList>
+                )}
 
-              <CommonSetList
-                {...{
-                  commonState: labelState,
-                  diagramFn: () => {
-                    this.diagramFn("labelState");
-                  },
-                  chartOpen: chartOpen,
-                  name: "中心标签设置"
-                }}
-              >
-                <TagStyleComponent
-                  {...{
-                    param: labelParam,
-                    param_name: "labelParam",
-                    text_font: "label_font",
-                    text_size: "label_size",
-                    formValueChange: this.formValueChange,
-                    classType: "label-text-color",
-                    color_key: "label_color",
-                    fontsize_list: fontsize_list
-                  }}
-                />
-              </CommonSetList>
-            </AdjustmentListContainer>
+                {PanelContainer(
+                  "中心标签设置",
+                  "labelParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <TagStyleComponent
+                      {...{
+                        param: labelParam,
+                        param_name: "labelParam",
+                        text_font: "label_font",
+                        text_size: "label_size",
+                        formValueChange: this.formValueChange,
+                        classType: "label-text-color",
+                        color_key: "label_color",
+                        fontsize_list: fontsize_list
+                      }}
+                    />
+                  </PanelList>
+                )}
+              </CollapseContainer>
+            </AdjustmentContainer>
           </div>
         </div>
       </div>

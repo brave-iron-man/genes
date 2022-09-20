@@ -17,8 +17,10 @@ import {
   removeItem
 } from "../../utils/tableMethods";
 import {
-  AdjustmentListContainer,
-  CommonSetList
+  CollapseContainer,
+  AdjustmentContainer,
+  PanelList,
+  PanelContainer
 } from "../common/plotCommon/AdjustmentContainer";
 import {
   ChartColorSelect,
@@ -79,8 +81,7 @@ class WordCloud extends Component {
       plot_file_path: "",
       submitState: 0,
       chartData: "",
-      chartState: false,
-      tagState: false,
+      activeKey: [],
       chartParam: {
         color_name: "amcharts",
         word_number: "200",
@@ -198,13 +199,6 @@ class WordCloud extends Component {
   tabFn = index => {
     this.setState({
       tab: index
-    });
-  };
-
-  diagramFn = name => {
-    if (!getTokenFn() || !this.state.chartOpen) return;
-    this.setState({
-      [name]: !this.state[name]
     });
   };
 
@@ -349,6 +343,12 @@ class WordCloud extends Component {
     }
   };
 
+  collapseChange = value => {
+    this.setState({
+      activeKey: value
+    });
+  };
+
   render() {
     const {
       height,
@@ -359,9 +359,9 @@ class WordCloud extends Component {
       chartParam,
       show_data,
       chartOpen,
-      chartState,
-      tagState
+      activeKey
     } = this.state;
+    const panelState = getTokenFn() !== null && chartOpen ? false : true;
 
     return (
       <div className="plot">
@@ -400,78 +400,79 @@ class WordCloud extends Component {
               args={this.props.args}
             />
 
-            <AdjustmentListContainer tab={tab}>
-              <CommonSetList
+            <AdjustmentContainer tab={tab}>
+              <CollapseContainer
                 {...{
-                  commonState: chartState,
-                  diagramFn: () => {
-                    this.diagramFn("chartState");
-                  },
-                  chartOpen: chartOpen,
-                  name: "图表设置"
+                  collapseChange: this.collapseChange,
+                  activeKey: activeKey
                 }}
               >
-                <ChartColorSelect
-                  {...{
-                    param: chartParam,
-                    param_name: "chartParam",
-                    name: "color_name",
-                    formValueChange: this.formValueChange,
-                    selectList: colorArr
-                  }}
-                />
-              </CommonSetList>
-
-              <CommonSetList
-                {...{
-                  commonState: tagState,
-                  diagramFn: () => {
-                    this.diagramFn("tagState");
-                  },
-                  chartOpen: chartOpen,
-                  name: "标签设置"
-                }}
-              >
-                <div className="chart-color cancel-border-bottom chart-common-plot">
-                  <div className="chart-style-item1 new-chart-title">
-                    最大单词数
-                  </div>
-                  <div className="chart-style-item2 new-right-element">
-                    <Input
-                      addonBefore="TOP"
-                      value={chartParam.word_number}
-                      onChange={e =>
-                        this.formValueChange(
-                          e.target.value,
-                          "word_number",
-                          "chartParam"
-                        )
-                      }
-                      style={{ width: "242px" }}
+                {PanelContainer(
+                  "图表设置",
+                  "chartParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <ChartColorSelect
+                      {...{
+                        param: chartParam,
+                        param_name: "chartParam",
+                        name: "color_name",
+                        formValueChange: this.formValueChange,
+                        selectList: colorArr
+                      }}
                     />
-                  </div>
-                </div>
-                <ChartInputPlot
-                  {...{
-                    param: chartParam,
-                    param_name: "chartParam",
-                    name: "word_length",
-                    element_name: "最小字符长度",
-                    formValueChange: this.formValueChange,
-                    placeholder: "请输入1—10的数字"
-                  }}
-                />
-                <ChartInputNumberPlot
-                  {...{
-                    param: chartParam,
-                    param_name: "chartParam",
-                    name: "word_size",
-                    element_name: "最大字号",
-                    formValueChange: this.formValueChange
-                  }}
-                />
-              </CommonSetList>
-            </AdjustmentListContainer>
+                  </PanelList>
+                )}
+
+                {PanelContainer(
+                  "标签设置",
+                  "tagParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <div className="chart-color cancel-border-bottom chart-common-plot">
+                      <div className="chart-style-item1 new-chart-title">
+                        最大单词数
+                      </div>
+                      <div className="chart-style-item2 new-right-element">
+                        <Input
+                          addonBefore="TOP"
+                          value={chartParam.word_number}
+                          onChange={e =>
+                            this.formValueChange(
+                              e.target.value,
+                              "word_number",
+                              "chartParam"
+                            )
+                          }
+                          style={{ width: "242px" }}
+                        />
+                      </div>
+                    </div>
+                    <ChartInputPlot
+                      {...{
+                        param: chartParam,
+                        param_name: "chartParam",
+                        name: "word_length",
+                        element_name: "最小字符长度",
+                        formValueChange: this.formValueChange,
+                        placeholder: "请输入1—10的数字"
+                      }}
+                    />
+                    <ChartInputNumberPlot
+                      {...{
+                        param: chartParam,
+                        param_name: "chartParam",
+                        name: "word_size",
+                        element_name: "最大字号",
+                        formValueChange: this.formValueChange
+                      }}
+                    />
+                  </PanelList>
+                )}
+              </CollapseContainer>
+            </AdjustmentContainer>
           </div>
         </div>
       </div>

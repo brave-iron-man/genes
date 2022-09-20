@@ -29,8 +29,10 @@ import {
   downloadArr
 } from "../common/analysisCommon/FormComponent";
 import {
-  AdjustmentListContainer,
-  CommonSetList
+  CollapseContainer,
+  AdjustmentContainer,
+  PanelList,
+  PanelContainer
 } from "../common/plotCommon/AdjustmentContainer";
 import {
   handleFetchPostJson,
@@ -69,9 +71,7 @@ class RadarChart extends Component {
       submitState: 0,
       columns: [],
       data: [],
-      chartState: false,
-      themeState: false,
-      xaxisState: false,
+      activeKey: [],
       chartParam: {
         color_name: "first_color",
         add_top: true,
@@ -306,14 +306,6 @@ class RadarChart extends Component {
   tabFn = index => {
     this.setState({
       tab: index
-    });
-  };
-
-  diagramFn = name => {
-    if (!getTokenFn() || !this.state.chartOpen) return;
-    this.colorSelectWrap();
-    this.setState({
-      [name]: !this.state[name]
     });
   };
 
@@ -654,6 +646,18 @@ class RadarChart extends Component {
       }
     );
   };
+
+  collapseChange = value => {
+    this.setState(
+      {
+        activeKey: value
+      },
+      () => {
+        this.colorSelectWrap();
+      }
+    );
+  };
+
   render() {
     const {
       tab,
@@ -667,14 +671,13 @@ class RadarChart extends Component {
       category_color,
       modalVisible,
       chartOpen,
-      chartState,
-      themeState,
-      xaxisState,
+      activeKey,
       resetColor,
       width,
       height,
       old_obj
     } = this.state;
+    const panelState = getTokenFn() !== null && chartOpen ? false : true;
 
     return (
       <div className="plot">
@@ -725,169 +728,173 @@ class RadarChart extends Component {
               args={this.props.args}
             />
 
-            <AdjustmentListContainer tab={tab}>
-              <CommonSetList
+            <AdjustmentContainer tab={tab}>
+              <CollapseContainer
                 {...{
-                  commonState: chartState,
-                  diagramFn: () => {
-                    this.diagramFn("chartState");
-                  },
-                  chartOpen: chartOpen,
-                  name: "图表设置"
+                  collapseChange: this.collapseChange,
+                  activeKey: activeKey
                 }}
               >
-                <ChartColorSelect
-                  {...{
-                    param: chartParam,
-                    param_name: "chartParam",
-                    name: "color_name",
-                    selectList: coloArr,
-                    formValueChange: this.formValueChange,
-                    isModal: true,
-                    modalContent: this.modalContent
-                  }}
-                />
+                {PanelContainer(
+                  "图表设置",
+                  "chartParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <ChartColorSelect
+                      {...{
+                        param: chartParam,
+                        param_name: "chartParam",
+                        name: "color_name",
+                        selectList: coloArr,
+                        formValueChange: this.formValueChange,
+                        isModal: true,
+                        modalContent: this.modalContent
+                      }}
+                    />
 
-                <div className="chart-style cancel-border-bottom chart-common-plot">
-                  <div className="chart-style-item1 new-chart-title">
-                    图表样式
-                  </div>
-                  <div className="chart-style-item2" style={{ width: "100px" }}>
-                    <Checkbox
-                      checked={chartParam.add_top}
-                      onChange={e =>
-                        this.plotStyleFn(e.target.checked, "add_top")
-                      }
+                    <div className="chart-style cancel-border-bottom chart-common-plot">
+                      <div className="chart-style-item1 new-chart-title">
+                        图表样式
+                      </div>
+                      <div
+                        className="chart-style-item2"
+                        style={{ width: "100px" }}
+                      >
+                        <Checkbox
+                          checked={chartParam.add_top}
+                          onChange={e =>
+                            this.plotStyleFn(e.target.checked, "add_top")
+                          }
+                        >
+                          <span className="check-val">顶点</span>
+                        </Checkbox>
+                      </div>
+                      <div className="chart-style-item2">
+                        <Checkbox
+                          checked={chartParam.add_legend}
+                          onChange={e =>
+                            this.plotStyleFn(e.target.checked, "add_legend")
+                          }
+                        >
+                          <span className="check-val">图例</span>
+                        </Checkbox>
+                      </div>
+                    </div>
+
+                    <div
+                      className="chart-style cancel-border-bottom"
+                      style={{
+                        position: "relative",
+                        top: "-10px"
+                      }}
                     >
-                      <span className="check-val">顶点</span>
-                    </Checkbox>
-                  </div>
-                  <div className="chart-style-item2">
-                    <Checkbox
-                      checked={chartParam.add_legend}
-                      onChange={e =>
-                        this.plotStyleFn(e.target.checked, "add_legend")
-                      }
-                    >
-                      <span className="check-val">图例</span>
-                    </Checkbox>
-                  </div>
-                </div>
+                      <div className="chart-style-item1 new-chart-title"></div>
+                      <div
+                        className="chart-style-item2"
+                        style={{ width: "100px" }}
+                      >
+                        <Checkbox
+                          checked={chartParam.x_label}
+                          onChange={e =>
+                            this.plotStyleFn(e.target.checked, "x_label")
+                          }
+                        >
+                          <span className="check-val">水平标签</span>
+                        </Checkbox>
+                      </div>
+                      <div className="chart-style-item2">
+                        <Checkbox
+                          checked={chartParam.area_color}
+                          onChange={e =>
+                            this.plotStyleFn(e.target.checked, "area_color")
+                          }
+                        >
+                          <span className="check-val">区域着色</span>
+                        </Checkbox>
+                      </div>
+                    </div>
 
-                <div
-                  className="chart-style cancel-border-bottom"
-                  style={{
-                    position: "relative",
-                    top: "-10px"
-                  }}
-                >
-                  <div className="chart-style-item1 new-chart-title"></div>
-                  <div className="chart-style-item2" style={{ width: "100px" }}>
-                    <Checkbox
-                      checked={chartParam.x_label}
-                      onChange={e =>
-                        this.plotStyleFn(e.target.checked, "x_label")
-                      }
-                    >
-                      <span className="check-val">水平标签</span>
-                    </Checkbox>
-                  </div>
-                  <div className="chart-style-item2">
-                    <Checkbox
-                      checked={chartParam.area_color}
-                      onChange={e =>
-                        this.plotStyleFn(e.target.checked, "area_color")
-                      }
-                    >
-                      <span className="check-val">区域着色</span>
-                    </Checkbox>
-                  </div>
-                </div>
+                    <ChartInputNumberPlot
+                      {...{
+                        param: chartParam,
+                        param_name: "chartParam",
+                        name: "amount_number",
+                        min: 2,
+                        formValueChange: this.formValueChange,
+                        element_name: "水平线数目",
+                        style: { marginTop: 0 }
+                      }}
+                    />
+                    <ChartSelectPlot
+                      {...{
+                        param: chartParam,
+                        param_name: "chartParam",
+                        name: "line_style",
+                        formValueChange: this.formValueChange,
+                        selectArr: lineShapeArr,
+                        element_name: "线条样式"
+                      }}
+                    />
+                    <ChartSliderInputPlot
+                      {...{
+                        param: chartParam,
+                        param_name: "chartParam",
+                        name: "opacity_scale",
+                        element_name: "透明度",
+                        formValueChange: value => {
+                          this.transparencyChange(value, "opacity_scale");
+                        },
+                        min: 0,
+                        max: 1,
+                        step: 0.1
+                      }}
+                    />
+                  </PanelList>
+                )}
 
-                <ChartInputNumberPlot
-                  {...{
-                    param: chartParam,
-                    param_name: "chartParam",
-                    name: "amount_number",
-                    min: 2,
-                    formValueChange: this.formValueChange,
-                    element_name: "水平线数目",
-                    style: { marginTop: 0 }
-                  }}
-                />
-                <ChartSelectPlot
-                  {...{
-                    param: chartParam,
-                    param_name: "chartParam",
-                    name: "line_style",
-                    formValueChange: this.formValueChange,
-                    selectArr: lineShapeArr,
-                    element_name: "线条样式"
-                  }}
-                />
-                <ChartSliderInputPlot
-                  {...{
-                    param: chartParam,
-                    param_name: "chartParam",
-                    name: "opacity_scale",
-                    element_name: "透明度",
-                    formValueChange: value => {
-                      this.transparencyChange(value, "opacity_scale");
-                    },
-                    min: 0,
-                    max: 1,
-                    step: 0.1
-                  }}
-                />
-              </CommonSetList>
+                {PanelContainer(
+                  "主标题设置",
+                  "themeParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <TextStyleComponent
+                      {...{
+                        param: themeParam,
+                        param_name: "themeParam",
+                        title: "main_title",
+                        title_font: "main_title_font",
+                        title_size: "main_title_size",
+                        formValueChange: this.formValueChange,
+                        classType: "theme-color",
+                        color_key: "main_title_color"
+                      }}
+                    />
+                  </PanelList>
+                )}
 
-              <CommonSetList
-                {...{
-                  commonState: themeState,
-                  diagramFn: () => {
-                    this.diagramFn("themeState");
-                  },
-                  chartOpen: chartOpen,
-                  name: "主标题设置"
-                }}
-              >
-                <TextStyleComponent
-                  {...{
-                    param: themeParam,
-                    param_name: "themeParam",
-                    title: "main_title",
-                    title_font: "main_title_font",
-                    title_size: "main_title_size",
-                    formValueChange: this.formValueChange,
-                    classType: "theme-color",
-                    color_key: "main_title_color"
-                  }}
-                />
-              </CommonSetList>
-
-              <CommonSetList
-                {...{
-                  commonState: xaxisState,
-                  diagramFn: () => {
-                    this.diagramFn("xaxisState");
-                  },
-                  chartOpen: chartOpen,
-                  name: "标签设置"
-                }}
-              >
-                <TagStyleComponent
-                  {...{
-                    param: xaxisParam,
-                    param_name: "xaxisParam",
-                    text_font: "x_text_font",
-                    text_size: "x_text_size",
-                    formValueChange: this.formValueChange,
-                    classType: "xaxis-text-color",
-                    color_key: "x_text_color"
-                  }}
-                />
-              </CommonSetList>
-            </AdjustmentListContainer>
+                {PanelContainer(
+                  "标签设置",
+                  "xaxisParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <TagStyleComponent
+                      {...{
+                        param: xaxisParam,
+                        param_name: "xaxisParam",
+                        text_font: "x_text_font",
+                        text_size: "x_text_size",
+                        formValueChange: this.formValueChange,
+                        classType: "xaxis-text-color",
+                        color_key: "x_text_color"
+                      }}
+                    />
+                  </PanelList>
+                )}
+              </CollapseContainer>
+            </AdjustmentContainer>
           </div>
         </div>
       </div>

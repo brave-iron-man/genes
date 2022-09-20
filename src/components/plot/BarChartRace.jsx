@@ -28,8 +28,10 @@ import {
   downloadArr
 } from "../common/analysisCommon/FormComponent";
 import {
-  AdjustmentListContainer,
-  CommonSetList
+  CollapseContainer,
+  AdjustmentContainer,
+  PanelList,
+  PanelContainer
 } from "../common/plotCommon/AdjustmentContainer";
 import {
   handleFetchPostJson,
@@ -52,10 +54,7 @@ class BarChartRace extends Component {
       columns: [],
       data: [],
       chartData: [],
-      chartState: false,
-      xaxisState: false,
-      yaxisState: false,
-      tagState: false,
+      activeKey: [],
       chartParam: {
         color_name: "first_color",
         opacity: 0.5,
@@ -221,14 +220,6 @@ class BarChartRace extends Component {
   tabFn = index => {
     this.setState({
       tab: index
-    });
-  };
-
-  diagramFn = name => {
-    if (!getTokenFn() || !this.state.chartOpen) return;
-    this.colorSelectWrap();
-    this.setState({
-      [name]: !this.state[name]
     });
   };
 
@@ -610,6 +601,17 @@ class BarChartRace extends Component {
       });
     }
   };
+  collapseChange = value => {
+    this.setState(
+      {
+        activeKey: value
+      },
+      () => {
+        this.colorSelectWrap();
+      }
+    );
+  };
+
   render() {
     const {
       height,
@@ -624,11 +626,9 @@ class BarChartRace extends Component {
       yaxisParam,
       tagParam,
       chartOpen,
-      chartState,
-      xaxisState,
-      yaxisState,
-      tagState
+      activeKey
     } = this.state;
+    const panelState = getTokenFn() !== null && chartOpen ? false : true;
 
     return (
       <div className="plot">
@@ -668,221 +668,216 @@ class BarChartRace extends Component {
               args={this.props.args}
             />
 
-            <AdjustmentListContainer tab={tab}>
-              <CommonSetList
+            <AdjustmentContainer tab={tab}>
+              <CollapseContainer
                 {...{
-                  commonState: chartState,
-                  diagramFn: () => {
-                    this.diagramFn("chartState");
-                  },
-                  chartOpen: chartOpen,
-                  name: "图表设置"
+                  collapseChange: this.collapseChange,
+                  activeKey: activeKey
                 }}
               >
-                <ChartColorSelect
-                  {...{
-                    param: chartParam,
-                    param_name: "chartParam",
-                    name: "color_name",
-                    formValueChange: this.formValueChange,
-                    selectList: coloArr
-                  }}
-                />
-                <ChartSliderInputPlot
-                  {...{
-                    param: chartParam,
-                    param_name: "chartParam",
-                    name: "opacity",
-                    element_name: "透明度",
-                    formValueChange: this.formValueChange,
-                    min: 0,
-                    max: 1,
-                    step: 0.01
-                  }}
-                />
-                <div
-                  className="chart-color cancel-border-bottom"
-                  style={{ marginTop: "30px", paddingBottom: 0 }}
-                >
-                  <div className="chart-style-item1 new-chart-title">
-                    动画速率
-                  </div>
-                  <div className="chart-style-item2">
-                    <Input
-                      type="number"
-                      value={chartParam.step}
-                      onChange={e =>
-                        this.formValueChange(
-                          e.target.value,
-                          "step",
-                          "chartParam"
-                        )
-                      }
-                      style={{ width: "100px" }}
-                      className="caption-item2"
+                {PanelContainer(
+                  "图表设置",
+                  "chartParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <ChartColorSelect
+                      {...{
+                        param: chartParam,
+                        param_name: "chartParam",
+                        name: "color_name",
+                        formValueChange: this.formValueChange,
+                        selectList: coloArr
+                      }}
                     />
-                    <span style={{ marginLeft: "10px", fontSize: "16px" }}>
-                      ms
-                    </span>
-                  </div>
-                </div>
-                <ChartRadioComponent
-                  {...{
-                    name: "orderBy",
-                    param: chartParam,
-                    param_name: "chartParam",
-                    element_name: "排序方式",
-                    radioArr: [
-                      { name: "升序", value: "asc" },
-                      { name: "降序", value: "des" }
-                    ],
-                    formValueChange: this.formValueChange
-                  }}
-                />
-                <ChartCheckComponent
-                  {...{
-                    param_name: "chartParam",
-                    name: "display",
-                    param: chartParam,
-                    element_name: "播放按钮",
-                    check_name: "显示",
-                    formValueChange: this.formValueChange
-                  }}
-                />
-              </CommonSetList>
+                    <ChartSliderInputPlot
+                      {...{
+                        param: chartParam,
+                        param_name: "chartParam",
+                        name: "opacity",
+                        element_name: "透明度",
+                        formValueChange: this.formValueChange,
+                        min: 0,
+                        max: 1,
+                        step: 0.01
+                      }}
+                    />
+                    <div
+                      className="chart-color cancel-border-bottom"
+                      style={{ marginTop: "30px", paddingBottom: 0 }}
+                    >
+                      <div className="chart-style-item1 new-chart-title">
+                        动画速率
+                      </div>
+                      <div className="chart-style-item2">
+                        <Input
+                          type="number"
+                          value={chartParam.step}
+                          onChange={e =>
+                            this.formValueChange(
+                              e.target.value,
+                              "step",
+                              "chartParam"
+                            )
+                          }
+                          style={{ width: "100px" }}
+                          className="caption-item2"
+                        />
+                        <span style={{ marginLeft: "10px", fontSize: "16px" }}>
+                          ms
+                        </span>
+                      </div>
+                    </div>
+                    <ChartRadioComponent
+                      {...{
+                        name: "orderBy",
+                        param: chartParam,
+                        param_name: "chartParam",
+                        element_name: "排序方式",
+                        radioArr: [
+                          { name: "升序", value: "asc" },
+                          { name: "降序", value: "des" }
+                        ],
+                        formValueChange: this.formValueChange
+                      }}
+                    />
+                    <ChartCheckComponent
+                      {...{
+                        param_name: "chartParam",
+                        name: "display",
+                        param: chartParam,
+                        element_name: "播放按钮",
+                        check_name: "显示",
+                        formValueChange: this.formValueChange
+                      }}
+                    />
+                  </PanelList>
+                )}
 
-              <CommonSetList
-                {...{
-                  commonState: tagState,
-                  diagramFn: () => {
-                    this.diagramFn("tagState");
-                  },
-                  chartOpen: chartOpen,
-                  name: "标签设置"
-                }}
-              >
-                <ChartCheckComponent
-                  {...{
-                    param_name: "tagParam",
-                    name: "tagDisabled",
-                    param: tagParam,
-                    element_name: "分类标签",
-                    check_name: "显示",
-                    formValueChange: this.formValueChange
-                  }}
-                />
-                <div
-                  style={{
-                    display: tagParam.tagDisabled ? "block" : "none",
-                    marginTop: "10px"
-                  }}
-                >
-                  <TagStyleComponent
-                    {...{
-                      param: tagParam,
-                      param_name: "tagParam",
-                      text_font: "tag_text_font",
-                      text_size: "tag_text_size",
-                      fontsize_list: [
-                        "20",
-                        "30",
-                        "40",
-                        "50",
-                        "60",
-                        "70",
-                        "80",
-                        "90",
-                        "100"
-                      ],
-                      formValueChange: this.formValueChange,
-                      classType: "tag-text-color",
-                      color_key: "tag_text_color"
-                    }}
-                  />
-                </div>
-              </CommonSetList>
+                {PanelContainer(
+                  "标签设置",
+                  "tagParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <ChartCheckComponent
+                      {...{
+                        param_name: "tagParam",
+                        name: "tagDisabled",
+                        param: tagParam,
+                        element_name: "分类标签",
+                        check_name: "显示",
+                        formValueChange: this.formValueChange
+                      }}
+                    />
+                    <div
+                      style={{
+                        display: tagParam.tagDisabled ? "block" : "none",
+                        marginTop: "10px"
+                      }}
+                    >
+                      <TagStyleComponent
+                        {...{
+                          param: tagParam,
+                          param_name: "tagParam",
+                          text_font: "tag_text_font",
+                          text_size: "tag_text_size",
+                          fontsize_list: [
+                            "20",
+                            "30",
+                            "40",
+                            "50",
+                            "60",
+                            "70",
+                            "80",
+                            "90",
+                            "100"
+                          ],
+                          formValueChange: this.formValueChange,
+                          classType: "tag-text-color",
+                          color_key: "tag_text_color"
+                        }}
+                      />
+                    </div>
+                  </PanelList>
+                )}
 
-              <CommonSetList
-                {...{
-                  commonState: xaxisState,
-                  diagramFn: () => {
-                    this.diagramFn("xaxisState");
-                  },
-                  chartOpen: chartOpen,
-                  name: "X轴设置"
-                }}
-              >
-                <TextStyleComponent
-                  {...{
-                    param: yaxisParam,
-                    param_name: "yaxisParam",
-                    title: "y_title",
-                    title_font: "y_title_font",
-                    title_size: "y_title_size",
-                    formValueChange: this.formValueChange,
-                    classType: "yaxis-color",
-                    color_key: "y_title_color"
-                  }}
-                />
-                <TagStyleComponent
-                  {...{
-                    param: yaxisParam,
-                    param_name: "yaxisParam",
-                    text_font: "y_text_font",
-                    text_size: "y_text_size",
-                    formValueChange: this.formValueChange,
-                    classType: "yaxis-text-color",
-                    color_key: "y_text_color"
-                  }}
-                />
-              </CommonSetList>
+                {PanelContainer(
+                  "X轴设置",
+                  "xaxisParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <TextStyleComponent
+                      {...{
+                        param: yaxisParam,
+                        param_name: "yaxisParam",
+                        title: "y_title",
+                        title_font: "y_title_font",
+                        title_size: "y_title_size",
+                        formValueChange: this.formValueChange,
+                        classType: "yaxis-color",
+                        color_key: "y_title_color"
+                      }}
+                    />
+                    <TagStyleComponent
+                      {...{
+                        param: yaxisParam,
+                        param_name: "yaxisParam",
+                        text_font: "y_text_font",
+                        text_size: "y_text_size",
+                        formValueChange: this.formValueChange,
+                        classType: "yaxis-text-color",
+                        color_key: "y_text_color"
+                      }}
+                    />
+                  </PanelList>
+                )}
 
-              <CommonSetList
-                {...{
-                  commonState: yaxisState,
-                  diagramFn: () => {
-                    this.diagramFn("yaxisState");
-                  },
-                  chartOpen: chartOpen,
-                  name: "Y轴设置"
-                }}
-              >
-                <TextStyleComponent
-                  {...{
-                    param: xaxisParam,
-                    param_name: "xaxisParam",
-                    title: "x_title",
-                    title_font: "x_title_font",
-                    title_size: "x_title_size",
-                    formValueChange: this.formValueChange,
-                    classType: "xaxis-color",
-                    color_key: "x_title_color"
-                  }}
-                />
-                <TagStyleComponent
-                  {...{
-                    param: xaxisParam,
-                    param_name: "xaxisParam",
-                    text_font: "x_text_font",
-                    text_size: "x_text_size",
-                    formValueChange: this.formValueChange,
-                    classType: "xaxis-text-color",
-                    color_key: "x_text_color"
-                  }}
-                />
-                <ChartSelectPlot
-                  {...{
-                    param: xaxisParam,
-                    param_name: "xaxisParam",
-                    name: "rotate",
-                    element_name: "角度",
-                    formValueChange: this.formValueChange,
-                    style: { paddingTop: 0 },
-                    selectArr: ["0", "30", "45", "60", "90"]
-                  }}
-                />
-              </CommonSetList>
-            </AdjustmentListContainer>
+                {PanelContainer(
+                  "Y轴设置",
+                  "yaxisParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <TextStyleComponent
+                      {...{
+                        param: xaxisParam,
+                        param_name: "xaxisParam",
+                        title: "x_title",
+                        title_font: "x_title_font",
+                        title_size: "x_title_size",
+                        formValueChange: this.formValueChange,
+                        classType: "xaxis-color",
+                        color_key: "x_title_color"
+                      }}
+                    />
+                    <TagStyleComponent
+                      {...{
+                        param: xaxisParam,
+                        param_name: "xaxisParam",
+                        text_font: "x_text_font",
+                        text_size: "x_text_size",
+                        formValueChange: this.formValueChange,
+                        classType: "xaxis-text-color",
+                        color_key: "x_text_color"
+                      }}
+                    />
+                    <ChartSelectPlot
+                      {...{
+                        param: xaxisParam,
+                        param_name: "xaxisParam",
+                        name: "rotate",
+                        element_name: "角度",
+                        formValueChange: this.formValueChange,
+                        style: { paddingTop: 0 },
+                        selectArr: ["0", "30", "45", "60", "90"]
+                      }}
+                    />
+                  </PanelList>
+                )}
+              </CollapseContainer>
+            </AdjustmentContainer>
           </div>
         </div>
       </div>

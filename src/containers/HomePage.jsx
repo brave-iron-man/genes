@@ -211,7 +211,7 @@ class HomePage extends Component {
             afterChange={this.afterChange}
             className="h-carousel"
           >
-            {/* <div className="h-carousel-one carousel4">
+            <div className="h-carousel-one carousel4">
               <div className="h-carousel-one-child">
                 <div className="hc-one-left">
                   <div
@@ -255,7 +255,7 @@ class HomePage extends Component {
                   />
                 </div>
               </div>
-            </div> */}
+            </div>
             <div className="h-carousel-one carousel4">
               <div className="h-carousel-one-child">
                 <div className="hc-one-left">
@@ -615,7 +615,7 @@ class HomePage extends Component {
             </div>
           </Popover>
           <div className="h-modules-bottom">
-            2019-2021 派森诺基因云 版权所有
+            2019-2022 派森诺基因云 版权所有
             <a
               style={{ color: "rgba(255, 255, 255, 0.8)" }}
               href="https://beian.miit.gov.cn/#/Integrated/index"
