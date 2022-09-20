@@ -257,7 +257,8 @@ class ReconstructionUploadComponent extends Component {
       data,
       submitState,
       onCancel,
-      tab
+      tab,
+      previewDisable
     } = this.props;
     const {
       isFontweight,
@@ -287,14 +288,20 @@ class ReconstructionUploadComponent extends Component {
               <img src={require("../../../image/upload-icon.png")} alt="" />
               <span>上传</span>
             </div>
-            <Tooltip placement="top" title="查看数据">
-              <div
-                className="table-btn"
-                onClick={() => this.handleChange(true)}
-              >
+            {previewDisable ? (
+              <div className="table-btn1">
                 <IconFont icon="icon-check_e" />
               </div>
-            </Tooltip>
+            ) : (
+              <Tooltip placement="top" title="查看数据">
+                <div
+                  className="table-btn"
+                  onClick={() => this.handleChange(true)}
+                >
+                  <IconFont icon="icon-check_e" />
+                </div>
+              </Tooltip>
+            )}
           </div>
           {/* 上传方式 */}
           <div className={`upload-item2${select ? " show" : " hide"}`}>
