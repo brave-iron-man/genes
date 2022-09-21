@@ -846,7 +846,7 @@ export default class AssoNetWorkPlot extends Component {
             </AdjustmentContainer>
             {tab === 1 && (
               <UpdateComponent
-                updateImg={this.updateImg}
+                updateImg={this.updateFn}
                 updateState={updateState}
                 updateTxt={updateTxt}
               />
