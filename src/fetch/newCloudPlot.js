@@ -129,4 +129,5 @@ export default {
   DiffExp: "plottool/DiffExp",
   StaticVolcano: "plottool/StaticVolcano",
   PPIPlot: "plottool/PPIPlot",
+  GOEnrichCirclePlot: "plottool/GOEnrichCirclePlot"
 };

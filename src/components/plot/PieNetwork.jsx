@@ -208,7 +208,6 @@ export default class PieNetwork extends Component {
       `${cloudApi[location.pathname.split("/")[2]]}/${project_id}`
     ).then(res => {
       if (res.data.code === 2000) {
-        // console.log(res.data);
         // let params = {},
         //   param_data = res.data.result_list[2].para_list;
         // let resource = res.data.result_list[1],
@@ -313,7 +312,6 @@ export default class PieNetwork extends Component {
   sampleFn = (type, allow) => {
     handleFetchGet(cloudApi.PieNetWorkPlot + "?plot_type=" + type).then(res => {
       if (res.data.code === 2000) {
-        console.log(res.data);
         if (allow) {
           this.setState(() => ({
             imgUrl: res.data.sample_png_path

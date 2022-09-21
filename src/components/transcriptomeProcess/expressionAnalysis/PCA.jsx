@@ -1642,10 +1642,10 @@ class PCA extends Component {
     update
       .select("text")
       .attr("x", 6)
-      .attr("y", 1)
+      .attr("y", 4)
       .text((d, i) => d.group)
-      .attr("font-size", "12px")
-      .attr("dominant-baseline", "middle");
+      .attr("font-size", "12px");
+    // .attr("dominant-baseline", "middle");
     update.select("path").attr(
       "d",
       d3
@@ -1681,10 +1681,10 @@ class PCA extends Component {
     enterBox
       .append("text")
       .attr("x", 6)
-      .attr("y", 1)
+      .attr("y", 4)
       .text((d, i) => d.group)
       .attr("font-size", "12px")
-      .attr("dominant-baseline", "middle")
+      // .attr("dominant-baseline", "middle")
       .attr("fill", "#666")
       .attr("click", "false")
       .attr("cursor", "pointer")

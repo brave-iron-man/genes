@@ -364,7 +364,7 @@ export default class AssoNetWorkPlot extends Component {
   };
 
   // 更新
-  updateFn = () => {
+  updateImg = () => {
     const { project_id } = this.state;
     if (this.chartParams()) return;
     this.setState({

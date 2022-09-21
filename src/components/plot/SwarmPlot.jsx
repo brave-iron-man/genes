@@ -4,8 +4,10 @@ import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
 import {
-  AdjustmentListContainer,
-  CommonSetList
+  CollapseContainer,
+  AdjustmentContainer,
+  PanelList,
+  PanelContainer
 } from "../common/plotCommon/AdjustmentContainer";
 import SortContainerChecked from "../common/analysisCommon/SortContainerChecked";
 import arrayMove from "array-move";
@@ -161,10 +163,7 @@ class SwarmPlot extends Component {
       data: [],
       plot_file_path: "",
       download_obj: {},
-      chartState: false,
-      groupState: false,
-      dataState: false,
-      pointState: false,
+      activeKey: [],
       chartParam: {
         common_palette: "tab10",
         theme: "theme_classic",
@@ -277,39 +276,21 @@ class SwarmPlot extends Component {
           if (chartParam.hasOwnProperty(key)) {
             param.chartParam[key] = value;
           }
-        }
-        for (let key in resource.param_data) {
-          let value = resource.param_data[key];
           if (groupParam.hasOwnProperty(key)) {
             param.groupParam[key] = value;
           }
-        }
-        for (let key in resource.param_data) {
-          let value = resource.param_data[key];
           if (dataParam.hasOwnProperty(key)) {
             param.dataParam[key] = value;
           }
-        }
-        for (let key in resource.param_data) {
-          let value = resource.param_data[key];
           if (pointParam.hasOwnProperty(key)) {
             param.pointParam[key] = value;
           }
-        }
-        for (let key in resource.param_data) {
-          let value = resource.param_data[key];
           if (themeParam.hasOwnProperty(key)) {
             param.themeParam[key] = value;
           }
-        }
-        for (let key in resource.param_data) {
-          let value = resource.param_data[key];
           if (xaxisParam.hasOwnProperty(key)) {
             param.xaxisParam[key] = value;
           }
-        }
-        for (let key in resource.param_data) {
-          let value = resource.param_data[key];
           if (yaxisParam.hasOwnProperty(key)) {
             param.yaxisParam[key] = value;
           }
@@ -475,16 +456,6 @@ class SwarmPlot extends Component {
   tabFn = index => {
     this.setState({
       tab: index
-    });
-  };
-
-  diagramFn = name => {
-    if (!getTokenFn() || !this.state.chartOpen) {
-      return false;
-    }
-    this.colorSelectWrap();
-    this.setState({
-      [name]: !this.state[name]
     });
   };
 
@@ -903,6 +874,17 @@ class SwarmPlot extends Component {
     );
   };
 
+  collapseChange = value => {
+    this.setState(
+      {
+        activeKey: value
+      },
+      () => {
+        this.colorSelectWrap();
+      }
+    );
+  };
+
   render() {
     const {
       tab,
@@ -918,17 +900,12 @@ class SwarmPlot extends Component {
       xaxisParam,
       yaxisParam,
       chartOpen,
-      chartState,
-      groupState,
-      dataState,
-      pointState,
-      themeState,
-      xaxisState,
-      yaxisState,
       updateState,
       updateTxt,
-      group
+      group,
+      activeKey
     } = this.state;
+    const panelState = getTokenFn() !== null && chartOpen ? false : true;
 
     return (
       <div className="plot">
@@ -971,369 +948,364 @@ class SwarmPlot extends Component {
               submitImg={this.submitImg}
               args={this.props.args}
             />
-            <AdjustmentListContainer tab={tab}>
-              <CommonSetList
+            <AdjustmentContainer tab={tab}>
+              <CollapseContainer
                 {...{
-                  commonState: chartState,
-                  diagramFn: () => {
-                    this.diagramFn("chartState");
-                  },
-                  chartOpen: chartOpen,
-                  name: "图表设置"
+                  collapseChange: this.collapseChange,
+                  activeKey: activeKey
                 }}
               >
-                <div className="chart-color cancel-border-bottom">
-                  <div className="chart-color-item1 new-chart-title">
-                    图表颜色
-                  </div>
-                  <Select
-                    value={chartParam.common_palette}
-                    className="chart-color-select new-right-element"
-                    onChange={value =>
-                      this.formValueChange(
-                        value,
-                        "common_palette",
-                        "chartParam"
-                      )
-                    }
-                  >
-                    <OptGroup label="离散型">
-                      {dispersedColor.map((item, index) => {
-                        return (
-                          <Option key={index} value={item.name}>
-                            <div className="select-icon-column">
-                              <IconFontSymbol icon={item.icon} />
-                              <span>{item.name}</span>
-                            </div>
-                          </Option>
-                        );
-                      })}
-                    </OptGroup>
-                    <OptGroup label="渐变型">
-                      {gradualColor.map((item, index) => {
-                        return (
-                          <Option key={index} value={item.name}>
-                            <div className="select-icon-column">
-                              <IconFontSymbol icon={item.icon} />
-                              <span>{item.name}</span>
-                            </div>
-                          </Option>
-                        );
-                      })}
-                    </OptGroup>
-                  </Select>
-                </div>
-                <ChartSelectPlotType
-                  {...{
-                    imageTypeArr: imageIconArr,
-                    name: "additional",
-                    param: chartParam,
-                    param_name: "chartParam",
-                    formValueChange: this.formValueChange
-                  }}
-                />
-                <ChartRadioComponent
-                  {...{
-                    name: "orient",
-                    param: chartParam,
-                    param_name: "chartParam",
-                    element_name: "图表方向",
-                    radioArr: [
-                      { name: "水平", value: "h" },
-                      { name: "垂直", value: "v" }
-                    ],
-                    formValueChange: this.formValueChange,
-                    style: { marginTop: "15px" }
-                  }}
-                />
-                <ChartSelectPlotType
-                  {...{
-                    imageTypeArr: imageTypeArr,
-                    name: "theme",
-                    param: chartParam,
-                    param_name: "chartParam",
-                    formValueChange: this.formValueChange,
-                    element_name: "主题类型"
-                  }}
-                />
-              </CommonSetList>
-              {chartParam.additional == "none" ? (
-                <CommonSetList
-                  {...{
-                    commonState: groupState,
-                    diagramFn: () => {
-                      this.diagramFn("groupState");
-                    },
-                    chartOpen: chartOpen,
-                    name: "分组设置"
-                  }}
-                >
-                  <div className="chart-color cancel-border-bottom">
-                    <div className="chart-style-item1 new-chart-title">
-                      分组选择
+                {PanelContainer(
+                  "图表设置",
+                  "chartParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <div className="chart-color cancel-border-bottom">
+                      <div className="chart-color-item1 new-chart-title">
+                        图表颜色
+                      </div>
+                      <Select
+                        value={chartParam.common_palette}
+                        className="chart-color-select new-right-element"
+                        onChange={value =>
+                          this.formValueChange(
+                            value,
+                            "common_palette",
+                            "chartParam"
+                          )
+                        }
+                      >
+                        <OptGroup label="离散型">
+                          {dispersedColor.map((item, index) => {
+                            return (
+                              <Option key={index} value={item.name}>
+                                <div className="select-icon-column">
+                                  <IconFontSymbol icon={item.icon} />
+                                  <span>{item.name}</span>
+                                </div>
+                              </Option>
+                            );
+                          })}
+                        </OptGroup>
+                        <OptGroup label="渐变型">
+                          {gradualColor.map((item, index) => {
+                            return (
+                              <Option key={index} value={item.name}>
+                                <div className="select-icon-column">
+                                  <IconFontSymbol icon={item.icon} />
+                                  <span>{item.name}</span>
+                                </div>
+                              </Option>
+                            );
+                          })}
+                        </OptGroup>
+                      </Select>
                     </div>
-                    <Checkbox
-                      indeterminate={this.state.indeterminate}
-                      onChange={value => this.onCheckAllChange(value)}
-                      checked={this.state.checkAll}
-                      disabled={this.state.groupCheckAll}
-                    >
-                      全选
-                    </Checkbox>
-                    <Tooltip placement="top" title="拖动标签可调整显示顺序">
-                      <span>
-                        <IconFontSymbol
-                          icon="icon-rule"
-                          style={{ fontSize: "16px", cursor: "pointer" }}
-                        />
-                      </span>
-                    </Tooltip>
-                  </div>
-                  {group ? (
+                    <ChartSelectPlotType
+                      {...{
+                        imageTypeArr: imageIconArr,
+                        name: "additional",
+                        param: chartParam,
+                        param_name: "chartParam",
+                        formValueChange: this.formValueChange
+                      }}
+                    />
+                    <ChartRadioComponent
+                      {...{
+                        name: "orient",
+                        param: chartParam,
+                        param_name: "chartParam",
+                        element_name: "图表方向",
+                        radioArr: [
+                          { name: "水平", value: "h" },
+                          { name: "垂直", value: "v" }
+                        ],
+                        formValueChange: this.formValueChange,
+                        style: { marginTop: "15px" }
+                      }}
+                    />
+                    <ChartSelectPlotType
+                      {...{
+                        imageTypeArr: imageTypeArr,
+                        name: "theme",
+                        param: chartParam,
+                        param_name: "chartParam",
+                        formValueChange: this.formValueChange,
+                        element_name: "主题类型"
+                      }}
+                    />
+                  </PanelList>
+                )}
+
+                {chartParam.additional == "none"
+                  ? PanelContainer(
+                      "分组设置",
+                      "groupParam",
+                      panelState,
+                      chartOpen,
+                      <PanelList>
+                        <div className="chart-color cancel-border-bottom">
+                          <div className="chart-style-item1 new-chart-title">
+                            分组选择
+                          </div>
+                          <Checkbox
+                            indeterminate={this.state.indeterminate}
+                            onChange={value => this.onCheckAllChange(value)}
+                            checked={this.state.checkAll}
+                            disabled={this.state.groupCheckAll}
+                          >
+                            全选
+                          </Checkbox>
+                          <Tooltip
+                            placement="top"
+                            title="拖动标签可调整显示顺序"
+                          >
+                            <span>
+                              <IconFontSymbol
+                                icon="icon-rule"
+                                style={{ fontSize: "16px", cursor: "pointer" }}
+                              />
+                            </span>
+                          </Tooltip>
+                        </div>
+                        {group ? (
+                          <div
+                            className="chart-style-item2-container"
+                            style={{ marginLeft: "95px", marginBottom: "20px" }}
+                          >
+                            <SortContainerChecked
+                              arr={this.state.checkedList}
+                              axis="y"
+                              onSortEnd={this.onSortEnd}
+                              checkElementChange={this.checkElementChange}
+                            />
+                          </div>
+                        ) : (
+                          <div
+                            className="chart-style-item2-container"
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "center"
+                            }}
+                          >
+                            <IconFontSymbol
+                              icon="icon-empty_data"
+                              style={{ fontSize: "18px" }}
+                            />
+                            <span
+                              style={{
+                                marginLeft: "5px",
+                                fontSize: "12px",
+                                fontWeight: 500,
+                                color: "rgba(0, 0, 0, 0.4)"
+                              }}
+                            >
+                              暂无分组信息
+                            </span>
+                          </div>
+                        )}
+                        {group && (
+                          <ChartCheckComponent
+                            {...{
+                              param_name: "groupParam",
+                              name: "scatter_dodge",
+                              param: groupParam,
+                              element_name: "分组展示",
+                              check_name: "分离",
+                              formValueChange: this.formValueChange
+                            }}
+                          />
+                        )}
+                      </PanelList>
+                    )
+                  : null}
+
+                {PanelContainer(
+                  "数据设置",
+                  "dataParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <div className="chart-color cancel-border-bottom">
+                      <div className="chart-style-item1 new-chart-title">
+                        数据选择
+                      </div>
+                      <Checkbox
+                        indeterminate={this.state.indeterminate2}
+                        onChange={value => this.onCheckAllChange2(value)}
+                        checked={this.state.checkAll2}
+                      >
+                        全选
+                      </Checkbox>
+                      <Tooltip placement="top" title="拖动标签可调整显示顺序">
+                        <span>
+                          <IconFontSymbol
+                            icon="icon-rule"
+                            style={{ fontSize: "16px", cursor: "pointer" }}
+                          />
+                        </span>
+                      </Tooltip>
+                    </div>
+
                     <div
                       className="chart-style-item2-container"
                       style={{ marginLeft: "95px", marginBottom: "20px" }}
                     >
                       <SortContainerChecked
-                        arr={this.state.checkedList}
+                        arr={this.state.checkedList2}
                         axis="y"
-                        onSortEnd={this.onSortEnd}
-                        checkElementChange={this.checkElementChange}
+                        onSortEnd={this.onSortEnd2}
+                        checkElementChange={this.checkElementChange2}
                       />
                     </div>
-                  ) : (
-                    <div
-                      className="chart-style-item2-container"
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center"
-                      }}
-                    >
-                      <IconFontSymbol
-                        icon="icon-empty_data"
-                        style={{ fontSize: "18px" }}
-                      />
-                      <span
-                        style={{
-                          marginLeft: "5px",
-                          fontSize: "12px",
-                          fontWeight: 500,
-                          color: "rgba(0, 0, 0, 0.4)"
-                        }}
-                      >
-                        暂无分组信息
-                      </span>
-                    </div>
-                  )}
-                  {group && (
-                    <ChartCheckComponent
+                  </PanelList>
+                )}
+
+                {chartParam.additional == "none"
+                  ? PanelContainer(
+                      "散点设置",
+                      "pointParam",
+                      panelState,
+                      chartOpen,
+                      <PanelList>
+                        <div className="third-title tag-common-plot">
+                          散点样式
+                        </div>
+                        <ChartInputPlot
+                          {...{
+                            param: pointParam,
+                            param_name: "pointParam",
+                            name: "scatter_size",
+                            element_name: "散点大小",
+                            placeholder: "取值范围[0-10]",
+                            formValueChange: this.formValueChange
+                          }}
+                        />
+                        <ChartSelectPlot
+                          {...{
+                            param: pointParam,
+                            param_name: "pointParam",
+                            name: "scatter_marker",
+                            element_name: "散点样式",
+                            selectArr: symbolArr,
+                            formValueChange: this.formValueChange
+                          }}
+                        />
+                        <div className="third-title tag-common-plot">
+                          边框样式
+                        </div>
+                        <ColorColpickComponent
+                          {...{
+                            classType: "scatter-edgecolor",
+                            colpick_color: pointParam.scatter_edgecolor,
+                            title: "颜色",
+                            style: { marginTop: "15px" }
+                          }}
+                        />
+                        <ChartSliderInputPlot
+                          {...{
+                            param: pointParam,
+                            param_name: "pointParam",
+                            name: "scatter_linewidth",
+                            element_name: "边线粗细",
+                            formValueChange: this.formValueChange,
+                            min: 0,
+                            max: 5,
+                            step: 1
+                          }}
+                        />
+                      </PanelList>
+                    )
+                  : null}
+
+                {PanelContainer(
+                  "主标题设置",
+                  "themeParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <TextStyleComponent
                       {...{
-                        param_name: "groupParam",
-                        name: "scatter_dodge",
-                        param: groupParam,
-                        element_name: "分组展示",
-                        check_name: "分离",
-                        formValueChange: this.formValueChange
+                        param: themeParam,
+                        param_name: "themeParam",
+                        title: "title_title",
+                        title_font: "title_fontfamily",
+                        title_size: "title_fontsize",
+                        formValueChange: this.formValueChange,
+                        classType: "theme-color",
+                        color_key: "title_fontcolor"
                       }}
                     />
-                  )}
-                </CommonSetList>
-              ) : null}
+                  </PanelList>
+                )}
 
-              <CommonSetList
-                {...{
-                  commonState: dataState,
-                  diagramFn: () => {
-                    this.diagramFn("dataState");
-                  },
-                  chartOpen: chartOpen,
-                  name: "数据设置"
-                }}
-              >
-                <div className="chart-color cancel-border-bottom">
-                  <div className="chart-style-item1 new-chart-title">
-                    数据选择
-                  </div>
-                  <Checkbox
-                    indeterminate={this.state.indeterminate2}
-                    onChange={value => this.onCheckAllChange2(value)}
-                    checked={this.state.checkAll2}
-                  >
-                    全选
-                  </Checkbox>
-                  <Tooltip placement="top" title="拖动标签可调整显示顺序">
-                    <span>
-                      <IconFontSymbol
-                        icon="icon-rule"
-                        style={{ fontSize: "16px", cursor: "pointer" }}
-                      />
-                    </span>
-                  </Tooltip>
-                </div>
+                {PanelContainer(
+                  "X轴设置",
+                  "xaxisParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <TextStyleComponent
+                      {...{
+                        param: xaxisParam,
+                        param_name: "xaxisParam",
+                        title: "xlabel_xlabel",
+                        title_font: "xlabel_fontfamily",
+                        title_size: "xlabel_fontsize",
+                        formValueChange: this.formValueChange,
+                        classType: "xaxis-color",
+                        color_key: "xlabel_fontcolor"
+                      }}
+                    />
+                    <TagStyleComponent
+                      {...{
+                        param: xaxisParam,
+                        param_name: "xaxisParam",
+                        text_font: "xticks_fontfamily",
+                        text_size: "xticks_fontsize",
+                        formValueChange: this.formValueChange,
+                        classType: "xaxis-text-color",
+                        color_key: "xticks_fontcolor"
+                      }}
+                    />
+                  </PanelList>
+                )}
 
-                <div
-                  className="chart-style-item2-container"
-                  style={{ marginLeft: "95px", marginBottom: "20px" }}
-                >
-                  <SortContainerChecked
-                    arr={this.state.checkedList2}
-                    axis="y"
-                    onSortEnd={this.onSortEnd2}
-                    checkElementChange={this.checkElementChange2}
-                  />
-                </div>
-              </CommonSetList>
-              {chartParam.additional == "none" ? (
-                <CommonSetList
-                  {...{
-                    commonState: pointState,
-                    diagramFn: () => {
-                      this.diagramFn("pointState");
-                    },
-                    chartOpen: chartOpen,
-                    name: "散点设置"
-                  }}
-                >
-                  <div className="third-title tag-common-plot">散点样式</div>
-                  <ChartInputPlot
-                    {...{
-                      param: pointParam,
-                      param_name: "pointParam",
-                      name: "scatter_size",
-                      element_name: "散点大小",
-                      placeholder: "取值范围[0-10]",
-                      formValueChange: this.formValueChange
-                    }}
-                  />
-                  <ChartSelectPlot
-                    {...{
-                      param: pointParam,
-                      param_name: "pointParam",
-                      name: "scatter_marker",
-                      element_name: "散点样式",
-                      selectArr: symbolArr,
-                      formValueChange: this.formValueChange
-                    }}
-                  />
-                  <div className="third-title tag-common-plot">边框样式</div>
-                  <ColorColpickComponent
-                    {...{
-                      classType: "scatter-edgecolor",
-                      colpick_color: pointParam.scatter_edgecolor,
-                      title: "颜色",
-                      style: { marginTop: "15px" }
-                    }}
-                  />
-                  <ChartSliderInputPlot
-                    {...{
-                      param: pointParam,
-                      param_name: "pointParam",
-                      name: "scatter_linewidth",
-                      element_name: "边线粗细",
-                      formValueChange: this.formValueChange,
-                      min: 0,
-                      max: 5,
-                      step: 1
-                    }}
-                  />
-                </CommonSetList>
-              ) : null}
-
-              <CommonSetList
-                {...{
-                  commonState: themeState,
-                  diagramFn: () => {
-                    this.diagramFn("themeState");
-                  },
-                  chartOpen: chartOpen,
-                  name: "主标题设置"
-                }}
-              >
-                <TextStyleComponent
-                  {...{
-                    param: themeParam,
-                    param_name: "themeParam",
-                    title: "title_title",
-                    title_font: "title_fontfamily",
-                    title_size: "title_fontsize",
-                    formValueChange: this.formValueChange,
-                    classType: "theme-color",
-                    color_key: "title_fontcolor"
-                  }}
-                />
-              </CommonSetList>
-
-              <CommonSetList
-                {...{
-                  commonState: xaxisState,
-                  diagramFn: () => {
-                    this.diagramFn("xaxisState");
-                  },
-                  chartOpen: chartOpen,
-                  name: "X轴设置"
-                }}
-              >
-                <TextStyleComponent
-                  {...{
-                    param: xaxisParam,
-                    param_name: "xaxisParam",
-                    title: "xlabel_xlabel",
-                    title_font: "xlabel_fontfamily",
-                    title_size: "xlabel_fontsize",
-                    formValueChange: this.formValueChange,
-                    classType: "xaxis-color",
-                    color_key: "xlabel_fontcolor"
-                  }}
-                />
-                <TagStyleComponent
-                  {...{
-                    param: xaxisParam,
-                    param_name: "xaxisParam",
-                    text_font: "xticks_fontfamily",
-                    text_size: "xticks_fontsize",
-                    formValueChange: this.formValueChange,
-                    classType: "xaxis-text-color",
-                    color_key: "xticks_fontcolor"
-                  }}
-                />
-              </CommonSetList>
-
-              <CommonSetList
-                {...{
-                  commonState: yaxisState,
-                  diagramFn: () => {
-                    this.diagramFn("yaxisState");
-                  },
-                  chartOpen: chartOpen,
-                  name: "Y轴设置"
-                }}
-              >
-                <TextStyleComponent
-                  {...{
-                    param: yaxisParam,
-                    param_name: "yaxisParam",
-                    title: "ylabel_ylabel",
-                    title_font: "ylabel_fontfamily",
-                    title_size: "ylabel_fontsize",
-                    formValueChange: this.formValueChange,
-                    classType: "yaxis-color",
-                    color_key: "ylabel_fontcolor"
-                  }}
-                />
-                <TagStyleComponent
-                  {...{
-                    param: yaxisParam,
-                    param_name: "yaxisParam",
-                    text_font: "yticks_fontfamily",
-                    text_size: "yticks_fontsize",
-                    formValueChange: this.formValueChange,
-                    classType: "yaxis-text-color",
-                    color_key: "yticks_fontcolor"
-                  }}
-                />
-              </CommonSetList>
-            </AdjustmentListContainer>
+                {PanelContainer(
+                  "Y轴设置",
+                  "yaxisParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <TextStyleComponent
+                      {...{
+                        param: yaxisParam,
+                        param_name: "yaxisParam",
+                        title: "ylabel_ylabel",
+                        title_font: "ylabel_fontfamily",
+                        title_size: "ylabel_fontsize",
+                        formValueChange: this.formValueChange,
+                        classType: "yaxis-color",
+                        color_key: "ylabel_fontcolor"
+                      }}
+                    />
+                    <TagStyleComponent
+                      {...{
+                        param: yaxisParam,
+                        param_name: "yaxisParam",
+                        text_font: "yticks_fontfamily",
+                        text_size: "yticks_fontsize",
+                        formValueChange: this.formValueChange,
+                        classType: "yaxis-text-color",
+                        color_key: "yticks_fontcolor"
+                      }}
+                    />
+                  </PanelList>
+                )}
+              </CollapseContainer>
+            </AdjustmentContainer>
             {tab === 1 && (
               <UpdateComponent
                 updateImg={this.updateImg}

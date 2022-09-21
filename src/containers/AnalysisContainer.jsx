@@ -2,9 +2,40 @@ import React, { Component } from "react";
 import BackendNav from "../components/common/BackendNav";
 import LeftNavBack from "../components/common/LeftNavBack";
 import AnalysisRouter from "../routers/AnalysisRouter";
+import { handleFetchGet } from "../request/request";
 import { AnalysisRoutes } from "../utils/routes-config.js";
 
 class AnalysisContainer extends Component {
+  state = {
+    new_AnalysisRoutes: []
+  };
+
+  componentDidMount() {
+    this.getSample();
+  }
+
+  getSample = () => {
+    handleFetchGet("common/analysis/app_index/all").then(res => {
+      if (res.data.code === 2000) {
+        let arr = [];
+        arr.push(AnalysisRoutes[0]);
+        res.data.apps_list.forEach((item, index) => {
+          if (
+            item.app_name.slice(0, 3) ==
+            AnalysisRoutes[index + 1].name.slice(0, 3)
+          ) {
+            arr.push(AnalysisRoutes[index + 1]);
+          }
+        });
+        this.setState({
+          new_AnalysisRoutes: arr
+        });
+      } else {
+        message.error("暂无数据！");
+      }
+    });
+  };
+
   render() {
     return (
       <div className="backend-container">
@@ -16,7 +47,7 @@ class AnalysisContainer extends Component {
         <div className="left-nav-box">
           <LeftNavBack
             props={this.props}
-            backendRoutes={AnalysisRoutes}
+            backendRoutes={this.state.new_AnalysisRoutes}
             navType="analysis"
           />
         </div>

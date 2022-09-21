@@ -17,8 +17,10 @@ import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
 import {
-  AdjustmentListContainer,
-  CommonSetList
+  CollapseContainer,
+  AdjustmentContainer,
+  PanelList,
+  PanelContainer
 } from "../common/plotCommon/AdjustmentContainer";
 import SortContainerChecked from "../common/analysisCommon/SortContainerChecked";
 import arrayMove from "array-move";
@@ -174,15 +176,7 @@ class DensityMap extends Component {
       plot_file_path: "",
       isDownload: true,
       tableVisible: false,
-      chartState: false,
-      parameterState: false,
-      themeMainState: false,
-      borderState: false,
-      xaxisMainState: false,
-      yaxisMainState: false,
-      xaxisBorderState: false,
-      yaxisBorderState: false,
-      legendState: false,
+      activeKey: [],
       chartParam: {
         kind: "kde",
         style: "ticks",
@@ -635,14 +629,6 @@ class DensityMap extends Component {
   tabFn = index => {
     this.setState({
       tab: index
-    });
-  };
-
-  diagramFn = name => {
-    if (!getTokenFn() || !this.state.chartOpen) return false;
-    this.colorSelectWrap();
-    this.setState({
-      [name]: !this.state[name]
     });
   };
 
@@ -1370,6 +1356,17 @@ class DensityMap extends Component {
     });
   };
 
+  collapseChange = value => {
+    this.setState(
+      {
+        activeKey: value
+      },
+      () => {
+        this.colorSelectWrap();
+      }
+    );
+  };
+
   render() {
     const {
       tab,
@@ -1391,21 +1388,15 @@ class DensityMap extends Component {
       group,
       isSpin,
       chartOpen,
-      chartState,
-      parameterState,
-      themeMainState,
-      borderState,
-      xaxisMainState,
-      yaxisMainState,
-      xaxisBorderState,
-      yaxisBorderState,
-      legendState,
       tableVisible,
       indeterminate,
       checkAll,
       groupCheckAll,
-      checkedList
+      checkedList,
+      activeKey
     } = this.state;
+    const panelState = getTokenFn() !== null && chartOpen ? false : true;
+
     const downMenu = (
       <Menu>
         <Menu.Item key="png">
@@ -1476,652 +1467,305 @@ class DensityMap extends Component {
               />
             </Modal>
 
-            <AdjustmentListContainer tab={tab}>
-              <CommonSetList
+            <AdjustmentContainer tab={tab}>
+              <CollapseContainer
                 {...{
-                  commonState: chartState,
-                  diagramFn: () => {
-                    this.diagramFn("chartState");
-                  },
-                  chartOpen: chartOpen,
-                  name: "图表设置"
+                  collapseChange: this.collapseChange,
+                  activeKey: activeKey
                 }}
               >
-                <div
-                  className="chart-type cancel-border-bottom"
-                  style={{ paddingBottom: "0" }}
-                >
-                  <div className="chart-type-item1 new-chart-title">
-                    图表类型
-                  </div>
-                  <SelectPlotType
-                    imageTypeArr={iconArr}
-                    selectIconMethod={value =>
-                      this.selectValueChange(value, "kind", "chartParam")
-                    }
-                    value={chartParam.kind}
-                  />
-                </div>
-
-                <div className="chart-style cancel-border-bottom">
-                  <div className="chart-color-item1 new-chart-title">
-                    图表样式
-                  </div>
-                  <Select
-                    value={chartParam.style}
-                    className="chart-color-select new-right-element"
-                    onChange={value =>
-                      this.formValueChange(value, "style", "chartParam")
-                    }
-                  >
-                    {styleArr.map(item => (
-                      <Option key={item} value={item}>
-                        {item}
-                      </Option>
-                    ))}
-                  </Select>
-                </div>
-
-                <div className="chart-color cancel-border-bottom">
-                  <div className="chart-style-item1 new-chart-title">
-                    图形高度
-                  </div>
-                  <Input
-                    value={chartParam.height}
-                    onChange={e =>
-                      this.formValueChange(
-                        e.target.value,
-                        "height",
-                        "chartParam"
-                      )
-                    }
-                    type="number"
-                    placeholder="取值范围[4,12]"
-                    className="chart-color-select new-right-element"
-                  />
-                </div>
-
-                <div className="chart-color cancel-border-bottom">
-                  <div className="chart-style-item1 new-chart-title">
-                    间距边图比
-                  </div>
-                  <Input
-                    value={chartParam.space}
-                    onChange={e =>
-                      this.formValueChange(
-                        e.target.value,
-                        "space",
-                        "chartParam"
-                      )
-                    }
-                    type="number"
-                    placeholder="取值范围[0,0.6]"
-                    className="chart-color-select new-right-element"
-                  />
-                </div>
-
-                <div className="chart-color cancel-border-bottom">
-                  <div className="chart-style-item1 new-chart-title">
-                    主图边图比
-                  </div>
-                  <Input
-                    value={chartParam.ratio}
-                    onChange={e =>
-                      this.formValueChange(
-                        e.target.value,
-                        "ratio",
-                        "chartParam"
-                      )
-                    }
-                    type="number"
-                    placeholder="取值范围[2,10]"
-                    className="chart-color-select new-right-element"
-                  />
-                </div>
-              </CommonSetList>
-
-              <CommonSetList
-                {...{
-                  commonState: parameterState,
-                  diagramFn: () => {
-                    this.diagramFn("parameterState");
-                  },
-                  chartOpen: chartOpen,
-                  name: "参数调整"
-                }}
-              >
-                <div className="chart-color cancel-border-bottom">
-                  <div className="chart-style-item1 new-chart-title">
-                    分组选择
-                  </div>
-                  <Checkbox
-                    indeterminate={indeterminate}
-                    onChange={value => this.onCheckAllChange(value)}
-                    checked={checkAll}
-                    disabled={groupCheckAll}
-                  >
-                    全选
-                  </Checkbox>
-                  <Tooltip placement="top" title="拖动标签可调整显示顺序">
-                    <span>
-                      <IconFontSymbol
-                        icon="icon-rule"
-                        style={{ fontSize: "16px", cursor: "pointer" }}
-                      />
-                    </span>
-                  </Tooltip>
-                </div>
-                {group == "true" ? (
-                  <div
-                    className="chart-style-item2-container"
-                    style={{ marginLeft: "95px", marginBottom: "20px" }}
-                  >
-                    <SortContainerChecked
-                      arr={checkedList}
-                      axis="y"
-                      onSortEnd={this.onSortEnd}
-                      checkElementChange={this.checkElementChange}
-                    />
-                  </div>
-                ) : (
-                  <div
-                    className="chart-style-item2-container"
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center"
-                    }}
-                  >
-                    <IconFontSymbol
-                      icon="icon-empty_data"
-                      style={{ fontSize: "18px" }}
-                    />
-                    <span
-                      style={{
-                        marginLeft: "5px",
-                        fontSize: "12px",
-                        fontWeight: 500,
-                        color: "rgba(0, 0, 0, 0.4)"
-                      }}
-                    >
-                      暂无分组信息
-                    </span>
-                  </div>
-                )}
-              </CommonSetList>
-
-              <CommonSetList
-                {...{
-                  commonState: themeMainState,
-                  diagramFn: () => {
-                    this.diagramFn("themeMainState");
-                  },
-                  chartOpen: chartOpen,
-                  name: "主图设置"
-                }}
-              >
-                {chartParam.kind == "scatter" && (
-                  <div>
-                    {group == "true" && (
-                      <div className="chart-color cancel-border-bottom">
-                        <div className="chart-color-item1 new-chart-title">
-                          主图颜色
-                        </div>
-                        <Select
-                          value={themeMainParam.scatterMain.palette}
-                          className="chart-color-select new-right-element"
-                          onChange={value =>
-                            this.formValueChange(
-                              value,
-                              "palette",
-                              "themeMainParam",
-                              "scatterMain"
-                            )
-                          }
-                        >
-                          <OptGroup label="离散型">
-                            {dispersedColor.map((item, index) => {
-                              return (
-                                <Option key={index} value={item.name}>
-                                  <div className="select-icon-column">
-                                    <IconFontSymbol icon={item.icon} />
-                                    <span>{item.name}</span>
-                                  </div>
-                                </Option>
-                              );
-                            })}
-                          </OptGroup>
-                          <OptGroup label="渐变型">
-                            {gradualColor.map((item, index) => {
-                              return (
-                                <Option key={index} value={item.name}>
-                                  <div className="select-icon-column">
-                                    <IconFontSymbol icon={item.icon} />
-                                    <span>{item.name}</span>
-                                  </div>
-                                </Option>
-                              );
-                            })}
-                          </OptGroup>
-                        </Select>
-                      </div>
-                    )}
-
-                    {group == "false" && (
-                      <div
-                        className="color-template-box"
-                        style={{ marginTop: "20px" }}
-                      >
-                        <div className="color-template">
-                          <div className="color-template-item1 new-chart-title">
-                            主图颜色
-                          </div>
-                          <div className="color-template-item2 new-right-element-color">
-                            <div
-                              style={{
-                                background: themeMainParam.scatterMain.color
-                              }}
-                              className="color-template-bg"
-                            ></div>
-                            <div className="color-template-val">
-                              {colorRgb(themeMainParam.scatterMain.color)}
-                            </div>
-                            <div className="themeMain-scatterMain-color color-template-icon">
-                              <img
-                                src={require("../../image/color_template.png")}
-                              />
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-
-                    <div className="chart-color cancel-border-bottom">
-                      <div className="chart-style-item1 new-chart-title">
-                        散点大小
-                      </div>
-                      <Input
-                        value={themeMainParam[`${chartParam.kind}Main`]["s"]}
-                        onChange={e =>
-                          this.formValueChange(
-                            e.target.value,
-                            "s",
-                            "themeMainParam",
-                            `${chartParam.kind}Main`
-                          )
-                        }
-                        type="number"
-                        placeholder="取值范围(0,5]"
-                        className="chart-color-select new-right-element"
-                      />
-                    </div>
-
-                    <div className="chart-style cancel-border-bottom">
-                      <div className="chart-color-item1 new-chart-title">
-                        散点形状
-                      </div>
-                      <Select
-                        value={
-                          themeMainParam[`${chartParam.kind}Main`]["marker"]
-                        }
-                        className="chart-color-select new-right-element"
-                        onChange={value =>
-                          this.formValueChange(
-                            value,
-                            "marker",
-                            "themeMainParam",
-                            `${chartParam.kind}Main`
-                          )
-                        }
-                      >
-                        {style_icon.map((item, index) => {
-                          return (
-                            <Option key={index} value={item.value}>
-                              <div className="select-icon-column">
-                                <IconFontSymbol icon={item.icon} />
-                                <span>{item.name}</span>
-                              </div>
-                            </Option>
-                          );
-                        })}
-                      </Select>
-                    </div>
-                  </div>
-                )}
-
-                {chartParam.kind == "hist" && (
-                  <div>
-                    {group == "true" && (
-                      <div className="chart-color cancel-border-bottom">
-                        <div className="chart-color-item1 new-chart-title">
-                          主图颜色
-                        </div>
-                        <Select
-                          value={themeMainParam.histMain.palette}
-                          className="chart-color-select new-right-element"
-                          onChange={value =>
-                            this.formValueChange(
-                              value,
-                              "palette",
-                              "themeMainParam",
-                              "histMain"
-                            )
-                          }
-                        >
-                          <OptGroup label="离散型">
-                            {dispersedColor.map((item, index) => {
-                              return (
-                                <Option key={index} value={item.name}>
-                                  <div className="select-icon-column">
-                                    <IconFontSymbol icon={item.icon} />
-                                    <span>{item.name}</span>
-                                  </div>
-                                </Option>
-                              );
-                            })}
-                          </OptGroup>
-                          <OptGroup label="渐变型">
-                            {gradualColor.map((item, index) => {
-                              return (
-                                <Option key={index} value={item.name}>
-                                  <div className="select-icon-column">
-                                    <IconFontSymbol icon={item.icon} />
-                                    <span>{item.name}</span>
-                                  </div>
-                                </Option>
-                              );
-                            })}
-                          </OptGroup>
-                        </Select>
-                      </div>
-                    )}
-
-                    {group == "false" && (
-                      <div
-                        className="color-template-box"
-                        style={{ marginTop: "20px" }}
-                      >
-                        <div className="color-template">
-                          <div className="color-template-item1 new-chart-title">
-                            主图颜色
-                          </div>
-                          <div className="color-template-item2 new-right-element-color">
-                            <div
-                              style={{
-                                background: themeMainParam.histMain.color
-                              }}
-                              className="color-template-bg"
-                            ></div>
-                            <div className="color-template-val">
-                              {colorRgb(themeMainParam.histMain.color)}
-                            </div>
-                            <div className="themeMain-histMain-color color-template-icon">
-                              <img
-                                src={require("../../image/color_template.png")}
-                              />
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-
-                    <div className="chart-color cancel-border-bottom">
-                      <div className="chart-style-item1 new-chart-title">
-                        分箱数目
-                      </div>
-                      <Input
-                        value={themeMainParam[`${chartParam.kind}Main`]["bins"]}
-                        onChange={e =>
-                          this.formValueChange(
-                            e.target.value,
-                            "bins",
-                            "themeMainParam",
-                            `${chartParam.kind}Main`
-                          )
-                        }
-                        type="number"
-                        placeholder="取值范围[5,20]"
-                        className="chart-color-select new-right-element"
-                      />
-                    </div>
-
-                    <div className="chart-color cancel-border-bottom">
-                      <div className="chart-style-item1 new-chart-title">
-                        数值转换
-                      </div>
-                      <Radio.Group
-                        onChange={e =>
-                          this.radioChange(
-                            e,
-                            "log_scale",
-                            "themeMainParam",
-                            `${chartParam.kind}Main`
-                          )
-                        }
-                        value={
-                          themeMainParam[`${chartParam.kind}Main`]["log_scale"]
-                        }
-                      >
-                        <Radio value={false}>正常</Radio>
-                        <Radio value={true}>log10</Radio>
-                      </Radio.Group>
-                    </div>
-                  </div>
-                )}
-
-                {chartParam.kind == "hex" && (
-                  <div>
-                    <div className="chart-color cancel-border-bottom">
-                      <div className="chart-color-item1 new-chart-title">
-                        主图颜色
-                      </div>
-                      <Select
-                        value={themeMainParam.hexMain.cmap}
-                        className="chart-color-select new-right-element"
-                        onChange={value =>
-                          this.formValueChange(
-                            value,
-                            "cmap",
-                            "themeMainParam",
-                            "hexMain"
-                          )
-                        }
-                      >
-                        <OptGroup label="离散型">
-                          {dispersedColor.map((item, index) => {
-                            return (
-                              <Option key={index} value={item.name}>
-                                <div className="select-icon-column">
-                                  <IconFontSymbol icon={item.icon} />
-                                  <span>{item.name}</span>
-                                </div>
-                              </Option>
-                            );
-                          })}
-                        </OptGroup>
-                        <OptGroup label="渐变型">
-                          {gradualColor.map((item, index) => {
-                            return (
-                              <Option key={index} value={item.name}>
-                                <div className="select-icon-column">
-                                  <IconFontSymbol icon={item.icon} />
-                                  <span>{item.name}</span>
-                                </div>
-                              </Option>
-                            );
-                          })}
-                        </OptGroup>
-                      </Select>
-                    </div>
-
+                {PanelContainer(
+                  "图表设置",
+                  "chartParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
                     <div
-                      className="color-template-box"
-                      style={{ marginTop: "20px" }}
+                      className="chart-type cancel-border-bottom"
+                      style={{ paddingBottom: "0" }}
                     >
-                      <div className="color-template">
-                        <div className="color-template-item1 new-chart-title">
-                          边框颜色
-                        </div>
-                        <div className="color-template-item2 new-right-element-color">
-                          <div
-                            style={{
-                              background: themeMainParam.hexMain.color
-                            }}
-                            className="color-template-bg"
-                          ></div>
-                          <div className="color-template-val">
-                            {colorRgb(themeMainParam.hexMain.color)}
-                          </div>
-                          <div className="themeMain-hexMain-border-color color-template-icon">
-                            <img
-                              src={require("../../image/color_template.png")}
-                            />
-                          </div>
-                        </div>
+                      <div className="chart-type-item1 new-chart-title">
+                        图表类型
                       </div>
-                    </div>
-
-                    <div className="chart-color cancel-border-bottom">
-                      <div className="chart-style-item1 new-chart-title">
-                        分箱数目
-                      </div>
-                      <Input
-                        value={themeMainParam[`${chartParam.kind}Main`]["bins"]}
-                        onChange={e =>
-                          this.formValueChange(
-                            e.target.value,
-                            "bins",
-                            "themeMainParam",
-                            `${chartParam.kind}Main`
-                          )
+                      <SelectPlotType
+                        imageTypeArr={iconArr}
+                        selectIconMethod={value =>
+                          this.selectValueChange(value, "kind", "chartParam")
                         }
-                        type="number"
-                        placeholder="取值范围[5,20]"
-                        className="chart-color-select new-right-element"
+                        value={chartParam.kind}
                       />
                     </div>
 
-                    <div className="chart-color cancel-border-bottom">
-                      <div className="chart-style-item1 new-chart-title">
-                        X轴转换
+                    <div className="chart-style cancel-border-bottom">
+                      <div className="chart-color-item1 new-chart-title">
+                        图表样式
                       </div>
-                      <Radio.Group
-                        onChange={e =>
-                          this.radioChange(
-                            e,
-                            "xscale",
-                            "themeMainParam",
-                            `${chartParam.kind}Main`
-                          )
-                        }
-                        value={
-                          themeMainParam[`${chartParam.kind}Main`]["xscale"]
+                      <Select
+                        value={chartParam.style}
+                        className="chart-color-select new-right-element"
+                        onChange={value =>
+                          this.formValueChange(value, "style", "chartParam")
                         }
                       >
-                        <Radio value="linear">正常</Radio>
-                        <Radio value="log">log10</Radio>
-                      </Radio.Group>
+                        {styleArr.map(item => (
+                          <Option key={item} value={item}>
+                            {item}
+                          </Option>
+                        ))}
+                      </Select>
                     </div>
 
                     <div className="chart-color cancel-border-bottom">
                       <div className="chart-style-item1 new-chart-title">
-                        Y轴转换
+                        图形高度
                       </div>
-                      <Radio.Group
+                      <Input
+                        value={chartParam.height}
                         onChange={e =>
-                          this.radioChange(
-                            e,
-                            "yscale",
-                            "themeMainParam",
-                            `${chartParam.kind}Main`
+                          this.formValueChange(
+                            e.target.value,
+                            "height",
+                            "chartParam"
                           )
                         }
-                        value={
-                          themeMainParam[`${chartParam.kind}Main`]["yscale"]
-                        }
-                      >
-                        <Radio value="linear">正常</Radio>
-                        <Radio value="log">log10</Radio>
-                      </Radio.Group>
+                        type="number"
+                        placeholder="取值范围[4,12]"
+                        className="chart-color-select new-right-element"
+                      />
                     </div>
 
                     <div className="chart-color cancel-border-bottom">
                       <div className="chart-style-item1 new-chart-title">
-                        六边形数目
-                      </div>
-                    </div>
-                    <div className="chart-color cancel-border-bottom">
-                      <div className="chart-style-item1 new-chart-title">
-                        X轴
+                        间距边图比
                       </div>
                       <Input
-                        value={
-                          themeMainParam[`${chartParam.kind}Main`][
-                            "gridsize"
-                          ][0]
-                        }
+                        value={chartParam.space}
                         onChange={e =>
                           this.formValueChange(
                             e.target.value,
-                            "gridsize_first",
-                            "themeMainParam",
-                            `${chartParam.kind}Main`
+                            "space",
+                            "chartParam"
                           )
                         }
                         type="number"
-                        placeholder="取值范围[5,20]"
+                        placeholder="取值范围[0,0.6]"
                         className="chart-color-select new-right-element"
                       />
                     </div>
+
                     <div className="chart-color cancel-border-bottom">
                       <div className="chart-style-item1 new-chart-title">
-                        Y轴
+                        主图边图比
                       </div>
                       <Input
-                        value={
-                          themeMainParam[`${chartParam.kind}Main`][
-                            "gridsize"
-                          ][1]
-                        }
+                        value={chartParam.ratio}
                         onChange={e =>
                           this.formValueChange(
                             e.target.value,
-                            "gridsize_second",
-                            "themeMainParam",
-                            `${chartParam.kind}Main`
+                            "ratio",
+                            "chartParam"
                           )
                         }
                         type="number"
-                        placeholder="取值范围[5,20]"
+                        placeholder="取值范围[2,10]"
                         className="chart-color-select new-right-element"
                       />
                     </div>
-                  </div>
+                  </PanelList>
                 )}
 
-                {chartParam.kind == "kde" && (
-                  <div>
-                    {group == "true" && (
-                      <div className="chart-color cancel-border-bottom">
-                        <div className="chart-color-item1 new-chart-title">
-                          主图颜色
-                        </div>
-                        <Select
-                          value={themeMainParam.kdeMain.palette}
-                          className="chart-color-select new-right-element"
-                          onChange={value =>
-                            this.formValueChange(
-                              value,
-                              "palette",
-                              "themeMainParam",
-                              "kdeMain"
-                            )
-                          }
+                {PanelContainer(
+                  "参数调整",
+                  "parameterParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <div className="chart-color cancel-border-bottom">
+                      <div className="chart-style-item1 new-chart-title">
+                        分组选择
+                      </div>
+                      <Checkbox
+                        indeterminate={indeterminate}
+                        onChange={value => this.onCheckAllChange(value)}
+                        checked={checkAll}
+                        disabled={groupCheckAll}
+                      >
+                        全选
+                      </Checkbox>
+                      <Tooltip placement="top" title="拖动标签可调整显示顺序">
+                        <span>
+                          <IconFontSymbol
+                            icon="icon-rule"
+                            style={{ fontSize: "16px", cursor: "pointer" }}
+                          />
+                        </span>
+                      </Tooltip>
+                    </div>
+                    {group == "true" ? (
+                      <div
+                        className="chart-style-item2-container"
+                        style={{ marginLeft: "95px", marginBottom: "20px" }}
+                      >
+                        <SortContainerChecked
+                          arr={checkedList}
+                          axis="y"
+                          onSortEnd={this.onSortEnd}
+                          checkElementChange={this.checkElementChange}
+                        />
+                      </div>
+                    ) : (
+                      <div
+                        className="chart-style-item2-container"
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center"
+                        }}
+                      >
+                        <IconFontSymbol
+                          icon="icon-empty_data"
+                          style={{ fontSize: "18px" }}
+                        />
+                        <span
+                          style={{
+                            marginLeft: "5px",
+                            fontSize: "12px",
+                            fontWeight: 500,
+                            color: "rgba(0, 0, 0, 0.4)"
+                          }}
                         >
-                          <OptGroup label="离散型">
-                            {dispersedColor.map((item, index) => {
+                          暂无分组信息
+                        </span>
+                      </div>
+                    )}
+                  </PanelList>
+                )}
+
+                {PanelContainer(
+                  "主图设置",
+                  "themeMainParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    {chartParam.kind == "scatter" && (
+                      <div>
+                        {group == "true" && (
+                          <div className="chart-color cancel-border-bottom">
+                            <div className="chart-color-item1 new-chart-title">
+                              主图颜色
+                            </div>
+                            <Select
+                              value={themeMainParam.scatterMain.palette}
+                              className="chart-color-select new-right-element"
+                              onChange={value =>
+                                this.formValueChange(
+                                  value,
+                                  "palette",
+                                  "themeMainParam",
+                                  "scatterMain"
+                                )
+                              }
+                            >
+                              <OptGroup label="离散型">
+                                {dispersedColor.map((item, index) => {
+                                  return (
+                                    <Option key={index} value={item.name}>
+                                      <div className="select-icon-column">
+                                        <IconFontSymbol icon={item.icon} />
+                                        <span>{item.name}</span>
+                                      </div>
+                                    </Option>
+                                  );
+                                })}
+                              </OptGroup>
+                              <OptGroup label="渐变型">
+                                {gradualColor.map((item, index) => {
+                                  return (
+                                    <Option key={index} value={item.name}>
+                                      <div className="select-icon-column">
+                                        <IconFontSymbol icon={item.icon} />
+                                        <span>{item.name}</span>
+                                      </div>
+                                    </Option>
+                                  );
+                                })}
+                              </OptGroup>
+                            </Select>
+                          </div>
+                        )}
+
+                        {group == "false" && (
+                          <div
+                            className="color-template-box"
+                            style={{ marginTop: "20px" }}
+                          >
+                            <div className="color-template">
+                              <div className="color-template-item1 new-chart-title">
+                                主图颜色
+                              </div>
+                              <div className="color-template-item2 new-right-element-color">
+                                <div
+                                  style={{
+                                    background: themeMainParam.scatterMain.color
+                                  }}
+                                  className="color-template-bg"
+                                ></div>
+                                <div className="color-template-val">
+                                  {colorRgb(themeMainParam.scatterMain.color)}
+                                </div>
+                                <div className="themeMain-scatterMain-color color-template-icon">
+                                  <img
+                                    src={require("../../image/color_template.png")}
+                                  />
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        )}
+
+                        <div className="chart-color cancel-border-bottom">
+                          <div className="chart-style-item1 new-chart-title">
+                            散点大小
+                          </div>
+                          <Input
+                            value={
+                              themeMainParam[`${chartParam.kind}Main`]["s"]
+                            }
+                            onChange={e =>
+                              this.formValueChange(
+                                e.target.value,
+                                "s",
+                                "themeMainParam",
+                                `${chartParam.kind}Main`
+                              )
+                            }
+                            type="number"
+                            placeholder="取值范围(0,5]"
+                            className="chart-color-select new-right-element"
+                          />
+                        </div>
+
+                        <div className="chart-style cancel-border-bottom">
+                          <div className="chart-color-item1 new-chart-title">
+                            散点形状
+                          </div>
+                          <Select
+                            value={
+                              themeMainParam[`${chartParam.kind}Main`]["marker"]
+                            }
+                            className="chart-color-select new-right-element"
+                            onChange={value =>
+                              this.formValueChange(
+                                value,
+                                "marker",
+                                "themeMainParam",
+                                `${chartParam.kind}Main`
+                              )
+                            }
+                          >
+                            {style_icon.map((item, index) => {
                               return (
-                                <Option key={index} value={item.name}>
+                                <Option key={index} value={item.value}>
                                   <div className="select-icon-column">
                                     <IconFontSymbol icon={item.icon} />
                                     <span>{item.name}</span>
@@ -2129,910 +1773,1336 @@ class DensityMap extends Component {
                                 </Option>
                               );
                             })}
-                          </OptGroup>
-                          <OptGroup label="渐变型">
-                            {gradualColor.map((item, index) => {
-                              return (
-                                <Option key={index} value={item.name}>
-                                  <div className="select-icon-column">
-                                    <IconFontSymbol icon={item.icon} />
-                                    <span>{item.name}</span>
-                                  </div>
-                                </Option>
-                              );
-                            })}
-                          </OptGroup>
-                        </Select>
+                          </Select>
+                        </div>
                       </div>
                     )}
 
-                    {group == "false" && (
-                      <div
-                        className="color-template-box"
-                        style={{ marginTop: "20px" }}
-                      >
-                        <div className="color-template">
-                          <div className="color-template-item1 new-chart-title">
+                    {chartParam.kind == "hist" && (
+                      <div>
+                        {group == "true" && (
+                          <div className="chart-color cancel-border-bottom">
+                            <div className="chart-color-item1 new-chart-title">
+                              主图颜色
+                            </div>
+                            <Select
+                              value={themeMainParam.histMain.palette}
+                              className="chart-color-select new-right-element"
+                              onChange={value =>
+                                this.formValueChange(
+                                  value,
+                                  "palette",
+                                  "themeMainParam",
+                                  "histMain"
+                                )
+                              }
+                            >
+                              <OptGroup label="离散型">
+                                {dispersedColor.map((item, index) => {
+                                  return (
+                                    <Option key={index} value={item.name}>
+                                      <div className="select-icon-column">
+                                        <IconFontSymbol icon={item.icon} />
+                                        <span>{item.name}</span>
+                                      </div>
+                                    </Option>
+                                  );
+                                })}
+                              </OptGroup>
+                              <OptGroup label="渐变型">
+                                {gradualColor.map((item, index) => {
+                                  return (
+                                    <Option key={index} value={item.name}>
+                                      <div className="select-icon-column">
+                                        <IconFontSymbol icon={item.icon} />
+                                        <span>{item.name}</span>
+                                      </div>
+                                    </Option>
+                                  );
+                                })}
+                              </OptGroup>
+                            </Select>
+                          </div>
+                        )}
+
+                        {group == "false" && (
+                          <div
+                            className="color-template-box"
+                            style={{ marginTop: "20px" }}
+                          >
+                            <div className="color-template">
+                              <div className="color-template-item1 new-chart-title">
+                                主图颜色
+                              </div>
+                              <div className="color-template-item2 new-right-element-color">
+                                <div
+                                  style={{
+                                    background: themeMainParam.histMain.color
+                                  }}
+                                  className="color-template-bg"
+                                ></div>
+                                <div className="color-template-val">
+                                  {colorRgb(themeMainParam.histMain.color)}
+                                </div>
+                                <div className="themeMain-histMain-color color-template-icon">
+                                  <img
+                                    src={require("../../image/color_template.png")}
+                                  />
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        )}
+
+                        <div className="chart-color cancel-border-bottom">
+                          <div className="chart-style-item1 new-chart-title">
+                            分箱数目
+                          </div>
+                          <Input
+                            value={
+                              themeMainParam[`${chartParam.kind}Main`]["bins"]
+                            }
+                            onChange={e =>
+                              this.formValueChange(
+                                e.target.value,
+                                "bins",
+                                "themeMainParam",
+                                `${chartParam.kind}Main`
+                              )
+                            }
+                            type="number"
+                            placeholder="取值范围[5,20]"
+                            className="chart-color-select new-right-element"
+                          />
+                        </div>
+
+                        <div className="chart-color cancel-border-bottom">
+                          <div className="chart-style-item1 new-chart-title">
+                            数值转换
+                          </div>
+                          <Radio.Group
+                            onChange={e =>
+                              this.radioChange(
+                                e,
+                                "log_scale",
+                                "themeMainParam",
+                                `${chartParam.kind}Main`
+                              )
+                            }
+                            value={
+                              themeMainParam[`${chartParam.kind}Main`][
+                                "log_scale"
+                              ]
+                            }
+                          >
+                            <Radio value={false}>正常</Radio>
+                            <Radio value={true}>log10</Radio>
+                          </Radio.Group>
+                        </div>
+                      </div>
+                    )}
+
+                    {chartParam.kind == "hex" && (
+                      <div>
+                        <div className="chart-color cancel-border-bottom">
+                          <div className="chart-color-item1 new-chart-title">
                             主图颜色
                           </div>
-                          <div className="color-template-item2 new-right-element-color">
-                            <div
-                              style={{
-                                background: themeMainParam.kdeMain.color
-                              }}
-                              className="color-template-bg"
-                            ></div>
-                            <div className="color-template-val">
-                              {colorRgb(themeMainParam.kdeMain.color)}
+                          <Select
+                            value={themeMainParam.hexMain.cmap}
+                            className="chart-color-select new-right-element"
+                            onChange={value =>
+                              this.formValueChange(
+                                value,
+                                "cmap",
+                                "themeMainParam",
+                                "hexMain"
+                              )
+                            }
+                          >
+                            <OptGroup label="离散型">
+                              {dispersedColor.map((item, index) => {
+                                return (
+                                  <Option key={index} value={item.name}>
+                                    <div className="select-icon-column">
+                                      <IconFontSymbol icon={item.icon} />
+                                      <span>{item.name}</span>
+                                    </div>
+                                  </Option>
+                                );
+                              })}
+                            </OptGroup>
+                            <OptGroup label="渐变型">
+                              {gradualColor.map((item, index) => {
+                                return (
+                                  <Option key={index} value={item.name}>
+                                    <div className="select-icon-column">
+                                      <IconFontSymbol icon={item.icon} />
+                                      <span>{item.name}</span>
+                                    </div>
+                                  </Option>
+                                );
+                              })}
+                            </OptGroup>
+                          </Select>
+                        </div>
+
+                        <div
+                          className="color-template-box"
+                          style={{ marginTop: "20px" }}
+                        >
+                          <div className="color-template">
+                            <div className="color-template-item1 new-chart-title">
+                              边框颜色
                             </div>
-                            <div className="themeMain-kdeMain-color color-template-icon">
-                              <img
-                                src={require("../../image/color_template.png")}
-                              />
+                            <div className="color-template-item2 new-right-element-color">
+                              <div
+                                style={{
+                                  background: themeMainParam.hexMain.color
+                                }}
+                                className="color-template-bg"
+                              ></div>
+                              <div className="color-template-val">
+                                {colorRgb(themeMainParam.hexMain.color)}
+                              </div>
+                              <div className="themeMain-hexMain-border-color color-template-icon">
+                                <img
+                                  src={require("../../image/color_template.png")}
+                                />
+                              </div>
                             </div>
                           </div>
+                        </div>
+
+                        <div className="chart-color cancel-border-bottom">
+                          <div className="chart-style-item1 new-chart-title">
+                            分箱数目
+                          </div>
+                          <Input
+                            value={
+                              themeMainParam[`${chartParam.kind}Main`]["bins"]
+                            }
+                            onChange={e =>
+                              this.formValueChange(
+                                e.target.value,
+                                "bins",
+                                "themeMainParam",
+                                `${chartParam.kind}Main`
+                              )
+                            }
+                            type="number"
+                            placeholder="取值范围[5,20]"
+                            className="chart-color-select new-right-element"
+                          />
+                        </div>
+
+                        <div className="chart-color cancel-border-bottom">
+                          <div className="chart-style-item1 new-chart-title">
+                            X轴转换
+                          </div>
+                          <Radio.Group
+                            onChange={e =>
+                              this.radioChange(
+                                e,
+                                "xscale",
+                                "themeMainParam",
+                                `${chartParam.kind}Main`
+                              )
+                            }
+                            value={
+                              themeMainParam[`${chartParam.kind}Main`]["xscale"]
+                            }
+                          >
+                            <Radio value="linear">正常</Radio>
+                            <Radio value="log">log10</Radio>
+                          </Radio.Group>
+                        </div>
+
+                        <div className="chart-color cancel-border-bottom">
+                          <div className="chart-style-item1 new-chart-title">
+                            Y轴转换
+                          </div>
+                          <Radio.Group
+                            onChange={e =>
+                              this.radioChange(
+                                e,
+                                "yscale",
+                                "themeMainParam",
+                                `${chartParam.kind}Main`
+                              )
+                            }
+                            value={
+                              themeMainParam[`${chartParam.kind}Main`]["yscale"]
+                            }
+                          >
+                            <Radio value="linear">正常</Radio>
+                            <Radio value="log">log10</Radio>
+                          </Radio.Group>
+                        </div>
+
+                        <div className="chart-color cancel-border-bottom">
+                          <div className="chart-style-item1 new-chart-title">
+                            六边形数目
+                          </div>
+                        </div>
+                        <div className="chart-color cancel-border-bottom">
+                          <div className="chart-style-item1 new-chart-title">
+                            X轴
+                          </div>
+                          <Input
+                            value={
+                              themeMainParam[`${chartParam.kind}Main`][
+                                "gridsize"
+                              ][0]
+                            }
+                            onChange={e =>
+                              this.formValueChange(
+                                e.target.value,
+                                "gridsize_first",
+                                "themeMainParam",
+                                `${chartParam.kind}Main`
+                              )
+                            }
+                            type="number"
+                            placeholder="取值范围[5,20]"
+                            className="chart-color-select new-right-element"
+                          />
+                        </div>
+                        <div className="chart-color cancel-border-bottom">
+                          <div className="chart-style-item1 new-chart-title">
+                            Y轴
+                          </div>
+                          <Input
+                            value={
+                              themeMainParam[`${chartParam.kind}Main`][
+                                "gridsize"
+                              ][1]
+                            }
+                            onChange={e =>
+                              this.formValueChange(
+                                e.target.value,
+                                "gridsize_second",
+                                "themeMainParam",
+                                `${chartParam.kind}Main`
+                              )
+                            }
+                            type="number"
+                            placeholder="取值范围[5,20]"
+                            className="chart-color-select new-right-element"
+                          />
+                        </div>
+                      </div>
+                    )}
+
+                    {chartParam.kind == "kde" && (
+                      <div>
+                        {group == "true" && (
+                          <div className="chart-color cancel-border-bottom">
+                            <div className="chart-color-item1 new-chart-title">
+                              主图颜色
+                            </div>
+                            <Select
+                              value={themeMainParam.kdeMain.palette}
+                              className="chart-color-select new-right-element"
+                              onChange={value =>
+                                this.formValueChange(
+                                  value,
+                                  "palette",
+                                  "themeMainParam",
+                                  "kdeMain"
+                                )
+                              }
+                            >
+                              <OptGroup label="离散型">
+                                {dispersedColor.map((item, index) => {
+                                  return (
+                                    <Option key={index} value={item.name}>
+                                      <div className="select-icon-column">
+                                        <IconFontSymbol icon={item.icon} />
+                                        <span>{item.name}</span>
+                                      </div>
+                                    </Option>
+                                  );
+                                })}
+                              </OptGroup>
+                              <OptGroup label="渐变型">
+                                {gradualColor.map((item, index) => {
+                                  return (
+                                    <Option key={index} value={item.name}>
+                                      <div className="select-icon-column">
+                                        <IconFontSymbol icon={item.icon} />
+                                        <span>{item.name}</span>
+                                      </div>
+                                    </Option>
+                                  );
+                                })}
+                              </OptGroup>
+                            </Select>
+                          </div>
+                        )}
+
+                        {group == "false" && (
+                          <div
+                            className="color-template-box"
+                            style={{ marginTop: "20px" }}
+                          >
+                            <div className="color-template">
+                              <div className="color-template-item1 new-chart-title">
+                                主图颜色
+                              </div>
+                              <div className="color-template-item2 new-right-element-color">
+                                <div
+                                  style={{
+                                    background: themeMainParam.kdeMain.color
+                                  }}
+                                  className="color-template-bg"
+                                ></div>
+                                <div className="color-template-val">
+                                  {colorRgb(themeMainParam.kdeMain.color)}
+                                </div>
+                                <div className="themeMain-kdeMain-color color-template-icon">
+                                  <img
+                                    src={require("../../image/color_template.png")}
+                                  />
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        )}
+
+                        <div className="chart-style cancel-border-bottom">
+                          <div className="chart-style-item1 new-chart-title">
+                            颜色填充
+                          </div>
+                          <div className="chart-style-item2">
+                            <Checkbox
+                              checked={
+                                themeMainParam[`${chartParam.kind}Main`]["fill"]
+                              }
+                              onChange={e =>
+                                this.plotStyleFn(
+                                  "fill",
+                                  e,
+                                  "themeMainParam",
+                                  `${chartParam.kind}Main`
+                                )
+                              }
+                            >
+                              <span className="check-val">填充</span>
+                            </Checkbox>
+                          </div>
+                        </div>
+
+                        <div className="chart-color cancel-border-bottom">
+                          <div className="chart-style-item1 new-chart-title">
+                            轮廊数量
+                          </div>
+                          <Input
+                            value={
+                              themeMainParam[`${chartParam.kind}Main`]["levels"]
+                            }
+                            onChange={e =>
+                              this.formValueChange(
+                                e.target.value,
+                                "levels",
+                                "themeMainParam",
+                                `${chartParam.kind}Main`
+                              )
+                            }
+                            type="number"
+                            placeholder="取值范围[5,20]"
+                            className="chart-color-select new-right-element"
+                          />
+                        </div>
+
+                        <div className="chart-color cancel-border-bottom">
+                          <div className="chart-style-item1 new-chart-title">
+                            带宽大小
+                          </div>
+                          <Input
+                            value={
+                              themeMainParam[`${chartParam.kind}Main`][
+                                "bw_method"
+                              ]
+                            }
+                            onChange={e =>
+                              this.formValueChange(
+                                e.target.value,
+                                "bw_method",
+                                "themeMainParam",
+                                `${chartParam.kind}Main`
+                              )
+                            }
+                            type="number"
+                            placeholder="取值范围[3,100]"
+                            className="chart-color-select new-right-element"
+                          />
+                        </div>
+
+                        <div className="chart-color cancel-border-bottom">
+                          <div className="chart-style-item1 new-chart-title">
+                            带宽矫正
+                          </div>
+                          <Input
+                            value={
+                              themeMainParam[`${chartParam.kind}Main`][
+                                "bw_adjust"
+                              ]
+                            }
+                            onChange={e =>
+                              this.formValueChange(
+                                e.target.value,
+                                "bw_adjust",
+                                "themeMainParam",
+                                `${chartParam.kind}Main`
+                              )
+                            }
+                            type="number"
+                            placeholder="取值范围[0.1,1]"
+                            className="chart-color-select new-right-element"
+                          />
+                        </div>
+                      </div>
+                    )}
+
+                    {chartParam.kind == "reg" && (
+                      <div>
+                        <div
+                          className="color-template-box"
+                          style={{ marginTop: "20px" }}
+                        >
+                          <div className="color-template">
+                            <div className="color-template-item1 new-chart-title">
+                              主图颜色
+                            </div>
+                            <div className="color-template-item2 new-right-element-color">
+                              <div
+                                style={{
+                                  background: themeMainParam.regMain.color
+                                }}
+                                className="color-template-bg"
+                              ></div>
+                              <div className="color-template-val">
+                                {colorRgb(themeMainParam.regMain.color)}
+                              </div>
+                              <div className="themeMain-regMain-color color-template-icon">
+                                <img
+                                  src={require("../../image/color_template.png")}
+                                />
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="chart-color cancel-border-bottom">
+                          <div className="chart-style-item1 new-chart-title">
+                            点的大小
+                          </div>
+                          <Input
+                            value={themeMainParam["s"]}
+                            onChange={e =>
+                              this.formValueChange(
+                                e.target.value,
+                                "s",
+                                "themeMainParam",
+                                `${chartParam.kind}Main`
+                              )
+                            }
+                            type="number"
+                            placeholder="取值范围[1,5]"
+                            className="chart-color-select new-right-element"
+                          />
+                        </div>
+
+                        <div className="chart-color cancel-border-bottom">
+                          <div className="chart-style-item1 new-chart-title">
+                            置信区间
+                          </div>
+                          <Input
+                            value={
+                              themeMainParam[`${chartParam.kind}Main`]["ci"]
+                            }
+                            onChange={e =>
+                              this.formValueChange(
+                                e.target.value,
+                                "ci",
+                                "themeMainParam",
+                                `${chartParam.kind}Main`
+                              )
+                            }
+                            type="number"
+                            placeholder="取值范围[70,100]"
+                            className="chart-color-select new-right-element"
+                          />
+                        </div>
+
+                        <div className="chart-style cancel-border-bottom">
+                          <div className="chart-color-item1 new-chart-title">
+                            散点形状
+                          </div>
+                          <Select
+                            value={
+                              themeMainParam[`${chartParam.kind}Main`]["marker"]
+                            }
+                            className="chart-color-select new-right-element"
+                            onChange={value =>
+                              this.formValueChange(
+                                value,
+                                "marker",
+                                "themeMainParam",
+                                `${chartParam.kind}Main`
+                              )
+                            }
+                          >
+                            {style_icon.map((item, index) => {
+                              return (
+                                <Option key={index} value={item.value}>
+                                  <div
+                                    styl={{
+                                      display: "flex",
+                                      alignItems: "center"
+                                    }}
+                                  >
+                                    <span
+                                      style={{
+                                        position: "relative",
+                                        top: "2px"
+                                      }}
+                                    >
+                                      <IconFontSymbol
+                                        icon={item.icon}
+                                        style={{ fontSize: "20px" }}
+                                      />
+                                    </span>
+                                    <span
+                                      style={{ marginRight: "10px" }}
+                                    ></span>
+                                    <span style={{ fontSize: "15px" }}>
+                                      {item.name}
+                                    </span>
+                                  </div>
+                                </Option>
+                              );
+                            })}
+                          </Select>
+                        </div>
+
+                        <div className="chart-color cancel-border-bottom">
+                          <div className="chart-style-item1 new-chart-title">
+                            对数回归
+                          </div>
+                          <Radio.Group
+                            onChange={e =>
+                              this.radioChange(
+                                e,
+                                "logx",
+                                "themeMainParam",
+                                `${chartParam.kind}Main`
+                              )
+                            }
+                            value={
+                              themeMainParam[`${chartParam.kind}Main`]["logx"]
+                            }
+                          >
+                            <Radio value={true}>是</Radio>
+                            <Radio value={false}>否</Radio>
+                          </Radio.Group>
                         </div>
                       </div>
                     )}
 
                     <div className="chart-style cancel-border-bottom">
                       <div className="chart-style-item1 new-chart-title">
-                        颜色填充
+                        透明度
                       </div>
-                      <div className="chart-style-item2">
-                        <Checkbox
-                          checked={
-                            themeMainParam[`${chartParam.kind}Main`]["fill"]
-                          }
-                          onChange={e =>
-                            this.plotStyleFn(
-                              "fill",
-                              e,
+                      <div
+                        className="chart-style-item2 new-right-element"
+                        style={{ display: "flex", alignItems: "center" }}
+                      >
+                        <IconFont
+                          icon="icon-transparent"
+                          style={{
+                            width: "16px",
+                            height: "16px",
+                            color: "#cccccc"
+                          }}
+                        />
+                        <Slider
+                          min={0}
+                          max={1}
+                          step={0.1}
+                          value={themeMainParam[`${chartParam.kind}Main`].alpha}
+                          onChange={value =>
+                            this.transparencyChange(
+                              value,
+                              "alpha",
                               "themeMainParam",
                               `${chartParam.kind}Main`
                             )
                           }
-                        >
-                          <span className="check-val">填充</span>
-                        </Checkbox>
+                          style={{
+                            width: 144,
+                            marginLeft: 20,
+                            marginRight: 20,
+                            position: "relative",
+                            top: 2
+                          }}
+                        />
+                        <IconFont
+                          icon="icon-opaque"
+                          style={{
+                            width: "16px",
+                            height: "16px",
+                            color: "#cccccc"
+                          }}
+                        />
                       </div>
                     </div>
-
-                    <div className="chart-color cancel-border-bottom">
-                      <div className="chart-style-item1 new-chart-title">
-                        轮廊数量
-                      </div>
-                      <Input
-                        value={
-                          themeMainParam[`${chartParam.kind}Main`]["levels"]
-                        }
-                        onChange={e =>
-                          this.formValueChange(
-                            e.target.value,
-                            "levels",
-                            "themeMainParam",
-                            `${chartParam.kind}Main`
-                          )
-                        }
-                        type="number"
-                        placeholder="取值范围[5,20]"
-                        className="chart-color-select new-right-element"
-                      />
-                    </div>
-
-                    <div className="chart-color cancel-border-bottom">
-                      <div className="chart-style-item1 new-chart-title">
-                        带宽大小
-                      </div>
-                      <Input
-                        value={
-                          themeMainParam[`${chartParam.kind}Main`]["bw_method"]
-                        }
-                        onChange={e =>
-                          this.formValueChange(
-                            e.target.value,
-                            "bw_method",
-                            "themeMainParam",
-                            `${chartParam.kind}Main`
-                          )
-                        }
-                        type="number"
-                        placeholder="取值范围[3,100]"
-                        className="chart-color-select new-right-element"
-                      />
-                    </div>
-
-                    <div className="chart-color cancel-border-bottom">
-                      <div className="chart-style-item1 new-chart-title">
-                        带宽矫正
-                      </div>
-                      <Input
-                        value={
-                          themeMainParam[`${chartParam.kind}Main`]["bw_adjust"]
-                        }
-                        onChange={e =>
-                          this.formValueChange(
-                            e.target.value,
-                            "bw_adjust",
-                            "themeMainParam",
-                            `${chartParam.kind}Main`
-                          )
-                        }
-                        type="number"
-                        placeholder="取值范围[0.1,1]"
-                        className="chart-color-select new-right-element"
-                      />
-                    </div>
-                  </div>
+                  </PanelList>
                 )}
 
-                {chartParam.kind == "reg" && (
-                  <div>
-                    <div
-                      className="color-template-box"
-                      style={{ marginTop: "20px" }}
-                    >
-                      <div className="color-template">
-                        <div className="color-template-item1 new-chart-title">
-                          主图颜色
-                        </div>
-                        <div className="color-template-item2 new-right-element-color">
+                {PanelContainer(
+                  "边图设置",
+                  "borderParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    {chartParam.kind == "scatter" && (
+                      <div>
+                        {group == "true" && (
+                          <div className="chart-color cancel-border-bottom">
+                            <div className="chart-color-item1 new-chart-title">
+                              边图颜色
+                            </div>
+                            <Select
+                              value={borderParam.scatterBorder.palette}
+                              className="chart-color-select new-right-element"
+                              onChange={value =>
+                                this.formValueChange(
+                                  value,
+                                  "palette",
+                                  "borderParam",
+                                  "scatterBorder"
+                                )
+                              }
+                            >
+                              <OptGroup label="离散型">
+                                {dispersedColor.map((item, index) => {
+                                  return (
+                                    <Option key={index} value={item.name}>
+                                      <div className="select-icon-column">
+                                        <IconFontSymbol icon={item.icon} />
+                                        <span>{item.name}</span>
+                                      </div>
+                                    </Option>
+                                  );
+                                })}
+                              </OptGroup>
+                              <OptGroup label="渐变型">
+                                {gradualColor.map((item, index) => {
+                                  return (
+                                    <Option key={index} value={item.name}>
+                                      <div className="select-icon-column">
+                                        <IconFontSymbol icon={item.icon} />
+                                        <span>{item.name}</span>
+                                      </div>
+                                    </Option>
+                                  );
+                                })}
+                              </OptGroup>
+                            </Select>
+                          </div>
+                        )}
+                        {group == "false" && (
                           <div
-                            style={{
-                              background: themeMainParam.regMain.color
-                            }}
-                            className="color-template-bg"
-                          ></div>
-                          <div className="color-template-val">
-                            {colorRgb(themeMainParam.regMain.color)}
-                          </div>
-                          <div className="themeMain-regMain-color color-template-icon">
-                            <img
-                              src={require("../../image/color_template.png")}
-                            />
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="chart-color cancel-border-bottom">
-                      <div className="chart-style-item1 new-chart-title">
-                        点的大小
-                      </div>
-                      <Input
-                        value={themeMainParam["s"]}
-                        onChange={e =>
-                          this.formValueChange(
-                            e.target.value,
-                            "s",
-                            "themeMainParam",
-                            `${chartParam.kind}Main`
-                          )
-                        }
-                        type="number"
-                        placeholder="取值范围[1,5]"
-                        className="chart-color-select new-right-element"
-                      />
-                    </div>
-
-                    <div className="chart-color cancel-border-bottom">
-                      <div className="chart-style-item1 new-chart-title">
-                        置信区间
-                      </div>
-                      <Input
-                        value={themeMainParam[`${chartParam.kind}Main`]["ci"]}
-                        onChange={e =>
-                          this.formValueChange(
-                            e.target.value,
-                            "ci",
-                            "themeMainParam",
-                            `${chartParam.kind}Main`
-                          )
-                        }
-                        type="number"
-                        placeholder="取值范围[70,100]"
-                        className="chart-color-select new-right-element"
-                      />
-                    </div>
-
-                    <div className="chart-style cancel-border-bottom">
-                      <div className="chart-color-item1 new-chart-title">
-                        散点形状
-                      </div>
-                      <Select
-                        value={
-                          themeMainParam[`${chartParam.kind}Main`]["marker"]
-                        }
-                        className="chart-color-select new-right-element"
-                        onChange={value =>
-                          this.formValueChange(
-                            value,
-                            "marker",
-                            "themeMainParam",
-                            `${chartParam.kind}Main`
-                          )
-                        }
-                      >
-                        {style_icon.map((item, index) => {
-                          return (
-                            <Option key={index} value={item.value}>
-                              <div
-                                styl={{
-                                  display: "flex",
-                                  alignItems: "center"
-                                }}
-                              >
-                                <span
-                                  style={{ position: "relative", top: "2px" }}
-                                >
-                                  <IconFontSymbol
-                                    icon={item.icon}
-                                    style={{ fontSize: "20px" }}
-                                  />
-                                </span>
-                                <span style={{ marginRight: "10px" }}></span>
-                                <span style={{ fontSize: "15px" }}>
-                                  {item.name}
-                                </span>
+                            className="color-template-box"
+                            style={{ marginTop: "20px" }}
+                          >
+                            <div className="color-template">
+                              <div className="color-template-item1 new-chart-title">
+                                主图颜色
                               </div>
-                            </Option>
-                          );
-                        })}
-                      </Select>
-                    </div>
-
-                    <div className="chart-color cancel-border-bottom">
-                      <div className="chart-style-item1 new-chart-title">
-                        对数回归
-                      </div>
-                      <Radio.Group
-                        onChange={e =>
-                          this.radioChange(
-                            e,
-                            "logx",
-                            "themeMainParam",
-                            `${chartParam.kind}Main`
-                          )
-                        }
-                        value={themeMainParam[`${chartParam.kind}Main`]["logx"]}
-                      >
-                        <Radio value={true}>是</Radio>
-                        <Radio value={false}>否</Radio>
-                      </Radio.Group>
-                    </div>
-                  </div>
-                )}
-
-                <div className="chart-style cancel-border-bottom">
-                  <div className="chart-style-item1 new-chart-title">
-                    透明度
-                  </div>
-                  <div
-                    className="chart-style-item2 new-right-element"
-                    style={{ display: "flex", alignItems: "center" }}
-                  >
-                    <IconFont
-                      icon="icon-transparent"
-                      style={{
-                        width: "16px",
-                        height: "16px",
-                        color: "#cccccc"
-                      }}
-                    />
-                    <Slider
-                      min={0}
-                      max={1}
-                      step={0.1}
-                      value={themeMainParam[`${chartParam.kind}Main`].alpha}
-                      onChange={value =>
-                        this.transparencyChange(
-                          value,
-                          "alpha",
-                          "themeMainParam",
-                          `${chartParam.kind}Main`
-                        )
-                      }
-                      style={{
-                        width: 144,
-                        marginLeft: 20,
-                        marginRight: 20,
-                        position: "relative",
-                        top: 2
-                      }}
-                    />
-                    <IconFont
-                      icon="icon-opaque"
-                      style={{
-                        width: "16px",
-                        height: "16px",
-                        color: "#cccccc"
-                      }}
-                    />
-                  </div>
-                </div>
-              </CommonSetList>
-
-              <CommonSetList
-                {...{
-                  commonState: borderState,
-                  diagramFn: () => {
-                    this.diagramFn("borderState");
-                  },
-                  chartOpen: chartOpen,
-                  name: "边图设置"
-                }}
-              >
-                {chartParam.kind == "scatter" && (
-                  <div>
-                    {group == "true" && (
-                      <div className="chart-color cancel-border-bottom">
-                        <div className="chart-color-item1 new-chart-title">
-                          边图颜色
-                        </div>
-                        <Select
-                          value={borderParam.scatterBorder.palette}
-                          className="chart-color-select new-right-element"
-                          onChange={value =>
-                            this.formValueChange(
-                              value,
-                              "palette",
-                              "borderParam",
-                              "scatterBorder"
-                            )
-                          }
-                        >
-                          <OptGroup label="离散型">
-                            {dispersedColor.map((item, index) => {
-                              return (
-                                <Option key={index} value={item.name}>
-                                  <div className="select-icon-column">
-                                    <IconFontSymbol icon={item.icon} />
-                                    <span>{item.name}</span>
-                                  </div>
-                                </Option>
-                              );
-                            })}
-                          </OptGroup>
-                          <OptGroup label="渐变型">
-                            {gradualColor.map((item, index) => {
-                              return (
-                                <Option key={index} value={item.name}>
-                                  <div className="select-icon-column">
-                                    <IconFontSymbol icon={item.icon} />
-                                    <span>{item.name}</span>
-                                  </div>
-                                </Option>
-                              );
-                            })}
-                          </OptGroup>
-                        </Select>
-                      </div>
-                    )}
-                    {group == "false" && (
-                      <div
-                        className="color-template-box"
-                        style={{ marginTop: "20px" }}
-                      >
-                        <div className="color-template">
-                          <div className="color-template-item1 new-chart-title">
-                            主图颜色
+                              <div className="color-template-item2 new-right-element-color">
+                                <div
+                                  style={{
+                                    background: borderParam.scatterBorder.color
+                                  }}
+                                  className="color-template-bg"
+                                ></div>
+                                <div className="color-template-val">
+                                  {colorRgb(borderParam.scatterBorder.color)}
+                                </div>
+                                <div className="borderParam-scatterBorder-color color-template-icon">
+                                  <img
+                                    src={require("../../image/color_template.png")}
+                                  />
+                                </div>
+                              </div>
+                            </div>
                           </div>
-                          <div className="color-template-item2 new-right-element-color">
-                            <div
-                              style={{
-                                background: borderParam.scatterBorder.color
-                              }}
-                              className="color-template-bg"
-                            ></div>
-                            <div className="color-template-val">
-                              {colorRgb(borderParam.scatterBorder.color)}
-                            </div>
-                            <div className="borderParam-scatterBorder-color color-template-icon">
-                              <img
-                                src={require("../../image/color_template.png")}
-                              />
-                            </div>
+                        )}
+
+                        <div className="chart-style cancel-border-bottom">
+                          <div className="chart-style-item1 new-chart-title">
+                            颜色填充
+                          </div>
+                          <div className="chart-style-item2">
+                            <Checkbox
+                              checked={
+                                borderParam[`${chartParam.kind}Border`]["fill"]
+                              }
+                              onChange={e =>
+                                this.plotStyleFn(
+                                  "fill",
+                                  e,
+                                  "borderParam",
+                                  `${chartParam.kind}Border`
+                                )
+                              }
+                            >
+                              <span className="check-val">填充</span>
+                            </Checkbox>
                           </div>
                         </div>
                       </div>
                     )}
 
-                    <div className="chart-style cancel-border-bottom">
-                      <div className="chart-style-item1 new-chart-title">
-                        颜色填充
-                      </div>
-                      <div className="chart-style-item2">
-                        <Checkbox
-                          checked={
-                            borderParam[`${chartParam.kind}Border`]["fill"]
-                          }
-                          onChange={e =>
-                            this.plotStyleFn(
-                              "fill",
-                              e,
-                              "borderParam",
-                              `${chartParam.kind}Border`
-                            )
-                          }
-                        >
-                          <span className="check-val">填充</span>
-                        </Checkbox>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {chartParam.kind == "hist" && (
-                  <div>
-                    {group == "true" && (
-                      <div className="chart-color cancel-border-bottom">
-                        <div className="chart-color-item1 new-chart-title">
-                          边图颜色
-                        </div>
-                        <Select
-                          value={borderParam.histBorder.palette}
-                          className="chart-color-select new-right-element"
-                          onChange={value =>
-                            this.formValueChange(
-                              value,
-                              "palette",
-                              "borderParam",
-                              "histBorder"
-                            )
-                          }
-                        >
-                          <OptGroup label="离散型">
-                            {dispersedColor.map((item, index) => {
-                              return (
-                                <Option key={index} value={item.name}>
-                                  <div className="select-icon-column">
-                                    <IconFontSymbol icon={item.icon} />
-                                    <span>{item.name}</span>
-                                  </div>
-                                </Option>
-                              );
-                            })}
-                          </OptGroup>
-                          <OptGroup label="渐变型">
-                            {gradualColor.map((item, index) => {
-                              return (
-                                <Option key={index} value={item.name}>
-                                  <div className="select-icon-column">
-                                    <IconFontSymbol icon={item.icon} />
-                                    <span>{item.name}</span>
-                                  </div>
-                                </Option>
-                              );
-                            })}
-                          </OptGroup>
-                        </Select>
-                      </div>
-                    )}
-                    {group == "false" && (
-                      <div
-                        className="color-template-box"
-                        style={{ marginTop: "20px" }}
-                      >
-                        <div className="color-template">
-                          <div className="color-template-item1 new-chart-title">
-                            主图颜色
-                          </div>
-                          <div className="color-template-item2 new-right-element-color">
-                            <div
-                              style={{
-                                background: borderParam.histBorder.color
-                              }}
-                              className="color-template-bg"
-                            ></div>
-                            <div className="color-template-val">
-                              {colorRgb(borderParam.histBorder.color)}
+                    {chartParam.kind == "hist" && (
+                      <div>
+                        {group == "true" && (
+                          <div className="chart-color cancel-border-bottom">
+                            <div className="chart-color-item1 new-chart-title">
+                              边图颜色
                             </div>
-                            <div className="borderParam-histBorder-color color-template-icon">
-                              <img
-                                src={require("../../image/color_template.png")}
-                              />
-                            </div>
+                            <Select
+                              value={borderParam.histBorder.palette}
+                              className="chart-color-select new-right-element"
+                              onChange={value =>
+                                this.formValueChange(
+                                  value,
+                                  "palette",
+                                  "borderParam",
+                                  "histBorder"
+                                )
+                              }
+                            >
+                              <OptGroup label="离散型">
+                                {dispersedColor.map((item, index) => {
+                                  return (
+                                    <Option key={index} value={item.name}>
+                                      <div className="select-icon-column">
+                                        <IconFontSymbol icon={item.icon} />
+                                        <span>{item.name}</span>
+                                      </div>
+                                    </Option>
+                                  );
+                                })}
+                              </OptGroup>
+                              <OptGroup label="渐变型">
+                                {gradualColor.map((item, index) => {
+                                  return (
+                                    <Option key={index} value={item.name}>
+                                      <div className="select-icon-column">
+                                        <IconFontSymbol icon={item.icon} />
+                                        <span>{item.name}</span>
+                                      </div>
+                                    </Option>
+                                  );
+                                })}
+                              </OptGroup>
+                            </Select>
                           </div>
-                        </div>
-                      </div>
-                    )}
-
-                    <div
-                      className="chart-type cancel-border-bottom"
-                      style={{ paddingBottom: "0" }}
-                    >
-                      <div className="chart-type-item1 new-chart-title">
-                        柱形样式
-                      </div>
-                      <SelectPlotType
-                        imageTypeArr={elementIconArr}
-                        selectIconMethod={value =>
-                          this.selectValueChange(
-                            value,
-                            "multiple",
-                            "borderParam",
-                            "histBorder"
-                          )
-                        }
-                        value={borderParam["histBorder"]["multiple"]}
-                      />
-                    </div>
-
-                    <div
-                      className="chart-type cancel-border-bottom"
-                      style={{ paddingBottom: "0" }}
-                    >
-                      <div className="chart-type-item1 new-chart-title">
-                        图形类型
-                      </div>
-                      <SelectPlotType
-                        imageTypeArr={barIconArr}
-                        selectIconMethod={value =>
-                          this.selectValueChange(
-                            value,
-                            "element",
-                            "borderParam",
-                            "histBorder"
-                          )
-                        }
-                        value={borderParam["histBorder"]["element"]}
-                      />
-                    </div>
-
-                    <div className="chart-color cancel-border-bottom">
-                      <div className="chart-style-item1 new-chart-title">
-                        分箱数目
-                      </div>
-                      <Input
-                        value={borderParam[`${chartParam.kind}Border`]["bins"]}
-                        onChange={e =>
-                          this.formValueChange(
-                            e.target.value,
-                            "bins",
-                            "borderParam",
-                            `${chartParam.kind}Border`
-                          )
-                        }
-                        type="number"
-                        placeholder="取值范围[5,20]"
-                        className="chart-color-select new-right-element"
-                      />
-                    </div>
-
-                    <div className="chart-style cancel-border-bottom">
-                      <div className="chart-style-item1 new-chart-title">
-                        核密度曲线
-                      </div>
-                      <div className="chart-style-item2">
-                        <Checkbox
-                          checked={
-                            borderParam[`${chartParam.kind}Border`]["kde"]
-                          }
-                          onChange={e =>
-                            this.plotStyleFn(
-                              "kde",
-                              e,
-                              "borderParam",
-                              `${chartParam.kind}Border`
-                            )
-                          }
-                        >
-                          <span className="check-val">显示</span>
-                        </Checkbox>
-                      </div>
-                    </div>
-
-                    <div className="chart-style cancel-border-bottom">
-                      <div className="chart-style-item1 new-chart-title">
-                        颜色填充
-                      </div>
-                      <div className="chart-style-item2">
-                        <Checkbox
-                          checked={
-                            borderParam[`${chartParam.kind}Border`]["fill"]
-                          }
-                          onChange={e =>
-                            this.plotStyleFn(
-                              "fill",
-                              e,
-                              "borderParam",
-                              `${chartParam.kind}Border`
-                            )
-                          }
-                        >
-                          <span className="check-val">显示</span>
-                        </Checkbox>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {chartParam.kind == "hex" && (
-                  <div>
-                    <div
-                      className="color-template-box"
-                      style={{ marginTop: "20px" }}
-                    >
-                      <div className="color-template">
-                        <div className="color-template-item1 new-chart-title">
-                          颜色
-                        </div>
-                        <div className="color-template-item2 new-right-element-color">
+                        )}
+                        {group == "false" && (
                           <div
-                            style={{
-                              background: borderParam.hexBorder.color
-                            }}
-                            className="color-template-bg"
-                          ></div>
-                          <div className="color-template-val">
-                            {colorRgb(borderParam.hexBorder.color)}
+                            className="color-template-box"
+                            style={{ marginTop: "20px" }}
+                          >
+                            <div className="color-template">
+                              <div className="color-template-item1 new-chart-title">
+                                主图颜色
+                              </div>
+                              <div className="color-template-item2 new-right-element-color">
+                                <div
+                                  style={{
+                                    background: borderParam.histBorder.color
+                                  }}
+                                  className="color-template-bg"
+                                ></div>
+                                <div className="color-template-val">
+                                  {colorRgb(borderParam.histBorder.color)}
+                                </div>
+                                <div className="borderParam-histBorder-color color-template-icon">
+                                  <img
+                                    src={require("../../image/color_template.png")}
+                                  />
+                                </div>
+                              </div>
+                            </div>
                           </div>
-                          <div className="borderParam-hexBorder-color color-template-icon">
-                            <img
-                              src={require("../../image/color_template.png")}
-                            />
+                        )}
+
+                        <div
+                          className="chart-type cancel-border-bottom"
+                          style={{ paddingBottom: "0" }}
+                        >
+                          <div className="chart-type-item1 new-chart-title">
+                            柱形样式
+                          </div>
+                          <SelectPlotType
+                            imageTypeArr={elementIconArr}
+                            selectIconMethod={value =>
+                              this.selectValueChange(
+                                value,
+                                "multiple",
+                                "borderParam",
+                                "histBorder"
+                              )
+                            }
+                            value={borderParam["histBorder"]["multiple"]}
+                          />
+                        </div>
+
+                        <div
+                          className="chart-type cancel-border-bottom"
+                          style={{ paddingBottom: "0" }}
+                        >
+                          <div className="chart-type-item1 new-chart-title">
+                            图形类型
+                          </div>
+                          <SelectPlotType
+                            imageTypeArr={barIconArr}
+                            selectIconMethod={value =>
+                              this.selectValueChange(
+                                value,
+                                "element",
+                                "borderParam",
+                                "histBorder"
+                              )
+                            }
+                            value={borderParam["histBorder"]["element"]}
+                          />
+                        </div>
+
+                        <div className="chart-color cancel-border-bottom">
+                          <div className="chart-style-item1 new-chart-title">
+                            分箱数目
+                          </div>
+                          <Input
+                            value={
+                              borderParam[`${chartParam.kind}Border`]["bins"]
+                            }
+                            onChange={e =>
+                              this.formValueChange(
+                                e.target.value,
+                                "bins",
+                                "borderParam",
+                                `${chartParam.kind}Border`
+                              )
+                            }
+                            type="number"
+                            placeholder="取值范围[5,20]"
+                            className="chart-color-select new-right-element"
+                          />
+                        </div>
+
+                        <div className="chart-style cancel-border-bottom">
+                          <div className="chart-style-item1 new-chart-title">
+                            核密度曲线
+                          </div>
+                          <div className="chart-style-item2">
+                            <Checkbox
+                              checked={
+                                borderParam[`${chartParam.kind}Border`]["kde"]
+                              }
+                              onChange={e =>
+                                this.plotStyleFn(
+                                  "kde",
+                                  e,
+                                  "borderParam",
+                                  `${chartParam.kind}Border`
+                                )
+                              }
+                            >
+                              <span className="check-val">显示</span>
+                            </Checkbox>
                           </div>
                         </div>
-                      </div>
-                    </div>
 
-                    <div className="chart-color cancel-border-bottom">
-                      <div className="chart-style-item1 new-chart-title">
-                        分箱数目
-                      </div>
-                      <Input
-                        value={borderParam[`${chartParam.kind}Border`]["bins"]}
-                        onChange={e =>
-                          this.formValueChange(
-                            e.target.value,
-                            "bins",
-                            "borderParam",
-                            `${chartParam.kind}Border`
-                          )
-                        }
-                        type="number"
-                        placeholder="取值范围[5,20]"
-                        className="chart-color-select new-right-element"
-                      />
-                    </div>
-
-                    <div className="chart-style cancel-border-bottom">
-                      <div className="chart-style-item1 new-chart-title">
-                        颜色填充
-                      </div>
-                      <div className="chart-style-item2">
-                        <Checkbox
-                          checked={
-                            borderParam[`${chartParam.kind}Border`]["fill"]
-                          }
-                          onChange={e =>
-                            this.plotStyleFn(
-                              "fill",
-                              e,
-                              "borderParam",
-                              `${chartParam.kind}Border`
-                            )
-                          }
-                        >
-                          <span className="check-val">填充</span>
-                        </Checkbox>
-                      </div>
-                    </div>
-
-                    <div
-                      className="chart-type cancel-border-bottom"
-                      style={{ paddingBottom: "0" }}
-                    >
-                      <div className="chart-type-item1 new-chart-title">
-                        图形类型
-                      </div>
-                      <SelectPlotType
-                        imageTypeArr={barIconArr}
-                        selectIconMethod={value =>
-                          this.selectValueChange(
-                            value,
-                            "element",
-                            "borderParam",
-                            "hexBorder"
-                          )
-                        }
-                        value={borderParam["hexBorder"]["element"]}
-                      />
-                    </div>
-
-                    <div className="chart-style cancel-border-bottom">
-                      <div className="chart-style-item1 new-chart-title">
-                        核密度曲线
-                      </div>
-                      <div className="chart-style-item2">
-                        <Checkbox
-                          checked={
-                            borderParam[`${chartParam.kind}Border`]["kde"]
-                          }
-                          onChange={e =>
-                            this.plotStyleFn(
-                              "kde",
-                              e,
-                              "borderParam",
-                              `${chartParam.kind}Border`
-                            )
-                          }
-                        >
-                          <span className="check-val">显示</span>
-                        </Checkbox>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {chartParam.kind == "kde" && (
-                  <div>
-                    {group == "true" && (
-                      <div className="chart-color cancel-border-bottom">
-                        <div className="chart-color-item1 new-chart-title">
-                          边图颜色
-                        </div>
-                        <Select
-                          value={borderParam.kdeBorder.palette}
-                          className="chart-color-select new-right-element"
-                          onChange={value =>
-                            this.formValueChange(
-                              value,
-                              "palette",
-                              "borderParam",
-                              "kdeBorder"
-                            )
-                          }
-                        >
-                          <OptGroup label="离散型">
-                            {dispersedColor.map((item, index) => {
-                              return (
-                                <Option key={index} value={item.name}>
-                                  <div className="select-icon-column">
-                                    <IconFontSymbol icon={item.icon} />
-                                    <span>{item.name}</span>
-                                  </div>
-                                </Option>
-                              );
-                            })}
-                          </OptGroup>
-                          <OptGroup label="渐变型">
-                            {gradualColor.map((item, index) => {
-                              return (
-                                <Option key={index} value={item.name}>
-                                  <div className="select-icon-column">
-                                    <IconFontSymbol icon={item.icon} />
-                                    <span>{item.name}</span>
-                                  </div>
-                                </Option>
-                              );
-                            })}
-                          </OptGroup>
-                        </Select>
-                      </div>
-                    )}
-                    {group == "false" && (
-                      <div
-                        className="color-template-box"
-                        style={{ marginTop: "20px" }}
-                      >
-                        <div className="color-template">
-                          <div className="color-template-item1 new-chart-title">
-                            主图颜色
+                        <div className="chart-style cancel-border-bottom">
+                          <div className="chart-style-item1 new-chart-title">
+                            颜色填充
                           </div>
-                          <div className="color-template-item2 new-right-element-color">
-                            <div
-                              style={{
-                                background: borderParam.kdeBorder.color
-                              }}
-                              className="color-template-bg"
-                            ></div>
-                            <div className="color-template-val">
-                              {colorRgb(borderParam.kdeBorder.color)}
-                            </div>
-                            <div className="borderParam-kdeBorder-color color-template-icon">
-                              <img
-                                src={require("../../image/color_template.png")}
-                              />
-                            </div>
+                          <div className="chart-style-item2">
+                            <Checkbox
+                              checked={
+                                borderParam[`${chartParam.kind}Border`]["fill"]
+                              }
+                              onChange={e =>
+                                this.plotStyleFn(
+                                  "fill",
+                                  e,
+                                  "borderParam",
+                                  `${chartParam.kind}Border`
+                                )
+                              }
+                            >
+                              <span className="check-val">显示</span>
+                            </Checkbox>
                           </div>
                         </div>
                       </div>
                     )}
 
-                    <div className="chart-style cancel-border-bottom">
-                      <div className="chart-style-item1 new-chart-title">
-                        颜色填充
-                      </div>
-                      <div className="chart-style-item2">
-                        <Checkbox
-                          checked={
-                            borderParam[`${chartParam.kind}Border`]["fill"]
-                          }
-                          onChange={e =>
-                            this.plotStyleFn(
-                              "fill",
-                              e,
-                              "borderParam",
-                              `${chartParam.kind}Border`
-                            )
-                          }
+                    {chartParam.kind == "hex" && (
+                      <div>
+                        <div
+                          className="color-template-box"
+                          style={{ marginTop: "20px" }}
                         >
-                          <span className="check-val">填充</span>
-                        </Checkbox>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {chartParam.kind == "reg" && (
-                  <div>
-                    <div
-                      className="color-template-box"
-                      style={{ marginTop: "20px" }}
-                    >
-                      <div className="color-template">
-                        <div className="color-template-item1 new-chart-title">
-                          颜色
+                          <div className="color-template">
+                            <div className="color-template-item1 new-chart-title">
+                              颜色
+                            </div>
+                            <div className="color-template-item2 new-right-element-color">
+                              <div
+                                style={{
+                                  background: borderParam.hexBorder.color
+                                }}
+                                className="color-template-bg"
+                              ></div>
+                              <div className="color-template-val">
+                                {colorRgb(borderParam.hexBorder.color)}
+                              </div>
+                              <div className="borderParam-hexBorder-color color-template-icon">
+                                <img
+                                  src={require("../../image/color_template.png")}
+                                />
+                              </div>
+                            </div>
+                          </div>
                         </div>
-                        <div className="color-template-item2 new-right-element-color">
+
+                        <div className="chart-color cancel-border-bottom">
+                          <div className="chart-style-item1 new-chart-title">
+                            分箱数目
+                          </div>
+                          <Input
+                            value={
+                              borderParam[`${chartParam.kind}Border`]["bins"]
+                            }
+                            onChange={e =>
+                              this.formValueChange(
+                                e.target.value,
+                                "bins",
+                                "borderParam",
+                                `${chartParam.kind}Border`
+                              )
+                            }
+                            type="number"
+                            placeholder="取值范围[5,20]"
+                            className="chart-color-select new-right-element"
+                          />
+                        </div>
+
+                        <div className="chart-style cancel-border-bottom">
+                          <div className="chart-style-item1 new-chart-title">
+                            颜色填充
+                          </div>
+                          <div className="chart-style-item2">
+                            <Checkbox
+                              checked={
+                                borderParam[`${chartParam.kind}Border`]["fill"]
+                              }
+                              onChange={e =>
+                                this.plotStyleFn(
+                                  "fill",
+                                  e,
+                                  "borderParam",
+                                  `${chartParam.kind}Border`
+                                )
+                              }
+                            >
+                              <span className="check-val">填充</span>
+                            </Checkbox>
+                          </div>
+                        </div>
+
+                        <div
+                          className="chart-type cancel-border-bottom"
+                          style={{ paddingBottom: "0" }}
+                        >
+                          <div className="chart-type-item1 new-chart-title">
+                            图形类型
+                          </div>
+                          <SelectPlotType
+                            imageTypeArr={barIconArr}
+                            selectIconMethod={value =>
+                              this.selectValueChange(
+                                value,
+                                "element",
+                                "borderParam",
+                                "hexBorder"
+                              )
+                            }
+                            value={borderParam["hexBorder"]["element"]}
+                          />
+                        </div>
+
+                        <div className="chart-style cancel-border-bottom">
+                          <div className="chart-style-item1 new-chart-title">
+                            核密度曲线
+                          </div>
+                          <div className="chart-style-item2">
+                            <Checkbox
+                              checked={
+                                borderParam[`${chartParam.kind}Border`]["kde"]
+                              }
+                              onChange={e =>
+                                this.plotStyleFn(
+                                  "kde",
+                                  e,
+                                  "borderParam",
+                                  `${chartParam.kind}Border`
+                                )
+                              }
+                            >
+                              <span className="check-val">显示</span>
+                            </Checkbox>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {chartParam.kind == "kde" && (
+                      <div>
+                        {group == "true" && (
+                          <div className="chart-color cancel-border-bottom">
+                            <div className="chart-color-item1 new-chart-title">
+                              边图颜色
+                            </div>
+                            <Select
+                              value={borderParam.kdeBorder.palette}
+                              className="chart-color-select new-right-element"
+                              onChange={value =>
+                                this.formValueChange(
+                                  value,
+                                  "palette",
+                                  "borderParam",
+                                  "kdeBorder"
+                                )
+                              }
+                            >
+                              <OptGroup label="离散型">
+                                {dispersedColor.map((item, index) => {
+                                  return (
+                                    <Option key={index} value={item.name}>
+                                      <div className="select-icon-column">
+                                        <IconFontSymbol icon={item.icon} />
+                                        <span>{item.name}</span>
+                                      </div>
+                                    </Option>
+                                  );
+                                })}
+                              </OptGroup>
+                              <OptGroup label="渐变型">
+                                {gradualColor.map((item, index) => {
+                                  return (
+                                    <Option key={index} value={item.name}>
+                                      <div className="select-icon-column">
+                                        <IconFontSymbol icon={item.icon} />
+                                        <span>{item.name}</span>
+                                      </div>
+                                    </Option>
+                                  );
+                                })}
+                              </OptGroup>
+                            </Select>
+                          </div>
+                        )}
+                        {group == "false" && (
                           <div
-                            style={{
-                              background: borderParam.regBorder.color
-                            }}
-                            className="color-template-bg"
-                          ></div>
-                          <div className="color-template-val">
-                            {colorRgb(borderParam.regBorder.color)}
+                            className="color-template-box"
+                            style={{ marginTop: "20px" }}
+                          >
+                            <div className="color-template">
+                              <div className="color-template-item1 new-chart-title">
+                                主图颜色
+                              </div>
+                              <div className="color-template-item2 new-right-element-color">
+                                <div
+                                  style={{
+                                    background: borderParam.kdeBorder.color
+                                  }}
+                                  className="color-template-bg"
+                                ></div>
+                                <div className="color-template-val">
+                                  {colorRgb(borderParam.kdeBorder.color)}
+                                </div>
+                                <div className="borderParam-kdeBorder-color color-template-icon">
+                                  <img
+                                    src={require("../../image/color_template.png")}
+                                  />
+                                </div>
+                              </div>
+                            </div>
                           </div>
-                          <div className="borderParam-regBorder-color color-template-icon">
-                            <img
-                              src={require("../../image/color_template.png")}
-                            />
+                        )}
+
+                        <div className="chart-style cancel-border-bottom">
+                          <div className="chart-style-item1 new-chart-title">
+                            颜色填充
+                          </div>
+                          <div className="chart-style-item2">
+                            <Checkbox
+                              checked={
+                                borderParam[`${chartParam.kind}Border`]["fill"]
+                              }
+                              onChange={e =>
+                                this.plotStyleFn(
+                                  "fill",
+                                  e,
+                                  "borderParam",
+                                  `${chartParam.kind}Border`
+                                )
+                              }
+                            >
+                              <span className="check-val">填充</span>
+                            </Checkbox>
                           </div>
                         </div>
                       </div>
-                    </div>
+                    )}
 
-                    <div className="chart-style cancel-border-bottom">
-                      <div className="chart-style-item1 new-chart-title">
-                        颜色填充
-                      </div>
-                      <div className="chart-style-item2">
-                        <Checkbox
-                          checked={
-                            borderParam[`${chartParam.kind}Border`]["fill"]
-                          }
-                          onChange={e =>
-                            this.plotStyleFn(
-                              "fill",
-                              e,
-                              "borderParam",
-                              `${chartParam.kind}Border`
-                            )
-                          }
+                    {chartParam.kind == "reg" && (
+                      <div>
+                        <div
+                          className="color-template-box"
+                          style={{ marginTop: "20px" }}
                         >
-                          <span className="check-val">填充</span>
-                        </Checkbox>
+                          <div className="color-template">
+                            <div className="color-template-item1 new-chart-title">
+                              颜色
+                            </div>
+                            <div className="color-template-item2 new-right-element-color">
+                              <div
+                                style={{
+                                  background: borderParam.regBorder.color
+                                }}
+                                className="color-template-bg"
+                              ></div>
+                              <div className="color-template-val">
+                                {colorRgb(borderParam.regBorder.color)}
+                              </div>
+                              <div className="borderParam-regBorder-color color-template-icon">
+                                <img
+                                  src={require("../../image/color_template.png")}
+                                />
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="chart-style cancel-border-bottom">
+                          <div className="chart-style-item1 new-chart-title">
+                            颜色填充
+                          </div>
+                          <div className="chart-style-item2">
+                            <Checkbox
+                              checked={
+                                borderParam[`${chartParam.kind}Border`]["fill"]
+                              }
+                              onChange={e =>
+                                this.plotStyleFn(
+                                  "fill",
+                                  e,
+                                  "borderParam",
+                                  `${chartParam.kind}Border`
+                                )
+                              }
+                            >
+                              <span className="check-val">填充</span>
+                            </Checkbox>
+                          </div>
+                        </div>
+
+                        <div className="chart-style cancel-border-bottom">
+                          <div className="chart-style-item1 new-chart-title">
+                            核密度曲线
+                          </div>
+                          <div className="chart-style-item2">
+                            <Checkbox
+                              checked={
+                                borderParam[`${chartParam.kind}Border`]["kde"]
+                              }
+                              onChange={e =>
+                                this.plotStyleFn(
+                                  "kde",
+                                  e,
+                                  "borderParam",
+                                  `${chartParam.kind}Border`
+                                )
+                              }
+                            >
+                              <span className="check-val">显示</span>
+                            </Checkbox>
+                          </div>
+                        </div>
+
+                        <div className="chart-color cancel-border-bottom">
+                          <div className="chart-style-item1 new-chart-title">
+                            分箱数目
+                          </div>
+                          <Input
+                            value={
+                              borderParam[`${chartParam.kind}Border`]["bins"]
+                            }
+                            onChange={e =>
+                              this.formValueChange(
+                                e.target.value,
+                                "bins",
+                                "borderParam",
+                                `${chartParam.kind}Border`
+                              )
+                            }
+                            type="number"
+                            placeholder=""
+                            className="chart-color-select new-right-element"
+                          />
+                        </div>
+
+                        <div
+                          className="chart-type cancel-border-bottom"
+                          style={{ paddingBottom: "0" }}
+                        >
+                          <div className="chart-type-item1 new-chart-title">
+                            图形类型
+                          </div>
+                          <SelectPlotType
+                            imageTypeArr={barIconArr}
+                            selectIconMethod={value =>
+                              this.selectValueChange(
+                                value,
+                                "element",
+                                "borderParam",
+                                "regBorder"
+                              )
+                            }
+                            value={borderParam["regBorder"]["element"]}
+                          />
+                        </div>
                       </div>
-                    </div>
+                    )}
 
                     <div className="chart-style cancel-border-bottom">
                       <div className="chart-style-item1 new-chart-title">
-                        核密度曲线
+                        XY轴刻度
                       </div>
                       <div className="chart-style-item2">
                         <Checkbox
-                          checked={
-                            borderParam[`${chartParam.kind}Border`]["kde"]
-                          }
+                          checked={borderParam.marginal_ticks}
                           onChange={e =>
-                            this.plotStyleFn(
-                              "kde",
-                              e,
-                              "borderParam",
-                              `${chartParam.kind}Border`
-                            )
+                            this.plotStyleFn("marginal_ticks", e, "borderParam")
                           }
                         >
                           <span className="check-val">显示</span>
@@ -3040,797 +3110,72 @@ class DensityMap extends Component {
                       </div>
                     </div>
 
-                    <div className="chart-color cancel-border-bottom">
+                    <div className="chart-style cancel-border-bottom">
                       <div className="chart-style-item1 new-chart-title">
-                        分箱数目
+                        透明度
                       </div>
-                      <Input
-                        value={borderParam[`${chartParam.kind}Border`]["bins"]}
-                        onChange={e =>
-                          this.formValueChange(
-                            e.target.value,
-                            "bins",
-                            "borderParam",
-                            `${chartParam.kind}Border`
-                          )
-                        }
-                        type="number"
-                        placeholder=""
-                        className="chart-color-select new-right-element"
-                      />
-                    </div>
-
-                    <div
-                      className="chart-type cancel-border-bottom"
-                      style={{ paddingBottom: "0" }}
-                    >
-                      <div className="chart-type-item1 new-chart-title">
-                        图形类型
+                      <div
+                        className="chart-style-item2 new-right-element"
+                        style={{ display: "flex", alignItems: "center" }}
+                      >
+                        <IconFont
+                          icon="icon-transparent"
+                          style={{
+                            width: "16px",
+                            height: "16px",
+                            color: "#cccccc"
+                          }}
+                        />
+                        <Slider
+                          min={0}
+                          max={1}
+                          step={0.1}
+                          value={borderParam[`${chartParam.kind}Border`].alpha}
+                          onChange={value =>
+                            this.transparencyChange(
+                              value,
+                              "alpha",
+                              "borderParam",
+                              `${chartParam.kind}Border`
+                            )
+                          }
+                          style={{
+                            width: 144,
+                            marginLeft: 20,
+                            marginRight: 20,
+                            position: "relative",
+                            top: 2
+                          }}
+                        />
+                        <IconFont
+                          icon="icon-opaque"
+                          style={{
+                            width: "16px",
+                            height: "16px",
+                            color: "#cccccc"
+                          }}
+                        />
                       </div>
-                      <SelectPlotType
-                        imageTypeArr={barIconArr}
-                        selectIconMethod={value =>
-                          this.selectValueChange(
-                            value,
-                            "element",
-                            "borderParam",
-                            "regBorder"
-                          )
-                        }
-                        value={borderParam["regBorder"]["element"]}
-                      />
                     </div>
-                  </div>
+                  </PanelList>
                 )}
 
-                <div className="chart-style cancel-border-bottom">
-                  <div className="chart-style-item1 new-chart-title">
-                    XY轴刻度
-                  </div>
-                  <div className="chart-style-item2">
-                    <Checkbox
-                      checked={borderParam.marginal_ticks}
-                      onChange={e =>
-                        this.plotStyleFn("marginal_ticks", e, "borderParam")
-                      }
-                    >
-                      <span className="check-val">显示</span>
-                    </Checkbox>
-                  </div>
-                </div>
-
-                <div className="chart-style cancel-border-bottom">
-                  <div className="chart-style-item1 new-chart-title">
-                    透明度
-                  </div>
-                  <div
-                    className="chart-style-item2 new-right-element"
-                    style={{ display: "flex", alignItems: "center" }}
-                  >
-                    <IconFont
-                      icon="icon-transparent"
-                      style={{
-                        width: "16px",
-                        height: "16px",
-                        color: "#cccccc"
-                      }}
-                    />
-                    <Slider
-                      min={0}
-                      max={1}
-                      step={0.1}
-                      value={borderParam[`${chartParam.kind}Border`].alpha}
-                      onChange={value =>
-                        this.transparencyChange(
-                          value,
-                          "alpha",
-                          "borderParam",
-                          `${chartParam.kind}Border`
-                        )
-                      }
-                      style={{
-                        width: 144,
-                        marginLeft: 20,
-                        marginRight: 20,
-                        position: "relative",
-                        top: 2
-                      }}
-                    />
-                    <IconFont
-                      icon="icon-opaque"
-                      style={{
-                        width: "16px",
-                        height: "16px",
-                        color: "#cccccc"
-                      }}
-                    />
-                  </div>
-                </div>
-              </CommonSetList>
-
-              <CommonSetList
-                {...{
-                  commonState: xaxisMainState,
-                  diagramFn: () => {
-                    this.diagramFn("xaxisMainState");
-                  },
-                  chartOpen: chartOpen,
-                  name: "主图X轴设置"
-                }}
-              >
-                <div className="third-title">标题样式</div>
-                <div className="caption">
-                  <div className="caption-item1 new-chart-title">标题</div>
-                  <Input
-                    value={xaxisMainParam.x_title}
-                    onChange={e =>
-                      this.formValueChange(
-                        e.target.value,
-                        "x_title",
-                        "xaxisMainParam"
-                      )
-                    }
-                    className="caption-item2 new-right-element"
-                  />
-                </div>
-                <div className="family">
-                  <div className="family-item1 new-chart-title">
-                    字体
-                    <Tooltip
-                      placement="top"
-                      title="标题含有中文,请选用中文字体"
-                    >
-                      <span style={{ marginLeft: "5px" }}>
-                        <IconFontSymbol
-                          icon="icon-rule"
-                          style={{ fontSize: "16px", cursor: "pointer" }}
-                        />
-                      </span>
-                    </Tooltip>
-                  </div>
-                  <Select
-                    value={xaxisMainParam.x_title_font}
-                    onChange={value =>
-                      this.formValueChange(
-                        value,
-                        "x_title_font",
-                        "xaxisMainParam"
-                      )
-                    }
-                    className="family-item2 new-family-item2"
-                  >
-                    {font_list_image.map(item => (
-                      <Option key={item.value} value={item.value}>
-                        {item.name}
-                      </Option>
-                    ))}
-                  </Select>
-
-                  <Select
-                    value={xaxisMainParam.x_title_fontsize}
-                    onChange={value =>
-                      this.formValueChange(
-                        value,
-                        "x_title_fontsize",
-                        "xaxisMainParam"
-                      )
-                    }
-                    className="size-item2 new-size-item2"
-                  >
-                    {fontsize_list.map(val => (
-                      <Option key={val} value={val}>
-                        {val}
-                      </Option>
-                    ))}
-                  </Select>
-                </div>
-
-                <div className="color-template-box">
-                  <div className="color-template">
-                    <div className="color-template-item1 new-chart-title">
-                      颜色
-                    </div>
-                    <div className="color-template-item2 new-right-element-color">
-                      <div
-                        style={{
-                          background: xaxisMainParam.x_title_fontcolor
-                        }}
-                        className="color-template-bg"
-                      ></div>
-                      <div className="color-template-val">
-                        {colorRgb(xaxisMainParam.x_title_fontcolor)}
-                      </div>
-                      <div className="xaxisMain-color color-template-icon">
-                        <img src={require("../../image/color_template.png")} />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="third-title">标签样式</div>
-                <div className="family">
-                  <div className="family-item1 new-chart-title">
-                    字体
-                    <Tooltip
-                      placement="top"
-                      title="标题含有中文,请选用中文字体"
-                    >
-                      <span style={{ marginLeft: "5px" }}>
-                        <IconFontSymbol
-                          icon="icon-rule"
-                          style={{ fontSize: "16px", cursor: "pointer" }}
-                        />
-                      </span>
-                    </Tooltip>
-                  </div>
-                  <Select
-                    value={xaxisMainParam.x_label_font}
-                    onChange={value =>
-                      this.formValueChange(
-                        value,
-                        "x_label_font",
-                        "xaxisMainParam",
-                        "tag"
-                      )
-                    }
-                    className="family-item2 new-family-item2"
-                  >
-                    {font_list_image.map(item => (
-                      <Option key={item.value} value={item.value}>
-                        {item.name}
-                      </Option>
-                    ))}
-                  </Select>
-
-                  <Select
-                    value={xaxisMainParam.x_label_fontsize}
-                    onChange={value =>
-                      this.formValueChange(
-                        value,
-                        "x_label_fontsize",
-                        "xaxisMainParam",
-                        "tag"
-                      )
-                    }
-                    className="size-item2 new-size-item2"
-                  >
-                    {fontsize_list.map(val => (
-                      <Option key={val} value={val}>
-                        {val}
-                      </Option>
-                    ))}
-                  </Select>
-                </div>
-
-                <div className="color-template-box">
-                  <div className="color-template">
-                    <div className="color-template-item1 new-chart-title">
-                      颜色
-                    </div>
-                    <div className="color-template-item2 new-right-element-color">
-                      <div
-                        style={{
-                          background: xaxisMainParam.x_label_fontcolor
-                        }}
-                        className="color-template-bg"
-                      ></div>
-                      <div className="color-template-val">
-                        {colorRgb(xaxisMainParam.x_label_fontcolor)}
-                      </div>
-                      <div className="xaxisMain-text-color color-template-icon">
-                        <img src={require("../../image/color_template.png")} />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div
-                  className="chart-style cancel-border-bottom"
-                  style={{ paddingTop: 0 }}
-                >
-                  <div className="chart-color-item1 new-chart-title">角度</div>
-                  <Select
-                    value={xaxisMainParam.x_label_fontrotation}
-                    className="chart-color-select new-right-element"
-                    onChange={value =>
-                      this.formValueChange(
-                        value,
-                        "x_label_fontrotation",
-                        "xaxisMainParam"
-                      )
-                    }
-                  >
-                    {rotationArr.map((item, index) => {
-                      return (
-                        <Option key={index} value={item}>
-                          {item}
-                        </Option>
-                      );
-                    })}
-                  </Select>
-                </div>
-              </CommonSetList>
-
-              <CommonSetList
-                {...{
-                  commonState: yaxisMainState,
-                  diagramFn: () => {
-                    this.diagramFn("yaxisMainState");
-                  },
-                  chartOpen: chartOpen,
-                  name: "主图Y轴设置"
-                }}
-              >
-                <div className="third-title">标题样式</div>
-                <div className="caption">
-                  <div className="caption-item1 new-chart-title">标题</div>
-                  <Input
-                    value={yaxisMainParam.y_title}
-                    onChange={e =>
-                      this.formValueChange(
-                        e.target.value,
-                        "y_title",
-                        "yaxisMainParam"
-                      )
-                    }
-                    className="caption-item2 new-right-element"
-                  />
-                </div>
-                <div className="family">
-                  <div className="family-item1 new-chart-title">
-                    字体
-                    <Tooltip
-                      placement="top"
-                      title="标题含有中文,请选用中文字体"
-                    >
-                      <span style={{ marginLeft: "5px" }}>
-                        <IconFontSymbol
-                          icon="icon-rule"
-                          style={{ fontSize: "16px", cursor: "pointer" }}
-                        />
-                      </span>
-                    </Tooltip>
-                  </div>
-                  <Select
-                    value={yaxisMainParam.y_title_font}
-                    onChange={value =>
-                      this.formValueChange(
-                        value,
-                        "y_title_font",
-                        "yaxisMainParam"
-                      )
-                    }
-                    className="family-item2 new-family-item2"
-                  >
-                    {font_list_image.map(item => (
-                      <Option key={item.value} value={item.value}>
-                        {item.name}
-                      </Option>
-                    ))}
-                  </Select>
-
-                  <Select
-                    value={yaxisMainParam.y_title_fontsize}
-                    onChange={value =>
-                      this.formValueChange(
-                        value,
-                        "y_title_fontsize",
-                        "yaxisMainParam"
-                      )
-                    }
-                    className="size-item2 new-size-item2"
-                  >
-                    {fontsize_list.map(val => (
-                      <Option key={val} value={val}>
-                        {val}
-                      </Option>
-                    ))}
-                  </Select>
-                </div>
-
-                <div className="color-template-box">
-                  <div className="color-template">
-                    <div className="color-template-item1 new-chart-title">
-                      颜色
-                    </div>
-                    <div className="color-template-item2 new-right-element-color">
-                      <div
-                        style={{
-                          background: yaxisMainParam.y_title_fontcolor
-                        }}
-                        className="color-template-bg"
-                      ></div>
-                      <div className="color-template-val">
-                        {colorRgb(yaxisMainParam.y_title_fontcolor)}
-                      </div>
-                      <div className="yaxisMain-color color-template-icon">
-                        <img src={require("../../image/color_template.png")} />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="third-title">标签样式</div>
-                <div className="family">
-                  <div className="family-item1 new-chart-title">
-                    字体
-                    <Tooltip
-                      placement="top"
-                      title="标题含有中文,请选用中文字体"
-                    >
-                      <span style={{ marginLeft: "5px" }}>
-                        <IconFontSymbol
-                          icon="icon-rule"
-                          style={{ fontSize: "16px", cursor: "pointer" }}
-                        />
-                      </span>
-                    </Tooltip>
-                  </div>
-                  <Select
-                    value={yaxisMainParam.y_label_font}
-                    onChange={value =>
-                      this.formValueChange(
-                        value,
-                        "y_label_font",
-                        "yaxisMainParam",
-                        "tag"
-                      )
-                    }
-                    className="family-item2 new-family-item2"
-                  >
-                    {font_list_image.map(item => (
-                      <Option key={item.value} value={item.value}>
-                        {item.name}
-                      </Option>
-                    ))}
-                  </Select>
-
-                  <Select
-                    value={yaxisMainParam.y_label_fontsize}
-                    onChange={value =>
-                      this.formValueChange(
-                        value,
-                        "y_label_fontsize",
-                        "yaxisMainParam",
-                        "tag"
-                      )
-                    }
-                    className="size-item2 new-size-item2"
-                  >
-                    {fontsize_list.map(val => (
-                      <Option key={val} value={val}>
-                        {val}
-                      </Option>
-                    ))}
-                  </Select>
-                </div>
-
-                <div className="color-template-box">
-                  <div className="color-template">
-                    <div className="color-template-item1 new-chart-title">
-                      颜色
-                    </div>
-                    <div className="color-template-item2 new-right-element-color">
-                      <div
-                        style={{
-                          background: yaxisMainParam.y_label_fontcolor
-                        }}
-                        className="color-template-bg"
-                      ></div>
-                      <div className="color-template-val">
-                        {colorRgb(yaxisMainParam.y_label_fontcolor)}
-                      </div>
-                      <div className="yaxisMain-text-color color-template-icon">
-                        <img src={require("../../image/color_template.png")} />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div
-                  className="chart-style cancel-border-bottom"
-                  style={{ paddingTop: 0 }}
-                >
-                  <div className="chart-color-item1 new-chart-title">角度</div>
-                  <Select
-                    value={yaxisMainParam.y_label_fontrotation}
-                    className="chart-color-select new-right-element"
-                    onChange={value =>
-                      this.formValueChange(
-                        value,
-                        "y_label_fontrotation",
-                        "yaxisMainParam"
-                      )
-                    }
-                  >
-                    {rotationArr.map((item, index) => {
-                      return (
-                        <Option key={index} value={item}>
-                          {item}
-                        </Option>
-                      );
-                    })}
-                  </Select>
-                </div>
-              </CommonSetList>
-
-              <CommonSetList
-                {...{
-                  commonState: xaxisBorderState,
-                  diagramFn: () => {
-                    this.diagramFn("xaxisBorderState");
-                  },
-                  chartOpen: chartOpen,
-                  name: "边图X轴设置"
-                }}
-              >
-                <div className="third-title">标签样式</div>
-                <div className="family">
-                  <div className="family-item1 new-chart-title">
-                    字体
-                    <Tooltip
-                      placement="top"
-                      title="标题含有中文,请选用中文字体"
-                    >
-                      <span style={{ marginLeft: "5px" }}>
-                        <IconFontSymbol
-                          icon="icon-rule"
-                          style={{ fontSize: "16px", cursor: "pointer" }}
-                        />
-                      </span>
-                    </Tooltip>
-                  </div>
-                  <Select
-                    value={xaxisBorderParam.x_label_font}
-                    onChange={value =>
-                      this.formValueChange(
-                        value,
-                        "x_label_font",
-                        "xaxisBorderParam",
-                        "tag"
-                      )
-                    }
-                    className="family-item2 new-family-item2"
-                  >
-                    {font_list_image.map(item => (
-                      <Option key={item.value} value={item.value}>
-                        {item.name}
-                      </Option>
-                    ))}
-                  </Select>
-
-                  <Select
-                    value={xaxisBorderParam.x_label_fontsize}
-                    onChange={value =>
-                      this.formValueChange(
-                        value,
-                        "x_label_fontsize",
-                        "xaxisBorderParam",
-                        "tag"
-                      )
-                    }
-                    className="size-item2 new-size-item2"
-                  >
-                    {fontsize_list.map(val => (
-                      <Option key={val} value={val}>
-                        {val}
-                      </Option>
-                    ))}
-                  </Select>
-                </div>
-
-                <div className="color-template-box">
-                  <div className="color-template">
-                    <div className="color-template-item1 new-chart-title">
-                      颜色
-                    </div>
-                    <div className="color-template-item2 new-right-element-color">
-                      <div
-                        style={{
-                          background: xaxisBorderParam.x_label_fontcolor
-                        }}
-                        className="color-template-bg"
-                      ></div>
-                      <div className="color-template-val">
-                        {colorRgb(xaxisBorderParam.x_label_fontcolor)}
-                      </div>
-                      <div className="xaxisBorder-text-color color-template-icon">
-                        <img src={require("../../image/color_template.png")} />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div
-                  className="chart-style cancel-border-bottom"
-                  style={{ paddingTop: 0 }}
-                >
-                  <div className="chart-color-item1 new-chart-title">角度</div>
-                  <Select
-                    value={xaxisBorderParam.x_label_fontrotation}
-                    className="chart-color-select new-right-element"
-                    onChange={value =>
-                      this.formValueChange(
-                        value,
-                        "x_label_fontrotation",
-                        "xaxisBorderParam"
-                      )
-                    }
-                  >
-                    {rotationArr.map((item, index) => {
-                      return (
-                        <Option key={index} value={item}>
-                          {item}
-                        </Option>
-                      );
-                    })}
-                  </Select>
-                </div>
-              </CommonSetList>
-
-              <CommonSetList
-                {...{
-                  commonState: yaxisBorderState,
-                  diagramFn: () => {
-                    this.diagramFn("yaxisBorderState");
-                  },
-                  chartOpen: chartOpen,
-                  name: "边图Y轴设置"
-                }}
-              >
-                <div className="third-title">标签样式</div>
-                <div className="family">
-                  <div className="family-item1 new-chart-title">
-                    字体
-                    <Tooltip
-                      placement="top"
-                      title="标题含有中文,请选用中文字体"
-                    >
-                      <span style={{ marginLeft: "5px" }}>
-                        <IconFontSymbol
-                          icon="icon-rule"
-                          style={{ fontSize: "16px", cursor: "pointer" }}
-                        />
-                      </span>
-                    </Tooltip>
-                  </div>
-                  <Select
-                    value={yaxisBorderParam.y_label_font}
-                    onChange={value =>
-                      this.formValueChange(
-                        value,
-                        "y_label_font",
-                        "yaxisBorderParam",
-                        "tag"
-                      )
-                    }
-                    className="family-item2 new-family-item2"
-                  >
-                    {font_list_image.map(item => (
-                      <Option key={item.value} value={item.value}>
-                        {item.name}
-                      </Option>
-                    ))}
-                  </Select>
-
-                  <Select
-                    value={yaxisBorderParam.y_label_fontsize}
-                    onChange={value =>
-                      this.formValueChange(
-                        value,
-                        "y_label_fontsize",
-                        "yaxisBorderParam",
-                        "tag"
-                      )
-                    }
-                    className="size-item2 new-size-item2"
-                  >
-                    {fontsize_list.map(val => (
-                      <Option key={val} value={val}>
-                        {val}
-                      </Option>
-                    ))}
-                  </Select>
-                </div>
-
-                <div className="color-template-box">
-                  <div className="color-template">
-                    <div className="color-template-item1 new-chart-title">
-                      颜色
-                    </div>
-                    <div className="color-template-item2 new-right-element-color">
-                      <div
-                        style={{
-                          background: yaxisBorderParam.y_label_fontcolor
-                        }}
-                        className="color-template-bg"
-                      ></div>
-                      <div className="color-template-val">
-                        {colorRgb(yaxisBorderParam.y_label_fontcolor)}
-                      </div>
-                      <div className="yaxisBorder-text-color color-template-icon">
-                        <img src={require("../../image/color_template.png")} />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div
-                  className="chart-style cancel-border-bottom"
-                  style={{ paddingTop: 0 }}
-                >
-                  <div className="chart-color-item1 new-chart-title">角度</div>
-                  <Select
-                    value={yaxisBorderParam.y_label_fontrotation}
-                    className="chart-color-select new-right-element"
-                    onChange={value =>
-                      this.formValueChange(
-                        value,
-                        "y_label_fontrotation",
-                        "yaxisBorderParam"
-                      )
-                    }
-                  >
-                    {rotationArr.map((item, index) => {
-                      return (
-                        <Option key={index} value={item}>
-                          {item}
-                        </Option>
-                      );
-                    })}
-                  </Select>
-                </div>
-              </CommonSetList>
-
-              {(chartParam.kind == "kde" ||
-                chartParam.kind == "scatter" ||
-                chartParam.kind == "hist") &&
-              group == "true" ? (
-                <div>
-                  <CommonSetList
-                    {...{
-                      commonState: legendState,
-                      diagramFn: () => {
-                        this.diagramFn("legendState");
-                      },
-                      chartOpen: chartOpen,
-                      name: "图例设置"
-                    }}
-                  >
-                    <div
-                      className="chart-style cancel-border-bottom"
-                      style={{ paddingTop: 30 }}
-                    >
-                      <div className="chart-color-item1 new-chart-title">
-                        方向
-                      </div>
-                      <Select
-                        value={legendParam.pos}
-                        className="chart-color-select new-right-element"
-                        onChange={value =>
-                          this.formValueChange(value, "pos", "legendParam")
-                        }
-                      >
-                        {posArr.map((item, index) => {
-                          return (
-                            <Option key={index} value={item.value}>
-                              {item.name}
-                            </Option>
-                          );
-                        })}
-                      </Select>
-                    </div>
-
+                {PanelContainer(
+                  "主图X轴设置",
+                  "xaxisMainParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
                     <div className="third-title">标题样式</div>
                     <div className="caption">
                       <div className="caption-item1 new-chart-title">标题</div>
                       <Input
-                        value={legendParam.title}
+                        value={xaxisMainParam.x_title}
                         onChange={e =>
                           this.formValueChange(
                             e.target.value,
-                            "title",
-                            "legendParam"
+                            "x_title",
+                            "xaxisMainParam"
                           )
                         }
                         className="caption-item2 new-right-element"
@@ -3852,12 +3197,12 @@ class DensityMap extends Component {
                         </Tooltip>
                       </div>
                       <Select
-                        value={legendParam.title_font}
+                        value={xaxisMainParam.x_title_font}
                         onChange={value =>
                           this.formValueChange(
                             value,
-                            "title_font",
-                            "legendParam"
+                            "x_title_font",
+                            "xaxisMainParam"
                           )
                         }
                         className="family-item2 new-family-item2"
@@ -3870,12 +3215,12 @@ class DensityMap extends Component {
                       </Select>
 
                       <Select
-                        value={legendParam.title_fontsize}
+                        value={xaxisMainParam.x_title_fontsize}
                         onChange={value =>
                           this.formValueChange(
                             value,
-                            "title_fontsize",
-                            "legendParam"
+                            "x_title_fontsize",
+                            "xaxisMainParam"
                           )
                         }
                         className="size-item2 new-size-item2"
@@ -3886,6 +3231,30 @@ class DensityMap extends Component {
                           </Option>
                         ))}
                       </Select>
+                    </div>
+
+                    <div className="color-template-box">
+                      <div className="color-template">
+                        <div className="color-template-item1 new-chart-title">
+                          颜色
+                        </div>
+                        <div className="color-template-item2 new-right-element-color">
+                          <div
+                            style={{
+                              background: xaxisMainParam.x_title_fontcolor
+                            }}
+                            className="color-template-bg"
+                          ></div>
+                          <div className="color-template-val">
+                            {colorRgb(xaxisMainParam.x_title_fontcolor)}
+                          </div>
+                          <div className="xaxisMain-color color-template-icon">
+                            <img
+                              src={require("../../image/color_template.png")}
+                            />
+                          </div>
+                        </div>
+                      </div>
                     </div>
 
                     <div className="third-title">标签样式</div>
@@ -3905,12 +3274,12 @@ class DensityMap extends Component {
                         </Tooltip>
                       </div>
                       <Select
-                        value={legendParam.label_font}
+                        value={xaxisMainParam.x_label_font}
                         onChange={value =>
                           this.formValueChange(
                             value,
-                            "label_font",
-                            "legendParam",
+                            "x_label_font",
+                            "xaxisMainParam",
                             "tag"
                           )
                         }
@@ -3924,12 +3293,12 @@ class DensityMap extends Component {
                       </Select>
 
                       <Select
-                        value={legendParam.label_fontsize}
+                        value={xaxisMainParam.x_label_fontsize}
                         onChange={value =>
                           this.formValueChange(
                             value,
-                            "label_fontsize",
-                            "legendParam",
+                            "x_label_fontsize",
+                            "xaxisMainParam",
                             "tag"
                           )
                         }
@@ -3942,10 +3311,665 @@ class DensityMap extends Component {
                         ))}
                       </Select>
                     </div>
-                  </CommonSetList>
-                </div>
-              ) : null}
-            </AdjustmentListContainer>
+
+                    <div className="color-template-box">
+                      <div className="color-template">
+                        <div className="color-template-item1 new-chart-title">
+                          颜色
+                        </div>
+                        <div className="color-template-item2 new-right-element-color">
+                          <div
+                            style={{
+                              background: xaxisMainParam.x_label_fontcolor
+                            }}
+                            className="color-template-bg"
+                          ></div>
+                          <div className="color-template-val">
+                            {colorRgb(xaxisMainParam.x_label_fontcolor)}
+                          </div>
+                          <div className="xaxisMain-text-color color-template-icon">
+                            <img
+                              src={require("../../image/color_template.png")}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div
+                      className="chart-style cancel-border-bottom"
+                      style={{ paddingTop: 0 }}
+                    >
+                      <div className="chart-color-item1 new-chart-title">
+                        角度
+                      </div>
+                      <Select
+                        value={xaxisMainParam.x_label_fontrotation}
+                        className="chart-color-select new-right-element"
+                        onChange={value =>
+                          this.formValueChange(
+                            value,
+                            "x_label_fontrotation",
+                            "xaxisMainParam"
+                          )
+                        }
+                      >
+                        {rotationArr.map((item, index) => {
+                          return (
+                            <Option key={index} value={item}>
+                              {item}
+                            </Option>
+                          );
+                        })}
+                      </Select>
+                    </div>
+                  </PanelList>
+                )}
+
+                {PanelContainer(
+                  "主图Y轴设置",
+                  "yaxisMainParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <div className="third-title">标题样式</div>
+                    <div className="caption">
+                      <div className="caption-item1 new-chart-title">标题</div>
+                      <Input
+                        value={yaxisMainParam.y_title}
+                        onChange={e =>
+                          this.formValueChange(
+                            e.target.value,
+                            "y_title",
+                            "yaxisMainParam"
+                          )
+                        }
+                        className="caption-item2 new-right-element"
+                      />
+                    </div>
+                    <div className="family">
+                      <div className="family-item1 new-chart-title">
+                        字体
+                        <Tooltip
+                          placement="top"
+                          title="标题含有中文,请选用中文字体"
+                        >
+                          <span style={{ marginLeft: "5px" }}>
+                            <IconFontSymbol
+                              icon="icon-rule"
+                              style={{ fontSize: "16px", cursor: "pointer" }}
+                            />
+                          </span>
+                        </Tooltip>
+                      </div>
+                      <Select
+                        value={yaxisMainParam.y_title_font}
+                        onChange={value =>
+                          this.formValueChange(
+                            value,
+                            "y_title_font",
+                            "yaxisMainParam"
+                          )
+                        }
+                        className="family-item2 new-family-item2"
+                      >
+                        {font_list_image.map(item => (
+                          <Option key={item.value} value={item.value}>
+                            {item.name}
+                          </Option>
+                        ))}
+                      </Select>
+
+                      <Select
+                        value={yaxisMainParam.y_title_fontsize}
+                        onChange={value =>
+                          this.formValueChange(
+                            value,
+                            "y_title_fontsize",
+                            "yaxisMainParam"
+                          )
+                        }
+                        className="size-item2 new-size-item2"
+                      >
+                        {fontsize_list.map(val => (
+                          <Option key={val} value={val}>
+                            {val}
+                          </Option>
+                        ))}
+                      </Select>
+                    </div>
+
+                    <div className="color-template-box">
+                      <div className="color-template">
+                        <div className="color-template-item1 new-chart-title">
+                          颜色
+                        </div>
+                        <div className="color-template-item2 new-right-element-color">
+                          <div
+                            style={{
+                              background: yaxisMainParam.y_title_fontcolor
+                            }}
+                            className="color-template-bg"
+                          ></div>
+                          <div className="color-template-val">
+                            {colorRgb(yaxisMainParam.y_title_fontcolor)}
+                          </div>
+                          <div className="yaxisMain-color color-template-icon">
+                            <img
+                              src={require("../../image/color_template.png")}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="third-title">标签样式</div>
+                    <div className="family">
+                      <div className="family-item1 new-chart-title">
+                        字体
+                        <Tooltip
+                          placement="top"
+                          title="标题含有中文,请选用中文字体"
+                        >
+                          <span style={{ marginLeft: "5px" }}>
+                            <IconFontSymbol
+                              icon="icon-rule"
+                              style={{ fontSize: "16px", cursor: "pointer" }}
+                            />
+                          </span>
+                        </Tooltip>
+                      </div>
+                      <Select
+                        value={yaxisMainParam.y_label_font}
+                        onChange={value =>
+                          this.formValueChange(
+                            value,
+                            "y_label_font",
+                            "yaxisMainParam",
+                            "tag"
+                          )
+                        }
+                        className="family-item2 new-family-item2"
+                      >
+                        {font_list_image.map(item => (
+                          <Option key={item.value} value={item.value}>
+                            {item.name}
+                          </Option>
+                        ))}
+                      </Select>
+
+                      <Select
+                        value={yaxisMainParam.y_label_fontsize}
+                        onChange={value =>
+                          this.formValueChange(
+                            value,
+                            "y_label_fontsize",
+                            "yaxisMainParam",
+                            "tag"
+                          )
+                        }
+                        className="size-item2 new-size-item2"
+                      >
+                        {fontsize_list.map(val => (
+                          <Option key={val} value={val}>
+                            {val}
+                          </Option>
+                        ))}
+                      </Select>
+                    </div>
+
+                    <div className="color-template-box">
+                      <div className="color-template">
+                        <div className="color-template-item1 new-chart-title">
+                          颜色
+                        </div>
+                        <div className="color-template-item2 new-right-element-color">
+                          <div
+                            style={{
+                              background: yaxisMainParam.y_label_fontcolor
+                            }}
+                            className="color-template-bg"
+                          ></div>
+                          <div className="color-template-val">
+                            {colorRgb(yaxisMainParam.y_label_fontcolor)}
+                          </div>
+                          <div className="yaxisMain-text-color color-template-icon">
+                            <img
+                              src={require("../../image/color_template.png")}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div
+                      className="chart-style cancel-border-bottom"
+                      style={{ paddingTop: 0 }}
+                    >
+                      <div className="chart-color-item1 new-chart-title">
+                        角度
+                      </div>
+                      <Select
+                        value={yaxisMainParam.y_label_fontrotation}
+                        className="chart-color-select new-right-element"
+                        onChange={value =>
+                          this.formValueChange(
+                            value,
+                            "y_label_fontrotation",
+                            "yaxisMainParam"
+                          )
+                        }
+                      >
+                        {rotationArr.map((item, index) => {
+                          return (
+                            <Option key={index} value={item}>
+                              {item}
+                            </Option>
+                          );
+                        })}
+                      </Select>
+                    </div>
+                  </PanelList>
+                )}
+
+                {PanelContainer(
+                  "边图X轴设置",
+                  "xaxisBorderParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <div className="third-title">标签样式</div>
+                    <div className="family">
+                      <div className="family-item1 new-chart-title">
+                        字体
+                        <Tooltip
+                          placement="top"
+                          title="标题含有中文,请选用中文字体"
+                        >
+                          <span style={{ marginLeft: "5px" }}>
+                            <IconFontSymbol
+                              icon="icon-rule"
+                              style={{ fontSize: "16px", cursor: "pointer" }}
+                            />
+                          </span>
+                        </Tooltip>
+                      </div>
+                      <Select
+                        value={xaxisBorderParam.x_label_font}
+                        onChange={value =>
+                          this.formValueChange(
+                            value,
+                            "x_label_font",
+                            "xaxisBorderParam",
+                            "tag"
+                          )
+                        }
+                        className="family-item2 new-family-item2"
+                      >
+                        {font_list_image.map(item => (
+                          <Option key={item.value} value={item.value}>
+                            {item.name}
+                          </Option>
+                        ))}
+                      </Select>
+
+                      <Select
+                        value={xaxisBorderParam.x_label_fontsize}
+                        onChange={value =>
+                          this.formValueChange(
+                            value,
+                            "x_label_fontsize",
+                            "xaxisBorderParam",
+                            "tag"
+                          )
+                        }
+                        className="size-item2 new-size-item2"
+                      >
+                        {fontsize_list.map(val => (
+                          <Option key={val} value={val}>
+                            {val}
+                          </Option>
+                        ))}
+                      </Select>
+                    </div>
+
+                    <div className="color-template-box">
+                      <div className="color-template">
+                        <div className="color-template-item1 new-chart-title">
+                          颜色
+                        </div>
+                        <div className="color-template-item2 new-right-element-color">
+                          <div
+                            style={{
+                              background: xaxisBorderParam.x_label_fontcolor
+                            }}
+                            className="color-template-bg"
+                          ></div>
+                          <div className="color-template-val">
+                            {colorRgb(xaxisBorderParam.x_label_fontcolor)}
+                          </div>
+                          <div className="xaxisBorder-text-color color-template-icon">
+                            <img
+                              src={require("../../image/color_template.png")}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div
+                      className="chart-style cancel-border-bottom"
+                      style={{ paddingTop: 0 }}
+                    >
+                      <div className="chart-color-item1 new-chart-title">
+                        角度
+                      </div>
+                      <Select
+                        value={xaxisBorderParam.x_label_fontrotation}
+                        className="chart-color-select new-right-element"
+                        onChange={value =>
+                          this.formValueChange(
+                            value,
+                            "x_label_fontrotation",
+                            "xaxisBorderParam"
+                          )
+                        }
+                      >
+                        {rotationArr.map((item, index) => {
+                          return (
+                            <Option key={index} value={item}>
+                              {item}
+                            </Option>
+                          );
+                        })}
+                      </Select>
+                    </div>
+                  </PanelList>
+                )}
+
+                {PanelContainer(
+                  "边图Y轴设置",
+                  "yaxisBorderParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <div className="third-title">标签样式</div>
+                    <div className="family">
+                      <div className="family-item1 new-chart-title">
+                        字体
+                        <Tooltip
+                          placement="top"
+                          title="标题含有中文,请选用中文字体"
+                        >
+                          <span style={{ marginLeft: "5px" }}>
+                            <IconFontSymbol
+                              icon="icon-rule"
+                              style={{ fontSize: "16px", cursor: "pointer" }}
+                            />
+                          </span>
+                        </Tooltip>
+                      </div>
+                      <Select
+                        value={yaxisBorderParam.y_label_font}
+                        onChange={value =>
+                          this.formValueChange(
+                            value,
+                            "y_label_font",
+                            "yaxisBorderParam",
+                            "tag"
+                          )
+                        }
+                        className="family-item2 new-family-item2"
+                      >
+                        {font_list_image.map(item => (
+                          <Option key={item.value} value={item.value}>
+                            {item.name}
+                          </Option>
+                        ))}
+                      </Select>
+
+                      <Select
+                        value={yaxisBorderParam.y_label_fontsize}
+                        onChange={value =>
+                          this.formValueChange(
+                            value,
+                            "y_label_fontsize",
+                            "yaxisBorderParam",
+                            "tag"
+                          )
+                        }
+                        className="size-item2 new-size-item2"
+                      >
+                        {fontsize_list.map(val => (
+                          <Option key={val} value={val}>
+                            {val}
+                          </Option>
+                        ))}
+                      </Select>
+                    </div>
+
+                    <div className="color-template-box">
+                      <div className="color-template">
+                        <div className="color-template-item1 new-chart-title">
+                          颜色
+                        </div>
+                        <div className="color-template-item2 new-right-element-color">
+                          <div
+                            style={{
+                              background: yaxisBorderParam.y_label_fontcolor
+                            }}
+                            className="color-template-bg"
+                          ></div>
+                          <div className="color-template-val">
+                            {colorRgb(yaxisBorderParam.y_label_fontcolor)}
+                          </div>
+                          <div className="yaxisBorder-text-color color-template-icon">
+                            <img
+                              src={require("../../image/color_template.png")}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div
+                      className="chart-style cancel-border-bottom"
+                      style={{ paddingTop: 0 }}
+                    >
+                      <div className="chart-color-item1 new-chart-title">
+                        角度
+                      </div>
+                      <Select
+                        value={yaxisBorderParam.y_label_fontrotation}
+                        className="chart-color-select new-right-element"
+                        onChange={value =>
+                          this.formValueChange(
+                            value,
+                            "y_label_fontrotation",
+                            "yaxisBorderParam"
+                          )
+                        }
+                      >
+                        {rotationArr.map((item, index) => {
+                          return (
+                            <Option key={index} value={item}>
+                              {item}
+                            </Option>
+                          );
+                        })}
+                      </Select>
+                    </div>
+                  </PanelList>
+                )}
+
+                {(chartParam.kind == "kde" ||
+                  chartParam.kind == "scatter" ||
+                  chartParam.kind == "hist") &&
+                group == "true"
+                  ? PanelContainer(
+                      "图例设置",
+                      "legendParam",
+                      panelState,
+                      chartOpen,
+                      <PanelList>
+                        <div
+                          className="chart-style cancel-border-bottom"
+                          style={{ paddingTop: 30 }}
+                        >
+                          <div className="chart-color-item1 new-chart-title">
+                            方向
+                          </div>
+                          <Select
+                            value={legendParam.pos}
+                            className="chart-color-select new-right-element"
+                            onChange={value =>
+                              this.formValueChange(value, "pos", "legendParam")
+                            }
+                          >
+                            {posArr.map((item, index) => {
+                              return (
+                                <Option key={index} value={item.value}>
+                                  {item.name}
+                                </Option>
+                              );
+                            })}
+                          </Select>
+                        </div>
+
+                        <div className="third-title">标题样式</div>
+                        <div className="caption">
+                          <div className="caption-item1 new-chart-title">
+                            标题
+                          </div>
+                          <Input
+                            value={legendParam.title}
+                            onChange={e =>
+                              this.formValueChange(
+                                e.target.value,
+                                "title",
+                                "legendParam"
+                              )
+                            }
+                            className="caption-item2 new-right-element"
+                          />
+                        </div>
+                        <div className="family">
+                          <div className="family-item1 new-chart-title">
+                            字体
+                            <Tooltip
+                              placement="top"
+                              title="标题含有中文,请选用中文字体"
+                            >
+                              <span style={{ marginLeft: "5px" }}>
+                                <IconFontSymbol
+                                  icon="icon-rule"
+                                  style={{
+                                    fontSize: "16px",
+                                    cursor: "pointer"
+                                  }}
+                                />
+                              </span>
+                            </Tooltip>
+                          </div>
+                          <Select
+                            value={legendParam.title_font}
+                            onChange={value =>
+                              this.formValueChange(
+                                value,
+                                "title_font",
+                                "legendParam"
+                              )
+                            }
+                            className="family-item2 new-family-item2"
+                          >
+                            {font_list_image.map(item => (
+                              <Option key={item.value} value={item.value}>
+                                {item.name}
+                              </Option>
+                            ))}
+                          </Select>
+
+                          <Select
+                            value={legendParam.title_fontsize}
+                            onChange={value =>
+                              this.formValueChange(
+                                value,
+                                "title_fontsize",
+                                "legendParam"
+                              )
+                            }
+                            className="size-item2 new-size-item2"
+                          >
+                            {fontsize_list.map(val => (
+                              <Option key={val} value={val}>
+                                {val}
+                              </Option>
+                            ))}
+                          </Select>
+                        </div>
+
+                        <div className="third-title">标签样式</div>
+                        <div className="family">
+                          <div className="family-item1 new-chart-title">
+                            字体
+                            <Tooltip
+                              placement="top"
+                              title="标题含有中文,请选用中文字体"
+                            >
+                              <span style={{ marginLeft: "5px" }}>
+                                <IconFontSymbol
+                                  icon="icon-rule"
+                                  style={{
+                                    fontSize: "16px",
+                                    cursor: "pointer"
+                                  }}
+                                />
+                              </span>
+                            </Tooltip>
+                          </div>
+                          <Select
+                            value={legendParam.label_font}
+                            onChange={value =>
+                              this.formValueChange(
+                                value,
+                                "label_font",
+                                "legendParam",
+                                "tag"
+                              )
+                            }
+                            className="family-item2 new-family-item2"
+                          >
+                            {font_list_image.map(item => (
+                              <Option key={item.value} value={item.value}>
+                                {item.name}
+                              </Option>
+                            ))}
+                          </Select>
+
+                          <Select
+                            value={legendParam.label_fontsize}
+                            onChange={value =>
+                              this.formValueChange(
+                                value,
+                                "label_fontsize",
+                                "legendParam",
+                                "tag"
+                              )
+                            }
+                            className="size-item2 new-size-item2"
+                          >
+                            {fontsize_list.map(val => (
+                              <Option key={val} value={val}>
+                                {val}
+                              </Option>
+                            ))}
+                          </Select>
+                        </div>
+                      </PanelList>
+                    )
+                  : null}
+              </CollapseContainer>
+            </AdjustmentContainer>
             {tab === 1 && (
               <UpdateComponent
                 updateImg={this.updateImg}

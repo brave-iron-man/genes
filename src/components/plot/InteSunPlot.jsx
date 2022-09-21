@@ -28,8 +28,10 @@ import {
   downloadArr
 } from "../common/analysisCommon/FormComponent";
 import {
-  AdjustmentListContainer,
-  CommonSetList
+  CollapseContainer,
+  AdjustmentContainer,
+  PanelList,
+  PanelContainer
 } from "../common/plotCommon/AdjustmentContainer";
 import {
   handleFetchPostJson,
@@ -50,9 +52,7 @@ class InteSunPlot extends Component {
       submitState: 0,
       columns: [],
       data: [],
-      chartState: false,
-      themeState: false,
-      tagState: false,
+      activeKey: [],
       chartParam: {
         color_name: "first_color",
         opacity: 1
@@ -235,14 +235,6 @@ class InteSunPlot extends Component {
   tabFn = index => {
     this.setState({
       tab: index
-    });
-  };
-
-  diagramFn = name => {
-    if (!getTokenFn() || !this.state.chartOpen) return;
-    this.colorSelectWrap();
-    this.setState({
-      [name]: !this.state[name]
     });
   };
 
@@ -552,6 +544,18 @@ class InteSunPlot extends Component {
       }
     );
   };
+
+  collapseChange = value => {
+    this.setState(
+      {
+        activeKey: value
+      },
+      () => {
+        this.colorSelectWrap();
+      }
+    );
+  };
+
   render() {
     const {
       width,
@@ -565,14 +569,13 @@ class InteSunPlot extends Component {
       themeParam,
       tagParam,
       chartOpen,
-      chartState,
-      themeState,
-      tagState,
+      activeKey,
       category_color,
       modalVisible,
       resetColor,
       old_obj
     } = this.state;
+    const panelState = getTokenFn() !== null && chartOpen ? false : true;
 
     return (
       <div className="plot">
@@ -621,103 +624,101 @@ class InteSunPlot extends Component {
               args={this.props.args}
             />
 
-            <AdjustmentListContainer tab={tab}>
-              <CommonSetList
+            <AdjustmentContainer tab={tab}>
+              <CollapseContainer
                 {...{
-                  commonState: chartState,
-                  diagramFn: () => {
-                    this.diagramFn("chartState");
-                  },
-                  chartOpen: chartOpen,
-                  name: "图表设置"
+                  collapseChange: this.collapseChange,
+                  activeKey: activeKey
                 }}
               >
-                <ChartColorSelect
-                  {...{
-                    param: chartParam,
-                    param_name: "chartParam",
-                    name: "color_name",
-                    selectList: coloArr,
-                    formValueChange: this.formValueChange,
-                    modalContent: this.modalContent,
-                    isModal: true
-                  }}
-                />
-                <ChartSliderInputPlot
-                  {...{
-                    param: chartParam,
-                    param_name: "chartParam",
-                    name: "opacity",
-                    element_name: "透明度",
-                    formValueChange: this.formValueChange,
-                    min: 0,
-                    max: 1,
-                    step: 0.01
-                  }}
-                />
-              </CommonSetList>
-
-              <CommonSetList
-                {...{
-                  commonState: themeState,
-                  diagramFn: () => {
-                    this.diagramFn("themeState");
-                  },
-                  chartOpen: chartOpen,
-                  name: "主标题设置"
-                }}
-              >
-                <TextStyleComponent
-                  {...{
-                    param: themeParam,
-                    param_name: "themeParam",
-                    title: "main_title",
-                    title_font: "main_title_font",
-                    title_size: "main_title_size",
-                    formValueChange: this.formValueChange,
-                    classType: "theme-color",
-                    color_key: "main_title_color"
-                  }}
-                />
-              </CommonSetList>
-
-              <CommonSetList
-                {...{
-                  commonState: tagState,
-                  diagramFn: () => {
-                    this.diagramFn("tagState");
-                  },
-                  chartOpen: chartOpen,
-                  name: "标签设置"
-                }}
-              >
-                <ChartCheckComponent
-                  {...{
-                    param: tagParam,
-                    param_name: "tagParam",
-                    name: "tag_enabled",
-                    element_name: "标签",
-                    check_name: "显示",
-                    formValueChange: this.formValueChange
-                  }}
-                />
-                {tagParam.tag_enabled && (
-                  <TagStyleComponent
-                    {...{
-                      param: tagParam,
-                      param_name: "tagParam",
-                      text_font: "tag_font",
-                      text_size: "tag_size",
-                      formValueChange: this.formValueChange,
-                      classType: "tag-text-color",
-                      color_key: "tag_color",
-                      style: { display: "none" },
-                      styleOther: { marginTop: "30px" }
-                    }}
-                  />
+                {PanelContainer(
+                  "图表设置",
+                  "chartParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <ChartColorSelect
+                      {...{
+                        param: chartParam,
+                        param_name: "chartParam",
+                        name: "color_name",
+                        selectList: coloArr,
+                        formValueChange: this.formValueChange,
+                        modalContent: this.modalContent,
+                        isModal: true
+                      }}
+                    />
+                    <ChartSliderInputPlot
+                      {...{
+                        param: chartParam,
+                        param_name: "chartParam",
+                        name: "opacity",
+                        element_name: "透明度",
+                        formValueChange: this.formValueChange,
+                        min: 0,
+                        max: 1,
+                        step: 0.01
+                      }}
+                    />
+                  </PanelList>
                 )}
-              </CommonSetList>
-            </AdjustmentListContainer>
+
+                {PanelContainer(
+                  "主标题设置",
+                  "themeParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <TextStyleComponent
+                      {...{
+                        param: themeParam,
+                        param_name: "themeParam",
+                        title: "main_title",
+                        title_font: "main_title_font",
+                        title_size: "main_title_size",
+                        formValueChange: this.formValueChange,
+                        classType: "theme-color",
+                        color_key: "main_title_color"
+                      }}
+                    />
+                  </PanelList>
+                )}
+
+                {PanelContainer(
+                  "标签设置",
+                  "tagParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <ChartCheckComponent
+                      {...{
+                        param: tagParam,
+                        param_name: "tagParam",
+                        name: "tag_enabled",
+                        element_name: "标签",
+                        check_name: "显示",
+                        formValueChange: this.formValueChange
+                      }}
+                    />
+                    {tagParam.tag_enabled && (
+                      <TagStyleComponent
+                        {...{
+                          param: tagParam,
+                          param_name: "tagParam",
+                          text_font: "tag_font",
+                          text_size: "tag_size",
+                          formValueChange: this.formValueChange,
+                          classType: "tag-text-color",
+                          color_key: "tag_color",
+                          style: { display: "none" },
+                          styleOther: { marginTop: "30px" }
+                        }}
+                      />
+                    )}
+                  </PanelList>
+                )}
+              </CollapseContainer>
+            </AdjustmentContainer>
           </div>
         </div>
       </div>
