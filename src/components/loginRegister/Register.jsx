@@ -650,6 +650,9 @@ class Register extends Component {
 
   // 用户
   userFn = e => {
+    this.setState({
+      username: e.target.value
+    });
     if (userRe.test(e.target.value) && e.target.value.length !== 0) {
       if (e.target.value.length >= 6 && e.target.value.length <= 32) {
         this.setState({
@@ -683,8 +686,8 @@ class Register extends Component {
 
       this.setState(
         {
-          uState: 2,
-          username: e.target.value
+          uState: 2
+          // username: e.target.value
         },
         () => {
           if (
@@ -701,8 +704,8 @@ class Register extends Component {
           uState: 1,
           uStateOne: 0,
           uStateTwo: 0,
-          uStateThree: 0,
-          username: e.target.value
+          uStateThree: 0
+          // username: e.target.value
         });
       }
     }
