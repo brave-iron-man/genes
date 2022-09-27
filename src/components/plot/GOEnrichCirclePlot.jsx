@@ -106,7 +106,7 @@ class GOEnrichCirclePlot extends Component {
   }
 
   previewData = project_id => {
-    let { chartParam, tagParam, tableParam, checkedList } = this.state;
+    let { chartParam, tagParam, tableParam } = this.state;
     let param = {
       chartParam: chartParam,
       tagParam: tagParam,
@@ -140,23 +140,18 @@ class GOEnrichCirclePlot extends Component {
           Object.prototype.toString.call(resource.param_data.nsub) ===
           "[object Array]"
         ) {
-          checkedList = resource.param_data.nsub;
-          param.chartParam.type = "topn";
-          if (
-            resource.param_data.nsub.length == resource.param_data.go_ids.length
-          ) {
-            this.setState({
-              indeterminate: true,
-              checkAll: true
-            });
-          } else {
-            this.setState({
-              indeterminate: false,
-              checkAll: false
-            });
-          }
-        } else {
           param.chartParam.type = "other";
+          this.setState({
+            indeterminate: true,
+            checkAll:
+              resource.param_data.nsub.length ==
+              resource.param_data.go_ids.length
+                ? true
+                : false,
+            checkedList: resource.param_data.nsub
+          });
+        } else {
+          param.chartParam.type = "topn";
         }
 
         for (let key in color_backup) {
@@ -178,7 +173,6 @@ class GOEnrichCirclePlot extends Component {
             download_obj: download_obj,
             chartOpen: true,
             project_id: project_id,
-            checkedList: checkedList,
             plainOptions: resource.param_data.go_ids
           },
           () => {
@@ -263,11 +257,7 @@ class GOEnrichCirclePlot extends Component {
       down_col: chartParam.down_col,
       zsc_col: color_backup[chartParam.color_name]
     };
-    if (chartParam.type == "topn") {
-      chartSet.nsub = chartParam.nsub;
-    } else {
-      chartSet.nsub = checkedList;
-    }
+    chartSet.nsub = chartParam.type == "topn" ? chartParam.nsub : checkedList;
     params.plot_param = Object.assign({}, chartSet, tagParam, tableParam, {
       go_ids: plainOptions
     });
@@ -303,23 +293,41 @@ class GOEnrichCirclePlot extends Component {
     setItem("GOEnrichCirclePlot", plotparams);
   };
 
-  submitImg = () => {
-    let params = this.paramsFn(true);
+  judgmentConditions = params => {
+    let tips = false;
     if (params.radius < 1 || params.radius > 5) {
       message.warning("内半径的取值范围为[1,5]");
-      return;
+      tips = true;
     }
     if (params.label_size < 1 || params.label_size > 20) {
       message.warning("外圈标签字号的取值范围为[1,20]");
-      return;
+      tips = true;
     }
     if (params.legend_title_size < 1 || params.legend_title_size > 20) {
       message.warning("图例标题字号的取值范围为[1,20]");
-      return;
+      tips = true;
     }
     if (params.legend_text_size < 1 || params.legend_text_size > 20) {
       message.warning("图例标签字号的取值范围为[1,20]");
-      return;
+      tips = true;
+    }
+    if (this.state.chartParam.type == "other") {
+      if (params.plot_param.nsub.length < 2) {
+        message.warning("自定义条件下基因至少要选择两个");
+        tips = true;
+      }
+    } else {
+      if (params.plot_param.nsub < 2 || params.plot_param.nsub > 20) {
+        message.warning("topn的取值范围为[2,20]");
+        tips = true;
+      }
+    }
+    return tips;
+  };
+  submitImg = () => {
+    let params = this.paramsFn(true);
+    if (this.judgmentConditions(params)) {
+      return false;
     }
     this.setState({
       submitState: 2
@@ -370,21 +378,8 @@ class GOEnrichCirclePlot extends Component {
       return false;
     }
     let params = this.paramsFn(false);
-    if (params.radius < 1 || params.radius > 5) {
-      message.warning("内半径的取值范围为[1,5]");
-      return;
-    }
-    if (params.label_size < 1 || params.label_size > 20) {
-      message.warning("外圈标签字号的取值范围为[1,20]");
-      return;
-    }
-    if (params.legend_title_size < 1 || params.legend_title_size > 20) {
-      message.warning("图例标题字号的取值范围为[1,20]");
-      return;
-    }
-    if (params.legend_text_size < 1 || params.legend_text_size > 20) {
-      message.warning("图例标签字号的取值范围为[1,20]");
-      return;
+    if (this.judgmentConditions(params)) {
+      return false;
     }
     this.setState({
       updateState: 1,

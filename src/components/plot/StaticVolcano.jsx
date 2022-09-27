@@ -325,15 +325,15 @@ class StaticVolcano extends Component {
     setItem("StaticVolcano", plotparams);
   };
 
-  submitImg = () => {
-    let params = this.paramsFn(true);
+  judgmentConditions = params => {
+    let tips = false;
     if (
       params.plot_param.dotsize < 0.4 ||
       params.plot_param.dotsize > 3.2 ||
       params.plot_param.dotsize == null
     ) {
       message.warning("点大小取值范围为[0.4,3.2]");
-      return;
+      tips = true;
     }
     if (
       params.plot_param.width < 4 ||
@@ -341,7 +341,7 @@ class StaticVolcano extends Component {
       params.plot_param.width == null
     ) {
       message.warning("图片宽度范围为[4,12]");
-      return;
+      tips = true;
     }
     if (
       params.plot_param.height < 5 ||
@@ -349,7 +349,7 @@ class StaticVolcano extends Component {
       params.plot_param.height == null
     ) {
       message.warning("图片高度范围为[5,12]");
-      return;
+      tips = true;
     }
     if (
       params.plot_param.FC < 1 ||
@@ -358,7 +358,7 @@ class StaticVolcano extends Component {
       params.plot_param.FC % 1 !== 0
     ) {
       message.warning("差异倍数必须为整数且范围为[5,12]");
-      return;
+      tips = true;
     }
     if (
       params.plot_param.sigLevel < 0 ||
@@ -366,7 +366,15 @@ class StaticVolcano extends Component {
       params.plot_param.sigLevel == null
     ) {
       message.warning("显著性水平范围为[0,1]");
-      return;
+      tips = true;
+    }
+    return tips;
+  };
+
+  submitImg = () => {
+    let params = this.paramsFn(true);
+    if (this.judgmentConditions(params)) {
+      return false;
     }
     this.setState({
       submitState: 2
@@ -416,46 +424,8 @@ class StaticVolcano extends Component {
       return false;
     }
     let params = this.paramsFn(false);
-    if (
-      params.plot_param.dotsize < 0.4 ||
-      params.plot_param.dotsize > 3.2 ||
-      params.plot_param.dotsize == null
-    ) {
-      message.warning("点大小取值范围为[0.4,3.2]");
-      return;
-    }
-    if (
-      params.plot_param.width < 4 ||
-      params.plot_param.width > 12 ||
-      params.plot_param.width == null
-    ) {
-      message.warning("图片宽度范围为[4,12]");
-      return;
-    }
-    if (
-      params.plot_param.height < 5 ||
-      params.plot_param.height > 12 ||
-      params.plot_param.height == null
-    ) {
-      message.warning("图片高度范围为[5,12]");
-      return;
-    }
-    if (
-      params.plot_param.FC < 1 ||
-      params.plot_param.FC > 100 ||
-      params.plot_param.FC == null ||
-      params.plot_param.FC % 1 !== 0
-    ) {
-      message.warning("差异倍数必须为整数且范围为[5,12]");
-      return;
-    }
-    if (
-      params.plot_param.sigLevel < 0 ||
-      params.plot_param.sigLevel > 1 ||
-      params.plot_param.sigLevel == null
-    ) {
-      message.warning("显著性水平范围为[0,1]");
-      return;
+    if (this.judgmentConditions(params)) {
+      return false;
     }
     this.setState({
       updateState: 1,

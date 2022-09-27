@@ -213,11 +213,16 @@ class ReconstructionUploadComponent extends Component {
                   .then(res => {
                     if (res.data.code === 2000) {
                       const show_data = res.data.show_data;
-                      const dataSource = dataReorganization(
-                        show_data.length > 51
-                          ? show_data.slice(0, 51)
-                          : show_data
-                      );
+                      let dataSource;
+                      if (this.props.previewDisable) {
+                        dataSource = {};
+                      } else {
+                        dataSource = dataReorganization(
+                          show_data.length > 51
+                            ? show_data.slice(0, 51)
+                            : show_data
+                        );
+                      }
                       dataSource.file_save_path = res.data.file_save_path;
                       this.props.callBackFile(dataSource, "upload", res.data);
                       this.setState(
