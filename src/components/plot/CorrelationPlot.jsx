@@ -22,7 +22,6 @@ import {
   CollapseContainer,
   AdjustmentContainer,
   PanelList,
-  PanelPopover,
   PanelContainer
 } from "../common/plotCommon/AdjustmentContainer";
 import {

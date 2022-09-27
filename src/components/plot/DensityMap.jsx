@@ -381,9 +381,10 @@ class DensityMap extends Component {
         let table = dataReorganization(resource.data_file.show_data);
         let project_path = resource.plot_data.png;
         let param_data = resource.param_data;
-        const download_obj = { png: "", pdf: "" };
-        download_obj.pdf = resource.plot_data.pdf;
-        download_obj.png = resource.plot_data.png;
+        const download_obj = {};
+        for (let key in resource.plot_data) {
+          download_obj[key] = resource.plot_data[key];
+        }
         for (let key in param_data.main_plot_param) {
           let value = param_data.main_plot_param[key];
           if (key.split("_")[0] == "x") {
@@ -573,9 +574,11 @@ class DensityMap extends Component {
           hue_order = [];
         const data = res.data.file_data;
         const dataSource = dataReorganization(data.show_data);
-        const download_obj = { png: "", pdf: "" };
-        download_obj.pdf = res.data.plot_data.pdf;
-        download_obj.png = res.data.plot_data.png;
+        const download_obj = {};
+        for (let key in res.data.plot_data) {
+          download_obj[key] = res.data.plot_data[key];
+        }
+
         if (data.show_data[0].length == 3) {
           group = "true";
           xaxisMainParam.x_title = data.show_data[0][1];
@@ -1212,9 +1215,10 @@ class DensityMap extends Component {
           message.warning(res.data.message);
         } else {
           message.success("绘图成功");
-          const download_obj = { png: "", pdf: "" };
-          download_obj.pdf = res.data.plot_data.pdf;
-          download_obj.png = res.data.plot_data.png;
+          const download_obj = {};
+          for (let key in res.data.plot_data) {
+            download_obj[key] = res.data.plot_data[key];
+          }
           this.setState(
             {
               project_path:
@@ -1265,9 +1269,10 @@ class DensityMap extends Component {
       });
       if (res.data.code === 2000) {
         message.success("更新成功");
-        const download_obj = { png: "", pdf: "" };
-        download_obj.pdf = res.data.plot_data.pdf;
-        download_obj.png = res.data.plot_data.png;
+        const download_obj = {};
+        for (let key in res.data.plot_data) {
+          download_obj[key] = res.data.plot_data[key];
+        }
         this.setState(
           {
             project_path:

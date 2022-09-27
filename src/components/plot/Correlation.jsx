@@ -283,9 +283,10 @@ class Correlation extends Component {
         let plot_file_path = resource.input_data.data_path;
         let table = dataReorganization(resource.input_data.show_data);
         let project_path = resource.result_data.png.preview;
-        const download_obj = { png: "", pdf: "", table: "" };
-        download_obj.pdf = resource.result_data.pdf.down_url;
-        download_obj.png = resource.result_data.png.down_url;
+        const download_obj = {};
+        for (let key in resource.result_data) {
+          download_obj[key] = resource.result_data[key].down_url;
+        }
         download_obj.table = resource.result_data.zip.down_url;
         for (let key in resource.param_data) {
           let value = resource.param_data[key];
@@ -334,9 +335,10 @@ class Correlation extends Component {
       if (res.data.code === 2000) {
         const data = res.data.data_file;
         const dataSource = dataReorganization(data.show_data);
-        const download_obj = { png: "", pdf: "", table: "" };
-        download_obj.pdf = res.data.result_data.pdf.down_url;
-        download_obj.png = res.data.result_data.png.down_url;
+        const download_obj = {};
+        for (let key in res.data.result_data) {
+          download_obj[key] = res.data.result_data[key].down_url;
+        }
         download_obj.table = res.data.result_data.zip.down_url;
         this.setState({
           plot_file_path: data.file_path,
@@ -487,9 +489,10 @@ class Correlation extends Component {
           message.warning(res.data.message);
         } else {
           message.success("绘图成功");
-          const download_obj = { png: "", pdf: "", table: "" };
-          download_obj.pdf = res.data.result_data.pdf.down_url;
-          download_obj.png = res.data.result_data.png.down_url;
+          const download_obj = {};
+          for (let key in res.data.result_data) {
+            download_obj[key] = res.data.result_data[key].down_url;
+          }
           download_obj.table = res.data.result_data.zip.down_url;
           this.setState(
             {
@@ -533,9 +536,10 @@ class Correlation extends Component {
       });
       if (res.data.code === 2000) {
         message.success("更新成功");
-        const download_obj = { png: "", pdf: "", table: "" };
-        download_obj.pdf = res.data.result_data.pdf.down_url;
-        download_obj.png = res.data.result_data.png.down_url;
+        const download_obj = {};
+        for (let key in res.data.result_data) {
+          download_obj[key] = res.data.result_data[key].down_url;
+        }
         download_obj.table = res.data.result_data.zip.down_url;
         this.setState(
           {

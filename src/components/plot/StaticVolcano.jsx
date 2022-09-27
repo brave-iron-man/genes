@@ -147,9 +147,10 @@ class StaticVolcano extends Component {
         let plot_file_path = resource.infile.data_path;
         let table = dataReorganization(resource.infile.show_data);
         let project_path = resource.plot_data.png.preview;
-        const download_obj = { png: "", pdf: "" };
-        download_obj.pdf = resource.plot_data.pdf.down_url;
-        download_obj.png = resource.plot_data.png.down_url;
+        const download_obj = {};
+        for (let key in resource.plot_data) {
+          download_obj[key] = resource.plot_data[key].down_url;
+        }
         for (let key in resource.param_data) {
           let value = resource.param_data[key];
           if (chartParam.hasOwnProperty(key)) {
@@ -207,9 +208,10 @@ class StaticVolcano extends Component {
       if (res.data.code === 2000) {
         const data = res.data;
         const dataSource = dataReorganization(data.spec_data.show_data);
-        const download_obj = { png: "", pdf: "" };
-        download_obj.pdf = data.sample_data.pdf.down_url;
-        download_obj.png = data.sample_data.png.down_url;
+        const download_obj = {};
+        for (let key in data.sample_data) {
+          download_obj[key] = data.sample_data[key].down_url;
+        }
         this.setState({
           plot_file_path: data.spec_data.data_path,
           submitState: 0,
@@ -327,43 +329,44 @@ class StaticVolcano extends Component {
 
   judgmentConditions = params => {
     let tips = false;
+    let plot_param = params.plot_param;
     if (
-      params.plot_param.dotsize < 0.4 ||
-      params.plot_param.dotsize > 3.2 ||
-      params.plot_param.dotsize == null
+      plot_param.dotsize < 0.4 ||
+      plot_param.dotsize > 3.2 ||
+      plot_param.dotsize == null
     ) {
       message.warning("点大小取值范围为[0.4,3.2]");
       tips = true;
     }
     if (
-      params.plot_param.width < 4 ||
-      params.plot_param.width > 12 ||
-      params.plot_param.width == null
+      plot_param.width < 4 ||
+      plot_param.width > 12 ||
+      plot_param.width == null
     ) {
       message.warning("图片宽度范围为[4,12]");
       tips = true;
     }
     if (
-      params.plot_param.height < 5 ||
-      params.plot_param.height > 12 ||
-      params.plot_param.height == null
+      plot_param.height < 5 ||
+      plot_param.height > 12 ||
+      plot_param.height == null
     ) {
       message.warning("图片高度范围为[5,12]");
       tips = true;
     }
     if (
-      params.plot_param.FC < 1 ||
-      params.plot_param.FC > 100 ||
-      params.plot_param.FC == null ||
-      params.plot_param.FC % 1 !== 0
+      plot_param.FC < 1 ||
+      plot_param.FC > 100 ||
+      plot_param.FC == null ||
+      plot_param.FC % 1 !== 0
     ) {
       message.warning("差异倍数必须为整数且范围为[5,12]");
       tips = true;
     }
     if (
-      params.plot_param.sigLevel < 0 ||
-      params.plot_param.sigLevel > 1 ||
-      params.plot_param.sigLevel == null
+      plot_param.sigLevel < 0 ||
+      plot_param.sigLevel > 1 ||
+      plot_param.sigLevel == null
     ) {
       message.warning("显著性水平范围为[0,1]");
       tips = true;
@@ -389,9 +392,10 @@ class StaticVolcano extends Component {
           message.warning(res.data.message);
         } else {
           message.success("绘图成功");
-          const download_obj = { png: "", pdf: "" };
-          download_obj.pdf = res.data.plot_data.pdf.down_url;
-          download_obj.png = res.data.plot_data.png.down_url;
+          const download_obj = {};
+          for (let key in res.data.plot_data) {
+            download_obj[key] = res.data.plot_data[key].down_url;
+          }
           this.setState(
             {
               project_path:
@@ -438,9 +442,10 @@ class StaticVolcano extends Component {
       });
       if (res.data.code === 2000) {
         message.success("更新成功");
-        const download_obj = { png: "", pdf: "" };
-        download_obj.pdf = res.data.plot_data.pdf.down_url;
-        download_obj.png = res.data.plot_data.png.down_url;
+        const download_obj = {};
+        for (let key in res.data.plot_data) {
+          download_obj[key] = res.data.plot_data[key].down_url;
+        }
         this.setState(
           {
             project_path:

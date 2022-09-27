@@ -118,11 +118,10 @@ class GOEnrichCirclePlot extends Component {
         let plot_file_path = resource.data.data_path;
         let table = dataReorganization(resource.data.show_data);
         let project_path = resource.plot_data.png.preview;
-        const download_obj = { png: "", pdf: "", svg: "" };
-        download_obj.pdf = resource.plot_data.pdf.down_url;
-        download_obj.png = resource.plot_data.png.down_url;
-        download_obj.png = resource.plot_data.svg.down_url;
-
+        const download_obj = {};
+        for (let key in resource.plot_data) {
+          download_obj[key] = resource.plot_data[key].down_url;
+        }
         for (let key in resource.param_data) {
           let value = resource.param_data[key];
           if (chartParam.hasOwnProperty(key)) {
@@ -193,10 +192,10 @@ class GOEnrichCirclePlot extends Component {
       if (res.data.code === 2000) {
         const data = res.data;
         const dataSource = dataReorganization(data.data.show_data);
-        const download_obj = { png: "", pdf: "", svg: "" };
-        download_obj.pdf = data.sample_data.pdf.down_url;
-        download_obj.png = data.sample_data.png.down_url;
-        download_obj.svg = data.sample_data.svg.down_url;
+        const download_obj = {};
+        for (let key in data.sample_data) {
+          download_obj[key] = data.sample_data[key].down_url;
+        }
         this.setState({
           plot_file_path: data.data.data_path,
           submitState: 0,
@@ -295,29 +294,30 @@ class GOEnrichCirclePlot extends Component {
 
   judgmentConditions = params => {
     let tips = false;
-    if (params.radius < 1 || params.radius > 5) {
+    let plot_param = params.plot_param;
+    if (plot_param.radius < 1 || plot_param.radius > 5) {
       message.warning("内半径的取值范围为[1,5]");
       tips = true;
     }
-    if (params.label_size < 1 || params.label_size > 20) {
+    if (plot_param.label_size < 1 || plot_param.label_size > 20) {
       message.warning("外圈标签字号的取值范围为[1,20]");
       tips = true;
     }
-    if (params.legend_title_size < 1 || params.legend_title_size > 20) {
+    if (plot_param.legend_title_size < 1 || plot_param.legend_title_size > 20) {
       message.warning("图例标题字号的取值范围为[1,20]");
       tips = true;
     }
-    if (params.legend_text_size < 1 || params.legend_text_size > 20) {
+    if (plot_param.legend_text_size < 1 || plot_param.legend_text_size > 20) {
       message.warning("图例标签字号的取值范围为[1,20]");
       tips = true;
     }
     if (this.state.chartParam.type == "other") {
-      if (params.plot_param.nsub.length < 2) {
+      if (plot_param.nsub.length < 2) {
         message.warning("自定义条件下基因至少要选择两个");
         tips = true;
       }
     } else {
-      if (params.plot_param.nsub < 2 || params.plot_param.nsub > 20) {
+      if (plot_param.nsub < 2 || plot_param.nsub > 20) {
         message.warning("topn的取值范围为[2,20]");
         tips = true;
       }
@@ -342,10 +342,10 @@ class GOEnrichCirclePlot extends Component {
           message.warning(res.data.message);
         } else {
           message.success("绘图成功");
-          const download_obj = { png: "", pdf: "", svg: "" };
-          download_obj.pdf = res.data.plot_data.pdf.down_url;
-          download_obj.png = res.data.plot_data.png.down_url;
-          download_obj.svg = res.data.plot_data.svg.down_url;
+          const download_obj = {};
+          for (let key in res.data.plot_data) {
+            download_obj[key] = res.data.plot_data[key].down_url;
+          }
           this.setState(
             {
               project_path:
@@ -392,10 +392,10 @@ class GOEnrichCirclePlot extends Component {
       });
       if (res.data.code === 2000) {
         message.success("更新成功");
-        const download_obj = { png: "", pdf: "", svg: "" };
-        download_obj.pdf = res.data.plot_data.pdf.down_url;
-        download_obj.png = res.data.plot_data.png.down_url;
-        download_obj.svg = res.data.plot_data.svg.down_url;
+        const download_obj = {};
+        for (let key in res.data.plot_data) {
+          download_obj[key] = res.data.plot_data[key].down_url;
+        }
         this.setState(
           {
             project_path:

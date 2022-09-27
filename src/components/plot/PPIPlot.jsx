@@ -133,9 +133,10 @@ class PPIPlot extends Component {
         let table = dataReorganization(resource.netfile.show_data),
           table2 = dataReorganization(resource.attfile.show_data);
         let project_path = resource.plot_data.png.preview;
-        const download_obj = { png: "", pdf: "" };
-        download_obj.pdf = resource.plot_data.pdf.down_url;
-        download_obj.png = resource.plot_data.png.down_url;
+        const download_obj = {};
+        for (let key in resource.plot_data) {
+          download_obj[key] = resource.plot_data[key].down_url;
+        }
         for (let key in resource.param_data) {
           let value = resource.param_data[key];
           if (chartParam.hasOwnProperty(key)) {
@@ -181,9 +182,10 @@ class PPIPlot extends Component {
         const data = res.data;
         const dataSource1 = dataReorganization(data.netfile.show_data);
         const dataSource2 = dataReorganization(data.attfile.show_data);
-        const download_obj = { png: "", pdf: "" };
-        download_obj.pdf = data.sample_data.pdf.down_url;
-        download_obj.png = data.sample_data.png.down_url;
+        const download_obj = {};
+        for (let key in data.sample_data) {
+          download_obj[key] = data.sample_data[key].down_url;
+        }
         this.setState({
           plot_file_path: data.netfile.data_path,
           plot_file_path2: data.attfile.data_path,

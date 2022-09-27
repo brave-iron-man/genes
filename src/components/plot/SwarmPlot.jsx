@@ -267,10 +267,10 @@ class SwarmPlot extends Component {
         let plot_file_path = resource.data_file.path;
         let table = dataReorganization(resource.data_file.show_data);
         let project_path = resource.plot_data.png;
-        const download_obj = { png: "", pdf: "", svg: "" };
-        download_obj.pdf = resource.plot_data.pdf;
-        download_obj.png = resource.plot_data.png;
-        download_obj.svg = resource.plot_data.svg;
+        const download_obj = {};
+        for (let key in resource.plot_data) {
+          download_obj[key] = resource.plot_data[key];
+        }
         for (let key in resource.param_data) {
           let value = resource.param_data[key];
           if (chartParam.hasOwnProperty(key)) {
@@ -391,10 +391,10 @@ class SwarmPlot extends Component {
       if (res.data.code === 2000) {
         const data = res.data;
         const dataSource = dataReorganization(data.data_file.show_data);
-        const download_obj = { png: "", pdf: "", svg: "" };
-        download_obj.pdf = data.plot_data.pdf;
-        download_obj.png = data.plot_data.png;
-        download_obj.svg = data.plot_data.svg;
+        const download_obj = {};
+        for (let key in data.plot_data) {
+          download_obj[key] = data.plot_data[key];
+        }
         let group = data.info.hue.length > 0 ? true : false;
         let groupList = data.info.hue,
           dataList = data.info.values;
@@ -575,11 +575,10 @@ class SwarmPlot extends Component {
           message.warning(res.data.message);
         } else {
           message.success("绘图成功");
-          const download_obj = { png: "", pdf: "", svg: "" };
-          download_obj.pdf = res.data.plot_data.pdf;
-          download_obj.png = res.data.plot_data.png;
-          download_obj.svg = res.data.plot_data.svg;
-
+          const download_obj = {};
+          for (let key in res.plot_data) {
+            download_obj[key] = res.plot_data[key];
+          }
           let group = res.data.info.hue.length > 0 ? true : false;
           let groupList = res.data.info.hue,
             dataList = res.data.info.values;
@@ -683,10 +682,10 @@ class SwarmPlot extends Component {
       });
       if (res.data.code === 2000) {
         message.success("更新成功");
-        const download_obj = { png: "", pdf: "", svg: "" };
-        download_obj.pdf = res.data.plot_data.pdf;
-        download_obj.png = res.data.plot_data.png;
-        download_obj.svg = res.data.plot_data.svg;
+        const download_obj = {};
+        for (let key in res.plot_data) {
+          download_obj[key] = res.plot_data[key];
+        }
         this.setState(
           {
             project_path:
