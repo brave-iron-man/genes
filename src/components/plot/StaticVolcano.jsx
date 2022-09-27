@@ -153,26 +153,10 @@ class StaticVolcano extends Component {
         }
         for (let key in resource.param_data) {
           let value = resource.param_data[key];
-          if (chartParam.hasOwnProperty(key)) {
-            param.chartParam[key] = value;
-          }
-          if (parameterParam.hasOwnProperty(key)) {
-            param.parameterParam[key] = value;
-          }
-          if (geneParam.hasOwnProperty(key)) {
-            param.geneParam[key] = value;
-          }
-          if (themeParam.hasOwnProperty(key)) {
-            param.themeParam[key] = value;
-          }
-          if (xaxisParam.hasOwnProperty(key)) {
-            param.xaxisParam[key] = value;
-          }
-          if (yaxisParam.hasOwnProperty(key)) {
-            param.yaxisParam[key] = value;
-          }
-          if (legendParam.hasOwnProperty(key)) {
-            param.legendParam[key] = value;
+          for (let items in param) {
+            if (param[items].hasOwnProperty(key)) {
+              param[items][key] = value;
+            }
           }
         }
 

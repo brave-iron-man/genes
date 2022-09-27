@@ -140,29 +140,19 @@ class CorHeatmap extends Component {
         let table = dataReorganization(resource.data_file.show_data),
           table2 = dataReorganization(resource.factor_file.show_data);
         let project_path = resource.plot_data.png.preview;
-
         const download_obj = {};
         for (let key in resource.plot_data) {
           download_obj[key] = resource.plot_data[key].down_url;
         }
         download_obj.table = resource.plot_data.table;
-
         for (let key in resource.param_data) {
           let value = resource.param_data[key];
-          if (chartParam.hasOwnProperty(key)) {
-            param.chartParam[key] = value;
-          }
-          if (legendParam.hasOwnProperty(key)) {
-            param.legendParam[key] = value;
-          }
-          if (parameterParam.hasOwnProperty(key)) {
-            param.parameterParam[key] = value;
-          }
-          if (tagParam.hasOwnProperty(key)) {
-            param.tagParam[key] = value;
+          for (let items in param) {
+            if (param[items].hasOwnProperty(key)) {
+              param[items][key] = value;
+            }
           }
         }
-
         this.setState(
           {
             ...param,

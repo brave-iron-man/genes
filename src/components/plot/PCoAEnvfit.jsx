@@ -209,34 +209,18 @@ class PCoAEnvfit extends Component {
           table2 = dataReorganization(resource.factor_file.show_data),
           table3 = dataReorganization(resource.group_file.show_data);
         let project_path = resource.plot_data.png.preview;
-
         const download_obj = {};
         for (let key in resource.plot_data) {
           download_obj[key] = resource.plot_data[key].down_url;
         }
-
         for (let key in resource.param_data) {
           let value = resource.param_data[key];
-          if (chartParam.hasOwnProperty(key)) {
-            param.chartParam[key] = value;
-          }
-          if (parameterParam.hasOwnProperty(key)) {
-            param.parameterParam[key] = value;
-          }
-          if (themeParam.hasOwnProperty(key)) {
-            param.themeParam[key] = value;
-          }
-          if (xaxisParam.hasOwnProperty(key)) {
-            param.xaxisParam[key] = value;
-          }
-          if (yaxisParam.hasOwnProperty(key)) {
-            param.yaxisParam[key] = value;
-          }
-          if (legendParam.hasOwnProperty(key)) {
-            param.legendParam[key] = value;
+          for (let items in param) {
+            if (param[items].hasOwnProperty(key)) {
+              param[items][key] = value;
+            }
           }
         }
-
         const checkedList = resource.param_data.select_factor.split(","),
           checkedList2 = resource.param_data.select_group.split(",");
 

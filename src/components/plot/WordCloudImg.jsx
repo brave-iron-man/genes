@@ -130,14 +130,10 @@ class WordCloudImg extends Component {
 
         for (let key in resource.param_data) {
           let value = resource.param_data[key];
-          if (chartParam.hasOwnProperty(key)) {
-            param.chartParam[key] = value;
-          }
-          if (borderLineParam.hasOwnProperty(key)) {
-            param.borderLineParam[key] = value;
-          }
-          if (wordParam.hasOwnProperty(key)) {
-            param.wordParam[key] = value;
+          for (let items in param) {
+            if (param[items].hasOwnProperty(key)) {
+              param[items][key] = value;
+            }
           }
         }
 

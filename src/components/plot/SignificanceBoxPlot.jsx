@@ -138,26 +138,14 @@ class SignificanceBoxPlot extends Component {
           download_obj[key] = resource.plot_data[key].down_url;
         }
         download_obj.table = resource.plot_data.table;
-
         for (let key in resource.param_data) {
           let value = resource.param_data[key];
-          if (chartParam.hasOwnProperty(key)) {
-            param.chartParam[key] = value;
-          }
-          if (xaxisParam.hasOwnProperty(key)) {
-            param.xaxisParam[key] = value;
-          }
-          if (yaxisParam.hasOwnProperty(key)) {
-            param.yaxisParam[key] = value;
-          }
-          if (legendParam.hasOwnProperty(key)) {
-            param.legendParam[key] = value;
-          }
-          if (panelParam.hasOwnProperty(key)) {
-            param.panelParam[key] = value;
+          for (let items in param) {
+            if (param[items].hasOwnProperty(key)) {
+              param[items][key] = value;
+            }
           }
         }
-
         this.setState(
           {
             ...param,

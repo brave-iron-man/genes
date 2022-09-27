@@ -140,14 +140,10 @@ class RadarChart extends Component {
           plot_data = res.data.plot_data.plot_data;
         for (let key in param_data) {
           let value = param_data[key];
-          if (chartParam.hasOwnProperty(key)) {
-            param.chartParam[key] = value;
-          }
-          if (xaxisParam.hasOwnProperty(key)) {
-            param.xaxisParam[key] = value;
-          }
-          if (themeParam.hasOwnProperty(key)) {
-            param.themeParam[key] = value;
+          for (let items in param) {
+            if (param[items].hasOwnProperty(key)) {
+              param[items][key] = value;
+            }
           }
         }
         let data = dataReorganization(data_file.show_data);

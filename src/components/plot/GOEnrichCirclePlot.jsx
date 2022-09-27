@@ -66,10 +66,10 @@ class GOEnrichCirclePlot extends Component {
       activeKey: [],
       chartParam: {
         type: "topn",
-        up_col: "#06A6F9",
-        down_col: "#07CFA5",
+        up_col: "#86D48F",
+        down_col: "#F9D9FF",
         nsub: 10,
-        color_name: "first_color",
+        color_name: "second_color",
         radius: 1.5
       },
       tagParam: {
@@ -124,17 +124,12 @@ class GOEnrichCirclePlot extends Component {
         }
         for (let key in resource.param_data) {
           let value = resource.param_data[key];
-          if (chartParam.hasOwnProperty(key)) {
-            param.chartParam[key] = value;
-          }
-          if (tagParam.hasOwnProperty(key)) {
-            param.tagParam[key] = value;
-          }
-          if (tableParam.hasOwnProperty(key)) {
-            param.tableParam[key] = value;
+          for (let items in param) {
+            if (param[items].hasOwnProperty(key)) {
+              param[items][key] = value;
+            }
           }
         }
-
         if (
           Object.prototype.toString.call(resource.param_data.nsub) ===
           "[object Array]"

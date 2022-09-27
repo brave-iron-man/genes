@@ -206,22 +206,13 @@ class CorrelationPlot extends Component {
           plot_data = res.data.plot_data;
         for (let key in param_data) {
           let value = param_data[key];
-          if (chartParam.hasOwnProperty(key)) {
-            param.chartParam[key] = value;
-          }
-          if (themeParam.hasOwnProperty(key)) {
-            param.themeParam[key] = value;
-          }
-          if (xaxisParam.hasOwnProperty(key)) {
-            param.xaxisParam[key] = value;
-          }
-          if (yaxisParam.hasOwnProperty(key)) {
-            param.yaxisParam[key] = value;
-          }
-          if (parameterParam.hasOwnProperty(key)) {
-            param.parameterParam[key] = value;
+          for (let items in param) {
+            if (param[items].hasOwnProperty(key)) {
+              param[items][key] = value;
+            }
           }
         }
+
         let data1 = dataReorganization(data_file.show_data);
         let data2 = dataReorganization(group_file.show_data);
         let dataJson = plot_data;

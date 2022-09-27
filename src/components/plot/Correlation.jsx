@@ -290,19 +290,13 @@ class Correlation extends Component {
         download_obj.table = resource.result_data.zip.down_url;
         for (let key in resource.param_data) {
           let value = resource.param_data[key];
-          if (chartParam.hasOwnProperty(key)) {
-            param.chartParam[key] = value;
-          }
-          if (themeParam.hasOwnProperty(key)) {
-            param.themeParam[key] = value;
-          }
-          if (legendParam.hasOwnProperty(key)) {
-            param.legendParam[key] = value;
-          }
-          if (tagParam.hasOwnProperty(key)) {
-            param.tagParam[key] = value;
+          for (let items in param) {
+            if (param[items].hasOwnProperty(key)) {
+              param[items][key] = value;
+            }
           }
         }
+
         this.setState(
           {
             ...param,
