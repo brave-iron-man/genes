@@ -282,8 +282,8 @@
     text-overflow: ellipsis;
   }
 
-  .ant-table-bordered .ant-table-thead > tr > th,
-  .ant-table-bordered .ant-table-tbody > tr > td {
+  .ant-table-bordered .ant-table-thead>tr>th,
+  .ant-table-bordered .ant-table-tbody>tr>td {
     .thtd;
     width: 100px;
     height: 51px;
@@ -302,24 +302,27 @@
   }
 
   .fuc-style-table-one {
-    .ant-table-bordered .ant-table-thead > tr > th,
-    .ant-table-bordered .ant-table-tbody > tr > td {
+
+    .ant-table-bordered .ant-table-thead>tr>th,
+    .ant-table-bordered .ant-table-tbody>tr>td {
       .thtd;
       width: 384px;
     }
   }
 
   .fuc-style-table-two {
-    .ant-table-bordered .ant-table-thead > tr > th,
-    .ant-table-bordered .ant-table-tbody > tr > td {
+
+    .ant-table-bordered .ant-table-thead>tr>th,
+    .ant-table-bordered .ant-table-tbody>tr>td {
       .thtd;
       width: 192px;
     }
   }
 
   .fuc-style-table-three {
-    .ant-table-bordered .ant-table-thead > tr > th,
-    .ant-table-bordered .ant-table-tbody > tr > td {
+
+    .ant-table-bordered .ant-table-thead>tr>th,
+    .ant-table-bordered .ant-table-tbody>tr>td {
       .thtd;
       width: 128px;
     }
@@ -1580,5 +1583,100 @@
       // margin-left: 35px;
       width: 120px;
     }
+  }
+}
+
+//交互图Tabs切换
+.tabs-box {
+  .ant-tabs-bar {
+    border-bottom: none;
+    padding-top: 24px;
+  }
+
+  .ant-tabs-nav-scroll {
+    width: 264px;
+    background: #EAEAEA;
+    border-radius: 4px;
+  }
+
+  .ant-tabs.ant-tabs-card .ant-tabs-card-bar .ant-tabs-tab {
+    margin-right: 0;
+    width: 88px;
+    height: 40px;
+    line-height: 40px;
+    background: #EAEAEA;
+    border-radius: 0;
+    // border-right: 1px solid #cccccc;
+  }
+
+  .ant-tabs.ant-tabs-card .ant-tabs-card-bar .ant-tabs-tab-active {
+    border: 1px solid #e8e8e8;
+    background: #FFFFFF;
+    width: 80px;
+    height: 32px;
+    line-height: 32px;
+    border-radius: 4px;
+    margin-left: 4px;
+  }
+}
+
+//文件上传列表
+.file-uploadList-content-box {
+  .file-uploadList-box {
+    position: relative;
+    width: 240px;
+    height: 160px;
+    border-radius: 2px;
+    border: 1px solid #E1E1E1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    overflow-y: auto;
+
+    .upload-icon-delete {
+      width: 14px;
+      cursor: pointer;
+    }
+
+    li {
+      font-size: 14px;
+      color: rgba(0, 0, 0, 0.6);
+      line-height: 17px;
+      padding-left: 16px;
+      padding-top: 7px;
+
+      .li-item-txt {
+        display: inline-block;
+        width: 180px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .upload-icon-delete {
+        position: absolute;
+        right: 14px;
+      }
+    }
+
+    li:hover {
+      background: rgba(83, 169, 255, 0.1);
+    }
+
+
+  }
+}
+
+//下拉选择框
+.newcloud-select-compontent-box {
+  display: flex;
+  align-items: center;
+  padding-left: 6px;
+
+  .newcloud-component-style-label {
+    margin-right: 35px;
+  }
+
+  .newcloud-component-style-wrap {
+    width: 210px;
+    height: 34px;
   }
 }
