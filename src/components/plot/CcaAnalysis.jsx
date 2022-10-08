@@ -216,33 +216,19 @@ class CcaAnalysis extends Component {
           table3 = dataReorganization(resource.group_file.show_data);
         let project_path = resource.plot_data.png.preview;
 
-        const download_obj = { png: "", pdf: "", table: "" };
-        download_obj.pdf = resource.plot_data.pdf.down_url;
-        download_obj.png = resource.plot_data.png.down_url;
+        const download_obj = {};
+        for (let key in resource.plot_data) {
+          download_obj[key] = resource.plot_data[key].down_url;
+        }
         download_obj.table = resource.plot_data.table;
-
         for (let key in resource.param_data) {
           let value = resource.param_data[key];
-          if (chartParam.hasOwnProperty(key)) {
-            param.chartParam[key] = value;
-          }
-          if (parameterParam.hasOwnProperty(key)) {
-            param.parameterParam[key] = value;
-          }
-          if (themeParam.hasOwnProperty(key)) {
-            param.themeParam[key] = value;
-          }
-          if (xaxisParam.hasOwnProperty(key)) {
-            param.xaxisParam[key] = value;
-          }
-          if (yaxisParam.hasOwnProperty(key)) {
-            param.yaxisParam[key] = value;
-          }
-          if (legendParam.hasOwnProperty(key)) {
-            param.legendParam[key] = value;
+          for (let items in param) {
+            if (param[items].hasOwnProperty(key)) {
+              param[items][key] = value;
+            }
           }
         }
-
         const checkedList = resource.param_data.select_factor.split(","),
           checkedList2 = resource.param_data.select_group.split(",");
 
@@ -332,9 +318,10 @@ class CcaAnalysis extends Component {
           second_group.push(item[group_show.columns[1].title]);
         });
 
-        const download_obj = { png: "", pdf: "", table: "" };
-        download_obj.pdf = res.data.sample_data.pdf.down_url;
-        download_obj.png = res.data.sample_data.png.down_url;
+        const download_obj = {};
+        for (let key in res.data.sample_data) {
+          download_obj[key] = res.data.sample_data[key].down_url;
+        }
         download_obj.table = res.data.sample_data.table;
 
         const { parameterParam } = this.state;
@@ -551,9 +538,10 @@ class CcaAnalysis extends Component {
           message.warning(res.data.message);
         } else {
           message.success("绘图成功");
-          const download_obj = { png: "", pdf: "", table: "" };
-          download_obj.pdf = res.data.plot_data.pdf.down_url;
-          download_obj.png = res.data.plot_data.png.down_url;
+          const download_obj = {};
+          for (let key in res.data.plot_data) {
+            download_obj[key] = res.data.plot_data[key].down_url;
+          }
           download_obj.table = res.data.plot_data.table;
           this.setState(
             {
@@ -597,9 +585,10 @@ class CcaAnalysis extends Component {
       });
       if (res.data.code === 2000) {
         message.success("更新成功");
-        const download_obj = { png: "", pdf: "", table: "" };
-        download_obj.pdf = res.data.plot_data.pdf.down_url;
-        download_obj.png = res.data.plot_data.png.down_url;
+        const download_obj = {};
+        for (let key in res.data.plot_data) {
+          download_obj[key] = res.data.plot_data[key].down_url;
+        }
         download_obj.table = res.data.plot_data.table;
 
         this.setState(

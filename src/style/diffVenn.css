@@ -1,0 +1,21 @@
+.diffVenn-page .tabs-box {
+  height: calc(100% - 68px);
+}
+.diffVenn-page .ant-tabs {
+  height: 100%;
+  position: relative;
+}
+.diffVenn-page .ant-tabs-content {
+  height: calc(100% - 80px);
+}
+.diffVenn-page .ant-tabs-tabpane {
+  position: relative;
+  height: 100%;
+}
+.subtitle-txt-style {
+  font-size: 14px;
+  font-weight: bold;
+  color: rgba(0, 0, 0, 0.6);
+  line-height: 20px;
+  margin-bottom: 15px;
+}

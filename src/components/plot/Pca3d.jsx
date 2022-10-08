@@ -10,7 +10,7 @@ import {
   plotColor,
   angle,
   width,
-  border
+  border,
 } from "../../utils/utils";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import DownloadComponent from "../common/plotCommon/DownloadComponent";
@@ -18,26 +18,26 @@ import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
 import {
   AdjustmentContainer,
-  ItemListContainer
+  ItemListContainer,
 } from "../common/plotCommon/AdjustmentContainer";
 import {
   ChartSet,
   ThemeSet,
   XaxisSet,
   YaxisSet,
-  ZaxisSet
+  ZaxisSet,
 } from "../common/plotCommon/SetComponent";
 import {
   setItem,
   getItem,
   removeItem,
-  dataReorganization
+  dataReorganization,
 } from "../../utils/tableMethods";
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
 import {
   handleFetchPostJson,
   handleFetchGet,
-  handleFetchPut
+  handleFetchPut,
 } from "../../request/request";
 import cloudApi from "../../fetch/newCloudPlot";
 import $ from "jquery";
@@ -52,25 +52,25 @@ const borderImg = [
   "plot_spacing",
   "plot_dot",
   "plot_dot_line",
-  "plot_square"
+  "plot_square",
 ];
 //下载类型
 const downloadArr = [
   {
     suffix: ".pdf",
     name: "threeDimensionpca.pdf",
-    type: "application/pdf"
+    type: "application/pdf",
   },
   {
     suffix: ".png",
     name: "threeDimensionpca.png",
-    type: "image/png"
+    type: "image/png",
   },
   {
     suffix: ".svg",
     name: "threeDimensionpca.svg",
-    type: "image/svg+xml"
-  }
+    type: "image/svg+xml",
+  },
 ];
 
 export default class Pca3d extends Component {
@@ -120,7 +120,7 @@ export default class Pca3d extends Component {
       maintitle_colorrgb: "RGB(0, 0, 0)",
       point_shape_cn: "符号", //点的形状中文
       styleLeft: true, //代表显示盒型
-      styleRight: false //代表网格线
+      styleRight: false, //代表网格线
     };
   }
 
@@ -130,7 +130,7 @@ export default class Pca3d extends Component {
       this.setState({
         updateState: 2,
         ...getItem("plot3d").submit,
-        ...getItem("plot3d").other
+        ...getItem("plot3d").other,
       });
     } else {
       if (this.props.location.state) {
@@ -143,16 +143,16 @@ export default class Pca3d extends Component {
     this.colorSelectWrap();
   }
 
-  previewData = project_id => {
+  previewData = (project_id) => {
     handleFetchGet(
       `${cloudApi[location.pathname.split("/")[2]]}/${project_id}`
-    ).then(res => {
+    ).then((res) => {
       if (res.data.code === 2000) {
         let params = {},
           param_data = res.data.result_list[2].para_list;
         let resource = res.data.result_list[1],
           table = dataReorganization(resource.show_data);
-        param_data.forEach(item => {
+        param_data.forEach((item) => {
           params[item.en_name] = item.value;
         });
         if (params.style == "1") {
@@ -180,7 +180,7 @@ export default class Pca3d extends Component {
             ...params,
             submitState: 1,
             updateState: 2,
-            tab: 1
+            tab: 1,
           },
           () => {
             this.saveArg();
@@ -235,26 +235,26 @@ export default class Pca3d extends Component {
           this.setState({
             maintitle_color: "#" + hex,
             maintitle_colorrgb:
-              "RGB(" + rgb.r + ", " + rgb.g + ", " + rgb.b + ")"
+              "RGB(" + rgb.r + ", " + rgb.g + ", " + rgb.b + ")",
           });
         } else if (val === ".xaxis-color") {
           this.setState({
             x_axis_color: "#" + hex,
-            x_axis_colorrgb: "RGB(" + rgb.r + ", " + rgb.g + ", " + rgb.b + ")"
+            x_axis_colorrgb: "RGB(" + rgb.r + ", " + rgb.g + ", " + rgb.b + ")",
           });
         } else if (val === ".yaxis-color") {
           this.setState({
             y_axis_color: "#" + hex,
-            y_axis_colorrgb: "RGB(" + rgb.r + ", " + rgb.g + ", " + rgb.b + ")"
+            y_axis_colorrgb: "RGB(" + rgb.r + ", " + rgb.g + ", " + rgb.b + ")",
           });
         } else {
           this.setState({
             z_axis_color: "#" + hex,
-            z_axis_colorrgb: "RGB(" + rgb.r + ", " + rgb.g + ", " + rgb.b + ")"
+            z_axis_colorrgb: "RGB(" + rgb.r + ", " + rgb.g + ", " + rgb.b + ")",
           });
         }
         $(el).colpickHide();
-      }
+      },
     });
   };
 
@@ -262,20 +262,20 @@ export default class Pca3d extends Component {
   downloadFn = () => {
     if (this.state.downloadState) {
       this.setState({
-        downloadState: false
+        downloadState: false,
       });
     } else {
       this.setState({
-        downloadState: true
+        downloadState: true,
       });
     }
   };
 
   // 选择下载文件类型
-  downloadFile = index => {
+  downloadFile = (index) => {
     this.setState({
       fileIndex: index,
-      downloadState: false
+      downloadState: false,
     });
     if (index !== 4) {
       // 保存
@@ -292,7 +292,7 @@ export default class Pca3d extends Component {
 
   //示例文件
   sampleFn = () => {
-    handleFetchGet(cloudApi.PCA3DPlot).then(res => {
+    handleFetchGet(cloudApi.PCA3DPlot).then((res) => {
       if (res.data.code === 2000) {
         var data = columnsData(res.data);
         this.setState({
@@ -300,84 +300,84 @@ export default class Pca3d extends Component {
           data: data.data,
           columns: data.columns,
           project_path: res.data.sample_png_path,
-          plot_file_path: res.data.sample_file_path
+          plot_file_path: res.data.sample_file_path,
         });
       }
     });
   };
 
   // 图标数据
-  tabFn = index => {
+  tabFn = (index) => {
     this.setState({
-      tab: index
+      tab: index,
     });
   };
 
   // 图表调整切换
-  diagramFn = name => {
+  diagramFn = (name) => {
     if (!storageFn("token")) return;
     switch (name) {
       case "graph":
         if (this.state.graphState) {
           this.setState({
-            graphState: false
+            graphState: false,
           });
         } else {
           this.setState({
-            graphState: true
+            graphState: true,
           });
         }
         break;
       case "theme":
         if (this.state.themeState) {
           this.setState({
-            themeState: false
+            themeState: false,
           });
         } else {
           this.setState({
-            themeState: true
+            themeState: true,
           });
         }
         break;
       case "xaxis":
         if (this.state.xaxisState) {
           this.setState({
-            xaxisState: false
+            xaxisState: false,
           });
         } else {
           this.setState({
-            xaxisState: true
+            xaxisState: true,
           });
         }
         break;
       case "yaxis":
         if (this.state.yaxisState) {
           this.setState({
-            yaxisState: false
+            yaxisState: false,
           });
         } else {
           this.setState({
-            yaxisState: true
+            yaxisState: true,
           });
         }
         break;
       case "zaxis":
         if (this.state.zaxisState) {
           this.setState({
-            zaxisState: false
+            zaxisState: false,
           });
         } else {
           this.setState({
-            zaxisState: true
+            zaxisState: true,
           });
         }
     }
   };
 
   //选择图表颜色
-  chartColorFn = value => {
+  chartColorFn = (value) => {
     this.setState({
-      color: value
+      color: value,
     });
   };
 
@@ -385,19 +385,19 @@ export default class Pca3d extends Component {
   plotStyleConvert = () => {
     if (this.state.styleLeft && this.state.styleRight) {
       this.setState({
-        style: "3"
+        style: "3",
       });
     } else if (!this.state.styleLeft && this.state.styleRight) {
       this.setState({
-        style: "2"
+        style: "2",
       });
     } else if (this.state.styleLeft && !this.state.styleRight) {
       this.setState({
-        style: "1"
+        style: "1",
       });
     } else {
       this.setState({
-        style: "0"
+        style: "0",
       });
     }
   };
@@ -407,7 +407,7 @@ export default class Pca3d extends Component {
     if (index === 1) {
       this.setState(
         {
-          styleLeft: e.target.checked
+          styleLeft: e.target.checked,
         },
         () => {
           this.plotStyleConvert();
@@ -416,7 +416,7 @@ export default class Pca3d extends Component {
     } else {
       this.setState(
         {
-          styleRight: e.target.checked
+          styleRight: e.target.checked,
         },
         () => {
           this.plotStyleConvert();
@@ -426,123 +426,123 @@ export default class Pca3d extends Component {
   };
 
   //点的形状
-  pointShapeFn = index => {
+  pointShapeFn = (index) => {
     this.setState({
       point_shape: JSON.stringify(index),
-      point_shape_cn: pointShape[index]
+      point_shape_cn: pointShape[index],
     });
   };
 
   //形状宽度
-  shapeWidthFn = val => {
+  shapeWidthFn = (val) => {
     this.setState({
-      shape_width: val
+      shape_width: val,
     });
   };
 
   //形状类型
-  shapeTypeFn = val => {
+  shapeTypeFn = (val) => {
     this.setState({
-      shape_type: val
+      shape_type: val,
     });
   };
 
   //旋转角度
-  angleFn = val => {
+  angleFn = (val) => {
     this.setState({
-      angle: val
+      angle: val,
     });
   };
 
   //主题标题
-  themeFn = e => {
+  themeFn = (e) => {
     if (e.target.value.length <= 12) {
       this.setState({
-        maintitle: e.target.value
+        maintitle: e.target.value,
       });
     }
   };
 
   //选择主题字体family
-  themeFontFn = value => {
+  themeFontFn = (value) => {
     this.setState({
-      maintitle_font: value
+      maintitle_font: value,
     });
   };
 
   //选择主题字体大小
-  themeFontsizeFn = value => {
+  themeFontsizeFn = (value) => {
     this.setState({
-      maintitle_fontsize: value
+      maintitle_fontsize: value,
     });
   };
 
   //X轴标题
-  xaxisFn = e => {
+  xaxisFn = (e) => {
     if (e.target.value.length <= 12) {
       this.setState({
-        x_axis_title: e.target.value
+        x_axis_title: e.target.value,
       });
     }
   };
 
   //X轴字体family
-  xaxisFontFn = value => {
+  xaxisFontFn = (value) => {
     this.setState({
-      x_axis_font: value
+      x_axis_font: value,
     });
   };
 
   //X轴字体大小
-  xaxisFontsizeFn = value => {
+  xaxisFontsizeFn = (value) => {
     this.setState({
-      x_axis_fontsize: value
+      x_axis_fontsize: value,
     });
   };
 
   //Y轴标题
-  yaxisFn = e => {
+  yaxisFn = (e) => {
     if (e.target.value.length <= 12) {
       this.setState({
-        y_axis_title: e.target.value
+        y_axis_title: e.target.value,
       });
     }
   };
 
   //Y轴字体family
-  yaxisFontFn = value => {
+  yaxisFontFn = (value) => {
     this.setState({
-      y_axis_font: value
+      y_axis_font: value,
     });
   };
 
   //Y轴字体大小
-  yaxisFontsizeFn = value => {
+  yaxisFontsizeFn = (value) => {
     this.setState({
-      y_axis_fontsize: value
+      y_axis_fontsize: value,
     });
   };
 
   //Z轴标题
-  zaxisFn = e => {
+  zaxisFn = (e) => {
     if (e.target.value.length <= 12) {
       this.setState({
-        z_axis_title: e.target.value
+        z_axis_title: e.target.value,
       });
     }
   };
 
   //Z轴字体family
-  zaxisFontFn = value => {
+  zaxisFontFn = (value) => {
     this.setState({
-      z_axis_font: value
+      z_axis_font: value,
     });
   };
 
   //Z轴字体大小
-  zaxisFontsizeFn = value => {
+  zaxisFontsizeFn = (value) => {
     this.setState({
-      z_axis_fontsize: value
+      z_axis_fontsize: value,
     });
   };
 
@@ -571,7 +571,7 @@ export default class Pca3d extends Component {
       z_axis_title: this.state.z_axis_title,
       z_axis_font: this.state.z_axis_font,
       z_axis_fontsize: this.state.z_axis_fontsize,
-      z_axis_color: this.state.z_axis_color
+      z_axis_color: this.state.z_axis_color,
     };
     return params;
   };
@@ -599,8 +599,8 @@ export default class Pca3d extends Component {
         x_axis_colorrgb: this.state.x_axis_colorrgb,
         y_axis_colorrgb: this.state.y_axis_colorrgb,
         z_axis_colorrgb: this.state.z_axis_colorrgb,
-        maintitle_colorrgb: this.state.maintitle_colorrgb
-      }
+        maintitle_colorrgb: this.state.maintitle_colorrgb,
+      },
     };
     setItem("plot3d", plotparams);
   };
@@ -608,14 +608,14 @@ export default class Pca3d extends Component {
   //提交绘图
   submitImg = () => {
     this.setState({
-      submitState: 2
+      submitState: 2,
     });
     handleFetchPostJson(cloudApi.PCA3DPlot, this.paramsFn())
-      .then(res => {
+      .then((res) => {
         if (res.data.code !== 2000) {
           this.setState({
             submitState: 0,
-            updateState: 0
+            updateState: 0,
           });
           if (res.data.code === 4011) {
             message.warning(res.data.message);
@@ -630,7 +630,7 @@ export default class Pca3d extends Component {
                 res.data.output_filepath + "?random=" + d.toUTCString(),
               tab: 1,
               submitState: 1,
-              updateState: 2
+              updateState: 2,
             },
             () => {
               this.saveArg();
@@ -640,7 +640,7 @@ export default class Pca3d extends Component {
       })
       .catch(() => {
         this.setState({
-          submitState: 0
+          submitState: 0,
         });
       });
   };
@@ -649,13 +649,13 @@ export default class Pca3d extends Component {
   updateImg = () => {
     this.setState({
       updateState: 1,
-      updateTxt: "更新中..."
+      updateTxt: "更新中...",
     });
     var params = Object.assign(
       { project_path: this.state.project_path },
       this.paramsFn()
     );
-    handleFetchPut(cloudApi.PCA3DPlot, params).then(res => {
+    handleFetchPut(cloudApi.PCA3DPlot, params).then((res) => {
       if (res.data.code === 2000) {
         var d = new Date();
         this.setState(
@@ -663,7 +663,7 @@ export default class Pca3d extends Component {
             updateState: 2,
             updateTxt: "更新绘图",
             project_path:
-              res.data.output_filepath + "?random=" + d.toUTCString()
+              res.data.output_filepath + "?random=" + d.toUTCString(),
           },
           () => {
             this.saveArg();
@@ -672,7 +672,7 @@ export default class Pca3d extends Component {
       } else {
         this.setState({
           updateState: 2,
-          updateTxt: "更新绘图"
+          updateTxt: "更新绘图",
         });
       }
     });
@@ -686,7 +686,7 @@ export default class Pca3d extends Component {
         submitState: 0,
         data: obj.data,
         columns: obj.columns,
-        plot_file_path: obj.file_save_path
+        plot_file_path: obj.file_save_path,
       });
     }
   };
@@ -733,7 +733,7 @@ export default class Pca3d extends Component {
       z_axis_font,
       z_axis_fontsize,
       z_axis_title,
-      point_shape_cn
+      point_shape_cn,
     } = this.state;
     return (
       <div className="plot three-dimensionpac">
@@ -750,7 +750,7 @@ export default class Pca3d extends Component {
                     width: "60%",
                     left: "50%",
                     top: "50%",
-                    transform: "translate(-50%, -50%)"
+                    transform: "translate(-50%, -50%)",
                   }}
                   className={`${updateState ? "cursor" : ""}`}
                   src={project_path}
@@ -797,7 +797,7 @@ export default class Pca3d extends Component {
                       onChange={this.chartColorFn}
                       className="chart-color-select"
                     >
-                      {plotColor.map(val => (
+                      {plotColor.map((val) => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -808,13 +808,13 @@ export default class Pca3d extends Component {
                     <div className="chart-style-item2">
                       <Checkbox
                         checked={styleLeft}
-                        onChange={e => this.plotStyleFn(e, 1)}
+                        onChange={(e) => this.plotStyleFn(e, 1)}
                       >
                         <span className="check-val">显示盒型</span>
                       </Checkbox>
                       <Checkbox
                         checked={styleRight}
-                        onChange={e => this.plotStyleFn(e, 2)}
+                        onChange={(e) => this.plotStyleFn(e, 2)}
                       >
                         <span className="check-val">添加网格线</span>
                       </Checkbox>
@@ -843,7 +843,7 @@ export default class Pca3d extends Component {
                       onChange={this.shapeWidthFn}
                       className="chart-color-select"
                     >
-                      {width.map(val => (
+                      {width.map((val) => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -875,7 +875,7 @@ export default class Pca3d extends Component {
                       onChange={this.angleFn}
                       className="chart-color-select"
                     >
-                      {angle.map(val => (
+                      {angle.map((val) => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -904,7 +904,7 @@ export default class Pca3d extends Component {
                       onChange={this.themeFontFn}
                       className="family-item2"
                     >
-                      {fontFamily.map(val => (
+                      {fontFamily.map((val) => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -917,7 +917,7 @@ export default class Pca3d extends Component {
                       onChange={this.themeFontsizeFn}
                       className="size-item2"
                     >
-                      {fontSize.map(val => (
+                      {fontSize.map((val) => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -967,7 +967,7 @@ export default class Pca3d extends Component {
                       onChange={this.xaxisFontFn}
                       className="family-item2"
                     >
-                      {fontFamily.map(val => (
+                      {fontFamily.map((val) => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -980,7 +980,7 @@ export default class Pca3d extends Component {
                       onChange={this.xaxisFontsizeFn}
                       className="size-item2"
                     >
-                      {fontSize.map(val => (
+                      {fontSize.map((val) => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -1030,7 +1030,7 @@ export default class Pca3d extends Component {
                       onChange={this.yaxisFontFn}
                       className="family-item2"
                     >
-                      {fontFamily.map(val => (
+                      {fontFamily.map((val) => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -1043,7 +1043,7 @@ export default class Pca3d extends Component {
                       onChange={this.yaxisFontsizeFn}
                       className="size-item2"
                     >
-                      {fontSize.map(val => (
+                      {fontSize.map((val) => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -1093,7 +1093,7 @@ export default class Pca3d extends Component {
                       onChange={this.zaxisFontFn}
                       className="family-item2"
                     >
-                      {fontFamily.map(val => (
+                      {fontFamily.map((val) => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -1106,7 +1106,7 @@ export default class Pca3d extends Component {
                       onChange={this.zaxisFontsizeFn}
                       className="size-item2"
                     >
-                      {fontSize.map(val => (
+                      {fontSize.map((val) => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>

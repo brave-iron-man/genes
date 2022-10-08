@@ -124,10 +124,11 @@ export default {
   NetHeatmap: "plottool/NetHeatmap",
   TrendAnalysis: "plottool/TrendAnalysis",
   GSEA: "plottool/GSEA",
+  DiffVenn: "plottool/DiffVenn",
 
   GOEnrichFactor: "plottool/GOEnrichFactor",
   DiffExp: "plottool/DiffExp",
   StaticVolcano: "plottool/StaticVolcano",
   PPIPlot: "plottool/PPIPlot",
-  GOEnrichCirclePlot: "plottool/GOEnrichCirclePlot"
+  GOEnrichCirclePlot: "plottool/GOEnrichCirclePlot",
 };

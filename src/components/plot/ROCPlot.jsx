@@ -228,36 +228,18 @@ class ROCPlot extends Component {
         let plot_file_path = resource.data_file.path;
         let table = dataReorganization(resource.data_file.show_data);
         let project_path = resource.plot_data.png;
-        const download_obj = { png: "", pdf: "", svg: "" };
-        download_obj.pdf = resource.plot_data.pdf;
-        download_obj.png = resource.plot_data.png;
-        download_obj.svg = resource.plot_data.svg;
-
+        const download_obj = {};
+        for (let key in resource.plot_data) {
+          download_obj[key] = resource.plot_data[key];
+        }
         for (let key in resource.param_data) {
           let value = resource.param_data[key];
-          if (chartParam.hasOwnProperty(key)) {
-            param.chartParam[key] = value;
-          }
-          if (ROCParam.hasOwnProperty(key)) {
-            param.ROCParam[key] = value;
-          }
-          if (CiParam.hasOwnProperty(key)) {
-            param.CiParam[key] = value;
-          }
-          if (themeParam.hasOwnProperty(key)) {
-            param.themeParam[key] = value;
-          }
-          if (xaxisParam.hasOwnProperty(key)) {
-            param.xaxisParam[key] = value;
-          }
-          if (yaxisParam.hasOwnProperty(key)) {
-            param.yaxisParam[key] = value;
-          }
-          if (legendParam.hasOwnProperty(key)) {
-            param.legendParam[key] = value;
+          for (let items in param) {
+            if (param[items].hasOwnProperty(key)) {
+              param[items][key] = value;
+            }
           }
         }
-
         this.setState(
           {
             ...param,
@@ -290,10 +272,10 @@ class ROCPlot extends Component {
       if (res.data.code === 2000) {
         const data = res.data;
         const dataSource = dataReorganization(data.data_file.show_data);
-        const download_obj = { png: "", pdf: "", svg: "" };
-        download_obj.pdf = data.plot_data.pdf;
-        download_obj.png = data.plot_data.png;
-        download_obj.svg = data.plot_data.svg;
+        const download_obj = {};
+        for (let key in data.plot_data) {
+          download_obj[key] = data.plot_data[key];
+        }
         this.setState({
           plot_file_path: data.data_file.path,
           submitState: 0,
@@ -415,10 +397,10 @@ class ROCPlot extends Component {
           message.warning(res.data.message);
         } else {
           message.success("绘图成功");
-          const download_obj = { png: "", pdf: "", svg: "" };
-          download_obj.pdf = res.data.plot_data.pdf;
-          download_obj.png = res.data.plot_data.png;
-          download_obj.svg = res.data.plot_data.svg;
+          const download_obj = {};
+          for (let key in res.data.plot_data) {
+            download_obj[key] = res.data.plot_data[key];
+          }
           this.setState(
             {
               project_path:
@@ -460,10 +442,10 @@ class ROCPlot extends Component {
       });
       if (res.data.code === 2000) {
         message.success("更新成功");
-        const download_obj = { png: "", pdf: "", svg: "" };
-        download_obj.pdf = res.data.plot_data.pdf;
-        download_obj.png = res.data.plot_data.png;
-        download_obj.svg = res.data.plot_data.svg;
+        const download_obj = {};
+        for (let key in res.data.plot_data) {
+          download_obj[key] = res.data.plot_data[key];
+        }
         this.setState(
           {
             project_path:

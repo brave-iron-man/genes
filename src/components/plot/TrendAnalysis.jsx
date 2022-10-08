@@ -602,7 +602,7 @@ export default class TrendAnalysis extends Component {
     } else {
       this.setState({
         submitState: 0,
-        [`data${number}`]: obj.data,
+        [`dataSource${number}`]: obj.data,
         [`columns${number}`]: obj.columns,
         [`plot_file_path${number}`]: obj.file_save_path,
       });

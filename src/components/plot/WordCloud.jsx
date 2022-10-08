@@ -129,8 +129,10 @@ class WordCloud extends Component {
           data_file = res.data.data_file;
         for (let key in param_data) {
           let value = param_data[key];
-          if (chartParam.hasOwnProperty(key)) {
-            param.chartParam[key] = value;
+          for (let items in param) {
+            if (param[items].hasOwnProperty(key)) {
+              param[items][key] = value;
+            }
           }
         }
         this.setState(

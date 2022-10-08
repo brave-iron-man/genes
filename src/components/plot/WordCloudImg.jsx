@@ -112,12 +112,10 @@ class WordCloudImg extends Component {
         let resource = res.data;
         let plot_file_path = resource.data_file.path;
         let project_path = resource.plot_data.png.preview;
-        const download_obj = { png: "", pdf: "", table: "", svg: "" };
-        download_obj.pdf = resource.plot_data.pdf.down_url;
-        download_obj.png = resource.plot_data.png.down_url;
-        download_obj.svg = resource.plot_data.svg.down_url;
-        download_obj.table = resource.plot_data.table.down_url;
-
+        const download_obj = {};
+        for (let key in resource.plot_data) {
+          download_obj[key] = resource.plot_data[key].down_url;
+        }
         const origin_mask = resource.origin_mask;
         let new_origin_mask = this.dataMethod(origin_mask);
         if (resource.param_data.mask_type == "origin") {
@@ -132,14 +130,10 @@ class WordCloudImg extends Component {
 
         for (let key in resource.param_data) {
           let value = resource.param_data[key];
-          if (chartParam.hasOwnProperty(key)) {
-            param.chartParam[key] = value;
-          }
-          if (borderLineParam.hasOwnProperty(key)) {
-            param.borderLineParam[key] = value;
-          }
-          if (wordParam.hasOwnProperty(key)) {
-            param.wordParam[key] = value;
+          for (let items in param) {
+            if (param[items].hasOwnProperty(key)) {
+              param[items][key] = value;
+            }
           }
         }
 
@@ -193,11 +187,10 @@ class WordCloudImg extends Component {
     handleFetchGet(cloudApi.WordCloud).then(res => {
       if (res.data.code === 2000) {
         const data = res.data;
-        const download_obj = { png: "", pdf: "", table: "", svg: "" };
-        download_obj.pdf = data.output_demo.pdf.down_url;
-        download_obj.png = data.output_demo.png.down_url;
-        download_obj.svg = data.output_demo.svg.down_url;
-        download_obj.table = data.output_demo.table.down_url;
+        const download_obj = {};
+        for (let key in data.output_demo) {
+          download_obj[key] = data.output_demo[key].down_url;
+        }
         const origin_mask = data.origin_mask;
         let new_origin_mask = this.dataMethod(origin_mask);
         this.state.chartParam.mask = new_origin_mask[0].name;
@@ -382,11 +375,10 @@ class WordCloudImg extends Component {
           message.warning(res.data.message);
         } else {
           message.success("绘图成功");
-          const download_obj = { png: "", pdf: "", table: "", svg: "" };
-          download_obj.pdf = res.data.plot_data.pdf.down_url;
-          download_obj.png = res.data.plot_data.png.down_url;
-          download_obj.svg = res.data.plot_data.svg.down_url;
-          download_obj.table = res.data.plot_data.table.down_url;
+          const download_obj = {};
+          for (let key in res.data.plot_data) {
+            download_obj[key] = res.data.plot_data[key].down_url;
+          }
           this.setState(
             {
               project_path:
@@ -436,11 +428,10 @@ class WordCloudImg extends Component {
       });
       if (res.data.code === 2000) {
         message.success("更新成功");
-        const download_obj = { png: "", pdf: "", table: "", svg: "" };
-        download_obj.pdf = res.data.plot_data.pdf.down_url;
-        download_obj.png = res.data.plot_data.png.down_url;
-        download_obj.svg = res.data.plot_data.svg.down_url;
-        download_obj.table = res.data.plot_data.table.down_url;
+        const download_obj = {};
+        for (let key in res.data.plot_data) {
+          download_obj[key] = res.data.plot_data[key].down_url;
+        }
         this.setState(
           {
             project_path:

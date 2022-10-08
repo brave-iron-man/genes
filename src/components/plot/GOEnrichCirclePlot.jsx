@@ -66,10 +66,10 @@ class GOEnrichCirclePlot extends Component {
       activeKey: [],
       chartParam: {
         type: "topn",
-        up_col: "#06A6F9",
-        down_col: "#07CFA5",
+        up_col: "#86D48F",
+        down_col: "#F9D9FF",
         nsub: 10,
-        color_name: "first_color",
+        color_name: "second_color",
         radius: 1.5
       },
       tagParam: {
@@ -106,7 +106,7 @@ class GOEnrichCirclePlot extends Component {
   }
 
   previewData = project_id => {
-    let { chartParam, tagParam, tableParam, checkedList } = this.state;
+    let { chartParam, tagParam, tableParam } = this.state;
     let param = {
       chartParam: chartParam,
       tagParam: tagParam,
@@ -118,45 +118,34 @@ class GOEnrichCirclePlot extends Component {
         let plot_file_path = resource.data.data_path;
         let table = dataReorganization(resource.data.show_data);
         let project_path = resource.plot_data.png.preview;
-        const download_obj = { png: "", pdf: "", svg: "" };
-        download_obj.pdf = resource.plot_data.pdf.down_url;
-        download_obj.png = resource.plot_data.png.down_url;
-        download_obj.png = resource.plot_data.svg.down_url;
-
+        const download_obj = {};
+        for (let key in resource.plot_data) {
+          download_obj[key] = resource.plot_data[key].down_url;
+        }
         for (let key in resource.param_data) {
           let value = resource.param_data[key];
-          if (chartParam.hasOwnProperty(key)) {
-            param.chartParam[key] = value;
-          }
-          if (tagParam.hasOwnProperty(key)) {
-            param.tagParam[key] = value;
-          }
-          if (tableParam.hasOwnProperty(key)) {
-            param.tableParam[key] = value;
+          for (let items in param) {
+            if (param[items].hasOwnProperty(key)) {
+              param[items][key] = value;
+            }
           }
         }
-
         if (
           Object.prototype.toString.call(resource.param_data.nsub) ===
           "[object Array]"
         ) {
-          checkedList = resource.param_data.nsub;
-          param.chartParam.type = "topn";
-          if (
-            resource.param_data.nsub.length == resource.param_data.go_ids.length
-          ) {
-            this.setState({
-              indeterminate: true,
-              checkAll: true
-            });
-          } else {
-            this.setState({
-              indeterminate: false,
-              checkAll: false
-            });
-          }
-        } else {
           param.chartParam.type = "other";
+          this.setState({
+            indeterminate: true,
+            checkAll:
+              resource.param_data.nsub.length ==
+              resource.param_data.go_ids.length
+                ? true
+                : false,
+            checkedList: resource.param_data.nsub
+          });
+        } else {
+          param.chartParam.type = "topn";
         }
 
         for (let key in color_backup) {
@@ -178,7 +167,6 @@ class GOEnrichCirclePlot extends Component {
             download_obj: download_obj,
             chartOpen: true,
             project_id: project_id,
-            checkedList: checkedList,
             plainOptions: resource.param_data.go_ids
           },
           () => {
@@ -199,10 +187,10 @@ class GOEnrichCirclePlot extends Component {
       if (res.data.code === 2000) {
         const data = res.data;
         const dataSource = dataReorganization(data.data.show_data);
-        const download_obj = { png: "", pdf: "", svg: "" };
-        download_obj.pdf = data.sample_data.pdf.down_url;
-        download_obj.png = data.sample_data.png.down_url;
-        download_obj.svg = data.sample_data.svg.down_url;
+        const download_obj = {};
+        for (let key in data.sample_data) {
+          download_obj[key] = data.sample_data[key].down_url;
+        }
         this.setState({
           plot_file_path: data.data.data_path,
           submitState: 0,
@@ -263,11 +251,7 @@ class GOEnrichCirclePlot extends Component {
       down_col: chartParam.down_col,
       zsc_col: color_backup[chartParam.color_name]
     };
-    if (chartParam.type == "topn") {
-      chartSet.nsub = chartParam.nsub;
-    } else {
-      chartSet.nsub = checkedList;
-    }
+    chartSet.nsub = chartParam.type == "topn" ? chartParam.nsub : checkedList;
     params.plot_param = Object.assign({}, chartSet, tagParam, tableParam, {
       go_ids: plainOptions
     });
@@ -303,23 +287,42 @@ class GOEnrichCirclePlot extends Component {
     setItem("GOEnrichCirclePlot", plotparams);
   };
 
+  judgmentConditions = params => {
+    let tips = false;
+    let plot_param = params.plot_param;
+    if (plot_param.radius < 1 || plot_param.radius > 5) {
+      message.warning("内半径的取值范围为[1,5]");
+      tips = true;
+    }
+    if (plot_param.label_size < 1 || plot_param.label_size > 20) {
+      message.warning("外圈标签字号的取值范围为[1,20]");
+      tips = true;
+    }
+    if (plot_param.legend_title_size < 1 || plot_param.legend_title_size > 20) {
+      message.warning("图例标题字号的取值范围为[1,20]");
+      tips = true;
+    }
+    if (plot_param.legend_text_size < 1 || plot_param.legend_text_size > 20) {
+      message.warning("图例标签字号的取值范围为[1,20]");
+      tips = true;
+    }
+    if (this.state.chartParam.type == "other") {
+      if (plot_param.nsub.length < 2) {
+        message.warning("自定义条件下基因至少要选择两个");
+        tips = true;
+      }
+    } else {
+      if (plot_param.nsub < 2 || plot_param.nsub > 20) {
+        message.warning("topn的取值范围为[2,20]");
+        tips = true;
+      }
+    }
+    return tips;
+  };
   submitImg = () => {
     let params = this.paramsFn(true);
-    if (params.radius < 1 || params.radius > 5) {
-      message.warning("内半径的取值范围为[1,5]");
-      return;
-    }
-    if (params.label_size < 1 || params.label_size > 20) {
-      message.warning("外圈标签字号的取值范围为[1,20]");
-      return;
-    }
-    if (params.legend_title_size < 1 || params.legend_title_size > 20) {
-      message.warning("图例标题字号的取值范围为[1,20]");
-      return;
-    }
-    if (params.legend_text_size < 1 || params.legend_text_size > 20) {
-      message.warning("图例标签字号的取值范围为[1,20]");
-      return;
+    if (this.judgmentConditions(params)) {
+      return false;
     }
     this.setState({
       submitState: 2
@@ -334,10 +337,10 @@ class GOEnrichCirclePlot extends Component {
           message.warning(res.data.message);
         } else {
           message.success("绘图成功");
-          const download_obj = { png: "", pdf: "", svg: "" };
-          download_obj.pdf = res.data.plot_data.pdf.down_url;
-          download_obj.png = res.data.plot_data.png.down_url;
-          download_obj.svg = res.data.plot_data.svg.down_url;
+          const download_obj = {};
+          for (let key in res.data.plot_data) {
+            download_obj[key] = res.data.plot_data[key].down_url;
+          }
           this.setState(
             {
               project_path:
@@ -370,21 +373,8 @@ class GOEnrichCirclePlot extends Component {
       return false;
     }
     let params = this.paramsFn(false);
-    if (params.radius < 1 || params.radius > 5) {
-      message.warning("内半径的取值范围为[1,5]");
-      return;
-    }
-    if (params.label_size < 1 || params.label_size > 20) {
-      message.warning("外圈标签字号的取值范围为[1,20]");
-      return;
-    }
-    if (params.legend_title_size < 1 || params.legend_title_size > 20) {
-      message.warning("图例标题字号的取值范围为[1,20]");
-      return;
-    }
-    if (params.legend_text_size < 1 || params.legend_text_size > 20) {
-      message.warning("图例标签字号的取值范围为[1,20]");
-      return;
+    if (this.judgmentConditions(params)) {
+      return false;
     }
     this.setState({
       updateState: 1,
@@ -397,10 +387,10 @@ class GOEnrichCirclePlot extends Component {
       });
       if (res.data.code === 2000) {
         message.success("更新成功");
-        const download_obj = { png: "", pdf: "", svg: "" };
-        download_obj.pdf = res.data.plot_data.pdf.down_url;
-        download_obj.png = res.data.plot_data.png.down_url;
-        download_obj.svg = res.data.plot_data.svg.down_url;
+        const download_obj = {};
+        for (let key in res.data.plot_data) {
+          download_obj[key] = res.data.plot_data[key].down_url;
+        }
         this.setState(
           {
             project_path:
