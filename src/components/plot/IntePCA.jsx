@@ -25,7 +25,7 @@ import {
   ChartColorsComponent,
   DownloadMenuComponent,
   ThemeSetRotateComponent
-} from "./../common/plotCommon/PlotComponent";
+} from "../common/plotCommon/PlotComponent";
 import {
   valueArr,
   CheckedGroup,
@@ -81,7 +81,38 @@ export default class VFDB extends Component {
     plot_file_path: "",
     plot_file_path2: "",
     project_id: "",
+    varArr: [],
+    topArr: [],
+    nameObj: {},
+    endIndex: 1,
 
+    startIndex: 0,
+    xyAxis: false,
+    symbolObj: {},
+    lineAdd: false,
+    groupIndex: {},
+    legendClass: {},
+    placeholder: "",
+    initialData: [],
+    chartType: "one",
+    selectLeftArr: [],
+    immutableData: [],
+    checkedAll: false,
+    axisType: "PC1_PC2",
+    groupcheckedArr: [],
+    indeterminate: false,
+    symbolClass: ".icon-pca0",
+    groupClass: ".subsymbol-pca0",
+
+    // 图表参数
+    chartColor: "first_color",
+    topValue: "",
+    bottomValue: "0",
+    selectLeftValue: "",
+    selectRightValue: "circle",
+    dotSize: "5",
+    lineShape: "0",
+    opacity: 0.2,
     checkedArr: [
       {
         checked: false,
@@ -127,44 +158,18 @@ export default class VFDB extends Component {
         iconActive: "icon-confidence_ellipse"
       }
     ],
-    varArr: [],
-    topArr: [],
-    nameObj: {},
-    endIndex: 1,
-    opacity: 0.2,
-    dotSize: "5",
-    topValue: "",
-    startIndex: 0,
-    xyAxis: false,
-    symbolObj: {},
-    lineShape: "0",
-    lineAdd: false,
-    groupIndex: {},
-    legendClass: {},
-    placeholder: "",
-    initialData: [],
-    chartType: "one",
-    bottomValue: "0",
-    selectLeftArr: [],
-    immutableData: [],
-    checkedAll: false,
-    axisType: "PC1_PC2",
-    groupcheckedArr: [],
-    selectLeftValue: "",
-    indeterminate: false,
-    symbolClass: ".icon-pca0",
-    chartColor: "first_color",
-    selectRightValue: "circle",
-    groupClass: ".subsymbol-pca0",
 
+    // 参数调整
     selectX: "PC1",
     selectY: "PC2",
 
+    // 主标题参数
     main_title: "",
     main_title_size: "12",
     main_title_font: "Arial",
     main_title_color: "#000000",
 
+    // X轴参数
     x_title: "PC1",
     x_text_size: "12",
     x_title_size: "12",
@@ -173,6 +178,7 @@ export default class VFDB extends Component {
     x_text_color: "#000000",
     x_title_color: "#000000",
 
+    // Y轴参数
     y_title: "PC2",
     y_text_size: "12",
     y_title_size: "12",
@@ -191,10 +197,10 @@ export default class VFDB extends Component {
       this.setState({
         project_id: state.project_id
       });
-    } else if (sessionStorage.getItem("intPlanarPCA")) {
+    } else if (sessionStorage.getItem("intePCA")) {
       this.setState(
         {
-          ...JSON.parse(sessionStorage.getItem("intPlanarPCA"))
+          ...JSON.parse(sessionStorage.getItem("intePCA"))
         },
         () => {
           this.drawPCA();
@@ -211,7 +217,7 @@ export default class VFDB extends Component {
     clearTimeout(timerInput);
     clearTimeout(timerResize);
     $(window).unbind("resize", this.resizeFn);
-    sessionStorage.removeItem("intPlanarPCA");
+    sessionStorage.removeItem("intePCA");
   }
   resizeFn = () => {
     this.setState({
@@ -2171,10 +2177,7 @@ export default class VFDB extends Component {
           },
           () => {
             if (data.code === 2000) {
-              sessionStorage.setItem(
-                "intPlanarPCA",
-                JSON.stringify(this.state)
-              );
+              sessionStorage.setItem("intePCA", JSON.stringify(this.state));
             }
           }
         );
@@ -2198,7 +2201,7 @@ export default class VFDB extends Component {
       .then(({ data }) => {
         if (data.code === 2000) {
           history.replace(location.pathname);
-          sessionStorage.setItem("intPlanarPCA", JSON.stringify(this.state));
+          sessionStorage.setItem("intePCA", JSON.stringify(this.state));
         }
       })
       .catch(err => {
