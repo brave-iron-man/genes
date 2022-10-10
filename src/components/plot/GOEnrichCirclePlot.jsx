@@ -2,7 +2,7 @@ import React, { Component } from "react";
 import { message, Checkbox } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
-import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
+import ReconstructionMultipleUploadComponent from "../common/plotCommon/ReconstructionMultipleUploadComponent";
 import {
   CollapseContainer,
   AdjustmentContainer,
@@ -61,7 +61,10 @@ class GOEnrichCirclePlot extends Component {
       project_path: "",
       columns: [],
       data: [],
+      columns2: [],
+      data2: [],
       plot_file_path: "",
+      plot_file_path2: "",
       download_obj: {},
       activeKey: [],
       chartParam: {
@@ -115,8 +118,10 @@ class GOEnrichCirclePlot extends Component {
     handleFetchGet(`${cloudApi.GOEnrichCirclePlot}/${project_id}`).then(res => {
       if (res.data.code === 2000) {
         let resource = res.data;
-        let plot_file_path = resource.data.data_path;
-        let table = dataReorganization(resource.data.show_data);
+        let plot_file_path = resource.enrich_data.data_path;
+        let plot_file_path2 = resource.gene_data.data_path;
+        let table = dataReorganization(resource.enrich_data.show_data);
+        let table2 = dataReorganization(resource.gene_data.show_data);
         let project_path = resource.plot_data.png.preview;
         const download_obj = {};
         for (let key in resource.plot_data) {
@@ -158,12 +163,15 @@ class GOEnrichCirclePlot extends Component {
           {
             ...param,
             plot_file_path: plot_file_path,
+            plot_file_path2: plot_file_path2,
             project_path: project_path + "?random=" + new Date().toUTCString(),
             submitState: 1,
             updateState: 2,
             tab: 1,
             columns: table.columns,
             data: table.data,
+            columns2: table2.columns,
+            data2: table2.data,
             download_obj: download_obj,
             chartOpen: true,
             project_id: project_id,
@@ -186,16 +194,20 @@ class GOEnrichCirclePlot extends Component {
     handleFetchGet(cloudApi.GOEnrichCirclePlot).then(res => {
       if (res.data.code === 2000) {
         const data = res.data;
-        const dataSource = dataReorganization(data.data.show_data);
+        const dataSource = dataReorganization(data.enrich_data.show_data);
+        const dataSource2 = dataReorganization(data.gene_data.show_data);
         const download_obj = {};
         for (let key in data.sample_data) {
           download_obj[key] = data.sample_data[key].down_url;
         }
         this.setState({
-          plot_file_path: data.data.data_path,
+          plot_file_path: data.enrich_data.data_path,
+          plot_file_path2: data.gene_data.data_path,
           submitState: 0,
           columns: dataSource.columns,
           data: dataSource.data,
+          columns2: dataSource2.columns,
+          data2: dataSource2.data,
           download_obj: download_obj,
           plainOptions: data.go_ids,
           project_path:
@@ -241,6 +253,7 @@ class GOEnrichCirclePlot extends Component {
       tagParam,
       tableParam,
       plot_file_path,
+      plot_file_path2,
       project_id,
       checkedList,
       plainOptions
@@ -256,7 +269,8 @@ class GOEnrichCirclePlot extends Component {
       go_ids: plainOptions
     });
     if (submit) {
-      params.data = plot_file_path;
+      params.enrich_data = plot_file_path;
+      params.gene_data = plot_file_path2;
     } else {
       params.project_id = project_id;
     }
@@ -267,12 +281,15 @@ class GOEnrichCirclePlot extends Component {
     const stateValue = this.state;
     const plotparams = {
       plot_file_path: stateValue.plot_file_path,
+      plot_file_path2: stateValue.plot_file_path2,
       chartParam: stateValue.chartParam,
       tagParam: stateValue.tagParam,
       tableParam: stateValue.tableParam,
       project_id: stateValue.project_id,
       data: stateValue.data,
       columns: stateValue.columns,
+      data2: stateValue.data2,
+      columns2: stateValue.columns2,
       submitState: stateValue.submitState,
       updateState: stateValue.updateState,
       project_path: stateValue.project_path,
@@ -413,15 +430,16 @@ class GOEnrichCirclePlot extends Component {
     window.location.href = this.state.download_obj[value];
   };
 
-  callBackFile = (obj, type) => {
+  callBackFile = (obj, type, index) => {
+    let number = index >= 1 ? index + 1 : "";
     if (type == obj) {
       this.sampleFn();
     } else {
       this.setState({
         submitState: 0,
-        data: obj.data,
-        columns: obj.columns,
-        plot_file_path: obj.file_save_path
+        [`data${number}`]: obj.data,
+        [`columns${number}`]: obj.columns,
+        [`plot_file_path${number}`]: obj.file_save_path
       });
     }
   };
@@ -462,8 +480,11 @@ class GOEnrichCirclePlot extends Component {
       submitState,
       project_path,
       plot_file_path,
+      plot_file_path2,
       columns,
       data,
+      columns2,
+      data2,
       chartParam,
       tagParam,
       tableParam,
@@ -507,15 +528,19 @@ class GOEnrichCirclePlot extends Component {
 
           <div className="plot-content-item2">
             <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
-            <ReconstructionUploadComponent
+            <ReconstructionMultipleUploadComponent
               tab={tab}
-              plot_file_path={plot_file_path}
+              submitState={submitState}
+              uploadFileTile={["数据文件", "基因文件"]}
+              args={this.props.args}
+              submitImg={this.submitImg}
               callBackFile={this.callBackFile}
+              plot_file_path={plot_file_path}
               columns={columns}
               data={data}
-              submitState={submitState}
-              submitImg={this.submitImg}
-              args={this.props.args}
+              plot_file_path2={plot_file_path2}
+              columns2={columns2}
+              data2={data2}
             />
             <AdjustmentContainer tab={tab}>
               <CollapseContainer
