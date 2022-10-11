@@ -325,7 +325,11 @@ class GOEnrichCirclePlot extends Component {
     }
     if (this.state.chartParam.type == "other") {
       if (plot_param.nsub.length < 2) {
-        message.warning("自定义条件下基因至少要选择两个");
+        message.warning("自定义条件下基因至少要选择2个");
+        tips = true;
+      }
+      if (plot_param.nsub.length > 20) {
+        message.warning("自定义条件下选择的基因不能超过20个");
         tips = true;
       }
     } else {
@@ -444,14 +448,14 @@ class GOEnrichCirclePlot extends Component {
     }
   };
 
-  onCheckAllChange = e => {
-    const { plainOptions } = this.state;
-    this.setState({
-      checkedList: e.target.checked ? plainOptions : [],
-      indeterminate: false,
-      checkAll: e.target.checked
-    });
-  };
+  // onCheckAllChange = e => {
+  //   const { plainOptions } = this.state;
+  //   this.setState({
+  //     checkedList: e.target.checked ? plainOptions : [],
+  //     indeterminate: false,
+  //     checkAll: e.target.checked
+  //   });
+  // };
 
   onChange = checkedList => {
     const { plainOptions } = this.state;
@@ -595,14 +599,14 @@ class GOEnrichCirclePlot extends Component {
                           className="chart-color cancel-border-bottom"
                           style={{ marginTop: "20px" }}
                         >
-                          <div className="chart-style-item1 new-chart-title"></div>
+                          {/* <div className="chart-style-item1 new-chart-title"></div>
                           <Checkbox
                             indeterminate={indeterminate}
                             onChange={value => this.onCheckAllChange(value)}
                             checked={checkAll}
                           >
                             全部
-                          </Checkbox>
+                          </Checkbox> */}
                         </div>
                         <div
                           className="chart-style-item2-container"
