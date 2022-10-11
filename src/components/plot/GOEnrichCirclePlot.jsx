@@ -324,12 +324,8 @@ class GOEnrichCirclePlot extends Component {
       tips = true;
     }
     if (this.state.chartParam.type == "other") {
-      if (plot_param.nsub.length < 2) {
-        message.warning("自定义条件下基因至少要选择2个");
-        tips = true;
-      }
-      if (plot_param.nsub.length > 20) {
-        message.warning("自定义条件下选择的基因不能超过20个");
+      if (plot_param.nsub.length < 2 || plot_param.nsub.length > 20) {
+        message.warning("自定义条件下选择的GO ID个数为[2,20]");
         tips = true;
       }
     } else {
