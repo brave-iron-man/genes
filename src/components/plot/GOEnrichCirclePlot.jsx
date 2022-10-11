@@ -70,7 +70,7 @@ class GOEnrichCirclePlot extends Component {
       chartParam: {
         type: "topn",
         up_col: "#86D48F",
-        down_col: "#F9D9FF",
+        down_col: "#f5baff",
         nsub: 10,
         color_name: "second_color",
         radius: 1.5
