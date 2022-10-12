@@ -3483,7 +3483,7 @@ class PcoaAnalysis extends Component {
                               <IconFontSymbol
                                 icon={"icon-add_group"}
                                 iconClass="icon-new-svg"
-                                onClick={() => this.modalContent(value)}
+                                onClick={() => this.modalContent(true)}
                               />
                             </div>
                             <MultiCheckboxComponent
