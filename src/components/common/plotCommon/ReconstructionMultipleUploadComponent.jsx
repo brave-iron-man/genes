@@ -3,7 +3,7 @@ import { Input, Table, Upload, message, Tooltip, Modal } from "antd";
 import { dataReorganization } from "../../../utils/tableMethods";
 import {
   getShowTableResponse,
-  getShowTable
+  getShowTable,
 } from "../../../utils/getShowTable";
 import { handleFetchPostJson, handleFetchGet } from "../../../request/request";
 import { getTokenFn } from "../analysisCommon/FormComponent";
@@ -32,7 +32,7 @@ class ReconstructionMultipleUploadComponent extends Component {
       cloudFile3: false,
       downdloadUrl3: "",
       index_tip: 0,
-      tableVisible: false
+      tableVisible: false,
     };
   }
 
@@ -51,7 +51,7 @@ class ReconstructionMultipleUploadComponent extends Component {
         {
           cloudFile: false,
           submitState: 0,
-          plot_file_path: this.props.args.path
+          plot_file_path: this.props.args.path,
         },
         () => {
           this.getCloudData(this.props.args.path, 0);
@@ -63,7 +63,7 @@ class ReconstructionMultipleUploadComponent extends Component {
         {
           cloudFile2: false,
           submitState: 0,
-          plot_file_path2: this.props.args.path
+          plot_file_path2: this.props.args.path,
         },
         () => {
           this.getCloudData(this.props.args.path, 1);
@@ -76,7 +76,7 @@ class ReconstructionMultipleUploadComponent extends Component {
         {
           cloudFile3: false,
           submitState: 0,
-          plot_file_path3: this.props.args.path
+          plot_file_path3: this.props.args.path,
         },
         () => {
           this.getCloudData(this.props.args.path, 2);
@@ -86,19 +86,19 @@ class ReconstructionMultipleUploadComponent extends Component {
   }
 
   getCloudData = (path, index) => {
-    getShowTableResponse(path).then(res => {
+    getShowTableResponse(path).then((res) => {
       let obj = getShowTable(res);
       obj.file_save_path = path;
       this.props.callBackFile(obj, "cloud", index, res.data);
       this.setState(
         {
           [`error${index >= 1 ? index + 1 : ""}`]: "文件上传成功",
-          [`isFontweight${index >= 1 ? index + 1 : ""}`]: true
+          [`isFontweight${index >= 1 ? index + 1 : ""}`]: true,
         },
         () => {
           timeOut = setTimeout(() => {
             this.setState({
-              [`error${index >= 1 ? index + 1 : ""}`]: ""
+              [`error${index >= 1 ? index + 1 : ""}`]: "",
             });
           }, 3000);
         }
@@ -109,7 +109,7 @@ class ReconstructionMultipleUploadComponent extends Component {
   componentDidMount() {
     handleFetchGet(
       `plottool/down_file/${location.pathname.split("/")[2]}`
-    ).then(res => {
+    ).then((res) => {
       let obj = { downdloadUrl: "", downdloadUrl2: "", downdloadUrl3: "" };
       if (res.data.code == 2000) {
         res.data.sample_url.forEach((item, index) => {
@@ -121,7 +121,7 @@ class ReconstructionMultipleUploadComponent extends Component {
         });
       }
       this.setState({
-        ...obj
+        ...obj,
       });
     });
   }
@@ -130,11 +130,11 @@ class ReconstructionMultipleUploadComponent extends Component {
     clearTimeout(timeOut);
   }
 
-  showUpload = index => {
+  showUpload = (index) => {
     this.setState({
       [`select${index >= 1 ? index + 1 : ""}`]:
         !this.state[`select${index >= 1 ? index + 1 : ""}`],
-      [`error${index >= 1 ? index + 1 : ""}`]: ""
+      [`error${index >= 1 ? index + 1 : ""}`]: "",
     });
   };
 
@@ -144,33 +144,33 @@ class ReconstructionMultipleUploadComponent extends Component {
     }
     this.setState({
       [`fileState${index >= 1 ? index + 1 : ""}`]: type,
-      [`select${index >= 1 ? index + 1 : ""}`]: false
+      [`select${index >= 1 ? index + 1 : ""}`]: false,
     });
     if (type == "cloud") {
       this.props.args.cloudFile(1);
       this.setState({
-        [`cloudFile${index >= 1 ? index + 1 : ""}`]: true
+        [`cloudFile${index >= 1 ? index + 1 : ""}`]: true,
       });
     } else if (type == "sample") {
       this.setState({
         isFontweight: true,
         isFontweight2: true,
-        isFontweight3: true
+        isFontweight3: true,
       });
       this.props.callBackFile(type, "sample", index, []);
     }
   };
 
-  download = index => {
+  download = (index) => {
     this.setState({
-      [`select${index >= 1 ? index + 1 : ""}`]: false
+      [`select${index >= 1 ? index + 1 : ""}`]: false,
     });
     if (!this.state[`downdloadUrl${index >= 1 ? index + 1 : ""}`]) {
       message.error("示例文件不存在！");
     } else {
       handleFetchPostJson(api.down_sample, {
-        sample_file: this.state[`downdloadUrl${index >= 1 ? index + 1 : ""}`]
-      }).then(res => {
+        sample_file: this.state[`downdloadUrl${index >= 1 ? index + 1 : ""}`],
+      }).then((res) => {
         if (res.data.code === 2000) {
           location.href = res.data.sample_url;
         } else {
@@ -188,34 +188,34 @@ class ReconstructionMultipleUploadComponent extends Component {
     this.props.submitImg();
   };
 
-  uploadSetFunction = index => {
+  uploadSetFunction = (index) => {
     const that = this;
     return {
       showUploadList: false,
       accept: ".txt, .csv, .tsv",
-      beforeUpload: file => {
+      beforeUpload: (file) => {
         var arr = [".txt", ".tsv", ".csv"];
         var name = file.name.substr(file.name.length - 4);
         if (arr.indexOf(name) === -1) {
           that.setState({
-            [`error${index >= 1 ? index + 1 : ""}`]: "文件格式不正确！"
+            [`error${index >= 1 ? index + 1 : ""}`]: "文件格式不正确！",
           });
           return false;
         } else if (file.size / 1024 / 1024 > 50) {
           that.setState({
-            [`error${index >= 1 ? index + 1 : ""}`]: "文件最大不超过50M！"
+            [`error${index >= 1 ? index + 1 : ""}`]: "文件最大不超过50M！",
           });
           return false;
         }
       },
       onError() {
         that.setState({
-          [`error${index >= 1 ? index + 1 : ""}`]: "文件上传失败!"
+          [`error${index >= 1 ? index + 1 : ""}`]: "文件上传失败!",
         });
       },
       customRequest: ({ file, onError }) => {
         handleFetchGet(api.storage)
-          .then(res => {
+          .then((res) => {
             if (res.data.code === 2000) {
               let storage =
                 res.data.storage.indexOf("M") !== -1
@@ -229,7 +229,7 @@ class ReconstructionMultipleUploadComponent extends Component {
                 const formData = new FormData();
                 formData.append("localfile", file);
                 handleFetchPostJson(api.uploadlocal, formData)
-                  .then(res => {
+                  .then((res) => {
                     if (res.data.code === 2000) {
                       let show_data = res.data.show_data;
                       let dataSource = dataReorganization(
@@ -248,12 +248,12 @@ class ReconstructionMultipleUploadComponent extends Component {
                         {
                           [`error${index >= 1 ? index + 1 : ""}`]:
                             "文件上传成功",
-                          [`isFontweight${index >= 1 ? index + 1 : ""}`]: true
+                          [`isFontweight${index >= 1 ? index + 1 : ""}`]: true,
                         },
                         () => {
                           timeOut = setTimeout(() => {
                             this.setState({
-                              [`error${index >= 1 ? index + 1 : ""}`]: ""
+                              [`error${index >= 1 ? index + 1 : ""}`]: "",
                             });
                           }, 3000);
                         }
@@ -262,7 +262,7 @@ class ReconstructionMultipleUploadComponent extends Component {
                       this.setState({
                         [`error${index >= 1 ? index + 1 : ""}`]:
                           (res && res.data && res.data.message) ||
-                          "文件格式有问题，请重新上传！"
+                          "文件格式有问题，请重新上传！",
                       });
                     }
                   })
@@ -275,7 +275,7 @@ class ReconstructionMultipleUploadComponent extends Component {
           .catch(() => {
             message.error("网络错误！");
           });
-      }
+      },
     };
   };
 
@@ -283,7 +283,7 @@ class ReconstructionMultipleUploadComponent extends Component {
     this.setState(
       {
         tableVisible: value,
-        index_tip: index_tip
+        index_tip: index_tip,
       },
       () => {
         if (this.state.tableVisible) {
@@ -315,7 +315,7 @@ class ReconstructionMultipleUploadComponent extends Component {
       isToBottom,
       toBottomArr,
       bottomNumber,
-      isShow
+      isShow,
     } = this.props;
     const { index_tip, tableVisible } = this.state;
     return (
@@ -332,7 +332,7 @@ class ReconstructionMultipleUploadComponent extends Component {
                   ? {
                       height: "84px",
                       marginTop: `${bottomNumber}px`,
-                      display: isShow ? "block" : "none"
+                      display: isShow ? "block" : "none",
                     }
                   : { height: "84px" }
               }
@@ -343,7 +343,7 @@ class ReconstructionMultipleUploadComponent extends Component {
                   className="subtitle"
                   style={{
                     fontWeight: "normal",
-                    marginBottom: "10px"
+                    marginBottom: "10px",
                   }}
                 >
                   {item}
@@ -375,7 +375,7 @@ class ReconstructionMultipleUploadComponent extends Component {
                       this.state[
                         `isFontweight${index >= 1 ? index + 1 : ""}`
                       ] && {
-                        color: "black"
+                        color: "black",
                       }
                     }
                   />
@@ -414,14 +414,14 @@ class ReconstructionMultipleUploadComponent extends Component {
                           height: "32px",
                           lineHeight: "32px",
                           textAlign: "center",
-                          width: 35
+                          width: 35,
                         }}
                       >
                         <IconFont
                           icon="icon-delete"
                           style={{
                             fontSize: "18px",
-                            cursor: "pointer"
+                            cursor: "pointer",
                           }}
                         />
                       </div>
@@ -490,7 +490,7 @@ class ReconstructionMultipleUploadComponent extends Component {
                         toBottomArr &&
                         toBottomArr.indexOf(index) !== -1
                           ? {
-                              cursor: "not-allowed"
+                              cursor: "not-allowed",
                             }
                           : {}
                       }
@@ -534,7 +534,7 @@ class ReconstructionMultipleUploadComponent extends Component {
                         toBottomArr &&
                         toBottomArr.indexOf(index) !== -1
                           ? {
-                              cursor: "not-allowed"
+                              cursor: "not-allowed",
                             }
                           : {}
                       }
@@ -651,7 +651,7 @@ class ReconstructionMultipleUploadComponent extends Component {
               ? {
                   position: "absolute",
                   top: "260px",
-                  left: "170px"
+                  left: "170px",
                 }
               : {}
           }
