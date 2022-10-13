@@ -354,75 +354,6 @@ export default class DiffVenn extends Component {
       });
   };
 
-  // 更新
-  updateFn = () => {
-    const { project_id } = this.state;
-    if (!project_id) return;
-    let params = this.saveArg();
-    handleFetchPut(cloudApi.DiffVenn, {
-      project_id: project_id,
-      plot_param: params,
-    })
-      .then(({ data }) => {
-        if (data.code === 2000) {
-          history.replace(location.pathname);
-        } else {
-          message.error(data.message);
-        }
-        this.setState(
-          {
-            loading: false,
-          },
-          () => {
-            if (data.code === 2000) {
-              sessionStorage.setItem("DiffVenn", JSON.stringify(this.state));
-            }
-          }
-        );
-      })
-      .catch((err) => {
-        this.setState({
-          updateState: 2,
-          loading: false,
-          updateTxt: "更新绘图",
-        });
-        message.error("更新失败！");
-      });
-  };
-  // 结果预览
-  resultPreview = (id) => {
-    handleFetchGet(`${cloudApi.DiffVenn}/${id}`)
-      .then(({ data }) => {
-        if (data.code === 2000) {
-          this.setState(
-            {
-              tab: 1,
-              tab1: 1,
-              project_id: id,
-              updateState: 2,
-              submitState: 1,
-              downloadUrl: {
-                ...data.plot_data,
-              },
-
-              ...data.param_data,
-              plotImg:
-                data.plot_data.png.preview + "?random=" + new Date().getTime(),
-            },
-            () => {
-              sessionStorage.setItem("DiffVenn", JSON.stringify(this.state));
-              this.drawFlower();
-            }
-          );
-        } else {
-          message.error(data.message);
-        }
-      })
-      .catch((err) => {
-        message.error("获取失败！");
-      });
-  };
-
   // 提交分析
   submitImg = () => {
     const { loading, inputFileList, tabChartKey } = this.state;
@@ -509,6 +440,73 @@ export default class DiffVenn extends Component {
           submitState: 0,
           loading: false,
         });
+      });
+  };
+
+  // 更新
+  updateFn = () => {
+    const { project_id } = this.state;
+    if (!project_id) return;
+    let params = this.saveArg();
+    handleFetchPut(cloudApi.DiffVenn, {
+      project_id: project_id,
+      plot_param: params,
+    })
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          history.replace(location.pathname);
+        } else {
+          message.error(data.message);
+        }
+        this.setState(
+          {
+            loading: false,
+          },
+          () => {
+            if (data.code === 2000) {
+              sessionStorage.setItem("DiffVenn", JSON.stringify(this.state));
+            }
+          }
+        );
+      })
+      .catch((err) => {
+        this.setState({
+          updateState: 2,
+          loading: false,
+          updateTxt: "更新绘图",
+        });
+        message.error("更新失败！");
+      });
+  };
+  // 结果预览
+  resultPreview = (id) => {
+    handleFetchGet(`${cloudApi.DiffVenn}/${id}`)
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          this.setState(
+            {
+              tab: 1,
+              project_id: id,
+              updateState: 2,
+              submitState: 1,
+              ...data.plot_param,
+              width: this.flowerEl.offsetWidth,
+              height: this.flowerEl.offsetHeight,
+
+              // plotImg:
+              //   data.plot_data.png.preview + "?random=" + new Date().getTime(),
+            },
+            () => {
+              sessionStorage.setItem("DiffVenn", JSON.stringify(this.state));
+              this.drawFlower();
+            }
+          );
+        } else {
+          message.error(data.message);
+        }
+      })
+      .catch((err) => {
+        message.error("获取失败！");
       });
   };
 
@@ -698,7 +696,7 @@ export default class DiffVenn extends Component {
           if (name === "sample_color") {
             labelColors[index] = `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 1)`;
             vennClass = { labelColors };
-          } else {
+          } else if (name === "sampleBg_color") {
             colors[index] = `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 1)`;
             vennClass = { colors };
           }
@@ -723,6 +721,55 @@ export default class DiffVenn extends Component {
     });
   };
 
+  // 绘图导出或打印文件
+  exportFile = (type) => {
+    const {
+      width,
+      height,
+      barCircle,
+      venn_data,
+      flower_data,
+      chartSet,
+      plot_mode,
+      tabChartKey,
+    } = this.state;
+    if (
+      (tabChartKey === "1" && !venn_data.length) ||
+      (tabChartKey === "2" && !flower_data.length) ||
+      (tabChartKey === "3" && !barCircle.length)
+    ) {
+      message.error("暂无数据！");
+      return;
+    }
+    if (tabChartKey === "2") {
+      if (type === "png") {
+        $("#venn-container-format-png").click();
+      } else {
+        $("#venn-container-format-svg").click();
+      }
+    } else {
+      let svg = document.querySelector(
+        `#${tabChartKey === "1" ? "svg" : "svg-express"}`
+      );
+      let xml = new XMLSerializer().serializeToString(svg);
+      handleFetchPostJson("transformer/svg", {
+        source: xml,
+        prefix: tabChartKey === "1" ? "1" : "3",
+        type: type,
+        size: [width, height],
+      })
+        .then((res) => {
+          if (res.data.errMsg === "ok") {
+            window.location.href = res.data.file_url;
+          } else {
+            message.error("下载失败！");
+          }
+        })
+        .catch((err) => {
+          message.error("下载失败！");
+        });
+    }
+  };
   selectChange = (value, name, type) => {
     console.log(value, name, type);
     let { flower_data, venn_data, barCircle, tabChartKey, selectArr, colors } =
@@ -767,16 +814,6 @@ export default class DiffVenn extends Component {
         }
       }
     );
-  };
-
-  // 下载
-  downloadButton = (type) => {
-    let { downloadUrl } = this.state;
-    if (!downloadUrl[type]) {
-      message.warning("暂无数据！");
-      return;
-    }
-    location.href = downloadUrl[type].down_url;
   };
 
   selectClick = (index) => {
@@ -850,6 +887,8 @@ export default class DiffVenn extends Component {
     const {
       tab,
       loading,
+      width,
+      height,
 
       plotImg,
       submitState,
@@ -2493,11 +2532,6 @@ export default class DiffVenn extends Component {
       sampleBg_color,
     } = this.state;
 
-    console.log(
-      storageFn("token") && updateState,
-      0 ? false : true,
-      storageFn("token") && updateState ? false : true
-    );
     return (
       <div className="plot diffVenn-page">
         <div className="plot-content">
@@ -2507,7 +2541,7 @@ export default class DiffVenn extends Component {
               helpBool={true}
               resultBool={true}
               downloadState={true}
-              downloadButton={this.downloadButton}
+              downloadButton={this.exportFile}
             />
             {/* <InteractionTabs /> */}
             <div className="tabs-box">

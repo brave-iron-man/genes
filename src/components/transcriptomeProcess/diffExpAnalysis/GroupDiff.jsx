@@ -2874,8 +2874,6 @@ class GroupDiff extends Component {
     );
   };
 
-  renameDraw = () => {};
-
   render() {
     let {
       chartSet,
