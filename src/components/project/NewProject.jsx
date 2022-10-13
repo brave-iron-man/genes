@@ -88,13 +88,15 @@ const supportArr =
     ? [
         { name: "多样性技术支持", value: "md_support" },
         { name: "转录组技术支持", value: "trans_support" },
-        { name: "基因组技术支持", value: "genome_support" }
+        { name: "基因组技术支持", value: "genome_support" },
+        { name: "单细胞空转组技术支持", value: "scell_support" }
       ]
     : [
         { name: "多样性测试技术支持", value: "mdexp_support" },
         { name: "开发测试技术支持", value: "test_support" },
         { name: "转录组测试技术支持", value: "trexp_support" },
-        { name: "基因组测试技术支持", value: "gexp_support" }
+        { name: "基因组测试技术支持", value: "gexp_support" },
+        { name: "单细胞空转组测试技术支持", value: "scexp_support" }
       ];
 const arr = [
   {
