@@ -249,13 +249,13 @@ export default class DiffVenn extends Component {
     selectArr: [],
     colors: [],
     labelColors: [],
-    show_node_label: "TRUE",
-    show_number_label: "TRUE",
-    show_center_label: "TRUE",
+    show_node_label: true,
+    show_number_label: true,
+    show_center_label: true,
   };
 
   componentDidMount() {
-    this.flowerEl = document.querySelector(".ant-tabs-tabpane-active");
+    this.container = document.querySelector(".ant-tabs-content");
     const { state } = this.props.location;
     if (state && state.project_id) {
       this.sampleFn("preview");
@@ -281,6 +281,8 @@ export default class DiffVenn extends Component {
     } else {
       this.sampleFn("default");
     }
+
+    $(window).bind("resize", this.resizeFn);
   }
   componentWillUnmount() {
     $(window).unbind("resize", this.resizeFn);
@@ -327,8 +329,8 @@ export default class DiffVenn extends Component {
               inputFileList: data.input.data_path,
               sample: selectArr[0],
               sampleBg: selectArr[0],
-              width: this.flowerEl.offsetWidth,
-              height: this.flowerEl.offsetHeight,
+              width: this.container.offsetWidth,
+              height: this.container.offsetHeight,
               flower_data: data.plot_data.flower_data,
               flower_center: data.plot_data.flower_center,
               venn_data: data.plot_data.venn_data,
@@ -490,8 +492,8 @@ export default class DiffVenn extends Component {
               updateState: 2,
               submitState: 1,
               ...data.plot_param,
-              width: this.flowerEl.offsetWidth,
-              height: this.flowerEl.offsetHeight,
+              width: this.container.offsetWidth,
+              height: this.container.offsetHeight,
 
               // plotImg:
               //   data.plot_data.png.preview + "?random=" + new Date().getTime(),
@@ -598,7 +600,7 @@ export default class DiffVenn extends Component {
       this.setState({}, () => {
         this.bindColpickMethods(
           "#color-button-classSet-sampleBg",
-          "classSet",
+          "chartSet",
           "sampleBg_color"
         );
       });
@@ -780,7 +782,8 @@ export default class DiffVenn extends Component {
       name === "show_number_label" ||
       name === "show_node_label"
     ) {
-      obj[name] = showTextReverse[value];
+      obj[name] = value;
+      // obj[name] = showTextReverse[value];
     } else if (name === "color_name2") {
       obj[name] = value;
       obj.colors = [...vennDiscreteColorSet[value]];
@@ -1034,6 +1037,9 @@ export default class DiffVenn extends Component {
       // labelSet,
       flower_data,
       flower_center,
+      show_node_label,
+      show_number_label,
+      show_center_label,
     } = this.state;
     if (!flower_data.length) return;
 
@@ -1120,7 +1126,7 @@ export default class DiffVenn extends Component {
           ? -parseInt(width / 12)
           : parseInt(width / 12);
       })
-      .attr("visibility", labelSelect[1].checked ? "visible" : "hidden")
+      .attr("visibility", show_number_label ? "visible" : "hidden")
       .attr("dy", 2);
 
     update
@@ -1150,7 +1156,7 @@ export default class DiffVenn extends Component {
           ? -parseInt(width / 9)
           : parseInt(width / 9);
       })
-      .attr("visibility", labelSelect[0].checked ? "visible" : "hidden")
+      .attr("visibility", show_node_label ? "visible" : "hidden")
       .attr("text-anchor", function (d, i) {
         let index = d3.select(this.parentNode).attr("index");
         let deg = (360 * index) / flower_data.length;
@@ -1215,7 +1221,7 @@ export default class DiffVenn extends Component {
           ? -parseInt(width / 12)
           : parseInt(width / 12);
       })
-      .attr("visibility", labelSelect[1].checked ? "visible" : "hidden")
+      .attr("visibility", show_number_label ? "visible" : "hidden")
       .attr("dy", 2);
     entered
       .append("text")
@@ -1242,7 +1248,7 @@ export default class DiffVenn extends Component {
           ? -parseInt(width / 9)
           : parseInt(width / 9);
       })
-      .attr("visibility", labelSelect[0].checked ? "visible" : "hidden")
+      .attr("visibility", show_node_label ? "visible" : "hidden")
       .attr("text-anchor", (d, i) => {
         let deg = (360 * i) / flower_data.length;
         return deg > 90 && deg <= 270 ? "end" : "start";
@@ -1262,7 +1268,7 @@ export default class DiffVenn extends Component {
       .attr("fill", center_color)
       .attr("fill-opacity", opacity)
       .attr("stroke", center_color)
-      .attr("visibility", labelSelect[2].checked ? "visible" : "hidden")
+      .attr("visibility", show_center_label ? "visible" : "hidden")
       .attr("stroke-opacity", 0.8);
 
     d3.select(".circle text")
@@ -1275,7 +1281,7 @@ export default class DiffVenn extends Component {
       .attr("fill", center_color1)
       .attr("text-anchor", "middle")
       .attr("dominant-baseline", "middle")
-      .attr("visibility", labelSelect[2].checked ? "visible" : "hidden")
+      .attr("visibility", show_center_label ? "visible" : "hidden")
       .attr("dy", 3);
     this.mouseFn();
     this.updateFn();
@@ -1417,6 +1423,8 @@ export default class DiffVenn extends Component {
       y_text_color,
       yAxisSet,
     } = this.state;
+    width = width - 50;
+    height = height - 50;
     this.themeFn();
     this.yAxisFn();
     this.xAxisFn();
@@ -1809,7 +1817,8 @@ export default class DiffVenn extends Component {
 
   // 底部左侧条形图
   leftBarFn = () => {
-    const { height, barSample, chartSet, chartBg } = this.state;
+    let { height, barSample, chartSet, chartBg } = this.state;
+    height = height - 50;
     d3.select(".v-g").attr(
       "transform",
       `translate(${padding.left + bottomWidthDis}, ${
@@ -1876,7 +1885,8 @@ export default class DiffVenn extends Component {
 
   // 底部间隔
   bottomBar = () => {
-    const { height, barSample } = this.state;
+    let { height, barSample } = this.state;
+    height = height - 50;
     d3.select(".bottom-rect").attr(
       "transform",
       `translate(0, ${
@@ -1929,7 +1939,8 @@ export default class DiffVenn extends Component {
 
   // 底部圆点
   bottomCircle = () => {
-    const { height, barSample, barCircle } = this.state;
+    let { height, barSample, barCircle } = this.state;
+    height = height - 50;
     d3.select(".circle-box").attr(
       "transform",
       `translate(0, ${
@@ -2038,7 +2049,8 @@ export default class DiffVenn extends Component {
 
   // 底部连线
   lineFn = () => {
-    const { height, barSample, barCircle, chartSet, dotBg } = this.state;
+    let { height, barSample, barCircle, chartSet, dotBg } = this.state;
+    height = height - 50;
     let lineUpdate = d3
       .select(".line-box")
       .attr(
@@ -2237,7 +2249,8 @@ export default class DiffVenn extends Component {
 
   // 底部圆点(高亮)
   bottomHighlightCircle = () => {
-    const { height, barSample, barCircle, chartSet, dotBg } = this.state;
+    let { height, barSample, barCircle, chartSet, dotBg } = this.state;
+    height = height - 50;
     d3.select(".circle-highlight-box").attr(
       "transform",
       `translate(0, ${
@@ -2405,27 +2418,21 @@ export default class DiffVenn extends Component {
   };
 
   resizeFn = () => {
-    const { venn_data, flower_data, barCircle, chartSet, plot_mode } =
-      this.state;
-    let winWidth = window.screen.width;
-    let centerWidth = winWidth - 790;
+    const { venn_data, flower_data, barCircle, tabChartKey } = this.state;
     this.setState({
       update: true,
-      width:
-        this.container.clientWidth > centerWidth
-          ? centerWidth
-          : this.container.clientWidth,
-      height: this.container.clientHeight - 20,
+      width: this.container.offsetWidth,
+      height: this.container.offsetHeight,
     });
     clearTimeout(this.timer);
     this.timer = setTimeout(() => {
       clearTimeout(this.timer);
       if (this.state.update) {
-        if (plot_mode === "flower" && flower_data.length) {
+        if (tabChartKey === "1" && flower_data.length) {
           this.flowerUpdate();
-        } else if (plot_mode === "venn" && venn_data.length) {
+        } else if (tabChartKey === "2" && venn_data.length) {
           this.vennFn();
-        } else if (plot_mode === "difference" && barCircle.length) {
+        } else if (tabChartKey === "3" && barCircle.length) {
           this.updateDraw();
         }
       }
@@ -2733,6 +2740,7 @@ export default class DiffVenn extends Component {
                         marginRight: 20,
                       }}
                     />
+
                     <MultiCheckedIconOtherComponent
                       labelName="图表类型"
                       iconArr={iconSelectedArr}
@@ -2741,7 +2749,8 @@ export default class DiffVenn extends Component {
                         display: "block",
                         width: 86,
                         minWidth: 86,
-                        marginRight: 10,
+                        marginRight: 7,
+                        marginTop: 10,
                       }}
                       iconStyle={{
                         fontSize: 34,
@@ -2759,6 +2768,27 @@ export default class DiffVenn extends Component {
                       }}
                       multiChange={(value, index) =>
                         this.selectChange(value, "displayMode")
+                      }
+                    />
+                    <SelectAndColorComponent
+                      colorId="color-button-classSet-sampleBg"
+                      selectArr={selectArr}
+                      colorBgValue={sampleBg_color}
+                      selectValue={sampleBg}
+                      labelName="组别颜色"
+                      selectCStyle={{
+                        marginTop: 20,
+                      }}
+                      selectBoxStyle={{
+                        marginLeft: 8,
+                      }}
+                      labelNameStyle={{
+                        paddingLeft: 5,
+                        marginRight: 28,
+                      }}
+                      colorType="bg"
+                      selectChange={(value) =>
+                        this.selectChange(value, "sampleBg")
                       }
                     />
                   </div>
@@ -2937,7 +2967,7 @@ export default class DiffVenn extends Component {
                     <SingleCheckbox
                       labelName="显示类别设置"
                       checkedName="显示"
-                      checked={showText[show_node_label]}
+                      checked={show_node_label}
                       labelNameStyle={{
                         marginRight: 20,
                       }}
@@ -2954,9 +2984,7 @@ export default class DiffVenn extends Component {
                         borderBottom: "1px solid rgba(0,0,0,0.1)",
                       }}
                       className={`${
-                        showText[show_node_label]
-                          ? "duffvenn-label-border"
-                          : " hide"
+                        show_node_label ? "duffvenn-label-border" : " hide"
                       }`}
                     >
                       <FontSizeComponent
@@ -3017,7 +3045,7 @@ export default class DiffVenn extends Component {
                     <SingleCheckbox
                       labelName="显示数值标签"
                       checkedName="显示"
-                      checked={showText[show_number_label]}
+                      checked={show_number_label}
                       labelNameStyle={{
                         marginRight: 20,
                       }}
@@ -3033,9 +3061,7 @@ export default class DiffVenn extends Component {
                       style={{
                         borderBottom: "1px solid rgba(0,0,0,0.1)",
                       }}
-                      className={`${
-                        showText[show_number_label] ? "" : " hide"
-                      }`}
+                      className={`${show_number_label ? "" : " hide"}`}
                     >
                       <FontSizeComponent
                         labeltitle="字体"
@@ -3095,7 +3121,7 @@ export default class DiffVenn extends Component {
                     <SingleCheckbox
                       labelName="显示中心标签"
                       checkedName="显示"
-                      checked={showText[show_center_label]}
+                      checked={show_center_label}
                       labelNameStyle={{
                         marginRight: 20,
                       }}
@@ -3107,11 +3133,7 @@ export default class DiffVenn extends Component {
                         this.selectChange(e.target.checked, "show_center_label")
                       }
                     />
-                    <div
-                      className={`${
-                        showText[show_center_label] ? "" : " hide"
-                      }`}
-                    >
+                    <div className={`${show_center_label ? "" : " hide"}`}>
                       <FontSizeComponent
                         labeltitle="字体"
                         sizeValue={center_size}
@@ -3176,7 +3198,7 @@ export default class DiffVenn extends Component {
                   key="classSet"
                   forceRender={true}
                   header={
-                    <TooltipComponent content="类别设置" status={updateState} />
+                    <TooltipComponent content="标签设置" status={updateState} />
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                   style={{
@@ -3221,7 +3243,7 @@ export default class DiffVenn extends Component {
                     colorBgValue={sample_color}
                     selectArr={selectArr}
                     selectValue={sample}
-                    labelName="颜色"
+                    labelName="字体颜色"
                     selectCStyle={{
                       marginTop: 20,
                     }}
@@ -3231,24 +3253,6 @@ export default class DiffVenn extends Component {
                     }}
                     colorType="bg"
                     selectChange={(value) => this.selectChange(value, "sample")}
-                  />
-                  <SelectAndColorComponent
-                    colorId="color-button-classSet-sampleBg"
-                    selectArr={selectArr}
-                    colorBgValue={sampleBg_color}
-                    selectValue={sampleBg}
-                    labelName="填充"
-                    selectCStyle={{
-                      marginTop: 20,
-                    }}
-                    labelNameStyle={{
-                      paddingLeft: 5,
-                      marginRight: 28,
-                    }}
-                    colorType="bg"
-                    selectChange={(value) =>
-                      this.selectChange(value, "sampleBg")
-                    }
                   />
                 </Panel>
                 <Panel

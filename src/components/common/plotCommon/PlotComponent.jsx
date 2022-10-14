@@ -4238,7 +4238,7 @@ class SelectAndColorComponent extends Component {
         >
           {labelName}
         </span>
-        <div style={{ display: "flex", marginLeft: 34, ...selectBoxStyle }}>
+        <div style={{ display: "flex", marginLeft: 6, ...selectBoxStyle }}>
           <Select
             {...value}
             style={{
@@ -4285,6 +4285,7 @@ class SelectAndColorComponent extends Component {
                 style={{
                   width: 30,
                   height: 20,
+                  border: "1px solid #ccc",
                   borderRadius: 4,
                   background: colorBgValue,
                   ...colorBgStyle,
