@@ -437,7 +437,7 @@ export default class DiffVenn extends Component {
         );
       })
       .catch((err) => {
-        message.error("提交失败！");
+        message.error("至少需要两个比较组别数据！");
         this.setState({
           submitState: 0,
           loading: false,

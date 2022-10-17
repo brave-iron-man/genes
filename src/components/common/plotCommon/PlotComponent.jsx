@@ -4089,6 +4089,12 @@ class UploadFileList extends Component {
         >
           {labelName}
         </div>
+        <div className="file-notes">
+          <IconFont icon="icon-notes" />
+          <span className="notes-txt">
+            上传文件之前，清空文件列表中的示例文件
+          </span>
+        </div>
         <div className="file-uploadList-box" style={{ ...boxStyle }}>
           {(upFileList || []).map((item, index) => (
             <li key={index}>
