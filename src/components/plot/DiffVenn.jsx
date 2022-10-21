@@ -2,23 +2,17 @@ import * as d3 from "d3";
 import $ from "jquery";
 import React, { Component } from "react";
 import { Collapse, Icon, message, Spin, Tabs } from "antd";
-import UpdateComponent from "../common/plotCommon/UpdateComponent";
-import { cloudPlotMsgSuccess } from "../../utils/utils";
-import ProjectSelectComponent from "../common/plotCommon/ProjectSelectComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import ReconstructionMultipleUploadComponent from "../common/plotCommon/ReconstructionMultipleUploadComponent";
-import TitleModalComponent from "../common/analysisCommon/TitleModalComponent";
 
 import {
   handleFetchGet,
   handleFetchPut,
   handleFetchPostJson,
 } from "../../request/request";
-import { storageFn, columnsData, fontSizeStaticArr } from "../../utils/utils";
+import { storageFn, fontSizeStaticArr } from "../../utils/utils";
 
 import cloudApi from "../../fetch/newCloudPlot";
-
-import SelectedIcon from "../common/analysisCommon/SelectedIconComponent";
 
 import {
   SelectNode,
@@ -31,25 +25,22 @@ import {
   CloudTitleComponent,
   CustomColorComponent,
   SelectBgComponent,
-  MultiCheckedIconOtherComponent,
   SliderIconComponent,
   FontSizeComponent,
+  SelectAndColorComponent,
+  MultiCheckedIconOtherComponent,
 } from "../common/plotCommon/PlotComponent";
 import {
-  flowerArr,
   valueRgbArr,
-  flowerColors,
-  RadioWordwrap,
   InputAddonComponent,
   SelectIconColumnStyle,
-  SelectIconColumnComponent,
   MultiCheckboxComponent,
 } from "../common/analysisCommon/FormComponent";
 import {
   discreteColors_first,
   discreateColorIconSpecies,
   discreateColorSpecies,
-  gradientColor_second,
+  vennDiscreteColorSet,
 } from "./../../utils/colorsSet";
 import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
 
@@ -59,14 +50,20 @@ import "../../utils/jvenn";
 import "./../../style/diffVenn.less";
 const { Panel } = Collapse;
 const { TabPane } = Tabs;
-let timerInput = null;
 
 const flowerPetalArr = ["5", "10", "15", "20", "30", "40", "50", "60", "70"];
+const chartStyle = {
+  0: "gridBool",
+  1: "numberBool",
+};
+
 const chartSet = {
   color_name1: "Classic", //图表颜色
   flowerWidth: "10", //花瓣宽度
   center_color: "rgb(241, 43, 11)", //中心颜色
   opacity: 0.5, //透明度填充
+
+  color_name2: "NPG",
 
   main_title: "",
   main_title_font: "Arial",
@@ -75,20 +72,6 @@ const chartSet = {
 
   displayMode: "classic",
   selected: [true, false],
-  iconSelectedArr: [
-    {
-      icon: "icon-g_venn_diagram",
-      iconActive: "icon-venn_diagram",
-      name: "经典韦恩图",
-      disabled: false,
-    },
-    {
-      icon: "icon-g_sawtooth",
-      iconActive: "icon-sawtooth",
-      name: "齿轮韦恩图",
-      disabled: false,
-    },
-  ],
   chartBg: "#53a9ff",
   dotBg: "#FF8600",
   checkedArr: [
@@ -143,8 +126,8 @@ const classSet = {
   size: "13",
   sample: "",
   sampleBg: "",
-  sample_color: valueRgbArr.first_color[0],
-  sampleBg_color: valueRgbArr.first_color[0],
+  sample_color: "",
+  sampleBg_color: "",
 };
 
 const labelSet = {
@@ -209,13 +192,36 @@ const padding = {
   left: 20,
   right: 20,
 };
+const showText = {
+  TRUE: true,
+  FALSE: false,
+};
+
+const showTextReverse = {
+  true: "TRUE",
+  false: "FALSE",
+};
+
+const iconSelectedArr = [
+  {
+    icon: "icon-g_venn_diagram",
+    iconActive: "icon-venn_diagram",
+    value: "classic",
+    title: "经典韦恩图",
+  },
+  {
+    icon: "icon-g_sawtooth",
+    iconActive: "icon-sawtooth",
+    value: "edwards",
+    title: "齿轮韦恩图",
+  },
+];
+
 const nameObj = {
   venn: "venn_data",
   flower: "flower_data",
   difference: "barSample",
 };
-const long_chapter = "5_diffExp/5.6_venn";
-const chapter = "venn";
 
 export default class DiffVenn extends Component {
   state = {
@@ -226,6 +232,8 @@ export default class DiffVenn extends Component {
     columns: [],
     dataSource: [],
     upFileList: [],
+    inputFileList: [],
+    downloadUrl: {},
 
     tabChartKey: "1",
 
@@ -233,18 +241,21 @@ export default class DiffVenn extends Component {
     ...chartSet,
     ...classSet,
     ...themeSet,
-    xAxisSet: {
-      ...xAxisSet,
-    },
-    yAxisSet: {
-      ...yAxisSet,
-    },
+
+    ...xAxisSet,
+
+    ...yAxisSet,
+
+    selectArr: [],
     colors: [],
     labelColors: [],
+    show_node_label: true,
+    show_number_label: true,
+    show_center_label: true,
   };
 
   componentDidMount() {
-    this.flowerEl = document.querySelector(".ant-tabs-tabpane-active");
+    this.container = document.querySelector(".ant-tabs-content");
     const { state } = this.props.location;
     if (state && state.project_id) {
       this.sampleFn("preview");
@@ -253,17 +264,30 @@ export default class DiffVenn extends Component {
         project_id: state.project_id,
       });
     } else if (sessionStorage.getItem("DiffVenn")) {
-      this.setState({
-        ...JSON.parse(sessionStorage.getItem("DiffVenn")),
-      });
+      this.setState(
+        {
+          ...JSON.parse(sessionStorage.getItem("DiffVenn")),
+        },
+        () => {
+          if (this.state.tabChartKey === "1") {
+            this.drawFlower();
+          } else if (this.state.tabChartKey === "2") {
+            this.vennFn();
+          } else {
+            this.originDraw();
+          }
+        }
+      );
     } else {
       this.sampleFn("default");
     }
+
+    $(window).bind("resize", this.resizeFn);
   }
   componentWillUnmount() {
     $(window).unbind("resize", this.resizeFn);
     clearTimeout(this.timer);
-    PubSub.unsubscribe(this.groupDiffPubSub);
+    sessionStorage.removeItem("DiffVenn");
   }
 
   // 示例接口
@@ -273,19 +297,48 @@ export default class DiffVenn extends Component {
         if (data.code === 2000) {
           let obj = {};
           if (type === "default") {
-            // const tableObj = columnsData(data.spec_data);
+            let selectArr = [];
+            data.plot_data.venn_data.forEach((item) => {
+              selectArr.push(item.name);
+            });
+            let barCircle = [];
+            data.plot_data.barCircle.forEach((item, index) => {
+              barCircle.push({
+                value: item.value,
+                circle: [],
+              });
+              item.circle.forEach((val, i) => {
+                barCircle[index].circle[i] = {
+                  childrenIndex: i,
+                  index,
+                  subValue: val,
+                };
+              });
+            });
+            let upFileList = [];
+            var arr = data.input.data_path;
+            for (var item of arr) {
+              let fileShow = item.split("/");
+              upFileList.push(fileShow.slice(-1).toString());
+            }
+
             obj = {
-              // columns: tableObj.columns,
-              // dataSource: tableObj.data,
-              width: this.flowerEl.offsetWidth,
-              height: this.flowerEl.offsetHeight,
+              barCircle,
+              selectArr,
+              upFileList,
+              inputFileList: data.input.data_path,
+              sample: selectArr[0],
+              sampleBg: selectArr[0],
+              width: this.container.offsetWidth,
+              height: this.container.offsetHeight,
               flower_data: data.plot_data.flower_data,
               flower_center: data.plot_data.flower_center,
               venn_data: data.plot_data.venn_data,
-              barCircle: data.plot_data.barCircle,
               barSample: data.plot_data.barSample,
-              colors: [...valueRgbArr.first_color],
-              labelColors: [...valueRgbArr.first_color],
+              sample_color: vennDiscreteColorSet.AAAS[0],
+              sampleBg_color: vennDiscreteColorSet.AAAS[0],
+              colors: [...vennDiscreteColorSet.AAAS],
+              labelColors: [...vennDiscreteColorSet.AAAS],
             };
           }
           obj.submitState = 0;
@@ -300,6 +353,162 @@ export default class DiffVenn extends Component {
       })
       .catch((err) => {
         message.error("获取数据失败！");
+      });
+  };
+
+  // 提交分析
+  submitImg = () => {
+    const { loading, inputFileList, tabChartKey } = this.state;
+    if (loading) {
+      return;
+    } else if (!inputFileList.length) {
+      message.warning("请上传数据文件！");
+      return;
+    }
+
+    this.setState({
+      submitState: 2,
+    });
+    handleFetchPostJson(cloudApi.DiffVenn, {
+      input: inputFileList,
+      plot_param: {
+        ...this.saveArg(),
+      },
+    })
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          history.replace(location.pathname);
+          let obj = {};
+          let selectArr = [];
+          data.plot_data.venn_data.forEach((item) => {
+            selectArr.push(item.name);
+          });
+          let barCircle = [];
+          data.plot_data.barCircle.forEach((item, index) => {
+            barCircle.push({
+              value: item.value,
+              circle: [],
+            });
+            item.circle.forEach((val, i) => {
+              barCircle[index].circle[i] = {
+                childrenIndex: i,
+                index,
+                subValue: val,
+              };
+            });
+          });
+
+          obj = {
+            barCircle,
+            selectArr,
+            updateState: 2,
+            flower_data: data.plot_data.flower_data,
+            flower_center: data.plot_data.flower_center,
+            venn_data: data.plot_data.venn_data,
+            barSample: data.plot_data.barSample,
+            submitState: 1,
+            tab: 1,
+            project_id: data.project_id,
+          };
+          this.setState(obj, () => {
+            if (data.code === 2000) {
+              if (tabChartKey === "1") {
+                this.flowerUpdate();
+              } else if (tabChartKey === "2") {
+                this.vennFn();
+              } else {
+                this.updateDraw();
+              }
+            }
+          });
+          message.success("绘图成功！");
+        } else {
+          message.error(data.message);
+        }
+        this.setState(
+          {
+            loading: false,
+          },
+          () => {
+            if (data.code === 2000) {
+              sessionStorage.setItem("DiffVenn", JSON.stringify(this.state));
+            }
+          }
+        );
+      })
+      .catch((err) => {
+        message.error("至少需要两个比较组别数据！");
+        this.setState({
+          submitState: 0,
+          loading: false,
+        });
+      });
+  };
+
+  // 更新
+  updateFn = () => {
+    const { project_id } = this.state;
+    if (!project_id) return;
+    let params = this.saveArg();
+    handleFetchPut(cloudApi.DiffVenn, {
+      project_id: project_id,
+      plot_param: params,
+    })
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          history.replace(location.pathname);
+        } else {
+          message.error(data.message);
+        }
+        this.setState(
+          {
+            loading: false,
+          },
+          () => {
+            if (data.code === 2000) {
+              sessionStorage.setItem("DiffVenn", JSON.stringify(this.state));
+            }
+          }
+        );
+      })
+      .catch((err) => {
+        this.setState({
+          updateState: 2,
+          loading: false,
+          updateTxt: "更新绘图",
+        });
+        message.error("更新失败！");
+      });
+  };
+  // 结果预览
+  resultPreview = (id) => {
+    handleFetchGet(`${cloudApi.DiffVenn}/${id}`)
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          this.setState(
+            {
+              tab: 1,
+              project_id: id,
+              updateState: 2,
+              submitState: 1,
+              ...data.plot_param,
+              width: this.container.offsetWidth,
+              height: this.container.offsetHeight,
+
+              // plotImg:
+              //   data.plot_data.png.preview + "?random=" + new Date().getTime(),
+            },
+            () => {
+              sessionStorage.setItem("DiffVenn", JSON.stringify(this.state));
+              this.drawFlower();
+            }
+          );
+        } else {
+          message.error(data.message);
+        }
+      })
+      .catch((err) => {
+        message.error("获取失败！");
       });
   };
 
@@ -324,6 +533,24 @@ export default class DiffVenn extends Component {
         );
       });
     }
+    if (key.includes("chartSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#chartSet-flower-chart-color",
+          "chartSet",
+          "chartBg"
+        );
+      });
+    }
+    if (key.includes("chartSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#chartSet-chart-dot-color",
+          "chartSet",
+          "dotBg"
+        );
+      });
+    }
     if (key.includes("subjectSet")) {
       this.setState({}, () => {
         this.bindColpickMethods(
@@ -333,43 +560,126 @@ export default class DiffVenn extends Component {
         );
       });
     }
+    if (key.includes("labelSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#chartSet-labelSet-color",
+          "labelSet",
+          "class_color"
+        );
+      });
+    }
+    if (key.includes("labelSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#chartSet-label-number-color",
+          "labelSet",
+          "number_color"
+        );
+      });
+    }
+    if (key.includes("labelSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#chartSet-label-centet-color1",
+          "labelSet",
+          "center_color1"
+        );
+      });
+    }
+    if (key.includes("classSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#color-button-classSet-sample",
+          "classSet",
+          "sample_color"
+        );
+      });
+    }
+    if (key.includes("classSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#color-button-classSet-sampleBg",
+          "chartSet",
+          "sampleBg_color"
+        );
+      });
+    }
+    if (key.includes("xSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#chartSet-x-title-color",
+          "xSet",
+          "x_title_color"
+        );
+      });
+    }
+    if (key.includes("xSet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods("#chartSet-xset-color", "xSet", "x_text_color");
+      });
+    }
+    if (key.includes("ySet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods(
+          "#chartSet-y-title-color",
+          "ySet",
+          "y_title_color"
+        );
+      });
+    }
+    if (key.includes("ySet")) {
+      this.setState({}, () => {
+        this.bindColpickMethods("#chartSet-yset-color", "ySet", "y_text_color");
+      });
+    }
   };
 
   // 图表样式
   checkboxChartChange = (value, index) => {
-    const { chartSet, barCircle } = this.state;
-    chartSet[chartStyle[index]] = value;
-    chartSet.checkedArr[index].checked = value;
-    this.setState({
-      chartSet,
-    });
-    if (!barCircle.length) return;
-    if (index) {
-      d3.selectAll(".bar-rect-g text").attr(
-        "visibility",
-        chartSet.numberBool ? "visible" : "hidden"
-      );
-    } else {
-      d3.selectAll(".bar-xaxis-grid").attr(
-        "visibility",
-        chartSet.gridBool ? "visible" : "hidden"
-      );
-      d3.selectAll(".bar-yaxis-grid").attr(
-        "visibility",
-        chartSet.gridBool ? "visible" : "hidden"
-      );
-    }
+    let obj = {};
+    const { barCircle, checkedArr } = this.state;
+    obj[chartStyle[index]] = value;
+    checkedArr[index].checked = value;
+    this.setState(
+      {
+        ...obj,
+        checkedArr,
+      },
+      () => {
+        if (!barCircle.length) return;
+        if (index) {
+          d3.selectAll(".bar-rect-g text").attr(
+            "visibility",
+            this.state.numberBool ? "visible" : "hidden"
+          );
+        } else {
+          d3.selectAll(".bar-xaxis-grid").attr(
+            "visibility",
+            this.state.gridBool ? "visible" : "hidden"
+          );
+          d3.selectAll(".bar-yaxis-grid").attr(
+            "visibility",
+            this.state.gridBool ? "visible" : "hidden"
+          );
+        }
+      }
+    );
   };
+
   bindColpickMethods = (type, obj_name, name) => {
     console.log(type, obj_name, name);
     const obj = this.state;
-    const {
+    let {
       selectArr,
       colors,
       labelColors,
+      sample,
+      sampleBg,
       venn_data,
       flower_data,
       barCircle,
+      tabChartKey,
     } = this.state;
     $(type).colpick({
       layout: "rgbhex",
@@ -380,19 +690,32 @@ export default class DiffVenn extends Component {
           message.warning("正在加载中，请稍后再试！");
           return;
         }
+        let vennClass = {};
+        if (this.state.tabChartKey === "2") {
+          let index = selectArr.indexOf(
+            name === "sample_color" ? this.state.sample : this.state.sampleBg
+          );
+          if (name === "sample_color") {
+            labelColors[index] = `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 1)`;
+            vennClass = { labelColors };
+          } else if (name === "sampleBg_color") {
+            colors[index] = `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 1)`;
+            vennClass = { colors };
+          }
+        }
         this.setState(
           {
+            ...vennClass,
             [name]: "#" + hex,
           },
           () => {
-            if (venn_data.length) {
+            if (venn_data.length && this.state.tabChartKey === "2") {
               this.vennFn();
-            } else if (flower_data.length) {
+            } else if (flower_data.length && this.state.tabChartKey === "1") {
               this.flowerUpdate();
+            } else if (barCircle.length && this.state.tabChartKey === "3") {
+              this.updateDraw();
             }
-            // else if (barCircle.length) {
-            //   this.updateDraw();
-            // }
           }
         );
         $(el).colpickHide();
@@ -400,88 +723,96 @@ export default class DiffVenn extends Component {
     });
   };
 
+  // 绘图导出或打印文件
+  exportFile = (type) => {
+    const {
+      width,
+      height,
+      barCircle,
+      venn_data,
+      flower_data,
+      chartSet,
+      plot_mode,
+      tabChartKey,
+    } = this.state;
+    if (
+      (tabChartKey === "1" && !venn_data.length) ||
+      (tabChartKey === "2" && !flower_data.length) ||
+      (tabChartKey === "3" && !barCircle.length)
+    ) {
+      message.error("暂无数据！");
+      return;
+    }
+    if (tabChartKey === "2") {
+      if (type === "png") {
+        $("#venn-container-format-png").click();
+      } else {
+        $("#venn-container-format-svg").click();
+      }
+    } else {
+      let svg = document.querySelector(
+        `#${tabChartKey === "1" ? "svg" : "svg-express"}`
+      );
+      let xml = new XMLSerializer().serializeToString(svg);
+      handleFetchPostJson("transformer/svg", {
+        source: xml,
+        prefix: tabChartKey === "1" ? "1" : "3",
+        type: type,
+        size: [width, height],
+      })
+        .then((res) => {
+          if (res.data.errMsg === "ok") {
+            window.location.href = res.data.file_url;
+          } else {
+            message.error("下载失败！");
+          }
+        })
+        .catch((err) => {
+          message.error("下载失败！");
+        });
+    }
+  };
   selectChange = (value, name, type) => {
     console.log(value, name, type);
-    let { flower_data } = this.state;
+    let { flower_data, venn_data, barCircle, tabChartKey, selectArr, colors } =
+      this.state;
     let obj = {};
+    if (
+      name === "show_center_label" ||
+      name === "show_number_label" ||
+      name === "show_node_label"
+    ) {
+      obj[name] = value;
+      // obj[name] = showTextReverse[value];
+    } else if (name === "color_name2") {
+      obj[name] = value;
+      obj.colors = [...vennDiscreteColorSet[value]];
+    } else if (name === "sample") {
+      let index = selectArr.indexOf(value);
+      obj = {
+        [name]: value,
+        sample_color: colors[index],
+      };
+    } else if (name === "sampleBg") {
+      let index = selectArr.indexOf(value);
+      obj = {
+        [name]: value,
+        sampleBg_color: colors[index],
+      };
+    } else {
+      obj[name] = value;
+    }
 
-    obj[name] = value;
-
-    // this.setState({
-    //   ...obj,
-    // });
     this.setState(
       {
         ...obj,
       },
       () => {
-        if (flower_data.length) {
+        if (flower_data.length && tabChartKey === "1") {
           this.flowerUpdate();
-        } else if (venn_data.length && plot_mode === "venn") {
+        } else if (venn_data.length && tabChartKey === "2") {
           this.vennFn();
-        }
-      }
-    );
-  };
-
-  selecteOtherChange = (value, type, obj_name, style) => {
-    const {
-      themeSet,
-      classSet,
-      xAxisSet,
-      yAxisSet,
-      venn_data,
-      flower_data,
-      barCircle,
-      plot_mode,
-    } = this.state;
-    if (obj_name === "themeSet") {
-      if (type === "font") {
-        themeSet["main_title_font"] = value;
-      } else {
-        themeSet["main_title_size"] = value;
-      }
-    } else if (obj_name === "classSet") {
-      if (type === "font") {
-        classSet["family"] = value;
-      } else {
-        classSet["size"] = value;
-      }
-    } else if (obj_name === "xAxisSet") {
-      style === "title"
-        ? type === "font"
-          ? (xAxisSet["x_title_font"] = value)
-          : (xAxisSet["x_title_size"] = value)
-        : style === "tag"
-        ? type === "font"
-          ? (xAxisSet["x_text_font"] = value)
-          : (xAxisSet["x_text_size"] = value)
-        : "";
-    } else {
-      style === "title"
-        ? type === "font"
-          ? (yAxisSet["y_title_font"] = value)
-          : (yAxisSet["y_title_size"] = value)
-        : style === "tag"
-        ? type === "font"
-          ? (yAxisSet["y_text_font"] = value)
-          : (yAxisSet["y_text_size"] = value)
-        : "";
-    }
-
-    this.setState(
-      {
-        themeSet,
-        classSet,
-        xAxisSet,
-        yAxisSet,
-      },
-      () => {
-        if (plot_mode === "venn" && venn_data.length) {
-          this.vennFn();
-        } else if (plot_mode === "flower" && flower_data.length) {
-          this.flowerUpdate();
-        } else if (barCircle.length) {
+        } else if (barCircle.length && tabChartKey === "3") {
           this.updateDraw();
         }
       }
@@ -518,21 +849,27 @@ export default class DiffVenn extends Component {
       if (index == 0) {
         let filePathArr = obj.file_save_path.split("/");
         let upFileList = [...this.state.upFileList];
+        let inputFileList = [...this.state.inputFileList];
         upFileList.push(filePathArr.slice(-1).toString());
+        inputFileList.push(obj.file_save_path);
         this.setState({
           //   dataSource: obj.data,
           //   columns: obj.columns,
           upFileList,
+          inputFileList,
         });
       }
     }
   };
 
   deleteClick = (index) => {
-    let delFilePathArr = this.state.upFileList;
-    delFilePathArr = delFilePathArr.splice(index, 1);
+    let upFileList = [...this.state.upFileList];
+    let inputFileList = [...this.state.inputFileList];
+    upFileList.splice(index, 1);
+    inputFileList.splice(index, 1);
     this.setState({
-      delFilePathArr,
+      upFileList,
+      inputFileList,
     });
   };
 
@@ -553,6 +890,8 @@ export default class DiffVenn extends Component {
     const {
       tab,
       loading,
+      width,
+      height,
 
       plotImg,
       submitState,
@@ -573,6 +912,9 @@ export default class DiffVenn extends Component {
 
       ...other
     } = this.state;
+    return {
+      ...other,
+    };
   };
 
   tabChange = (key) => {
@@ -588,6 +930,12 @@ export default class DiffVenn extends Component {
       }
     } else if (key === "2") {
       this.vennFn();
+    } else {
+      if (d3.select("#difference-container svg").empty()) {
+        this.originDraw();
+      } else {
+        this.updateDraw();
+      }
     }
   };
 
@@ -689,6 +1037,9 @@ export default class DiffVenn extends Component {
       // labelSet,
       flower_data,
       flower_center,
+      show_node_label,
+      show_number_label,
+      show_center_label,
     } = this.state;
     if (!flower_data.length) return;
 
@@ -775,7 +1126,7 @@ export default class DiffVenn extends Component {
           ? -parseInt(width / 12)
           : parseInt(width / 12);
       })
-      .attr("visibility", labelSelect[1].checked ? "visible" : "hidden")
+      .attr("visibility", show_number_label ? "visible" : "hidden")
       .attr("dy", 2);
 
     update
@@ -805,7 +1156,7 @@ export default class DiffVenn extends Component {
           ? -parseInt(width / 9)
           : parseInt(width / 9);
       })
-      .attr("visibility", labelSelect[0].checked ? "visible" : "hidden")
+      .attr("visibility", show_node_label ? "visible" : "hidden")
       .attr("text-anchor", function (d, i) {
         let index = d3.select(this.parentNode).attr("index");
         let deg = (360 * index) / flower_data.length;
@@ -870,7 +1221,7 @@ export default class DiffVenn extends Component {
           ? -parseInt(width / 12)
           : parseInt(width / 12);
       })
-      .attr("visibility", labelSelect[1].checked ? "visible" : "hidden")
+      .attr("visibility", show_number_label ? "visible" : "hidden")
       .attr("dy", 2);
     entered
       .append("text")
@@ -897,7 +1248,7 @@ export default class DiffVenn extends Component {
           ? -parseInt(width / 9)
           : parseInt(width / 9);
       })
-      .attr("visibility", labelSelect[0].checked ? "visible" : "hidden")
+      .attr("visibility", show_node_label ? "visible" : "hidden")
       .attr("text-anchor", (d, i) => {
         let deg = (360 * i) / flower_data.length;
         return deg > 90 && deg <= 270 ? "end" : "start";
@@ -917,22 +1268,23 @@ export default class DiffVenn extends Component {
       .attr("fill", center_color)
       .attr("fill-opacity", opacity)
       .attr("stroke", center_color)
-      .attr("visibility", labelSelect[2].checked ? "visible" : "hidden")
+      .attr("visibility", show_center_label ? "visible" : "hidden")
       .attr("stroke-opacity", 0.8);
 
     d3.select(".circle text")
       .text(flower_center)
       .transition()
-      .duration(1000)
+      .duration(300)
       .ease(d3.easeLinear)
       .attr("font-size", center_size)
       .attr("font-family", center_family)
       .attr("fill", center_color1)
       .attr("text-anchor", "middle")
       .attr("dominant-baseline", "middle")
-      .attr("visibility", labelSelect[2].checked ? "visible" : "hidden")
+      .attr("visibility", show_center_label ? "visible" : "hidden")
       .attr("dy", 3);
     this.mouseFn();
+    this.updateFn();
   };
 
   mouseFn = () => {
@@ -962,6 +1314,7 @@ export default class DiffVenn extends Component {
       // themeSet,
       colors,
       labelColors,
+      color_name2,
       venn_data,
       displayMode,
       main_title,
@@ -975,7 +1328,7 @@ export default class DiffVenn extends Component {
     var _this = this;
 
     $("#venn-container").jvenn({
-      displayMode: displayMode,
+      displayMode,
       displayStat: false,
       displaySwitch: false,
       shortNumber: false,
@@ -989,8 +1342,8 @@ export default class DiffVenn extends Component {
       classFontSize: size + "px",
       classFontFamily: family,
       exporting: true,
-      colors: colors,
-      labelColors: labelColors,
+      colors,
+      labelColors,
       series: venn_data,
       fnClickCallback: function () {
         var value = "";
@@ -1004,6 +1357,8 @@ export default class DiffVenn extends Component {
       },
     });
     $("#venn-container-module-export").css("visibility", "hidden");
+
+    this.updateFn();
   };
 
   // 绘制upset图
@@ -1060,8 +1415,16 @@ export default class DiffVenn extends Component {
       barSample,
 
       xAxisSet,
+      x_text_size,
+      x_text_font,
+      x_text_color,
+      y_text_size,
+      y_text_font,
+      y_text_color,
       yAxisSet,
     } = this.state;
+    width = width - 50;
+    height = height - 50;
     this.themeFn();
     this.yAxisFn();
     this.xAxisFn();
@@ -1089,19 +1452,21 @@ export default class DiffVenn extends Component {
       this.xTitleHeight -
       this.topHeight;
 
-    this.sampleFn();
+    this.sampleNameFn();
 
     this.rightWidth = parseInt(
       ((width - padding.left - padding.right - this.sampleWidth - topWidthDis) *
         barCircle.length) /
         (barCircle.length + barSample.length)
     );
+
     this.leftWidth =
       width - padding.left - padding.right - this.sampleWidth - this.rightWidth;
 
     let lMinX = d3.min(barSample, (d) => d.value);
     let lMaxX = d3.max(barSample, (d) => d.value);
     let lMedian = d3.median([0, lMaxX], (d) => d);
+
     this.vxScale = d3
       .scaleLinear()
       .domain([lMaxX, 0])
@@ -1226,18 +1591,20 @@ export default class DiffVenn extends Component {
       .attr("opacity", 1);
 
     d3.selectAll(".v-xaxis text")
-      .attr("font-size", xAxisSet.x_text_size)
-      .attr("font-family", xAxisSet.x_text_font)
-      .attr("fill", xAxisSet.x_text_color);
+      .attr("font-size", x_text_size)
+      .attr("font-family", x_text_font)
+      .attr("fill", x_text_color);
 
     d3.selectAll(".bar-yaxis text")
-      .attr("font-size", yAxisSet.y_text_size)
-      .attr("font-family", yAxisSet.y_text_font)
-      .attr("fill", yAxisSet.y_text_color);
+      .attr("font-size", y_text_size)
+      .attr("font-family", y_text_font)
+      .attr("fill", y_text_color);
+
+    this.updateFn();
   };
   // 网格线X轴、网格线Y轴
   gridXY = () => {
-    let { chartSet } = this.state;
+    let { chartSet, checkedArr } = this.state;
     d3.selectAll(".bar-xaxis-grid").remove();
     d3.selectAll(".bar-yaxis-grid").remove();
     // 网格线X轴
@@ -1250,7 +1617,7 @@ export default class DiffVenn extends Component {
       .attr("y2", -this.topHeight)
       .attr("stroke", "rgba(0, 0, 0, 0.2)")
       .attr("stroke-width", 1)
-      .attr("visibility", chartSet.checkedArr[0].checked ? "visible" : "hidden")
+      .attr("visibility", checkedArr[0].checked ? "visible" : "hidden")
       .style("stroke-dasharray", "5 5");
 
     // 网格线Y轴
@@ -1263,97 +1630,107 @@ export default class DiffVenn extends Component {
       .attr("y2", 0)
       .attr("stroke", "rgba(0, 0, 0, 0.2)")
       .attr("stroke-width", 1)
-      .attr("visibility", chartSet.checkedArr[0].checked ? "visible" : "hidden")
+      .attr("visibility", checkedArr[0].checked ? "visible" : "hidden")
       .style("stroke-dasharray", "5 5");
   };
 
   // 主标题
   themeFn = () => {
-    const { themeSet } = this.state;
+    const {
+      themeSet,
+      main_title,
+      main_title_size,
+      main_title_font,
+      main_title_color,
+    } = this.state;
     d3.select(".theme")
-      .text(themeSet.main_title)
+      .text(main_title)
       .attr("opacity", 0)
       .attr("text-anchor", "middle")
-      .attr("font-size", themeSet.main_title_size)
-      .attr("font-family", themeSet.main_title_font)
-      .attr("fill", themeSet.main_title_color);
+      .attr("font-size", main_title_size)
+      .attr("font-family", main_title_font)
+      .attr("fill", main_title_color);
 
     this.themeHeight = d3.select(".theme").node().getBBox().height;
   };
 
   // Y轴标题
   yAxisFn = () => {
-    const { yAxisSet } = this.state;
+    const { yAxisSet, y_title, y_title_size, y_title_color, y_title_font } =
+      this.state;
     d3.select(".y-title")
-      .text(yAxisSet.y_title)
+      .text(y_title)
       .attr("opaction", 0)
       .attr("dominant-baseline", "middle")
-      .attr("font-size", yAxisSet.y_title_size)
-      .attr("font-family", yAxisSet.y_title_font)
-      .attr("fill", yAxisSet.y_title_color);
+      .attr("font-size", y_title_size)
+      .attr("font-family", y_title_font)
+      .attr("fill", y_title_color);
 
     this.yTitleHeight = d3.select(".y-title").node().getBBox().height;
   };
 
   // X轴标题
   xAxisFn = () => {
-    const { xAxisSet } = this.state;
+    const { xAxisSet, x_title, x_title_size, x_title_font, x_title_color } =
+      this.state;
     d3.select(".x-title")
-      .text(xAxisSet.x_title)
+      .text(x_title)
       .attr("opacity", 0)
       .attr("text-anchor", "middle")
       .attr("dominant-baseline", "central")
-      .attr("font-size", xAxisSet.x_title_size)
-      .attr("font-family", xAxisSet.x_title_font)
-      .attr("fill", xAxisSet.x_title_color);
+      .attr("font-size", x_title_size)
+      .attr("font-family", x_title_font)
+      .attr("fill", x_title_color);
 
     this.xTitleHeight = d3.select(".x-title").node().getBBox().height + 10;
   };
+
   // 样品名称
-  // sampleFn = () => {
-  //   const { barSample, yAxisSet } = this.state;
-  //   let sampleUpdate = d3
-  //     .select(".sample-box")
-  //     .selectAll("text")
-  //     .data(barSample)
-  //     .text((d) => d.name)
-  //     .attr("y", (d, i) => {
-  //       return (
-  //         -(2 * i + 1) *
-  //         ((this.bottomHeight - bottomHeightDis) / barSample.length / 2)
-  //       );
-  //     })
-  //     .attr("dy", (this.bottomHeight - bottomHeightDis) / barSample.length / 2)
-  //     .attr("font-size", yAxisSet.y_title_size)
-  //     .attr("font-family", yAxisSet.y_title_font)
-  //     .attr("fill", yAxisSet.y_title_color)
-  //     .attr("dominant-baseline", "central");
+  sampleNameFn = () => {
+    const { barSample, yAxisSet, y_title_size, y_title_font, y_title_color } =
+      this.state;
+    let sampleUpdate = d3
+      .select(".sample-box")
+      .selectAll("text")
+      .data(barSample)
+      .text((d) => d.name)
+      .attr("y", (d, i) => {
+        return (
+          -(2 * i + 1) *
+          ((this.bottomHeight - bottomHeightDis) / barSample.length / 2)
+        );
+      })
+      .attr("dy", (this.bottomHeight - bottomHeightDis) / barSample.length / 2)
+      .attr("font-size", y_title_size)
+      .attr("font-family", y_title_font)
+      .attr("fill", y_title_color)
+      .attr("dominant-baseline", "central");
 
-  //   let sampleEnter = sampleUpdate.enter();
-  //   let sampleExit = sampleUpdate.exit();
-  //   sampleEnter
-  //     .append("text")
-  //     .attr("class", "text")
-  //     .text((d) => d.name)
-  //     .attr("y", (d, i) => {
-  //       return (
-  //         -(2 * i + 1) *
-  //         ((this.bottomHeight - bottomHeightDis) / barSample.length / 2)
-  //       );
-  //     })
-  //     .attr("dy", (this.bottomHeight - bottomHeightDis) / barSample.length / 2)
-  //     .attr("font-size", yAxisSet.y_title_size)
-  //     .attr("font-family", yAxisSet.y_title_font)
-  //     .attr("fill", yAxisSet.y_title_color)
-  //     .attr("dominant-baseline", "central");
-  //   sampleExit.remove();
+    let sampleEnter = sampleUpdate.enter();
+    let sampleExit = sampleUpdate.exit();
+    sampleEnter
+      .append("text")
+      .attr("class", "text")
+      .text((d) => d.name)
+      .attr("y", (d, i) => {
+        return (
+          -(2 * i + 1) *
+          ((this.bottomHeight - bottomHeightDis) / barSample.length / 2)
+        );
+      })
+      .attr("dy", (this.bottomHeight - bottomHeightDis) / barSample.length / 2)
+      .attr("font-size", y_title_size)
+      .attr("font-family", y_title_font)
+      .attr("fill", y_title_color)
+      .attr("dominant-baseline", "central");
+    sampleExit.remove();
 
-  //   this.sampleWidth = d3.select(".sample-box").node().getBBox().width;
-  // };
+    this.sampleWidth = d3.select(".sample-box").node().getBBox().width;
+  };
 
   // 上部柱状图
   topBar = () => {
-    const { barCircle, chartSet } = this.state;
+    const { barCircle, chartSet, chartBg, numberBool } = this.state;
     let barRectUpdate = d3
       .select(".bar-rect-box")
       .selectAll(".bar-rect-g")
@@ -1376,7 +1753,7 @@ export default class DiffVenn extends Component {
       .attr("height", (d) => {
         return this.topHeight - this.yScale(d.value);
       })
-      .attr("fill", chartSet.chartBg)
+      .attr("fill", chartBg)
       .attr("y", (d) => {
         return padding.top + this.themeHeight + axisDis + this.yScale(d.value);
       });
@@ -1390,7 +1767,7 @@ export default class DiffVenn extends Component {
       })
       .attr("font-size", 12)
       .attr("fill", "#666")
-      .attr("visibility", chartSet.numberBool ? "visible" : "hidden")
+      .attr("visibility", numberBool ? "visible" : "hidden")
       .attr("text-anchor", "middle")
       .attr("dominant-baseline", "ideographic");
 
@@ -1415,7 +1792,7 @@ export default class DiffVenn extends Component {
       .attr("height", (d) => {
         return this.topHeight - this.yScale(d.value);
       })
-      .attr("fill", chartSet.chartBg)
+      .attr("fill", chartBg)
       .attr("y", (d) => {
         return padding.top + this.themeHeight + axisDis + this.yScale(d.value);
       });
@@ -1431,7 +1808,7 @@ export default class DiffVenn extends Component {
       })
       .attr("fill", "#666")
       .attr("font-size", 12)
-      .attr("visibility", chartSet.numberBool ? "visible" : "hidden")
+      .attr("visibility", numberBool ? "visible" : "hidden")
       .attr("text-anchor", "middle")
       .attr("dominant-baseline", "ideographic");
 
@@ -1440,7 +1817,8 @@ export default class DiffVenn extends Component {
 
   // 底部左侧条形图
   leftBarFn = () => {
-    const { height, barSample, chartSet } = this.state;
+    let { height, barSample, chartSet, chartBg } = this.state;
+    height = height - 50;
     d3.select(".v-g").attr(
       "transform",
       `translate(${padding.left + bottomWidthDis}, ${
@@ -1466,7 +1844,7 @@ export default class DiffVenn extends Component {
       .attr("height", (d) => {
         return (this.bottomHeight - bottomHeightDis) / barSample.length / 2;
       })
-      .attr("fill", chartSet.chartBg)
+      .attr("fill", chartBg)
       .attr("x", (d) => {
         return this.vxScale(d.value);
       })
@@ -1491,7 +1869,7 @@ export default class DiffVenn extends Component {
       .attr("height", (d) => {
         return (this.bottomHeight - bottomHeightDis) / barSample.length / 2;
       })
-      .attr("fill", chartSet.chartBg)
+      .attr("fill", chartBg)
       .attr("x", (d) => {
         return this.vxScale(d.value);
       })
@@ -1507,7 +1885,8 @@ export default class DiffVenn extends Component {
 
   // 底部间隔
   bottomBar = () => {
-    const { height, barSample } = this.state;
+    let { height, barSample } = this.state;
+    height = height - 50;
     d3.select(".bottom-rect").attr(
       "transform",
       `translate(0, ${
@@ -1560,7 +1939,8 @@ export default class DiffVenn extends Component {
 
   // 底部圆点
   bottomCircle = () => {
-    const { height, barSample, barCircle } = this.state;
+    let { height, barSample, barCircle } = this.state;
+    height = height - 50;
     d3.select(".circle-box").attr(
       "transform",
       `translate(0, ${
@@ -1605,6 +1985,7 @@ export default class DiffVenn extends Component {
       });
     let circleEnter = circle.enter();
     let circleExit = circle.exit();
+
     circleEnter
       .append("circle")
       .attr("class", "circle")
@@ -1632,6 +2013,7 @@ export default class DiffVenn extends Component {
 
     let circleBoxEnter = circleBoxUpdate.enter();
     let circleBoxExit = circleBoxUpdate.exit();
+
     circleBoxEnter
       .append("g")
       .attr("class", "circle-column")
@@ -1667,7 +2049,8 @@ export default class DiffVenn extends Component {
 
   // 底部连线
   lineFn = () => {
-    const { height, barSample, barCircle, chartSet } = this.state;
+    let { height, barSample, barCircle, chartSet, dotBg } = this.state;
+    height = height - 50;
     let lineUpdate = d3
       .select(".line-box")
       .attr(
@@ -1758,7 +2141,7 @@ export default class DiffVenn extends Component {
         return arrAxis;
       })
       .attr("class", (d) => `line line-top${d.a1.index}`)
-      .attr("stroke", chartSet.dotBg)
+      .attr("stroke", dotBg)
       .attr("x1", (d) => d.a1.x)
       .attr("y1", (d) => d.a1.y)
       .attr("x2", (d) => d.a2.x)
@@ -1769,7 +2152,7 @@ export default class DiffVenn extends Component {
     lineChildEnter
       .append("line")
       .attr("class", (d) => `line line-top${d.a1.index}`)
-      .attr("stroke", chartSet.dotBg)
+      .attr("stroke", dotBg)
       .attr("x1", (d) => d.a1.x)
       .attr("y1", (d) => d.a1.y)
       .attr("x2", (d) => d.a2.x)
@@ -1855,7 +2238,7 @@ export default class DiffVenn extends Component {
       .enter()
       .append("line")
       .attr("class", (d) => `line line-top${d.a1.index}`)
-      .attr("stroke", chartSet.dotBg)
+      .attr("stroke", dotBg)
       .attr("x1", (d) => d.a1.x)
       .attr("y1", (d) => d.a1.y)
       .attr("x2", (d) => d.a2.x)
@@ -1866,7 +2249,8 @@ export default class DiffVenn extends Component {
 
   // 底部圆点(高亮)
   bottomHighlightCircle = () => {
-    const { height, barSample, barCircle, chartSet } = this.state;
+    let { height, barSample, barCircle, chartSet, dotBg } = this.state;
+    height = height - 50;
     d3.select(".circle-highlight-box").attr(
       "transform",
       `translate(0, ${
@@ -1894,7 +2278,7 @@ export default class DiffVenn extends Component {
         "class",
         (d) => `circle circle-top${d.index} circle-left${d.childrenIndex}`
       )
-      .attr("fill", chartSet.dotBg)
+      .attr("fill", dotBg)
       .attr("r", this.r)
       .attr("cx", (d) => {
         return (
@@ -1921,7 +2305,7 @@ export default class DiffVenn extends Component {
         "class",
         (d) => `circle circle-top${d.index} circle-left${d.childrenIndex}`
       )
-      .attr("fill", chartSet.dotBg)
+      .attr("fill", dotBg)
       .attr("r", this.r)
       .attr("cx", (d) => {
         return (
@@ -1954,7 +2338,7 @@ export default class DiffVenn extends Component {
         "class",
         (d, i) => `circle circle-top${d.index} circle-left${d.childrenIndex}`
       )
-      .attr("fill", chartSet.dotBg)
+      .attr("fill", dotBg)
       .attr("r", this.r)
       .attr("cx", (d) => {
         return (
@@ -2034,27 +2418,21 @@ export default class DiffVenn extends Component {
   };
 
   resizeFn = () => {
-    const { venn_data, flower_data, barCircle, chartSet, plot_mode } =
-      this.state;
-    let winWidth = window.screen.width;
-    let centerWidth = winWidth - 790;
+    const { venn_data, flower_data, barCircle, tabChartKey } = this.state;
     this.setState({
       update: true,
-      width:
-        this.container.clientWidth > centerWidth
-          ? centerWidth
-          : this.container.clientWidth,
-      height: this.container.clientHeight - 20,
+      width: this.container.offsetWidth,
+      height: this.container.offsetHeight,
     });
     clearTimeout(this.timer);
     this.timer = setTimeout(() => {
       clearTimeout(this.timer);
       if (this.state.update) {
-        if (plot_mode === "flower" && flower_data.length) {
+        if (tabChartKey === "1" && flower_data.length) {
           this.flowerUpdate();
-        } else if (plot_mode === "venn" && venn_data.length) {
+        } else if (tabChartKey === "2" && venn_data.length) {
           this.vennFn();
-        } else if (plot_mode === "difference" && barCircle.length) {
+        } else if (tabChartKey === "3" && barCircle.length) {
           this.updateDraw();
         }
       }
@@ -2065,10 +2443,25 @@ export default class DiffVenn extends Component {
   };
 
   inputChange = (value, name) => {
-    this.setState({
-      [name]: value,
-    });
+    let { flower_data, venn_data, barCircle, tabChartKey } = this.state;
+    let obj = {};
+    this.setState(
+      {
+        [name]: value,
+        ...obj,
+      },
+      () => {
+        if (flower_data.length && tabChartKey === "1") {
+          this.flowerUpdate();
+        } else if (venn_data.length && tabChartKey === "2") {
+          this.vennFn();
+        } else if (barCircle.length && tabChartKey === "3") {
+          this.updateDraw();
+        }
+      }
+    );
   };
+
   render() {
     const {
       tab,
@@ -2086,6 +2479,9 @@ export default class DiffVenn extends Component {
       upFileList,
 
       color_name1,
+      color_name2,
+
+      selectArr,
 
       chartColor,
       flowerWidth,
@@ -2095,7 +2491,54 @@ export default class DiffVenn extends Component {
       main_title_font,
       main_title_size,
       main_title_color,
+
+      show_node_label,
+      class_size,
+      class_family,
+      class_color,
+
+      show_number_label,
+      number_size,
+      number_family,
+      number_color,
+
+      show_center_label,
+      center_size,
+      center_family,
+      center_color1,
+
+      // heatmap_location,
+      displayMode,
+      size,
+      family,
+
+      chartBg,
+      dotBg,
+      checkedArr,
+
+      x_title,
+      x_title_font,
+      x_title_size,
+      x_text_size,
+      x_text_font,
+      x_text_rotate,
+      x_title_color,
+      x_text_color,
+
+      y_title,
+      y_title_font,
+      y_title_size,
+      y_text_size,
+      y_text_font,
+      y_title_color,
+      y_text_color,
+
+      sample,
+      sampleBg,
+      sample_color,
+      sampleBg_color,
     } = this.state;
+
     return (
       <div className="plot diffVenn-page">
         <div className="plot-content">
@@ -2105,11 +2548,15 @@ export default class DiffVenn extends Component {
               helpBool={true}
               resultBool={true}
               downloadState={true}
-              downloadButton={this.downloadButton}
+              downloadButton={this.exportFile}
             />
             {/* <InteractionTabs /> */}
             <div className="tabs-box">
-              <Tabs type="card" onChange={this.tabChange}>
+              <Tabs
+                type="card"
+                activeKey={tabChartKey}
+                onChange={this.tabChange}
+              >
                 <TabPane tab="花瓣图" key="1" forceRender={true}>
                   <div
                     id="flower-container"
@@ -2193,7 +2640,7 @@ export default class DiffVenn extends Component {
                   header={
                     <TooltipComponent content="图表设置" status={updateState} />
                   }
-                  //   disabled={storageFn("token") && updateState ? false : true}
+                  disabled={storageFn("token") && updateState ? false : true}
                   style={{
                     paddingTop: 0,
                   }}
@@ -2274,16 +2721,16 @@ export default class DiffVenn extends Component {
                     }`}
                   >
                     <SelectIconColumnStyle
-                      value={chartColor}
+                      value={color_name2}
                       labelName="图表颜色"
-                      colorsArr={discreateColorIconSpecies}
+                      colorsArr={discreteColors_first}
                       selectChartChange={(value) =>
-                        this.selectChange(value, "chartColor")
+                        this.selectChange(value, "color_name2")
                       }
                       selectBoxStyle={{
-                        marginTop: 0,
+                        marginTop: 5,
                         paddingLeft: 6,
-                        marginBottom: 25,
+                        marginBottom: 5,
                       }}
                       selectStyle={{
                         width: 210,
@@ -2293,19 +2740,57 @@ export default class DiffVenn extends Component {
                         marginRight: 20,
                       }}
                     />
-                    {/* <span
-                      className="form-label"
-                      style={{ verticalAlign: "super", paddingLeft: 6 }}
-                    >
-                      图表类型
-                    </span>
-                    <div className="form-element">
-                      <SelectedIcon
-                        selectClick={this.selectClick}
-                        selected={chartSet.selected}
-                        iconSelectedArr={chartSet.iconSelectedArr}
-                      />
-                    </div> */}
+
+                    <MultiCheckedIconOtherComponent
+                      labelName="图表类型"
+                      iconArr={iconSelectedArr}
+                      checkedValue={displayMode}
+                      labelNameStyle={{
+                        display: "block",
+                        width: 86,
+                        minWidth: 86,
+                        marginRight: 7,
+                        marginTop: 10,
+                      }}
+                      iconStyle={{
+                        fontSize: 34,
+                      }}
+                      iconContainerStyle={{
+                        marginBottom: 5,
+                        marginRight: 15,
+                        marginTop: 20,
+                      }}
+                      multiCheckedIconStyle={{
+                        paddingLeft: 5,
+                        marginTop: 0,
+                        marginBottom: 0,
+                        alignItems: "center",
+                      }}
+                      multiChange={(value, index) =>
+                        this.selectChange(value, "displayMode")
+                      }
+                    />
+                    <SelectAndColorComponent
+                      colorId="color-button-classSet-sampleBg"
+                      selectArr={selectArr}
+                      colorBgValue={sampleBg_color}
+                      selectValue={sampleBg}
+                      labelName="组别颜色"
+                      selectCStyle={{
+                        marginTop: 20,
+                      }}
+                      selectBoxStyle={{
+                        marginLeft: 8,
+                      }}
+                      labelNameStyle={{
+                        paddingLeft: 5,
+                        marginRight: 28,
+                      }}
+                      colorType="bg"
+                      selectChange={(value) =>
+                        this.selectChange(value, "sampleBg")
+                      }
+                    />
                   </div>
                   {/* upset图 */}
                   <div
@@ -2314,11 +2799,11 @@ export default class DiffVenn extends Component {
                     }`}
                   >
                     <CustomColorComponent
-                      colorBg={center_color}
+                      colorBg={chartBg}
                       labelName="图表颜色"
-                      colorClass="chartSet-flower-center-color"
+                      colorClass="chartSet-flower-chart-color"
                       customColorStyle={{
-                        marginTop: 25,
+                        marginTop: 5,
                         paddingLeft: 6,
                         marginBottom: 25,
                       }}
@@ -2334,9 +2819,9 @@ export default class DiffVenn extends Component {
                       }}
                     />
                     <CustomColorComponent
-                      colorBg={center_color}
+                      colorBg={dotBg}
                       labelName="点的颜色"
-                      colorClass="chartSet-flower-center-color"
+                      colorClass="chartSet-chart-dot-color"
                       customColorStyle={{
                         marginTop: 25,
                         paddingLeft: 6,
@@ -2355,7 +2840,7 @@ export default class DiffVenn extends Component {
                     />
                     <MultiCheckboxComponent
                       labelName="图表样式"
-                      checkedArr={chartSet.checkedArr}
+                      checkedArr={checkedArr}
                       checkboxChartChange={this.checkboxChartChange}
                       labelNameStyle={{ paddingLeft: 6 }}
                       checkedContainer={{ marginTop: 8 }}
@@ -2377,108 +2862,87 @@ export default class DiffVenn extends Component {
                       status={updateState}
                     />
                   }
-                  //   disabled={storageFn("token") && updateState ? false : true}
+                  disabled={storageFn("token") && updateState ? false : true}
                   style={{
                     paddingTop: 0,
                   }}
                 >
                   <div className="subtitle-txt-style">文本样式</div>
-                  {/* 花瓣图 */}
-                  <div
-                    className={`label-hide-set ${
-                      tabChartKey === "1" ? "" : "hide"
-                    }`}
-                  >
-                    <InputAddonComponent
-                      labelName="标题"
-                      value={main_title}
-                      inputAddonStyle={{
-                        paddingLeft: 5,
-                        marginTop: 5,
-                        marginBottom: 24,
-                      }}
-                      inputStyle={{
-                        width: 210,
-                        marginLeft: 5,
-                      }}
-                      labelNameStyle={{
-                        display: "block",
-                        width: 86,
-                      }}
-                      placeholder="请输入热图图例名称"
-                      onChange={(e) =>
-                        this.inputChange(e.target.value, "main_title")
-                      }
-                    />
+                  <InputAddonComponent
+                    labelName="标题"
+                    value={main_title}
+                    inputAddonStyle={{
+                      paddingLeft: 15,
+                      marginTop: 5,
+                      marginBottom: 24,
+                    }}
+                    inputStyle={{
+                      width: 210,
+                      marginLeft: 5,
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                    }}
+                    placeholder="请输入标题"
+                    onChange={(e) =>
+                      this.inputChange(e.target.value, "main_title")
+                    }
+                  />
 
-                    <FontSizeComponent
-                      labeltitle="字体"
-                      sizeValue={main_title_size}
-                      familyValue={main_title_font}
-                      familyArr={familyArr}
-                      sizeArr={fontSizeStaticArr}
-                      selectChange={(value, type) => {
-                        let font =
-                          type === "size"
-                            ? "main_title_size"
-                            : "main_title_font";
-                        this.selectChange(value, font, "subjectSet");
-                      }}
-                      fontStyle={{
-                        paddingLeft: 0,
-                        marginTop: 20,
-                      }}
-                      labelNameOtherStyle={{
-                        paddingLeft: 10,
-                        paddingTop: 4,
-                        display: "block",
-                        width: 70,
-                        marginRight: 10,
-                        marginLeft: -5,
-                      }}
-                      selectFontStyle={{
-                        marginLeft: 20,
-                        width: 135,
-                        marginRight: 10,
-                        marginBottom: 0,
-                      }}
-                      selectSizeStyle={{
-                        width: 65,
-                      }}
-                    />
-                    <CustomColorComponent
-                      colorBg={main_title_color}
-                      labelName="颜色"
-                      colorClass="chartSet-main-title-color"
-                      customColorStyle={{
-                        marginTop: 20,
-                        paddingLeft: 6,
-                        marginBottom: 5,
-                      }}
-                      labelNameStyle={{
-                        display: "block",
-                        width: 86,
-                        marginRight: 0,
-                      }}
-                      customTemplatStyle={{
-                        width: 210,
-                        marginLeft: 6,
-                        background: "#fff",
-                      }}
-                    />
-                  </div>
-                  {/* 韦恩图*/}
-                  <div
-                    className={`label-hide-set ${
-                      tabChartKey === "2" ? "" : "hide"
-                    }`}
-                  ></div>
-                  {/* upset图 */}
-                  <div
-                    className={`label-hide-set ${
-                      tabChartKey === "3" ? "" : "hide"
-                    }`}
-                  ></div>
+                  <FontSizeComponent
+                    labeltitle="字体"
+                    sizeValue={main_title_size}
+                    familyValue={main_title_font}
+                    familyArr={familyArr}
+                    sizeArr={fontSizeStaticArr}
+                    selectChange={(value, type) => {
+                      let font =
+                        type === "size" ? "main_title_size" : "main_title_font";
+                      this.selectChange(value, font, "subjectSet");
+                    }}
+                    fontStyle={{
+                      paddingLeft: 0,
+                      marginTop: 20,
+                    }}
+                    labelNameOtherStyle={{
+                      paddingLeft: 20,
+                      paddingTop: 4,
+                      display: "block",
+                      width: 70,
+                      marginRight: 20,
+                      marginLeft: -5,
+                    }}
+                    selectFontStyle={{
+                      marginLeft: 20,
+                      width: 135,
+                      marginRight: 10,
+                      marginBottom: 0,
+                    }}
+                    selectSizeStyle={{
+                      width: 65,
+                    }}
+                  />
+                  <CustomColorComponent
+                    colorBg={main_title_color}
+                    labelName="颜色"
+                    colorClass="chartSet-main-title-color"
+                    customColorStyle={{
+                      marginTop: 20,
+                      paddingLeft: 15,
+                      marginBottom: 5,
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 0,
+                    }}
+                    customTemplatStyle={{
+                      width: 210,
+                      marginLeft: 6,
+                      background: "#fff",
+                    }}
+                  />
                 </Panel>
                 <Panel
                   className={`header-new-location-set ${
@@ -2489,7 +2953,7 @@ export default class DiffVenn extends Component {
                   header={
                     <TooltipComponent content="标签设置" status={updateState} />
                   }
-                  //   disabled={storageFn("token") && updateState ? false : true}
+                  disabled={storageFn("token") && updateState ? false : true}
                   style={{
                     paddingTop: 0,
                   }}
@@ -2499,7 +2963,233 @@ export default class DiffVenn extends Component {
                     className={`label-hide-set ${
                       tabChartKey === "1" ? "" : "hide"
                     }`}
-                  ></div>
+                  >
+                    <SingleCheckbox
+                      labelName="显示类别设置"
+                      checkedName="显示"
+                      checked={show_node_label}
+                      labelNameStyle={{
+                        marginRight: 20,
+                      }}
+                      singleBoxStyle={{
+                        marginTop: 10,
+                        marginBottom: 15,
+                      }}
+                      checkedChange={(e) =>
+                        this.selectChange(e.target.checked, "show_node_label")
+                      }
+                    />
+                    <div
+                      style={{
+                        borderBottom: "1px solid rgba(0,0,0,0.1)",
+                      }}
+                      className={`${
+                        show_node_label ? "duffvenn-label-border" : " hide"
+                      }`}
+                    >
+                      <FontSizeComponent
+                        labeltitle="字体"
+                        sizeValue={class_size}
+                        familyValue={class_family}
+                        familyArr={familyArr}
+                        sizeArr={fontSizeStaticArr}
+                        selectChange={(value, type) => {
+                          let font =
+                            type === "size" ? "class_size" : "class_family";
+                          this.selectChange(value, font, "labelSet");
+                        }}
+                        fontStyle={{
+                          paddingLeft: 0,
+                          marginTop: 20,
+                        }}
+                        labelNameOtherStyle={{
+                          paddingLeft: 20,
+                          paddingTop: 4,
+                          display: "block",
+                          width: 70,
+                          marginRight: 10,
+                          marginLeft: -5,
+                        }}
+                        selectFontStyle={{
+                          marginLeft: 20,
+                          width: 135,
+                          marginRight: 10,
+                          marginBottom: 0,
+                        }}
+                        selectSizeStyle={{
+                          width: 65,
+                        }}
+                      />
+                      <CustomColorComponent
+                        colorBg={class_color}
+                        labelName="颜色"
+                        colorClass="chartSet-labelSet-color"
+                        customColorStyle={{
+                          marginTop: 20,
+                          paddingLeft: 6,
+                          marginBottom: 20,
+                        }}
+                        labelNameStyle={{
+                          display: "block",
+                          width: 86,
+                          marginRight: 0,
+                          padding: 10,
+                        }}
+                        customTemplatStyle={{
+                          width: 210,
+                          marginLeft: 6,
+                          background: "#fff",
+                        }}
+                      />
+                    </div>
+                    <SingleCheckbox
+                      labelName="显示数值标签"
+                      checkedName="显示"
+                      checked={show_number_label}
+                      labelNameStyle={{
+                        marginRight: 20,
+                      }}
+                      singleBoxStyle={{
+                        marginTop: 20,
+                        marginBottom: 15,
+                      }}
+                      checkedChange={(e) =>
+                        this.selectChange(e.target.checked, "show_number_label")
+                      }
+                    />
+                    <div
+                      style={{
+                        borderBottom: "1px solid rgba(0,0,0,0.1)",
+                      }}
+                      className={`${show_number_label ? "" : " hide"}`}
+                    >
+                      <FontSizeComponent
+                        labeltitle="字体"
+                        sizeValue={number_size}
+                        familyValue={number_family}
+                        familyArr={familyArr}
+                        sizeArr={fontSizeStaticArr}
+                        selectChange={(value, type) => {
+                          let font =
+                            type === "size" ? "number_size" : "number_family";
+                          this.selectChange(value, font, "labelSet");
+                        }}
+                        fontStyle={{
+                          paddingLeft: 0,
+                          marginTop: 20,
+                        }}
+                        labelNameOtherStyle={{
+                          paddingLeft: 20,
+                          paddingTop: 4,
+                          display: "block",
+                          width: 70,
+                          marginRight: 10,
+                          marginLeft: -5,
+                        }}
+                        selectFontStyle={{
+                          marginLeft: 20,
+                          width: 135,
+                          marginRight: 10,
+                          marginBottom: 0,
+                        }}
+                        selectSizeStyle={{
+                          width: 65,
+                        }}
+                      />
+                      <CustomColorComponent
+                        colorBg={number_color}
+                        labelName="颜色"
+                        colorClass="chartSet-label-number-color"
+                        customColorStyle={{
+                          marginTop: 20,
+                          paddingLeft: 6,
+                          marginBottom: 15,
+                        }}
+                        labelNameStyle={{
+                          display: "block",
+                          width: 86,
+                          marginRight: 0,
+                          padding: 10,
+                        }}
+                        customTemplatStyle={{
+                          width: 210,
+                          marginLeft: 6,
+                          background: "#fff",
+                        }}
+                      />
+                    </div>
+                    <SingleCheckbox
+                      labelName="显示中心标签"
+                      checkedName="显示"
+                      checked={show_center_label}
+                      labelNameStyle={{
+                        marginRight: 20,
+                      }}
+                      singleBoxStyle={{
+                        marginTop: 20,
+                        marginBottom: 15,
+                      }}
+                      checkedChange={(e) =>
+                        this.selectChange(e.target.checked, "show_center_label")
+                      }
+                    />
+                    <div className={`${show_center_label ? "" : " hide"}`}>
+                      <FontSizeComponent
+                        labeltitle="字体"
+                        sizeValue={center_size}
+                        familyValue={center_family}
+                        familyArr={familyArr}
+                        sizeArr={fontSizeStaticArr}
+                        selectChange={(value, type) => {
+                          let font =
+                            type === "size" ? "center_size" : "center_family";
+                          this.selectChange(value, font, "labelSet");
+                        }}
+                        fontStyle={{
+                          paddingLeft: 0,
+                          marginTop: 20,
+                        }}
+                        labelNameOtherStyle={{
+                          paddingLeft: 20,
+                          paddingTop: 4,
+                          display: "block",
+                          width: 70,
+                          marginRight: 10,
+                          marginLeft: -5,
+                        }}
+                        selectFontStyle={{
+                          marginLeft: 20,
+                          width: 135,
+                          marginRight: 10,
+                          marginBottom: 0,
+                        }}
+                        selectSizeStyle={{
+                          width: 65,
+                        }}
+                      />
+                      <CustomColorComponent
+                        colorBg={center_color1}
+                        labelName="颜色"
+                        colorClass="chartSet-label-centet-color1"
+                        customColorStyle={{
+                          marginTop: 20,
+                          paddingLeft: 6,
+                          marginBottom: 5,
+                        }}
+                        labelNameStyle={{
+                          display: "block",
+                          width: 86,
+                          marginRight: 0,
+                          padding: 10,
+                        }}
+                        customTemplatStyle={{
+                          width: 210,
+                          marginLeft: 6,
+                          background: "#fff",
+                        }}
+                      />
+                    </div>
+                  </div>
                 </Panel>
                 <Panel
                   className={`header-new-location-set ${
@@ -2508,13 +3198,63 @@ export default class DiffVenn extends Component {
                   key="classSet"
                   forceRender={true}
                   header={
-                    <TooltipComponent content="类别设置" status={updateState} />
+                    <TooltipComponent content="标签设置" status={updateState} />
                   }
-                  //   disabled={storageFn("token") && updateState ? false : true}
+                  disabled={storageFn("token") && updateState ? false : true}
                   style={{
                     paddingTop: 0,
                   }}
-                ></Panel>
+                >
+                  {/* 韦恩图 */}
+                  <FontSizeComponent
+                    labeltitle="字体"
+                    sizeValue={size}
+                    familyValue={family}
+                    familyArr={familyArr}
+                    sizeArr={fontSizeStaticArr}
+                    selectChange={(value, type) => {
+                      let font = type === "size" ? "size" : "family";
+                      this.selectChange(value, font, "classSet");
+                    }}
+                    fontStyle={{
+                      paddingLeft: 0,
+                      marginTop: 5,
+                    }}
+                    labelNameOtherStyle={{
+                      paddingLeft: 10,
+                      paddingTop: 4,
+                      display: "block",
+                      width: 70,
+                      marginRight: 10,
+                      marginLeft: -5,
+                    }}
+                    selectFontStyle={{
+                      marginLeft: 20,
+                      width: 135,
+                      marginRight: 10,
+                      marginBottom: 0,
+                    }}
+                    selectSizeStyle={{
+                      width: 65,
+                    }}
+                  />
+                  <SelectAndColorComponent
+                    colorId="color-button-classSet-sample"
+                    colorBgValue={sample_color}
+                    selectArr={selectArr}
+                    selectValue={sample}
+                    labelName="字体颜色"
+                    selectCStyle={{
+                      marginTop: 20,
+                    }}
+                    labelNameStyle={{
+                      paddingLeft: 5,
+                      marginRight: 28,
+                    }}
+                    colorType="bg"
+                    selectChange={(value) => this.selectChange(value, "sample")}
+                  />
+                </Panel>
                 <Panel
                   className={`header-new-location-set ${
                     tabChartKey === "3" ? "" : "hide"
@@ -2524,11 +3264,142 @@ export default class DiffVenn extends Component {
                   header={
                     <TooltipComponent content="X轴设置" status={updateState} />
                   }
-                  //   disabled={storageFn("token") && updateState ? false : true}
+                  disabled={storageFn("token") && updateState ? false : true}
                   style={{
                     paddingTop: 0,
                   }}
-                ></Panel>
+                >
+                  <div className="subtitle-txt-style">标题样式</div>
+                  <InputAddonComponent
+                    labelName="标题"
+                    value={x_title}
+                    inputAddonStyle={{
+                      paddingLeft: 10,
+                      marginTop: 5,
+                      marginBottom: 24,
+                    }}
+                    inputStyle={{
+                      width: 210,
+                      marginLeft: 5,
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                    }}
+                    placeholder="请输入标题"
+                    onChange={(e) =>
+                      this.inputChange(e.target.value, "x_title")
+                    }
+                  />
+
+                  <FontSizeComponent
+                    labeltitle="字体"
+                    sizeValue={x_title_size}
+                    familyValue={x_title_font}
+                    familyArr={familyArr}
+                    sizeArr={fontSizeStaticArr}
+                    selectChange={(value, type) => {
+                      let font =
+                        type === "size" ? "x_title_size" : "x_title_font";
+                      this.selectChange(value, font, "xSet");
+                    }}
+                    fontStyle={{
+                      paddingLeft: 0,
+                      marginTop: 20,
+                    }}
+                    labelNameOtherStyle={{
+                      paddingLeft: 15,
+                      paddingTop: 4,
+                      display: "block",
+                      width: 70,
+                      marginRight: 15,
+                      marginLeft: -5,
+                    }}
+                    selectFontStyle={{
+                      marginLeft: 20,
+                      width: 135,
+                      marginRight: 10,
+                      marginBottom: 0,
+                    }}
+                    selectSizeStyle={{
+                      width: 65,
+                    }}
+                  />
+                  <CustomColorComponent
+                    colorBg={x_title_color}
+                    labelName="颜色"
+                    colorClass="chartSet-x-title-color"
+                    customColorStyle={{
+                      marginTop: 20,
+                      paddingLeft: 10,
+                      marginBottom: 25,
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 0,
+                    }}
+                    customTemplatStyle={{
+                      width: 210,
+                      marginLeft: 6,
+                      background: "#fff",
+                    }}
+                  />
+                  <div className="subtitle-txt-style">标签样式</div>
+                  <FontSizeComponent
+                    labeltitle="字体"
+                    sizeValue={x_text_size}
+                    familyValue={x_text_font}
+                    familyArr={familyArr}
+                    sizeArr={fontSizeStaticArr}
+                    selectChange={(value, type) => {
+                      let font =
+                        type === "size" ? "x_text_size" : "x_text_font";
+                      this.selectChange(value, font, "xSet");
+                    }}
+                    fontStyle={{
+                      paddingLeft: 5,
+                      marginTop: 20,
+                    }}
+                    labelNameOtherStyle={{
+                      paddingLeft: 10,
+                      paddingTop: 4,
+                      display: "block",
+                      width: 70,
+                      marginRight: 10,
+                      marginLeft: -5,
+                    }}
+                    selectFontStyle={{
+                      marginLeft: 20,
+                      width: 135,
+                      marginRight: 10,
+                      marginBottom: 0,
+                    }}
+                    selectSizeStyle={{
+                      width: 65,
+                    }}
+                  />
+                  <CustomColorComponent
+                    colorBg={x_text_color}
+                    labelName="颜色"
+                    colorClass="chartSet-xset-color"
+                    customColorStyle={{
+                      marginTop: 20,
+                      paddingLeft: 10,
+                      marginBottom: 5,
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 0,
+                    }}
+                    customTemplatStyle={{
+                      width: 210,
+                      marginLeft: 6,
+                      background: "#fff",
+                    }}
+                  />
+                </Panel>
                 <Panel
                   className={`header-new-location-set ${
                     tabChartKey === "3" ? "" : "hide"
@@ -2538,11 +3409,142 @@ export default class DiffVenn extends Component {
                   header={
                     <TooltipComponent content="Y轴设置" status={updateState} />
                   }
-                  //   disabled={storageFn("token") && updateState ? false : true}
+                  disabled={storageFn("token") && updateState ? false : true}
                   style={{
                     paddingTop: 0,
                   }}
-                ></Panel>
+                >
+                  <div className="subtitle-txt-style">标题样式</div>
+                  <InputAddonComponent
+                    labelName="标题"
+                    value={y_title}
+                    inputAddonStyle={{
+                      paddingLeft: 10,
+                      marginTop: 5,
+                      marginBottom: 24,
+                    }}
+                    inputStyle={{
+                      width: 210,
+                      marginLeft: 5,
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                    }}
+                    placeholder="请输入标题"
+                    onChange={(e) =>
+                      this.inputChange(e.target.value, "y_title")
+                    }
+                  />
+
+                  <FontSizeComponent
+                    labeltitle="字体"
+                    sizeValue={y_title_size}
+                    familyValue={y_title_font}
+                    familyArr={familyArr}
+                    sizeArr={fontSizeStaticArr}
+                    selectChange={(value, type) => {
+                      let font =
+                        type === "size" ? "y_title_size" : "y_title_font";
+                      this.selectChange(value, font, "ySet");
+                    }}
+                    fontStyle={{
+                      paddingLeft: 0,
+                      marginTop: 20,
+                    }}
+                    labelNameOtherStyle={{
+                      paddingLeft: 15,
+                      paddingTop: 4,
+                      display: "block",
+                      width: 70,
+                      marginRight: 15,
+                      marginLeft: -5,
+                    }}
+                    selectFontStyle={{
+                      marginLeft: 20,
+                      width: 135,
+                      marginRight: 10,
+                      marginBottom: 0,
+                    }}
+                    selectSizeStyle={{
+                      width: 65,
+                    }}
+                  />
+                  <CustomColorComponent
+                    colorBg={y_title_color}
+                    labelName="颜色"
+                    colorClass="chartSet-y-title-color"
+                    customColorStyle={{
+                      marginTop: 20,
+                      paddingLeft: 10,
+                      marginBottom: 25,
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 0,
+                    }}
+                    customTemplatStyle={{
+                      width: 210,
+                      marginLeft: 6,
+                      background: "#fff",
+                    }}
+                  />
+                  <div className="subtitle-txt-style">标签样式</div>
+                  <FontSizeComponent
+                    labeltitle="字体"
+                    sizeValue={y_text_size}
+                    familyValue={y_text_font}
+                    familyArr={familyArr}
+                    sizeArr={fontSizeStaticArr}
+                    selectChange={(value, type) => {
+                      let font =
+                        type === "size" ? "y_text_size" : "y_text_font";
+                      this.selectChange(value, font, "ySet");
+                    }}
+                    fontStyle={{
+                      paddingLeft: 5,
+                      marginTop: 20,
+                    }}
+                    labelNameOtherStyle={{
+                      paddingLeft: 10,
+                      paddingTop: 4,
+                      display: "block",
+                      width: 70,
+                      marginRight: 10,
+                      marginLeft: -5,
+                    }}
+                    selectFontStyle={{
+                      marginLeft: 20,
+                      width: 135,
+                      marginRight: 10,
+                      marginBottom: 0,
+                    }}
+                    selectSizeStyle={{
+                      width: 65,
+                    }}
+                  />
+                  <CustomColorComponent
+                    colorBg={y_text_color}
+                    labelName="颜色"
+                    colorClass="chartSet-yset-color"
+                    customColorStyle={{
+                      marginTop: 20,
+                      paddingLeft: 10,
+                      marginBottom: 5,
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 0,
+                    }}
+                    customTemplatStyle={{
+                      width: 210,
+                      marginLeft: 6,
+                      background: "#fff",
+                    }}
+                  />
+                </Panel>
               </Collapse>
             </AdjustmentContainer>
           </div>

@@ -4089,6 +4089,12 @@ class UploadFileList extends Component {
         >
           {labelName}
         </div>
+        <div className="file-notes">
+          <IconFont icon="icon-notes" />
+          <span className="notes-txt">
+            上传文件之前，清空文件列表中的示例文件
+          </span>
+        </div>
         <div className="file-uploadList-box" style={{ ...boxStyle }}>
           {(upFileList || []).map((item, index) => (
             <li key={index}>
@@ -4196,6 +4202,110 @@ class SliderIconComponent extends Component {
     );
   }
 }
+
+// 下拉框和颜色盘
+class SelectAndColorComponent extends Component {
+  render() {
+    const {
+      selectCStyle,
+      labelNameStyle,
+      labelName,
+      defaulBool,
+      selectValue,
+      selectChange,
+      disabled,
+      selectBoxStyle,
+      selectStyle,
+      selectArr,
+      colorStyle,
+      colorBgStyle,
+      colorBgValue,
+      colorImgStyle,
+      colorType,
+      colorDisabled,
+      colorId,
+    } = this.props;
+    const value = defaulBool
+      ? {
+          defaultValue: selectValue,
+        }
+      : {
+          value: selectValue,
+        };
+    return (
+      <div style={{ display: "flex", alignItems: "center", ...selectCStyle }}>
+        <span
+          style={{
+            fontFamily: "PingFang",
+            fontWeight: 500,
+            color: "rgba(0, 0, 0, 0.6)",
+            ...labelNameStyle,
+          }}
+        >
+          {labelName}
+        </span>
+        <div style={{ display: "flex", marginLeft: 6, ...selectBoxStyle }}>
+          <Select
+            {...value}
+            style={{
+              width: 135,
+              marginRight: 9,
+              fontWeight: "normal",
+              ...selectStyle,
+            }}
+            disabled={disabled}
+            onChange={selectChange}
+          >
+            {selectArr.map((item, index) => (
+              <Option
+                value={typeof item === "object" ? item.value : item}
+                key={typeof item === "object" ? item.value : item}
+              >
+                {typeof item === "object" ? item.name : item}
+              </Option>
+            ))}
+          </Select>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              width: 65,
+              height: 32,
+              border: "1px solid #d9d9d9",
+              borderRadius: 4,
+              cursor: "pointer",
+              pointerEvents: colorDisabled ? "none" : "auto",
+              ...colorStyle,
+            }}
+          >
+            {!colorType || colorType === "img" ? (
+              <img
+                id={colorId}
+                src={require("../../../image/color_template.png")}
+                style={{ colorImgStyle }}
+              />
+            ) : colorType === "bg" ? (
+              <div
+                id={colorId}
+                style={{
+                  width: 30,
+                  height: 20,
+                  border: "1px solid #ccc",
+                  borderRadius: 4,
+                  background: colorBgValue,
+                  ...colorBgStyle,
+                }}
+              ></div>
+            ) : (
+              ""
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+}
 export {
   MultiCheckedIconOtherComponent,
   MultiCheckedSvgIconComponent,
@@ -4249,4 +4359,5 @@ export {
   UploadFileList,
   SelectBgComponent,
   SliderIconComponent,
+  SelectAndColorComponent,
 };
