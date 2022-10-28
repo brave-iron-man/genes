@@ -362,15 +362,11 @@ class ReconstructionMultipleUploadComponent extends Component {
                       ] &&
                       this.props[
                         `plot_file_path${index >= 1 ? index + 1 : ""}`
-                      ] !== "."
-                        ? this.props[
-                            `plot_file_path${index >= 1 ? index + 1 : ""}`
-                          ].split("/")[
-                            this.props[
-                              `plot_file_path${index >= 1 ? index + 1 : ""}`
-                            ].split("/").length - 1
-                          ]
-                        : ""
+                      ].split("/")[
+                        this.props[
+                          `plot_file_path${index >= 1 ? index + 1 : ""}`
+                        ].split("/").length - 1
+                      ]
                     }
                     disabled={true}
                     placeholder="文件上传目录"
