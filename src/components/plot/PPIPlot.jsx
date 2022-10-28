@@ -367,6 +367,14 @@ class PPIPlot extends Component {
         [`columns${number}`]: obj.columns,
         [`plot_file_path${number}`]: obj.file_save_path
       });
+      if (index == 0) {
+        this.setState({
+          submitState: 0,
+          data2: [],
+          columns2: [],
+          plot_file_path2: "."
+        });
+      }
     }
   };
 
@@ -402,7 +410,7 @@ class PPIPlot extends Component {
   };
 
   clearFile = value => {
-    this.state[`plot_file_path${value > 0 && value + 1}`] = "";
+    this.state[`plot_file_path${value > 0 && value + 1}`] = ".";
     this.state[`columns${value > 0 && value + 1}`] = [];
     this.state[`data${value > 0 && value + 1}`] = [];
     this.forceUpdate();
