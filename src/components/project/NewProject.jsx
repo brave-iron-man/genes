@@ -65,9 +65,9 @@ const TextAreaComponent = props => {
           value={props.value}
           onChange={e => props.textarea(e, props.name)}
         />
-        <div className="npu-li-number">
+        {/* <div className="npu-li-number">
           {props.value ? props.value.length : 0} / 32
-        </div>
+        </div> */}
       </div>
     </Fragment>
   );
@@ -411,9 +411,9 @@ const NewProject = props => {
         setDescribe(e.target.value);
       }
     } else {
-      if (e.target.value.length <= 32) {
-        setInfo(e.target.value);
-      }
+      // if (e.target.value.length <= 32) {
+      setInfo(e.target.value);
+      // }
     }
   };
 
