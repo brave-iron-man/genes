@@ -1913,7 +1913,7 @@ class PrintPreview extends React.Component {
                       <p>
                         PERMANOVA (Permutational multivariate analysis of
                         variance)分析(McArdle and Anderson,
-                        2001)是基于置换检验的多元方差分析，它假设组内的样本比与组间的样本更相似。换句话说，它测试每个组的组内样本距离是否与组间的样本距离不同。通常使用R语言vegan包的adonis函数或adnois2函数调用该算法，因此有时也直接称为adonis分析。
+                        2001)是基于置换检验的多元方差分析，它假设组内的样本比与组间的样本更相似。换句话说，它测试每个组的组内样本距离是否与组间的样本距离不同。通常使用R语言vegan包的adonis函数或adonis2函数调用该算法，因此有时也直接称为adonis分析。
                       </p>
                       <p>
                         Anosim (Analysis of similarities)分析(Clarke, 1993;
@@ -1922,9 +1922,9 @@ class PrintPreview extends React.Component {
                         NMDS 相对应，适合与NMDS搭配使用。
                       </p>
                       <p>
-                        需要注意的是PERMANOVA分析(adnois)和anosim分析不仅对组间的分布的差异产生响应，它们也在一定程度上对离散效应产生响应，即该分析的显著性也可能来自组内样本距离的变化趋势在组间显著不同而导致(如需了解更多相关信息，请参考(Anderson
+                        需要注意的是PERMANOVA分析(adonis)和anosim分析不仅对组间的分布的差异产生响应，它们也在一定程度上对离散效应产生响应，即该分析的显著性也可能来自组内样本距离的变化趋势在组间显著不同而导致(如需了解更多相关信息，请参考(Anderson
                         and Walsh,
-                        2013))。而相比之下adnois对离散效应更不敏感，更加稳健，因此是差异检验的首选。
+                        2013))。而相比之下adonis对离散效应更不敏感，更加稳健，因此是差异检验的首选。
                       </p>
                       <p>
                         一方面我们可以通过观察排序图来判断PERMANOVA和anosim分析的显著性是否来自样本的组间差异分布。另一方面，我们也可以使用Permdisp(Permutation

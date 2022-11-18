@@ -90,7 +90,6 @@ class TableComponent extends React.Component {
           >
             <Table
               bordered={true}
-              pagination={false}
               columns={columns}
               dataSource={dataSource}
               rowKey={(record, index) => `tableKey${index}`}

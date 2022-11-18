@@ -154,6 +154,13 @@ const AnalysisRoutes = [
     key: "unicellularAnalysis",
     icon_symbol: "icon-unicellular",
     selected: false
+  },
+  {
+    path: "/metagenome",
+    name: "微生物宏基因组分析",
+    key: "metagenome",
+    icon_symbol: "icon-unicellular",
+    selected: false
   }
 ];
 
@@ -1107,15 +1114,15 @@ const TranscriptomeProcessRoutes = [
         key: "volcano",
         selected: false
       },
-      {
-        path: "/heatmap",
-        name: "聚类分析",
-        key: "heatmap",
-        selected: false
-      },
+      // {
+      //   path: "/heatmap",
+      //   name: "聚类分析",
+      //   key: "heatmap",
+      //   selected: false
+      // },
       {
         path: "/heatmapAnalysis",
-        name: "聚类分析(优化版)",
+        name: "聚类分析",
         key: "heatmapAnalysis",
         selected: false
       },

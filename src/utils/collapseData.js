@@ -293,7 +293,7 @@ export const adonisAnalysis_data = [
   {
     title: "功能简介",
     content:
-      "adnois有专门的模块(qiime diversity adnois)，它可以同时接受多个变量同时进行检验；adonis分析除了可接受分类变量，还可连续变量进行检验，当使用连续变量进行分析时，其同时效果等同于使用非欧式距离的db-rda或capscale分析。"
+      "adonis有专门的模块(qiime diversity adonis)，它可以同时接受多个变量同时进行检验；adonis分析除了可接受分类变量，还可连续变量进行检验，当使用连续变量进行分析时，其同时效果等同于使用非欧式距离的db-rda或capscale分析。"
   },
   {
     title: "图表注解",
