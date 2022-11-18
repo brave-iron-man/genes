@@ -47,6 +47,8 @@ const { TabPane } = Tabs;
 
 const CheckboxGroup = Checkbox.Group;
 
+const { TextArea } = Input;
+
 const downloadDefault = [
   {
     type: "png",
@@ -3657,7 +3659,7 @@ class EditEmailComponent extends Component {
       } else {
         inputValueErr = "";
       }
-    } else {
+    } else if (this.props.type === "user_company") {
       inputValueErr = value ? "" : "请输入客户单位";
     }
 
@@ -3670,7 +3672,7 @@ class EditEmailComponent extends Component {
   handleOkCancel = (value, type) => {
     let { inputValue, inputValueErr } = this.state;
     if (type === "ok" && (!inputValue || inputValueErr)) return;
-    this.props.callback(value, inputValue, this.props.type, type);
+    this.props.callback(value, inputValue, this.props.inputType, type);
     this.setState({
       inputValue: "",
       inputValueErr: "",
@@ -3679,7 +3681,7 @@ class EditEmailComponent extends Component {
   };
 
   render() {
-    let { title, placeholder, visible } = this.props;
+    let { title, placeholder, visible, type } = this.props;
     let { inputValue, inputValueErr } = this.state;
     return (
       <Modal
@@ -3691,11 +3693,21 @@ class EditEmailComponent extends Component {
         onOk={() => this.handleOkCancel(false, "ok")}
         onCancel={() => this.handleOkCancel(false, "cancel")}
       >
-        <Input
-          value={inputValue}
-          onChange={this.inputChange}
-          className="edit-email-input"
-        />
+        {type === "input" ? (
+          <Input
+            value={inputValue}
+            onChange={this.inputChange}
+            className="edit-email-input"
+          />
+        ) : (
+          <TextArea
+            value={inputValue}
+            onChange={this.inputChange}
+            className="edit-email-textarea"
+            placeholder={placeholder || "请输入内容"}
+          />
+        )}
+
         <div className="edit-email-err">{inputValueErr}</div>
       </Modal>
     );

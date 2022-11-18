@@ -246,8 +246,16 @@ const plainOptions = [
 
 const editTitleObj = {
   email: "修改邮箱",
-  user_company: "修改客户单位"
+  user_company: "修改客户单位",
+  tech_note: "修改技术备注"
 };
+
+const editInputObj = {
+  email: "input",
+  user_company: "input",
+  tech_note: "textarea"
+};
+
 // 导出数据转换
 const transformExcel = params => {
   if (!params || (params && !params.length)) return;
@@ -408,9 +416,7 @@ export default class TecMange extends Component {
               <Icon
                 type="edit"
                 onClick={() => this.editEmail(true, item, "user_company")}
-                className={`technical-manage-email ${
-                  item.is_supply ? "" : " hide"
-                }`}
+                className="technical-manage-email"
               />
             </span>
           ),
@@ -442,7 +448,18 @@ export default class TecMange extends Component {
             </span>
           ),
           operator_note: item.operator_note ? item.operator_note : "--",
-          tech_note: item.tech_note ? item.tech_note : "--",
+          tech_note: (
+            <span>
+              {item.tech_note ? item.tech_note : "--"}
+              <Icon
+                type="edit"
+                onClick={() => this.editEmail(true, item, "tech_note")}
+                className={`technical-manage-email ${
+                  item.is_supply ? "" : " hide"
+                }`}
+              />
+            </span>
+          ),
           operate: (
             <span>
               <Tooltip placement="top" title="选择文件">
@@ -575,10 +592,10 @@ export default class TecMange extends Component {
       page,
       page_size,
       order_fileds,
-      order_regulation
+      order_regulation,
+      editType
     } = this.state;
     let obj = {};
-    let requestObj = {};
     if (!subType) {
       obj.projectInfo = value;
     }
@@ -589,8 +606,7 @@ export default class TecMange extends Component {
     });
 
     if ((subType === "cancel" && !visible) || visible) return;
-    // if ((type === "cancel" && !visible) || type === "email") return;
-    requestObj = type === "email" ? { email: value } : { user_company: value };
+    let requestObj = { [editType]: value };
     handleFetchPostJson(api.update, {
       ...requestObj,
       username: this.state.projectInfo.project_user,
@@ -1121,7 +1137,8 @@ export default class TecMange extends Component {
           ) : null}
         </Fragment>
         <EditEmailComponent
-          type={editType}
+          type={editInputObj[editType]}
+          inputType={editType}
           value={projectInfo[editType]}
           visible={emailVisible}
           callback={this.editEmail}
