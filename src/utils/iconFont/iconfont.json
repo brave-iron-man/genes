@@ -6,6 +6,13 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "33036624",
+      "name": "metagenome",
+      "font_class": "metagenome",
+      "unicode": "e9a4",
+      "unicode_decimal": 59812
+    },
+    {
       "icon_id": "31585696",
       "name": "check_e",
       "font_class": "check_e",

@@ -7,8 +7,8 @@ import api from "../../fetch/fetch";
 import { history } from "../../App";
 import "../../style/overView";
 
-const list_name = ["微生物", "转录组", "BSA", "单细胞"];
-const list_key = ["MD", "TR", "BS", "SC"];
+const list_name = ["微生物", "转录组", "BSA", "单细胞", "宏基因"];
+const list_key = ["MD", "TR", "BS", "SC", "MG"];
 const api_obj = {
   MD: api.analysis_demo,
   TR: TR_api.trans_demo,

@@ -159,7 +159,7 @@ const AnalysisRoutes = [
     path: "/metagenome",
     name: "微生物宏基因组分析",
     key: "metagenome",
-    icon_symbol: "icon-unicellular",
+    icon_symbol: "icon-metagenome",
     selected: false
   }
 ];
