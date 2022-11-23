@@ -8,7 +8,7 @@ import { direct_obj } from "./OverView";
 import { handleFetchGet } from "../../request/request";
 import { storageFn } from "../../utils/utils";
 import "../../style/diversityAnalysis";
-const breadcrumb = ["BSA性状定位分析"];
+const breadcrumb = ["微生物宏基因组分析"];
 const { TabPane } = Tabs;
 // 结果示例
 const result = [
