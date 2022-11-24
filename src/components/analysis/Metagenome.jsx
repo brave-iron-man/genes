@@ -129,7 +129,9 @@ class Metagenome extends Component {
     // handleFetchGet(api.bsa_demo)
     //   .then(res => {
     //     if (res.data.code === 2000 && this.state.visible) {
-    //       history.push({
+    //
+    window.open(`${direct_obj.MG.url}`, "_blank");
+    // history.push({
     //         pathname: direct_obj.BS.url,
     //         state: {
     //           type: direct_obj.BS.type,

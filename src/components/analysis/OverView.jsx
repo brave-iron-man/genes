@@ -22,7 +22,8 @@ export const direct_obj = {
     type: "transcriptome"
   },
   BS: { url: "/bsaAnalysisProcess/bsaAnalysisOverview", type: "bsaAnalysis" },
-  SC: { url: "/scbrowser" }
+  SC: { url: "/scbrowser" },
+  MG: { url: "/metagenomeProcess/overview" }
 };
 
 class OverView extends Component {
