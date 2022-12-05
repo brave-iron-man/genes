@@ -155,13 +155,13 @@ const AnalysisRoutes = [
     icon_symbol: "icon-unicellular",
     selected: false,
   },
-  // {
-  //   path: "/metagenome",
-  //   name: "微生物宏基因组分析",
-  //   key: "metagenome",
-  //   icon_symbol: "icon-metagenome",
-  //   selected: false
-  // }
+  {
+    path: "/metagenome",
+    name: "微生物宏基因组分析",
+    key: "metagenome",
+    icon_symbol: "icon-metagenome",
+    selected: false,
+  },
 ];
 
 const BsaAnalysisProcessRouters = [
