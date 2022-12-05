@@ -117,6 +117,11 @@ const columns = [
     dataIndex: "email"
   },
   {
+    width: 230,
+    title: "客户单位",
+    dataIndex: "user_company"
+  },
+  {
     width: 150,
     title: "技术支持",
     dataIndex: "tech_support",
@@ -224,6 +229,7 @@ const plainOptions = [
   "项目名称",
   "用户名",
   "邮箱",
+  "客户单位",
   "技术支持",
   "创建时间",
   "审核时间",
@@ -237,6 +243,19 @@ const plainOptions = [
   "运营备注",
   "技术备注"
 ];
+
+const editTitleObj = {
+  email: "修改邮箱",
+  user_company: "修改客户单位",
+  tech_note: "修改技术备注"
+};
+
+const editInputObj = {
+  email: "input",
+  user_company: "input",
+  tech_note: "textarea"
+};
+
 // 导出数据转换
 const transformExcel = params => {
   if (!params || (params && !params.length)) return;
@@ -258,6 +277,7 @@ const transformExcel = params => {
         "project_name",
         "project_user",
         "email",
+        "user_company",
         "tech_support",
         "project_createtime",
         "check_time",
@@ -309,6 +329,7 @@ export default class TecMange extends Component {
     searchBtn: false,
     tableHeight: 300,
 
+    editType: "",
     projectInfo: {},
     emailVisible: false
   };
@@ -389,6 +410,16 @@ export default class TecMange extends Component {
               />
             </span>
           ),
+          user_company: (
+            <span>
+              {item.user_company}
+              <Icon
+                type="edit"
+                onClick={() => this.editEmail(true, item, "user_company")}
+                className="technical-manage-email"
+              />
+            </span>
+          ),
           tech_support: item.tech_support,
           project_createtime: item.project_createtime,
           check_time: item.check_time ? item.check_time : "--",
@@ -417,7 +448,18 @@ export default class TecMange extends Component {
             </span>
           ),
           operator_note: item.operator_note ? item.operator_note : "--",
-          tech_note: item.tech_note ? item.tech_note : "--",
+          tech_note: (
+            <span>
+              {item.tech_note ? item.tech_note : "--"}
+              <Icon
+                type="edit"
+                onClick={() => this.editEmail(true, item, "tech_note")}
+                className={`technical-manage-email ${
+                  item.is_supply ? "" : " hide"
+                }`}
+              />
+            </span>
+          ),
           operate: (
             <span>
               <Tooltip placement="top" title="选择文件">
@@ -542,7 +584,7 @@ export default class TecMange extends Component {
   };
 
   // 邮箱编辑
-  editEmail = (visible, value, type) => {
+  editEmail = (visible, value, type, subType) => {
     let {
       searchBtn,
       content,
@@ -550,20 +592,23 @@ export default class TecMange extends Component {
       page,
       page_size,
       order_fileds,
-      order_regulation
+      order_regulation,
+      editType
     } = this.state;
     let obj = {};
-    if (type === "email") {
+    if (!subType) {
       obj.projectInfo = value;
     }
     this.setState({
       ...obj,
+      editType: type,
       emailVisible: visible
     });
 
-    if ((type === "cancel" && !visible) || type === "email") return;
+    if ((subType === "cancel" && !visible) || visible) return;
+    let requestObj = { [editType]: value };
     handleFetchPostJson(api.update, {
-      email: value,
+      ...requestObj,
       username: this.state.projectInfo.project_user,
       project_id: this.state.projectInfo.project_id
     }).then(({ data }) => {
@@ -958,7 +1003,8 @@ export default class TecMange extends Component {
       product_class,
       tableHeight,
       projectInfo,
-      emailVisible
+      emailVisible,
+      editType
     } = this.state;
     return (
       <div className="analyse-project item-wrap-common" style={{ padding: 0 }}>
@@ -1091,9 +1137,12 @@ export default class TecMange extends Component {
           ) : null}
         </Fragment>
         <EditEmailComponent
-          value={projectInfo.email}
+          type={editInputObj[editType]}
+          inputType={editType}
+          value={projectInfo[editType]}
           visible={emailVisible}
           callback={this.editEmail}
+          title={editTitleObj[editType]}
         />
       </div>
     );

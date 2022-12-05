@@ -669,7 +669,7 @@ class HeatmapAnalysis extends Component {
       <div className="analysis-container">
         <TranscriptomeHeaderComponent
           firstTitle="表达差异分析"
-          secondTitle="聚类分析(优化版)"
+          secondTitle="聚类分析"
         />
         <div className="analysis-process-content">
           <div

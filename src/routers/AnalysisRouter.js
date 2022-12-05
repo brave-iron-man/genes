@@ -22,6 +22,10 @@ const AnyncOverView = asyncAnalysisComponent(() =>
   import("../components/analysis/OverView")
 );
 
+const AsyncMetagenome = asyncAnalysisComponent(() =>
+  import("../components/analysis/Metagenome")
+);
+
 class AnalysisRouter extends React.Component {
   render() {
     return (
@@ -52,6 +56,7 @@ class AnalysisRouter extends React.Component {
           component={AnyncUnicellularAnalysis}
         />
         <Route path="/analysis/overView" exact component={AnyncOverView} />
+        <Route path="/analysis/metagenome" exact component={AsyncMetagenome} />
       </Switch>
     );
   }
