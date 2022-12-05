@@ -447,8 +447,8 @@ export default class NetHeatmap extends Component {
               dataSource: dataObj.data,
               groupColumns: dataObj1.columns,
               groupDataSource: dataObj1.data,
-              plot_file_path: data.env_file.path,
-              plot_file_path1: data.spec_file.data_path,
+              plot_file_path: data.spec_file.path,
+              plot_file_path1: data.env_file.path,
               plotImg:
                 data.plot_data.png.preview + "?random=" + new Date().getTime(),
             },
