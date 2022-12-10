@@ -3,7 +3,7 @@ const backendRoutes = [
     path: "/overviewInfo",
     name: "信息总览",
     key: "overviewInfo",
-    selected: false
+    selected: false,
   },
   {
     path: "/personWrap",
@@ -14,21 +14,21 @@ const backendRoutes = [
         path: "/basicInfo",
         name: "基本信息",
         key: "basicInfo",
-        selected: false
+        selected: false,
       },
       {
         path: "/amendInfo",
         name: "修改信息",
         key: "amendInfo",
-        selected: false
+        selected: false,
       },
       {
         path: "/securitySetWrap",
         name: "安全设置",
         key: "securitySetWrap",
-        selected: false
-      }
-    ]
+        selected: false,
+      },
+    ],
   },
   {
     path: "/mailWrap",
@@ -39,15 +39,15 @@ const backendRoutes = [
         path: "/mail",
         name: "站内信",
         key: "mail",
-        selected: false
+        selected: false,
       },
       {
         path: "/feedbackList",
         name: "反馈列表",
         key: "feedbackList",
-        selected: false
-      }
-    ]
+        selected: false,
+      },
+    ],
   },
   {
     path: "/yunbei",
@@ -58,8 +58,8 @@ const backendRoutes = [
         path: "/yunbeiDetail",
         name: "云贝明细",
         key: "yunbeiDetail",
-        selected: false
-      }
+        selected: false,
+      },
       // {
       //   path: "/rechargeCenter",
       //   name: "充值中心",
@@ -72,8 +72,8 @@ const backendRoutes = [
       //   key: "rechargeDetail",
       //   selected: false
       // }
-    ]
-  }
+    ],
+  },
 ];
 const center = {
   path: "/center",
@@ -84,21 +84,21 @@ const center = {
       path: "/cloudplot",
       name: "云图汇",
       key: "cloudplot",
-      selected: false
+      selected: false,
     },
     {
       path: "/cloudanalysis",
       name: "云分析",
       key: "cloudanalysis",
-      selected: false
+      selected: false,
     },
     {
       path: "/cloudInstitute",
       name: "云学院",
       key: "cloudInstitute",
-      selected: false
-    }
-  ]
+      selected: false,
+    },
+  ],
 };
 
 const sourceMaterial = {
@@ -110,9 +110,9 @@ const sourceMaterial = {
       path: "/sourceMaterial",
       name: "上传图片",
       key: "sourceMaterial",
-      selected: false
-    }
-  ]
+      selected: false,
+    },
+  ],
 };
 
 // 这是管理员的backendRoutes
@@ -125,43 +125,43 @@ const AnalysisRoutes = [
     name: "产品总览",
     key: "overView",
     icon: "icon-p_overview",
-    selected: false
+    selected: false,
   },
   {
     path: "/diversityAnalysis",
     name: "微生物多样性分析",
     key: "diversityAnalysis",
     icon: "icon-microbio",
-    selected: false
+    selected: false,
   },
   {
     path: "/transcriptome",
     name: "真核有参转录组分析",
     key: "transcriptome",
     icon: "icon-transcription",
-    selected: false
+    selected: false,
   },
   {
     path: "/bsaAnalysis",
     name: "BSA性状定位分析",
     key: "bsaAnalysis",
     icon_symbol: "icon-BSA",
-    selected: false
+    selected: false,
   },
   {
     path: "/unicellularAnalysis",
     name: "单细胞浏览器",
     key: "unicellularAnalysis",
     icon_symbol: "icon-unicellular",
-    selected: false
+    selected: false,
   },
   {
     path: "/metagenome",
     name: "微生物宏基因组分析",
     key: "metagenome",
     icon_symbol: "icon-metagenome",
-    selected: false
-  }
+    selected: false,
+  },
 ];
 
 const BsaAnalysisProcessRouters = [
@@ -170,7 +170,7 @@ const BsaAnalysisProcessRouters = [
     name: "项目概况",
     key: "bsaAnalysisOverview",
     icon: "icon-project-overview",
-    selected: false
+    selected: false,
   },
   {
     path: "/dataProcessing",
@@ -182,39 +182,39 @@ const BsaAnalysisProcessRouters = [
         path: "/dataProcessingIntroduce",
         name: "分析介绍",
         key: "dataProcessingIntroduce",
-        selected: false
+        selected: false,
       },
       {
         path: "/dataSorting",
         name: "数据整理",
         key: "dataSorting",
-        selected: false
+        selected: false,
       },
       {
         path: "/dataFiltering",
         name: "数据过滤",
         key: "dataFiltering",
-        selected: false
+        selected: false,
       },
       {
         path: "/baseMassDistribution",
         name: "碱基平均质量分布",
         key: "baseMassDistribution",
-        selected: false
+        selected: false,
       },
       {
         path: "/baseErrorRateDistribution",
         name: "碱基平均错误率分布",
         key: "baseErrorRateDistribution",
-        selected: false
+        selected: false,
       },
       {
         path: "/baseContentDistribution",
         name: "碱基含量分布",
         key: "baseContentDistribution",
-        selected: false
-      }
-    ]
+        selected: false,
+      },
+    ],
   },
   {
     path: "/comparativeAnalysis",
@@ -226,27 +226,27 @@ const BsaAnalysisProcessRouters = [
         path: "/comparativeAnalysisIntroduce",
         name: "分析介绍",
         key: "comparativeAnalysisIntroduce",
-        selected: false
+        selected: false,
       },
       {
         path: "/genomeSorting",
         name: "参考基因组整理",
         key: "genomeSorting",
-        selected: false
+        selected: false,
       },
       {
         path: "/comparisonResultStatistics",
         name: "比对结果统计",
         key: "comparisonResultStatistics",
-        selected: false
+        selected: false,
       },
       {
         path: "/comparisonDepth",
         name: "比对深度和覆盖度结果统计",
         key: "comparisonDepth",
-        selected: false
-      }
-    ]
+        selected: false,
+      },
+    ],
   },
   {
     path: "/snpDetection",
@@ -258,39 +258,39 @@ const BsaAnalysisProcessRouters = [
         path: "/SNPdetectionIntroduce",
         name: "分析介绍",
         key: "SNPdetectionIntroduce",
-        selected: false
+        selected: false,
       },
       {
         path: "/SNPdetectionAndStatistics",
         name: "SNP检测及统计",
         key: "SNPdetectionAndStatistics",
-        selected: false
+        selected: false,
       },
       {
         path: "/SNPcolorBody",
         name: "SNP染色体上的分布",
         key: "SNPcolorBody",
-        selected: false
+        selected: false,
       },
       {
         path: "/basePreference",
         name: "SNP突变碱基偏好性分析",
         key: "basePreference",
-        selected: false
+        selected: false,
       },
       {
         path: "/mutationSpectrum",
         name: "SNP突变频谱分析",
         key: "mutationSpectrum",
-        selected: false
+        selected: false,
       },
       {
         path: "/SNPnotes",
         name: "SNP注释及结果统计",
         key: "SNPnotes",
-        selected: false
-      }
-    ]
+        selected: false,
+      },
+    ],
   },
   {
     path: "/inDelDetection",
@@ -302,27 +302,27 @@ const BsaAnalysisProcessRouters = [
         path: "/inDelDetectionIntroduce",
         name: "分析介绍",
         key: "inDelDetectionIntroduce",
-        selected: false
+        selected: false,
       },
       {
         path: "/inDelDetectionAndStatistics",
         name: "InDel检测及统计",
         key: "inDelDetectionAndStatistics",
-        selected: false
+        selected: false,
       },
       {
         path: "/inDelLengthDistribution",
         name: "InDel长度分布",
         key: "inDelLengthDistribution",
-        selected: false
+        selected: false,
       },
       {
         path: "/inDelnotes",
         name: "InDel注释及结果统计",
         key: "inDelnotes",
-        selected: false
-      }
-    ]
+        selected: false,
+      },
+    ],
   },
   {
     path: "/snpIndexAnalysis",
@@ -334,39 +334,39 @@ const BsaAnalysisProcessRouters = [
         path: "/snpIndexIntroduce",
         name: "分析介绍",
         key: "snpIndexIntroduce",
-        selected: false
+        selected: false,
       },
       {
         path: "/snpIndexCalculation",
         name: "SNPindex计算",
         key: "snpIndexCalculation",
-        selected: false
+        selected: false,
       },
       {
         path: "/snpIndexDistribution",
         name: "SNPindex分析",
         key: "snpIndexDistribution",
-        selected: false
+        selected: false,
       },
       {
         path: "/regionalAnalysisOfTargetTraits",
         name: "目标性状区域分析",
         key: "regionalAnalysisOfTargetTraits",
-        selected: false
+        selected: false,
       },
       {
         path: "/targetRegionGeneGo",
         name: "目标区域GO富集分析",
         key: "targetRegionGeneGo",
-        selected: false
+        selected: false,
       },
       {
         path: "/targetRegionGeneKegg",
         name: "目标区域KEGG富集分析",
         key: "targetRegionGeneKegg",
-        selected: false
-      }
-    ]
+        selected: false,
+      },
+    ],
   },
   {
     path: "/edAnalysis",
@@ -378,39 +378,39 @@ const BsaAnalysisProcessRouters = [
         path: "/edAnalysisIntroduce",
         name: "分析介绍",
         key: "edAnalysisIntroduce",
-        selected: false
+        selected: false,
       },
       {
         path: "/edCalculation",
         name: "ED计算",
         key: "edCalculation",
-        selected: false
+        selected: false,
       },
       {
         path: "/edDistribution",
         name: "ED分布",
         key: "edDistribution",
-        selected: false
+        selected: false,
       },
       {
         path: "/edTarget",
         name: "目标性状区域分析",
         key: "edTarget",
-        selected: false
+        selected: false,
       },
       {
         path: "/edTargetGo",
         name: "目标区域GO富集分析",
         key: "edTargetGo",
-        selected: false
+        selected: false,
       },
       {
         path: "/edTargetKegg",
         name: "目标区域KEGG富集分析",
         key: "edTargetKegg",
-        selected: false
-      }
-    ]
+        selected: false,
+      },
+    ],
   },
   {
     path: "/gpsAnalysis",
@@ -422,39 +422,39 @@ const BsaAnalysisProcessRouters = [
         path: "/gpsAnalysisIntroduce",
         name: "分析介绍",
         key: "gpsAnalysisIntroduce",
-        selected: false
+        selected: false,
       },
       {
         path: "/gpsCalculation",
         name: "GPS计算",
         key: "gpsCalculation",
-        selected: false
+        selected: false,
       },
       {
         path: "/gpsDistribution",
         name: "GPS分布",
         key: "gpsDistribution",
-        selected: false
+        selected: false,
       },
       {
         path: "/gpsRegionalAnalysisOfTargetTraits",
         name: "目标性状区域分析",
         key: "gpsRegionalAnalysisOfTargetTraits",
-        selected: false
+        selected: false,
       },
       {
         path: "/gpsTargetRegionGeneGo",
         name: "目标区域GO富集分析",
         key: "gpsTargetRegionGeneGo",
-        selected: false
+        selected: false,
       },
       {
         path: "/gpsTargetRegionGeneKegg",
         name: "目标区域KEGG富集分析",
         key: "gpsTargetRegionGeneKegg",
-        selected: false
-      }
-    ]
+        selected: false,
+      },
+    ],
   },
   {
     path: "/mutMapAnalysis",
@@ -466,39 +466,39 @@ const BsaAnalysisProcessRouters = [
         path: "/mutMapAnalysisIntroduce",
         name: "分析介绍",
         key: "mutMapAnalysisIntroduce",
-        selected: false
+        selected: false,
       },
       {
         path: "/mutMapCalculation",
         name: "MutMap计算",
         key: "mutMapCalculation",
-        selected: false
+        selected: false,
       },
       {
         path: "/mutMapDistribution",
         name: "MutMap分布",
         key: "mutMapDistribution",
-        selected: false
+        selected: false,
       },
       {
         path: "/mutMapTarget",
         name: "目标性状区域分析",
         key: "mutMapTarget",
-        selected: false
+        selected: false,
       },
       {
         path: "/mutMapTargetGo",
         name: "目标区域GO富集分析",
         key: "mutMapTargetGo",
-        selected: false
+        selected: false,
       },
       {
         path: "/mutMapTargetKegg",
         name: "目标区域KEGG富集分析",
         key: "mutMapTargetKegg",
-        selected: false
-      }
-    ]
+        selected: false,
+      },
+    ],
   },
   {
     path: "/candidateRegionAnalysis",
@@ -510,40 +510,40 @@ const BsaAnalysisProcessRouters = [
         path: "/candidateIntroduce",
         name: "分析介绍",
         key: "candidateIntroduce",
-        selected: false
+        selected: false,
       },
       {
         path: "/customCandidateArea",
         name: "自定义候选区域",
         key: "customCandidateArea",
-        selected: false
+        selected: false,
       },
       {
         path: "/customCandidateGo",
         name: "自定义区域GO富集分析",
         key: "customCandidateGo",
-        selected: false
+        selected: false,
       },
       {
         path: "/customCandidateKegg",
         name: "自定义区域KEGG富集分析",
         key: "customCandidateKegg",
-        selected: false
+        selected: false,
       },
       {
         path: "/targetSitePrimer",
         name: "自定义候选区域引物设计",
         key: "targetSitePrimer",
-        selected: false
+        selected: false,
       },
       {
         path: "/targetSequence",
         name: "自定义候选区域序列提取",
         key: "targetSequence",
-        selected: false
-      }
-    ]
-  }
+        selected: false,
+      },
+    ],
+  },
 ];
 
 const AnalysisProcessRoutes = [
@@ -552,7 +552,7 @@ const AnalysisProcessRoutes = [
     name: "项目概况",
     key: "projectOverview",
     icon: "icon-project-overview",
-    selected: false
+    selected: false,
   },
   {
     path: "/sequenceAnalysis",
@@ -564,39 +564,39 @@ const AnalysisProcessRoutes = [
         path: "/sequenceIntroduce",
         name: "分析介绍",
         key: "sequenceIntroduce",
-        selected: false
+        selected: false,
       },
       {
         path: "/sequentialDenoising",
         name: "序列去噪或聚类",
         key: "sequentialDenoising",
-        selected: false
+        selected: false,
       },
       {
         path: "/sequenceLengthDistr",
         name: "序列长度分布",
         key: "sequenceLengthDistr",
-        selected: false
+        selected: false,
       },
       {
         path: "/speciesClassification",
         name: "物种分类学注释",
         key: "speciesClassification",
-        selected: false
+        selected: false,
       },
       {
         path: "/constructionTrees",
         name: "构建系统发育树",
         key: "constructionTrees",
-        selected: false
+        selected: false,
       },
       {
         path: "/asvOtu",
         name: "ASV/OTU表抽平",
         key: "asvOtu",
-        selected: false
-      }
-    ]
+        selected: false,
+      },
+    ],
   },
   {
     path: "/compositionAnalysis",
@@ -608,39 +608,39 @@ const AnalysisProcessRoutes = [
         path: "/compositionIntroduce",
         name: "分析介绍",
         key: "compositionIntroduce",
-        selected: false
+        selected: false,
       },
       {
         path: "/classifiedStatistics",
         name: "分类单元数统计",
         key: "classifiedStatistics",
-        selected: false
+        selected: false,
       },
       {
         path: "/classificationAnalysis",
         name: "分类学组成分析",
         key: "classificationAnalysis",
-        selected: false
+        selected: false,
       },
       {
         path: "/taxonomicTree",
         name: "分类等级树图",
         key: "taxonomicTree",
-        selected: false
+        selected: false,
       },
       {
         path: "/phyloTree",
         name: "进化树图",
         key: "phyloTree",
-        selected: false
+        selected: false,
       },
       {
         path: "/krona",
         name: "Krona物种组成图",
         key: "krona",
-        selected: false
-      }
-    ]
+        selected: false,
+      },
+    ],
   },
   {
     path: "/alphaAnalysis",
@@ -652,33 +652,33 @@ const AnalysisProcessRoutes = [
         path: "/alphaAnalysisIntroduce",
         name: "分析介绍",
         key: "alphaAnalysisIntroduce",
-        selected: false
+        selected: false,
       },
       {
         path: "/alphaIndex",
         name: "Alpha多样性指数",
         key: "alphaIndex",
-        selected: false
+        selected: false,
       },
       {
         path: "/arare",
         name: "稀疏曲线",
         key: "arare",
-        selected: false
+        selected: false,
       },
       {
         path: "/specaccum",
         name: "物种累积曲线",
         key: "specaccum",
-        selected: false
+        selected: false,
       },
       {
         path: "/rabund",
         name: "丰度等级曲线",
         key: "rabund",
-        selected: false
-      }
-    ]
+        selected: false,
+      },
+    ],
   },
   {
     path: "/BetaAnalysis",
@@ -690,33 +690,33 @@ const AnalysisProcessRoutes = [
         path: "/BetaAnalysisIntroduce",
         name: "分析介绍",
         key: "BetaAnalysisIntroduce",
-        selected: false
+        selected: false,
       },
       {
         path: "/pcoaAnalysis",
         name: "距离矩阵与PCoA分析",
         key: "pcoaAnalysis",
-        selected: false
+        selected: false,
       },
       {
         path: "/NMDSAnalysis",
         name: "NMDS分析",
         key: "NMDSAnalysis",
-        selected: false
+        selected: false,
       },
       {
         path: "/hclust",
         name: "层次聚类分析",
         key: "hclust",
-        selected: false
+        selected: false,
       },
       {
         path: "/differenceAnalysis",
         name: "组间差异分析",
         key: "differenceAnalysis",
-        selected: false
-      }
-    ]
+        selected: false,
+      },
+    ],
   },
   {
     path: "/differenceAnalysis",
@@ -728,51 +728,51 @@ const AnalysisProcessRoutes = [
         path: "/analysisIntroduce",
         name: "分析介绍",
         key: "analysisIntroduce",
-        selected: false
+        selected: false,
       },
       {
         path: "/venn",
         name: "ASV/OTU韦恩图",
         key: "venn",
-        selected: false
+        selected: false,
       },
       {
         path: "/heatMap",
         name: "物种组成热图",
         key: "heatMap",
-        selected: false
+        selected: false,
       },
       {
         path: "/PCA",
         name: "PCA分析",
         key: "PCA",
-        selected: false
+        selected: false,
       },
       {
         path: "/metagenomeSeq",
         name: "MetagenomeSeq分析",
         key: "metagenomeSeq",
-        selected: false
+        selected: false,
       },
       {
         path: "/LEfSe",
         name: "LEfSe分析",
         key: "LEfSe",
-        selected: false
+        selected: false,
       },
       {
         path: "/OPLS-DA",
         name: "OPLS-DA分析",
         key: "OPLS-DA",
-        selected: false
+        selected: false,
       },
       {
         path: "/randomForest",
         name: "随机森林分析",
         key: "randomForest",
-        selected: false
-      }
-    ]
+        selected: false,
+      },
+    ],
   },
   {
     path: "/networkAnalysis",
@@ -784,39 +784,39 @@ const AnalysisProcessRoutes = [
         path: "/networkIntroduce",
         name: "分析介绍",
         key: "networkIntroduce",
-        selected: false
+        selected: false,
       },
       {
         path: "/createNetwork",
         name: "关联网络的构建",
         key: "createNetwork",
-        selected: false
+        selected: false,
       },
       {
         path: "/visualizeNetwork",
         name: "关联网络的绘制",
         key: "visualizeNetwork",
-        selected: false
+        selected: false,
       },
       {
         path: "/topologicalIndex",
         name: "拓扑指数",
         key: "topologicalIndex",
-        selected: false
+        selected: false,
       },
       {
         path: "/degreeDistr",
         name: "度分布",
         key: "degreeDistr",
-        selected: false
+        selected: false,
       },
       {
         path: "/zipiPage",
         name: "ZIPI图",
         key: "zipiPage",
-        selected: false
-      }
-    ]
+        selected: false,
+      },
+    ],
   },
   {
     path: "/potentialPrediction",
@@ -828,39 +828,39 @@ const AnalysisProcessRoutes = [
         path: "/potentialIntroduce",
         name: "功能介绍",
         key: "potentialIntroduce",
-        selected: false
+        selected: false,
       },
       {
         path: "/PICRUSt2",
         name: "PICRUSt2分析",
         key: "PICRUSt2",
-        selected: false
+        selected: false,
       },
       {
         path: "/functionalBeta",
         name: "功能单元PCoA分析",
         key: "functionalBeta",
-        selected: false
+        selected: false,
       },
       {
         path: "/metabolicPathway",
         name: "代谢通路统计",
         key: "metabolicPathway",
-        selected: false
+        selected: false,
       },
       {
         path: "/metabolicPathwayAnalysis",
         name: "代谢通路差异分析",
         key: "metabolicPathwayAnalysis",
-        selected: false
+        selected: false,
       },
       {
         path: "/differentialPathway",
         name: "代谢通路的物种组成",
         key: "differentialPathway",
-        selected: false
-      }
-    ]
+        selected: false,
+      },
+    ],
   },
   {
     path: "/appendixPage",
@@ -872,40 +872,40 @@ const AnalysisProcessRoutes = [
         path: "/documentStructure",
         name: "文档结构",
         key: "documentStructure",
-        selected: false
+        selected: false,
       },
       {
         path: "/qiimeDescription",
         name: "QIIME2文件格式说明",
         key: "qiimeDescription",
-        selected: false
+        selected: false,
       },
       {
         path: "/methodExample",
         name: "方法描述示例",
         key: "methodExample",
-        selected: false
+        selected: false,
       },
       {
         path: "/schedule",
         name: "附表",
         key: "schedule",
-        selected: false
+        selected: false,
       },
       {
         path: "/moreAnalysis",
         name: "更多分析的可能性",
         key: "moreAnalysis",
-        selected: false
-      }
-    ]
+        selected: false,
+      },
+    ],
   },
   {
     path: "/referencePage",
     name: "参考文献",
     key: "referencePage",
     icon: "icon-reference",
-    selected: false
+    selected: false,
   },
   {
     path: "/downloadPage",
@@ -913,8 +913,8 @@ const AnalysisProcessRoutes = [
     key: "downloadPage",
     icon: "icon-write",
     selected: false,
-    icon2: "icon-new"
-  }
+    icon2: "icon-new",
+  },
 ];
 
 const TranscriptomeProcessRoutes = [
@@ -923,14 +923,14 @@ const TranscriptomeProcessRoutes = [
     name: "项目概况",
     key: "transcriptomeOverview",
     icon: "icon-project-overview",
-    selected: false
+    selected: false,
   },
   {
     path: "/intelligentAnalysis",
     name: "一键分析",
     key: "intelligentAnalysis",
     icon: "icon-fast",
-    icon2: "icon-new1"
+    icon2: "icon-new1",
   },
   {
     path: "/rawDataQC",
@@ -942,39 +942,39 @@ const TranscriptomeProcessRoutes = [
         path: "/rawDataIntroduce",
         name: "分析介绍",
         key: "rawDataIntroduce",
-        selected: false
+        selected: false,
       },
       {
         path: "/rawSummary",
         name: "数据整理",
         key: "rawSummary",
-        selected: false
+        selected: false,
       },
       {
         path: "/cleanSummary",
         name: "数据过滤",
         key: "cleanSummary",
-        selected: false
+        selected: false,
       },
       {
         path: "/perBaseQuality",
         name: "碱基质量分布",
         key: "perBaseQuality",
-        selected: false
+        selected: false,
       },
       {
         path: "/perBaseSeqContent",
         name: "碱基含量分布",
         key: "perBaseSeqContent",
-        selected: false
+        selected: false,
       },
       {
         path: "/perSeqQuality",
         name: "Reads平均质量分布",
         key: "perSeqQuality",
-        selected: false
-      }
-    ]
+        selected: false,
+      },
+    ],
   },
   {
     path: "/mapStat",
@@ -986,15 +986,15 @@ const TranscriptomeProcessRoutes = [
         path: "/mapStatIntroduce",
         name: "分析介绍",
         key: "mapStatIntroduce",
-        selected: false
+        selected: false,
       },
       {
         path: "/mapSummary",
         name: "比对结果统计",
         key: "mapSummary",
-        selected: false
-      }
-    ]
+        selected: false,
+      },
+    ],
   },
   {
     path: "/mapQC",
@@ -1006,27 +1006,27 @@ const TranscriptomeProcessRoutes = [
         path: "/mapQCIntroduce",
         name: "分析介绍",
         key: "mapQCIntroduce",
-        selected: false
+        selected: false,
       },
       {
         path: "/geneBodyCoverage",
         name: "基因覆盖均一度",
         key: "geneBodyCoverage",
-        selected: false
+        selected: false,
       },
       {
         path: "/saturation",
         name: "饱和度分析",
         key: "saturation",
-        selected: false
+        selected: false,
       },
       {
         path: "/readDistribution",
         name: "比对区域分布统计",
         key: "readDistribution",
-        selected: false
-      }
-    ]
+        selected: false,
+      },
+    ],
   },
   {
     path: "/expressionAnalysis",
@@ -1038,51 +1038,51 @@ const TranscriptomeProcessRoutes = [
         path: "/expressionIntroduce",
         name: "分析介绍",
         key: "expressionIntroduce",
-        selected: false
+        selected: false,
       },
       {
         path: "/expression",
         name: "表达量分析",
         key: "expression",
-        selected: false
+        selected: false,
       },
       {
         path: "/fpkmDistribution",
         name: "表达量区间统计",
         key: "fpkmDistribution",
-        selected: false
+        selected: false,
       },
       {
         path: "/geneBiotypeStat",
         name: "样本已知基因类型分布",
         key: "geneBiotypeStat",
-        selected: false
+        selected: false,
       },
       {
         path: "/fpkmDensity",
         name: "FPKM密度分布",
         key: "fpkmDensity",
-        selected: false
+        selected: false,
       },
       {
         path: "/fpkmDensityViolin",
         name: "FPKM密度小提琴图",
         key: "fpkmDensityViolin",
-        selected: false
+        selected: false,
       },
       {
         path: "/correlation",
         name: "相关性分析",
         key: "correlation",
-        selected: false
+        selected: false,
       },
       {
         path: "/PCA",
         name: "PCA分析",
         key: "PCA",
-        selected: false
-      }
-    ]
+        selected: false,
+      },
+    ],
   },
   {
     path: "/diffExpAnalysis",
@@ -1094,25 +1094,25 @@ const TranscriptomeProcessRoutes = [
         path: "/diffExpIntroduce",
         name: "分析介绍",
         key: "diffExpIntroduce",
-        selected: false
+        selected: false,
       },
       {
         path: "/diffExp",
         name: "差异表达分析",
         key: "diffExp",
-        selected: false
+        selected: false,
       },
       {
         path: "/diffStats",
         name: "差异表达结果统计",
         key: "diffStats",
-        selected: false
+        selected: false,
       },
       {
         path: "/volcano",
         name: "火山图",
         key: "volcano",
-        selected: false
+        selected: false,
       },
       // {
       //   path: "/heatmap",
@@ -1124,39 +1124,39 @@ const TranscriptomeProcessRoutes = [
         path: "/heatmapAnalysis",
         name: "聚类分析",
         key: "heatmapAnalysis",
-        selected: false
+        selected: false,
       },
       {
         path: "/trend",
         name: "趋势分析",
         key: "trend",
-        selected: false
+        selected: false,
       },
       {
         path: "/groupDiffVeen",
         name: "差异基因韦恩图",
         key: "groupDiffVeen",
-        selected: false
+        selected: false,
       },
       {
         path: "/genomeCircos",
         name: "基因组圈图",
         key: "genomeCircos",
-        selected: false
+        selected: false,
       },
       {
         path: "/PPI",
         name: "蛋白网络互作分析",
         key: "PPI",
-        selected: false
+        selected: false,
       },
       {
         path: "/exonDEXSeq",
         name: "外显子差异分析",
         key: "exonDEXSeq",
-        selected: false
-      }
-    ]
+        selected: false,
+      },
+    ],
   },
   {
     path: "/enrichment",
@@ -1168,21 +1168,21 @@ const TranscriptomeProcessRoutes = [
         path: "/enrichmentIntroduce",
         name: "分析介绍",
         key: "enrichmentIntroduce",
-        selected: false
+        selected: false,
       },
       {
         path: "/goEnrichment",
         name: "GO富集分析",
         key: "goEnrichment",
-        selected: false
+        selected: false,
       },
       {
         path: "/keggEnrichment",
         name: "KEGG富集分析",
         key: "keggEnrichment",
-        selected: false
-      }
-    ]
+        selected: false,
+      },
+    ],
   },
   {
     path: "/structure",
@@ -1194,33 +1194,33 @@ const TranscriptomeProcessRoutes = [
         path: "/structureIntroduce",
         name: "分析介绍",
         key: "structureIntroduce",
-        selected: false
+        selected: false,
       },
       {
         path: "/transcript",
         name: "转录本拼接",
         key: "transcript",
-        selected: false
+        selected: false,
       },
       {
         path: "/newTranscript",
         name: "新转录本分析",
         key: "newTranscript",
-        selected: false
+        selected: false,
       },
       {
         path: "/UTR",
         name: "UTR优化分析",
         key: "UTR",
-        selected: false
+        selected: false,
       },
       {
         path: "/diffAS",
         name: "差异可变剪切分析",
         key: "diffAS",
-        selected: false
-      }
-    ]
+        selected: false,
+      },
+    ],
   },
   {
     path: "/variantions",
@@ -1232,33 +1232,33 @@ const TranscriptomeProcessRoutes = [
         path: "/variantionsIntroduce",
         name: "分析介绍",
         key: "variantionsIntroduce",
-        selected: false
+        selected: false,
       },
       {
         path: "/SNP",
         name: "SNP",
         key: "SNP",
-        selected: false
+        selected: false,
       },
       {
         path: "/InDel",
         name: "InDel",
         key: "InDel",
-        selected: false
+        selected: false,
       },
       {
         path: "/annovar",
         name: "Annovar注释",
         key: "annovar",
-        selected: false
+        selected: false,
       },
       {
         path: "/variantionStat",
         name: "突变类型统计",
         key: "variantionStat",
-        selected: false
-      }
-    ]
+        selected: false,
+      },
+    ],
   },
   {
     path: "/tf",
@@ -1270,22 +1270,22 @@ const TranscriptomeProcessRoutes = [
         path: "/tfIntroduce",
         name: "分析介绍",
         key: "tfIntroduce",
-        selected: false
+        selected: false,
       },
       {
         path: "/tfDistribution",
         name: "转录因子家族分布",
         key: "tfDistribution",
-        selected: false
+        selected: false,
       },
       {
         path: "/diffExpTf",
         name: "差异表达转录因子分布",
         key: "diffExpTf",
-        selected: false
-      }
-    ]
-  }
+        selected: false,
+      },
+    ],
+  },
 ];
 
 const projectManageRoutes = [
@@ -1294,7 +1294,7 @@ const projectManageRoutes = [
     name: "项目概况",
     key: "overview",
     icon: "icon-application",
-    selected: true
+    selected: true,
   },
   {
     path: "/projectList",
@@ -1306,15 +1306,15 @@ const projectManageRoutes = [
         path: "/listCloud",
         name: "云图汇",
         key: "listCloud",
-        selected: false
+        selected: false,
       },
       {
         path: "/listAnalysis",
         name: "云分析",
         key: "listAnalysis",
-        selected: false
-      }
-    ]
+        selected: false,
+      },
+    ],
   },
   {
     path: "/projectData",
@@ -1326,16 +1326,16 @@ const projectManageRoutes = [
         path: "/dataCloud",
         name: "云图汇",
         key: "dataCloud",
-        selected: false
+        selected: false,
       },
       {
         path: "/dataAnalysis",
         name: "云分析",
         key: "dataAnalysis",
-        selected: false
-      }
-    ]
-  }
+        selected: false,
+      },
+    ],
+  },
 ];
 
 const projectManageOperateRoutes = [
@@ -1350,10 +1350,10 @@ const projectManageOperateRoutes = [
         path: "/operate",
         name: "运营管理",
         key: "operate",
-        selected: false
-      }
-    ]
-  }
+        selected: false,
+      },
+    ],
+  },
 ];
 const projectManageTecRoutes = [
   ...JSON.parse(JSON.stringify(projectManageRoutes)),
@@ -1367,10 +1367,10 @@ const projectManageTecRoutes = [
         path: "/technique",
         name: "技术管理",
         key: "technique",
-        selected: false
-      }
-    ]
-  }
+        selected: false,
+      },
+    ],
+  },
 ];
 
 const videoRoutes = [
@@ -1379,29 +1379,29 @@ const videoRoutes = [
     name: "观看历史",
     key: "history",
     icon: "icon-g_watch_history",
-    selected: false
+    selected: false,
   },
   {
     path: "/collection",
     name: "我的收藏",
     key: "collection",
     icon: "icon-g_collect",
-    selected: false
+    selected: false,
   },
   {
     path: "/upload",
     name: "上传视频",
     key: "upload",
     icon: "icon-g_upload",
-    selected: false
+    selected: false,
   },
   {
     path: "/manage",
     name: "视频管理",
     key: "manage",
     icon: "icon-g_management",
-    selected: false
-  }
+    selected: false,
+  },
 ];
 
 export {
@@ -1416,5 +1416,5 @@ export {
   projectManageOperateRoutes,
   projectManageTecRoutes,
   videoRoutes,
-  BsaAnalysisProcessRouters
+  BsaAnalysisProcessRouters,
 };
