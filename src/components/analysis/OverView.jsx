@@ -13,7 +13,8 @@ const api_obj = {
   MD: api.analysis_demo,
   TR: TR_api.trans_demo,
   BS: BSA_api.bsa_demo,
-  SC: api.scb
+  SC: api.scb,
+  MG: "index/metagenome/mg_demo/"
 };
 export const direct_obj = {
   MD: { url: "/analysisProcess/projectOverview", type: "inner" },
@@ -23,8 +24,10 @@ export const direct_obj = {
   },
   BS: { url: "/bsaAnalysisProcess/bsaAnalysisOverview", type: "bsaAnalysis" },
   SC: { url: "/scbrowser" },
-  MG: { url: "/metagenomeProcess/overview" }
+  MG: { url: "/metagenomeProcess/overview", type: "metagenome" }
 };
+
+const direct_arr = ["MD", "TR", "BS"];
 
 class OverView extends Component {
   constructor(props) {
@@ -64,7 +67,7 @@ class OverView extends Component {
     handleFetchGet(api_obj[type])
       .then(res => {
         if (res.data.code === 2000) {
-          if (type !== "SC") {
+          if (direct_arr.indexOf(type) !== -1) {
             history.push({
               pathname: direct_obj[type].url,
               state: {
@@ -79,7 +82,11 @@ class OverView extends Component {
               },
               () => {
                 window.open(
-                  `${direct_obj[type].url}?project_id=${res.data.project_id}`,
+                  `${direct_obj[type].url}?project_id=${res.data.project_id}${
+                    direct_obj[type].type !== undefined
+                      ? `&type=${direct_obj[type].type}`
+                      : ""
+                  }`,
                   "_blank"
                 );
               }

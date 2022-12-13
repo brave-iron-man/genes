@@ -123,28 +123,26 @@ class Metagenome extends Component {
 
   // 获取转录组示例接口
   analysisDemo = () => {
-    // this.setState({
-    //   visible: true
-    // });
-    // handleFetchGet(api.bsa_demo)
-    //   .then(res => {
-    //     if (res.data.code === 2000 && this.state.visible) {
-    //
-    window.open(`${direct_obj.MG.url}`, "_blank");
-    // history.push({
-    //         pathname: direct_obj.BS.url,
-    //         state: {
-    //           type: direct_obj.BS.type,
-    //           project_id: res.data.project_id
-    //         }
-    //       });
-    //     } else {
-    //       message.error(res.data.message);
-    //     }
-    //   })
-    //   .catch(() => {
-    //     message.error("获取示例失败！");
-    //   });
+    this.setState({
+      visible: true
+    });
+    handleFetchGet("index/metagenome/mg_demo/")
+      .then(res => {
+        if (res.data.code === 2000 && this.state.visible) {
+          this.setState({
+            visible: false
+          });
+          window.open(
+            `${direct_obj.MG.url}?project_id=${res.data.project_id}&type=${direct_obj.MG.type}`,
+            "_blank"
+          );
+        } else {
+          message.error(res.data.message);
+        }
+      })
+      .catch(() => {
+        message.error("获取示例失败！");
+      });
   };
 
   // 关闭

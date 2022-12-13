@@ -368,6 +368,8 @@ export default class TecMange extends Component {
                     ? "tec_transcriptome"
                     : item.product_class === "单细胞浏览器"
                     ? "tec_scAnalysis"
+                    : item.product_class === "微生物宏基因组分析"
+                    ? "tec_metagenome"
                     : "tec_bsaAnalysis"
                 }/${item.project_id}`
               };
@@ -959,6 +961,8 @@ export default class TecMange extends Component {
             ? "tec_transcriptome"
             : item.product_class === "单细胞浏览器"
             ? "tec_scAnalysis"
+            : item.product_class === "微生物宏基因组分析"
+            ? "tec_metagenome"
             : "tec_bsaAnalysis",
         status: val.data_state,
         project_id: val.project_id,
