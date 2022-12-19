@@ -149,15 +149,18 @@ class ProjectOverview extends Component {
       // 新增技术云分析的sample_data和para_info可能无数据
       if (
         res.data &&
-        res.data.sample_data &&
+        // res.data.sample_data &&
         res.data.para_info &&
         res.data.code === 2000
       ) {
         let first_data = this.state.first_data,
           third_data = this.state.third_data,
-          para_info = res.data.para_info,
-          project_info = res.data.project_info,
-          sample_file_content = res.data.sample_data.sample_file_content || [];
+          para_info = res.data.para_info || {},
+          project_info = res.data.project_info || {},
+          sample_file_content =
+            res.data.sample_data !== null
+              ? res.data.sample_data.sample_file_content
+              : [];
         first_data[0]["detail"] =
           project_info.project_id || project_info.analysis_project_id;
         first_data[1]["detail"] = project_info.contract_id;
@@ -201,7 +204,10 @@ class ProjectOverview extends Component {
             plainOptions: originalResponse.plainOptions,
             first_data: first_data,
             third_data: third_data,
-            return_url: res.data.sample_data.return_url
+            return_url:
+              res.data.sample_data !== null
+                ? res.data.sample_data.return_url
+                : ""
           },
           () => {
             this.setState({
