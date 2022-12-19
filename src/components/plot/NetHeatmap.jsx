@@ -590,13 +590,8 @@ export default class NetHeatmap extends Component {
   downloadButton = (type) => {
     console.log(type);
     let { downloadUrl } = this.state;
-    if (type == "result_zip") {
-      message.warning("请重新提交绘图");
-      return;
-    }
     if (!downloadUrl[type]) {
-      console.log(downloadUrl[type]);
-      message.warning("暂无数据！");
+      message.warning(type === "result_zip" ? "请重新提交绘图" : "暂无数据！");
       return;
     }
     location.href = downloadUrl[type].down_url;
