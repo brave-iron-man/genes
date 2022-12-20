@@ -149,7 +149,10 @@ class ProjectOverview extends Component {
         first_data[3]["detail"] = project_name;
         first_data[4]["detail"] = project_class;
         first_data[5]["detail"] = project_type;
-        first_data[6]["detail"] = formatDate(new Date(project_endtime));
+        first_data[6]["detail"] =
+          project_endtime != null
+            ? formatDate(new Date(project_endtime))
+            : "--";
 
         let thirdTable = columnsDataIndex(para_info);
         let originalResponse = dataReorganization(sample_file_content);
