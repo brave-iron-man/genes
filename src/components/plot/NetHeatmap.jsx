@@ -588,9 +588,8 @@ export default class NetHeatmap extends Component {
 
   // 下载
   downloadButton = (type) => {
-    console.log(type);
     let { downloadUrl } = this.state;
-    if (!downloadUrl[type]) {
+    if (!downloadUrl[type] || !downloadUrl[type].down_url) {
       message.warning(type === "result_zip" ? "请重新提交绘图" : "暂无数据！");
       return;
     }
