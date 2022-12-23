@@ -47,7 +47,8 @@ const routeObj = {
   transcriptome: "/analysis/transcriptome",
   bsaAnalysis: "/analysis/bsaAnalysis",
   analysis_all: "analysis/overView",
-  unicellularAnalysis: "/analysis/unicellularAnalysis"
+  unicellularAnalysis: "/analysis/unicellularAnalysis",
+  metagenome: "/analysis/metagenome"
 };
 
 const singleCube = [
@@ -139,7 +140,7 @@ class HomePage extends Component {
   }
   componentDidMount() {
     $(".carousel0").css("z-index", "99");
-    homeScreen();
+    // homeScreen();
   }
 
   // 去图表总览
@@ -222,6 +223,64 @@ class HomePage extends Component {
                       color: "#fff"
                     }}
                   >
+                    Microbial Metagenome
+                  </div>
+                  <img
+                    src={require("../image/metagenome_font.png")}
+                    alt="图片"
+                    className="hc-one-left-item1"
+                  />
+                  <div className="hc-one-left-item2">
+                    <span style={{ marginRight: 30 }}>
+                      自定义创建基因集与读长集
+                    </span>
+                    <span>助力科研大展「宏」图</span>
+                  </div>
+                  <div
+                    className="hc-one-left-item3"
+                    onClick={() => this.goChart("metagenome")}
+                  >
+                    立即体验
+                  </div>
+                </div>
+                <div className="hc-one-analyze hc-one-analyze-transcriptome">
+                  <img
+                    src={require("../image/metagenome_rocket.gif")}
+                    alt="metagenome_rocket.gif"
+                    className="hco-analyze-transcriptome-three"
+                    style={{
+                      width: 150,
+                      right: 148,
+                      zIndex: 1,
+                      marginTop: -55
+                    }}
+                  />
+                  <img
+                    src={require("../image/metagenome_smoke.png")}
+                    alt="metagenome_smoke.png"
+                    className="hco-analyze-transcriptome-three"
+                    style={{ width: 95, right: 175, zIndex: 1, marginTop: 34 }}
+                  />
+                  <img
+                    src={require("../image/metagenome_bg.png")}
+                    alt="metagenome_bg.png"
+                    className="hco-analyze-transcriptome-three"
+                    style={{ width: 480, marginTop: 30 }}
+                  />
+                </div>
+              </div>
+            </div>
+            <div className="h-carousel-one carousel4">
+              <div className="h-carousel-one-child">
+                <div className="hc-one-left">
+                  <div
+                    style={{
+                      marginBottom: 10,
+                      fontWeight: "bold",
+                      fontSize: 24,
+                      color: "#fff"
+                    }}
+                  >
                     Single Cell Browser
                   </div>
                   <img
@@ -245,13 +304,13 @@ class HomePage extends Component {
                     src={require("../image/single_cell_browser_bg.png")}
                     alt="single_cell_browser_bg.png"
                     className="hco-analyze-transcriptome-three"
-                    style={{ width: "540px" }}
+                    style={{ width: "500px" }}
                   />
                   <img
                     src={require("../image/single_cell_browser.gif")}
                     alt="single_cell_browser.gif"
                     className="hco-analyze-transcriptome-one"
-                    style={{ width: "520px" }}
+                    style={{ width: "480px" }}
                   />
                 </div>
               </div>
@@ -332,7 +391,7 @@ class HomePage extends Component {
               </div>
             </div>
 
-            <div id="home-screen">
+            {/* <div id="home-screen">
               <div id="home-screen-cube" className="home-screen-cube">
                 <img
                   id="1"
@@ -367,9 +426,9 @@ class HomePage extends Component {
                   />
                 ))}
               </div>
-            </div>
+            </div> */}
 
-            <div className="h-carousel-one carousel1">
+            {/* <div className="h-carousel-one carousel1">
               <div className="h-carousel-one-child">
                 <div className="hc-one-left">
                   <img
@@ -397,7 +456,7 @@ class HomePage extends Component {
                   />
                 </div>
               </div>
-            </div>
+            </div> */}
 
             <div className="h-carousel-one carousel4">
               <div className="h-carousel-one-child">
@@ -469,7 +528,7 @@ class HomePage extends Component {
               </div>
             </div>
 
-            <div className="h-carousel-one carousel1">
+            {/* <div className="h-carousel-one carousel1">
               <div className="h-carousel-one-child">
                 <div className="hc-one-left">
                   <img
@@ -493,7 +552,7 @@ class HomePage extends Component {
                   />
                 </div>
               </div>
-            </div>
+            </div> */}
           </Carousel>
         </div>
         <div className="h-modules-box">
