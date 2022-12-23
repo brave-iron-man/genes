@@ -78,7 +78,11 @@ class TableTitleComponent extends Component {
   };
 
   downloadButton1 = value => {
-    window.location.href = value;
+    if (value !== "") {
+      window.location.href = value;
+    } else {
+      message.warning("不能下载！");
+    }
   };
 
   downloadButton = value => {
