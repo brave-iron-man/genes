@@ -319,6 +319,7 @@ export default class ProjectOverview extends Component {
       };
     }
 
+    let tips = val.analysis_project_id.substr(0, 2);
     history.push({
       pathname: "/project/projectList/detail",
       state: {
@@ -326,12 +327,14 @@ export default class ProjectOverview extends Component {
         type:
           type === "plot"
             ? type
-            : val.analysis_project_id.substr(0, 2) === "TR"
+            : tips === "TR"
             ? "transcriptome"
-            : val.analysis_project_id.substr(0, 2) === "SC"
+            : tips === "SC"
             ? "scAnalysis"
-            : val.analysis_project_id.substr(0, 2) === "BS"
+            : tips === "BS"
             ? "bsaAnalysis"
+            : tips === "MG"
+            ? "metagenome"
             : type,
         project_id: type === "plot" ? val.project_id : val.analysis_project_id,
         project_state:

@@ -642,7 +642,10 @@ class RingPlot extends Component {
             fontSize: tagParam.label_size
           },
           labelLine: {
-            show: tagParam.tag_enabled
+            show: tagParam.tag_enabled,
+            lineStyle: {
+              opacity: 1
+            }
           },
           itemStyle: {
             opacity: chartParam.opacity

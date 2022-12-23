@@ -34,7 +34,8 @@ const contractId = [
   "TRDEMO20200",
   "MbDEMO20200",
   "BSDEMO20220",
-  "SCBDEMO20220"
+  "SCBDEMO20220",
+  "MGDEMO20220"
 ];
 
 const shareColor = {
@@ -439,20 +440,20 @@ export default class AnalyseProject extends Component {
   dataFn = (res, type) => {
     let data = [];
     res.results.forEach(val => {
+      let analysis_apply_name = val.analysis_project_class.analysis_apply_name;
       data.push({
         key: val.analysis_project_id,
         analysis_project_id: (
           <a
             href={`/project/projectList/detail/${
-              val.analysis_project_class.analysis_apply_name ===
-              "真核有参转录组分析"
+              analysis_apply_name === "真核有参转录组分析"
                 ? "transcriptome"
-                : val.analysis_project_class.analysis_apply_name ===
-                  "BSA性状定位分析"
+                : analysis_apply_name === "BSA性状定位分析"
                 ? "bsaAnalysis"
-                : val.analysis_project_class.analysis_apply_name ===
-                  "单细胞浏览器"
+                : analysis_apply_name === "单细胞浏览器"
                 ? "scAnalysis"
+                : analysis_apply_name === "微生物宏基因组分析"
+                ? "metagenome"
                 : "inner"
             }/${val.analysis_project_id}`}
             className="plot-project-id"
@@ -825,6 +826,7 @@ export default class AnalyseProject extends Component {
       (type === "common" ||
         type === "com_transcriptome" ||
         type === "com_bsaAnalysis" ||
+        type === "com_metagenome" ||
         type === "com_scAnalysis") &&
       val.share_state !== "分享成功"
     ) {
@@ -841,6 +843,7 @@ export default class AnalyseProject extends Component {
           type === "common" ||
           type === "com_transcriptome" ||
           type === "com_bsaAnalysis" ||
+          type === "com_metagenome" ||
           type === "com_scAnalysis"
             ? "successed"
             : status(val.analysis_project_state).alias,
@@ -886,20 +889,20 @@ export default class AnalyseProject extends Component {
   processShareData = data => {
     let shareData = [];
     data.forEach(item => {
+      let analysis_apply_name = item.analysis_project_class.analysis_apply_name;
       shareData.push({
         key: item.analysis_project_id,
         analysis_project_id: (
           <a
             href={`/project/projectList/detail/${
-              item.analysis_project_class.analysis_apply_name ===
-              "微生物群落多样性组成谱分析"
+              analysis_apply_name === "微生物群落多样性组成谱分析"
                 ? "common"
-                : item.analysis_project_class.analysis_apply_name ===
-                  "BSA性状定位分析"
+                : analysis_apply_name === "BSA性状定位分析"
                 ? "com_bsaAnalysis"
-                : item.analysis_project_class.analysis_apply_name ===
-                  "单细胞浏览器"
+                : analysis_apply_name === "单细胞浏览器"
                 ? "com_scAnalysis"
+                : analysis_apply_name === "微生物宏基因组分析"
+                ? "com_metagenome"
                 : "com_transcriptome"
             }/${item.analysis_project_id}`}
             className="plot-project-id"

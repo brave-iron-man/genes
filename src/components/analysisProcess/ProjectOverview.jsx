@@ -13,6 +13,7 @@ import {
   formatDate,
   debounce
 } from "../../utils/tableMethods";
+import { columnsDataIndex } from "../../utils/utils";
 import store from "../../redux/config/Store";
 import processApi from "../../fetch/processApi";
 import api from "../../fetch/manageApi";
@@ -81,29 +82,8 @@ class ProjectOverview extends Component {
         }
       ],
 
-      third_data: [
-        {
-          name: "测序引物",
-          detail: ""
-        },
-        {
-          name: "测序区域",
-          detail: ""
-        },
-        {
-          name: "数据库",
-          detail: ""
-        },
-        {
-          name: "主要方法",
-          detail: {},
-          other: true
-        },
-        {
-          name: "流程版本",
-          detail: ""
-        }
-      ],
+      third_data: [],
+      thirdColumns: [],
       plainOptions: [],
       projectColumns2: [],
       columns_backend: [],
@@ -147,45 +127,35 @@ class ProjectOverview extends Component {
       param
     ).then(res => {
       // 新增技术云分析的sample_data和para_info可能无数据
-      if (
-        res.data &&
-        res.data.sample_data &&
-        res.data.para_info &&
-        res.data.code === 2000
-      ) {
+      if (res.data && res.data.code === 2000) {
         let first_data = this.state.first_data,
-          third_data = this.state.third_data,
-          para_info = res.data.para_info,
-          project_info = res.data.project_info,
-          sample_file_content = res.data.sample_data.sample_file_content || [];
-        first_data[0]["detail"] =
-          project_info.project_id || project_info.analysis_project_id;
-        first_data[1]["detail"] = project_info.contract_id;
-        first_data[2]["detail"] = project_info.iproject_id;
-        first_data[3]["detail"] =
-          project_info.project_name || project_info.analysis_project_name;
-        first_data[4]["detail"] =
-          project_info.project_class || project_info.analysis_project_class;
-
-        first_data[5]["detail"] = project_info.project_type;
+          para_info = res.data.para_info || [],
+          {
+            project_id,
+            contract_id,
+            iproject_id,
+            project_name,
+            project_class,
+            project_type,
+            project_endtime
+          } = res.data.project_info || {},
+          sample_file_content =
+            res.data.sample_data !== null
+              ? res.data.sample_data.sample_file_content
+              : [];
+        first_data[0]["detail"] = project_id;
+        first_data[1]["detail"] = contract_id;
+        first_data[2]["detail"] = iproject_id;
+        first_data[3]["detail"] = project_name;
+        first_data[4]["detail"] = project_class;
+        first_data[5]["detail"] = project_type;
         first_data[6]["detail"] =
-          project_info.project_endtime || project_info.share_time
-            ? formatDate(
-                new Date(
-                  project_info.project_endtime || project_info.share_time
-                )
-              )
+          project_endtime != null
+            ? formatDate(new Date(project_endtime))
             : "--";
-        third_data[0]["detail"] =
-          para_info.forward_primer !== ""
-            ? `F:${para_info.forward_primer} R:${para_info.reverse_primer}`
-            : "";
-        third_data[1]["detail"] = para_info.sequencing_region;
-        third_data[2]["detail"] = para_info.database;
-        third_data[3]["detail"] = para_info.primary_methods;
-        third_data[4]["detail"] = para_info.app_version;
-        let originalResponse = dataReorganization(sample_file_content);
 
+        let thirdTable = columnsDataIndex(para_info);
+        let originalResponse = dataReorganization(sample_file_content);
         let treat_list = { treat_list: res.data.treat_list };
         let param_data = Object.assign(treat_list, this.state.param_data);
         this.props.storageParamAction({
@@ -200,8 +170,12 @@ class ProjectOverview extends Component {
             columns_backend: originalResponse.columns,
             plainOptions: originalResponse.plainOptions,
             first_data: first_data,
-            third_data: third_data,
-            return_url: res.data.sample_data.return_url
+            thirdColumns: thirdTable.columns,
+            third_data: thirdTable.dataSource,
+            return_url:
+              res.data.sample_data !== null
+                ? res.data.sample_data.return_url
+                : ""
           },
           () => {
             this.setState({
@@ -254,6 +228,7 @@ class ProjectOverview extends Component {
       first_data,
       dataSource,
       third_data,
+      thirdColumns,
       projectColumns,
       projectColumns2,
       plainOptions,
@@ -306,7 +281,7 @@ class ProjectOverview extends Component {
             <TabPane tab="分析参数" key="3">
               <div className="project-overview other-table-container">
                 <Table
-                  columns={projectColumns}
+                  columns={thirdColumns}
                   dataSource={third_data}
                   bordered
                   pagination={false}

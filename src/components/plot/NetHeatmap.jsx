@@ -209,6 +209,25 @@ const legendpositionArr = [
   },
 ];
 
+const downloadArr = [
+  {
+    type: "png",
+    txt: "下载 PNG 图片",
+  },
+  {
+    type: "pdf",
+    txt: "下载 PDF 文件",
+  },
+  {
+    type: "svg",
+    txt: "下载 SVG 文件",
+  },
+  {
+    type: "result_zip",
+    txt: "下载 ZIP 文件",
+  },
+];
+
 let states = {
   columns: [],
   dataSource: [],
@@ -447,8 +466,8 @@ export default class NetHeatmap extends Component {
               dataSource: dataObj.data,
               groupColumns: dataObj1.columns,
               groupDataSource: dataObj1.data,
-              plot_file_path: data.env_file.path,
-              plot_file_path1: data.spec_file.data_path,
+              plot_file_path: data.spec_file.path,
+              plot_file_path1: data.env_file.path,
               plotImg:
                 data.plot_data.png.preview + "?random=" + new Date().getTime(),
             },
@@ -570,8 +589,8 @@ export default class NetHeatmap extends Component {
   // 下载
   downloadButton = (type) => {
     let { downloadUrl } = this.state;
-    if (!downloadUrl[type]) {
-      message.warning("暂无数据！");
+    if (!downloadUrl[type] || !downloadUrl[type].down_url) {
+      message.warning(type === "result_zip" ? "请重新提交绘图" : "暂无数据！");
       return;
     }
     location.href = downloadUrl[type].down_url;
@@ -915,6 +934,7 @@ export default class NetHeatmap extends Component {
               helpBool={true}
               resultBool={true}
               downloadState={true}
+              downloadArr={downloadArr}
               downloadButton={this.downloadButton}
             />
 

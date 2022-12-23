@@ -406,6 +406,7 @@ export default class ChrCircos extends Component {
 
   // 结果预览
   resultPreview = (id) => {
+    console.log(id);
     handleFetchGet(`${cloudApi.ChrCircos}/${id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -467,7 +468,7 @@ export default class ChrCircos extends Component {
 
           obj = {
             updateState: 0,
-            project_id: data.project_id,
+            // project_id: data.project_id,
           };
         } else {
           message.error(data.message);
