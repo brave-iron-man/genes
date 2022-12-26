@@ -23,6 +23,8 @@ import {
   CloudTitleComponent,
   CustomColorComponent,
   MultiCheckedIconOtherComponent,
+  TitleModalComponent,
+  TagModalComponent,
 } from "../common/plotCommon/PlotComponent";
 import {
   RadioWordwrap,
@@ -36,6 +38,12 @@ import {
   discreateColorIconSpecies,
   gradientColor_second,
 } from "./../../utils/colorsSet";
+import {
+  font_list,
+  font_list_image,
+  fontsize_list,
+  rotate_common_list,
+} from "../../utils/commonData";
 import { history } from "../../App"; //忘记这个会导致提交失败
 import $ from "jquery";
 
@@ -203,39 +211,24 @@ export default class DiffStat extends Component {
         activeKey: key,
       });
     }
-    if (key.includes("heatSet")) {
+    if (key.includes("XSet")) {
       this.setState({}, () => {
         this.bindColpickMethods(
-          "#chartSet-heatmap-border-color",
-          "heatSet",
-          "heatmap_grid_color"
-        );
-        this.bindColpickMethods(
-          "#heatSet-nethtat-label-color",
-          "heatSet",
-          "sig_thres_color"
-        );
-        this.bindColpickMethods(
-          "#netheatSet-label-color",
-          "heatSet",
-          "axis_label_color"
-        );
-        this.bindColpickMethods(
-          "#netheatSet-diaglabel-color",
-          "heatSet",
-          "diag_label_color"
+          "#XSet-title-label-color",
+          "XSet",
+          "x_title_color"
         );
       });
     }
-    if (key.includes("neheatmapSet")) {
-      this.setState({}, () => {
-        this.bindColpickMethods(
-          "#netheatSet-linklabel-color",
-          "neheatmapSet",
-          "link_label_color"
-        );
-      });
-    }
+    // if (key.includes("neheatmapSet")) {
+    //   this.setState({}, () => {
+    //     this.bindColpickMethods(
+    //       "#netheatSet-linklabel-color",
+    //       "neheatmapSet",
+    //       "link_label_color"
+    //     );
+    //   });
+    // }
   };
 
   bindColpickMethods = (type, obj_name, name) => {
@@ -581,6 +574,15 @@ export default class DiffStat extends Component {
     });
   };
 
+  chartElementChange = (value, key, param_name) => {
+    let state = this.state;
+    state[key] = value;
+    if (key == "color") {
+      state[param_name].color_list = dispersedColorList[value];
+    }
+    this.forceUpdate();
+  };
+
   stateChange = () => {
     this.setState({
       ...JSON.parse(JSON.stringify(states)),
@@ -758,6 +760,35 @@ export default class DiffStat extends Component {
       adjust_method,
       filter_pvalue,
       transform,
+      main_title_font,
+      main_title_color,
+      main_title_size,
+      main_title,
+      x_title1,
+      x_title2,
+      x_title3,
+      x_title_size,
+      x_title_font,
+      x_text_font,
+      x_text_size,
+      x_text_color,
+      x_text_rotate,
+      x_title_color,
+      y_title,
+      y_title_size,
+      y_title_font,
+      y_title_color,
+      y_text_font,
+      y_text_size,
+      y_text_color,
+      y_text_rotate,
+      legend_title,
+      legend_title_size,
+      legend_title_font,
+      legend_title_color,
+      legend_text_font,
+      legend_text_size,
+      legend_text_color,
       project_id,
       activeKey,
       activeKey1,
@@ -916,9 +947,9 @@ export default class DiffStat extends Component {
                       width: 86,
                     }}
                     placeholder="取值范围[1-200],默认值80"
-                    //   onChange={(e) =>
-                    //     this.inputChange(e.target.value, "box_height")
-                    //   }
+                    onChange={(e) =>
+                      this.inputChange(e.target.value, "box_height")
+                    }
                     //   onBlur={(e) =>
                     //     this.blurChange(e.target.value, "box_height")
                     //   }
@@ -1093,7 +1124,25 @@ export default class DiffStat extends Component {
                   style={{
                     paddingTop: 0,
                   }}
-                ></Panel>
+                >
+                  <TitleModalComponent
+                    {...{
+                      isImg: true,
+                      bg_color: main_title_color,
+                      color_button: "theme-color",
+                      key_title: "main_title",
+                      key_title_font: "main_title_font",
+                      key_title_size: "main_title_size",
+                      key_title_color: "main_title_color",
+                      title_font: main_title_font,
+                      title_size: main_title_size,
+                      inputValue: main_title,
+                      chartElementChange: (value, key) => {
+                        this.chartElementChange(value, key, "themeParam");
+                      },
+                    }}
+                  />
+                </Panel>
                 <Panel
                   className="header-new-location-set"
                   key="XSet"
@@ -1105,7 +1154,154 @@ export default class DiffStat extends Component {
                   style={{
                     paddingTop: 0,
                   }}
-                ></Panel>
+                >
+                  <InputAddonComponent
+                    labelName="左图"
+                    value={x_title1}
+                    inputAddonStyle={{
+                      marginTop: 15,
+                      marginBottom: 25,
+                    }}
+                    inputStyle={{
+                      width: 210,
+                      marginLeft: 2,
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                    }}
+                    placeholder="请输入盒形图的标题"
+                    onChange={(e) =>
+                      this.inputChange(e.target.value, "x_title1")
+                    }
+                    //   onBlur={(e) =>
+                    //     this.blurChange(e.target.value, "box_height")
+                    //   }
+                  />
+                  <InputAddonComponent
+                    labelName="中图"
+                    value={x_title2}
+                    inputAddonStyle={{
+                      marginTop: 15,
+                      marginBottom: 25,
+                    }}
+                    inputStyle={{
+                      width: 210,
+                      marginLeft: 2,
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                    }}
+                    placeholder="请输入事后检验图的标题"
+                    onChange={(e) =>
+                      this.inputChange(e.target.value, "x_title1")
+                    }
+                    //   onBlur={(e) =>
+                    //     this.blurChange(e.target.value, "box_height")
+                    //   }
+                  />
+                  <InputAddonComponent
+                    labelName="右图"
+                    value={x_title3}
+                    inputAddonStyle={{
+                      marginTop: 15,
+                      marginBottom: 25,
+                    }}
+                    inputStyle={{
+                      width: 210,
+                      marginLeft: 2,
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                    }}
+                    placeholder="请输入P值图的标题"
+                    onChange={(e) =>
+                      this.inputChange(e.target.value, "x_title1")
+                    }
+                    //   onBlur={(e) =>
+                    //     this.blurChange(e.target.value, "box_height")
+                    //   }
+                  />
+                  <div
+                    style={{
+                      fontWeight: 700,
+                      color: "rgba(0, 0, 0, 0.6)",
+                      marginBottom: 24,
+                    }}
+                  >
+                    标题样式
+                  </div>
+                  <FontSizeComponent
+                    labeltitle="标题样式"
+                    sizeValue={x_title_size}
+                    familyValue={x_title_font}
+                    familyArr={font_list_image}
+                    sizeArr={fontsize_list}
+                    selectChange={(value, type) => {
+                      let font =
+                        type === "size" ? "x_title_size" : "x_title_font";
+                      this.selectChange(value, font, "netlegendSet");
+                    }}
+                    fontStyle={{
+                      paddingLeft: 5,
+                    }}
+                    labelNameOtherStyle={{
+                      paddingTop: 4,
+                      display: "block",
+                      width: 80,
+                      marginRight: 10,
+                      marginLeft: -5,
+                    }}
+                    selectFontStyle={{
+                      marginLeft: 0,
+                      width: 130,
+                      marginRight: 10,
+                      marginBottom: 20,
+                    }}
+                    selectSizeStyle={{
+                      width: 65,
+                    }}
+                  />
+                  <CustomColorComponent
+                    colorBg={x_title_color}
+                    labelName="颜色"
+                    colorClass="XSet-title-label-color"
+                    customColorStyle={{
+                      marginTop: 0,
+                      paddingLeft: 0,
+                      marginBottom: 25,
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 0,
+                    }}
+                    customTemplatStyle={{
+                      width: 210,
+                      marginLeft: 5,
+                      background: "#fff",
+                    }}
+                  />
+                  <TagModalComponent
+                    {...{
+                      isImg: true,
+                      color_button: "x-text-color",
+                      key_text_font: "x_text_font",
+                      key_text_size: "x_text_size",
+                      key_text_color: "x_text_color",
+                      bg_color: x_text_color,
+                      text_font: x_text_font,
+                      text_size: x_text_size,
+                      key_text_rotate: "x_text_rotate",
+                      text_rotate: x_text_rotate,
+                      chartElementChange: (value, key) => {
+                        this.chartElementChange(value, key, "xaxisParam");
+                      },
+                    }}
+                  />
+                </Panel>
                 <Panel
                   className="header-new-location-set"
                   key="YSet"
@@ -1117,7 +1313,87 @@ export default class DiffStat extends Component {
                   style={{
                     paddingTop: 0,
                   }}
-                ></Panel>
+                >
+                  <TitleModalComponent
+                    {...{
+                      isImg: true,
+                      bg_color: y_title_color,
+                      color_button: "y-title-color",
+                      key_title: "y_title",
+                      key_title_font: "y_title_font",
+                      key_title_size: "y_title_size",
+                      key_title_color: "y_title_color",
+                      title_font: y_title_font,
+                      title_size: y_title_size,
+                      inputValue: y_title,
+                      chartElementChange: (value, key) => {
+                        this.chartElementChange(value, key, "yaxisParam");
+                      },
+                    }}
+                  />
+                  <TagModalComponent
+                    {...{
+                      isImg: true,
+                      bg_color: y_text_color,
+                      color_button: "y-text-color",
+                      key_text_font: "y_text_font",
+                      key_text_size: "y_text_size",
+                      key_text_color: "y_text_color",
+                      text_font: y_text_font,
+                      text_size: y_text_size,
+                      key_text_rotate: "y_text_rotate",
+                      text_rotate: y_text_rotate,
+                      chartElementChange: (value, key) => {
+                        this.chartElementChange(value, key, "yaxisParam");
+                      },
+                    }}
+                  />
+                </Panel>
+                <Panel
+                  className="header-new-location-set"
+                  key="legendSet"
+                  forceRender={true}
+                  header={
+                    <TooltipComponent content="图例设置" status={updateState} />
+                  }
+                  //   disabled={storageFn("token") && updateState ? false : true}
+                  style={{
+                    paddingTop: 0,
+                  }}
+                >
+                  <TitleModalComponent
+                    {...{
+                      isImg: true,
+                      bg_color: legend_title_color,
+                      color_button: "legend-title-color",
+                      key_title: "legend_title",
+                      key_title_font: "legend_title_font",
+                      key_title_size: "legend_title_size",
+                      key_title_color: "legend_title_color",
+                      title_font: legend_title_font,
+                      title_size: legend_title_size,
+                      inputValue: legend_title,
+                      chartElementChange: (value, key) => {
+                        this.chartElementChange(value, key, "legendParam");
+                      },
+                    }}
+                  />
+                  <TagModalComponent
+                    {...{
+                      isImg: true,
+                      bg_color: legend_text_color,
+                      color_button: "legend-text-color",
+                      key_text_font: "legend_text_font",
+                      key_text_size: "legend_text_size",
+                      key_text_color: "legend_text_color",
+                      text_font: legend_text_font,
+                      text_size: legend_text_size,
+                      chartElementChange: (value, key) => {
+                        this.chartElementChange(value, key, "legendParam");
+                      },
+                    }}
+                  />
+                </Panel>
               </Collapse>
             </AdjustmentContainer>
             {tab === 1 && (

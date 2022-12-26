@@ -37,10 +37,17 @@ import {
   discreteColors_first,
   discreteColors_second,
 } from "./../../../utils/colorsSet";
+import {
+  font_list,
+  font_list_image,
+  fontsize_list,
+  rotate_common_list,
+} from "../../../utils/commonData";
 import YunbeiCountContainer from "./YunbeiCountContainer";
 import "../../../style/plotComponent";
 import { index } from "d3";
 import { remove } from "@amcharts/amcharts4/.internal/core/utils/Array";
+import { from } from "form-data";
 
 const { Option, OptGroup } = Select;
 const { TabPane } = Tabs;
@@ -4273,7 +4280,7 @@ class SelectAndColorComponent extends Component {
             disabled={disabled}
             onChange={selectChange}
           >
-            {selectArr.map((item, index) => (
+            {(selectArr || []).map((item, index) => (
               <Option
                 value={typeof item === "object" ? item.value : item}
                 key={typeof item === "object" ? item.value : item}
@@ -4324,6 +4331,24 @@ class SelectAndColorComponent extends Component {
   }
 }
 
+const renderOptionMethod = (tableOptions) => {
+  return tableOptions.map((item, index) => {
+    return (
+      <Select.Option
+        key={index}
+        value={
+          item == "无"
+            ? null
+            : item.value || item.value === ""
+            ? item.value
+            : item
+        }
+      >
+        {item.name ? item.name : item}
+      </Select.Option>
+    );
+  });
+};
 class TitleModalComponent extends Component {
   onChangeInput = (e) => {
     this.props.chartElementChange(e.target.value, this.props.key_title);
@@ -4373,7 +4398,7 @@ class TitleModalComponent extends Component {
     } = this.props;
 
     return (
-      <div className="chart-type-container">
+      <div className="chart-type-container-box">
         <div className="title">{title ? title : "标题样式"}</div>
         <div className="input-title">
           <div>标题</div>
@@ -4417,7 +4442,7 @@ class TitleModalComponent extends Component {
                 id={color_button}
                 style={disabled ? { pointerEvents: "none" } : {}}
               >
-                {/* <img src={require("../../images/color_template.png")} /> */}
+                <img src={require("../../../image/color_template.png")} />
               </div>
             </div>
           </div>
@@ -4474,7 +4499,7 @@ class TagModalComponent extends Component {
       display_type,
     } = this.props;
     return (
-      <div className="chart-type-container">
+      <div className="chart-type-container-box">
         <div className="title">{title ? title : "标签样式"}</div>
         {children}
         {display_type == true || display_type == undefined ? (
@@ -4516,7 +4541,7 @@ class TagModalComponent extends Component {
                   id={color_button}
                   style={disabled ? { pointerEvents: "none" } : {}}
                 >
-                  {/* <img src={require("../../images/color_template.png")} /> */}
+                  <img src={require("../../../image/color_template.png")} />
                 </div>
               </div>
             </div>
