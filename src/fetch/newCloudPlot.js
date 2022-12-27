@@ -125,6 +125,7 @@ export default {
   TrendAnalysis: "plottool/TrendAnalysis",
   GSEA: "plottool/GSEA",
   DiffVenn: "plottool/DiffVenn",
+  DiffStat: "plottool/DiffStat",
 
   GOEnrichFactor: "plottool/GOEnrichFactor",
   DiffExp: "plottool/DiffExp",

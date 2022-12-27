@@ -46,10 +46,18 @@ import {
 } from "../../utils/commonData";
 import { history } from "../../App"; //忘记这个会导致提交失败
 import $ from "jquery";
+import { groups } from "d3";
+
+const panelHeightRe = /^([1-9]|[1-9]\d|1\d{2}|200)?$/;
+const filterRe = /^((0(\.[0-9]{0,2})?)|1)?$/;
 
 const { Panel } = Collapse;
 let timerInput = null;
 
+const blurValueObj = {
+  box_height: 80,
+  filter_pvalue: 1,
+};
 const showText = {
   TRUE: true,
   FALSE: false,
@@ -59,6 +67,50 @@ const showTextReverse = {
   true: "TRUE",
   false: "FALSE",
 };
+const downloadArr = [
+  {
+    type: "png",
+    txt: "下载 PNG 图片",
+  },
+  {
+    type: "pdf",
+    txt: "下载 PDF 文件",
+  },
+  {
+    type: "svg",
+    txt: "下载 SVG 文件",
+  },
+  {
+    type: "result_zip",
+    txt: "下载 ZIP 文件",
+  },
+];
+const heatmapArr = [
+  {
+    icon: "icon-g_histogram1",
+    iconActive: "icon-histogram1",
+    value: "barplot",
+    title: "柱状图",
+  },
+  {
+    icon: "icon-g_Box_line",
+    iconActive: "icon-Box_line",
+    value: "boxplot",
+    title: "箱线图",
+  },
+  {
+    icon: "icon-g_violin",
+    iconActive: "icon-violin",
+    value: "violin",
+    title: "提琴图",
+  },
+  {
+    icon: "icon-g_Violin_box_line",
+    iconActive: "icon-Violin_box_line",
+    value: "boxplot_violin",
+    title: "箱线图+提琴图",
+  },
+];
 
 const dunnArr = [
   {
@@ -100,12 +152,17 @@ const transformArr = [
 let states = {
   download_url: [],
   img_url: "",
+  columns: [],
+  dataSource: [],
+
+  groupColumns: [],
+  groupDataSource: [],
   plot_data: [],
-  table_data: {},
-  tableData: {},
-  analysis_data: {},
-  submit_state: false,
-  update_state: false,
+  // table_data: {},
+  // tableData: {},
+  // submit_state: false,
+  // update_state: false,
+  groupsNum: [],
 
   color_name: "NPG",
   plot_type: "boxplot_violin",
@@ -114,12 +171,8 @@ let states = {
 
   test_method: "auto",
   test_method2: "auto",
-  abundance: "PPM",
-  abundance2: "RC",
-  freq: 0.3,
+
   transform: "log10",
-  level: "species",
-  process: "sample",
   dunn: true,
   posthoc_method: "dunn",
   adjust_method: "BH",
@@ -174,22 +227,22 @@ export default class DiffStat extends Component {
     ...JSON.parse(JSON.stringify(states)),
   };
   componentDidMount() {
-    // const { state } = this.props.location;
-    // if (state && state.project_id) {
-    //   this.sampleFn("preview");
-    //   this.resultPreview(state.project_id);
-    //   this.setState({
-    //     project_id: state.project_id,
-    //   });
-    // } else if (sessionStorage.getItem("DiffStat")) {
-    //   this.setState({
-    //     loading: false,
-    //     ...JSON.parse(sessionStorage.getItem("DiffStat")),
-    //     tableVisible: false,
-    //   });
-    // } else {
-    //    this.sampleFn("default");
-    // }
+    const { state } = this.props.location;
+    if (state && state.project_id) {
+      this.sampleFn("preview");
+      this.resultPreview(state.project_id);
+      this.setState({
+        project_id: state.project_id,
+      });
+    } else if (sessionStorage.getItem("DiffStat")) {
+      this.setState({
+        loading: false,
+        ...JSON.parse(sessionStorage.getItem("DiffStat")),
+        tableVisible: false,
+      });
+    } else {
+      this.sampleFn("default");
+    }
   }
 
   componentWillUnmount() {
@@ -220,15 +273,6 @@ export default class DiffStat extends Component {
         );
       });
     }
-    // if (key.includes("neheatmapSet")) {
-    //   this.setState({}, () => {
-    //     this.bindColpickMethods(
-    //       "#netheatSet-linklabel-color",
-    //       "neheatmapSet",
-    //       "link_label_color"
-    //     );
-    //   });
-    // }
   };
 
   bindColpickMethods = (type, obj_name, name) => {
@@ -251,210 +295,197 @@ export default class DiffStat extends Component {
   };
 
   // 示例接口
-  //   sampleFn = (type) => {
-  //     handleFetchGet(cloudApi.DiffStat)
-  //       .then(({ data }) => {
-  //         if (data.code === 2000) {
-  //           let obj = {};
-  //           if (type === "default") {
-  //             let specSelect = [
-  //               {
-  //                 group: "node",
-  //                 checked: true,
-  //                 children: [],
-  //               },
-  //             ];
-  //             let specSelectList = [];
-  //             data.spec_data_colnames.forEach((item) => {
-  //               specSelectList.push({
-  //                 label: item,
-  //                 checked: false,
-  //               });
-  //               specSelect[0].children.push({
-  //                 label: item,
-  //               });
-  //             });
-  //             const tableObj1 = columnsData(data.spec_data);
-  //             const tableObj2 = columnsData(data.env_data);
-  //             obj = {
-  //               specSelect,
-  //               specSelectList,
-  //               downloadUrl: {
-  //                 ...data.sample_data,
-  //               },
-  //               columns: tableObj1.columns,
-  //               dataSource: tableObj1.data,
-  //               groupColumns: tableObj2.columns,
-  //               groupDataSource: tableObj2.data,
-  //               plot_file_path: data.spec_data.data_path,
-  //               plot_file_path1: data.env_data.data_path,
-  //               plotImg:
-  //                 data.sample_data.png.preview +
-  //                 "?random=" +
-  //                 new Date().getTime(),
-  //             };
-  //           }
-  //           obj.submitState = 0;
-  //           this.setState(obj);
-  //         } else {
-  //           message.error(data.message);
-  //         }
-  //       })
-  //       .catch((err) => {
-  //         message.error("获取数据失败！");
-  //       });
-  //   };
-
-  // 结果预览
-  //   resultPreview = (id) => {
-  //     handleFetchGet(`${cloudApi.DiffStat}/${id}`)
-  //       .then(({ data }) => {
-  //         if (data.code === 2000) {
-  //           const dataObj = columnsData(data.env_file);
-  //           const dataObj1 = columnsData(data.spec_file);
-
-  //           this.setState(
-  //             {
-  //               tab: 1,
-  //               tab1: 1,
-  //               project_id: id,
-  //               updateState: 2,
-  //               submitState: 1,
-  //               // activeKey:["heatSet"], 展开一级分组
-  //               downloadUrl: {
-  //                 ...data.plot_data,
-  //               },
-
-  //               ...data.param_data,
-  //               columns: dataObj.columns,
-  //               dataSource: dataObj.data,
-  //               groupColumns: dataObj1.columns,
-  //               groupDataSource: dataObj1.data,
-  //               plot_file_path: data.spec_file.path,
-  //               plot_file_path1: data.env_file.path,
-  //               plotImg:
-  //                 data.plot_data.png.preview + "?random=" + new Date().getTime(),
-  //             },
-  //             () => {
-  //               sessionStorage.setItem("DiffStat", JSON.stringify(this.state));
-  //             }
-  //           );
-  //         } else {
-  //           message.error(data.message);
-  //         }
-  //       })
-  //       .catch((err) => {
-  //         message.error("获取失败！");
-  //       });
-  //   };
+  sampleFn = (type) => {
+    handleFetchGet(cloudApi.DiffStat)
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          let obj = {};
+          if (type === "default") {
+            const tableObj1 = columnsData(data.input);
+            const tableObj2 = columnsData(data.map);
+            obj = {
+              downloadUrl: {
+                ...data.sample_data,
+              },
+              columns: tableObj1.columns,
+              dataSource: tableObj1.data,
+              groupColumns: tableObj2.columns,
+              groupDataSource: tableObj2.data,
+              plot_file_path: data.input.data_path,
+              plot_file_path1: data.map.data_path,
+              groupsNum: data.groups,
+              plotImg:
+                data.sample_data.png.preview +
+                "?random=" +
+                new Date().getTime(),
+            };
+          }
+          obj.submitState = 0;
+          this.setState(obj);
+        } else {
+          message.error(data.message);
+        }
+      })
+      .catch((err) => {
+        message.error("获取数据失败！");
+      });
+  };
 
   // 提交分析
-  //   submitImg = () => {
-  //     const { loading, plot_file_path, plot_file_path1 } = this.state;
-  //     if (loading) {
-  //       return;
-  //     } else if (!plot_file_path) {
-  //       message.warning("请上传数据文件！");
-  //       return;
-  //     }
+  submitImg = () => {
+    const { loading, plot_file_path, plot_file_path1 } = this.state;
+    if (loading) {
+      return;
+    } else if (!plot_file_path) {
+      message.warning("请上传数据文件！");
+      return;
+    }
 
-  //     let params = this.saveArg();
+    let params = this.saveArg();
 
-  //     this.setState({
-  //       submitState: 2,
-  //     });
-  //     handleFetchPostJson(cloudApi.DiffStat, {
-  //       spec_file: plot_file_path,
-  //       env_file: plot_file_path1,
-  //       plot_param: params,
-  //     })
-  //       .then(({ data }) => {
-  //         if (data.code === 2000) {
-  //           history.replace(location.pathname);
-  //           cloudPlotMsgSuccess(data.project_id);
-  //           this.setState({
-  //             submitState: 1,
-  //           });
-  //         } else {
-  //           message.error(data.message);
-  //         }
-  //         this.setState(
-  //           {
-  //             loading: false,
-  //           },
-  //           () => {
-  //             if (data.code === 2000) {
-  //               sessionStorage.setItem("DiffStat", JSON.stringify(this.state));
-  //             }
-  //           }
-  //         );
-  //       })
-  //       .catch((err) => {
-  //         message.error("提交失败！");
-  //         this.setState({
-  //           submitState: 0,
-  //           loading: false,
-  //         });
-  //       });
-  //   };
+    this.setState({
+      submitState: 2,
+    });
+    handleFetchPostJson(cloudApi.DiffStat, {
+      input: plot_file_path,
+      map: plot_file_path1,
+      plot_param: params,
+    })
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          history.replace(location.pathname);
+          cloudPlotMsgSuccess(data.project_id);
+          this.setState({
+            submitState: 1,
+          });
+        } else {
+          message.error(data.message);
+        }
+        this.setState(
+          {
+            loading: false,
+          },
+          () => {
+            if (data.code === 2000) {
+              sessionStorage.setItem("DiffStat", JSON.stringify(this.state));
+            }
+          }
+        );
+      })
+      .catch((err) => {
+        message.error("提交失败！");
+        this.setState({
+          submitState: 0,
+          loading: false,
+        });
+      });
+  };
 
-  // 更新
-  //   updateFn = () => {
-  //     const { project_id, loading } = this.state;
-  //     if (!project_id || loading) return;
-  //     let params = this.saveArg();
-  //     if (!params.spec_select.length) {
-  //       message.warning("关联节点至少选中一个！");
-  //       return;
-  //     }
+  // 结果预览
+  resultPreview = (id) => {
+    handleFetchGet(`${cloudApi.DiffStat}/${id}`)
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          console.log(123456);
+          const dataObj = columnsData(data.input);
+          const dataObj1 = columnsData(data.map);
 
-  //     this.setState({
-  //       updateState: 1,
-  //       updateTxt: "更新中...",
-  //     });
-  //     handleFetchPut(cloudApi.DiffStat, {
-  //       project_id: project_id,
-  //       plot_param: params,
-  //     })
-  //       .then(({ data }) => {
-  //         if (data.code === 2000) {
-  //           history.replace(location.pathname);
-  //           cloudPlotMsgSuccess(data.project_id);
-  //         } else {
-  //           message.error(data.message);
-  //         }
-  //         this.setState(
-  //           {
-  //             loading: false,
-  //             updateState: 2,
-  //             updateTxt: "更新绘图",
-  //           },
-  //           () => {
-  //             if (data.code === 2000) {
-  //               sessionStorage.setItem("DiffStat", JSON.stringify(this.state));
-  //             }
-  //           }
-  //         );
-  //       })
-  //       .catch((err) => {
-  //         this.setState({
-  //           updateState: 2,
-  //           loading: false,
-  //           updateTxt: "更新绘图",
-  //         });
-  //         message.error("更新失败！");
-  //       });
-  //   };
+          this.setState(
+            {
+              tab: 1,
+              tab1: 1,
+              project_id: id,
+              updateState: 2,
+              submitState: 1,
+              // activeKey:["heatSet"], 展开一级分组
+              downloadUrl: {
+                ...data.plot_data,
+              },
+
+              ...data.param_data,
+              columns: dataObj.columns,
+              dataSource: dataObj.data,
+              groupColumns: dataObj1.columns,
+              groupDataSource: dataObj1.data,
+              plot_file_path: data.input.path,
+              plot_file_path1: data.map.path,
+              plotImg:
+                data.plot_data.png.preview + "?random=" + new Date().getTime(),
+            },
+            () => {
+              sessionStorage.setItem("DiffStat", JSON.stringify(this.state));
+            }
+          );
+        } else {
+          message.error(data.message);
+        }
+      })
+      .catch((err) => {
+        message.error("获取失败！");
+      });
+  };
+
+  // 更新;
+  updateFn = () => {
+    const { project_id, loading } = this.state;
+    if (!project_id || loading) return;
+    let params = this.saveArg();
+    // if (!params.spec_select.length) {
+    //   message.warning("关联节点至少选中一个！");
+    //   return;
+    // }
+
+    this.setState({
+      updateState: 1,
+      updateTxt: "更新中...",
+    });
+    handleFetchPut(cloudApi.DiffStat, {
+      project_id: project_id,
+      plot_param: params,
+    })
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          history.replace(location.pathname);
+          cloudPlotMsgSuccess(data.project_id);
+        } else {
+          message.error(data.message);
+        }
+        this.setState(
+          {
+            loading: false,
+            updateState: 2,
+            updateTxt: "更新绘图",
+          },
+          () => {
+            if (data.code === 2000) {
+              sessionStorage.setItem("DiffStat", JSON.stringify(this.state));
+            }
+          }
+        );
+      })
+      .catch((err) => {
+        this.setState({
+          updateState: 2,
+          loading: false,
+          updateTxt: "更新绘图",
+        });
+        message.error("更新失败！");
+      });
+  };
 
   // 下载
-  //   downloadButton = (type) => {
-  //     let { downloadUrl } = this.state;
-  //     if (!downloadUrl[type]) {
-  //       message.warning("暂无数据！");
-  //       return;
-  //     }
-  //     location.href = downloadUrl[type].down_url;
-  //   };
+  downloadButton = (type) => {
+    let { downloadUrl } = this.state;
+    // if (!downloadUrl[type]) {
+    //   message.warning("暂无数据！");
+    //   return;
+    // }
+    if (!downloadUrl[type] || !downloadUrl[type].down_url) {
+      message.warning(type === "result_zip" ? "请重新提交绘图" : "暂无数据！");
+      return;
+    }
+    location.href = downloadUrl[type].down_url;
+  };
 
   onChange = (e) => {
     console.log("radio checked", e.target.value);
@@ -484,53 +515,11 @@ export default class DiffStat extends Component {
     });
   };
 
-  clickChange = (key, value, type, inputValue) => {
-    console.log(key, value, type);
-    let obj = {};
-    let { specSelect, specSelectList } = this.state;
-
-    if (type === "specSelect" || type === "specSelectList") {
-      this.state[type][key].checked = !value;
-      obj[type] = this.state[type];
-    } else if (key === "del") {
-      specSelect = specSelect.filter((item) => item.checked === false);
-      obj.specSelect = specSelect;
-    } else if (key === "plus") {
-      obj.relationVisible = true;
-    } else if (key === "relationVisible") {
-      obj[key] = value;
-      if (type === "ok") {
-        let arr = specSelectList.filter((item) => item.checked === true);
-        console.log(arr);
-        console.log(specSelect);
-        specSelect.push({
-          group: inputValue,
-          checked: true,
-          children: arr,
-        });
-        obj.specSelect = specSelect;
-      }
-      specSelectList.forEach((item) => {
-        item.checked = false;
-      });
-      obj.specSelectList = specSelectList;
-    }
-    this.setState(obj);
-  };
-
   inputChange = (value, name) => {
-    if (name === "sig_thres_size") {
-      if (!sigthressizeRe.test(value)) return;
-    } else if (name === "axis_label_size") {
-      if (!axislabelsizeRe.test(value)) return;
-    } else if (name === "diag_label_size") {
-      if (!axislabelsizeRe.test(value)) return;
-    } else if (name === "link_label_size") {
-      if (!axislabelsizeRe.test(value)) return;
-    } else if (name === "link_size_min" || name === "link_size_max") {
-      if (!linksizeRe.test(value)) return;
-    } else if (name === "diag_label_angle") {
-      if (!diagangleRe.test(value)) return;
+    if (name === "box_height") {
+      if (!panelHeightRe.test(value)) return;
+    } else if (name === "filter_pvalue") {
+      if (!filterRe.test(value)) return;
     }
     this.setState({
       [name]: value,
@@ -539,35 +528,14 @@ export default class DiffStat extends Component {
 
   blurChange = (value, key) => {
     console.log(value, key);
-    if (key === "sig_thres_size") {
-      if (!(value && sigthressizeRe.test(value))) {
+    if (key === "box_height") {
+      if (!(value && panelHeightRe.test(value))) {
         value = blurValueObj[key];
       }
-    } else if (
-      key === "axis_label_size" &&
-      !(value && axislabelsizeRe.test(value) && value > 4)
-    ) {
-      value = blurValueObj[key];
-    } else if (
-      key === "diag_label_size" &&
-      !(value && axislabelsizeRe.test(value) && value > 4)
-    ) {
-      value = blurValueObj[key];
-    } else if (
-      key === "link_label_size" &&
-      !(value && axislabelsizeRe.test(value) && value > 4)
-    ) {
-      value = blurValueObj[key];
-    } else if (
-      (key === "link_size_min" || key === "link_size_max") &&
-      !(value && linksizeRe.test(value) && value >= 0.5 && value <= 10)
-    ) {
-      value = blurValueObj[key];
-    } else if (
-      key === "diag_label_angle" &&
-      !(value && diagangleRe.test(value) && -90 <= value && value <= 90)
-    ) {
-      value = blurValueObj[key];
+    } else if (key === "filter_pvalue") {
+      if (!(value && filterRe.test(value) && value <= 1 && value > 0)) {
+        value = blurValueObj[key];
+      }
     }
     this.setState({
       [key]: value,
@@ -637,37 +605,9 @@ export default class DiffStat extends Component {
 
       ...other
     } = this.state;
-    let spec_select = [];
-    let arr = other.specSelect.filter((item) => item.checked === true);
-    arr.forEach((item) => {
-      let obj = {
-        name: item.group,
-        values: [],
-      };
-      item.children.forEach((value) => {
-        obj.values.push(value.label);
-      });
-      spec_select.push(obj);
-    });
-
-    let obj = {};
-    let keys = [
-      "sig_thres_size",
-      "axis_label_size",
-      "diag_label_size",
-      "diag_label_angle",
-      "link_size_min",
-      "link_size_max",
-      "link_label_size",
-    ];
-    keys.forEach((item) => {
-      obj[item] = Number(other[item]);
-    });
 
     return {
       ...other,
-      ...obj,
-      spec_select,
     };
   };
 
@@ -753,6 +693,7 @@ export default class DiffStat extends Component {
       color_name,
       box_height,
       add_grid,
+      plot_type,
       dunn,
       posthoc_method,
       test_method,
@@ -790,10 +731,11 @@ export default class DiffStat extends Component {
       legend_text_size,
       legend_text_color,
       project_id,
+      groupsNum,
       activeKey,
       activeKey1,
     } = this.state;
-
+    console.log(groupsNum.length);
     return (
       <div className="plot">
         <div className="plot-content">
@@ -803,15 +745,16 @@ export default class DiffStat extends Component {
               helpBool={true}
               resultBool={true}
               downloadState={true}
+              downloadArr={downloadArr}
               downloadButton={this.downloadButton}
             />
 
-            {/* <ProjectSelectComponent
+            <ProjectSelectComponent
               {...{
                 project_id: project_id,
                 projectCallBack: this.projectCallBack,
               }}
-            /> */}
+            />
             {/* 表格数据 */}
             <div className="pc-item1-img">
               <div
@@ -825,7 +768,7 @@ export default class DiffStat extends Component {
                   overflow: "hidden",
                 }}
               >
-                {/* <Spin
+                <Spin
                   tip="正在加载中..."
                   spinning={loading}
                   wrapperClassName="spin-loading-lollipop"
@@ -837,7 +780,7 @@ export default class DiffStat extends Component {
                     }}
                     className="pcii-diagram-zmage"
                   />
-                </Spin> */}
+                </Spin>
               </div>
             </div>
           </div>
@@ -846,7 +789,7 @@ export default class DiffStat extends Component {
             <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
             {/* 文件上传 */}
 
-            {/* <ReconstructionMultipleUploadComponent
+            <ReconstructionMultipleUploadComponent
               tab={tab}
               submitState={submitState}
               uploadFileTile={["数据文件", "分组文件"]}
@@ -859,7 +802,7 @@ export default class DiffStat extends Component {
               plot_file_path2={plot_file_path1}
               columns2={groupColumns}
               data2={groupDataSource}
-            /> */}
+            />
 
             <AdjustmentContainer tab={tab}>
               <Collapse
@@ -902,34 +845,34 @@ export default class DiffStat extends Component {
                       marginRight: 15,
                     }}
                   />
-                  {/* <MultiCheckedIconOtherComponent
-                        labelName="图表类型"
-                        iconArr={heatmapArr}
-                        checkedValue={heatmap_location}
-                        labelNameStyle={{
-                          display: "block",
-                          width: 86,
-                          minWidth: 86,
-                          marginRight: 15,
-                        }}
-                        iconStyle={{
-                          fontSize: 34,
-                        }}
-                        iconContainerStyle={{
-                          marginBottom: 20,
-                          marginRight: 15,
-                          marginTop: 20,
-                        }}
-                        multiCheckedIconStyle={{
-                          paddingLeft: 35,
-                          marginTop: 0,
-                          marginBottom: 0,
-                          alignItems: "center",
-                        }}
-                        multiChange={(value, index) =>
-                          this.selectChange(value, "heatmap_location")
-                        }
-                      /> */}
+                  <MultiCheckedIconOtherComponent
+                    labelName="图表类型"
+                    iconArr={heatmapArr}
+                    checkedValue={plot_type}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      minWidth: 86,
+                      marginRight: 3,
+                    }}
+                    iconStyle={{
+                      fontSize: 34,
+                    }}
+                    iconContainerStyle={{
+                      marginBottom: 0,
+                      marginRight: 15,
+                      marginTop: 0,
+                    }}
+                    multiCheckedIconStyle={{
+                      paddingLeft: 5,
+                      marginTop: 0,
+                      marginBottom: 0,
+                      alignItems: "center",
+                    }}
+                    multiChange={(value, index) =>
+                      this.selectChange(value, "plot_type")
+                    }
+                  />
                   <InputAddonComponent
                     labelName="面板高度"
                     value={box_height}
@@ -950,9 +893,9 @@ export default class DiffStat extends Component {
                     onChange={(e) =>
                       this.inputChange(e.target.value, "box_height")
                     }
-                    //   onBlur={(e) =>
-                    //     this.blurChange(e.target.value, "box_height")
-                    //   }
+                    onBlur={(e) =>
+                      this.blurChange(e.target.value, "box_height")
+                    }
                   />
                   <SingleCheckbox
                     labelName="网格线"
@@ -998,62 +941,79 @@ export default class DiffStat extends Component {
                     }}
                     radioChange={(value) => this.selectChange(value, "dunn")}
                   />
+                  <div className={`posthocmethod ${dunn ? "" : "hide"}`}>
+                    <SelectComponent
+                      labelName="事后检验方法"
+                      value={posthoc_method}
+                      selectArr={posthocMmethodArr}
+                      selectChange={(value) =>
+                        this.selectChange(value, "posthoc_method")
+                      }
+                      selectStyle={{
+                        marginLeft: 0,
+                        width: 210,
+                      }}
+                      selectBox={{
+                        paddingLeft: 5,
+                      }}
+                      labelNameStyle={{
+                        marginRight: 20,
+                      }}
+                    />
+                  </div>
+                  <div
+                    className={`testmethod ${
+                      groupsNum.length <= 2 ? "" : "hide"
+                    }`}
+                  >
+                    <RadioWordwrap
+                      value={test_method}
+                      labelName="检验比较方法"
+                      radioArr={testmethodsArr}
+                      radioStyle={{
+                        paddingLeft: 5,
+                        marginTop: 15,
+                        marginBottom: 25,
+                      }}
+                      // radioGroupSubSpanStyle={{
+                      //   paddingTop: 10,
+                      // }}
+                      labelNameStyle={{
+                        display: "block",
+                        width: 86,
+                        marginRight: 15,
+                      }}
+                      radioChange={(value) =>
+                        this.selectChange(value, "test_method")
+                      }
+                    />
+                  </div>
+                  <div
+                    className={`testmethod ${
+                      groupsNum.length > 2 ? "" : "hide"
+                    }`}
+                  >
+                    <RadioWordwrap
+                      value={test_method2}
+                      labelName="检验比较方法"
+                      radioArr={testmethodsArr2}
+                      radioStyle={{
+                        paddingLeft: 5,
+                        marginTop: 15,
+                        marginBottom: 25,
+                      }}
+                      labelNameStyle={{
+                        display: "block",
+                        width: 86,
+                        marginRight: 15,
+                      }}
+                      radioChange={(value) =>
+                        this.selectChange(value, "test_method2")
+                      }
+                    />
+                  </div>
                   <SelectComponent
-                    labelName="事后检验方法"
-                    value={posthoc_method}
-                    selectArr={posthocMmethodArr}
-                    selectChange={(value) =>
-                      this.selectChange(value, "posthoc_method")
-                    }
-                    selectStyle={{
-                      marginLeft: 0,
-                      width: 210,
-                    }}
-                    selectBox={{
-                      paddingLeft: 5,
-                    }}
-                    labelNameStyle={{
-                      marginRight: 20,
-                    }}
-                  />
-                  <RadioWordwrap
-                    value={test_method}
-                    labelName="检验比较方法"
-                    radioArr={testmethodsArr}
-                    radioStyle={{
-                      paddingLeft: 5,
-                      marginTop: 15,
-                      marginBottom: 25,
-                    }}
-                    labelNameStyle={{
-                      display: "block",
-                      width: 86,
-                      marginRight: 15,
-                    }}
-                    radioChange={(value) =>
-                      this.selectChange(value, "test_method")
-                    }
-                  />
-                  <RadioWordwrap
-                    value={test_method2}
-                    labelName="检验比较方法"
-                    radioArr={testmethodsArr2}
-                    radioStyle={{
-                      paddingLeft: 5,
-                      marginTop: 15,
-                      marginBottom: 25,
-                    }}
-                    labelNameStyle={{
-                      display: "block",
-                      width: 86,
-                      marginRight: 15,
-                    }}
-                    radioChange={(value) =>
-                      this.selectChange(value, "test_method2")
-                    }
-                  />
-                  <SelectComponent
-                    labelName="事后检验方法"
+                    labelName="多重检验校正"
                     value={adjust_method}
                     selectArr={adjustMethodArr}
                     selectChange={(value) =>
@@ -1087,12 +1047,12 @@ export default class DiffStat extends Component {
                       width: 86,
                     }}
                     placeholder="取值范围(0-1],默认值1"
-                    //   onChange={(e) =>
-                    //     this.inputChange(e.target.value, "filter_pvalue")
-                    //   }
-                    //   onBlur={(e) =>
-                    //     this.blurChange(e.target.value, "filter_pvalue")
-                    //   }
+                    onChange={(e) =>
+                      this.inputChange(e.target.value, "filter_pvalue")
+                    }
+                    onBlur={(e) =>
+                      this.blurChange(e.target.value, "filter_pvalue")
+                    }
                   />
                   <RadioWordwrap
                     value={transform}
