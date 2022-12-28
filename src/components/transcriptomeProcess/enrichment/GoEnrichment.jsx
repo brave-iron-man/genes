@@ -198,7 +198,7 @@ class GoEnrichment extends Component {
 
       margin: {
         top: 40,
-        right: 100,
+        right: 120,
         bottom: 50,
         left: 80
       },
@@ -663,6 +663,12 @@ class GoEnrichment extends Component {
     );
   };
 
+  math_method = value => {
+    let p = Math.floor(Math.log(value) / Math.LN10);
+    let n = value * Math.pow(10, -p);
+    return n + "e" + p;
+  };
+
   drawEnrichmentSecond = () => {
     const {
       chartSetSecond,
@@ -685,7 +691,23 @@ class GoEnrichment extends Component {
     //基准大小为4
     const point_size = 8;
     const colors = heatMapColor[chartSetSecond.color_name];
-    const data_tip = [0, 0.5, 1];
+    let value = chartSetSecond.isPvalue == "Pvalue" ? Pvalue : adjustPvalue,
+      max_value = d3.max(value, d => {
+        return d;
+      }),
+      median_value =
+        d3.max(value, d => {
+          return d;
+        }) / 2;
+    const data_tip = [
+      0,
+      median_value < 0.009
+        ? this.math_method(median_value)
+        : Number(median_value).toFixed(3),
+      max_value < 0.009
+        ? this.math_method(max_value)
+        : Number(max_value).toFixed(3)
+    ];
     const colorScale = d3.scaleLinear().domain(data_tip).range(colors);
     const point_data = [];
     let max = d3.max(number, d => {
@@ -706,8 +728,6 @@ class GoEnrichment extends Component {
       .attr("id", "chart-second")
       .attr("width", widthSecond)
       .attr("height", height);
-    const offsetX =
-      $("#chart-second").offset().left - $(".charts").offset().left;
 
     let xScale = d3
         .scaleLinear()
@@ -915,10 +935,22 @@ class GoEnrichment extends Component {
       .attr("height", 100)
       .style("fill", "url(#" + linearGradient.attr("id") + ")");
 
+    let data_tip1 = [];
+    data_tip.forEach((item, index) => {
+      if (item.toString().indexOf("e") !== -1) {
+        data_tip1[index] =
+          Number(item.toString().split("e")[0]).toFixed(0) +
+          "e" +
+          item.toString().split("e")[1];
+      } else {
+        data_tip1[index] = item;
+      }
+    });
+
     legend_container
       .append("g")
       .selectAll(".ledend-text")
-      .data(data_tip)
+      .data(data_tip1)
       .enter()
       .append("text")
       .attr("class", "legend-text")
