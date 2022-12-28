@@ -735,7 +735,9 @@ class KeggEnrichment extends Component {
       obj.y = yScale(item);
       obj.x = xScale(rich[index]);
       obj.color = colorScale(
-        chartSetSecond.isPvalue ? Pvalue[index] : adjustPvalue[index]
+        chartSetSecond.isPvalue == "Pvalue"
+          ? Pvalue[index]
+          : adjustPvalue[index]
       );
       obj.number = (number[index] * point_size) / number_tip[2];
       point_data.push(obj);
