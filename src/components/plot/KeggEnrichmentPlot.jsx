@@ -13,14 +13,14 @@ import {
   getItem,
   removeItem,
   getOldMethod,
-  stripscript
+  stripscript,
 } from "../../utils/tableMethods";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import {
   CollapseContainer,
   AdjustmentContainer,
   PanelList,
-  PanelContainer
+  PanelContainer,
 } from "../common/plotCommon/AdjustmentContainer";
 import {
   heatMapcoloArr,
@@ -36,12 +36,12 @@ import {
   ChartRadioComponent,
   ChartInputPlot,
   getTokenFn,
-  downloadArr
+  downloadArr,
 } from "../common/analysisCommon/FormComponent";
 import {
   handleFetchPostJson,
   handleFetchGet,
-  handleFetchPut
+  handleFetchPut,
 } from "../../request/request";
 import { IconFontSymbol, IconFont } from "../common/IconFontComponent";
 import cloudApi from "../../fetch/newCloudPlot";
@@ -54,14 +54,14 @@ const imageTypeArr = [
     icon: "icon-g_histogram",
     selectIcon: "icon-histogram",
     name: "垂直柱状图",
-    value: "v"
+    value: "v",
   },
   {
     icon: "icon-g_cluster",
     selectIcon: "icon-cluster",
     name: "水平柱状图",
-    value: "h"
-  }
+    value: "h",
+  },
 ];
 
 const { Option } = Select;
@@ -93,11 +93,11 @@ class KeggEnrichmentPlot extends Component {
         isPvalue: "Pvalue",
         coefficient: 7,
         coefficient2: 0.75,
-        bar_padding: 0.2
+        bar_padding: 0.2,
       },
       parameterParam: {
         padjustMethod: "BH",
-        topN: "20"
+        topN: "20",
       },
       themeParam: {
         main_title: "",
@@ -107,7 +107,7 @@ class KeggEnrichmentPlot extends Component {
         main_title2: "",
         main_title_font2: "Arial",
         main_title_size2: 12,
-        main_title_color2: "#000000"
+        main_title_color2: "#000000",
       },
       xaxisParam: {
         x_title: "KEGG Pathway",
@@ -123,7 +123,7 @@ class KeggEnrichmentPlot extends Component {
         x_title_color2: "#000000",
         x_text_font2: "Arial",
         x_text_size2: 12,
-        x_text_color2: "#000000"
+        x_text_color2: "#000000",
       },
       yaxisParam: {
         y_title: "-log10(P value)",
@@ -139,7 +139,7 @@ class KeggEnrichmentPlot extends Component {
         y_title_color2: "#000000",
         y_text_font2: "Arial",
         y_text_size2: 12,
-        y_text_color2: "#000000"
+        y_text_color2: "#000000",
       },
       legendParam: {
         legend_title2: "Group",
@@ -148,7 +148,7 @@ class KeggEnrichmentPlot extends Component {
         legend_title_color2: "#000000",
         legend_text_font2: "Arial",
         legend_text_size2: 12,
-        legend_text_color2: "#000000"
+        legend_text_color2: "#000000",
       },
       bar_width: 0,
       bar_height: 0,
@@ -156,7 +156,7 @@ class KeggEnrichmentPlot extends Component {
         top: 0,
         right: 0,
         bottom: 0,
-        left: 0
+        left: 0,
       },
       container_width: 500,
       widthSecond: 0,
@@ -166,7 +166,7 @@ class KeggEnrichmentPlot extends Component {
         top: 40,
         left: 80,
         bottom: 50,
-        right: 100
+        right: 100,
       },
       second_y_max_length: 0,
       plot_data: {},
@@ -181,7 +181,7 @@ class KeggEnrichmentPlot extends Component {
       total: 0,
       current: 1,
       pageSize: 5,
-      dataSource_modal: []
+      dataSource_modal: [],
     };
   }
 
@@ -191,7 +191,7 @@ class KeggEnrichmentPlot extends Component {
     if (getItem("KeggEnrichmentPlot")) {
       this.setState(
         {
-          ...getItem("KeggEnrichmentPlot")
+          ...getItem("KeggEnrichmentPlot"),
         },
         () => {
           this.resizeChange();
@@ -210,13 +210,13 @@ class KeggEnrichmentPlot extends Component {
   getData = (current, input_str) => {
     handleFetchPostJson("/plottool/sepcies/", {
       page: current,
-      input_str: input_str
-    }).then(res => {
+      input_str: input_str,
+    }).then((res) => {
       if (res.data.code === 2000) {
         this.setState(
           {
             dataSource_modal: res.data.result_list,
-            total: res.data.total_page
+            total: res.data.total_page,
           },
           () => {
             const value = stripscript(this.state.short_name);
@@ -231,12 +231,12 @@ class KeggEnrichmentPlot extends Component {
     });
   };
 
-  selectPathway = value => {
+  selectPathway = (value) => {
     if (value == "other-select-icon") {
       this.setState(
         {
           visible: true,
-          short_name: this.state.pathway
+          short_name: this.state.pathway,
         },
         () => {
           if (this.state.pathway !== "") {
@@ -254,39 +254,39 @@ class KeggEnrichmentPlot extends Component {
     } else {
       this.pathWaycallBack(value);
       this.setState({
-        short_name: value
+        short_name: value,
       });
     }
   };
 
   createComparison = () => {
     this.setState({
-      visible: false
+      visible: false,
     });
     this.pathWaycallBack(this.state.short_name);
   };
 
   cancelClick = () => {
     this.setState({
-      visible: false
+      visible: false,
     });
   };
 
-  searchMethod = value => {
+  searchMethod = (value) => {
     this.setState({
-      input_str: value
+      input_str: value,
     });
     this.getData(this.state.page, value);
   };
 
-  pageChage = page => {
+  pageChage = (page) => {
     this.setState({ current: page });
     this.getData(page, this.state.input_str);
   };
 
-  selectRow = record => {
+  selectRow = (record) => {
     this.setState({
-      short_name: record.short_name
+      short_name: record.short_name,
     });
     const value = stripscript(record.short_name);
     $(`.select-button${value}`).css("color", "#1890ff");
@@ -296,7 +296,7 @@ class KeggEnrichmentPlot extends Component {
     );
   };
 
-  previewData = project_id => {
+  previewData = (project_id) => {
     let { chartParam, themeParam, xaxisParam, yaxisParam, parameterParam } =
       this.state;
     let param = {
@@ -304,9 +304,9 @@ class KeggEnrichmentPlot extends Component {
       themeParam: themeParam,
       xaxisParam: xaxisParam,
       yaxisParam: yaxisParam,
-      parameterParam: parameterParam
+      parameterParam: parameterParam,
     };
-    handleFetchGet(`${cloudApi.KEGGenrich}/${project_id}`).then(res => {
+    handleFetchGet(`${cloudApi.KEGGenrich}/${project_id}`).then((res) => {
       if (res.data.code === 2000) {
         let annotation_data = res.data.annotation_data,
           genelist_data = res.data.genelist_data,
@@ -331,7 +331,7 @@ class KeggEnrichmentPlot extends Component {
             : genelist_data.show_data
         );
         const Pathway = plot_data.Pathway;
-        const second_y_max_length = d3.max(Pathway, item => {
+        const second_y_max_length = d3.max(Pathway, (item) => {
           return item.length;
         });
         this.setState(
@@ -349,7 +349,7 @@ class KeggEnrichmentPlot extends Component {
             chartOpen: true,
             second_y_max_length: second_y_max_length,
             plot_data: plot_data,
-            pathway: param_data.pathway
+            pathway: param_data.pathway,
           },
           () => {
             this.resizeChange("color_name");
@@ -361,7 +361,7 @@ class KeggEnrichmentPlot extends Component {
     });
   };
 
-  resizeChange = name => {
+  resizeChange = (name) => {
     const {
       second_y_max_length,
       imageType,
@@ -370,17 +370,17 @@ class KeggEnrichmentPlot extends Component {
       bar_margin,
       chartParam,
       category_color,
-      old_obj
+      old_obj,
     } = this.state;
     const resize_node = document.getElementById("plot-content-img-box");
 
-    const maxLength = d3.max(plot_data.Pathway, d => {
+    const maxLength = d3.max(plot_data.Pathway, (d) => {
       return d.length;
     });
-    const maxCategoryLength = d3.max(plot_data.category, d => {
+    const maxCategoryLength = d3.max(plot_data.category, (d) => {
       return d.length;
     });
-    const maxlogPvalue = d3.max(plot_data.logPvalue, d => {
+    const maxlogPvalue = d3.max(plot_data.logPvalue, (d) => {
       return d;
     });
 
@@ -411,11 +411,11 @@ class KeggEnrichmentPlot extends Component {
         {
           category_color: category_color1,
           resetColor: true,
-          old_obj: old_data
+          old_obj: old_data,
         },
         () => {
           this.setState({
-            resetColor: false
+            resetColor: false,
           });
         }
       );
@@ -435,7 +435,7 @@ class KeggEnrichmentPlot extends Component {
             container_width: clientWidth * 0.95,
             heightSecond: clientHeight * 0.8,
             widthSecond:
-              second_y_max_length * 6 + middleRect + this.state.margin.right
+              second_y_max_length * 6 + middleRect + this.state.margin.right,
           },
           () => {
             if (imageType) {
@@ -449,7 +449,7 @@ class KeggEnrichmentPlot extends Component {
                     bar_width: bar_margin.left + rectWidth + bar_margin.right,
                     bar_height: clientHeight * chartParam.coefficient2,
                     rectWidth: rectWidth,
-                    maxlogPvalue: maxlogPvalue
+                    maxlogPvalue: maxlogPvalue,
                   },
                   () => {
                     this.createBar();
@@ -465,7 +465,7 @@ class KeggEnrichmentPlot extends Component {
                     bar_width: clientWidth * chartParam.coefficient2,
                     bar_height: bar_margin.top + rectHeight + bar_margin.bottom,
                     rectHeight: rectHeight,
-                    maxlogPvalue: maxlogPvalue
+                    maxlogPvalue: maxlogPvalue,
                   },
                   () => {
                     this.createBar();
@@ -481,10 +481,10 @@ class KeggEnrichmentPlot extends Component {
     }
   };
 
-  tabChange = value => {
+  tabChange = (value) => {
     this.setState(
       {
-        imageType: value == "first-image" ? true : false
+        imageType: value == "first-image" ? true : false,
       },
       () => {
         this.resizeChange();
@@ -498,7 +498,7 @@ class KeggEnrichmentPlot extends Component {
   }
 
   sampleFn = () => {
-    handleFetchGet(cloudApi.KEGGenrich).then(res => {
+    handleFetchGet(cloudApi.KEGGenrich).then((res) => {
       if (res.data.code === 2000) {
         let data_origin = { show_data: res.data.annotation_data.show_data };
         let data_origin2 = { show_data: res.data.genelist_data.show_data };
@@ -510,7 +510,7 @@ class KeggEnrichmentPlot extends Component {
         let newShow = [];
         newShow.push(["genelist"]);
         if (data_origin2.show_data.length > 0) {
-          data_origin2.show_data.slice(0, 51).forEach(item => {
+          data_origin2.show_data.slice(0, 51).forEach((item) => {
             let arr = [];
             arr[0] = item[0];
             newShow.push(arr);
@@ -520,7 +520,7 @@ class KeggEnrichmentPlot extends Component {
         const plot_data = res.data.json;
         const Pathway = plot_data.Pathway;
 
-        const second_y_max_length = d3.max(Pathway, item => {
+        const second_y_max_length = d3.max(Pathway, (item) => {
           return item.length;
         });
 
@@ -534,7 +534,7 @@ class KeggEnrichmentPlot extends Component {
             plot_file_path2: res.data.genelist_data.data_path,
             submitState: 0,
             second_y_max_length: second_y_max_length,
-            plot_data: plot_data
+            plot_data: plot_data,
           },
           () => {
             this.resizeChange("color_name");
@@ -552,7 +552,7 @@ class KeggEnrichmentPlot extends Component {
       yaxisParam,
       parameterParam,
       plot_file_path,
-      plot_file_path2
+      plot_file_path2,
     } = this.state;
     let params = {};
     let plot_param = Object.assign(
@@ -577,13 +577,13 @@ class KeggEnrichmentPlot extends Component {
       return false;
     }
     this.setState({
-      submitState: 2
+      submitState: 2,
     });
-    handleFetchPostJson(cloudApi.KEGGenrich, params).then(res => {
+    handleFetchPostJson(cloudApi.KEGGenrich, params).then((res) => {
       if (res.data.code === 2000) {
         const plot_data = res.data.plot_data;
         const Pathway = plot_data.Pathway;
-        const second_y_max_length = d3.max(Pathway, item => {
+        const second_y_max_length = d3.max(Pathway, (item) => {
           return item.length;
         });
         this.setState(
@@ -593,7 +593,7 @@ class KeggEnrichmentPlot extends Component {
             chartOpen: true,
             project_id: res.data.project_id,
             submitState: 1,
-            tab: 1
+            tab: 1,
           },
           () => {
             this.saveArg();
@@ -602,7 +602,7 @@ class KeggEnrichmentPlot extends Component {
         );
       } else {
         this.setState({
-          submitState: 0
+          submitState: 0,
         });
         message.error(res.data.message);
       }
@@ -617,7 +617,7 @@ class KeggEnrichmentPlot extends Component {
       yaxisParam,
       project_id,
       parameterParam,
-      isParameter
+      isParameter,
     } = this.state;
     let params = {};
     params.project_id = project_id;
@@ -630,11 +630,11 @@ class KeggEnrichmentPlot extends Component {
       parameterParam
     );
     params.plot_param = plot_param;
-    handleFetchPut(cloudApi.KEGGenrich, params).then(res => {
+    handleFetchPut(cloudApi.KEGGenrich, params).then((res) => {
       if (res.data.code === 2000) {
         const plot_data = res.data.plot_data;
         const Pathway = plot_data.Pathway;
-        const second_y_max_length = d3.max(Pathway, item => {
+        const second_y_max_length = d3.max(Pathway, (item) => {
           return item.length;
         });
         this.setState(
@@ -643,7 +643,7 @@ class KeggEnrichmentPlot extends Component {
             plot_data: plot_data,
             project_id: res.data.project_id,
             submitState: 1,
-            tab: 1
+            tab: 1,
           },
           () => {
             this.saveArg();
@@ -678,20 +678,20 @@ class KeggEnrichmentPlot extends Component {
       second_y_max_length: stateValue.second_y_max_length,
       plot_data: stateValue.plot_data,
       tab: stateValue.tab,
-      chartOpen: stateValue.chartOpen
+      chartOpen: stateValue.chartOpen,
     };
     setItem("KeggEnrichmentPlot", plotparams);
   };
 
-  tabFn = index => {
+  tabFn = (index) => {
     this.setState({
-      tab: index
+      tab: index,
     });
   };
 
-  pathWaycallBack = value => {
+  pathWaycallBack = (value) => {
     this.setState({
-      pathway: value
+      pathway: value,
     });
   };
 
@@ -733,7 +733,7 @@ class KeggEnrichmentPlot extends Component {
         xaxisParam: xaxisParam,
         yaxisParam: yaxisParam,
         parameterParam: parameterParam,
-        isParameter: param == "parameterParam" ? true : false
+        isParameter: param == "parameterParam" ? true : false,
       },
       () => {
         this.updateFn();
@@ -833,7 +833,7 @@ class KeggEnrichmentPlot extends Component {
     this.setState(
       {
         chartParam: chartParam,
-        isParameter: false
+        isParameter: false,
       },
       () => {
         this.updateFn();
@@ -848,7 +848,7 @@ class KeggEnrichmentPlot extends Component {
     this.setState(
       {
         chartParam: chartParam,
-        isParameter: false
+        isParameter: false,
       },
       () => {
         this.createFactor();
@@ -862,7 +862,7 @@ class KeggEnrichmentPlot extends Component {
     chartParam[key] = value;
     this.setState(
       {
-        chartParam: chartParam
+        chartParam: chartParam,
       },
       () => {
         this.updateFn();
@@ -880,7 +880,7 @@ class KeggEnrichmentPlot extends Component {
     this.colorSelect(".yaxis-text-color");
   };
 
-  fixColor = val => {
+  fixColor = (val) => {
     let { themeParam, chartParam, xaxisParam, yaxisParam } = this.state;
     if (val == ".theme-color") {
       return colorPrefix(themeParam.main_title_color);
@@ -897,7 +897,7 @@ class KeggEnrichmentPlot extends Component {
     }
   };
 
-  colorSelect = val => {
+  colorSelect = (val) => {
     $(val).colpick({
       layout: "rgbhex",
       color: this.fixColor(val),
@@ -932,18 +932,18 @@ class KeggEnrichmentPlot extends Component {
             chartParam: chartParam,
             themeParam: themeParam,
             xaxisParam: xaxisParam,
-            yaxisParam: yaxisParam
+            yaxisParam: yaxisParam,
           },
           () => {
             this.updateFn();
           }
         );
         $(el).colpickHide();
-      }
+      },
     });
   };
 
-  dataMethod = plot_data => {
+  dataMethod = (plot_data) => {
     const Pvalue = plot_data.Pvalue,
       logPvalue = plot_data.logPvalue,
       Pathway = plot_data.Pathway,
@@ -951,7 +951,7 @@ class KeggEnrichmentPlot extends Component {
       category1 = [...new Set(category)];
     let series = [];
     let obj_other = {};
-    category1.forEach(item => {
+    category1.forEach((item) => {
       obj_other[item] = [];
       category.forEach((data, index) => {
         if (item === data) {
@@ -966,12 +966,12 @@ class KeggEnrichmentPlot extends Component {
     });
 
     for (let key in obj_other) {
-      obj_other[key].forEach(item => {
+      obj_other[key].forEach((item) => {
         series.push(item);
       });
     }
     let Pathway_new = [];
-    series.forEach(item => {
+    series.forEach((item) => {
       Pathway_new.push(item.Pathway);
     });
     return { series: series, Pathway: Pathway_new, category: category1 };
@@ -990,7 +990,7 @@ class KeggEnrichmentPlot extends Component {
       rectHeight,
       maxlogPvalue,
       plot_data,
-      category_color
+      category_color,
     } = this.state;
     let data = this.dataMethod(plot_data);
     d3.selectAll(".charts").select("svg").remove();
@@ -1029,7 +1029,7 @@ class KeggEnrichmentPlot extends Component {
       .data(data.category)
       .enter()
       .append("text")
-      .text(d => {
+      .text((d) => {
         return d;
       })
       .attr("x", 20)
@@ -1062,7 +1062,7 @@ class KeggEnrichmentPlot extends Component {
         .attr("transform", `translate(${bar_margin.left},0)`)
         .attr("class", "bar-xAxis-container")
         .call(xAxis)
-        .call(g => {
+        .call((g) => {
           g.selectAll("text")
             .attr("class", "bar-xAxis-text")
             .attr("fill", xaxisParam.x_text_color)
@@ -1075,7 +1075,7 @@ class KeggEnrichmentPlot extends Component {
         .attr("transform", `translate(0,${bar_height - bar_margin.bottom})`)
         .attr("class", "bar-yAxis-container")
         .call(yAxis)
-        .call(g => {
+        .call((g) => {
           g.selectAll("text")
             .attr("class", "bar-yAxis-text")
             .attr("fill", yaxisParam.y_text_color)
@@ -1091,14 +1091,14 @@ class KeggEnrichmentPlot extends Component {
         .data(data.series)
         .enter()
         .append("text")
-        .text(d => {
+        .text((d) => {
           return d.logPvalue;
         })
         .attr("text-anchor", "middle")
-        .attr("x", d => {
+        .attr("x", (d) => {
           return yScale(d.logPvalue) - yScale(0) + 20;
         })
-        .attr("y", d => {
+        .attr("y", (d) => {
           return xScale(d.Pathway) + xScale.bandwidth() / 2 + 5;
         })
         .attr("display", chartParam.number ? "block" : "none")
@@ -1113,7 +1113,7 @@ class KeggEnrichmentPlot extends Component {
         .enter()
         .append("rect")
         .attr("x", 0)
-        .attr("y", d => {
+        .attr("y", (d) => {
           return xScale(d.Pathway);
         })
         .attr("height", xScale.bandwidth())
@@ -1133,12 +1133,12 @@ class KeggEnrichmentPlot extends Component {
         .on("mouseout", () => {
           d3.select(".tool-tips-container").style("display", "none");
         })
-        .attr("fill", d => {
+        .attr("fill", (d) => {
           return category_color[data.category.indexOf(d.category_tips)].color;
         })
         .transition()
         .duration(1000)
-        .attr("width", d => {
+        .attr("width", (d) => {
           return yScale(d.logPvalue) - yScale(0);
         });
 
@@ -1215,7 +1215,7 @@ class KeggEnrichmentPlot extends Component {
         .attr("transform", `translate(${0},${bar_margin.top + rectHeight})`)
         .attr("class", "bar-xAxis-container")
         .call(xAxis)
-        .call(g => {
+        .call((g) => {
           g.selectAll("text")
             .attr("class", "bar-xAxis-text")
             .attr("transform", `rotate(90 1 13)`)
@@ -1230,7 +1230,7 @@ class KeggEnrichmentPlot extends Component {
         .attr("transform", `translate(${bar_margin.left},${0})`)
         .attr("class", "bar-yAxis-container")
         .call(yAxis)
-        .call(g => {
+        .call((g) => {
           g.selectAll("text")
             .attr("class", "bar-yAxis-text")
             .attr("fill", yaxisParam.y_text_color)
@@ -1246,14 +1246,14 @@ class KeggEnrichmentPlot extends Component {
         .data(data.series)
         .enter()
         .append("text")
-        .text(d => {
+        .text((d) => {
           return d.logPvalue;
         })
         .attr("text-anchor", "middle")
-        .attr("x", d => {
+        .attr("x", (d) => {
           return xScale(d.Pathway) + xScale.bandwidth() / 2;
         })
-        .attr("y", d => {
+        .attr("y", (d) => {
           return (
             bar_margin.top + rectHeight - (-yScale(d.logPvalue) + yScale(0)) - 5
           );
@@ -1269,7 +1269,7 @@ class KeggEnrichmentPlot extends Component {
         .data(data.series)
         .enter()
         .append("rect")
-        .attr("x", d => {
+        .attr("x", (d) => {
           return xScale(d.Pathway);
         })
 
@@ -1289,18 +1289,18 @@ class KeggEnrichmentPlot extends Component {
         .on("mouseout", () => {
           d3.select(".tool-tips-container").style("display", "none");
         })
-        .attr("fill", d => {
+        .attr("fill", (d) => {
           return category_color[data.category.indexOf(d.category_tips)].color;
         })
         .attr("y", yScale(0))
         .transition()
         .duration(1000)
-        .attr("y", d => {
+        .attr("y", (d) => {
           return (
             bar_margin.top + rectHeight - (-yScale(d.logPvalue) + yScale(0))
           );
         })
-        .attr("height", d => {
+        .attr("height", (d) => {
           return -yScale(d.logPvalue) + yScale(0);
         });
 
@@ -1367,7 +1367,7 @@ class KeggEnrichmentPlot extends Component {
       heightSecond,
       margin,
       middleRect,
-      plot_data
+      plot_data,
     } = this.state;
 
     const Pathway = plot_data.Pathway,
@@ -1375,7 +1375,7 @@ class KeggEnrichmentPlot extends Component {
       number = plot_data.number,
       adjustPvalue = plot_data.adjustPvalue,
       rich = plot_data.rich;
-    const second_x_max = d3.max(rich, item => {
+    const second_x_max = d3.max(rich, (item) => {
       return item;
     });
 
@@ -1385,7 +1385,7 @@ class KeggEnrichmentPlot extends Component {
     const data_tip = [0, 0.5, 1];
     const colorScale = d3.scaleLinear().domain(data_tip).range(colors);
     const point_data = [];
-    let max = d3.max(number, d => {
+    let max = d3.max(number, (d) => {
       return d;
     });
     let number_tip =
@@ -1393,7 +1393,7 @@ class KeggEnrichmentPlot extends Component {
         ? [
             (max * (1 / 3)).toFixed(0),
             (max * (2 / 3)).toFixed(0),
-            max.toFixed(0)
+            max.toFixed(0),
           ]
         : [0, 1, 2];
 
@@ -1442,7 +1442,7 @@ class KeggEnrichmentPlot extends Component {
       .attr("transform", `translate(0,${heightSecond - margin.bottom})`)
       .attr("class", "xAxis-container")
       .call(xAxis)
-      .call(g => {
+      .call((g) => {
         g.selectAll("text")
           .attr("class", "xAxis-text")
           .attr("fill", xaxisParam.x_text_color2)
@@ -1454,7 +1454,7 @@ class KeggEnrichmentPlot extends Component {
       .attr("transform", `translate(${margin.left},0)`)
       .attr("class", "yAxis-container")
       .call(yAxis)
-      .call(g => {
+      .call((g) => {
         g.selectAll("text")
           .attr("class", "yAxis-text")
           .attr("fill", yaxisParam.y_text_color2)
@@ -1520,16 +1520,16 @@ class KeggEnrichmentPlot extends Component {
       .data(point_data)
       .enter()
       .append("circle")
-      .attr("cx", d => {
+      .attr("cx", (d) => {
         return d.x;
       })
-      .attr("cy", d => {
+      .attr("cy", (d) => {
         return d.y + yScale.bandwidth() / 2;
       })
-      .attr("r", d => {
+      .attr("r", (d) => {
         return d.number;
       })
-      .attr("fill", d => {
+      .attr("fill", (d) => {
         return d.color;
       })
       .attr("cursor", "pointer");
@@ -1594,7 +1594,7 @@ class KeggEnrichmentPlot extends Component {
       .enter()
       .append("text")
       .attr("class", "legend-text")
-      .text(d => {
+      .text((d) => {
         return d;
       })
       .attr("x", 15)
@@ -1634,7 +1634,7 @@ class KeggEnrichmentPlot extends Component {
       .data(number_tip)
       .enter()
       .append("circle")
-      .attr("cx", d => {
+      .attr("cx", (d) => {
         return 5;
       })
       .attr("cy", (d, i) => {
@@ -1676,7 +1676,7 @@ class KeggEnrichmentPlot extends Component {
           return number_tip[2];
         }
       })
-      .attr("x", d => {
+      .attr("x", (d) => {
         return 0;
       })
       .attr("y", (d, i) => {
@@ -1696,7 +1696,7 @@ class KeggEnrichmentPlot extends Component {
       .attr("font-family", "Arial");
   };
 
-  downloadButton = value => {
+  downloadButton = (value) => {
     let svg, width, height;
     const {
       bar_margin,
@@ -1705,7 +1705,7 @@ class KeggEnrichmentPlot extends Component {
       bar_height,
       bar_width,
       chartParam,
-      imageType
+      imageType,
     } = this.state;
     if (imageType) {
       svg = document.querySelector("#goenrich");
@@ -1733,9 +1733,9 @@ class KeggEnrichmentPlot extends Component {
       prefix: this.state.imageType ? "柱状图" : "因子图",
       legend: "",
       type: value,
-      size: [width, height]
+      size: [width, height],
     })
-      .then(res => {
+      .then((res) => {
         if (res.data.errMsg === "ok") {
           window.location.href = res.data.file_url;
         } else {
@@ -1747,13 +1747,13 @@ class KeggEnrichmentPlot extends Component {
       });
   };
 
-  modalContent = value => {
+  modalContent = (value) => {
     this.setState({
-      modalVisible: value
+      modalVisible: value,
     });
   };
 
-  handleOk = old_obj => {
+  handleOk = (old_obj) => {
     const chartParam = this.state.chartParam;
     chartParam.color_name = old_obj.color_name;
     this.setState(
@@ -1761,7 +1761,7 @@ class KeggEnrichmentPlot extends Component {
         chartParam: chartParam,
         modalVisible: false,
         category_color: old_obj.category_color,
-        old_obj: old_obj
+        old_obj: old_obj,
       },
       () => {
         this.resizeChange();
@@ -1779,15 +1779,15 @@ class KeggEnrichmentPlot extends Component {
         [`dataSource${number}`]: obj.data,
         [`columns${number}`]: obj.columns,
         [`plot_file_path${number}`]: obj.file_save_path,
-        pathway: ""
+        pathway: "",
       });
     }
   };
 
-  collapseChange = value => {
+  collapseChange = (value) => {
     this.setState(
       {
-        activeKey: value
+        activeKey: value,
       },
       () => {
         this.colorSelectWrap();
@@ -1825,7 +1825,7 @@ class KeggEnrichmentPlot extends Component {
       short_name,
       container_width,
       heightSecond,
-      pathway
+      pathway,
     } = this.state;
 
     const panelState = getTokenFn() !== null && chartOpen ? false : true;
@@ -1845,7 +1845,7 @@ class KeggEnrichmentPlot extends Component {
       { name: "Solanum lycopersicum (tomato)", value: "sly" },
       { name: "Sus scrofa (pig)", value: "ssc" },
       { name: "Zea mays (maize)", value: "zma" },
-      { name: "", value: "other-select-icon" }
+      { name: "", value: "other-select-icon" },
     ];
 
     const columns_other = [
@@ -1865,7 +1865,7 @@ class KeggEnrichmentPlot extends Component {
               {record.name}
             </span>
           );
-        }
+        },
       },
       {
         title: "Abbreviation",
@@ -1883,7 +1883,7 @@ class KeggEnrichmentPlot extends Component {
               {record.short_name}
             </span>
           );
-        }
+        },
       },
       {
         title: "Operation",
@@ -1902,13 +1902,13 @@ class KeggEnrichmentPlot extends Component {
                 icon="icon-g_select"
                 style={{
                   fontSize: "15px",
-                  marginRight: "5px"
+                  marginRight: "5px",
                 }}
               />
             </span>
           );
-        }
-      }
+        },
+      },
     ];
 
     return (
@@ -1925,7 +1925,7 @@ class KeggEnrichmentPlot extends Component {
                 fontSize: "18px",
                 fontFamily: "PingFang",
                 fontWeight: "bold",
-                color: "rgba(0,0,0,0.8)"
+                color: "rgba(0,0,0,0.8)",
               }}
             >
               选择物种
@@ -1938,7 +1938,7 @@ class KeggEnrichmentPlot extends Component {
           <div className="pathway-modal-container">
             <Search
               placeholder=""
-              onSearch={value => this.searchMethod(value)}
+              onSearch={(value) => this.searchMethod(value)}
               enterButton
               style={{ width: "300px", marginBottom: "20px" }}
             />
@@ -1952,12 +1952,12 @@ class KeggEnrichmentPlot extends Component {
                 current: current,
                 pageSize: pageSize,
                 size: "small",
-                onChange: this.pageChage
+                onChange: this.pageChage,
               }}
-              onRow={record => ({
+              onRow={(record) => ({
                 onClick: () => {
                   this.selectRow(record);
-                }
+                },
               })}
               rowKey={(record, index) => `tableKey${index}`}
             />
@@ -1968,7 +1968,7 @@ class KeggEnrichmentPlot extends Component {
                 alignItems: "center",
                 position: "relative",
                 top: "-40px",
-                width: "300px"
+                width: "300px",
               }}
             >
               <span>已选择物种</span>
@@ -1990,13 +1990,14 @@ class KeggEnrichmentPlot extends Component {
             valueArr: valueArr,
             color_name: chartParam.color_name,
             reset: resetColor,
-            old_obj: old_obj
+            old_obj: old_obj,
           }}
         />
         <div className="plot-content">
           <div className="plot-content-item1">
             <CloudTitleComponent
               helpBool={true}
+              resultBool={true}
               downloadState={true}
               downloadArr={downloadArr}
               downloadButton={this.downloadButton}
@@ -2005,7 +2006,7 @@ class KeggEnrichmentPlot extends Component {
               className="plot-content-img-box"
               id="plot-content-img-box"
               style={{
-                position: "relative"
+                position: "relative",
               }}
             >
               <div
@@ -2013,7 +2014,7 @@ class KeggEnrichmentPlot extends Component {
                 id="tabs-container"
                 style={{
                   width: container_width / 0.95,
-                  paddingTop: "5px"
+                  paddingTop: "5px",
                 }}
               >
                 <Tabs defaultActiveKey="first-image" onChange={this.tabChange}>
@@ -2024,7 +2025,7 @@ class KeggEnrichmentPlot extends Component {
                       style={{
                         width: container_width,
                         height: heightSecond,
-                        overflow: "auto"
+                        overflow: "auto",
                       }}
                     >
                       <div className="tool-tips-container">
@@ -2041,7 +2042,7 @@ class KeggEnrichmentPlot extends Component {
                       style={{
                         width: container_width,
                         overflow: "auto",
-                        textAlign: "center"
+                        textAlign: "center",
                       }}
                     ></div>
                   </TabPane>
@@ -2077,7 +2078,7 @@ class KeggEnrichmentPlot extends Component {
                       style={{
                         marginRight: "20px",
                         position: "relative",
-                        top: "8px"
+                        top: "8px",
                       }}
                     >
                       参考物种
@@ -2085,10 +2086,10 @@ class KeggEnrichmentPlot extends Component {
                     <Select
                       value={pathway}
                       style={{ width: "310px" }}
-                      onChange={value => this.selectPathway(value)}
+                      onChange={(value) => this.selectPathway(value)}
                       className="uploadfile-violin"
                     >
-                      {selectList.map(item =>
+                      {selectList.map((item) =>
                         item.value === "other-select-icon" ? (
                           <Option
                             value="other-select-icon"
@@ -2116,7 +2117,7 @@ class KeggEnrichmentPlot extends Component {
               <CollapseContainer
                 {...{
                   collapseChange: this.collapseChange,
-                  activeKey: activeKey
+                  activeKey: activeKey,
                 }}
               >
                 {PanelContainer(
@@ -2132,7 +2133,7 @@ class KeggEnrichmentPlot extends Component {
                             param: chartParam,
                             param_name: "chartParam",
                             name: "color_name",
-                            formValueChange: value => {
+                            formValueChange: (value) => {
                               this.formValueChange(
                                 value,
                                 "color_name",
@@ -2143,7 +2144,7 @@ class KeggEnrichmentPlot extends Component {
                             },
                             isModal: true,
                             selectList: coloArr,
-                            modalContent: this.modalContent
+                            modalContent: this.modalContent,
                           }}
                         />
 
@@ -2153,7 +2154,7 @@ class KeggEnrichmentPlot extends Component {
                             name: "type",
                             param: chartParam,
                             param_name: "chartParam",
-                            formValueChange: value => {
+                            formValueChange: (value) => {
                               this.formValueChange(
                                 value,
                                 "type",
@@ -2161,7 +2162,7 @@ class KeggEnrichmentPlot extends Component {
                                 "bar",
                                 "chart"
                               );
-                            }
+                            },
                           }}
                         />
 
@@ -2171,11 +2172,11 @@ class KeggEnrichmentPlot extends Component {
                             param_name: "chartParam",
                             name: "number",
                             element_name: "图形样式",
-                            formValueChange: value => {
+                            formValueChange: (value) => {
                               this.plotStyleFn(value, "number");
                             },
                             check_name: "显示数值",
-                            style: { marginTop: "10px" }
+                            style: { marginTop: "10px" },
                           }}
                         />
 
@@ -2184,7 +2185,7 @@ class KeggEnrichmentPlot extends Component {
                             param_name: "chartParam",
                             param: chartParam,
                             name: "bar_padding",
-                            formValueChange: value => {
+                            formValueChange: (value) => {
                               this.formValueChange(
                                 value,
                                 "bar_padding",
@@ -2194,7 +2195,7 @@ class KeggEnrichmentPlot extends Component {
                               );
                             },
                             element_name: "条形间距",
-                            selectArr: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8]
+                            selectArr: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8],
                           }}
                         />
 
@@ -2211,11 +2212,11 @@ class KeggEnrichmentPlot extends Component {
                               max={20}
                               step={0.5}
                               value={chartParam.coefficient}
-                              onChange={value =>
+                              onChange={(value) =>
                                 this.transparencyChange(value, "coefficient")
                               }
                               style={{
-                                width: 220
+                                width: 220,
                               }}
                             />
                           </div>
@@ -2234,11 +2235,11 @@ class KeggEnrichmentPlot extends Component {
                               max={1.5}
                               step={0.1}
                               value={chartParam.coefficient2}
-                              onChange={value =>
+                              onChange={(value) =>
                                 this.transparencyChange(value, "coefficient2")
                               }
                               style={{
-                                width: 220
+                                width: 220,
                               }}
                             />
                           </div>
@@ -2251,7 +2252,7 @@ class KeggEnrichmentPlot extends Component {
                             param: chartParam,
                             param_name: "chartParam",
                             name: "color_name2",
-                            formValueChange: value => {
+                            formValueChange: (value) => {
                               this.formValueChange(
                                 value,
                                 "color_name2",
@@ -2260,7 +2261,7 @@ class KeggEnrichmentPlot extends Component {
                                 "chart"
                               );
                             },
-                            selectList: heatMapcoloArr
+                            selectList: heatMapcoloArr,
                           }}
                         />
 
@@ -2270,13 +2271,13 @@ class KeggEnrichmentPlot extends Component {
                             param: chartParam,
                             name: "isPvalue",
                             element_name: "颜色映射",
-                            formValueChange: value => {
+                            formValueChange: (value) => {
                               this.radioChange(value, "isPvalue");
                             },
                             radioArr: [
                               { name: "Pvalue", value: "Pvalue" },
-                              { name: "AdjustPvalue", value: "AdjustPvalue" }
-                            ]
+                              { name: "AdjustPvalue", value: "AdjustPvalue" },
+                            ],
                           }}
                         />
                       </div>
@@ -2297,7 +2298,7 @@ class KeggEnrichmentPlot extends Component {
                         name: "padjustMethod",
                         formValueChange: this.formValueChange,
                         element_name: "检验方法",
-                        selectArr: ["BH", "Bonferroni", "Holm"]
+                        selectArr: ["BH", "Bonferroni", "Holm"],
                       }}
                     />
 
@@ -2308,7 +2309,7 @@ class KeggEnrichmentPlot extends Component {
                         name: "topN",
                         placeholder: "1~30之间的整数",
                         formValueChange: this.formValueChange,
-                        element_name: "通路数目"
+                        element_name: "通路数目",
                       }}
                     />
                   </PanelList>
@@ -2343,7 +2344,7 @@ class KeggEnrichmentPlot extends Component {
                         classType: "theme-color",
                         color_key: imageType
                           ? "main_title_color"
-                          : "main_title_color2"
+                          : "main_title_color2",
                       }}
                     />
                   </PanelList>
@@ -2378,7 +2379,7 @@ class KeggEnrichmentPlot extends Component {
                         classType: "xaxis-color",
                         color_key: imageType
                           ? "x_title_color"
-                          : "x_title_color2"
+                          : "x_title_color2",
                       }}
                     />
                   </PanelList>
@@ -2413,7 +2414,7 @@ class KeggEnrichmentPlot extends Component {
                         classType: "yaxis-color",
                         color_key: imageType
                           ? "y_title_color"
-                          : "y_title_color2"
+                          : "y_title_color2",
                       }}
                     />
                     <TagStyleComponent
@@ -2432,7 +2433,7 @@ class KeggEnrichmentPlot extends Component {
                           );
                         },
                         classType: "yaxis-text-color",
-                        color_key: imageType ? "y_text_color" : "y_text_color2"
+                        color_key: imageType ? "y_text_color" : "y_text_color2",
                       }}
                     />
                   </PanelList>
