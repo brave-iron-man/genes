@@ -482,6 +482,12 @@ class GOEnrichFactor extends Component {
     setItem("GOEnrichFactor", plotparams);
   };
 
+  math_method = value => {
+    let p = Math.floor(Math.log(value) / Math.LN10);
+    let n = value * Math.pow(10, -p);
+    return n + "e" + p;
+  };
+
   createChart = () => {
     const {
       chartParam,
@@ -512,7 +518,23 @@ class GOEnrichFactor extends Component {
 
     //基准大小为4
     const point_size = 8;
-    const data_tip = [0, 0.5, 1];
+    // const data_tip = [0, 0.5, 1];
+    let max_value = d3.max(Pvalue, d => {
+        return d;
+      }),
+      median_value =
+        d3.max(Pvalue, d => {
+          return d;
+        }) / 2;
+    const data_tip = [
+      0,
+      median_value < 0.009
+        ? this.math_method(median_value)
+        : Number(median_value).toFixed(3),
+      max_value < 0.009
+        ? this.math_method(max_value)
+        : Number(max_value).toFixed(3)
+    ];
     const colorScale = d3.scaleLinear().domain(data_tip).range(colors);
     const point_data = [];
     let max = d3.max(number, d => {
@@ -734,10 +756,22 @@ class GOEnrichFactor extends Component {
       .attr("height", 100)
       .style("fill", "url(#" + linearGradient.attr("id") + ")");
 
+    let data_tip1 = [];
+    data_tip.forEach((item, index) => {
+      if (item.toString().indexOf("e") !== -1) {
+        data_tip1[index] =
+          Number(item.toString().split("e")[0]).toFixed(0) +
+          "e" +
+          item.toString().split("e")[1];
+      } else {
+        data_tip1[index] = item;
+      }
+    });
+
     legend_container
       .append("g")
       .selectAll(".ledend-text")
-      .data(data_tip)
+      .data(data_tip1)
       .enter()
       .append("text")
       .attr("class", "legend-text")
