@@ -37,6 +37,25 @@ const subclusterRe = /^(([1][0-9]?)|[1-9]|20)?$/;
 // const xangleRe = /^(\d|[0-9]\d{1,2})?$/;
 const xangleRe = /^([1-9]|[1-9]\d|1\d{2}|2\d{2}|3\d{2}|400)?$/;
 
+const downloadArr = [
+  {
+    type: "png",
+    txt: "下载 PNG 图片",
+  },
+  {
+    type: "pdf",
+    txt: "下载 PDF 文件",
+  },
+  {
+    type: "svg",
+    txt: "下载 SVG 文件",
+  },
+  {
+    type: "cluster_file",
+    txt: "下载 TSV 文件",
+  },
+];
+
 const clusteringdArr = [
   {
     name: "complete",
@@ -81,11 +100,11 @@ const scaleArr = [
 ];
 const dataproArr = [
   {
-    name: "是",
+    name: "按组求均值",
     value: "T",
   },
   {
-    name: "否",
+    name: "无",
     value: "F",
   },
 ];
@@ -466,8 +485,11 @@ export default class TrendAnalysis extends Component {
   // 下载
   downloadButton = (type) => {
     let { downloadUrl } = this.state;
-    if (!downloadUrl[type]) {
-      message.warning("暂无数据！");
+
+    if (!downloadUrl[type] || !downloadUrl[type].down_url) {
+      message.warning(
+        type === "cluster_file" ? "请重新提交绘图" : "暂无数据！"
+      );
       return;
     }
     location.href = downloadUrl[type].down_url;
@@ -657,6 +679,7 @@ export default class TrendAnalysis extends Component {
               helpBool={true}
               resultBool={true}
               downloadState={true}
+              downloadArr={downloadArr}
               downloadButton={this.downloadButton}
             />
             <ProjectSelectComponent

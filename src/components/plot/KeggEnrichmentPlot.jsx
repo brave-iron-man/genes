@@ -2030,6 +2030,7 @@ class KeggEnrichmentPlot extends Component {
           <div className="plot-content-item1">
             <CloudTitleComponent
               helpBool={true}
+              resultBool={true}
               downloadState={true}
               downloadArr={downloadArr}
               downloadButton={this.downloadButton}

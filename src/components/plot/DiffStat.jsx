@@ -54,8 +54,9 @@ const filterRe = /^((0(\.[0-9]{0,2})?)|1)?$/;
 const { Panel } = Collapse;
 let timerInput = null;
 
+const chartColorArrs = [...discreteColors_first, ...discreateColorIconSpecies];
 const blurValueObj = {
-  box_height: 80,
+  box_width: 80,
   filter_pvalue: 1,
 };
 const showText = {
@@ -150,24 +151,18 @@ const transformArr = [
   { name: "无处理", value: "none" },
 ];
 let states = {
-  download_url: [],
-  img_url: "",
   columns: [],
   dataSource: [],
 
   groupColumns: [],
   groupDataSource: [],
   plot_data: [],
-  // table_data: {},
-  // tableData: {},
-  // submit_state: false,
-  // update_state: false,
   groupsNum: [],
 
   color_name: "NPG",
   plot_type: "boxplot_violin",
   add_grid: "TRUE",
-  box_height: 80,
+  box_width: 80,
 
   test_method: "auto",
   test_method2: "auto",
@@ -177,8 +172,6 @@ let states = {
   posthoc_method: "dunn",
   adjust_method: "BH",
   filter_pvalue: 1,
-  delUnanno: true,
-  topN: 10,
 
   main_title: "",
   main_title_font: "serif",
@@ -516,7 +509,7 @@ export default class DiffStat extends Component {
   };
 
   inputChange = (value, name) => {
-    if (name === "box_height") {
+    if (name === "box_width") {
       if (!panelHeightRe.test(value)) return;
     } else if (name === "filter_pvalue") {
       if (!filterRe.test(value)) return;
@@ -528,7 +521,7 @@ export default class DiffStat extends Component {
 
   blurChange = (value, key) => {
     console.log(value, key);
-    if (key === "box_height") {
+    if (key === "box_width") {
       if (!(value && panelHeightRe.test(value))) {
         value = blurValueObj[key];
       }
@@ -588,6 +581,7 @@ export default class DiffStat extends Component {
       loading,
       iconArr,
       plot_file_path,
+      plot_file_path1,
       plotImg,
       submitState,
       updateState,
@@ -602,12 +596,24 @@ export default class DiffStat extends Component {
       uploadState1,
       activeKey,
       activeKey1,
+      groupsNum,
+      plot_data,
+      test_method,
+      test_method2,
 
       ...other
     } = this.state;
 
+    let obj = {};
+    let keys = ["box_width", "filter_pvalue"];
+    keys.forEach((item) => {
+      obj[item] = Number(other[item]);
+    });
+
     return {
       ...other,
+      ...obj,
+      test_method: groupsNum > 2 ? test_method2 : test_method,
     };
   };
 
@@ -691,7 +697,7 @@ export default class DiffStat extends Component {
       groupColumns,
 
       color_name,
-      box_height,
+      box_width,
       add_grid,
       plot_type,
       dunn,
@@ -828,7 +834,7 @@ export default class DiffStat extends Component {
                   <SelectIconColumnStyle
                     value={color_name}
                     labelName="图表颜色"
-                    colorsArr={discreteColors_first}
+                    colorsArr={chartColorArrs}
                     selectChartChange={(value) =>
                       this.selectChange(value, "color_name")
                     }
@@ -875,7 +881,7 @@ export default class DiffStat extends Component {
                   />
                   <InputAddonComponent
                     labelName="面板高度"
-                    value={box_height}
+                    value={box_width}
                     inputAddonStyle={{
                       paddingLeft: 5,
                       marginTop: 25,
@@ -891,11 +897,9 @@ export default class DiffStat extends Component {
                     }}
                     placeholder="取值范围[1-200],默认值80"
                     onChange={(e) =>
-                      this.inputChange(e.target.value, "box_height")
+                      this.inputChange(e.target.value, "box_width")
                     }
-                    onBlur={(e) =>
-                      this.blurChange(e.target.value, "box_height")
-                    }
+                    onBlur={(e) => this.blurChange(e.target.value, "box_width")}
                   />
                   <SingleCheckbox
                     labelName="网格线"
@@ -973,11 +977,11 @@ export default class DiffStat extends Component {
                       radioStyle={{
                         paddingLeft: 5,
                         marginTop: 15,
-                        marginBottom: 25,
+                        marginBottom: 10,
                       }}
-                      // radioGroupSubSpanStyle={{
-                      //   paddingTop: 10,
-                      // }}
+                      radioGroupSubStyle={{
+                        marginBottom: 10,
+                      }}
                       labelNameStyle={{
                         display: "block",
                         width: 86,
@@ -1000,7 +1004,10 @@ export default class DiffStat extends Component {
                       radioStyle={{
                         paddingLeft: 5,
                         marginTop: 15,
-                        marginBottom: 25,
+                        marginBottom: 10,
+                      }}
+                      radioGroupSubStyle={{
+                        marginBottom: 10,
                       }}
                       labelNameStyle={{
                         display: "block",
@@ -1134,9 +1141,6 @@ export default class DiffStat extends Component {
                     onChange={(e) =>
                       this.inputChange(e.target.value, "x_title1")
                     }
-                    //   onBlur={(e) =>
-                    //     this.blurChange(e.target.value, "box_height")
-                    //   }
                   />
                   <InputAddonComponent
                     labelName="中图"
@@ -1157,9 +1161,6 @@ export default class DiffStat extends Component {
                     onChange={(e) =>
                       this.inputChange(e.target.value, "x_title1")
                     }
-                    //   onBlur={(e) =>
-                    //     this.blurChange(e.target.value, "box_height")
-                    //   }
                   />
                   <InputAddonComponent
                     labelName="右图"
@@ -1180,9 +1181,6 @@ export default class DiffStat extends Component {
                     onChange={(e) =>
                       this.inputChange(e.target.value, "x_title1")
                     }
-                    //   onBlur={(e) =>
-                    //     this.blurChange(e.target.value, "box_height")
-                    //   }
                   />
                   <div
                     style={{
