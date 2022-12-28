@@ -329,7 +329,7 @@ export default class DiffStat extends Component {
     const { loading, plot_file_path, plot_file_path1 } = this.state;
     if (loading) {
       return;
-    } else if (!plot_file_path) {
+    } else if (!plot_file_path && !plot_file_path1) {
       message.warning("请上传数据文件！");
       return;
     }
