@@ -107,6 +107,16 @@ const columns = [
     dataIndex: "project_name"
   },
   {
+    width: 100,
+    title: "客户姓名",
+    dataIndex: "full_name"
+  },
+  {
+    width: 200,
+    title: "销售邮箱",
+    dataIndex: "sales_mail"
+  },
+  {
     width: 150,
     title: "用户名",
     dataIndex: "project_user"
@@ -227,6 +237,8 @@ const plainOptions = [
   "开题单号",
   "产品类型",
   "项目名称",
+  "客户姓名",
+  "销售邮箱",
   "用户名",
   "邮箱",
   "客户单位",
@@ -245,12 +257,16 @@ const plainOptions = [
 ];
 
 const editTitleObj = {
+  full_name: "客户姓名",
+  sales_mail: "销售邮箱",
   email: "修改邮箱",
   user_company: "修改客户单位",
   tech_note: "修改技术备注"
 };
 
 const editInputObj = {
+  full_name: "input",
+  sales_mail: "input",
   email: "input",
   user_company: "input",
   tech_note: "textarea"
@@ -275,6 +291,8 @@ const transformExcel = params => {
         "iproject_id",
         "product_class",
         "project_name",
+        "full_name",
+        "sales_mail",
         "project_user",
         "email",
         "user_company",
@@ -399,6 +417,30 @@ export default class TecMange extends Component {
           iproject_id: item.iproject_id,
           product_class: item.product_class,
           project_name: item.project_name,
+          full_name: (
+            <span>
+              {item.full_name}
+              <Icon
+                type="edit"
+                onClick={() => this.editEmail(true, item, "full_name")}
+                className={`technical-manage-email ${
+                  item.is_supply ? "" : " hide"
+                }`}
+              />
+            </span>
+          ),
+          sales_mail: (
+            <span>
+              {item.sales_mail}
+              <Icon
+                type="edit"
+                onClick={() => this.editEmail(true, item, "sales_mail")}
+                className={`technical-manage-email ${
+                  item.is_supply ? "" : " hide"
+                }`}
+              />
+            </span>
+          ),
           project_user: item.project_user,
           email: (
             <span>
