@@ -14,8 +14,6 @@ import {
 } from "../../request/request";
 import { storageFn, columnsData, fontSizeStaticArr } from "../../utils/utils";
 import {
-  SelectNode,
-  RelationModal,
   SelectComponent,
   TooltipComponent,
   SingleCheckbox,
@@ -46,7 +44,6 @@ import {
 } from "../../utils/commonData";
 import { history } from "../../App"; //忘记这个会导致提交失败
 import $ from "jquery";
-import { groups } from "d3";
 
 const panelHeightRe = /^([1-9]|[1-9]\d|1\d{2}|200)?$/;
 const filterRe = /^((0(\.[0-9]{0,2})?)|1)?$/;
@@ -59,15 +56,15 @@ const blurValueObj = {
   box_width: 80,
   filter_pvalue: 1,
 };
-const showText = {
-  TRUE: true,
-  FALSE: false,
-};
+// const showText = {
+//   TRUE: true,
+//   FALSE: false,
+// };
 
-const showTextReverse = {
-  true: "TRUE",
-  false: "FALSE",
-};
+// const showTextReverse = {
+//   true: "TRUE",
+//   false: "FALSE",
+// };
 const downloadArr = [
   {
     type: "png",
@@ -123,7 +120,7 @@ const dunnArr = [
     value: false,
   },
 ];
-const posthocMmethodArr = ["dunn", "Nemenyi", "Conover-iman", "Steel_dwass"];
+const posthocMmethodArr = ["Dunn", "Nemenyi", "Conover-iman", "Steel_dwass"];
 
 const testmethodsArr = [
   { name: "系统推荐", value: "auto" },
@@ -159,9 +156,9 @@ let states = {
   plot_data: [],
   groupsNum: [],
 
-  color_name: "NPG",
+  color_name: "AAAS",
   plot_type: "boxplot_violin",
-  add_grid: "TRUE",
+  add_grid: true,
   box_width: 80,
 
   test_method: "auto",
@@ -169,7 +166,7 @@ let states = {
 
   transform: "log10",
   dunn: true,
-  posthoc_method: "dunn",
+  posthoc_method: "Dunn",
   adjust_method: "BH",
   filter_pvalue: 1,
 
@@ -423,10 +420,6 @@ export default class DiffStat extends Component {
     const { project_id, loading } = this.state;
     if (!project_id || loading) return;
     let params = this.saveArg();
-    // if (!params.spec_select.length) {
-    //   message.warning("关联节点至少选中一个！");
-    //   return;
-    // }
 
     this.setState({
       updateState: 1,
@@ -469,10 +462,7 @@ export default class DiffStat extends Component {
   // 下载
   downloadButton = (type) => {
     let { downloadUrl } = this.state;
-    // if (!downloadUrl[type]) {
-    //   message.warning("暂无数据！");
-    //   return;
-    // }
+
     if (!downloadUrl[type] || !downloadUrl[type].down_url) {
       message.warning(type === "result_zip" ? "请重新提交绘图" : "暂无数据！");
       return;
@@ -481,7 +471,6 @@ export default class DiffStat extends Component {
   };
 
   onChange = (e) => {
-    console.log("radio checked", e.target.value);
     this.setState({
       value: e.target.value,
     });
@@ -490,18 +479,14 @@ export default class DiffStat extends Component {
   // 选择类
   selectChange = (value, name, type) => {
     let obj = {};
-    if (
-      name === "add_grid" ||
-      name === "show_percent_axis" ||
-      name === "show_tax_label"
-    ) {
-      obj[name] = showTextReverse[value];
-    } else {
-      obj[name] = value;
-      if (name === "plot_file_path1") {
-        obj.submitState = 0;
-      }
+    // if (name === "add_grid") {
+    //   obj[name] = showTextReverse[value];
+    // } else {
+    obj[name] = value;
+    if (name === "plot_file_path1") {
+      obj.submitState = 0;
     }
+    // }
 
     this.setState({
       ...obj,
@@ -623,50 +608,18 @@ export default class DiffStat extends Component {
       this.sampleFn("default");
     } else {
       let states = {};
-      // this.setState({
-      //   submitState: 0,
-      //   [`plot_file_path${number}`]: obj.file_save_path,
-      // });
-
-      let specSelect = [
-        {
-          group: "node",
-          checked: true,
-          children: [],
-        },
-      ];
-      let specSelectList = [];
-      obj.columns.slice(1).forEach((item) => {
-        specSelectList.push({
-          label: item.title,
-          checked: false,
-        });
-        specSelect[0].children.push({
-          label: item.title,
-        });
-      });
 
       if (index == 0) {
         states = {
-          specSelect,
-          specSelectList,
           dataSource: obj.data,
           columns: obj.columns,
         };
-        // this.setState({
-        //   dataSource: obj.data,
-        //   columns: obj.columns,
-        // });
       }
       if (index == 1) {
         states = {
           groupDataSource: obj.data,
           groupColumns: obj.columns,
         };
-        // this.setState({
-        //   groupDataSource: obj.data,
-        //   groupColumns: obj.columns,
-        // });
       }
 
       this.setState({
@@ -687,10 +640,6 @@ export default class DiffStat extends Component {
       plotImg,
       updateTxt,
       submitState,
-      specSelect,
-      specSelectList,
-      relationVisible,
-
       groupDataSource,
       dataSource,
       columns,
@@ -904,7 +853,7 @@ export default class DiffStat extends Component {
                   <SingleCheckbox
                     labelName="网格线"
                     checkedName="添加"
-                    checked={showText[add_grid]}
+                    checked={add_grid}
                     labelNameStyle={{
                       marginRight: 3,
                     }}
