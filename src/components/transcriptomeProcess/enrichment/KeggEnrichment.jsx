@@ -674,6 +674,12 @@ class KeggEnrichment extends Component {
     );
   };
 
+  math_method = value => {
+    let p = Math.floor(Math.log(value) / Math.LN10);
+    let n = value * Math.pow(10, -p);
+    return n + "e" + p;
+  };
+
   drawEnrichmentSecond = () => {
     const {
       chartSetSecond,
