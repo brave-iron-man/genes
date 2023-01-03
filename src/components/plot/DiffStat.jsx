@@ -723,6 +723,10 @@ export default class DiffStat extends Component {
                   overflow: "hidden",
                 }}
               >
+                {/* <div
+                  className="charts"
+                  style={{ display: "grid", placeItems: "center" }}
+                > */}
                 <Spin
                   tip="正在加载中..."
                   spinning={loading}
@@ -736,6 +740,7 @@ export default class DiffStat extends Component {
                     className="pcii-diagram-zmage"
                   />
                 </Spin>
+                {/* </div> */}
               </div>
             </div>
           </div>
@@ -1110,7 +1115,7 @@ export default class DiffStat extends Component {
                     }}
                     placeholder="请输入事后检验图的标题"
                     onChange={(e) =>
-                      this.inputChange(e.target.value, "x_title1")
+                      this.inputChange(e.target.value, "x_title2")
                     }
                   />
                   <InputAddonComponent
@@ -1130,7 +1135,7 @@ export default class DiffStat extends Component {
                     }}
                     placeholder="请输入P值图的标题"
                     onChange={(e) =>
-                      this.inputChange(e.target.value, "x_title1")
+                      this.inputChange(e.target.value, "x_title3")
                     }
                   />
                   <div
