@@ -53,7 +53,7 @@ let timerInput = null;
 
 const chartColorArrs = [...discreteColors_first, ...discreateColorIconSpecies];
 const blurValueObj = {
-  box_width: 80,
+  box_height: 80,
   filter_pvalue: 1,
 };
 // const showText = {
@@ -159,7 +159,7 @@ let states = {
   color_name: "AAAS",
   plot_type: "boxplot_violin",
   add_grid: true,
-  box_width: 80,
+  box_height: 80,
 
   test_method: "auto",
   test_method2: "auto",
@@ -494,7 +494,7 @@ export default class DiffStat extends Component {
   };
 
   inputChange = (value, name) => {
-    if (name === "box_width") {
+    if (name === "box_height") {
       if (!panelHeightRe.test(value)) return;
     } else if (name === "filter_pvalue") {
       if (!filterRe.test(value)) return;
@@ -506,7 +506,7 @@ export default class DiffStat extends Component {
 
   blurChange = (value, key) => {
     console.log(value, key);
-    if (key === "box_width") {
+    if (key === "box_height") {
       if (!(value && panelHeightRe.test(value))) {
         value = blurValueObj[key];
       }
@@ -590,7 +590,7 @@ export default class DiffStat extends Component {
     } = this.state;
 
     let obj = {};
-    let keys = ["box_width", "filter_pvalue"];
+    let keys = ["box_height", "filter_pvalue"];
     keys.forEach((item) => {
       obj[item] = Number(other[item]);
     });
@@ -646,7 +646,7 @@ export default class DiffStat extends Component {
       groupColumns,
 
       color_name,
-      box_width,
+      box_height,
       add_grid,
       plot_type,
       dunn,
@@ -830,7 +830,7 @@ export default class DiffStat extends Component {
                   />
                   <InputAddonComponent
                     labelName="面板高度"
-                    value={box_width}
+                    value={box_height}
                     inputAddonStyle={{
                       paddingLeft: 5,
                       marginTop: 25,
@@ -846,9 +846,11 @@ export default class DiffStat extends Component {
                     }}
                     placeholder="取值范围[1-200],默认值80"
                     onChange={(e) =>
-                      this.inputChange(e.target.value, "box_width")
+                      this.inputChange(e.target.value, "box_height")
                     }
-                    onBlur={(e) => this.blurChange(e.target.value, "box_width")}
+                    onBlur={(e) =>
+                      this.blurChange(e.target.value, "box_height")
+                    }
                   />
                   <SingleCheckbox
                     labelName="网格线"
