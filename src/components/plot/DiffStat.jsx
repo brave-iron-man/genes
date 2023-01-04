@@ -34,7 +34,6 @@ import cloudApi from "../../fetch/newCloudPlot";
 import {
   discreteColors_first,
   discreateColorIconSpecies,
-  gradientColor_second,
 } from "./../../utils/colorsSet";
 import {
   font_list,
@@ -42,7 +41,7 @@ import {
   fontsize_list,
   rotate_common_list,
 } from "../../utils/commonData";
-import { history } from "../../App"; //忘记这个会导致提交失败
+import { history } from "../../App";
 import $ from "jquery";
 
 const panelHeightRe = /^([1-9]|[1-9]\d|1\d{2}|200)?$/;
@@ -472,14 +471,11 @@ export default class DiffStat extends Component {
   // 选择类
   selectChange = (value, name, type) => {
     let obj = {};
-    // if (name === "add_grid") {
-    //   obj[name] = showTextReverse[value];
-    // } else {
+
     obj[name] = value;
     if (name === "plot_file_path1") {
       obj.submitState = 0;
     }
-    // }
 
     this.setState({
       ...obj,
@@ -722,11 +718,7 @@ export default class DiffStat extends Component {
                     overflow: "auto",
                   }}
                 >
-                  <Spin
-                    tip="正在加载中..."
-                    spinning={loading}
-                    // wrapperClassName="spin-loading-lollipop"
-                  >
+                  <Spin tip="正在加载中..." spinning={loading}>
                     <Zmage
                       src={plotImg}
                       style={{
