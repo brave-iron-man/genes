@@ -6,6 +6,20 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "32610173",
+      "name": "g_histogram",
+      "font_class": "g_histogram2",
+      "unicode": "e9ab",
+      "unicode_decimal": 59819
+    },
+    {
+      "icon_id": "32610174",
+      "name": "histogram",
+      "font_class": "histogram2",
+      "unicode": "e9ac",
+      "unicode_decimal": 59820
+    },
+    {
       "icon_id": "33036624",
       "name": "metagenome",
       "font_class": "metagenome",

@@ -56,15 +56,7 @@ const blurValueObj = {
   box_height: 80,
   filter_pvalue: 1,
 };
-// const showText = {
-//   TRUE: true,
-//   FALSE: false,
-// };
 
-// const showTextReverse = {
-//   true: "TRUE",
-//   false: "FALSE",
-// };
 const downloadArr = [
   {
     type: "png",
@@ -85,8 +77,8 @@ const downloadArr = [
 ];
 const heatmapArr = [
   {
-    icon: "icon-g_histogram1",
-    iconActive: "icon-histogram1",
+    icon: "icon-g_histogram2",
+    iconActive: "icon-histogram2",
     value: "barplot",
     title: "柱状图",
   },
@@ -122,6 +114,7 @@ const dunnArr = [
 ];
 const posthocMmethodArr = ["Dunn", "Nemenyi", "Conover-iman", "Steel_dwass"];
 
+// 小于等于2
 const testmethodsArr = [
   { name: "系统推荐", value: "auto" },
   { name: "Wilcoxon test", value: "Wilcoxon test" },
@@ -154,7 +147,7 @@ let states = {
   groupColumns: [],
   groupDataSource: [],
   plot_data: [],
-  groupsNum: [],
+  groupsLen: 0,
 
   color_name: "AAAS",
   plot_type: "boxplot_violin",
@@ -303,7 +296,7 @@ export default class DiffStat extends Component {
               groupDataSource: tableObj2.data,
               plot_file_path: data.input.data_path,
               plot_file_path1: data.map.data_path,
-              groupsNum: data.groups,
+              groupsLen: data.groups.length,
               plotImg:
                 data.sample_data.png.preview +
                 "?random=" +
@@ -323,7 +316,7 @@ export default class DiffStat extends Component {
 
   // 提交分析
   submitImg = () => {
-    const { loading, plot_file_path, plot_file_path1 } = this.state;
+    const { loading, plot_file_path, plot_file_path1, groups } = this.state;
     if (loading) {
       return;
     } else if (!plot_file_path && !plot_file_path1) {
@@ -387,6 +380,7 @@ export default class DiffStat extends Component {
               project_id: id,
               updateState: 2,
               submitState: 1,
+              groupsLen: data.groups.length,
               // activeKey:["heatSet"], 展开一级分组
               downloadUrl: {
                 ...data.plot_data,
@@ -581,7 +575,7 @@ export default class DiffStat extends Component {
       uploadState1,
       activeKey,
       activeKey1,
-      groupsNum,
+      groupsLen,
       plot_data,
       test_method,
       test_method2,
@@ -598,7 +592,7 @@ export default class DiffStat extends Component {
     return {
       ...other,
       ...obj,
-      test_method: groupsNum > 2 ? test_method2 : test_method,
+      test_method: groupsLen > 2 ? test_method2 : test_method,
     };
   };
 
@@ -686,11 +680,10 @@ export default class DiffStat extends Component {
       legend_text_size,
       legend_text_color,
       project_id,
-      groupsNum,
+      groupsLen,
       activeKey,
       activeKey1,
     } = this.state;
-    console.log(groupsNum.length);
     return (
       <div className="plot">
         <div className="plot-content">
@@ -921,11 +914,7 @@ export default class DiffStat extends Component {
                       }}
                     />
                   </div>
-                  <div
-                    className={`testmethod ${
-                      groupsNum.length <= 2 ? "" : "hide"
-                    }`}
-                  >
+                  <div className={`testmethod ${groupsLen > 2 ? "hide" : ""}`}>
                     <RadioWordwrap
                       value={test_method}
                       labelName="检验比较方法"
@@ -948,11 +937,7 @@ export default class DiffStat extends Component {
                       }
                     />
                   </div>
-                  <div
-                    className={`testmethod ${
-                      groupsNum.length > 2 ? "" : "hide"
-                    }`}
-                  >
+                  <div className={`testmethod ${groupsLen <= 2 ? "hide" : ""}`}>
                     <RadioWordwrap
                       value={test_method2}
                       labelName="检验比较方法"
