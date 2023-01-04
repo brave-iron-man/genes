@@ -141,6 +141,8 @@ const transformArr = [
   { name: "无处理", value: "none" },
 ];
 let states = {
+  activeKey: [],
+
   columns: [],
   dataSource: [],
 
@@ -241,12 +243,10 @@ export default class DiffStat extends Component {
   };
 
   // 图表展开折叠
-  collapseChange = (key, type) => {
-    if (type === "parent") {
-      this.setState({
-        activeKey: key,
-      });
-    }
+  collapseChange = (key) => {
+    this.setState({
+      activeKey: key,
+    });
     if (key.includes("XSet")) {
       this.setState({}, () => {
         this.bindColpickMethods(
@@ -381,7 +381,6 @@ export default class DiffStat extends Component {
               updateState: 2,
               submitState: 1,
               groupsLen: data.groups.length,
-              // activeKey:["heatSet"], 展开一级分组
               downloadUrl: {
                 ...data.plot_data,
               },
@@ -574,7 +573,6 @@ export default class DiffStat extends Component {
       groupDataSource,
       uploadState1,
       activeKey,
-      activeKey1,
       groupsLen,
       plot_data,
       test_method,
@@ -682,7 +680,6 @@ export default class DiffStat extends Component {
       project_id,
       groupsLen,
       activeKey,
-      activeKey1,
     } = this.state;
     return (
       <div className="plot">
@@ -716,24 +713,29 @@ export default class DiffStat extends Component {
                   overflow: "hidden",
                 }}
               >
-                {/* <div
+                <div
                   className="charts"
-                  style={{ display: "grid", placeItems: "center" }}
-                > */}
-                <Spin
-                  tip="正在加载中..."
-                  spinning={loading}
-                  wrapperClassName="spin-loading-lollipop"
+                  style={{
+                    display: "grid",
+                    placeItems: "center",
+                    height: "100%",
+                    overflow: "auto",
+                  }}
                 >
-                  <Zmage
-                    src={plotImg}
-                    style={{
-                      width: "59%",
-                    }}
-                    className="pcii-diagram-zmage"
-                  />
-                </Spin>
-                {/* </div> */}
+                  <Spin
+                    tip="正在加载中..."
+                    spinning={loading}
+                    // wrapperClassName="spin-loading-lollipop"
+                  >
+                    <Zmage
+                      src={plotImg}
+                      style={{
+                        width: "50%",
+                      }}
+                      className="pcii-diagram-zmage"
+                    />
+                  </Spin>
+                </div>
               </div>
             </div>
           </div>
@@ -764,7 +766,7 @@ export default class DiffStat extends Component {
                   <Icon type="caret-right" rotate={isActive ? 90 : 0} />
                 )}
                 onChange={(key) => this.collapseChange(key)}
-                // activeKey={activeKey}
+                activeKey={activeKey}
               >
                 <Panel
                   className="header-new-location-set"
@@ -773,7 +775,7 @@ export default class DiffStat extends Component {
                   header={
                     <TooltipComponent content="图表设置" status={updateState} />
                   }
-                  //   disabled={storageFn("token") && updateState ? false : true}
+                  disabled={storageFn("token") && updateState ? false : true}
                   style={{
                     paddingTop: 0,
                   }}
@@ -873,7 +875,7 @@ export default class DiffStat extends Component {
                   header={
                     <TooltipComponent content="数据设置" status={updateState} />
                   }
-                  //   disabled={storageFn("token") && updateState ? false : true}
+                  disabled={storageFn("token") && updateState ? false : true}
                   style={{
                     paddingTop: 0,
                   }}
@@ -1028,7 +1030,7 @@ export default class DiffStat extends Component {
                   header={
                     <TooltipComponent content="主题设置" status={updateState} />
                   }
-                  //   disabled={storageFn("token") && updateState ? false : true}
+                  disabled={storageFn("token") && updateState ? false : true}
                   style={{
                     paddingTop: 0,
                   }}
@@ -1058,7 +1060,7 @@ export default class DiffStat extends Component {
                   header={
                     <TooltipComponent content="X轴设置" status={updateState} />
                   }
-                  //   disabled={storageFn("token") && updateState ? false : true}
+                  disabled={storageFn("token") && updateState ? false : true}
                   style={{
                     paddingTop: 0,
                   }}
@@ -1208,7 +1210,7 @@ export default class DiffStat extends Component {
                   header={
                     <TooltipComponent content="Y轴设置" status={updateState} />
                   }
-                  //   disabled={storageFn("token") && updateState ? false : true}
+                  disabled={storageFn("token") && updateState ? false : true}
                   style={{
                     paddingTop: 0,
                   }}
@@ -1255,7 +1257,7 @@ export default class DiffStat extends Component {
                   header={
                     <TooltipComponent content="图例设置" status={updateState} />
                   }
-                  //   disabled={storageFn("token") && updateState ? false : true}
+                  disabled={storageFn("token") && updateState ? false : true}
                   style={{
                     paddingTop: 0,
                   }}
