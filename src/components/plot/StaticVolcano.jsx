@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { message, Input } from "antd";
+import { message, Input, Upload, Button } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
@@ -17,7 +17,8 @@ import {
   TextStyleComponent,
   TagStyleComponent,
   ChartInputNumberPlot,
-  downloadImgNoSvgArr
+  downloadImgNoSvgArr,
+  ChartRadioComponent
 } from "../common/analysisCommon/FormComponent";
 import {
   removeColPickMethod,
@@ -31,6 +32,7 @@ import {
   handleFetchGet,
   handleFetchPut
 } from "../../request/request";
+import api from "../../fetch/fetch";
 import cloudApi from "../../fetch/newCloudPlot";
 import $ from "jquery";
 import Zmage from "react-zmage";
@@ -72,7 +74,8 @@ class StaticVolcano extends Component {
         genelist: "",
         listfont: "Arial",
         listsize: 12,
-        listcolor: "#000000"
+        listcolor: "#000000",
+        add_method: "text"
       },
       themeParam: {
         title: "",
@@ -217,6 +220,9 @@ class StaticVolcano extends Component {
 
   formValueChange = (value, name, param) => {
     this.state[param][name] = value;
+    if (name == "add_method") {
+      this.state.geneParam.genelist = "";
+    }
     this.forceUpdate();
   };
 
@@ -471,6 +477,14 @@ class StaticVolcano extends Component {
     });
   };
 
+  inputChangeGene = e => {
+    let geneParam = this.state.geneParam;
+    geneParam.genelist = e.target.value;
+    this.setState({
+      geneParam: geneParam
+    });
+  };
+
   addGene = () => {
     if (
       this.state.geneParam.genelist
@@ -525,6 +539,66 @@ class StaticVolcano extends Component {
       updateTxt
     } = this.state;
     const panelState = getTokenFn() !== null && chartOpen ? false : true;
+
+    const uploadProps = {
+      showUploadList: false,
+      accept: ".txt, .csv, .tsv",
+      beforeUpload: file => {
+        var arr = [".txt", ".tsv", ".csv"];
+        var name = file.name.substr(file.name.length - 4);
+        if (arr.indexOf(name) === -1) {
+          message.warning("文件格式不正确！");
+          return false;
+        } else if (file.size / 1024 / 1024 > 50) {
+          message.warning("文件最大不超过50M！");
+          return false;
+        }
+      },
+      onError() {
+        message.error("文件上传失败");
+      },
+      customRequest: ({ file, onError }) => {
+        handleFetchGet(api.storage)
+          .then(res => {
+            if (res.data.code === 2000) {
+              let storage =
+                res.data.storage.indexOf("M") !== -1
+                  ? res.data.storage.replace(/M/, "") / 1024
+                  : Number(res.data.storage.replace(/G/, ""));
+              let storageAll = Number(res.data.total_storage.replace(/G/, ""));
+              if (
+                storage + 0.2 + file.size / 1024 / 1024 / 1024 <=
+                storageAll
+              ) {
+                const formData = new FormData();
+                formData.append("localfile", file);
+                handleFetchPostJson("plot/uploadlocal/", formData)
+                  .then(res => {
+                    if (res.data.code === 2000) {
+                      let geneParam = this.state.geneParam;
+                      geneParam.genelist = res.data.file_save_path;
+                      this.setState({
+                        geneParam: geneParam
+                      });
+                      message.success("文件上传成功");
+                    } else {
+                      message.error(
+                        (res && res.data && res.data.message) ||
+                          "文件格式有问题，请重新上传！"
+                      );
+                    }
+                  })
+                  .catch(onError);
+              } else {
+                message.error("存储空间已达上限！");
+              }
+            }
+          })
+          .catch(err => {
+            message.error(err);
+          });
+      }
+    };
 
     return (
       <div className="plot">
@@ -693,54 +767,113 @@ class StaticVolcano extends Component {
                   panelState,
                   chartOpen,
                   <PanelList>
-                    <div className="chart-style cancel-border-bottom chart-common-plot">
-                      <div className="chart-color-item1 new-chart-title">
-                        选择基因
+                    <ChartRadioComponent
+                      {...{
+                        param: geneParam,
+                        param_name: "geneParam",
+                        name: "add_method",
+                        formValueChange: this.formValueChange,
+                        radioArr: [],
+                        element_name: "上传方式",
+                        radioArr: [
+                          { name: "手动添加", value: "text" },
+                          { name: "粘贴", value: "textArea" },
+                          { name: "文件", value: "file" }
+                        ]
+                      }}
+                    />
+                    {geneParam.add_method == "text" && (
+                      <div>
+                        <div className="chart-style cancel-border-bottom chart-common-plot">
+                          <div className="chart-color-item1 new-chart-title">
+                            选择基因
+                          </div>
+
+                          <Input
+                            value={this.state.geneDetails}
+                            onChange={this.inputGene}
+                            placeholder="请输入要标记的基因"
+                            className="chart-color-select new-right-element"
+                          />
+
+                          <div onClick={this.addGene}>
+                            <IconFont
+                              icon="icon-add_group"
+                              style={{
+                                fontSize: "25px",
+                                marginLeft: "10px",
+                                cursor: "pointer"
+                              }}
+                            />
+                          </div>
+                        </div>
+                        <div className="chart-style cancel-border-bottom chart-common-plot">
+                          <div
+                            className="chart-color-item1 new-chart-title"
+                            style={{ top: "-75px", position: "relative" }}
+                          >
+                            标记基因
+                          </div>
+                          <div className="right-gene-list-container">
+                            {geneParam.genelist.length > 0 &&
+                              geneParam.genelist
+                                .split(",")
+                                .map((item, index) => {
+                                  return (
+                                    <div key={item}>
+                                      <span>{item}</span>
+                                      <span
+                                        onClick={() => {
+                                          this.deleteClick(index);
+                                        }}
+                                      >
+                                        <IconFont icon="icon-delete" />
+                                      </span>
+                                    </div>
+                                  );
+                                })}
+                          </div>
+                        </div>
                       </div>
+                    )}
 
-                      <Input
-                        value={this.state.geneDetails}
-                        onChange={this.inputGene}
-                        placeholder="请输入要标记的基因"
-                        className="chart-color-select new-right-element"
-                      />
-
-                      <div onClick={this.addGene}>
-                        <IconFont
-                          icon="icon-add_group"
-                          style={{
-                            fontSize: "25px",
-                            marginLeft: "10px",
-                            cursor: "pointer"
-                          }}
+                    {geneParam.add_method == "textArea" && (
+                      <div className="chart-style cancel-border-bottom chart-common-plot">
+                        <div className="chart-color-item1 new-chart-title"></div>
+                        <Input.TextArea
+                          value={geneParam.genelist}
+                          onChange={this.inputChangeGene}
+                          placeholder="一行一个ID,如下：                   gene1                                   gene2                                   gene3"
+                          style={{ height: "120px" }}
+                          className="chart-color-select new-right-element"
                         />
                       </div>
-                    </div>
-                    <div className="chart-style cancel-border-bottom chart-common-plot">
-                      <div
-                        className="chart-color-item1 new-chart-title"
-                        style={{ top: "-75px", position: "relative" }}
-                      >
-                        标记基因
+                    )}
+
+                    {geneParam.add_method == "file" && (
+                      <div>
+                        <div className="chart-style cancel-border-bottom chart-common-plot">
+                          <div className="chart-color-item1 new-chart-title"></div>
+
+                          <Upload {...uploadProps}>
+                            <Button icon="upload">上传文件</Button>
+                          </Upload>
+                        </div>
+                        <div>
+                          <Input
+                            value={geneParam.genelist}
+                            disabled={true}
+                            style={{
+                              width: "220px",
+                              marginLeft: "93px",
+                              marginTop: "20px"
+                            }}
+                            placeholder="文件路径"
+                          />
+                        </div>
                       </div>
-                      <div className="right-gene-list-container">
-                        {geneParam.genelist.length > 0 &&
-                          geneParam.genelist.split(",").map((item, index) => {
-                            return (
-                              <div key={item}>
-                                <span>{item}</span>
-                                <span
-                                  onClick={() => {
-                                    this.deleteClick(index);
-                                  }}
-                                >
-                                  <IconFont icon="icon-delete" />
-                                </span>
-                              </div>
-                            );
-                          })}
-                      </div>
-                    </div>
+                    )}
+
                     <TagStyleComponent
                       {...{
                         param: geneParam,
