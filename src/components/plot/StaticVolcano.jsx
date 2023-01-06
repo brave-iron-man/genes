@@ -844,8 +844,7 @@ class StaticVolcano extends Component {
                           value={geneParam.genelist}
                           onChange={this.inputChangeGene}
                           placeholder="一行一个ID,如下：                   gene1                                   gene2                                   gene3"
-                          style={{ height: "120px" }}
-                          className="chart-color-select new-right-element"
+                          style={{ height: "120px", width: "215px" }}
                         />
                       </div>
                     )}
