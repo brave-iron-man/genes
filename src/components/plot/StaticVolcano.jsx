@@ -774,7 +774,7 @@ class StaticVolcano extends Component {
                         name: "add_method",
                         formValueChange: this.formValueChange,
                         radioArr: [],
-                        element_name: "上传方式",
+                        element_name: "标记方式",
                         radioArr: [
                           { name: "手动添加", value: "text" },
                           { name: "粘贴", value: "textArea" },
