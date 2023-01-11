@@ -1269,7 +1269,9 @@ class InterHeatmapBar extends Component {
   };
 
   downloadButton = value => {
-    const svg = document.querySelector("#d3-InterHeatmapBar");
+    const svg = document
+      .querySelector("#d3-InterHeatmapBar")
+      .querySelector("svg");
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,
