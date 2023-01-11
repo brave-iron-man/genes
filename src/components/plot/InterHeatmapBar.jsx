@@ -214,8 +214,10 @@ class InterHeatmapBar extends Component {
         let { plot_data, param_data, input, map } = res.data;
         for (let key in param_data) {
           let value = param_data[key];
-          if (param[items].hasOwnProperty(key)) {
-            param[items][key] = value;
+          for (let items in param) {
+            if (param[items].hasOwnProperty(key)) {
+              param[items][key] = value;
+            }
           }
         }
         let dataSource, dataSource2;
