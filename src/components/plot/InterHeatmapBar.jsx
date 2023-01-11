@@ -106,7 +106,7 @@ class InterHeatmapBar extends Component {
         color_name: "third_color",
         group_color: "second_color",
         height_coe: 2.5,
-        width_coe: 4,
+        width_coe: 2,
         latin_italics: "italic",
         bar_color: "#c4c4cc",
         isGroup: true
