@@ -115,7 +115,11 @@ class InterHeatmapBar extends Component {
         main_title: "",
         main_title_font: "Arial",
         main_title_size: 12,
-        main_title_color: "#000000"
+        main_title_color: "#000000",
+        main_title2: "",
+        main_title_font2: "Arial",
+        main_title_size2: 12,
+        main_title_color2: "#000000"
       },
       xaxisParam: {
         x_title: "",
@@ -491,6 +495,11 @@ class InterHeatmapBar extends Component {
         .attr("font-size", themeParam.main_title_size)
         .attr("font-family", themeParam.main_title_font)
         .attr("fill", themeParam.main_title_color);
+      d3.select(".bar-main-title")
+        .attr("font-size", themeParam.main_title_size2)
+        .attr("font-family", themeParam.main_title_font2)
+        .attr("fill", themeParam.main_title_color2)
+        .text(themeParam.main_title2);
     } else if (type == "xaxisParam") {
       d3.select(".xaxis-title")
         .text(xaxisParam.x_title)
@@ -515,6 +524,12 @@ class InterHeatmapBar extends Component {
       themeParam,
       "main_title_color",
       ".theme-color",
+      "themeParam"
+    );
+    this.colorSelect(
+      themeParam,
+      "main_title_color2",
+      ".theme-color2",
       "themeParam"
     );
     this.colorSelect(xaxisParam, "x_title_color", ".xaxis-color", "xaxisParam");
@@ -803,8 +818,11 @@ class InterHeatmapBar extends Component {
       .attr("transform", `translate(${rect_W / 2 + 10},-15)`)
       .append("text")
       .attr("text-anchor", "middle")
-      .attr("font-size", "15px")
-      .text("Importance");
+      .attr("class", "bar-main-title")
+      .attr("font-size", themeParam.main_title_size2)
+      .attr("font-family", themeParam.main_title_font2)
+      .attr("fill", themeParam.main_title_color2)
+      .text(themeParam.main_title2);
 
     //计算刻度标尺 最大值为0.1 最小值为0  0到0.1 的长度为300 ，所以当长度一般的时候此时的值为0.05
     const linerScale = d3
@@ -1622,7 +1640,21 @@ class InterHeatmapBar extends Component {
                         title_size: "main_title_size",
                         formValueChange: this.formValueChange,
                         classType: "theme-color",
-                        color_key: "main_title_color"
+                        color_key: "main_title_color",
+                        element_title: "主标题"
+                      }}
+                    />
+                    <TextStyleComponent
+                      {...{
+                        param: themeParam,
+                        param_name: "themeParam",
+                        title: "main_title2",
+                        title_font: "main_title_font2",
+                        title_size: "main_title_size2",
+                        formValueChange: this.formValueChange,
+                        classType: "theme-color2",
+                        color_key: "main_title_color2",
+                        element_title: "柱状图标题"
                       }}
                     />
                   </PanelList>
