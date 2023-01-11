@@ -220,7 +220,8 @@ class InterHeatmapBar extends Component {
             }
           }
         }
-        let dataSource, dataSource2;
+        let dataSource,
+          dataSource2 = {};
         dataSource = dataReorganization(
           input.show_data.length > 51
             ? input.show_data.slice(0, 51)
