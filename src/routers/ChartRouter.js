@@ -368,6 +368,9 @@ const AsyncPPIPlot = asyncComponent(() => import("../components/plot/PPIPlot"));
 const AsyncGOEnrichCirclePlot = asyncComponent(() =>
   import("../components/plot/GOEnrichCirclePlot")
 );
+const AsyncInterHeatmapBar = asyncComponent(() =>
+  import("../components/plot/InterHeatmapBar")
+);
 
 class ChartRouter extends React.Component {
   render() {
@@ -714,6 +717,11 @@ class ChartRouter extends React.Component {
           exact
           path="/chart/GOEnrichCirclePlot"
           component={AsyncGOEnrichCirclePlot}
+        />
+        <Route
+          exact
+          path="/chart/InterHeatmapBar"
+          component={AsyncInterHeatmapBar}
         />
       </Switch>
     );

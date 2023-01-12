@@ -133,4 +133,5 @@ export default {
   StaticVolcano: "plottool/StaticVolcano",
   PPIPlot: "plottool/PPIPlot",
   GOEnrichCirclePlot: "plottool/GOEnrichCirclePlot",
+  InterHeatmapBar: "plottool/InterHeatmapBar"
 };
