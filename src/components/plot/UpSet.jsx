@@ -1682,7 +1682,7 @@ export default class upset extends Component {
             {/* 绘图标题 */}
             <CloudTitleComponent
               helpBool={true}
-              resultBool={true}
+              resultBool={false}
               downloadState={true}
               downloadButton={this.downloadButton}
             />
