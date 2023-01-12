@@ -832,8 +832,9 @@ class InterHeatmapBar extends Component {
     // 所以坐标轴上的点
     const spot_arr = [
       0,
-      (Number(rectScaleMax) / 2).toFixed(0),
-      Number(rectScaleMax).toFixed(0)
+      Number(rectScaleMax) < 1
+        ? Number(rectScaleMax).toFixed(2)
+        : Number(rectScaleMax).toFixed(0)
     ];
 
     bar_container
@@ -845,8 +846,8 @@ class InterHeatmapBar extends Component {
       .text((d, i) => {
         return d;
       })
-      .attr("transform", d => {
-        return `translate(${linerScale(d) + 10},${
+      .attr("transform", (d, i) => {
+        return `translate(${i == 0 ? linerScale(d) + 10 : linerScale(d)},${
           yLines.length * gridSize_H + 20
         })`;
       })
