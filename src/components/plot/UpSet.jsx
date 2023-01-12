@@ -162,7 +162,6 @@ export default class upset extends Component {
           let obj = {};
           if (type === "default") {
             const tableObj = columnsData(data.input);
-            console.log(tableObj);
             let barCircle = [];
             data.plot_data.barCircle.forEach((item, index) => {
               barCircle.push({
@@ -230,7 +229,7 @@ export default class upset extends Component {
       .then(({ data }) => {
         if (data.code === 2000) {
           history.replace(location.pathname);
-          cloudPlotMsgSuccess(data.project_id);
+          // cloudPlotMsgSuccess(data.project_id);
           let obj = {};
           let barCircle = [];
           data.plot_data.barCircle.forEach((item, index) => {
@@ -287,14 +286,36 @@ export default class upset extends Component {
     handleFetchGet(`${cloudApi.UpSet}/${id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
+          const tableObj = columnsData(data.input);
+          let barCircle = [];
+          data.plot_data.barCircle.forEach((item, index) => {
+            barCircle.push({
+              value: item.value,
+              circle: [],
+            });
+            item.circle.forEach((val, i) => {
+              barCircle[index].circle[i] = {
+                childrenIndex: i,
+                index,
+                subValue: val,
+              };
+            });
+          });
           this.setState(
             {
               tab: 1,
               project_id: id,
               updateState: 2,
               submitState: 1,
-              ...data.plot_param,
-
+              downloadUrl: {
+                ...data.plot_data,
+              },
+              ...data.param_data,
+              columns: tableObj.columns,
+              dataSource: tableObj.data,
+              plot_file_path: data.input.path,
+              barCircle,
+              barSample: data.plot_data.barSample,
               // plotImg:
               //   data.plot_data.png.preview + "?random=" + new Date().getTime(),
             },
@@ -310,6 +331,20 @@ export default class upset extends Component {
       .catch((err) => {
         message.error("获取失败！");
       });
+  };
+
+  // 下载
+  downloadButton = (value) => {
+    const svg = document.querySelector("#transcriptome-expression svg");
+    const xml = new XMLSerializer().serializeToString(svg);
+    handleFetchPostJson("transformer/svg", {
+      source: xml,
+      prefix: "UpSet",
+      type: value,
+      size: [svg.clientWidth, svg.clientHeight],
+    }).then((res) => {
+      window.location.href = res.data.file_url;
+    });
   };
 
   upsetDraw = () => {
@@ -339,6 +374,8 @@ export default class upset extends Component {
       dotBg,
       checkedArr,
     } = this.state;
+
+    console.log(barCircle, barSample);
 
     let box = document.querySelector("#transcriptome-expression");
     let width = box.clientWidth;
@@ -385,10 +422,6 @@ export default class upset extends Component {
 
     // 底部左侧条形图X轴
     svg.append("g").attr("class", "v-xaxis");
-
-    // let width = 800;
-    // let height = 500;
-    // let { barCircle, barSample } = this.state;
 
     this.themeHeight = d3.select(".theme").node().getBBox().height + 10;
     this.xTitleHeight = d3.select(".x-title").node().getBBox().height + 25;
@@ -1539,26 +1572,26 @@ export default class upset extends Component {
     });
     this.sampleFn("default");
   };
-  projectCallBack = (value, type) => {
-    history.replace(location.pathname);
-    if (type == "change") {
-      this.setState({
-        project_id: value,
-      });
-      if (value == "") {
-        this.stateChange();
-      } else {
-        this.resultPreview(value);
-      }
-    } else {
-      if (value) {
-        this.setState({
-          project_id: "",
-        });
-        this.stateChange();
-      }
-    }
-  };
+  // projectCallBack = (value, type) => {
+  //   history.replace(location.pathname);
+  //   if (type == "change") {
+  //     this.setState({
+  //       project_id: value,
+  //     });
+  //     if (value == "") {
+  //       this.stateChange();
+  //     } else {
+  //       this.resultPreview(value);
+  //     }
+  //   } else {
+  //     if (value) {
+  //       this.setState({
+  //         project_id: "",
+  //       });
+  //       this.stateChange();
+  //     }
+  //   }
+  // };
   callBackFile = (obj, type) => {
     if (type == obj) {
       this.sampleFn("default");
@@ -1653,18 +1686,18 @@ export default class upset extends Component {
               downloadState={true}
               downloadButton={this.downloadButton}
             />
-            <ProjectSelectComponent
+            {/* <ProjectSelectComponent
               {...{
                 project_id: project_id,
                 projectCallBack: this.projectCallBack,
               }}
-            />
+            /> */}
             <div
               id="transcriptome-expression"
               style={{
                 position: "relative",
                 height: "calc(100% - 136px)",
-                marginTop: 10,
+                marginTop: 30,
               }}
             ></div>
           </div>
