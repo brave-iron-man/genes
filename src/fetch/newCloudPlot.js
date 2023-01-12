@@ -126,6 +126,7 @@ export default {
   GSEA: "plottool/GSEA",
   DiffVenn: "plottool/DiffVenn",
   DiffStat: "plottool/DiffStat",
+  UpSet: "plottool/UpSet",
 
   GOEnrichFactor: "plottool/GOEnrichFactor",
   DiffExp: "plottool/DiffExp",

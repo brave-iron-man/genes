@@ -274,6 +274,8 @@ const AsyncDiffStat = asyncComponent(() =>
   import("../components/plot/DiffStat")
 );
 
+const AsyncUpSet = asyncComponent(() => import("../components/plot/UpSet"));
+
 const AsyncLineRegPlot = asyncComponent(() =>
   import("../components/plot/LineRegPlot")
 );
@@ -603,6 +605,8 @@ class ChartRouter extends React.Component {
         <Route exact path="/chart/GSEA" component={AsyncGSEA} />
         <Route exact path="/chart/DiffVenn" component={AsyncDiffVenn} />
         <Route exact path="/chart/DiffStat" component={AsyncDiffStat} />
+
+        <Route exact path="/chart/UpSet" component={AsyncUpSet} />
 
         <Route exact path="/chart/RingPlot" component={AsyncRingPlot} />
         <Route
