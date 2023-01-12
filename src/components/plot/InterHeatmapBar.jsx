@@ -103,8 +103,8 @@ class InterHeatmapBar extends Component {
       data2: [],
       activeKey: [],
       chartParam: {
-        color_name: "second_color",
-        group_color: "seventh_color",
+        color_name: "sixth_color",
+        group_color: "second_color",
         height_coe: 2.5,
         width_coe: 2,
         latin_italics: "italic",
