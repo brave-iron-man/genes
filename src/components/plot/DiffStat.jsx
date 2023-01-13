@@ -148,7 +148,7 @@ let states = {
   groupColumns: [],
   groupDataSource: [],
   plot_data: [],
-  groupsLen: 0,
+  // groupsLen: 0,
 
   color_name: "AAAS",
   plot_type: "boxplot_violin",
@@ -296,6 +296,7 @@ export default class DiffStat extends Component {
               plot_file_path: data.input.data_path,
               plot_file_path1: data.map.data_path,
               groupsLen: data.groups.length,
+              dunn: data.groups.length > 2 ? true : false,
               plotImg:
                 data.sample_data.png.preview +
                 "?random=" +
@@ -391,10 +392,12 @@ export default class DiffStat extends Component {
               groupDataSource: dataObj1.data,
               plot_file_path: data.input.path,
               plot_file_path1: data.map.path,
+              dunn: data.groups.length > 2 ? true : false,
               plotImg:
                 data.plot_data.png.preview + "?random=" + new Date().getTime(),
             },
             () => {
+              console.log(this.state);
               sessionStorage.setItem("DiffStat", JSON.stringify(this.state));
             }
           );
@@ -470,15 +473,17 @@ export default class DiffStat extends Component {
 
   // 选择类
   selectChange = (value, name, type) => {
-    let obj = {};
-
-    obj[name] = value;
-    if (name === "plot_file_path1") {
-      obj.submitState = 0;
-    }
-
+    const { dunn, groupsLen } = this.state;
+    // console.log(dunn, groupsLen);
+    // let obj = {};
+    // obj[name] = value;
+    // if (name === "plot_file_path1") {
+    //   obj.submitState = 0;
+    // }
     this.setState({
-      ...obj,
+      // ...obj,
+      [name]: value,
+      // dunn: groupsLen <= 2 ? false : true,
     });
   };
 
@@ -586,7 +591,7 @@ export default class DiffStat extends Component {
     return {
       ...other,
       ...obj,
-      test_method: groupsLen > 2 ? test_method2 : test_method,
+      test_method: other.dunn ? test_method2 : test_method,
     };
   };
 
@@ -874,6 +879,7 @@ export default class DiffStat extends Component {
                 >
                   <RadioWordwrap
                     value={dunn}
+                    disabled={groupsLen > 2 ? false : true}
                     labelName="事后检验"
                     radioArr={dunnArr}
                     radioStyle={{
@@ -908,7 +914,7 @@ export default class DiffStat extends Component {
                       }}
                     />
                   </div>
-                  <div className={`testmethod ${groupsLen > 2 ? "hide" : ""}`}>
+                  <div className={`testmethod ${dunn ? "hide" : ""}`}>
                     <RadioWordwrap
                       value={test_method}
                       labelName="检验比较方法"
@@ -931,7 +937,7 @@ export default class DiffStat extends Component {
                       }
                     />
                   </div>
-                  <div className={`testmethod ${groupsLen <= 2 ? "hide" : ""}`}>
+                  <div className={`testmethod ${!dunn ? "hide" : ""}`}>
                     <RadioWordwrap
                       value={test_method2}
                       labelName="检验比较方法"
