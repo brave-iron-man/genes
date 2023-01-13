@@ -49,11 +49,11 @@ const chartSet = {
     },
     {
       txt: "显示数值",
-      checked: false,
+      checked: true,
     },
   ],
   gridBool: false,
-  numberBool: false,
+  numberBool: true,
 };
 const chartStyle = {
   0: "gridBool",
