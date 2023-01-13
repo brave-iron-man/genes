@@ -930,7 +930,7 @@ class InterHeatmapBar extends Component {
     ];
     const data_tip_backup = [];
     data_tip.map(item => {
-      data_tip_backup.push(item.toFixed(0));
+      data_tip_backup.push(item.toFixed(1));
     });
     const colorScale = d3
       .scaleLinear()
