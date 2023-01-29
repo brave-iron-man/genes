@@ -40,8 +40,8 @@ import "../../utils/canvas2svg";
 const { Panel } = Collapse;
 
 const chartSet = {
-  chartBg: "#53a9ff",
-  dotBg: "#FF8600",
+  chartBg: "#1EC3E8",
+  dotBg: "#FF6A00",
   checkedArr: [
     {
       txt: "添加网络线",
