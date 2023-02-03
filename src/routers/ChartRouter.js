@@ -276,6 +276,10 @@ const AsyncDiffStat = asyncComponent(() =>
 
 const AsyncUpSet = asyncComponent(() => import("../components/plot/UpSet"));
 
+const AsyncVariwide = asyncComponent(() =>
+  import("../components/plot/Variwide")
+);
+
 const AsyncLineRegPlot = asyncComponent(() =>
   import("../components/plot/LineRegPlot")
 );
@@ -586,7 +590,6 @@ class ChartRouter extends React.Component {
         />
         <Route exact path="/chart/GroupBoxPlot" component={AsyncGroupBoxPlot} />
         <Route exact path="/chart/LineRegPlot" component={AsyncLineRegPlot} />
-
         <Route exact path="/chart/ChrCircos" component={AsyncChrCircos} />
         <Route exact path="/chart/CirHeatmap" component={AsyncCirHeatmap} />
         <Route
@@ -608,8 +611,9 @@ class ChartRouter extends React.Component {
         <Route exact path="/chart/GSEA" component={AsyncGSEA} />
         <Route exact path="/chart/DiffVenn" component={AsyncDiffVenn} />
         <Route exact path="/chart/DiffStat" component={AsyncDiffStat} />
-
         <Route exact path="/chart/UpSet" component={AsyncUpSet} />
+
+        <Route exact path="/chart/Variwide" component={AsyncVariwide} />
 
         <Route exact path="/chart/RingPlot" component={AsyncRingPlot} />
         <Route
