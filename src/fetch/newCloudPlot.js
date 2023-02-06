@@ -127,11 +127,13 @@ export default {
   DiffVenn: "plottool/DiffVenn",
   DiffStat: "plottool/DiffStat",
   UpSet: "plottool/UpSet",
+  VariWidthBarplot: "plottool/VariWidthBarplot",
+  GeneDensityPlot: "plottool/GeneDensityPlot",
 
   GOEnrichFactor: "plottool/GOEnrichFactor",
   DiffExp: "plottool/DiffExp",
   StaticVolcano: "plottool/StaticVolcano",
   PPIPlot: "plottool/PPIPlot",
   GOEnrichCirclePlot: "plottool/GOEnrichCirclePlot",
-  InterHeatmapBar: "plottool/InterHeatmapBar"
+  InterHeatmapBar: "plottool/InterHeatmapBar",
 };

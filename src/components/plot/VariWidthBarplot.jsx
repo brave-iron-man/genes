@@ -5,12 +5,11 @@ import VariwideLib from "highcharts/modules/variwide";
 import $ from "jquery";
 import { Collapse, Icon, message, Spin, Tabs } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
-import { cloudPlotMsgSuccess, getSvgElBox } from "../../utils/utils";
 import {
   discreteColors_first,
   discreateColorIconSpecies,
   discreateColorSpecies,
-} from "./../../utils/colorsSet";
+} from "../../utils/colorsSet";
 
 import ReconstructionMultipleUploadComponent from "../common/plotCommon/ReconstructionMultipleUploadComponent";
 import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
@@ -42,12 +41,10 @@ import {
   SelectIconColumnStyle,
 } from "../common/analysisCommon/FormComponent";
 
-import { vennDiscreteColorSet } from "../../utils/colorsSet";
 import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
 
 import { history } from "../../App";
 const { Panel } = Collapse;
-// import "../../../node_modules/highcharts/modules/variwide.js";
 VariwideLib(Highcharts);
 const chartColorArrs = [...discreteColors_first, ...discreateColorIconSpecies];
 const discreteColors = {
@@ -66,7 +63,7 @@ const checkedArr = [
   },
 ];
 
-export default class Variwide extends Component {
+export default class VariWidthBarplot extends Component {
   state = {
     tab: 0,
     columns: [],
@@ -75,42 +72,20 @@ export default class Variwide extends Component {
     project_id: "",
     submitState: 0,
     plot_file_path: "",
-    plot_file_path1: "",
     updateTxt: "更新绘图",
     tableVisible: false,
     activeKey: [],
-
-    barData: [
-      {
-        data: [
-          ["挪威", 50.2, 335504],
-          ["丹麦", 42, 277339],
-          ["比利时", 39.2, 421611],
-          ["瑞典", 38, 462057],
-          ["法国", 35.6, 2228857],
-          ["荷兰", 34.3, 702641],
-          ["芬兰", 33.2, 215615],
-          ["德国", 33.0, 3144050],
-          ["奥地利", 32.7, 349344],
-          ["爱尔兰", 30.4, 275567],
-          ["意大利", 27.8, 1672438],
-          ["英国", 26.7, 2366911],
-        ],
-      },
-    ],
-    // categories: ["1", "2", "3", "4", "5", "6", "7", "8", "9"],
-
     chartType: "variwide",
     chartColor: "NPG",
     numberVisible: false,
     add_grid: true,
 
-    main_title: "1111111",
+    main_title: "",
     main_title_color: "#333333",
     main_title_size: "12",
     main_title_font: "Arial",
 
-    x_title: "222222222",
+    x_title: "",
     x_title_font: "Arial",
     x_title_size: 12,
     x_text_size: 12,
@@ -119,7 +94,7 @@ export default class Variwide extends Component {
     x_title_color: "#333333",
     x_text_color: "#000000",
 
-    y_title: "333333333",
+    y_title: "",
     y_title_font: "Arial",
     y_title_size: 12,
     y_text_size: 12,
@@ -136,8 +111,210 @@ export default class Variwide extends Component {
     // legend_text_color: "#000000",
   };
   componentDidMount() {
-    this.drawVariwide();
+    const { state } = this.props.location;
+    if (state && state.project_id) {
+      this.sampleFn("preview");
+      this.resultPreview(state.project_id);
+      this.setState({
+        project_id: state.project_id,
+      });
+    } else if (sessionStorage.getItem("VariWidthBarplot")) {
+      this.setState(
+        {
+          ...JSON.parse(sessionStorage.getItem("VariWidthBarplot")),
+        },
+        () => {
+          this.drawVariwide();
+          this.collapseChange(this.state.activeKey);
+        }
+      );
+    } else {
+      this.sampleFn("default");
+    }
   }
+
+  componentWillUnmount() {
+    clearTimeout(this.timer);
+    sessionStorage.removeItem("VariWidthBarplot");
+  }
+
+  // 示例接口
+  sampleFn = (type) => {
+    handleFetchGet(cloudApi.VariWidthBarplot)
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          let obj = {};
+          if (type === "default") {
+            const tableObj = columnsData(data.input);
+            obj = {
+              downloadUrl: {
+                ...data.sample_data,
+              },
+              columns: tableObj.columns,
+              dataSource: tableObj.data,
+              plot_file_path: data.input.data_path,
+              barData: data.plot_data.barData,
+            };
+          }
+
+          obj.submitState = 0;
+          this.setState(obj, () => {
+            if (data.code === 2000 && type === "default") {
+              this.updateFn();
+              this.drawVariwide();
+            }
+          });
+        } else {
+          message.error(data.message);
+        }
+      })
+      .catch((err) => {
+        message.error("获取数据失败！");
+      });
+  };
+
+  // 提交分析
+  submitImg = () => {
+    const { loading, plot_file_path } = this.state;
+    if (loading) {
+      return;
+    } else if (!plot_file_path) {
+      message.warning("请上传数据文件！");
+      return;
+    }
+
+    let params = this.saveArg();
+
+    this.setState({
+      submitState: 2,
+    });
+    console.log(params);
+    handleFetchPostJson(cloudApi.VariWidthBarplot, {
+      input: plot_file_path,
+      plot_param: params,
+    })
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          history.replace(location.pathname);
+          // cloudPlotMsgSuccess(data.project_id)
+          let obj = {};
+          obj = {
+            updateState: 2,
+            barData: data.plot_data.bardata,
+            submitState: 1,
+            tab: 1,
+            project_id: data.project_id,
+          };
+          console.log(obj);
+          this.setState(obj, () => {
+            if (data.code === 2000) {
+              this.updateFn();
+              this.drawVariwide();
+            }
+          });
+        } else {
+          message.error(data.message);
+        }
+        this.setState(
+          {
+            loading: false,
+          },
+          () => {
+            if (data.code === 2000) {
+              sessionStorage.setItem(
+                "VariWidthBarplot",
+                JSON.stringify(this.state)
+              );
+            }
+          }
+        );
+      })
+      .catch((err) => {
+        this.setState({
+          submitState: 0,
+          loading: false,
+        });
+      });
+  };
+
+  // 结果预览
+  resultPreview = (id) => {
+    handleFetchGet(`${cloudApi.VariWidthBarplot}/${id}`)
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          const tableObj = columnsData(data.input);
+
+          this.setState(
+            {
+              tab: 1,
+              project_id: id,
+              updateState: 2,
+              submitState: 1,
+              downloadUrl: {
+                ...data.plot_data,
+              },
+              ...data.param_data,
+              columns: tableObj.columns,
+              dataSource: tableObj.data,
+              plot_file_path: data.input.path,
+              barData: data.plot_data.bardata,
+            },
+            () => {
+              sessionStorage.setItem(
+                "VariWidthBarplot",
+                JSON.stringify(this.state)
+              );
+              this.drawVariwide();
+            }
+          );
+        } else {
+          message.error(data.message);
+        }
+      })
+      .catch((err) => {
+        message.error("获取失败！");
+      });
+  };
+
+  // 更新
+  updateFn = () => {
+    const { project_id } = this.state;
+    if (!project_id) return;
+    handleFetchPut(cloudApi.VariWidthBarplot, {
+      project_id: project_id,
+      plot_param: {
+        ...this.saveArg(),
+      },
+    })
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          history.replace(location.pathname);
+          sessionStorage.setItem(
+            "VariWidthBarplot",
+            JSON.stringify(this.state)
+          );
+        } else {
+          message.error(data.message);
+        }
+      })
+      .catch(() => {
+        message.error("更新失败！");
+      });
+  };
+
+  // 下载
+  downloadButton = (value) => {
+    const svg = document.querySelector("#plot-variwide svg");
+    const xml = new XMLSerializer().serializeToString(svg);
+    handleFetchPostJson("transformer/svg", {
+      source: xml,
+      prefix: "VariWidthBarplot",
+      type: value,
+      size: [svg.clientWidth, svg.clientHeight],
+    }).then((res) => {
+      window.location.href = res.data.file_url;
+    });
+  };
 
   collapseChange = (key) => {
     this.setState({
@@ -226,7 +403,7 @@ export default class Variwide extends Component {
             [name]: "#" + hex,
           },
           () => {
-            // this.updateFn();
+            this.updateFn();
             this.drawVariwide();
           }
         );
@@ -271,11 +448,8 @@ export default class Variwide extends Component {
       legend_text_font,
       legend_text_size,
       legend_text_color,
-      series,
       barData,
-      categories,
     } = this.state;
-    console.log(x_text_rotate);
 
     Highcharts.chart("plot-variwide", {
       chart: {
@@ -291,20 +465,18 @@ export default class Variwide extends Component {
         },
       },
       tooltip: {
-        formatter: function () {
-          console.log(this);
-          return `
-          <b>${this.point.name}</b><br/>
-          <b></b>
-          `;
-        },
+        // formatter: function () {
+        //   console.log(this);
+        //   return `
+        //   <b>${this.point.name}</b><br/>
+        //   <b></b>
+        //   `;
+        // },
         // pointFormatter: function (point) {
         //   console.log(point);
         //   return point.x;
         // },
-        // pointFormat:
-        //   "人工成本： <b>€ {point.y}/h</b><br>" +
-        //   "GDP: <b>€ {point.z} 百万</b><br>",
+        pointFormat: "<b>{point.y}</b><br>" + "<b>{point.z}</b><br>",
       },
       xAxis: {
         type: "category",
@@ -319,7 +491,7 @@ export default class Variwide extends Component {
           },
         },
         labels: {
-          rotation: x_text_rotate,
+          rotation: Number(x_text_rotate),
           style: {
             color: x_text_color,
             fontSize: x_text_size,
@@ -393,7 +565,11 @@ export default class Variwide extends Component {
           //   colors: ["red", "blue"],
         },
       },
-      series: barData,
+      series: [
+        {
+          data: barData,
+        },
+      ],
       credits: {
         enabled: false,
       },
@@ -409,6 +585,7 @@ export default class Variwide extends Component {
         numberVisible: checkedArr[1].checked ? true : false,
       },
       () => {
+        this.updateFn();
         this.drawVariwide();
       }
     );
@@ -425,6 +602,7 @@ export default class Variwide extends Component {
         [name]: value,
       },
       () => {
+        this.updateFn();
         this.drawVariwide();
       }
     );
@@ -440,7 +618,7 @@ export default class Variwide extends Component {
     this.timer = setTimeout(() => {
       clearTimeout(this.timer);
       if (this.state.update) {
-        //   this.updateFn();
+        this.updateFn();
         this.drawVariwide();
       }
       this.setState({
@@ -448,6 +626,44 @@ export default class Variwide extends Component {
       });
     }, 1000);
   };
+  callBackFile = (obj, type) => {
+    if (type == obj) {
+      this.sampleFn("default");
+    } else {
+      this.setState({
+        submitState: 0,
+        dataSource: obj.data,
+        columns: obj.columns,
+        plot_file_path: obj.file_save_path,
+      });
+    }
+  };
+
+  saveArg = () => {
+    const {
+      tab,
+      loading,
+      iconArr,
+      plot_file_path,
+      plotImg,
+      submitState,
+      updateState,
+      columns,
+      dataSource,
+      downloadUrl,
+      project_id,
+      updateTxt,
+      tableVisible,
+      uploadState1,
+      activeKey,
+      plot_data,
+      barData,
+
+      ...other
+    } = this.state;
+    return other;
+  };
+
   render() {
     const {
       tab,
@@ -455,15 +671,11 @@ export default class Variwide extends Component {
       project_id,
       updateState,
       plot_file_path,
-      plot_file_path1,
       submitState,
-      groupDataSource,
       dataSource,
       columns,
-      groupColumns,
       activeKey,
 
-      chartType,
       chartColor,
 
       main_title_color,
@@ -547,7 +759,7 @@ export default class Variwide extends Component {
                   header={
                     <TooltipComponent content="图表设置" status={updateState} />
                   }
-                  //   disabled={storageFn("token") && updateState ? false : true}
+                  disabled={storageFn("token") && updateState ? false : true}
                   style={{
                     paddingTop: 0,
                   }}
@@ -566,7 +778,7 @@ export default class Variwide extends Component {
                     }}
                     selectStyle={{
                       width: 210,
-                      marginLeft: 16,
+                      marginLeft: 28,
                     }}
                     labelNameStyle={{
                       marginRight: 15,
@@ -592,7 +804,7 @@ export default class Variwide extends Component {
                       status={updateState}
                     />
                   }
-                  //   disabled={storageFn("token") && updateState ? false : true}
+                  disabled={storageFn("token") && updateState ? false : true}
                   style={{
                     paddingTop: 0,
                   }}
@@ -680,7 +892,7 @@ export default class Variwide extends Component {
                   header={
                     <TooltipComponent content="X轴设置" status={updateState} />
                   }
-                  //   disabled={storageFn("token") && updateState ? false : true}
+                  disabled={storageFn("token") && updateState ? false : true}
                   style={{
                     paddingTop: 0,
                   }}
@@ -842,7 +1054,7 @@ export default class Variwide extends Component {
                   header={
                     <TooltipComponent content="Y轴设置" status={updateState} />
                   }
-                  //   disabled={storageFn("token") && updateState ? false : true}
+                  disabled={storageFn("token") && updateState ? false : true}
                   style={{
                     paddingTop: 0,
                   }}
