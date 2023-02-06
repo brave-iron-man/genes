@@ -46,7 +46,12 @@ import $ from "jquery";
 
 const { Panel } = Collapse;
 
-const allIntRe = /^([0]|[1-9][0-9]*)$/;
+const allIntRe = /\d*/;
+
+const blurValueObj = {
+  window_size: 1000000,
+  filter_pvalue: 1,
+};
 
 export default class GeneDensityPlot extends Component {
   state = {
@@ -356,10 +361,12 @@ export default class GeneDensityPlot extends Component {
 
   inputChange = (value, name) => {
     if (name === "window_size") {
+      console.log(123456);
       if (!allIntRe.test(value)) return;
-    } else if (name === "filter_pvalue") {
-      if (!filterRe.test(value)) return;
     }
+    // else if (name === "filter_pvalue") {
+    //   if (!filterRe.test(value)) return;
+    // }
     this.setState({
       [name]: value,
     });
@@ -367,8 +374,8 @@ export default class GeneDensityPlot extends Component {
 
   blurChange = (value, key) => {
     console.log(value, key);
-    if (key === "box_height") {
-      if (!(value && panelHeightRe.test(value))) {
+    if (key === "window_size") {
+      if (!(value && allIntRe.test(value))) {
         value = blurValueObj[key];
       }
     } else if (key === "filter_pvalue") {
@@ -649,7 +656,7 @@ export default class GeneDensityPlot extends Component {
                     value={window_size}
                     inputAddonStyle={{
                       paddingLeft: 5,
-                      marginTop: 25,
+                      marginTop: 10,
                       marginBottom: 25,
                     }}
                     inputStyle={{
@@ -660,13 +667,13 @@ export default class GeneDensityPlot extends Component {
                       display: "block",
                       width: 86,
                     }}
-                    placeholder="取值范围[1-200],默认值80"
-                    // onChange={(e) =>
-                    //   this.inputChange(e.target.value, "window_size")
-                    // }
-                    // onBlur={(e) =>
-                    //   this.blurChange(e.target.value, "window_size")
-                    // }
+                    placeholder="取值范围[50000-10000000],默认值1000000"
+                    onChange={(e) =>
+                      this.inputChange(e.target.value, "window_size")
+                    }
+                    onBlur={(e) =>
+                      this.blurChange(e.target.value, "window_size")
+                    }
                   />
                 </Panel>
               </Collapse>

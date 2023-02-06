@@ -52,17 +52,6 @@ const discreteColors = {
   ...discreateColorSpecies,
 };
 
-const checkedArr = [
-  {
-    txt: "添加网络线",
-    checked: true,
-  },
-  {
-    txt: "显示数值",
-    checked: false,
-  },
-];
-
 export default class VariWidthBarplot extends Component {
   state = {
     tab: 0,
@@ -79,6 +68,17 @@ export default class VariWidthBarplot extends Component {
     chartColor: "NPG",
     numberVisible: false,
     add_grid: true,
+
+    checkedArr: [
+      {
+        txt: "添加网络线",
+        checked: true,
+      },
+      {
+        txt: "显示数值",
+        checked: false,
+      },
+    ],
 
     main_title: "",
     main_title_color: "#333333",
@@ -146,6 +146,7 @@ export default class VariWidthBarplot extends Component {
           let obj = {};
           if (type === "default") {
             const tableObj = columnsData(data.input);
+            console.log(111);
             obj = {
               downloadUrl: {
                 ...data.sample_data,
@@ -156,7 +157,6 @@ export default class VariWidthBarplot extends Component {
               barData: data.plot_data.barData,
             };
           }
-
           obj.submitState = 0;
           this.setState(obj, () => {
             if (data.code === 2000 && type === "default") {
@@ -414,6 +414,7 @@ export default class VariWidthBarplot extends Component {
 
   drawVariwide = () => {
     const {
+      columns,
       chartColor,
       add_grid,
       numberVisible,
@@ -450,7 +451,6 @@ export default class VariWidthBarplot extends Component {
       legend_text_color,
       barData,
     } = this.state;
-
     Highcharts.chart("plot-variwide", {
       chart: {
         type: chartType,
@@ -480,8 +480,6 @@ export default class VariWidthBarplot extends Component {
       },
       xAxis: {
         type: "category",
-        // categories: categories,
-
         title: {
           text: x_title,
           style: {
@@ -553,9 +551,14 @@ export default class VariWidthBarplot extends Component {
         variwide: {
           dataLabels: {
             enabled: numberVisible,
+            // format: `:{point.y},  {point.z}`,
+            formatter: function () {
+              return `${columns[1].title}: ${this.point.y}<br/>${columns[2].title}: ${this.point.z}`;
+            },
+
             style: {
               fontWeight: 0,
-              fontSize: "12px",
+              fontSize: "10px",
               color: "#000000",
             },
           },
@@ -577,6 +580,7 @@ export default class VariWidthBarplot extends Component {
   };
 
   checkboxChartChange = (value, index) => {
+    const { checkedArr } = this.state;
     checkedArr[index].checked = value;
     this.setState(
       {
@@ -675,6 +679,7 @@ export default class VariWidthBarplot extends Component {
       dataSource,
       columns,
       activeKey,
+      checkedArr,
 
       chartColor,
 
