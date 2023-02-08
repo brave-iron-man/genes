@@ -470,7 +470,6 @@ export default class GeneDensityPlot extends Component {
 
   stateChange = () => {
     this.setState({
-      ...JSON.parse(JSON.stringify(states)),
       updateState: 0,
       activeKey: [],
     });
@@ -701,7 +700,7 @@ export default class GeneDensityPlot extends Component {
                   header={
                     <TooltipComponent content="图表设置" status={updateState} />
                   }
-                  //   disabled={storageFn("token") && updateState ? false : true}
+                  disabled={storageFn("token") && updateState ? false : true}
                   style={{
                     paddingTop: 0,
                   }}
@@ -834,7 +833,7 @@ export default class GeneDensityPlot extends Component {
                       status={updateState}
                     />
                   }
-                  //   disabled={storageFn("token") && updateState ? false : true}
+                  disabled={storageFn("token") && updateState ? false : true}
                   style={{
                     paddingTop: 0,
                   }}
@@ -918,7 +917,7 @@ export default class GeneDensityPlot extends Component {
                       status={updateState}
                     />
                   }
-                  //   disabled={storageFn("token") && updateState ? false : true}
+                  disabled={storageFn("token") && updateState ? false : true}
                   style={{
                     paddingTop: 0,
                   }}
@@ -989,7 +988,7 @@ export default class GeneDensityPlot extends Component {
                   header={
                     <TooltipComponent content="X轴设置" status={updateState} />
                   }
-                  //   disabled={storageFn("token") && updateState ? false : true}
+                  disabled={storageFn("token") && updateState ? false : true}
                   style={{
                     paddingTop: 0,
                   }}
@@ -1074,7 +1073,7 @@ export default class GeneDensityPlot extends Component {
                   header={
                     <TooltipComponent content="图例设置" status={updateState} />
                   }
-                  //   disabled={storageFn("token") && updateState ? false : true}
+                  disabled={storageFn("token") && updateState ? false : true}
                   style={{
                     paddingTop: 0,
                   }}
