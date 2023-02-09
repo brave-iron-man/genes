@@ -1108,6 +1108,7 @@ class RadioWordwrap extends Component {
       radioGroupSubSpanArrStyle,
       tooltipIconStyle,
       tooltipIconTitle,
+      disabled,
     } = this.props;
     let defaultObj = defaultStatus ? { defaultValue: value } : { value: value };
     return (
@@ -1117,7 +1118,11 @@ class RadioWordwrap extends Component {
         </span>
         <div style={{ display: "flex", flexWrap: "wrap", ...radioGroupStyle }}>
           {
-            <Radio.Group onChange={this.onChange} {...defaultObj}>
+            <Radio.Group
+              onChange={this.onChange}
+              disabled={disabled}
+              {...defaultObj}
+            >
               {radioArr.map((item, index) => (
                 <Radio
                   disabled={item && item.disabled}

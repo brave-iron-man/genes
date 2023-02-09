@@ -40,8 +40,8 @@ import "../../utils/canvas2svg";
 const { Panel } = Collapse;
 
 const chartSet = {
-  chartBg: "#53a9ff",
-  dotBg: "#FF8600",
+  chartBg: "#1EC3E8",
+  dotBg: "#FF6A00",
   checkedArr: [
     {
       txt: "添加网络线",
@@ -49,11 +49,11 @@ const chartSet = {
     },
     {
       txt: "显示数值",
-      checked: false,
+      checked: true,
     },
   ],
   gridBool: false,
-  numberBool: false,
+  numberBool: true,
 };
 const chartStyle = {
   0: "gridBool",
@@ -134,6 +134,7 @@ export default class upset extends Component {
         },
         () => {
           this.upsetDraw();
+          this.collapseChange(this.state.activeKey);
         }
       );
     } else {
@@ -194,6 +195,7 @@ export default class upset extends Component {
           obj.submitState = 0;
           this.setState(obj, () => {
             if (data.code === 2000 && type === "default") {
+              this.updateFn();
               this.upsetDraw();
             }
           });
@@ -252,10 +254,11 @@ export default class upset extends Component {
             barSample: data.plot_data.barSample,
             submitState: 1,
             tab: 1,
-            // project_id: data.project_id,
+            project_id: data.project_id,
           };
           this.setState(obj, () => {
             if (data.code === 2000) {
+              this.updateFn();
               this.upsetDraw();
             }
           });
@@ -316,8 +319,6 @@ export default class upset extends Component {
               plot_file_path: data.input.path,
               barCircle,
               barSample: data.plot_data.barSample,
-              // plotImg:
-              //   data.plot_data.png.preview + "?random=" + new Date().getTime(),
             },
             () => {
               sessionStorage.setItem("DiffVenn", JSON.stringify(this.state));
@@ -330,6 +331,29 @@ export default class upset extends Component {
       })
       .catch((err) => {
         message.error("获取失败！");
+      });
+  };
+
+  // 更新
+  updateFn = () => {
+    const { project_id } = this.state;
+    if (!project_id) return;
+    handleFetchPut(cloudApi.UpSet, {
+      project_id: project_id,
+      plot_param: {
+        ...this.saveArg(),
+      },
+    })
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          history.replace(location.pathname);
+          sessionStorage.setItem("UpSet", JSON.stringify(this.state));
+        } else {
+          message.error(data.message);
+        }
+      })
+      .catch(() => {
+        message.error("更新失败！");
       });
   };
 
@@ -375,8 +399,6 @@ export default class upset extends Component {
       checkedArr,
     } = this.state;
 
-    console.log(barCircle, barSample);
-
     let box = document.querySelector("#transcriptome-expression");
     let width = box.clientWidth;
     let height = box.clientHeight;
@@ -420,6 +442,9 @@ export default class upset extends Component {
     // 样品名
     svg.append("g").attr("class", "sample-box");
 
+    // 样品值
+    svg.append("g").attr("class", "sample-number");
+
     // 底部左侧条形图X轴
     svg.append("g").attr("class", "v-xaxis");
 
@@ -452,20 +477,34 @@ export default class upset extends Component {
 
     // 动态获取宽高
     let sampleWidthArr = [];
+    let sampleNumWidthArr = [];
     barSample.forEach((item) => {
       let elObj = getSvgElBox(y_title_size, item.name, y_title_font);
+      let sampleNum = getSvgElBox(12, item.value);
       sampleWidthArr.push(elObj.width);
+      sampleNumWidthArr.push(sampleNum.width);
     });
     // this.sampleWidth = d3.select(".sample-box").node().getBBox().width;
     this.sampleWidth = Math.max(...sampleWidthArr);
+    this.sampleNumWidth = Math.max(...sampleNumWidthArr);
 
     this.rightWidth = parseInt(
-      ((width - padding.left - padding.right - this.sampleWidth - topWidthDis) *
+      ((width -
+        padding.left -
+        padding.right -
+        this.sampleWidth -
+        topWidthDis -
+        this.sampleNumWidth) *
         barCircle.length) /
         (barCircle.length + barSample.length)
     );
     this.leftWidth =
-      width - padding.left - padding.right - this.sampleWidth - this.rightWidth;
+      width -
+      padding.left -
+      padding.right -
+      this.sampleWidth -
+      this.rightWidth -
+      this.sampleNumWidth;
 
     // topBar
     let topMaxY = d3.max(barCircle, (d) => d.value);
@@ -485,9 +524,9 @@ export default class upset extends Component {
     d3.select(".bar-xaxis")
       .attr(
         "transform",
-        `translate(${padding.left + this.leftWidth + this.sampleWidth}, ${
-          this.topHeight + padding.top + axisDis + this.themeHeight
-        })`
+        `translate(${
+          padding.left + this.leftWidth + this.sampleWidth + this.sampleNumWidth
+        }, ${this.topHeight + padding.top + axisDis + this.themeHeight})`
       )
       .call(xAxisBar);
     d3.select(".bar-xaxis").selectAll("g text").attr("opacity", 0);
@@ -496,9 +535,9 @@ export default class upset extends Component {
     d3.select(".bar-yaxis")
       .attr(
         "transform",
-        `translate(${padding.left + this.leftWidth + this.sampleWidth}, ${
-          padding.top + this.themeHeight + axisDis
-        })`
+        `translate(${
+          padding.left + this.leftWidth + this.sampleWidth + this.sampleNumWidth
+        }, ${padding.top + this.themeHeight + axisDis})`
       )
       .call(yAxisBar);
 
@@ -513,6 +552,7 @@ export default class upset extends Component {
           this.xScale(2 * i + 1) +
           this.leftWidth +
           this.sampleWidth +
+          this.sampleNumWidth +
           padding.left -
           this.rightWidth / (barCircle.length * 2 * 2)
         }, 0)`;
@@ -553,6 +593,7 @@ export default class upset extends Component {
           this.xScale(2 * i + 1) +
           this.leftWidth +
           this.sampleWidth +
+          this.sampleNumWidth +
           padding.left -
           this.rightWidth / (barCircle.length * 2 * 2)
         }, 0)`;
@@ -589,6 +630,100 @@ export default class upset extends Component {
     barRectExit.remove();
 
     // bottomBar
+    // let lMaxX = d3.max(barSample, (d) => d.value);
+    // let lMedian = d3.median([0, lMaxX], (d) => d);
+
+    // this.vxScale = d3
+    //   .scaleLinear()
+    //   .domain([lMaxX, 0])
+    //   .range([0, this.leftWidth - topWidthDis - bottomWidthDis]);
+
+    // let vxAxis = d3
+    //   .axisBottom(this.vxScale)
+    //   .ticks(3)
+    //   .tickValues([0, lMedian, lMaxX]);
+
+    // d3.select(".v-xaxis")
+    //   .attr(
+    //     "transform",
+    //     `translate(${padding.left + bottomWidthDis}, ${
+    //       height +
+    //       dis -
+    //       padding.bottom -
+    //       this.xTitleHeight -
+    //       bottomHeightDis -
+    //       axisDis
+    //     })`
+    //   )
+    //   .call(vxAxis);
+
+    // d3.select(".v-g").attr(
+    //   "transform",
+    //   `translate(${padding.left + bottomWidthDis}, ${
+    //     height +
+    //     dis -
+    //     padding.bottom -
+    //     this.xTitleHeight -
+    //     axisDis -
+    //     bottomHeightDis -
+    //     (this.bottomHeight - bottomHeightDis) / barSample.length / 2
+    //   })`
+    // );
+
+    // let vUpdate = d3
+    //   .select(".v-g")
+    //   .selectAll(".v-rect")
+    //   .data(barSample)
+    //   .attr("width", (d) => {
+    //     return (
+    //       this.leftWidth - topWidthDis - bottomWidthDis - this.vxScale(d.value)
+    //     );
+    //   })
+    //   .attr("height", (d) => {
+    //     return (this.bottomHeight - bottomHeightDis) / barSample.length / 2;
+    //   })
+    //   .attr("fill", chartBg)
+    //   .attr("x", (d) => {
+    //     return this.vxScale(d.value);
+    //   })
+    //   .attr("y", (d, i) => {
+    //     return (
+    //       -(2 * i + 1) *
+    //         ((this.bottomHeight - bottomHeightDis) / barSample.length / 2) +
+    //       (this.bottomHeight - bottomHeightDis) / barSample.length / 2 / 2
+    //     );
+    //   });
+    // let vEnter = vUpdate.enter();
+    // let vExit = vUpdate.exit();
+
+    // vEnter
+    //   .append("rect")
+    //   .attr("class", (d, i) => `v-rect v-rect${i}`)
+    //   .transition()
+    //   .duration(300)
+    //   .ease(d3.easeLinear)
+    //   .attr("width", (d) => {
+    //     return (
+    //       this.leftWidth - topWidthDis - bottomWidthDis - this.vxScale(d.value)
+    //     );
+    //   })
+    //   .attr("height", (d) => {
+    //     return (this.bottomHeight - bottomHeightDis) / barSample.length / 2;
+    //   })
+    //   .attr("fill", chartBg)
+    //   .attr("x", (d) => {
+    //     return this.vxScale(d.value);
+    //   })
+    //   .attr("y", (d, i) => {
+    //     return (
+    //       -(2 * i + 1) *
+    //         ((this.bottomHeight - bottomHeightDis) / barSample.length / 2) +
+    //       (this.bottomHeight - bottomHeightDis) / barSample.length / 2 / 2
+    //     );
+    //   });
+    // vExit.remove();
+
+    // 111111111111
     let lMaxX = d3.max(barSample, (d) => d.value);
     let lMedian = d3.median([0, lMaxX], (d) => d);
 
@@ -605,7 +740,7 @@ export default class upset extends Component {
     d3.select(".v-xaxis")
       .attr(
         "transform",
-        `translate(${padding.left + bottomWidthDis}, ${
+        `translate(${padding.left + bottomWidthDis + this.sampleNumWidth}, ${
           height +
           dis -
           padding.bottom -
@@ -618,7 +753,7 @@ export default class upset extends Component {
 
     d3.select(".v-g").attr(
       "transform",
-      `translate(${padding.left + bottomWidthDis}, ${
+      `translate(${padding.left + bottomWidthDis + this.sampleNumWidth}, ${
         height +
         dis -
         padding.bottom -
@@ -685,7 +820,7 @@ export default class upset extends Component {
     // 底部间隔
     d3.select(".bottom-rect").attr(
       "transform",
-      `translate(0, ${
+      `translate(${this.sampleNumWidth}, ${
         height +
         dis -
         padding.bottom -
@@ -748,7 +883,7 @@ export default class upset extends Component {
       (this.bottomHeight - bottomHeightDis) / barSample.length / 2 / 2 - this.r;
     d3.select(".circle-box").attr(
       "transform",
-      `translate(0, ${
+      `translate(${this.sampleNumWidth}, ${
         height +
         dis -
         padding.bottom -
@@ -851,7 +986,7 @@ export default class upset extends Component {
       .select(".line-box")
       .attr(
         "transform",
-        `translate(0, ${
+        `translate(${this.sampleNumWidth}, ${
           height +
           dis -
           padding.bottom -
@@ -1051,7 +1186,7 @@ export default class upset extends Component {
     //底部圆点（高亮）
     d3.select(".circle-highlight-box").attr(
       "transform",
-      `translate(0, ${
+      `translate(${this.sampleNumWidth}, ${
         height +
         dis -
         padding.bottom -
@@ -1199,6 +1334,21 @@ export default class upset extends Component {
         d3.selectAll(`.circle-left${i}`).attr("fill-opacity", 1);
       });
 
+    // 左侧柱状图文字hover
+    // d3.selectAll(".sample-number text")
+    //   .on("mouseover", (d, i) => {
+    //     d3.select(`..sample-number${i}`).attr("fill-opacity", 0.7);
+    //     d3.select(`..sample-number${i}`).attr("fill-opacity", 0.7);
+    //     d3.selectAll(`.circle-top${i}`).attr("fill-opacity", 0.7);
+    //     d3.selectAll(`.line-top${i}`).attr("stroke-opacity", 0.7);
+    //   })
+    //   .on("mouseout", (d, i) => {
+    //     d3.select(`..sample-number${i}`).attr("fill-opacity", 1);
+    //     d3.select(`..sample-number${i}`).attr("fill-opacity", 1);
+    //     d3.selectAll(`.circle-top${i}`).attr("fill-opacity", 1);
+    //     d3.selectAll(`.line-top${i}`).attr("stroke-opacity", 1);
+    //   });
+
     // 高亮圆点hover
     d3.selectAll(".circle-highlight-box circle")
       .on("mouseover", function (d, i) {
@@ -1219,7 +1369,11 @@ export default class upset extends Component {
       .attr(
         "transform",
         `translate(${
-          padding.left + this.sampleWidth + this.leftWidth + this.rightWidth / 2
+          padding.left +
+          this.sampleWidth +
+          this.sampleNumWidth +
+          this.leftWidth +
+          this.rightWidth / 2
         }, ${this.themeHeight + padding.top})`
       )
       .attr("opacity", 1);
@@ -1242,7 +1396,10 @@ export default class upset extends Component {
       .attr(
         "transform",
         `translate(${
-          padding.left + bottomWidthDis / 2 + (this.leftWidth - topWidthDis) / 2
+          this.sampleNumWidth +
+          padding.left +
+          bottomWidthDis / 2 +
+          (this.leftWidth - topWidthDis) / 2
         }, ${height - padding.bottom})`
       )
       .attr("opacity", 1);
@@ -1250,7 +1407,9 @@ export default class upset extends Component {
     d3.select(".sample-box")
       .attr(
         "transform",
-        `translate(${padding.left + this.leftWidth - 10}, ${
+        `translate(${
+          padding.left + this.leftWidth + this.sampleNumWidth - 10
+        }, ${
           height +
           dis -
           padding.bottom -
@@ -1366,6 +1525,54 @@ export default class upset extends Component {
       .attr("fill", y_title_color)
       .attr("dominant-baseline", "central");
     sampleExit.remove();
+
+    // 样品数值
+    let sampleNumUpdate = d3
+      .select(".sample-number")
+      .attr(
+        "transform",
+        `translate(${padding.left}, ${
+          height +
+          dis -
+          padding.bottom -
+          this.xTitleHeight -
+          axisDis -
+          bottomHeightDis -
+          (this.bottomHeight - bottomHeightDis) / barSample.length / 2
+        })`
+      )
+      .selectAll("text")
+      .data(barSample)
+      .text((d) => d.value)
+      .attr("y", (d, i) => {
+        return (
+          -(2 * i + 1) *
+          ((this.bottomHeight - bottomHeightDis) / barSample.length / 2)
+        );
+      })
+      .attr("dy", (this.bottomHeight - bottomHeightDis) / barSample.length / 2)
+      .attr("font-size", 12)
+      .attr("fill", "#666")
+      .attr("dominant-baseline", "central");
+
+    let sampleNumEnter = sampleNumUpdate.enter();
+    let sampleNumExit = sampleNumUpdate.exit();
+    sampleNumEnter
+      .append("text")
+      .attr("class", "text")
+      .text((d) => d.value)
+      .attr("y", (d, i) => {
+        return (
+          -(2 * i + 1) *
+          ((this.bottomHeight - bottomHeightDis) / barSample.length / 2)
+        );
+      })
+      .attr("dy", (this.bottomHeight - bottomHeightDis) / barSample.length / 2)
+      .attr("font-size", 12)
+      .attr("fill", "#666")
+      .attr("visibility", numberBool ? "visible" : "hidden")
+      .attr("dominant-baseline", "central");
+    sampleNumExit.remove();
   };
 
   resizeFn = () => {
@@ -1389,7 +1596,7 @@ export default class upset extends Component {
   // 图表样式
   checkboxChartChange = (value, index) => {
     let obj = {};
-    const { barCircle, checkedArr } = this.state;
+    const { barCircle, checkedArr, barSample } = this.state;
     obj[chartStyle[index]] = value;
     checkedArr[index].checked = value;
     this.setState(
@@ -1398,8 +1605,12 @@ export default class upset extends Component {
         checkedArr,
       },
       () => {
-        if (!barCircle.length) return;
+        if (!barCircle.length || !barSample.length) return;
         if (index) {
+          d3.selectAll(".sample-number text").attr(
+            "visibility",
+            this.state.numberBool ? "visible" : "hidden"
+          );
           d3.selectAll(".bar-rect-g text").attr(
             "visibility",
             this.state.numberBool ? "visible" : "hidden"
@@ -1414,12 +1625,12 @@ export default class upset extends Component {
             this.state.gridBool ? "visible" : "hidden"
           );
         }
+        this.updateFn();
       }
     );
   };
 
   bindColpickMethods = (type, obj_name, name) => {
-    console.log(type, obj_name, name);
     const obj = this.state;
     $(type).colpick({
       layout: "rgbhex",
@@ -1436,6 +1647,7 @@ export default class upset extends Component {
             [name]: "#" + hex,
           },
           () => {
+            this.updateFn();
             this.upsetDraw();
           }
         );
@@ -1507,6 +1719,7 @@ export default class upset extends Component {
       clearTimeout(this.timer);
       if (this.state.update) {
         if (!d3.select(".svg-express").empty()) {
+          this.updateFn();
           this.upsetDraw();
         }
       }
@@ -1552,6 +1765,7 @@ export default class upset extends Component {
         ...obj,
       },
       () => {
+        this.updateFn();
         this.upsetDraw();
       }
     );
@@ -1564,14 +1778,14 @@ export default class upset extends Component {
     });
   };
 
-  stateChange = () => {
-    this.setState({
-      // ...JSON.parse(JSON.stringify(states)),
-      updateState: 0,
-      activeKey: [],
-    });
-    this.sampleFn("default");
-  };
+  // stateChange = () => {
+  //   this.setState({
+  //     // ...JSON.parse(JSON.stringify(states)),
+  //     updateState: 0,
+  //     activeKey: [],
+  //   });
+  //   this.sampleFn("default");
+  // };
   // projectCallBack = (value, type) => {
   //   history.replace(location.pathname);
   //   if (type == "change") {
@@ -1682,7 +1896,7 @@ export default class upset extends Component {
             {/* 绘图标题 */}
             <CloudTitleComponent
               helpBool={true}
-              resultBool={true}
+              resultBool={false}
               downloadState={true}
               downloadButton={this.downloadButton}
             />
@@ -1696,8 +1910,8 @@ export default class upset extends Component {
               id="transcriptome-expression"
               style={{
                 position: "relative",
-                height: "calc(100% - 136px)",
-                marginTop: 30,
+                height: "calc(100% - 88px)",
+                marginTop: 10,
               }}
             ></div>
           </div>
@@ -1792,7 +2006,10 @@ export default class upset extends Component {
                   key="subtitleSet"
                   forceRender={true}
                   header={
-                    <TooltipComponent content="主题设置" status={updateState} />
+                    <TooltipComponent
+                      content="主标题设置"
+                      status={updateState}
+                    />
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                   style={{

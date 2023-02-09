@@ -375,7 +375,7 @@ class HeatMapComponent extends Component {
             45;
           const groupDetail = getGroupMethod(
             uniqueArr.length,
-            15,
+            10,
             legend_max_length,
             legend_max_length
           );
@@ -2282,14 +2282,8 @@ class HeatMapComponent extends Component {
   };
 
   storageButton = () => {
-    const {
-      project_id,
-      recordValue,
-      width,
-      height,
-      toRight,
-      toBottom
-    } = this.state;
+    const { project_id, recordValue, width, height, toRight, toBottom } =
+      this.state;
     const svg = document.querySelector("#heatmap_chart");
     if (svg == null) {
       message.info("存入报告失败");

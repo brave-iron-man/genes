@@ -276,6 +276,13 @@ const AsyncDiffStat = asyncComponent(() =>
 
 const AsyncUpSet = asyncComponent(() => import("../components/plot/UpSet"));
 
+const AsyncVariWidthBarplot = asyncComponent(() =>
+  import("../components/plot/VariWidthBarplot")
+);
+const AsyncGeneDensityPlot = asyncComponent(() =>
+  import("../components/plot/GeneDensityPlot.jsx")
+);
+
 const AsyncLineRegPlot = asyncComponent(() =>
   import("../components/plot/LineRegPlot")
 );
@@ -586,7 +593,6 @@ class ChartRouter extends React.Component {
         />
         <Route exact path="/chart/GroupBoxPlot" component={AsyncGroupBoxPlot} />
         <Route exact path="/chart/LineRegPlot" component={AsyncLineRegPlot} />
-
         <Route exact path="/chart/ChrCircos" component={AsyncChrCircos} />
         <Route exact path="/chart/CirHeatmap" component={AsyncCirHeatmap} />
         <Route
@@ -608,8 +614,18 @@ class ChartRouter extends React.Component {
         <Route exact path="/chart/GSEA" component={AsyncGSEA} />
         <Route exact path="/chart/DiffVenn" component={AsyncDiffVenn} />
         <Route exact path="/chart/DiffStat" component={AsyncDiffStat} />
-
         <Route exact path="/chart/UpSet" component={AsyncUpSet} />
+
+        <Route
+          exact
+          path="/chart/VariWidthBarplot"
+          component={AsyncVariWidthBarplot}
+        />
+        <Route
+          exact
+          path="/chart/GeneDensityPlot"
+          component={AsyncGeneDensityPlot}
+        />
 
         <Route exact path="/chart/RingPlot" component={AsyncRingPlot} />
         <Route
