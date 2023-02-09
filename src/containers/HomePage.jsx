@@ -265,7 +265,7 @@ class HomePage extends Component {
                     src={require("../image/metagenome_bg.png")}
                     alt="metagenome_bg.png"
                     className="hco-analyze-transcriptome-three"
-                    style={{ width: 480, marginTop: 30 }}
+                    style={{ width: 500, marginTop: 30 }}
                   />
                 </div>
               </div>
