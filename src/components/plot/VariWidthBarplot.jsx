@@ -1,29 +1,28 @@
 import React, { Component } from "react";
 import Highcharts from "highcharts";
 import VariwideLib from "highcharts/modules/variwide";
-
 import $ from "jquery";
 import { Collapse, Icon, message } from "antd";
-import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
-import {
-  discreteColors_first,
-  discreateColorIconSpecies,
-  discreateColorSpecies,
-} from "../../utils/colorsSet";
-
-import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
 
 import {
   handleFetchGet,
   handleFetchPut,
   handleFetchPostJson,
 } from "../../request/request";
-import { storageFn, columnsData, fontSizeStaticArr } from "../../utils/utils";
+import cloudApi from "../../fetch/newCloudPlot";
 
+import { storageFn, columnsData, fontSizeStaticArr } from "../../utils/utils";
+import {
+  discreteColors_first,
+  discreateColorIconSpecies,
+  discreateColorSpecies,
+} from "../../utils/colorsSet";
 import { font_list } from "../../utils/commonData";
 import "./../../style/diffVenn.less";
 
-import cloudApi from "../../fetch/newCloudPlot";
+import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
+import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
+import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
 
 import {
   TooltipComponent,
@@ -39,9 +38,8 @@ import {
   SelectIconColumnStyle,
 } from "../common/analysisCommon/FormComponent";
 
-import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
-
 import { history } from "../../App";
+
 const { Panel } = Collapse;
 VariwideLib(Highcharts);
 const chartColorArrs = [...discreteColors_first, ...discreateColorIconSpecies];
@@ -49,7 +47,6 @@ const discreteColors = {
   ...discreteColorsCollection,
   ...discreateColorSpecies,
 };
-
 export default class VariWidthBarplot extends Component {
   state = {
     tab: 0,
@@ -60,7 +57,6 @@ export default class VariWidthBarplot extends Component {
     submitState: 0,
     plot_file_path: "",
     updateTxt: "更新绘图",
-    tableVisible: false,
     activeKey: [],
     chartType: "variwide",
     chartColor: "NPG",
@@ -99,30 +95,20 @@ export default class VariWidthBarplot extends Component {
     y_text_font: "Arial",
     y_title_color: "#333333",
     y_text_color: "#000000",
-
-    // legend_title: "44444444",
-    // legend_title_font: "Arial",
-    // legend_title_size: 12,
-    // legend_title_color: "#000000",
-    // legend_text_font: "Arial",
-    // legend_text_size: 12,
-    // legend_text_color: "#000000",
   };
   componentDidMount() {
     const { state } = this.props.location;
+    let storageState = sessionStorage.getItem("VariWidthBarplot");
     if (state && state.project_id) {
       this.sampleFn("preview");
       this.resultPreview(state.project_id);
-      this.setState({
-        project_id: state.project_id,
-      });
-    } else if (sessionStorage.getItem("VariWidthBarplot")) {
+    } else if (storageState) {
       this.setState(
         {
-          ...JSON.parse(sessionStorage.getItem("VariWidthBarplot")),
+          ...JSON.parse(storageState),
         },
         () => {
-          this.drawVariwide();
+          this.drawVariwide("storage");
           this.collapseChange(this.state.activeKey);
         }
       );
@@ -144,11 +130,7 @@ export default class VariWidthBarplot extends Component {
           let obj = {};
           if (type === "default") {
             const tableObj = columnsData(data.input);
-            console.log(111);
             obj = {
-              downloadUrl: {
-                ...data.sample_data,
-              },
               columns: tableObj.columns,
               dataSource: tableObj.data,
               plot_file_path: data.input.data_path,
@@ -158,8 +140,7 @@ export default class VariWidthBarplot extends Component {
           obj.submitState = 0;
           this.setState(obj, () => {
             if (data.code === 2000 && type === "default") {
-              this.updateFn();
-              this.drawVariwide();
+              this.drawVariwide("origin");
             }
           });
         } else {
@@ -180,13 +161,10 @@ export default class VariWidthBarplot extends Component {
       message.warning("请上传数据文件！");
       return;
     }
-
     let params = this.saveArg();
-
     this.setState({
       submitState: 2,
     });
-    console.log(params);
     handleFetchPostJson(cloudApi.VariWidthBarplot, {
       input: plot_file_path,
       plot_param: params,
@@ -194,7 +172,6 @@ export default class VariWidthBarplot extends Component {
       .then(({ data }) => {
         if (data.code === 2000) {
           history.replace(location.pathname);
-          // cloudPlotMsgSuccess(data.project_id)
           let obj = {};
           obj = {
             updateState: 2,
@@ -203,13 +180,7 @@ export default class VariWidthBarplot extends Component {
             tab: 1,
             project_id: data.project_id,
           };
-          console.log(obj);
-          this.setState(obj, () => {
-            if (data.code === 2000) {
-              this.updateFn();
-              this.drawVariwide();
-            }
-          });
+          this.setState(obj);
         } else {
           message.error(data.message);
         }
@@ -219,10 +190,8 @@ export default class VariWidthBarplot extends Component {
           },
           () => {
             if (data.code === 2000) {
-              sessionStorage.setItem(
-                "VariWidthBarplot",
-                JSON.stringify(this.state)
-              );
+              this.drawVariwide();
+              this.storageSetItem();
             }
           }
         );
@@ -241,16 +210,12 @@ export default class VariWidthBarplot extends Component {
       .then(({ data }) => {
         if (data.code === 2000) {
           const tableObj = columnsData(data.input);
-
           this.setState(
             {
               tab: 1,
               project_id: id,
               updateState: 2,
               submitState: 1,
-              downloadUrl: {
-                ...data.plot_data,
-              },
               ...data.param_data,
               columns: tableObj.columns,
               dataSource: tableObj.data,
@@ -258,11 +223,8 @@ export default class VariWidthBarplot extends Component {
               barData: data.plot_data.bardata,
             },
             () => {
-              sessionStorage.setItem(
-                "VariWidthBarplot",
-                JSON.stringify(this.state)
-              );
-              this.drawVariwide();
+              this.storageSetItem();
+              this.drawVariwide("preview");
             }
           );
         } else {
@@ -280,17 +242,12 @@ export default class VariWidthBarplot extends Component {
     if (!project_id) return;
     handleFetchPut(cloudApi.VariWidthBarplot, {
       project_id: project_id,
-      plot_param: {
-        ...this.saveArg(),
-      },
+      plot_param: this.saveArg(),
     })
       .then(({ data }) => {
         if (data.code === 2000) {
           history.replace(location.pathname);
-          sessionStorage.setItem(
-            "VariWidthBarplot",
-            JSON.stringify(this.state)
-          );
+          this.storageSetItem();
         } else {
           message.error(data.message);
         }
@@ -318,70 +275,40 @@ export default class VariWidthBarplot extends Component {
     this.setState({
       activeKey: key,
     });
-    if (key.includes("chartSet")) {
-      this.setState({}, () => {
-        this.bindColpickMethods(
-          "#variwide-chart-color",
-          "chartSet",
-          "chartColor"
-        );
-      });
-    }
-    if (key.includes("subtitleSet")) {
-      this.setState({}, () => {
-        this.bindColpickMethods(
-          "#chartSet-main-title-color",
-          "subtitleSet",
-          "main_title_color"
-        );
-      });
-    }
-    if (key.includes("XSet")) {
-      this.setState({}, () => {
-        this.bindColpickMethods(
-          "#chartSet-x-title-color",
-          "XSet",
-          "x_title_color"
-        );
-      });
-    }
-    if (key.includes("XSet")) {
-      this.setState({}, () => {
-        this.bindColpickMethods("#chartSet-xset-color", "XSet", "x_text_color");
-      });
-    }
-    if (key.includes("YSet")) {
-      this.setState({}, () => {
-        this.bindColpickMethods(
-          "#chartSet-y-title-color",
-          "YSet",
-          "y_title_color"
-        );
-      });
-    }
-    if (key.includes("YSet")) {
-      this.setState({}, () => {
-        this.bindColpickMethods("#chartSet-yset-color", "YSet", "y_text_color");
-      });
-    }
-    // if (key.includes("legendSet")) {
-    //   this.setState({}, () => {
-    //     this.bindColpickMethods(
-    //       "#chartSet-legendSet-title-color",
-    //       "legendSet",
-    //       "legend_title_color"
-    //     );
-    //   });
-    // }
-    // if (key.includes("legendSet")) {
-    //   this.setState({}, () => {
-    //     this.bindColpickMethods(
-    //       "#chartSet-legendSet-color",
-    //       "legendSet",
-    //       "legend_text_color"
-    //     );
-    //   });
-    // }
+    let colorsIdArr = [
+      {
+        type: "subtitleSet",
+        id: "#chartSet-main-title-color",
+        classColor: "main_title_color",
+      },
+      {
+        type: "XSet",
+        id: "#chartSet-x-title-color",
+        classColor: "x_title_color",
+      },
+      {
+        type: "XSet",
+        id: "#chartSet-xset-color",
+        classColor: "x_text_color",
+      },
+      {
+        type: "YSet",
+        id: "#chartSet-y-title-color",
+        classColor: "y_title_color",
+      },
+      {
+        type: "YSet",
+        id: "#chartSet-yset-color",
+        classColor: "y_text_color",
+      },
+    ];
+    colorsIdArr.forEach((item) => {
+      if (key.includes(item.type)) {
+        this.setState({}, () => {
+          this.bindColpickMethods(item.id, item.type, item.classColor);
+        });
+      }
+    });
   };
 
   bindColpickMethods = (type, obj_name, name) => {
@@ -401,7 +328,6 @@ export default class VariWidthBarplot extends Component {
             [name]: "#" + hex,
           },
           () => {
-            this.updateFn();
             this.drawVariwide();
           }
         );
@@ -410,7 +336,7 @@ export default class VariWidthBarplot extends Component {
     });
   };
 
-  drawVariwide = () => {
+  drawVariwide = (type) => {
     const {
       columns,
       chartColor,
@@ -449,6 +375,7 @@ export default class VariWidthBarplot extends Component {
       legend_text_color,
       barData,
     } = this.state;
+    if (!barData.length) return;
     Highcharts.chart("plot-variwide", {
       chart: {
         type: chartType,
@@ -463,17 +390,6 @@ export default class VariWidthBarplot extends Component {
         },
       },
       tooltip: {
-        // formatter: function () {
-        //   console.log(this);
-        //   return `
-        //   <b>${this.point.name}</b><br/>
-        //   <b></b>
-        //   `;
-        // },
-        // pointFormatter: function (point) {
-        //   console.log(point);
-        //   return point.x;
-        // },
         pointFormat: "<b>{point.y}</b><br>" + "<b>{point.z}</b><br>",
       },
       xAxis: {
@@ -527,29 +443,12 @@ export default class VariWidthBarplot extends Component {
       },
       legend: {
         enabled: false,
-        //   layout: "vertical",
-        //   align: "right",
-        //   verticalAlign: "top",
-        //   title: {
-        //     text: legend_title,
-        //     style: {
-        //       color: legend_title_color,
-        //       fontSize: legend_title_size,
-        //       fontFamily: legend_title_font,
-        //     },
-        //   },
-        //   itemStyle: {
-        //     color: legend_text_color,
-        //     fontSize: legend_text_size,
-        //     fontFamily: legend_text_font,
-        //   },
       },
 
       plotOptions: {
         variwide: {
           dataLabels: {
             enabled: numberVisible,
-            // format: `:{point.y},  {point.z}`,
             formatter: function () {
               return `${columns[1].title}: ${this.point.y}<br/>${columns[2].title}: ${this.point.z}`;
             },
@@ -574,19 +473,25 @@ export default class VariWidthBarplot extends Component {
         enabled: false,
       },
     });
+
+    if (!type) {
+      this.updateFn();
+    }
   };
 
+  storageSetItem = () => {
+    sessionStorage.setItem("VariWidthBarplot", JSON.stringify(this.state));
+  };
   checkboxChartChange = (value, index) => {
     const { checkedArr } = this.state;
     checkedArr[index].checked = value;
     this.setState(
       {
         checkedArr,
-        add_grid: checkedArr[0].checked ? true : false,
-        numberVisible: checkedArr[1].checked ? true : false,
+        add_grid: checkedArr[0].checked,
+        numberVisible: checkedArr[1].checked,
       },
       () => {
-        this.updateFn();
         this.drawVariwide();
       }
     );
@@ -598,28 +503,27 @@ export default class VariWidthBarplot extends Component {
     });
   };
   selectChange = (value, name, type) => {
+    console.log(value, name, type);
+    if (name === "subtitleSet") {
+    }
     this.setState(
       {
         [name]: value,
       },
       () => {
-        this.updateFn();
         this.drawVariwide();
       }
     );
   };
   inputChange = (value, name) => {
-    let obj = {};
     this.setState({
       [name]: value,
-      ...obj,
       update: true,
     });
     clearTimeout(this.timer);
     this.timer = setTimeout(() => {
       clearTimeout(this.timer);
       if (this.state.update) {
-        this.updateFn();
         this.drawVariwide();
       }
       this.setState({
@@ -644,18 +548,13 @@ export default class VariWidthBarplot extends Component {
     const {
       tab,
       loading,
-      iconArr,
       plot_file_path,
-      plotImg,
       submitState,
       updateState,
       columns,
       dataSource,
-      downloadUrl,
       project_id,
       updateTxt,
-      tableVisible,
-      uploadState1,
       activeKey,
       plot_data,
       barData,
@@ -675,9 +574,7 @@ export default class VariWidthBarplot extends Component {
       columns,
       activeKey,
       checkedArr,
-
       chartColor,
-
       main_title_color,
       main_title_font,
       main_title_size,
@@ -699,14 +596,6 @@ export default class VariWidthBarplot extends Component {
       y_text_font,
       y_title_color,
       y_text_color,
-
-      legend_title,
-      legend_title_font,
-      legend_title_size,
-      legend_title_color,
-      legend_text_font,
-      legend_text_size,
-      legend_text_color,
     } = this.state;
     return (
       <div className="plot">
@@ -830,7 +719,7 @@ export default class VariWidthBarplot extends Component {
                     onChange={(e) =>
                       this.inputChange(e.target.value, "main_title")
                     }
-                  />{" "}
+                  />
                   <FontSizeComponent
                     labeltitle="字体"
                     sizeValue={main_title_size}
@@ -1190,153 +1079,6 @@ export default class VariWidthBarplot extends Component {
                     }}
                   />
                 </Panel>
-                {/* <Panel
-                  className="header-new-location-set"
-                  key="legendSet"
-                  forceRender={true}
-                  header={
-                    <TooltipComponent content="图例设置" status={updateState} />
-                  }
-                  //   disabled={storageFn("token") && updateState ? false : true}
-                  style={{
-                    paddingTop: 0,
-                  }}
-                >
-                  <div className="subtitle-txt-style">标题样式</div>
-                  <InputAddonComponent
-                    labelName="标题"
-                    value={legend_title}
-                    inputAddonStyle={{
-                      paddingLeft: 10,
-                      marginTop: 5,
-                      marginBottom: 24,
-                    }}
-                    inputStyle={{
-                      width: 210,
-                      marginLeft: 5,
-                    }}
-                    labelNameStyle={{
-                      display: "block",
-                      width: 86,
-                    }}
-                    placeholder="请输入标题"
-                    onChange={(e) =>
-                      this.inputChange(e.target.value, "legend_title")
-                    }
-                  />
-
-                  <FontSizeComponent
-                    labeltitle="字体"
-                    sizeValue={legend_title_size}
-                    familyValue={legend_title_font}
-                    familyArr={font_list}
-                    sizeArr={fontSizeStaticArr}
-                    selectChange={(value, type) => {
-                      let font =
-                        type === "size"
-                          ? "legend_title_size"
-                          : "legend_title_font";
-                      this.selectChange(value, font, "legendSet");
-                    }}
-                    fontStyle={{
-                      paddingLeft: 0,
-                      marginTop: 20,
-                    }}
-                    labelNameOtherStyle={{
-                      paddingLeft: 15,
-                      paddingTop: 4,
-                      display: "block",
-                      width: 70,
-                      marginRight: 15,
-                      marginLeft: -5,
-                    }}
-                    selectFontStyle={{
-                      marginLeft: 20,
-                      width: 135,
-                      marginRight: 10,
-                      marginBottom: 0,
-                    }}
-                    selectSizeStyle={{
-                      width: 65,
-                    }}
-                  />
-                  <CustomColorComponent
-                    colorBg={legend_title_color}
-                    labelName="颜色"
-                    colorClass="chartSet-legendSet-title-color"
-                    customColorStyle={{
-                      marginTop: 20,
-                      paddingLeft: 10,
-                      marginBottom: 25,
-                    }}
-                    labelNameStyle={{
-                      display: "block",
-                      width: 86,
-                      marginRight: 0,
-                    }}
-                    customTemplatStyle={{
-                      width: 210,
-                      marginLeft: 6,
-                      background: "#fff",
-                    }}
-                  />
-                  <div className="subtitle-txt-style">标签样式</div>
-                  <FontSizeComponent
-                    labeltitle="字体"
-                    sizeValue={legend_text_size}
-                    familyValue={legend_text_font}
-                    familyArr={font_list}
-                    sizeArr={fontSizeStaticArr}
-                    selectChange={(value, type) => {
-                      let font =
-                        type === "size"
-                          ? "legend_text_size"
-                          : "legend_text_font";
-                      this.selectChange(value, font, "legendSet");
-                    }}
-                    fontStyle={{
-                      paddingLeft: 5,
-                      marginTop: 20,
-                    }}
-                    labelNameOtherStyle={{
-                      paddingLeft: 10,
-                      paddingTop: 4,
-                      display: "block",
-                      width: 70,
-                      marginRight: 10,
-                      marginLeft: -5,
-                    }}
-                    selectFontStyle={{
-                      marginLeft: 20,
-                      width: 135,
-                      marginRight: 10,
-                      marginBottom: 0,
-                    }}
-                    selectSizeStyle={{
-                      width: 65,
-                    }}
-                  />
-                  <CustomColorComponent
-                    colorBg={legend_text_color}
-                    labelName="颜色"
-                    colorClass="chartSet-legendSet-color"
-                    customColorStyle={{
-                      marginTop: 20,
-                      paddingLeft: 10,
-                      marginBottom: 5,
-                    }}
-                    labelNameStyle={{
-                      display: "block",
-                      width: 86,
-                      marginRight: 0,
-                    }}
-                    customTemplatStyle={{
-                      width: 210,
-                      marginLeft: 6,
-                      background: "#fff",
-                    }}
-                  />
-                </Panel> */}
               </Collapse>
             </AdjustmentContainer>
           </div>
