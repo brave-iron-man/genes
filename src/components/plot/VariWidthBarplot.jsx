@@ -3,7 +3,7 @@ import Highcharts from "highcharts";
 import VariwideLib from "highcharts/modules/variwide";
 
 import $ from "jquery";
-import { Collapse, Icon, message, Spin, Tabs } from "antd";
+import { Collapse, Icon, message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import {
   discreteColors_first,
@@ -11,9 +11,7 @@ import {
   discreateColorSpecies,
 } from "../../utils/colorsSet";
 
-import ReconstructionMultipleUploadComponent from "../common/plotCommon/ReconstructionMultipleUploadComponent";
 import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
-import ProjectSelectComponent from "../common/plotCommon/ProjectSelectComponent";
 
 import {
   handleFetchGet,
@@ -565,7 +563,6 @@ export default class VariWidthBarplot extends Component {
         },
         series: {
           colorByPoint: true,
-          //   colors: ["red", "blue"],
         },
       },
       series: [
@@ -671,8 +668,6 @@ export default class VariWidthBarplot extends Component {
   render() {
     const {
       tab,
-      loading,
-      project_id,
       updateState,
       plot_file_path,
       submitState,
@@ -728,8 +723,8 @@ export default class VariWidthBarplot extends Component {
               id="plot-variwide"
               style={{
                 position: "relative",
-                height: "calc(100% - 88px)",
-                marginTop: 10,
+                height: "calc(100% - 118px)",
+                margin: 30,
               }}
             ></div>
           </div>
