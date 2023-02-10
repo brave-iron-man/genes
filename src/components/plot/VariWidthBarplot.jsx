@@ -47,6 +47,34 @@ const discreteColors = {
   ...discreteColorsCollection,
   ...discreateColorSpecies,
 };
+
+const collapseChangeArr = [
+  {
+    type: "subtitleSet",
+    id: "#chartSet-main-title-color",
+    classColor: "main_title_color",
+  },
+  {
+    type: "XSet",
+    id: "#chartSet-x-title-color",
+    classColor: "x_title_color",
+  },
+  {
+    type: "XSet",
+    id: "#chartSet-xset-color",
+    classColor: "x_text_color",
+  },
+  {
+    type: "YSet",
+    id: "#chartSet-y-title-color",
+    classColor: "y_title_color",
+  },
+  {
+    type: "YSet",
+    id: "#chartSet-yset-color",
+    classColor: "y_text_color",
+  },
+];
 export default class VariWidthBarplot extends Component {
   state = {
     tab: 0,
@@ -96,6 +124,7 @@ export default class VariWidthBarplot extends Component {
     y_title_color: "#333333",
     y_text_color: "#000000",
   };
+
   componentDidMount() {
     const { state } = this.props.location;
     let storageState = sessionStorage.getItem("VariWidthBarplot");
@@ -204,6 +233,26 @@ export default class VariWidthBarplot extends Component {
       });
   };
 
+  // 更新
+  updateFn = () => {
+    const { project_id } = this.state;
+    if (!project_id) return;
+    handleFetchPut(cloudApi.VariWidthBarplot, {
+      project_id: project_id,
+      plot_param: this.saveArg(),
+    })
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          history.replace(location.pathname);
+          this.storageSetItem();
+        } else {
+          message.error(data.message);
+        }
+      })
+      .catch(() => {
+        message.error("更新失败！");
+      });
+  };
   // 结果预览
   resultPreview = (id) => {
     handleFetchGet(`${cloudApi.VariWidthBarplot}/${id}`)
@@ -236,106 +285,7 @@ export default class VariWidthBarplot extends Component {
       });
   };
 
-  // 更新
-  updateFn = () => {
-    const { project_id } = this.state;
-    if (!project_id) return;
-    handleFetchPut(cloudApi.VariWidthBarplot, {
-      project_id: project_id,
-      plot_param: this.saveArg(),
-    })
-      .then(({ data }) => {
-        if (data.code === 2000) {
-          history.replace(location.pathname);
-          this.storageSetItem();
-        } else {
-          message.error(data.message);
-        }
-      })
-      .catch(() => {
-        message.error("更新失败！");
-      });
-  };
-
-  // 下载
-  downloadButton = (value) => {
-    const svg = document.querySelector("#plot-variwide svg");
-    const xml = new XMLSerializer().serializeToString(svg);
-    handleFetchPostJson("transformer/svg", {
-      source: xml,
-      prefix: "VariWidthBarplot",
-      type: value,
-      size: [svg.clientWidth, svg.clientHeight],
-    }).then((res) => {
-      window.location.href = res.data.file_url;
-    });
-  };
-
-  collapseChange = (key) => {
-    this.setState({
-      activeKey: key,
-    });
-    let colorsIdArr = [
-      {
-        type: "subtitleSet",
-        id: "#chartSet-main-title-color",
-        classColor: "main_title_color",
-      },
-      {
-        type: "XSet",
-        id: "#chartSet-x-title-color",
-        classColor: "x_title_color",
-      },
-      {
-        type: "XSet",
-        id: "#chartSet-xset-color",
-        classColor: "x_text_color",
-      },
-      {
-        type: "YSet",
-        id: "#chartSet-y-title-color",
-        classColor: "y_title_color",
-      },
-      {
-        type: "YSet",
-        id: "#chartSet-yset-color",
-        classColor: "y_text_color",
-      },
-    ];
-    colorsIdArr.forEach((item) => {
-      if (key.includes(item.type)) {
-        this.setState({}, () => {
-          this.bindColpickMethods(item.id, item.type, item.classColor);
-        });
-      }
-    });
-  };
-
-  bindColpickMethods = (type, obj_name, name) => {
-    const obj = this.state;
-    $(type).colpick({
-      layout: "rgbhex",
-      livePreview: true,
-      color: obj[name],
-      onSubmit: (hsb, hex, rgb, el) => {
-        if (this.state.loading) {
-          message.warning("正在加载中，请稍后再试！");
-          return;
-        }
-
-        this.setState(
-          {
-            [name]: "#" + hex,
-          },
-          () => {
-            this.drawVariwide();
-          }
-        );
-        $(el).colpickHide();
-      },
-    });
-  };
-
+  //VariWidthBarplot绘图
   drawVariwide = (type) => {
     const {
       columns,
@@ -366,13 +316,6 @@ export default class VariWidthBarplot extends Component {
       y_title_color,
       y_text_color,
 
-      legend_title,
-      legend_title_font,
-      legend_title_size,
-      legend_title_color,
-      legend_text_font,
-      legend_text_size,
-      legend_text_color,
       barData,
     } = this.state;
     if (!barData.length) return;
@@ -479,9 +422,86 @@ export default class VariWidthBarplot extends Component {
     }
   };
 
+  // 下载
+  downloadButton = (value) => {
+    const svg = document.querySelector("#plot-variwide svg");
+    const xml = new XMLSerializer().serializeToString(svg);
+    handleFetchPostJson("transformer/svg", {
+      source: xml,
+      prefix: "VariWidthBarplot",
+      type: value,
+      size: [svg.clientWidth, svg.clientHeight],
+    }).then((res) => {
+      window.location.href = res.data.file_url;
+    });
+  };
+
+  // 右侧图表数据、图表调整
+  tabFn = (index) => {
+    this.setState({
+      tab: index,
+    });
+  };
+
+  // 上传文件回调
+  callBackFile = (obj, type) => {
+    if (type == obj) {
+      this.sampleFn("default");
+    } else {
+      this.setState({
+        submitState: 0,
+        dataSource: obj.data,
+        columns: obj.columns,
+        plot_file_path: obj.file_save_path,
+      });
+    }
+  };
+
+  // 图表展开折叠
+  collapseChange = (key) => {
+    this.setState({
+      activeKey: key,
+    });
+
+    collapseChangeArr.forEach((item) => {
+      if (key.includes(item.type)) {
+        this.setState({}, () => {
+          this.bindColpickMethods(item.id, item.type, item.classColor);
+        });
+      }
+    });
+  };
+
+  bindColpickMethods = (type, obj_name, name) => {
+    const obj = this.state;
+    $(type).colpick({
+      layout: "rgbhex",
+      livePreview: true,
+      color: obj[name],
+      onSubmit: (hsb, hex, rgb, el) => {
+        if (this.state.loading) {
+          message.warning("正在加载中，请稍后再试！");
+          return;
+        }
+
+        this.setState(
+          {
+            [name]: "#" + hex,
+          },
+          () => {
+            this.drawVariwide();
+          }
+        );
+        $(el).colpickHide();
+      },
+    });
+  };
+
   storageSetItem = () => {
     sessionStorage.setItem("VariWidthBarplot", JSON.stringify(this.state));
   };
+
+  // 图表样式
   checkboxChartChange = (value, index) => {
     const { checkedArr } = this.state;
     checkedArr[index].checked = value;
@@ -497,11 +517,7 @@ export default class VariWidthBarplot extends Component {
     );
   };
 
-  tabFn = (index) => {
-    this.setState({
-      tab: index,
-    });
-  };
+  // 选择类
   selectChange = (value, name, type) => {
     console.log(value, name, type);
     if (name === "subtitleSet") {
@@ -515,6 +531,8 @@ export default class VariWidthBarplot extends Component {
       }
     );
   };
+
+  // 输入框
   inputChange = (value, name) => {
     this.setState({
       [name]: value,
@@ -531,19 +549,8 @@ export default class VariWidthBarplot extends Component {
       });
     }, 1000);
   };
-  callBackFile = (obj, type) => {
-    if (type == obj) {
-      this.sampleFn("default");
-    } else {
-      this.setState({
-        submitState: 0,
-        dataSource: obj.data,
-        columns: obj.columns,
-        plot_file_path: obj.file_save_path,
-      });
-    }
-  };
 
+  // 保存参数
   saveArg = () => {
     const {
       tab,

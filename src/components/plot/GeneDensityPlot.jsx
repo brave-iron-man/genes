@@ -1,18 +1,22 @@
 import React, { Component } from "react";
 import { Collapse, Icon, message, Spin } from "antd";
 import Zmage from "react-zmage";
-import UpdateComponent from "../common/plotCommon/UpdateComponent";
-import { cloudPlotMsgSuccess } from "../../utils/utils";
-import ProjectSelectComponent from "../common/plotCommon/ProjectSelectComponent";
-import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
-import ReconstructionMultipleUploadComponent from "../common/plotCommon/ReconstructionMultipleUploadComponent";
+import $ from "jquery";
 
 import {
   handleFetchGet,
   handleFetchPut,
   handleFetchPostJson,
 } from "../../request/request";
-import { storageFn, columnsData, fontSizeStaticArr } from "../../utils/utils";
+import cloudApi from "../../fetch/newCloudPlot";
+
+import { cloudPlotMsgSuccess, storageFn, columnsData } from "../../utils/utils";
+import { gradientColor_second } from "./../../utils/colorsSet";
+
+import UpdateComponent from "../common/plotCommon/UpdateComponent";
+import ProjectSelectComponent from "../common/plotCommon/ProjectSelectComponent";
+import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
+import ReconstructionMultipleUploadComponent from "../common/plotCommon/ReconstructionMultipleUploadComponent";
 import {
   TooltipComponent,
   CloudTitleComponent,
@@ -24,10 +28,8 @@ import {
   SelectIconColumnStyle,
 } from "../common/analysisCommon/FormComponent";
 import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
-import cloudApi from "../../fetch/newCloudPlot";
-import { gradientColor_second } from "./../../utils/colorsSet";
+
 import { history } from "../../App";
-import $ from "jquery";
 
 const { Panel } = Collapse;
 let timerInput = null;
@@ -36,6 +38,34 @@ const allIntRe = /\d*/;
 const chrGapRe = /^(([1-2][0-9]?)?|[1-9]|0|30)$/;
 const chrSizeRe = /^(([1-3][0-9]?)?|[1-9]|40)$/;
 const ledHeightRe = /^([1-9][0-9]?)?$/;
+
+const collapseChangeArr = [
+  {
+    type: "chartSet",
+    id: "#geneDensity-area-fill-color",
+    classColor: "area_fill",
+  },
+  {
+    type: "chartSet",
+    id: "#geneDensity-area-border-color",
+    classColor: "area_color",
+  },
+  {
+    type: "chromosomeSet",
+    id: "#geneDensity-chrname-color",
+    classColor: "chr_color",
+  },
+  {
+    type: "legendSet",
+    id: "#geneDensity-legend-title-color",
+    classColor: "legend_title_color",
+  },
+  {
+    type: "legendSet",
+    id: "#geneDensity-legend-text-color",
+    classColor: "legend_labels_color",
+  },
+];
 
 const countbyArr = [
   { name: "百分比", value: "percent" },
@@ -63,7 +93,6 @@ export default class GeneDensityPlot extends Component {
     plot_file_path: "",
     plot_file_path1: "",
     updateTxt: "更新绘图",
-    tableVisible: false,
     columns: [],
     dataSource: [],
     groupColumns: [],
@@ -89,22 +118,21 @@ export default class GeneDensityPlot extends Component {
     legend_labels_color: "#000000",
     legend_labels_fontsize: 13,
     legend_height: 50,
-
-    // ...JSON.parse(JSON.stringify(states)),
   };
+
   componentDidMount() {
     const { state } = this.props.location;
+    let storageState = sessionStorage.getItem("GeneDensityPlot");
     if (state && state.project_id) {
       this.sampleFn("preview");
       this.resultPreview(state.project_id);
       this.setState({
         project_id: state.project_id,
       });
-    } else if (sessionStorage.getItem("GeneDensityPlot")) {
+    } else if (storageState) {
       this.setState({
         loading: false,
-        ...JSON.parse(sessionStorage.getItem("GeneDensityPlot")),
-        tableVisible: false,
+        ...JSON.parse(storageState),
       });
     } else {
       this.sampleFn("default");
@@ -115,84 +143,6 @@ export default class GeneDensityPlot extends Component {
     clearTimeout(timerInput);
     sessionStorage.removeItem("GeneDensityPlot");
   }
-
-  // 右侧图表数据、图表调整
-  tabFn = (index) => {
-    this.setState({
-      tab: index,
-    });
-  };
-
-  // 图表展开折叠
-  collapseChange = (key) => {
-    this.setState({
-      activeKey: key,
-    });
-    if (key.includes("chartSet")) {
-      this.setState({}, () => {
-        this.bindColpickMethods(
-          "#geneDensity-area-fill-color",
-          "chartSet",
-          "area_fill"
-        );
-      });
-    }
-    if (key.includes("chartSet")) {
-      this.setState({}, () => {
-        this.bindColpickMethods(
-          "#geneDensity-area-border-color",
-          "chartSet",
-          "area_color"
-        );
-      });
-    }
-    if (key.includes("chromosomeSet")) {
-      this.setState({}, () => {
-        this.bindColpickMethods(
-          "#geneDensity-chrname-color",
-          "chromosomeSet",
-          "chr_color"
-        );
-      });
-    }
-    if (key.includes("legendSet")) {
-      this.setState({}, () => {
-        this.bindColpickMethods(
-          "#geneDensity-legend-title-color",
-          "legendSet",
-          "legend_title_color"
-        );
-      });
-    }
-    if (key.includes("legendSet")) {
-      this.setState({}, () => {
-        this.bindColpickMethods(
-          "#geneDensity-legend-text-color",
-          "legendSet",
-          "legend_labels_color"
-        );
-      });
-    }
-  };
-
-  bindColpickMethods = (type, obj_name, name) => {
-    const obj = this.state;
-    $(type).colpick({
-      layout: "rgbhex",
-      livePreview: true,
-      color: obj[name],
-      onSubmit: (hsb, hex, rgb, el) => {
-        if (this.state.loading) {
-          message.warning("正在加载中，请稍后再试！");
-          return;
-        }
-        this.setState({
-          [name]: "#" + hex,
-        });
-        $(el).colpickHide();
-      },
-    });
-  };
 
   // 示例接口
   sampleFn = (type) => {
@@ -266,10 +216,7 @@ export default class GeneDensityPlot extends Component {
           },
           () => {
             if (data.code === 2000) {
-              sessionStorage.setItem(
-                "GeneDensityPlot",
-                JSON.stringify(this.state)
-              );
+              this.storageSetItem();
             }
           }
         );
@@ -280,53 +227,6 @@ export default class GeneDensityPlot extends Component {
           submitState: 0,
           loading: false,
         });
-      });
-  };
-
-  // 结果预览
-  resultPreview = (id) => {
-    handleFetchGet(`${cloudApi.GeneDensityPlot}/${id}`)
-      .then(({ data }) => {
-        if (data.code === 2000) {
-          console.log(123456);
-          const dataObj = columnsData(data.chr_data);
-          const dataObj1 = columnsData(data.gene_data);
-
-          this.setState(
-            {
-              tab: 1,
-              tab1: 1,
-              project_id: id,
-              updateState: 2,
-              submitState: 1,
-              downloadUrl: {
-                ...data.plot_data,
-              },
-
-              ...data.param_data,
-              columns: dataObj.columns,
-              dataSource: dataObj.data,
-              groupColumns: dataObj1.columns,
-              groupDataSource: dataObj1.data,
-              plot_file_path: data.chr_data.path,
-              plot_file_path1: data.gene_data.path,
-              plotImg:
-                data.plot_data.png.preview + "?random=" + new Date().getTime(),
-            },
-            () => {
-              console.log(this.state);
-              sessionStorage.setItem(
-                "GeneDensityPlot",
-                JSON.stringify(this.state)
-              );
-            }
-          );
-        } else {
-          message.error(data.message);
-        }
-      })
-      .catch((err) => {
-        message.error("获取失败！");
       });
   };
 
@@ -359,10 +259,7 @@ export default class GeneDensityPlot extends Component {
           },
           () => {
             if (data.code === 2000) {
-              sessionStorage.setItem(
-                "GeneDensityPlot",
-                JSON.stringify(this.state)
-              );
+              this.storageSetItem();
             }
           }
         );
@@ -377,6 +274,48 @@ export default class GeneDensityPlot extends Component {
       });
   };
 
+  // 结果预览
+  resultPreview = (id) => {
+    handleFetchGet(`${cloudApi.GeneDensityPlot}/${id}`)
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          const dataObj = columnsData(data.chr_data);
+          const dataObj1 = columnsData(data.gene_data);
+
+          this.setState(
+            {
+              tab: 1,
+              tab1: 1,
+              project_id: id,
+              updateState: 2,
+              submitState: 1,
+              downloadUrl: {
+                ...data.plot_data,
+              },
+
+              ...data.param_data,
+              columns: dataObj.columns,
+              dataSource: dataObj.data,
+              groupColumns: dataObj1.columns,
+              groupDataSource: dataObj1.data,
+              plot_file_path: data.chr_data.path,
+              plot_file_path1: data.gene_data.path,
+              plotImg:
+                data.plot_data.png.preview + "?random=" + new Date().getTime(),
+            },
+            () => {
+              this.storageSetItem();
+            }
+          );
+        } else {
+          message.error(data.message);
+        }
+      })
+      .catch((err) => {
+        message.error("获取失败！");
+      });
+  };
+
   // 下载
   downloadButton = (type) => {
     let { downloadUrl } = this.state;
@@ -388,19 +327,110 @@ export default class GeneDensityPlot extends Component {
     location.href = downloadUrl[type].down_url;
   };
 
-  onChange = (e) => {
+  // 项目id回调
+  projectCallBack = (value, type) => {
+    history.replace(location.pathname);
+    if (type == "change") {
+      this.setState({
+        project_id: value,
+      });
+      if (value == "") {
+        this.stateChange();
+      } else {
+        this.resultPreview(value);
+      }
+    } else {
+      if (value) {
+        this.setState({
+          project_id: "",
+        });
+        this.stateChange();
+      }
+    }
+  };
+  stateChange = () => {
     this.setState({
-      value: e.target.value,
+      updateState: 0,
+      activeKey: [],
+    });
+    this.sampleFn("default");
+  };
+
+  // 右侧图表数据、图表调整
+  tabFn = (index) => {
+    this.setState({
+      tab: index,
     });
   };
 
-  // 选择类
-  selectChange = (value, name, type) => {
+  // 上传文件回调
+  callBackFile = (obj, type, index, originData) => {
+    let number = index >= 1 ? index : "";
+    if (type == obj) {
+      this.sampleFn("default");
+    } else {
+      let states = {};
+
+      if (index == 0) {
+        states = {
+          dataSource: obj.data,
+          columns: obj.columns,
+        };
+      }
+      if (index == 1) {
+        states = {
+          groupDataSource: obj.data,
+          groupColumns: obj.columns,
+        };
+      }
+
+      this.setState({
+        ...states,
+        submitState: 0,
+        [`plot_file_path${number}`]: obj.file_save_path,
+      });
+    }
+  };
+
+  // 图表展开折叠
+  collapseChange = (key) => {
     this.setState({
-      [name]: value,
+      activeKey: key,
+    });
+
+    collapseChangeArr.forEach((item) => {
+      if (key.includes(item.type)) {
+        this.setState({}, () => {
+          this.bindColpickMethods(item.id, item.type, item.classColor);
+        });
+      }
     });
   };
 
+  bindColpickMethods = (type, obj_name, name) => {
+    const obj = this.state;
+    $(type).colpick({
+      layout: "rgbhex",
+      livePreview: true,
+      color: obj[name],
+      onSubmit: (hsb, hex, rgb, el) => {
+        if (this.state.loading) {
+          message.warning("正在加载中，请稍后再试！");
+          return;
+        }
+        this.setState({
+          [name]: "#" + hex,
+        });
+        $(el).colpickHide();
+      },
+    });
+  };
+
+  storageSetItem = () => {
+    sessionStorage.setItem("GeneDensityPlot", JSON.stringify(this.state));
+  };
+
+  // 输入框
   inputChange = (value, name) => {
     if (name === "window_size") {
       if (!allIntRe.test(value)) return;
@@ -422,7 +452,13 @@ export default class GeneDensityPlot extends Component {
       [name]: value,
     });
   };
+  onChange = (e) => {
+    this.setState({
+      value: e.target.value,
+    });
+  };
 
+  // 输入框失焦
   blurChange = (value, key) => {
     console.log(value, key);
     if (key === "window_size") {
@@ -459,42 +495,11 @@ export default class GeneDensityPlot extends Component {
     });
   };
 
-  chartElementChange = (value, key, param_name) => {
-    let state = this.state;
-    state[key] = value;
-    if (key == "color") {
-      state[param_name].color_list = dispersedColorList[value];
-    }
-    this.forceUpdate();
-  };
-
-  stateChange = () => {
+  // 选择类
+  selectChange = (value, name, type) => {
     this.setState({
-      updateState: 0,
-      activeKey: [],
+      [name]: value,
     });
-    this.sampleFn("default");
-  };
-
-  projectCallBack = (value, type) => {
-    history.replace(location.pathname);
-    if (type == "change") {
-      this.setState({
-        project_id: value,
-      });
-      if (value == "") {
-        this.stateChange();
-      } else {
-        this.resultPreview(value);
-      }
-    } else {
-      if (value) {
-        this.setState({
-          project_id: "",
-        });
-        this.stateChange();
-      }
-    }
   };
 
   // 保存参数
@@ -513,10 +518,8 @@ export default class GeneDensityPlot extends Component {
       downloadUrl,
       project_id,
       updateTxt,
-      tableVisible,
       groupColumns,
       groupDataSource,
-      uploadState1,
       activeKey,
       plot_data,
 
@@ -543,34 +546,6 @@ export default class GeneDensityPlot extends Component {
       ...other,
       ...obj,
     };
-  };
-
-  callBackFile = (obj, type, index, originData) => {
-    let number = index >= 1 ? index : "";
-    if (type == obj) {
-      this.sampleFn("default");
-    } else {
-      let states = {};
-
-      if (index == 0) {
-        states = {
-          dataSource: obj.data,
-          columns: obj.columns,
-        };
-      }
-      if (index == 1) {
-        states = {
-          groupDataSource: obj.data,
-          groupColumns: obj.columns,
-        };
-      }
-
-      this.setState({
-        ...states,
-        submitState: 0,
-        [`plot_file_path${number}`]: obj.file_save_path,
-      });
-    }
   };
 
   render() {
@@ -619,7 +594,6 @@ export default class GeneDensityPlot extends Component {
               helpBool={true}
               resultBool={true}
               downloadState={true}
-              //   downloadArr={downloadArr}
               downloadButton={this.downloadButton}
             />
 

@@ -34,6 +34,44 @@ import {
 import { history } from "../../App";
 const { Panel } = Collapse;
 
+const collapseChangeArr = [
+  {
+    type: "chartSet",
+    id: "#upSet-chart-color",
+    classColor: "chartBg",
+  },
+  {
+    type: "chartSet",
+    id: "#upSet-dot-color",
+    classColor: "dotBg",
+  },
+  {
+    type: "subtitleSet",
+    id: "#chartSet-main-title-color",
+    classColor: "main_title_color",
+  },
+  {
+    type: "XSet",
+    id: "#chartSet-x-title-color",
+    classColor: "x_title_color",
+  },
+  {
+    type: "XSet",
+    id: "#chartSet-xset-color",
+    classColor: "x_text_color",
+  },
+  {
+    type: "YSet",
+    id: "#chartSet-y-title-color",
+    classColor: "y_title_color",
+  },
+  {
+    type: "YSet",
+    id: "#chartSet-yset-color",
+    classColor: "y_text_color",
+  },
+];
+
 const chartSet = {
   chartBg: "#1EC3E8",
   dotBg: "#FF6A00",
@@ -256,6 +294,27 @@ export default class upset extends Component {
       });
   };
 
+  // 更新
+  updateFn = () => {
+    const { project_id } = this.state;
+    if (!project_id) return;
+    handleFetchPut(cloudApi.UpSet, {
+      project_id: project_id,
+      plot_param: this.saveArg(),
+    })
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          history.replace(location.pathname);
+          this.storageSetItem();
+        } else {
+          message.error(data.message);
+        }
+      })
+      .catch(() => {
+        message.error("更新失败！");
+      });
+  };
+
   // 结果预览
   resultPreview = (id) => {
     handleFetchGet(`${cloudApi.UpSet}/${id}`)
@@ -303,44 +362,7 @@ export default class upset extends Component {
       });
   };
 
-  // 更新
-  updateFn = () => {
-    const { project_id } = this.state;
-    if (!project_id) return;
-    handleFetchPut(cloudApi.UpSet, {
-      project_id: project_id,
-      plot_param: this.saveArg(),
-    })
-      .then(({ data }) => {
-        if (data.code === 2000) {
-          history.replace(location.pathname);
-          this.storageSetItem();
-        } else {
-          message.error(data.message);
-        }
-      })
-      .catch(() => {
-        message.error("更新失败！");
-      });
-  };
-
-  storageSetItem = () => {
-    sessionStorage.setItem("UpSet", JSON.stringify(this.state));
-  };
-  // 下载
-  downloadButton = (value) => {
-    const svg = document.querySelector("#transcriptome-expression svg");
-    const xml = new XMLSerializer().serializeToString(svg);
-    handleFetchPostJson("transformer/svg", {
-      source: xml,
-      prefix: "UpSet",
-      type: value,
-      size: [svg.clientWidth, svg.clientHeight],
-    }).then((res) => {
-      window.location.href = res.data.file_url;
-    });
-  };
-
+  // 绘制UpSet图
   upsetDraw = (type) => {
     const {
       main_title,
@@ -1430,22 +1452,84 @@ export default class upset extends Component {
     }
   };
 
-  resizeFn = () => {
-    this.setState({
-      update: true,
+  // 下载
+  downloadButton = (value) => {
+    const svg = document.querySelector("#transcriptome-expression svg");
+    const xml = new XMLSerializer().serializeToString(svg);
+    handleFetchPostJson("transformer/svg", {
+      source: xml,
+      prefix: "UpSet",
+      type: value,
+      size: [svg.clientWidth, svg.clientHeight],
+    }).then((res) => {
+      window.location.href = res.data.file_url;
     });
-    clearTimeout(this.timer);
-    this.timer = setTimeout(() => {
-      clearTimeout(this.timer);
-      if (this.state.update) {
-        if (!d3.select(".svg-express").empty()) {
-          this.upsetDraw();
-        }
-      }
+  };
+
+  // 右侧图表数据、图表调整
+  tabFn = (index) => {
+    this.setState({
+      tab: index,
+    });
+  };
+
+  // 上传文件回调
+  callBackFile = (obj, type) => {
+    if (type == obj) {
+      this.sampleFn("default");
+    } else {
       this.setState({
-        update: false,
+        submitState: 0,
+        dataSource: obj.data,
+        columns: obj.columns,
+        plot_file_path: obj.file_save_path,
       });
-    }, 1000);
+    }
+  };
+
+  // 图表展开折叠
+  collapseChange = (key) => {
+    this.setState({
+      activeKey: key,
+    });
+
+    collapseChangeArr.forEach((item) => {
+      if (key.includes(item.type)) {
+        this.setState({}, () => {
+          this.bindColpickMethods(item.id, item.type, item.classColor);
+        });
+      }
+    });
+  };
+
+  bindColpickMethods = (type, obj_name, name) => {
+    const obj = this.state;
+    $(type).colpick({
+      layout: "rgbhex",
+      livePreview: true,
+      color: obj[name],
+      onSubmit: (hsb, hex, rgb, el) => {
+        if (this.state.loading) {
+          message.warning("正在加载中，请稍后再试！");
+          return;
+        }
+
+        this.setState(
+          {
+            [name]: "#" + hex,
+          },
+          () => {
+            this.updateFn();
+            this.upsetDraw();
+          }
+        );
+        $(el).colpickHide();
+      },
+    });
+  };
+
+  storageSetItem = () => {
+    sessionStorage.setItem("UpSet", JSON.stringify(this.state));
   };
 
   // 图表样式
@@ -1483,84 +1567,6 @@ export default class upset extends Component {
         this.updateFn();
       }
     );
-  };
-
-  bindColpickMethods = (type, obj_name, name) => {
-    const obj = this.state;
-    $(type).colpick({
-      layout: "rgbhex",
-      livePreview: true,
-      color: obj[name],
-      onSubmit: (hsb, hex, rgb, el) => {
-        if (this.state.loading) {
-          message.warning("正在加载中，请稍后再试！");
-          return;
-        }
-
-        this.setState(
-          {
-            [name]: "#" + hex,
-          },
-          () => {
-            this.updateFn();
-            this.upsetDraw();
-          }
-        );
-        $(el).colpickHide();
-      },
-    });
-  };
-
-  // 图表展开折叠
-  collapseChange = (key) => {
-    this.setState({
-      activeKey: key,
-    });
-    let colorsIdArr = [
-      {
-        type: "chartSet",
-        id: "#upSet-chart-color",
-        classColor: "chartBg",
-      },
-      {
-        type: "chartSet",
-        id: "#upSet-dot-color",
-        classColor: "dotBg",
-      },
-      {
-        type: "subtitleSet",
-        id: "#chartSet-main-title-color",
-        classColor: "main_title_color",
-      },
-      {
-        type: "XSet",
-        id: "#chartSet-x-title-color",
-        classColor: "x_title_color",
-      },
-      {
-        type: "XSet",
-        id: "#chartSet-xset-color",
-        classColor: "x_text_color",
-      },
-      {
-        type: "YSet",
-        id: "#chartSet-y-title-color",
-        classColor: "y_title_color",
-      },
-      {
-        type: "YSet",
-        id: "#chartSet-yset-color",
-        classColor: "y_text_color",
-      },
-    ];
-
-    colorsIdArr.forEach((item) => {
-      if (key.includes(item.type)) {
-        this.setState({}, () => {
-          this.bindColpickMethods(item.id, item.type, item.classColor);
-        });
-      }
-    });
   };
 
   inputChange = (value, name) => {
@@ -1622,25 +1628,25 @@ export default class upset extends Component {
     );
   };
 
-  // 右侧图表数据、图表调整
-  tabFn = (index) => {
+  // 窗口变化
+  resizeFn = () => {
     this.setState({
-      tab: index,
+      update: true,
     });
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => {
+      clearTimeout(this.timer);
+      if (this.state.update) {
+        if (!d3.select(".svg-express").empty()) {
+          this.upsetDraw();
+        }
+      }
+      this.setState({
+        update: false,
+      });
+    }, 1000);
   };
 
-  callBackFile = (obj, type) => {
-    if (type == obj) {
-      this.sampleFn("default");
-    } else {
-      this.setState({
-        submitState: 0,
-        dataSource: obj.data,
-        columns: obj.columns,
-        plot_file_path: obj.file_save_path,
-      });
-    }
-  };
   // 保存参数
   saveArg = () => {
     const {
