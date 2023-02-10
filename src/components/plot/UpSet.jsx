@@ -1,26 +1,25 @@
 import * as d3 from "d3";
 import $ from "jquery";
 import React, { Component } from "react";
-import { Collapse, Icon, message, Spin, Tabs } from "antd";
-import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
-import { cloudPlotMsgSuccess, getSvgElBox } from "../../utils/utils";
-
-import ReconstructionMultipleUploadComponent from "../common/plotCommon/ReconstructionMultipleUploadComponent";
-import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
-import ProjectSelectComponent from "../common/plotCommon/ProjectSelectComponent";
+import { Collapse, Icon, message } from "antd";
+import "../../utils/canvas2svg";
 
 import {
   handleFetchGet,
   handleFetchPut,
   handleFetchPostJson,
 } from "../../request/request";
-import { storageFn, columnsData, fontSizeStaticArr } from "../../utils/utils";
-
-import { font_list } from "../../utils/commonData";
-import "./../../style/diffVenn.less";
-
 import cloudApi from "../../fetch/newCloudPlot";
 
+import { storageFn, columnsData, fontSizeStaticArr } from "../../utils/utils";
+import { font_list } from "../../utils/commonData";
+import { vennDiscreteColorSet } from "../../utils/colorsSet";
+import { getSvgElBox } from "../../utils/utils";
+import "./../../style/diffVenn.less";
+
+import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
+import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
+import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
 import {
   TooltipComponent,
   CloudTitleComponent,
@@ -32,11 +31,7 @@ import {
   MultiCheckboxComponent,
 } from "../common/analysisCommon/FormComponent";
 
-import { vennDiscreteColorSet } from "../../utils/colorsSet";
-import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
-
 import { history } from "../../App";
-import "../../utils/canvas2svg";
 const { Panel } = Collapse;
 
 const chartSet = {
@@ -106,9 +101,7 @@ export default class upset extends Component {
     project_id: "",
     submitState: 0,
     plot_file_path: "",
-    plot_file_path1: "",
     updateTxt: "更新绘图",
-    tableVisible: false,
     activeKey: [],
     ...xAxisSet,
     ...yAxisSet,
@@ -116,24 +109,20 @@ export default class upset extends Component {
     ...themeSet,
     ...xAxisSet,
     ...yAxisSet,
-
-    // ...JSON.parse(JSON.stringify(states)),
   };
   componentDidMount() {
     const { state } = this.props.location;
+    let storageState = sessionStorage.getItem("UpSet");
     if (state && state.project_id) {
       this.sampleFn("preview");
       this.resultPreview(state.project_id);
-      this.setState({
-        project_id: state.project_id,
-      });
-    } else if (sessionStorage.getItem("UpSet")) {
+    } else if (storageState) {
       this.setState(
         {
-          ...JSON.parse(sessionStorage.getItem("UpSet")),
+          ...JSON.parse(storageState),
         },
         () => {
-          this.upsetDraw();
+          this.upsetDraw("storage");
           this.collapseChange(this.state.activeKey);
         }
       );
@@ -141,16 +130,10 @@ export default class upset extends Component {
       this.sampleFn("default");
     }
     $(window).bind("resize", this.resizeFn);
-
-    // this.upsetDraw();
-    // // window.addEventListener("resize", this.upsetDraw);
-    // $(window).bind("resize", this.resizeFn);
   }
 
   componentWillUnmount() {
     $(window).unbind("resize", this.resizeFn);
-    // window.removeEventListener("resize", this.upsetDraw);
-
     clearTimeout(this.timer);
     sessionStorage.removeItem("UpSet");
   }
@@ -179,9 +162,6 @@ export default class upset extends Component {
             });
 
             obj = {
-              downloadUrl: {
-                ...data.sample_data,
-              },
               columns: tableObj.columns,
               dataSource: tableObj.data,
               plot_file_path: data.input.data_path,
@@ -195,8 +175,7 @@ export default class upset extends Component {
           obj.submitState = 0;
           this.setState(obj, () => {
             if (data.code === 2000 && type === "default") {
-              this.updateFn();
-              this.upsetDraw();
+              this.upsetDraw("origin");
             }
           });
         } else {
@@ -210,7 +189,7 @@ export default class upset extends Component {
 
   // 提交分析
   submitImg = () => {
-    const { loading, plot_file_path, tabChartKey } = this.state;
+    const { loading, plot_file_path } = this.state;
     if (loading) {
       return;
     } else if (!plot_file_path) {
@@ -219,11 +198,9 @@ export default class upset extends Component {
     }
 
     let params = this.saveArg();
-
     this.setState({
       submitState: 2,
     });
-    console.log(params);
     handleFetchPostJson(cloudApi.UpSet, {
       input: plot_file_path,
       plot_param: params,
@@ -231,7 +208,6 @@ export default class upset extends Component {
       .then(({ data }) => {
         if (data.code === 2000) {
           history.replace(location.pathname);
-          // cloudPlotMsgSuccess(data.project_id);
           let obj = {};
           let barCircle = [];
           data.plot_data.barCircle.forEach((item, index) => {
@@ -256,12 +232,7 @@ export default class upset extends Component {
             tab: 1,
             project_id: data.project_id,
           };
-          this.setState(obj, () => {
-            if (data.code === 2000) {
-              this.updateFn();
-              this.upsetDraw();
-            }
-          });
+          this.setState(obj);
         } else {
           message.error(data.message);
         }
@@ -271,7 +242,8 @@ export default class upset extends Component {
           },
           () => {
             if (data.code === 2000) {
-              sessionStorage.setItem("UpSet", JSON.stringify(this.state));
+              this.upsetDraw();
+              this.storageSetItem();
             }
           }
         );
@@ -310,9 +282,6 @@ export default class upset extends Component {
               project_id: id,
               updateState: 2,
               submitState: 1,
-              downloadUrl: {
-                ...data.plot_data,
-              },
               ...data.param_data,
               columns: tableObj.columns,
               dataSource: tableObj.data,
@@ -321,8 +290,8 @@ export default class upset extends Component {
               barSample: data.plot_data.barSample,
             },
             () => {
-              sessionStorage.setItem("DiffVenn", JSON.stringify(this.state));
-              this.upsetDraw();
+              this.storageSetItem();
+              this.upsetDraw("preview");
             }
           );
         } else {
@@ -340,14 +309,12 @@ export default class upset extends Component {
     if (!project_id) return;
     handleFetchPut(cloudApi.UpSet, {
       project_id: project_id,
-      plot_param: {
-        ...this.saveArg(),
-      },
+      plot_param: this.saveArg(),
     })
       .then(({ data }) => {
         if (data.code === 2000) {
           history.replace(location.pathname);
-          sessionStorage.setItem("UpSet", JSON.stringify(this.state));
+          this.storageSetItem();
         } else {
           message.error(data.message);
         }
@@ -357,6 +324,9 @@ export default class upset extends Component {
       });
   };
 
+  storageSetItem = () => {
+    sessionStorage.setItem("UpSet", JSON.stringify(this.state));
+  };
   // 下载
   downloadButton = (value) => {
     const svg = document.querySelector("#transcriptome-expression svg");
@@ -371,7 +341,7 @@ export default class upset extends Component {
     });
   };
 
-  upsetDraw = () => {
+  upsetDraw = (type) => {
     const {
       main_title,
       main_title_size,
@@ -484,7 +454,6 @@ export default class upset extends Component {
       sampleWidthArr.push(elObj.width);
       sampleNumWidthArr.push(sampleNum.width);
     });
-    // this.sampleWidth = d3.select(".sample-box").node().getBBox().width;
     this.sampleWidth = Math.max(...sampleWidthArr);
     this.sampleNumWidth = Math.max(...sampleNumWidthArr);
 
@@ -540,8 +509,6 @@ export default class upset extends Component {
         }, ${padding.top + this.themeHeight + axisDis})`
       )
       .call(yAxisBar);
-
-    // const { chartBg, numberBool, dotBg } = this.state;
 
     let barRectUpdate = d3
       .select(".bar-rect-box")
@@ -629,101 +596,6 @@ export default class upset extends Component {
 
     barRectExit.remove();
 
-    // bottomBar
-    // let lMaxX = d3.max(barSample, (d) => d.value);
-    // let lMedian = d3.median([0, lMaxX], (d) => d);
-
-    // this.vxScale = d3
-    //   .scaleLinear()
-    //   .domain([lMaxX, 0])
-    //   .range([0, this.leftWidth - topWidthDis - bottomWidthDis]);
-
-    // let vxAxis = d3
-    //   .axisBottom(this.vxScale)
-    //   .ticks(3)
-    //   .tickValues([0, lMedian, lMaxX]);
-
-    // d3.select(".v-xaxis")
-    //   .attr(
-    //     "transform",
-    //     `translate(${padding.left + bottomWidthDis}, ${
-    //       height +
-    //       dis -
-    //       padding.bottom -
-    //       this.xTitleHeight -
-    //       bottomHeightDis -
-    //       axisDis
-    //     })`
-    //   )
-    //   .call(vxAxis);
-
-    // d3.select(".v-g").attr(
-    //   "transform",
-    //   `translate(${padding.left + bottomWidthDis}, ${
-    //     height +
-    //     dis -
-    //     padding.bottom -
-    //     this.xTitleHeight -
-    //     axisDis -
-    //     bottomHeightDis -
-    //     (this.bottomHeight - bottomHeightDis) / barSample.length / 2
-    //   })`
-    // );
-
-    // let vUpdate = d3
-    //   .select(".v-g")
-    //   .selectAll(".v-rect")
-    //   .data(barSample)
-    //   .attr("width", (d) => {
-    //     return (
-    //       this.leftWidth - topWidthDis - bottomWidthDis - this.vxScale(d.value)
-    //     );
-    //   })
-    //   .attr("height", (d) => {
-    //     return (this.bottomHeight - bottomHeightDis) / barSample.length / 2;
-    //   })
-    //   .attr("fill", chartBg)
-    //   .attr("x", (d) => {
-    //     return this.vxScale(d.value);
-    //   })
-    //   .attr("y", (d, i) => {
-    //     return (
-    //       -(2 * i + 1) *
-    //         ((this.bottomHeight - bottomHeightDis) / barSample.length / 2) +
-    //       (this.bottomHeight - bottomHeightDis) / barSample.length / 2 / 2
-    //     );
-    //   });
-    // let vEnter = vUpdate.enter();
-    // let vExit = vUpdate.exit();
-
-    // vEnter
-    //   .append("rect")
-    //   .attr("class", (d, i) => `v-rect v-rect${i}`)
-    //   .transition()
-    //   .duration(300)
-    //   .ease(d3.easeLinear)
-    //   .attr("width", (d) => {
-    //     return (
-    //       this.leftWidth - topWidthDis - bottomWidthDis - this.vxScale(d.value)
-    //     );
-    //   })
-    //   .attr("height", (d) => {
-    //     return (this.bottomHeight - bottomHeightDis) / barSample.length / 2;
-    //   })
-    //   .attr("fill", chartBg)
-    //   .attr("x", (d) => {
-    //     return this.vxScale(d.value);
-    //   })
-    //   .attr("y", (d, i) => {
-    //     return (
-    //       -(2 * i + 1) *
-    //         ((this.bottomHeight - bottomHeightDis) / barSample.length / 2) +
-    //       (this.bottomHeight - bottomHeightDis) / barSample.length / 2 / 2
-    //     );
-    //   });
-    // vExit.remove();
-
-    // 111111111111
     let lMaxX = d3.max(barSample, (d) => d.value);
     let lMedian = d3.median([0, lMaxX], (d) => d);
 
@@ -1334,21 +1206,6 @@ export default class upset extends Component {
         d3.selectAll(`.circle-left${i}`).attr("fill-opacity", 1);
       });
 
-    // 左侧柱状图文字hover
-    // d3.selectAll(".sample-number text")
-    //   .on("mouseover", (d, i) => {
-    //     d3.select(`..sample-number${i}`).attr("fill-opacity", 0.7);
-    //     d3.select(`..sample-number${i}`).attr("fill-opacity", 0.7);
-    //     d3.selectAll(`.circle-top${i}`).attr("fill-opacity", 0.7);
-    //     d3.selectAll(`.line-top${i}`).attr("stroke-opacity", 0.7);
-    //   })
-    //   .on("mouseout", (d, i) => {
-    //     d3.select(`..sample-number${i}`).attr("fill-opacity", 1);
-    //     d3.select(`..sample-number${i}`).attr("fill-opacity", 1);
-    //     d3.selectAll(`.circle-top${i}`).attr("fill-opacity", 1);
-    //     d3.selectAll(`.line-top${i}`).attr("stroke-opacity", 1);
-    //   });
-
     // 高亮圆点hover
     d3.selectAll(".circle-highlight-box circle")
       .on("mouseover", function (d, i) {
@@ -1426,11 +1283,6 @@ export default class upset extends Component {
       .attr("font-family", x_text_font)
       .attr("fill", x_text_color);
 
-    // d3.selectAll(".bar-yaxis text")
-    //   .attr("font-size", y_text_size)
-    //   .attr("font-family", y_text_font)
-    //   .attr("fill", y_text_color);
-
     //主标题
     d3.select(".theme")
       .text(main_title)
@@ -1460,7 +1312,6 @@ export default class upset extends Component {
       .attr("fill", y_title_color);
 
     // 网格线XY轴
-    // let { checkedArr } = this.state;
     d3.selectAll(".bar-xaxis-grid").remove();
     d3.selectAll(".bar-yaxis-grid").remove();
     // 网格线X轴
@@ -1573,6 +1424,10 @@ export default class upset extends Component {
       .attr("visibility", numberBool ? "visible" : "hidden")
       .attr("dominant-baseline", "central");
     sampleNumExit.remove();
+
+    if (!type) {
+      this.updateFn();
+    }
   };
 
   resizeFn = () => {
@@ -1661,57 +1516,56 @@ export default class upset extends Component {
     this.setState({
       activeKey: key,
     });
-    if (key.includes("chartSet")) {
-      this.setState({}, () => {
-        this.bindColpickMethods("#upSet-chart-color", "chartSet", "chartBg");
-        this.bindColpickMethods("#upSet-dot-color", "chartSet", "dotBg");
-      });
-    }
-    if (key.includes("subtitleSet")) {
-      this.setState({}, () => {
-        this.bindColpickMethods(
-          "#chartSet-main-title-color",
-          "subtitleSet",
-          "main_title_color"
-        );
-      });
-    }
-    if (key.includes("XSet")) {
-      this.setState({}, () => {
-        this.bindColpickMethods(
-          "#chartSet-x-title-color",
-          "XSet",
-          "x_title_color"
-        );
-      });
-    }
-    if (key.includes("XSet")) {
-      this.setState({}, () => {
-        this.bindColpickMethods("#chartSet-xset-color", "XSet", "x_text_color");
-      });
-    }
-    if (key.includes("YSet")) {
-      this.setState({}, () => {
-        this.bindColpickMethods(
-          "#chartSet-y-title-color",
-          "YSet",
-          "y_title_color"
-        );
-      });
-    }
-    if (key.includes("YSet")) {
-      this.setState({}, () => {
-        this.bindColpickMethods("#chartSet-yset-color", "YSet", "y_text_color");
-      });
-    }
+    let colorsIdArr = [
+      {
+        type: "chartSet",
+        id: "#upSet-chart-color",
+        classColor: "chartBg",
+      },
+      {
+        type: "chartSet",
+        id: "#upSet-dot-color",
+        classColor: "dotBg",
+      },
+      {
+        type: "subtitleSet",
+        id: "#chartSet-main-title-color",
+        classColor: "main_title_color",
+      },
+      {
+        type: "XSet",
+        id: "#chartSet-x-title-color",
+        classColor: "x_title_color",
+      },
+      {
+        type: "XSet",
+        id: "#chartSet-xset-color",
+        classColor: "x_text_color",
+      },
+      {
+        type: "YSet",
+        id: "#chartSet-y-title-color",
+        classColor: "y_title_color",
+      },
+      {
+        type: "YSet",
+        id: "#chartSet-yset-color",
+        classColor: "y_text_color",
+      },
+    ];
+
+    colorsIdArr.forEach((item) => {
+      if (key.includes(item.type)) {
+        this.setState({}, () => {
+          this.bindColpickMethods(item.id, item.type, item.classColor);
+        });
+      }
+    });
   };
 
   inputChange = (value, name) => {
-    let { flower_data, venn_data, barCircle, tabChartKey } = this.state;
-    let obj = {};
     this.setState({
       [name]: value,
-      ...obj,
       update: true,
     });
     clearTimeout(this.timer);
@@ -1731,8 +1585,7 @@ export default class upset extends Component {
 
   selectChange = (value, name, type) => {
     console.log(value, name, type);
-    let { flower_data, venn_data, barCircle, tabChartKey, selectArr, colors } =
-      this.state;
+    let { selectArr, colors } = this.state;
     let obj = {};
     if (
       name === "show_center_label" ||
@@ -1740,7 +1593,6 @@ export default class upset extends Component {
       name === "show_node_label"
     ) {
       obj[name] = value;
-      // obj[name] = showTextReverse[value];
     } else if (name === "color_name2") {
       obj[name] = value;
       obj.colors = [...vennDiscreteColorSet[value]];
@@ -1765,7 +1617,6 @@ export default class upset extends Component {
         ...obj,
       },
       () => {
-        this.updateFn();
         this.upsetDraw();
       }
     );
@@ -1778,34 +1629,6 @@ export default class upset extends Component {
     });
   };
 
-  // stateChange = () => {
-  //   this.setState({
-  //     // ...JSON.parse(JSON.stringify(states)),
-  //     updateState: 0,
-  //     activeKey: [],
-  //   });
-  //   this.sampleFn("default");
-  // };
-  // projectCallBack = (value, type) => {
-  //   history.replace(location.pathname);
-  //   if (type == "change") {
-  //     this.setState({
-  //       project_id: value,
-  //     });
-  //     if (value == "") {
-  //       this.stateChange();
-  //     } else {
-  //       this.resultPreview(value);
-  //     }
-  //   } else {
-  //     if (value) {
-  //       this.setState({
-  //         project_id: "",
-  //       });
-  //       this.stateChange();
-  //     }
-  //   }
-  // };
   callBackFile = (obj, type) => {
     if (type == obj) {
       this.sampleFn("default");
@@ -1823,23 +1646,15 @@ export default class upset extends Component {
     const {
       tab,
       loading,
-      iconArr,
       plot_file_path,
-      plot_file_path1,
       plotImg,
       submitState,
       updateState,
       columns,
       dataSource,
-      downloadUrl,
       project_id,
       updateTxt,
-      tableVisible,
-      groupColumns,
-      groupDataSource,
-      uploadState1,
       activeKey,
-      groupsLen,
       plot_data,
       barCircle,
       barSample,
@@ -1852,16 +1667,11 @@ export default class upset extends Component {
   render() {
     const {
       tab,
-      loading,
-      project_id,
       updateState,
       plot_file_path,
-      plot_file_path1,
       submitState,
-      groupDataSource,
       dataSource,
       columns,
-      groupColumns,
       activeKey,
 
       chartBg,
@@ -2037,7 +1847,7 @@ export default class upset extends Component {
                     onChange={(e) =>
                       this.inputChange(e.target.value, "main_title")
                     }
-                  />{" "}
+                  />
                   <FontSizeComponent
                     labeltitle="字体"
                     sizeValue={main_title_size}
