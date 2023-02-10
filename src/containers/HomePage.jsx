@@ -205,7 +205,6 @@ class HomePage extends Component {
             </div>
           </div>
         </Modal>
-
         <div className="h-carousel-box">
           <Carousel
             autoplay
