@@ -205,7 +205,7 @@ class HomePage extends Component {
             </div>
           </div>
         </Modal>
-        {/* <div className="h-carousel-box">
+        <div className="h-carousel-box">
           <Carousel
             autoplay
             effect="fade"
@@ -461,7 +461,7 @@ class HomePage extends Component {
               </div>
             </div>
           </Carousel>
-        </div> */}
+        </div>
         <div className="h-modules-box">
           <div className="h-modules-bg"></div>
           <ul className="h-modules">
