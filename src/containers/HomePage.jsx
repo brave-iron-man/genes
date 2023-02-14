@@ -205,7 +205,7 @@ class HomePage extends Component {
             </div>
           </div>
         </Modal>
-        <div className="h-carousel-box">
+        {/* <div className="h-carousel-box">
           <Carousel
             autoplay
             effect="fade"
@@ -391,73 +391,6 @@ class HomePage extends Component {
               </div>
             </div>
 
-            {/* <div id="home-screen">
-              <div id="home-screen-cube" className="home-screen-cube">
-                <img
-                  id="1"
-                  src={require("./../image/1.jpg")}
-                  className="hs-cube-face"
-                  data-transform="translateZ(-400px)"
-                  style={{ outline: "none !important" }}
-                />
-                {singleCube.map((item, index) => (
-                  <div
-                    key={item.id}
-                    id={item.id}
-                    className="hs-cube-face"
-                    data-transform={item.transform}
-                    style={item.style}
-                  >
-                    <img src={item.img} className="hsc-face-img" />
-                    <div
-                      className="hsc-face-btn"
-                      onClick={() => this.buttonClick(item.route)}
-                    >
-                      立即体验
-                    </div>
-                  </div>
-                ))}
-                {moreCube.map(item => (
-                  <img
-                    key={item.alt}
-                    src={item.img}
-                    className="hs-cube-face hs-cube-button"
-                    data-transform={item.transform}
-                  />
-                ))}
-              </div>
-            </div> */}
-
-            {/* <div className="h-carousel-one carousel1">
-              <div className="h-carousel-one-child">
-                <div className="hc-one-left">
-                  <img
-                    src={require("../image/add_copy.png")}
-                    className="hc-one-left-item1"
-                  />
-                  <div
-                    className="hc-one-left-item2"
-                    style={{ position: "relative", top: 8, fontSize: 24 }}
-                  >
-                    RDA分析、交互火山图、小提琴图、PCA图、VFDB等
-                  </div>
-                  <div
-                    className="hc-one-left-item3"
-                    onClick={() => this.goChart("chart")}
-                    style={{ position: "relative", top: 20 }}
-                  >
-                    点击查看
-                  </div>
-                </div>
-                <div style={{ position: "relative", textAlign: "right" }}>
-                  <img
-                    src={require("../image/new_banner.png")}
-                    style={{ width: "75%", display: "inline-block" }}
-                  />
-                </div>
-              </div>
-            </div> */}
-
             <div className="h-carousel-one carousel4">
               <div className="h-carousel-one-child">
                 <div className="hc-one-left">
@@ -527,34 +460,8 @@ class HomePage extends Component {
                 </div>
               </div>
             </div>
-
-            {/* <div className="h-carousel-one carousel1">
-              <div className="h-carousel-one-child">
-                <div className="hc-one-left">
-                  <img
-                    src={require("../image/school_font.png")}
-                    className="hc-one-left-item1"
-                  />
-                  <div className="hc-one-left-item2">
-                    多样化的在线知识，让学识技能更加精进
-                  </div>
-                  <div
-                    className="hc-one-left-item3"
-                    onClick={() => this.goChart("cloudClassroom")}
-                  >
-                    点击查看
-                  </div>
-                </div>
-                <div style={{ position: "relative", textAlign: "right" }}>
-                  <img
-                    src={require("../image/cloud_school.png")}
-                    style={{ width: "70%", display: "inline-block" }}
-                  />
-                </div>
-              </div>
-            </div> */}
           </Carousel>
-        </div>
+        </div> */}
         <div className="h-modules-box">
           <div className="h-modules-bg"></div>
           <ul className="h-modules">
