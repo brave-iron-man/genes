@@ -98,6 +98,7 @@ export default class GeneDensityPlot extends Component {
     groupColumns: [],
     groupDataSource: [],
     plot_data: [],
+    activeKey: [],
 
     window_size: 1000000,
     count_by: "percent",
@@ -130,10 +131,15 @@ export default class GeneDensityPlot extends Component {
         project_id: state.project_id,
       });
     } else if (storageState) {
-      this.setState({
-        loading: false,
-        ...JSON.parse(storageState),
-      });
+      this.setState(
+        {
+          loading: false,
+          ...JSON.parse(storageState),
+        },
+        () => {
+          this.collapseChange(this.state.activeKey);
+        }
+      );
     } else {
       this.sampleFn("default");
     }
