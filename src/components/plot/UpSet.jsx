@@ -1590,7 +1590,6 @@ export default class upset extends Component {
   };
 
   selectChange = (value, name, type) => {
-    console.log(value, name, type);
     let { selectArr, colors } = this.state;
     let obj = {};
     if (
@@ -1716,12 +1715,6 @@ export default class upset extends Component {
               downloadState={true}
               downloadButton={this.downloadButton}
             />
-            {/* <ProjectSelectComponent
-              {...{
-                project_id: project_id,
-                projectCallBack: this.projectCallBack,
-              }}
-            /> */}
             <div
               id="transcriptome-expression"
               style={{

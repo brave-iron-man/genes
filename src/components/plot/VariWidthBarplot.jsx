@@ -519,7 +519,6 @@ export default class VariWidthBarplot extends Component {
 
   // 选择类
   selectChange = (value, name, type) => {
-    console.log(value, name, type);
     if (name === "subtitleSet") {
     }
     this.setState(

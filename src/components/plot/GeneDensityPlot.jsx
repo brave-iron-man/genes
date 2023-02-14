@@ -466,7 +466,6 @@ export default class GeneDensityPlot extends Component {
 
   // 输入框失焦
   blurChange = (value, key) => {
-    console.log(value, key);
     if (key === "window_size") {
       if (
         !(value && allIntRe.test(value) && value <= 10000000 && value >= 50000)
