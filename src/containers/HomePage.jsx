@@ -131,6 +131,7 @@ const moreCube = [
       "translateX(145px) translateY(50px) translateZ(-340px) scale(0.5)"
   }
 ];
+
 class HomePage extends Component {
   constructor(props) {
     super(props);
@@ -580,6 +581,7 @@ class HomePage extends Component {
               />
             </div>
           </Popover>
+
           <div className="h-modules-bottom">
             2019-2022 派森诺基因云 版权所有
             <a
