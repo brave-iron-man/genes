@@ -129,6 +129,7 @@ export default {
   UpSet: "plottool/UpSet",
   VariWidthBarplot: "plottool/VariWidthBarplot",
   GeneDensityPlot: "plottool/GeneDensityPlot",
+  ManhattanPlot: "plottool/ManhattanPlot",
 
   GOEnrichFactor: "plottool/GOEnrichFactor",
   DiffExp: "plottool/DiffExp",

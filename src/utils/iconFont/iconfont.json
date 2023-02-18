@@ -6,6 +6,55 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "34159253",
+      "name": "hint",
+      "font_class": "hint",
+      "unicode": "e9ad",
+      "unicode_decimal": 59821
+    },
+    {
+      "icon_id": "34157483",
+      "name": "g_snp",
+      "font_class": "g_snp",
+      "unicode": "e9a5",
+      "unicode_decimal": 59813
+    },
+    {
+      "icon_id": "34157484",
+      "name": "manhattan",
+      "font_class": "manhattan",
+      "unicode": "e9a6",
+      "unicode_decimal": 59814
+    },
+    {
+      "icon_id": "34157485",
+      "name": "g_manhattan",
+      "font_class": "g_manhattan",
+      "unicode": "e9a7",
+      "unicode_decimal": 59815
+    },
+    {
+      "icon_id": "34157486",
+      "name": "g_ring_manhattan",
+      "font_class": "g_ring_manhattan",
+      "unicode": "e9a8",
+      "unicode_decimal": 59816
+    },
+    {
+      "icon_id": "34157488",
+      "name": "ring_manhattan",
+      "font_class": "ring_manhattan",
+      "unicode": "e9a9",
+      "unicode_decimal": 59817
+    },
+    {
+      "icon_id": "34157489",
+      "name": "snp",
+      "font_class": "snp",
+      "unicode": "e9aa",
+      "unicode_decimal": 59818
+    },
+    {
       "icon_id": "32610173",
       "name": "g_histogram",
       "font_class": "g_histogram2",

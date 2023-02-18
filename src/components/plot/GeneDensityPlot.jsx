@@ -102,9 +102,9 @@ export default class GeneDensityPlot extends Component {
 
     window_size: 1000000,
     count_by: "percent",
-    color_theme: "PiYG",
-    area_fill: "#FFC0CB",
-    area_color: "#000000",
+    color_theme: "Bwr",
+    area_fill: "#69CDFF",
+    area_color: "#0076C9",
     chr_gap: 5,
     chr_color: "#000000",
     chr_fontsize: 15,

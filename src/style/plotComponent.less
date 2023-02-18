@@ -1839,3 +1839,41 @@
     }
   }
 }
+
+// 带加号输入框
+.input-add-component-box {
+  display: flex;
+  align-items: center;
+}
+
+// 空白框
+.black-component-box {
+  display: flex;
+
+  .black-box {
+    width: 205px;
+    height: 165px;
+    border-radius: 2px;
+    border: 1px solid #E1E1E1;
+    padding: 10px;
+    overflow-y: auto;
+
+    .black-list-box {
+      display: flex;
+
+      .black-list {
+        width: 160px;
+        height: 27px;
+        font-size: 16px;
+        line-height: 20px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .icon-delete {
+        cursor: pointer;
+      }
+    }
+
+  }
+}

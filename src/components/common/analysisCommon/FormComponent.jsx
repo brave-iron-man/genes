@@ -1109,12 +1109,27 @@ class RadioWordwrap extends Component {
       tooltipIconStyle,
       tooltipIconTitle,
       disabled,
+      tooltipStatus,
+      title,
+      placement,
     } = this.props;
     let defaultObj = defaultStatus ? { defaultValue: value } : { value: value };
     return (
       <div style={{ display: "flex", ...radioStyle }}>
         <span style={{ whiteSpace: "nowrap", ...labelNameStyle }}>
           {labelName}
+          {tooltipStatus ? (
+            <Tooltip title={title} placement={placement || "top"}>
+              <span>
+                <IconFontSymbol
+                  icon="icon-hint"
+                  style={{ paddingLeft: 5, paddingTop: 5, fontSize: 20 }}
+                />
+              </span>
+            </Tooltip>
+          ) : (
+            ""
+          )}
         </span>
         <div style={{ display: "flex", flexWrap: "wrap", ...radioGroupStyle }}>
           {

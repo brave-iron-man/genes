@@ -4568,6 +4568,133 @@ class TagModalComponent extends Component {
     );
   }
 }
+
+class InputAddComponent extends Component {
+  render() {
+    const {
+      labelName,
+      labelNameStyle,
+      inputAddonStyle,
+      inputStyle,
+      inputValue,
+      defaulBool,
+      toolTipBool,
+      toolTip,
+      title,
+      placement,
+      tooltipStatus,
+      plusStatus,
+      onPlusClick,
+      disabled,
+      ...other
+    } = this.props;
+    let value = defaulBool
+      ? { defaultValue: inputValue }
+      : { value: inputValue };
+    return (
+      <div className="input-add-component-box" style={{ ...inputAddonStyle }}>
+        <span
+          style={{
+            color: "rgba(0, 0, 0, 0.6)",
+            fontWeight: 500,
+            ...labelNameStyle,
+          }}
+        >
+          {labelName}
+          {tooltipStatus ? (
+            <Tooltip title={title} placement={placement || "top"}>
+              <Icon type="info-circle" className="spe-label-icon" />
+            </Tooltip>
+          ) : (
+            ""
+          )}
+        </span>
+        <Input
+          {...value}
+          {...other}
+          style={{ width: 180, marginLeft: 10, ...inputStyle }}
+        />
+        <div onClick={onPlusClick}>
+          {plusStatus ? (
+            <IconFont
+              icon="icon-add_group"
+              style={{
+                fontSize: "25px",
+                marginLeft: "7px",
+                cursor: disabled ? "not-allowed" : "pointer",
+              }}
+            />
+          ) : (
+            ""
+          )}
+        </div>
+        {toolTipBool ? (
+          <Tooltip placement="top" title={toolTip}>
+            <Icon
+              type="question-circle"
+              style={{ fontSize: 16, color: "#999" }}
+            />
+          </Tooltip>
+        ) : null}
+      </div>
+    );
+  }
+}
+//空白框
+class BlankComponent extends Component {
+  render() {
+    const {
+      labelName,
+      labelNameStyle,
+      blackBoxStyle,
+      blackDivStyle,
+      tooltipStatus,
+      title,
+      placement,
+      blackArr,
+      deleteClick,
+    } = this.props;
+    return (
+      <div className="black-component-box" style={{ ...blackBoxStyle }}>
+        <span
+          style={{
+            color: "rgba(0, 0, 0, 0.6)",
+            fontWeight: 500,
+            paddingLeft: 5,
+            ...labelNameStyle,
+          }}
+        >
+          {labelName}
+          {tooltipStatus ? (
+            <Tooltip title={title} placement={placement || "top"}>
+              <span>
+                <IconFontSymbol
+                  icon="icon-hint"
+                  style={{ paddingLeft: 5, paddingTop: 5, fontSize: 20 }}
+                />
+              </span>
+            </Tooltip>
+          ) : (
+            ""
+          )}
+        </span>
+        <div className="black-box" style={blackDivStyle}>
+          {(blackArr || []).map((item, index) => {
+            return (
+              <div className="black-list-box" key={item}>
+                <div className="black-list">{item}</div>
+                <div onClick={deleteClick}>
+                  <IconFont icon="icon-delete" />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+}
+
 export {
   MultiCheckedIconOtherComponent,
   MultiCheckedSvgIconComponent,
@@ -4624,4 +4751,6 @@ export {
   SelectAndColorComponent,
   TitleModalComponent,
   TagModalComponent,
+  InputAddComponent,
+  BlankComponent,
 };
