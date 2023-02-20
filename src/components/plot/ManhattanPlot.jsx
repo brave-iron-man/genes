@@ -360,12 +360,12 @@ export default class ManhattanPlot extends Component {
         );
       })
       .catch((err) => {
-        // this.setState({
-        //   updateState: 2,
-        //   loading: false,
-        //   updateTxt: "更新绘图",
-        // });
-        // message.error("更新失败！");
+        this.setState({
+          updateState: 2,
+          loading: false,
+          updateTxt: "更新绘图",
+        });
+        message.error("更新失败！");
       });
   };
 
