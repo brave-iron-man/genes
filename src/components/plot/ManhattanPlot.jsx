@@ -156,6 +156,40 @@ const blurValueObj = {
   axislabel_fontsize: 1.5,
 };
 
+const stateObj = {
+  plot_type: "manhattan",
+  LOG10: true,
+  color_name: "Refresh",
+  pch: "scatter",
+  cex: 1,
+  chr_density_color: "PiYG",
+  draw_density: true,
+  window_size: 1000000,
+  threshold: [],
+  thresholdDetails: "", //不需要传
+  threshold_col: "#FF0000",
+  threshold_lty: "dashed",
+  threshold_lwd: 2,
+  amplify: true,
+  signal_col: "#FF0000",
+  signal_cex: 2,
+  signal_pch: "scatter",
+  add_method: "text",
+  highlightDetails: "", //不需要传
+  highlight: [],
+  highlight_cex: 2,
+  highlight_pch: "scatter",
+  highlight_col: "#FF0000",
+  show_highlight_text: true,
+  highlight_text_col: "#FF0000",
+  highlight_text_cex: 2,
+  main_title: "Manhattan Plot",
+  main_title_fontsize: 3,
+  main_title_font: "normal",
+  y_title: "-log10(Pvalue)",
+  y_title_fontsize: 2,
+  axislabel_fontsize: 1.5,
+};
 export default class ManhattanPlot extends Component {
   state = {
     tab: 0,
@@ -171,39 +205,7 @@ export default class ManhattanPlot extends Component {
     groupDataSource: [],
     plot_data: [],
     activeKey: [],
-
-    plot_type: "manhattan",
-    LOG10: true,
-    color_name: "Refresh",
-    pch: "scatter",
-    cex: 1,
-    chr_density_color: "PiYG",
-    draw_density: true,
-    window_size: 1000000,
-    threshold: [],
-    thresholdDetails: "", //不需要传
-    threshold_col: "#FF0000",
-    threshold_lty: "dashed",
-    threshold_lwd: 2,
-    amplify: true,
-    signal_col: "#FF0000",
-    signal_cex: 2,
-    signal_pch: "scatter",
-    add_method: "text",
-    highlightDetails: "", //不需要传
-    highlight: [],
-    highlight_cex: 2,
-    highlight_pch: "scatter",
-    highlight_col: "#FF0000",
-    show_highlight_text: true,
-    highlight_text_col: "#FF0000",
-    highlight_text_cex: 2,
-    main_title: "Manhattan Plot",
-    main_title_fontsize: 3,
-    main_title_font: "normal",
-    y_title: "-log10(Pvalue)",
-    y_title_fontsize: 2,
-    axislabel_fontsize: 1.5,
+    ...JSON.parse(JSON.stringify(stateObj)),
   };
 
   componentDidMount() {
@@ -321,7 +323,7 @@ export default class ManhattanPlot extends Component {
 
   // 更新;
   updateFn = () => {
-    const { project_id, loading } = this.state;
+    const { project_id, loading, highlight, threshold } = this.state;
     if (!project_id || loading) return;
     let params = this.saveArg();
 
@@ -331,7 +333,11 @@ export default class ManhattanPlot extends Component {
     });
     handleFetchPut(cloudApi.ManhattanPlot, {
       project_id: project_id,
-      plot_param: params,
+      plot_param: {
+        ...params,
+        highlight: highlight.toString(),
+        threshold: threshold.map(Number),
+      },
     })
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -368,8 +374,11 @@ export default class ManhattanPlot extends Component {
     handleFetchGet(`${cloudApi.ManhattanPlot}/${id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
-          const dataObj = columnsData(data.chr_data);
-
+          const dataObj = columnsData(data.data);
+          // console.log(Array.from(data.param_data.highlight));
+          let highlightStr = data.param_data.highlight;
+          let highlightArr = highlightStr.split(",");
+          console.log(highlightArr);
           this.setState(
             {
               tab: 1,
@@ -380,11 +389,11 @@ export default class ManhattanPlot extends Component {
               downloadUrl: {
                 ...data.plot_data,
               },
-
               ...data.param_data,
+              highlight: highlightArr,
               columns: dataObj.columns,
               dataSource: dataObj.data,
-              plot_file_path: data.chr_data.path,
+              plot_file_path: data.data.path,
               plotImg:
                 data.plot_data.png.preview + "?random=" + new Date().getTime(),
             },
@@ -414,27 +423,26 @@ export default class ManhattanPlot extends Component {
 
   // 项目id回调
   projectCallBack = (value, type) => {
+    console.log(value);
     history.replace(location.pathname);
     if (type == "change") {
-      this.setState({
-        project_id: value,
-      });
       if (value == "") {
-        this.stateChange();
+        this.stateChange({
+          project_id: "",
+          ...JSON.parse(JSON.stringify(stateObj)),
+        });
       } else {
         this.resultPreview(value);
       }
-    } else {
-      if (value) {
-        this.setState({
-          project_id: "",
-        });
-        this.stateChange();
-      }
+    } else if (value) {
+      this.stateChange({
+        project_id: "",
+      });
     }
   };
-  stateChange = () => {
+  stateChange = (params) => {
     this.setState({
+      ...params,
       updateState: 0,
       activeKey: [],
     });
@@ -622,6 +630,7 @@ export default class ManhattanPlot extends Component {
 
   deleteClick = (index) => {
     let { highlight, threshold } = this.state;
+    // highlight = Array.from(highlight);
     highlight.splice(index, 1);
     threshold.splice(index, 1);
     this.setState({
