@@ -583,7 +583,7 @@ class HomePage extends Component {
           </Popover>
 
           <div className="h-modules-bottom">
-            2019-2022 派森诺基因云 版权所有
+            2019-{new Date().getFullYear()} 派森诺基因云 版权所有
             <a
               style={{ color: "rgba(255, 255, 255, 0.8)" }}
               href="https://beian.miit.gov.cn/#/Integrated/index"
