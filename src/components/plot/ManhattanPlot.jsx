@@ -376,7 +376,12 @@ export default class ManhattanPlot extends Component {
         if (data.code === 2000) {
           const dataObj = columnsData(data.data);
           let highlightStr = data.param_data.highlight;
-          let highlightArr = highlightStr.split(",");
+          let highlightArr;
+          if (highlightStr !== "") {
+            highlightArr = highlightStr.split(",");
+          } else {
+            highlightArr = [];
+          }
           console.log(highlightArr);
           this.setState(
             {
