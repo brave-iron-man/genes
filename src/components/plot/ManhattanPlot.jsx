@@ -375,7 +375,6 @@ export default class ManhattanPlot extends Component {
       .then(({ data }) => {
         if (data.code === 2000) {
           const dataObj = columnsData(data.data);
-          // console.log(Array.from(data.param_data.highlight));
           let highlightStr = data.param_data.highlight;
           let highlightArr = highlightStr.split(",");
           console.log(highlightArr);
@@ -423,7 +422,6 @@ export default class ManhattanPlot extends Component {
 
   // 项目id回调
   projectCallBack = (value, type) => {
-    console.log(value);
     history.replace(location.pathname);
     if (type == "change") {
       if (value == "") {
@@ -510,7 +508,6 @@ export default class ManhattanPlot extends Component {
 
   // 输入框
   inputChange = (value, name) => {
-    console.log(value, name);
     if (name === "window_size") {
       if (!allIntRe.test(value)) return;
     } else if (name === "cex" || name === "signal_cex") {
@@ -597,7 +594,6 @@ export default class ManhattanPlot extends Component {
       threshold,
       thresholdDetails: "",
     });
-    console.log(thresholdDetails);
   };
 
   // 高亮点 手动添加输入框
