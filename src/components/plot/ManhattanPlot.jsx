@@ -58,6 +58,17 @@ const thresholdlwdRe = /^([1-9]|10)?$/;
 const highCexRe = /^(0|[1-9]*)+(\.\d{0,1})?$/;
 
 const chartColorsArr = [...discreteColors_first, ...discreateColorIconSpecies];
+
+const downloadArr = [
+  {
+    type: "png",
+    txt: "下载 PNG 图片",
+  },
+  {
+    type: "pdf",
+    txt: "下载 PDF 文件",
+  },
+];
 const typeArr = [
   {
     icon: "icon-g_manhattan",
@@ -136,7 +147,7 @@ const titlefontdArr = [
 const blurValueObj = {
   window_size: 1000000,
   cex: 1,
-  threshold_lty: 2,
+  threshold_lwd: 2,
   signal_cex: 2,
   highlight_cex: 2,
   highlight_text_cex: 2,
@@ -178,7 +189,7 @@ export default class ManhattanPlot extends Component {
     signal_col: "#FF0000",
     signal_cex: 2,
     signal_pch: "scatter",
-    add_highlight: "text", //不需要传
+    add_method: "text",
     highlightDetails: "", //不需要传
     highlight: [],
     highlight_cex: 2,
@@ -231,16 +242,14 @@ export default class ManhattanPlot extends Component {
         if (data.code === 2000) {
           let obj = {};
           if (type === "default") {
-            const tableObj1 = columnsData(data.chr_data);
+            const tableObj1 = columnsData(data.data);
             obj = {
               downloadUrl: {
                 ...data.sample_data,
               },
               columns: tableObj1.columns,
               dataSource: tableObj1.data,
-              groupColumns: tableObj2.columns,
-              groupDataSource: tableObj2.data,
-              plot_file_path: data.chr_data.data_path,
+              plot_file_path: data.data.data_path,
               plotImg:
                 data.sample_data.png.preview +
                 "?random=" +
@@ -260,7 +269,7 @@ export default class ManhattanPlot extends Component {
 
   // 提交分析
   submitImg = () => {
-    const { loading, plot_file_path } = this.state;
+    const { loading, plot_file_path, highlight } = this.state;
     if (loading) {
       return;
     } else if (!plot_file_path) {
@@ -274,8 +283,11 @@ export default class ManhattanPlot extends Component {
       submitState: 2,
     });
     handleFetchPostJson(cloudApi.ManhattanPlot, {
-      chr_data: plot_file_path,
-      plot_param: params,
+      data: plot_file_path,
+      plot_param: {
+        ...params,
+        highlight: highlight.toString(),
+      },
     })
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -620,7 +632,7 @@ export default class ManhattanPlot extends Component {
   // 选择类
   selectChange = (value, name, type) => {
     let obj = {};
-    if (name === "add_highlight") {
+    if (name === "add_method") {
       obj.highlightDetails = "";
       obj.highlight = value === "text" ? [] : "";
     }
@@ -650,6 +662,8 @@ export default class ManhattanPlot extends Component {
       groupDataSource,
       activeKey,
       plot_data,
+      highlightDetails,
+      thresholdDetails,
 
       ...other
     } = this.state;
@@ -658,7 +672,7 @@ export default class ManhattanPlot extends Component {
     let keys = [
       "window_size",
       "cex",
-      "threshold_lty",
+      "threshold_lwd",
       "signal_cex",
       "highlight_cex",
       "highlight_text_cex",
@@ -707,7 +721,7 @@ export default class ManhattanPlot extends Component {
       signal_col,
       signal_cex,
       signal_pch,
-      add_highlight,
+      add_method,
       highlight,
       highlightDetails,
       highlight_cex,
@@ -793,6 +807,7 @@ export default class ManhattanPlot extends Component {
               resultBool={true}
               downloadState={true}
               downloadButton={this.downloadButton}
+              downloadArr={downloadArr}
             />
 
             <ProjectSelectComponent
@@ -1241,7 +1256,7 @@ export default class ManhattanPlot extends Component {
                     高亮点
                   </div>
                   <RadioWordwrap
-                    value={add_highlight}
+                    value={add_method}
                     labelName="添加方式"
                     radioArr={addhighlightArr}
                     radioStyle={{
@@ -1258,11 +1273,11 @@ export default class ManhattanPlot extends Component {
                       marginRight: 20,
                     }}
                     radioChange={(value) =>
-                      this.selectChange(value, "add_highlight")
+                      this.selectChange(value, "add_method")
                     }
                   />
 
-                  {add_highlight == "text" && (
+                  {add_method == "text" && (
                     <div className="manhattan-add-highlight-box">
                       <div className="manhattan-text-box">
                         <div className="manhattan-text-title-box">选择散点</div>
@@ -1307,7 +1322,7 @@ export default class ManhattanPlot extends Component {
                     </div>
                   )}
 
-                  {add_highlight == "textArea" && (
+                  {add_method == "textArea" && (
                     <div className="manhattan-textArea-box">
                       <div className="manhattan-textArea-inpuBox"></div>
                       <Input.TextArea
@@ -1320,7 +1335,7 @@ export default class ManhattanPlot extends Component {
                     </div>
                   )}
 
-                  {add_highlight == "file" && (
+                  {add_method == "file" && (
                     <div>
                       <div className="manhattan-file-box">
                         <div className="manhattan-file-inputBox"></div>
