@@ -53,7 +53,7 @@ let timerInput = null;
 
 const allIntRe = /\d*/;
 const cexRe = /^([1-9]*)+(\.\d{0,1})?$/;
-const allNumRe = /^(0|[1-9]*)+(\.\d{0,5})?$/;
+const allNumRe = /^(0|[1-9]*)+(\.\d{0,10})?$/;
 const thresholdlwdRe = /^([1-9]|10)?$/;
 const highCexRe = /^(0|[1-9]*)+(\.\d{0,1})?$/;
 
