@@ -291,6 +291,10 @@ const AsyncflowerPlott = asyncComponent(() =>
   import("../components/plot/flowerPlott.jsx")
 );
 
+const AsynchclustPlott = asyncComponent(() =>
+  import("../components/plot/hclustPlott.jsx")
+);
+
 const AsyncLineRegPlot = asyncComponent(() =>
   import("../components/plot/LineRegPlot")
 );
@@ -643,6 +647,8 @@ class ChartRouter extends React.Component {
 
         {/* 交互花瓣flowerPlott */}
         <Route exact path="/chart/flowerPlott" component={AsyncflowerPlott} />
+
+        <Route exact path="/chart/hclustPlott" component={AsynchclustPlott} />
 
         <Route exact path="/chart/RingPlot" component={AsyncRingPlot} />
         <Route

@@ -516,35 +516,6 @@ class SignificanceBoxPlot extends Component {
                         selectList: colorsList,
                       }}
                     />
-                    <InputAddonComponent
-                      {...{
-                        labelName: "面板宽度",
-                        type: "number",
-                        min: 0.01,
-                        max: 2.0,
-                        step: 0.01,
-                        value: box_width,
-                        placeholder: "默认值为0.8,取值范围[0.01,2]",
-                        inputAddonStyle: {
-                          paddingLeft: 0,
-                          marginTop: 20,
-                        },
-                        inputStyle: {
-                          width: 230,
-                          marginLeft: 2,
-                        },
-                        labelNameStyle: {
-                          marginRight: 5,
-                          display: "block",
-                          color: "#666666",
-                          width: 86,
-                        },
-                        onChange: (e) =>
-                          this.inputChange(e.target.value, "box_width"),
-                        onBlur: (e) =>
-                          this.blurChange(e.target.value, "box_width"),
-                      }}
-                    />
                   </PanelList>
                 )}
 
@@ -652,6 +623,35 @@ class SignificanceBoxPlot extends Component {
                   panelState,
                   chartOpen,
                   <PanelList>
+                    <InputAddonComponent
+                      {...{
+                        labelName: "面板宽度",
+                        type: "number",
+                        min: 0.01,
+                        max: 2.0,
+                        step: 0.01,
+                        value: box_width,
+                        placeholder: "默认值为0.8,取值范围[0.01,2]",
+                        inputAddonStyle: {
+                          paddingLeft: 0,
+                          marginTop: 20,
+                        },
+                        inputStyle: {
+                          width: 230,
+                          marginLeft: 2,
+                        },
+                        labelNameStyle: {
+                          marginRight: 5,
+                          display: "block",
+                          color: "#666666",
+                          width: 86,
+                        },
+                        onChange: (e) =>
+                          this.inputChange(e.target.value, "box_width"),
+                        onBlur: (e) =>
+                          this.blurChange(e.target.value, "box_width"),
+                      }}
+                    />
                     <TagStyleComponent
                       {...{
                         param: panelParam,

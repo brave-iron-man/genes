@@ -1,7 +1,6 @@
-import React, { Component } from "react";
-import Highcharts from "highcharts";
-import VariwideLib from "highcharts/modules/variwide";
+import * as d3 from "d3";
 import $ from "jquery";
+import React, { Component } from "react";
 import { Collapse, Icon, message } from "antd";
 
 import {
@@ -28,9 +27,11 @@ import {
   TooltipComponent,
   CloudTitleComponent,
   CustomColorComponent,
+  SliderIconComponent,
   FontSizeComponent,
   discreteColorsCollection,
   SelectComponent,
+  SelectBgComponent,
 } from "../common/plotCommon/PlotComponent";
 import {
   InputAddonComponent,
@@ -41,23 +42,19 @@ import {
 import { history } from "../../App";
 
 const { Panel } = Collapse;
-VariwideLib(Highcharts);
-const chartColorArrs = [...discreteColors_first, ...discreateColorIconSpecies];
-const discreteColors = {
-  ...discreteColorsCollection,
-  ...discreateColorSpecies,
-};
+
+const flowerPetalArr = ["5", "10", "15", "20", "30", "40", "50", "60", "70"];
 
 const collapseChangeArr = [
+  {
+    type: "chartSet",
+    id: "#chartSet-flower-center-color",
+    classColor: "center_color",
+  },
   {
     type: "subtitleSet",
     id: "#chartSet-main-title-color",
     classColor: "main_title_color",
-  },
-  {
-    type: "XSet",
-    id: "#chartSet-x-title-color",
-    classColor: "x_title_color",
   },
   {
     type: "XSet",
@@ -75,6 +72,19 @@ const collapseChangeArr = [
     classColor: "y_text_color",
   },
 ];
+
+const axisDis = 5;
+const topWidthDis = 20;
+const topHeightDis = 30;
+const dis = 5;
+const bottomWidthDis = 10;
+const bottomHeightDis = 10;
+const padding = {
+  top: 10,
+  bottom: 20,
+  left: 20,
+  right: 20,
+};
 export default class VariWidthBarplot extends Component {
   state = {
     tab: 0,
@@ -86,19 +96,51 @@ export default class VariWidthBarplot extends Component {
     plot_file_path: "",
     updateTxt: "更新绘图",
     activeKey: [],
-    chartType: "variwide",
-    chartColor: "NPG",
-    numberVisible: false,
-    add_grid: true,
 
-    checkedArr: [
+    width: 600,
+    height: 500,
+
+    flower_data: [
       {
-        txt: "添加网络线",
+        sample: "B_vs_C",
+        value: 560,
+      },
+      {
+        sample: "A_vs_B",
+        value: 96,
+      },
+      {
+        sample: "A_vs_C",
+        value: 800,
+      },
+    ],
+    flower_center: 36,
+
+    color_name1: "Classic", //图表颜色
+    flowerWidth: "10", //花瓣宽度
+    center_color: "rgb(241, 43, 11)", //中心颜色
+    opacity: 0.5, //透明度填充
+
+    color_name2: "NPG",
+
+    class_family: "Arial",
+    class_size: "12",
+    class_color: "#000000",
+    number_family: "Arial",
+    number_size: "12",
+    number_color: "#000000",
+    center_family: "Arial",
+    center_size: "12",
+    center_color1: "#FFFFFF",
+    labelSelect: [
+      {
         checked: true,
       },
       {
-        txt: "显示数值",
-        checked: false,
+        checked: true,
+      },
+      {
+        checked: true,
       },
     ],
 
@@ -125,26 +167,27 @@ export default class VariWidthBarplot extends Component {
     y_text_color: "#000000",
   };
 
-  //   componentDidMount() {
-  //     const { state } = this.props.location;
-  //     let storageState = sessionStorage.getItem("VariWidthBarplot");
-  //     if (state && state.project_id) {
-  //       this.sampleFn("preview");
-  //       this.resultPreview(state.project_id);
-  //     } else if (storageState) {
-  //       this.setState(
-  //         {
-  //           ...JSON.parse(storageState),
-  //         },
-  //         () => {
-  //           this.drawVariwide("storage");
-  //           this.collapseChange(this.state.activeKey);
-  //         }
-  //       );
-  //     } else {
-  //       this.sampleFn("default");
-  //     }
-  //   }
+  componentDidMount() {
+    this.drawFlower();
+    //   const { state } = this.props.location;
+    //   let storageState = sessionStorage.getItem("VariWidthBarplot");
+    //   if (state && state.project_id) {
+    //     this.sampleFn("preview");
+    //     this.resultPreview(state.project_id);
+    //   } else if (storageState) {
+    //     this.setState(
+    //       {
+    //         ...JSON.parse(storageState),
+    //       },
+    //       () => {
+    //         this.drawVariwide("storage");
+    //         this.collapseChange(this.state.activeKey);
+    //       }
+    //     );
+    //   } else {
+    //     this.sampleFn("default");
+    //   }
+  }
 
   //   componentWillUnmount() {
   //     clearTimeout(this.timer);
@@ -285,143 +328,92 @@ export default class VariWidthBarplot extends Component {
   //       });
   //   };
 
-  //VariWidthBarplot绘图
-  drawVariwide = (type) => {
-    const {
-      columns,
-      chartColor,
-      add_grid,
-      numberVisible,
-      chartType,
-
-      main_title,
-      main_title_color,
-      main_title_size,
-      main_title_font,
-
-      x_title,
-      x_title_font,
-      x_title_size,
-      x_text_size,
-      x_text_font,
-      x_text_rotate,
-      x_title_color,
-      x_text_color,
-
-      y_title,
-      y_title_font,
-      y_title_size,
-      y_text_size,
-      y_text_font,
-      y_title_color,
-      y_text_color,
-
-      barData,
+  //flower绘图
+  drawFlower = (type) => {
+    let {
+      width,
+      height,
+      center_color,
+      opacity,
+      labelSelect,
+      center_size,
+      center_family,
+      center_color1,
+      // chartSet,
+      // labelSet,
+      flower_data,
+      flower_center,
     } = this.state;
-    if (!barData.length) return;
-    Highcharts.chart("plot-variwide", {
-      chart: {
-        type: chartType,
-      },
-      colors: discreteColors[chartColor],
-      title: {
-        text: main_title,
-        style: {
-          color: main_title_color,
-          fontSize: main_title_size,
-          fontFamily: main_title_font,
-        },
-      },
-      tooltip: {
-        pointFormat: "<b>{point.y}</b><br>" + "<b>{point.z}</b><br>",
-      },
-      xAxis: {
-        type: "category",
-        title: {
-          text: x_title,
-          style: {
-            color: x_title_color,
-            fontSize: x_title_size,
-            fontFamily: x_title_font,
-          },
-        },
-        labels: {
-          rotation: Number(x_text_rotate),
-          style: {
-            color: x_text_color,
-            fontSize: x_text_size,
-            fontFamily: x_text_font,
-          },
-        },
-        lineWidth: 1,
-        gridLineColor: "#e6e6e6",
-        gridLineWidth: add_grid ? 1 : 0,
-        tickWidth: 1,
-        lineColor: "#666",
-        tickColor: "#666",
-      },
+    console.log(width, height);
 
-      yAxis: {
-        title: {
-          text: y_title,
-          style: {
-            color: y_title_color,
-            fontSize: y_title_size,
-            fontFamily: y_title_font,
-          },
-        },
-        labels: {
-          style: {
-            color: y_text_color,
-            fontSize: y_text_size,
-            fontFamily: y_text_font,
-          },
-        },
-        lineWidth: 1,
-        gridLineColor: "#e6e6e6",
-        gridLineWidth: add_grid ? 1 : 0,
-        tickWidth: 1,
-        lineColor: "#666",
-        tickColor: "#666",
-      },
-      legend: {
-        enabled: false,
-      },
+    if (!flower_data.length) return;
 
-      plotOptions: {
-        variwide: {
-          dataLabels: {
-            enabled: numberVisible,
-            formatter: function () {
-              return `${columns[1].title}: ${this.point.y}<br/>${columns[2].title}: ${this.point.z}`;
-            },
+    let svg = d3
+      .select("#flower-container")
+      .append("svg")
+      .attr("id", "svg")
+      .attr("width", "100%")
+      .attr("height", "100%");
 
-            style: {
-              fontWeight: 0,
-              fontSize: "10px",
-              color: "#000000",
-            },
-          },
-        },
-        series: {
-          colorByPoint: true,
-        },
-      },
-      series: [
-        {
-          data: barData,
-        },
-      ],
-      credits: {
-        enabled: false,
-      },
-    });
+    svg
+      .append("g")
+      .attr("class", "t-title-flower")
+      .append("text")
+      .attr("text-anchor", "middle");
 
-    if (!type) {
-      this.updateFn();
-    }
+    let g = svg
+      .append("g")
+      .attr("class", "g-flower")
+      .attr("transform", `translate(${width / 2}, ${height / 2 + 20})`);
+
+    this.flowerUpdate();
+    svg
+      .append("g")
+      .attr("class", "circle")
+      .attr("transform", `translate(${width / 2}, ${height / 2 + 20})`)
+      .append("circle")
+      .transition()
+      .duration(1000)
+      .ease(d3.easeLinear)
+      .attr("r", Math.ceil(width / 38))
+      .attr("fill", center_color)
+      .attr("fill-opacity", opacity)
+      .attr("stroke", center_color)
+      .attr("visibility", labelSelect[2].checked ? "visible" : "hidden")
+      .attr("stroke-opacity", 0.8);
+
+    d3.select(".circle")
+      .append("text")
+      .text(flower_center)
+      .transition()
+      .duration(1000)
+      .ease(d3.easeLinear)
+      .attr("font-size", center_size)
+      .attr("font-family", center_family)
+      .attr("fill", center_color1)
+      .attr("visibility", labelSelect[2].checked ? "visible" : "hidden")
+      .attr("text-anchor", "middle")
+      .attr("dominant-baseline", "middle")
+      .attr("dy", 3);
+
+    this.mouseFn();
   };
 
+  flowerUpdate = () => {};
+  mouseFn = () => {};
+
+  sliderChange = (value) => {
+    let { flower_data } = this.state;
+    this.setState(
+      {
+        opacity: value,
+      }
+      //   ,
+      //   () => {
+      //     if (flower_data.length) this.flowerUpdate();
+      //   }
+    );
+  };
   // 下载
   downloadButton = (value) => {
     const svg = document.querySelector("#plot-variwide svg");
@@ -487,10 +479,11 @@ export default class VariWidthBarplot extends Component {
         this.setState(
           {
             [name]: "#" + hex,
-          },
-          () => {
-            this.drawVariwide();
           }
+          //   ,
+          //   () => {
+          //     this.drawVariwide();
+          //   }
         );
         $(el).colpickHide();
       },
@@ -510,10 +503,11 @@ export default class VariWidthBarplot extends Component {
         checkedArr,
         add_grid: checkedArr[0].checked,
         numberVisible: checkedArr[1].checked,
-      },
-      () => {
-        this.drawVariwide();
       }
+      //   ,
+      //   () => {
+      //     this.drawVariwide();
+      //   }
     );
   };
 
@@ -524,10 +518,10 @@ export default class VariWidthBarplot extends Component {
     this.setState(
       {
         [name]: value,
-      },
-      () => {
-        this.drawVariwide();
       }
+      //   ,() => {
+      //     this.drawVariwide();
+      //   }
     );
   };
 
@@ -541,7 +535,7 @@ export default class VariWidthBarplot extends Component {
     this.timer = setTimeout(() => {
       clearTimeout(this.timer);
       if (this.state.update) {
-        this.drawVariwide();
+        // this.drawVariwide();
       }
       this.setState({
         update: false,
@@ -579,8 +573,12 @@ export default class VariWidthBarplot extends Component {
       dataSource,
       columns,
       activeKey,
-      checkedArr,
-      chartColor,
+
+      color_name1,
+      flowerWidth,
+      center_color,
+      opacity,
+
       main_title_color,
       main_title_font,
       main_title_size,
@@ -615,7 +613,7 @@ export default class VariWidthBarplot extends Component {
               downloadButton={this.downloadButton}
             />
             <div
-              id="plot-variwide"
+              id="#flower-container"
               style={{
                 position: "relative",
                 height: "calc(100% - 118px)",
@@ -660,33 +658,66 @@ export default class VariWidthBarplot extends Component {
                   }}
                 >
                   <SelectIconColumnStyle
-                    value={chartColor}
+                    value={color_name1}
                     labelName="图表颜色"
-                    colorsArr={chartColorArrs}
+                    colorsArr={discreateColorIconSpecies}
                     selectChartChange={(value) =>
-                      this.selectChange(value, "chartColor")
+                      this.selectChange(value, "color_name1")
                     }
                     selectBoxStyle={{
                       marginTop: 0,
-                      paddingLeft: 5,
-                      marginBottom: 24,
+                      paddingLeft: 6,
+                      marginBottom: 25,
                     }}
                     selectStyle={{
                       width: 210,
-                      marginLeft: 28,
+                      marginLeft: 16,
                     }}
                     labelNameStyle={{
-                      marginRight: 15,
+                      marginRight: 20,
                     }}
                   />
-                  <MultiCheckboxComponent
-                    labelName="图表样式"
-                    checkedArr={checkedArr}
-                    checkboxChartChange={this.checkboxChartChange}
-                    checkedContainer={{ marginTop: 8, marginLeft: 5 }}
-                    checkedStyle={{ marginLeft: 34 }}
-                    checkboxStyle={{ marginBottom: 8, marginRight: 5 }}
-                    labelNameStyle={{ marginRight: 10 }}
+                  <SelectBgComponent
+                    labelName="花瓣宽度"
+                    selectArr={flowerPetalArr}
+                    value={flowerWidth}
+                    selectChange={(value) =>
+                      this.selectChange(value, "flowerWidth")
+                    }
+                  />
+                  <CustomColorComponent
+                    colorBg={center_color}
+                    labelName="中心颜色"
+                    colorClass="chartSet-flower-center-color"
+                    customColorStyle={{
+                      marginTop: 25,
+                      paddingLeft: 6,
+                      marginBottom: 25,
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 0,
+                    }}
+                    customTemplatStyle={{
+                      width: 210,
+                      marginLeft: 6,
+                      background: "#fff",
+                    }}
+                  />
+                  <SliderIconComponent
+                    labelName="填充透明度"
+                    value={opacity}
+                    min={0}
+                    max={1}
+                    step={0.01}
+                    onChange={this.sliderChange}
+                    labelNameStyle={{
+                      paddingLeft: 6,
+                    }}
+                    sliderboxStyle={{
+                      marginBottom: 10,
+                    }}
                   />
                 </Panel>
                 <Panel
@@ -704,7 +735,16 @@ export default class VariWidthBarplot extends Component {
                     paddingTop: 0,
                   }}
                 >
-                  <div className="subtitle-txt-style">文本样式</div>
+                  <div
+                    style={{
+                      fontWeight: 700,
+                      color: "rgba(0, 0, 0, 0.6)",
+                      marginBottom: 18,
+                      marginLeft: 5,
+                    }}
+                  >
+                    文本样式
+                  </div>
                   <InputAddonComponent
                     labelName="标题"
                     value={main_title}
@@ -726,6 +766,7 @@ export default class VariWidthBarplot extends Component {
                       this.inputChange(e.target.value, "main_title")
                     }
                   />
+
                   <FontSizeComponent
                     labeltitle="字体"
                     sizeValue={main_title_size}
@@ -735,7 +776,7 @@ export default class VariWidthBarplot extends Component {
                     selectChange={(value, type) => {
                       let font =
                         type === "size" ? "main_title_size" : "main_title_font";
-                      this.selectChange(value, font, "subtitleSet");
+                      this.selectChange(value, font, "subjectSet");
                     }}
                     fontStyle={{
                       paddingLeft: 0,
@@ -791,300 +832,7 @@ export default class VariWidthBarplot extends Component {
                   style={{
                     paddingTop: 0,
                   }}
-                >
-                  <div className="subtitle-txt-style">标题样式</div>
-                  <InputAddonComponent
-                    labelName="标题"
-                    value={x_title}
-                    inputAddonStyle={{
-                      paddingLeft: 10,
-                      marginTop: 5,
-                      marginBottom: 24,
-                    }}
-                    inputStyle={{
-                      width: 210,
-                      marginLeft: 5,
-                    }}
-                    labelNameStyle={{
-                      display: "block",
-                      width: 86,
-                    }}
-                    placeholder="请输入标题"
-                    onChange={(e) =>
-                      this.inputChange(e.target.value, "x_title")
-                    }
-                  />
-
-                  <FontSizeComponent
-                    labeltitle="字体"
-                    sizeValue={x_title_size}
-                    familyValue={x_title_font}
-                    familyArr={font_list}
-                    sizeArr={fontSizeStaticArr}
-                    selectChange={(value, type) => {
-                      let font =
-                        type === "size" ? "x_title_size" : "x_title_font";
-                      this.selectChange(value, font, "XSet");
-                    }}
-                    fontStyle={{
-                      paddingLeft: 0,
-                      marginTop: 20,
-                    }}
-                    labelNameOtherStyle={{
-                      paddingLeft: 15,
-                      paddingTop: 4,
-                      display: "block",
-                      width: 70,
-                      marginRight: 15,
-                      marginLeft: -5,
-                    }}
-                    selectFontStyle={{
-                      marginLeft: 20,
-                      width: 135,
-                      marginRight: 10,
-                      marginBottom: 0,
-                    }}
-                    selectSizeStyle={{
-                      width: 65,
-                    }}
-                  />
-                  <CustomColorComponent
-                    colorBg={x_title_color}
-                    labelName="颜色"
-                    colorClass="chartSet-x-title-color"
-                    customColorStyle={{
-                      marginTop: 20,
-                      paddingLeft: 10,
-                      marginBottom: 25,
-                    }}
-                    labelNameStyle={{
-                      display: "block",
-                      width: 86,
-                      marginRight: 0,
-                    }}
-                    customTemplatStyle={{
-                      width: 210,
-                      marginLeft: 6,
-                      background: "#fff",
-                    }}
-                  />
-                  <div className="subtitle-txt-style">标签样式</div>
-                  <FontSizeComponent
-                    labeltitle="字体"
-                    sizeValue={x_text_size}
-                    familyValue={x_text_font}
-                    familyArr={font_list}
-                    sizeArr={fontSizeStaticArr}
-                    selectChange={(value, type) => {
-                      let font =
-                        type === "size" ? "x_text_size" : "x_text_font";
-                      this.selectChange(value, font, "XSet");
-                    }}
-                    fontStyle={{
-                      paddingLeft: 5,
-                      marginTop: 20,
-                    }}
-                    labelNameOtherStyle={{
-                      paddingLeft: 10,
-                      paddingTop: 4,
-                      display: "block",
-                      width: 70,
-                      marginRight: 10,
-                      marginLeft: -5,
-                    }}
-                    selectFontStyle={{
-                      marginLeft: 20,
-                      width: 135,
-                      marginRight: 10,
-                      marginBottom: 0,
-                    }}
-                    selectSizeStyle={{
-                      width: 65,
-                    }}
-                  />
-                  <CustomColorComponent
-                    colorBg={x_text_color}
-                    labelName="颜色"
-                    colorClass="chartSet-xset-color"
-                    customColorStyle={{
-                      marginTop: 20,
-                      paddingLeft: 10,
-                      marginBottom: 5,
-                    }}
-                    labelNameStyle={{
-                      display: "block",
-                      width: 86,
-                      marginRight: 0,
-                    }}
-                    customTemplatStyle={{
-                      width: 210,
-                      marginLeft: 6,
-                      background: "#fff",
-                    }}
-                  />
-                  <SelectComponent
-                    labelName="角度"
-                    value={x_text_rotate}
-                    selectArr={["0", "30", "45", "60", "90"]}
-                    selectChange={(value) =>
-                      this.selectChange(value, "x_text_rotate")
-                    }
-                    selectStyle={{
-                      marginLeft: 32,
-                      width: 210,
-                    }}
-                    selectBox={{
-                      paddingLeft: 10,
-                      marginTop: 20,
-                    }}
-                    labelNameStyle={{
-                      marginRight: 30,
-                    }}
-                  />
-                </Panel>
-                <Panel
-                  className="header-new-location-set"
-                  key="YSet"
-                  forceRender={true}
-                  header={
-                    <TooltipComponent content="Y轴设置" status={updateState} />
-                  }
-                  //   disabled={storageFn("token") && updateState ? false : true}
-                  style={{
-                    paddingTop: 0,
-                  }}
-                >
-                  <div className="subtitle-txt-style">标题样式</div>
-                  <InputAddonComponent
-                    labelName="标题"
-                    value={y_title}
-                    inputAddonStyle={{
-                      paddingLeft: 10,
-                      marginTop: 5,
-                      marginBottom: 24,
-                    }}
-                    inputStyle={{
-                      width: 210,
-                      marginLeft: 5,
-                    }}
-                    labelNameStyle={{
-                      display: "block",
-                      width: 86,
-                    }}
-                    placeholder="请输入标题"
-                    onChange={(e) =>
-                      this.inputChange(e.target.value, "y_title")
-                    }
-                  />
-
-                  <FontSizeComponent
-                    labeltitle="字体"
-                    sizeValue={y_title_size}
-                    familyValue={y_title_font}
-                    familyArr={font_list}
-                    sizeArr={fontSizeStaticArr}
-                    selectChange={(value, type) => {
-                      let font =
-                        type === "size" ? "y_title_size" : "y_title_font";
-                      this.selectChange(value, font, "YSet");
-                    }}
-                    fontStyle={{
-                      paddingLeft: 0,
-                      marginTop: 20,
-                    }}
-                    labelNameOtherStyle={{
-                      paddingLeft: 15,
-                      paddingTop: 4,
-                      display: "block",
-                      width: 70,
-                      marginRight: 15,
-                      marginLeft: -5,
-                    }}
-                    selectFontStyle={{
-                      marginLeft: 20,
-                      width: 135,
-                      marginRight: 10,
-                      marginBottom: 0,
-                    }}
-                    selectSizeStyle={{
-                      width: 65,
-                    }}
-                  />
-                  <CustomColorComponent
-                    colorBg={y_title_color}
-                    labelName="颜色"
-                    colorClass="chartSet-y-title-color"
-                    customColorStyle={{
-                      marginTop: 20,
-                      paddingLeft: 10,
-                      marginBottom: 25,
-                    }}
-                    labelNameStyle={{
-                      display: "block",
-                      width: 86,
-                      marginRight: 0,
-                    }}
-                    customTemplatStyle={{
-                      width: 210,
-                      marginLeft: 6,
-                      background: "#fff",
-                    }}
-                  />
-                  <div className="subtitle-txt-style">标签样式</div>
-                  <FontSizeComponent
-                    labeltitle="字体"
-                    sizeValue={y_text_size}
-                    familyValue={y_text_font}
-                    familyArr={font_list}
-                    sizeArr={fontSizeStaticArr}
-                    selectChange={(value, type) => {
-                      let font =
-                        type === "size" ? "y_text_size" : "y_text_font";
-                      this.selectChange(value, font, "YSet");
-                    }}
-                    fontStyle={{
-                      paddingLeft: 5,
-                      marginTop: 20,
-                    }}
-                    labelNameOtherStyle={{
-                      paddingLeft: 10,
-                      paddingTop: 4,
-                      display: "block",
-                      width: 70,
-                      marginRight: 10,
-                      marginLeft: -5,
-                    }}
-                    selectFontStyle={{
-                      marginLeft: 20,
-                      width: 135,
-                      marginRight: 10,
-                      marginBottom: 0,
-                    }}
-                    selectSizeStyle={{
-                      width: 65,
-                    }}
-                  />
-                  <CustomColorComponent
-                    colorBg={y_text_color}
-                    labelName="颜色"
-                    colorClass="chartSet-yset-color"
-                    customColorStyle={{
-                      marginTop: 20,
-                      paddingLeft: 10,
-                      marginBottom: 5,
-                    }}
-                    labelNameStyle={{
-                      display: "block",
-                      width: 86,
-                      marginRight: 0,
-                    }}
-                    customTemplatStyle={{
-                      width: 210,
-                      marginLeft: 6,
-                      background: "#fff",
-                    }}
-                  />
-                </Panel>
+                ></Panel>
               </Collapse>
             </AdjustmentContainer>
           </div>
