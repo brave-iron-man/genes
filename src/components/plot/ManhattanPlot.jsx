@@ -1382,6 +1382,7 @@ export default class ManhattanPlot extends Component {
                           value={highlightDetails}
                           className="manhattan-title-input-style"
                           onChange={this.inputScatter}
+                          placeholder="请输入要高亮的散点"
                         />
 
                         <div onClick={this.addScatter}>
