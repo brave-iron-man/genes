@@ -893,7 +893,7 @@ export default class ManhattanPlot extends Component {
                   header={
                     <TooltipComponent content="图表设置" status={updateState} />
                   }
-                  //   disabled={storageFn("token") && updateState ? false : true}
+                  disabled={storageFn("token") && updateState ? false : true}
                   style={{
                     paddingTop: 0,
                   }}
@@ -1066,7 +1066,7 @@ export default class ManhattanPlot extends Component {
                   header={
                     <TooltipComponent content="辅助设置" status={updateState} />
                   }
-                  //   disabled={storageFn("token") && updateState ? false : true}
+                  disabled={storageFn("token") && updateState ? false : true}
                   style={{
                     paddingTop: 0,
                   }}
@@ -1496,7 +1496,7 @@ export default class ManhattanPlot extends Component {
                       status={updateState}
                     />
                   }
-                  //   disabled={storageFn("token") && updateState ? false : true}
+                  disabled={storageFn("token") && updateState ? false : true}
                   style={{
                     paddingTop: 0,
                   }}
@@ -1585,7 +1585,7 @@ export default class ManhattanPlot extends Component {
                   header={
                     <TooltipComponent content="Y轴设置" status={updateState} />
                   }
-                  //   disabled={storageFn("token") && updateState ? false : true}
+                  disabled={storageFn("token") && updateState ? false : true}
                   style={{
                     paddingTop: 0,
                   }}
