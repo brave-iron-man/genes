@@ -261,9 +261,12 @@ class SignificanceBoxPlot extends Component {
       plot_file_path,
       plot_file_path2,
       project_id,
+      box_width,
     } = this.state;
+    console.log(box_width);
+
     params.plot_param = Object.assign(
-      {},
+      { box_width },
       chartParam,
       xaxisParam,
       yaxisParam,
@@ -424,7 +427,6 @@ class SignificanceBoxPlot extends Component {
 
   blurChange = (value, key) => {
     if (key === "box_width") {
-      console.log(value);
       if (value > 2 || value <= 0) {
         value = 0.8;
       }
