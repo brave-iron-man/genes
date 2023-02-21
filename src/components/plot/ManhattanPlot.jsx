@@ -1656,7 +1656,7 @@ export default class ManhattanPlot extends Component {
                       display: "block",
                       width: 86,
                     }}
-                    placeholder="取值范围[0.5-5],默认值25"
+                    placeholder="取值范围[0.5-5],默认值3"
                     onChange={(e) =>
                       this.inputChange(e.target.value, "main_title_fontsize")
                     }
@@ -1716,7 +1716,7 @@ export default class ManhattanPlot extends Component {
                       display: "block",
                       width: 86,
                     }}
-                    placeholder="取值范围[0.5-5],默认值25"
+                    placeholder="取值范围[0.5-5],默认值2"
                     onChange={(e) =>
                       this.inputChange(e.target.value, "y_title_fontsize")
                     }
@@ -1741,7 +1741,7 @@ export default class ManhattanPlot extends Component {
                       display: "block",
                       width: 86,
                     }}
-                    placeholder="取值范围[0.5-5],默认值25"
+                    placeholder="取值范围[0.5-5],默认值1.5"
                     onChange={(e) =>
                       this.inputChange(e.target.value, "axislabel_fontsize")
                     }
