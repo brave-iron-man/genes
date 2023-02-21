@@ -1194,8 +1194,6 @@ export default class ManhattanPlot extends Component {
                   />
                   <BlankComponent
                     labelName="阈值线"
-                    // tooltipStatus={true}
-                    // title="最多支持添加5条阈值线"
                     labelNameStyle={{
                       marginRight: 62,
                     }}
@@ -1506,75 +1504,89 @@ export default class ManhattanPlot extends Component {
                       background: "#fff",
                     }}
                   />
-                  <SingleCheckbox
-                    labelName="名称显示"
-                    checkedName="显示"
-                    checked={show_highlight_text}
-                    labelNameStyle={{
-                      marginRight: 18,
-                      paddingLeft: 0,
-                    }}
-                    singleBoxStyle={{
-                      marginTop: 10,
-                      marginBottom: 20,
-                    }}
-                    checkedChange={(e) =>
-                      this.selectChange(e.target.checked, "show_highlight_text")
-                    }
-                  />
                   <div
-                    className={`isShow ${show_highlight_text ? "" : "hide"}`}
+                    className={`isShow ${
+                      plot_type === "manhattan" ? "" : "hide"
+                    }`}
                   >
-                    <InputAddonComponent
-                      labelName="名称字号"
-                      value={highlight_text_cex}
-                      inputAddonStyle={{
-                        paddingLeft: 5,
-                        marginTop: 10,
-                        marginBottom: 10,
-                      }}
-                      inputStyle={{
-                        width: 210,
-                        marginLeft: 2,
-                      }}
+                    <SingleCheckbox
+                      labelName="名称显示"
+                      checkedName="显示"
+                      checked={show_highlight_text}
                       labelNameStyle={{
-                        marginRight: 15,
-                        display: "block",
-                        width: 86,
+                        marginRight: 18,
+                        paddingLeft: 0,
                       }}
-                      placeholder="取值范围[0.5-5],默认值2"
-                      onChange={(e) =>
-                        this.inputChange(e.target.value, "highlight_text_cex")
-                      }
-                      onBlur={(e) =>
-                        this.blurChange(e.target.value, "highlight_text_cex")
-                      }
-                    />
-                    <CustomColorComponent
-                      colorBg={highlight_text_col}
-                      labelName="名称颜色"
-                      colorClass="manhattan-highlight_text_col-color"
-                      customColorStyle={{
-                        marginTop: 25,
-                        paddingLeft: 5,
+                      singleBoxStyle={{
+                        marginTop: 10,
                         marginBottom: 20,
                       }}
-                      labelNameStyle={{
-                        display: "block",
-                        width: 86,
-                        marginRight: 15,
-                      }}
-                      customTemplatStyle={{
-                        width: 210,
-                        marginLeft: 0,
-                        background: "#fff",
-                      }}
+                      checkedChange={(e) =>
+                        this.selectChange(
+                          e.target.checked,
+                          "show_highlight_text"
+                        )
+                      }
                     />
+                    <div
+                      className={`isShow ${show_highlight_text ? "" : "hide"}`}
+                    >
+                      <InputAddonComponent
+                        labelName="名称字号"
+                        value={highlight_text_cex}
+                        inputAddonStyle={{
+                          paddingLeft: 5,
+                          marginTop: 10,
+                          marginBottom: 10,
+                        }}
+                        inputStyle={{
+                          width: 210,
+                          marginLeft: 2,
+                        }}
+                        labelNameStyle={{
+                          marginRight: 15,
+                          display: "block",
+                          width: 86,
+                        }}
+                        placeholder="取值范围[0.5-5],默认值2"
+                        onChange={(e) =>
+                          this.inputChange(e.target.value, "highlight_text_cex")
+                        }
+                        onBlur={(e) =>
+                          this.blurChange(e.target.value, "highlight_text_cex")
+                        }
+                      />
+                      <CustomColorComponent
+                        colorBg={highlight_text_col}
+                        labelName="名称颜色"
+                        colorClass="manhattan-highlight_text_col-color"
+                        customColorStyle={{
+                          marginTop: 25,
+                          paddingLeft: 5,
+                          marginBottom: 20,
+                        }}
+                        labelNameStyle={{
+                          display: "block",
+                          width: 86,
+                          marginRight: 15,
+                        }}
+                        customTemplatStyle={{
+                          width: 210,
+                          marginLeft: 0,
+                          background: "#fff",
+                        }}
+                      />
+                    </div>
                   </div>
                 </Panel>
 
                 <Panel
-                  className="header-new-location-set"
+                  // className="header-new-location-set"
+                  className={`isShow ${
+                    plot_type === "circular"
+                      ? "hide"
+                      : "header-new-location-set"
+                  }`}
                   key="subtitleSet"
                   forceRender={true}
                   header={
@@ -1667,6 +1679,11 @@ export default class ManhattanPlot extends Component {
                 </Panel>
                 <Panel
                   className="header-new-location-set"
+                  // className={`isShow ${
+                  //   plot_type === "manhattan"
+                  //     ? "header-new-location-set"
+                  //     : "hide"
+                  // }`}
                   key="YSet"
                   forceRender={true}
                   header={
@@ -1677,53 +1694,60 @@ export default class ManhattanPlot extends Component {
                     paddingTop: 0,
                   }}
                 >
-                  <InputAddonComponent
-                    labelName="标题"
-                    value={y_title}
-                    inputAddonStyle={{
-                      paddingLeft: 5,
-                      marginTop: 10,
-                      marginBottom: 24,
-                    }}
-                    inputStyle={{
-                      width: 210,
-                      marginLeft: 2,
-                    }}
-                    labelNameStyle={{
-                      marginRight: 15,
-                      display: "block",
-                      width: 86,
-                    }}
-                    placeholder="请输入图表的主标题"
-                    onChange={(e) =>
-                      this.inputChange(e.target.value, "y_title")
-                    }
-                  />
-                  <InputAddonComponent
-                    labelName="标题字号"
-                    value={y_title_fontsize}
-                    inputAddonStyle={{
-                      paddingLeft: 5,
-                      marginTop: 20,
-                      marginBottom: 10,
-                    }}
-                    inputStyle={{
-                      width: 210,
-                      marginLeft: 2,
-                    }}
-                    labelNameStyle={{
-                      marginRight: 15,
-                      display: "block",
-                      width: 86,
-                    }}
-                    placeholder="取值范围[0.5-5],默认值2"
-                    onChange={(e) =>
-                      this.inputChange(e.target.value, "y_title_fontsize")
-                    }
-                    onBlur={(e) =>
-                      this.blurChange(e.target.value, "y_title_fontsize")
-                    }
-                  />
+                  <div
+                    className={`isShow ${
+                      plot_type === "manhattan" ? "" : "hide"
+                    }`}
+                  >
+                    <InputAddonComponent
+                      labelName="标题"
+                      value={y_title}
+                      inputAddonStyle={{
+                        paddingLeft: 5,
+                        marginTop: 10,
+                        marginBottom: 24,
+                      }}
+                      inputStyle={{
+                        width: 210,
+                        marginLeft: 2,
+                      }}
+                      labelNameStyle={{
+                        marginRight: 15,
+                        display: "block",
+                        width: 86,
+                      }}
+                      placeholder="请输入图表的主标题"
+                      onChange={(e) =>
+                        this.inputChange(e.target.value, "y_title")
+                      }
+                    />
+                    <InputAddonComponent
+                      labelName="标题字号"
+                      value={y_title_fontsize}
+                      inputAddonStyle={{
+                        paddingLeft: 5,
+                        marginTop: 20,
+                        marginBottom: 10,
+                      }}
+                      inputStyle={{
+                        width: 210,
+                        marginLeft: 2,
+                      }}
+                      labelNameStyle={{
+                        marginRight: 15,
+                        display: "block",
+                        width: 86,
+                      }}
+                      placeholder="取值范围[0.5-5],默认值2"
+                      onChange={(e) =>
+                        this.inputChange(e.target.value, "y_title_fontsize")
+                      }
+                      onBlur={(e) =>
+                        this.blurChange(e.target.value, "y_title_fontsize")
+                      }
+                    />
+                  </div>
+
                   <InputAddonComponent
                     labelName="标签字号"
                     value={axislabel_fontsize}
