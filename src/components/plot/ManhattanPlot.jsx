@@ -927,66 +927,144 @@ export default class ManhattanPlot extends Component {
                       this.selectChange(value, "plot_type")
                     }
                   />
-                  <SelectIconColumnStyle
-                    value={color_name}
-                    labelName="图表颜色"
-                    colorsArr={chartColorsArr}
-                    selectChartChange={(value) =>
-                      this.selectChange(value, "color_name")
-                    }
-                    selectBoxStyle={{
-                      marginTop: 0,
-                      paddingLeft: 5,
-                      marginBottom: 24,
-                    }}
-                    selectStyle={{
-                      width: 210,
-                      marginLeft: 16,
-                    }}
-                    labelNameStyle={{
-                      marginRight: 30,
-                    }}
-                  />
-                  <SelectInputComponent
-                    selectValue={pch}
-                    inputValue={cex}
-                    labelName="形状大小"
-                    placeholder="取值范围[0,5]"
-                    selectArr={markersArr}
-                    selectInputBox={{
-                      paddingLeft: 5,
-                      marginBottom: 25,
-                    }}
-                    labelNameStyle={{
-                      marginRight: 15,
-                    }}
-                    selectStyle={{
-                      width: 95,
-                    }}
-                    inputStyle={{
-                      width: 102,
-                    }}
-                    selectChange={(value) => this.selectChange(value, "pch")}
-                    inputChange={(e) => this.inputChange(e.target.value, "cex")}
-                    onBlur={(e) => this.blurChange(e.target.value, "cex")}
-                  />
-                  <SingleCheckbox
-                    labelName="染色体密度图"
-                    checkedName="显示"
-                    checked={draw_density}
-                    labelNameStyle={{
-                      marginRight: 18,
-                      paddingLeft: 0,
-                    }}
-                    singleBoxStyle={{
-                      marginTop: 10,
-                      marginBottom: 25,
-                    }}
-                    checkedChange={(e) =>
-                      this.selectChange(e.target.checked, "draw_density")
-                    }
-                  />
+                  <div
+                    className={`isShow ${
+                      plot_type === "density" ? "hide" : ""
+                    }`}
+                  >
+                    <SelectIconColumnStyle
+                      value={color_name}
+                      labelName="图表颜色"
+                      colorsArr={chartColorsArr}
+                      selectChartChange={(value) =>
+                        this.selectChange(value, "color_name")
+                      }
+                      selectBoxStyle={{
+                        marginTop: 0,
+                        paddingLeft: 5,
+                        marginBottom: 24,
+                      }}
+                      selectStyle={{
+                        width: 210,
+                        marginLeft: 16,
+                      }}
+                      labelNameStyle={{
+                        marginRight: 30,
+                      }}
+                    />
+                  </div>
+
+                  <div
+                    className={`isShow ${
+                      plot_type === "density" ? "hide" : ""
+                    }`}
+                  >
+                    <SelectInputComponent
+                      selectValue={pch}
+                      inputValue={cex}
+                      labelName="散点样式"
+                      placeholder="取值范围[0,5]"
+                      selectArr={markersArr}
+                      selectInputBox={{
+                        paddingLeft: 5,
+                        marginBottom: 25,
+                      }}
+                      labelNameStyle={{
+                        marginRight: 15,
+                      }}
+                      selectStyle={{
+                        width: 95,
+                      }}
+                      inputStyle={{
+                        width: 102,
+                      }}
+                      selectChange={(value) => this.selectChange(value, "pch")}
+                      inputChange={(e) =>
+                        this.inputChange(e.target.value, "cex")
+                      }
+                      onBlur={(e) => this.blurChange(e.target.value, "cex")}
+                    />
+                  </div>
+                  <div
+                    className={`isShow ${
+                      plot_type === "density" ? "hide" : ""
+                    }`}
+                  >
+                    <SingleCheckbox
+                      labelName="染色体密度图"
+                      checkedName="显示"
+                      checked={draw_density}
+                      labelNameStyle={{
+                        marginRight: 18,
+                        paddingLeft: 0,
+                      }}
+                      singleBoxStyle={{
+                        marginTop: 10,
+                        marginBottom: 25,
+                      }}
+                      checkedChange={(e) =>
+                        this.selectChange(e.target.checked, "draw_density")
+                      }
+                    />
+                  </div>
                   <div className={`isShow ${draw_density ? "" : "hide"}`}>
+                    <div
+                      className={`isShow ${
+                        plot_type === "density" ? "hide" : ""
+                      }`}
+                    >
+                      <SelectIconColumnStyle
+                        value={chr_density_color}
+                        labelName="密度图颜色"
+                        colorsArr={gradientColor_second}
+                        selectChartChange={(value) =>
+                          this.selectChange(value, "chr_density_color")
+                        }
+                        selectBoxStyle={{
+                          marginTop: 10,
+                          paddingLeft: 5,
+                          marginBottom: 24,
+                        }}
+                        selectStyle={{
+                          width: 210,
+                          marginLeft: 12,
+                        }}
+                        labelNameStyle={{
+                          marginRight: 20,
+                        }}
+                      />
+                      <InputAddonComponent
+                        labelName="窗口大小"
+                        value={window_size}
+                        inputAddonStyle={{
+                          paddingLeft: 5,
+                          marginTop: 10,
+                          marginBottom: 20,
+                        }}
+                        inputStyle={{
+                          width: 210,
+                          marginLeft: 2,
+                        }}
+                        labelNameStyle={{
+                          marginRight: 15,
+                          display: "block",
+                          width: 86,
+                        }}
+                        placeholder="取值范围[50000-10000000],默认值1000000"
+                        onChange={(e) =>
+                          this.inputChange(e.target.value, "window_size")
+                        }
+                        onBlur={(e) =>
+                          this.blurChange(e.target.value, "window_size")
+                        }
+                      />
+                    </div>
+                  </div>
+                  <div
+                    className={`isShow ${
+                      plot_type === "density" ? "" : "hide"
+                    }`}
+                  >
                     <SelectIconColumnStyle
                       value={chr_density_color}
                       labelName="密度图颜色"
@@ -1033,27 +1111,33 @@ export default class ManhattanPlot extends Component {
                       }
                     />
                   </div>
-                  <RadioWordwrap
-                    value={LOG10}
-                    labelName="数据处理"
-                    tooltipStatus={true}
-                    title="第四列数据若不在0-1范围内,log数据处理将不生效"
-                    radioArr={LOG10Arr}
-                    radioStyle={{
-                      paddingLeft: 5,
-                      marginTop: 0,
-                      marginBottom: 15,
-                    }}
-                    radioGroupSubStyle={{
-                      marginBottom: 10,
-                    }}
-                    labelNameStyle={{
-                      display: "block",
-                      width: 86,
-                      marginRight: 20,
-                    }}
-                    radioChange={(value) => this.selectChange(value, "LOG10")}
-                  />
+                  <div
+                    className={`isShow ${
+                      plot_type === "density" ? "hide" : ""
+                    }`}
+                  >
+                    <RadioWordwrap
+                      value={LOG10}
+                      labelName="数据处理"
+                      tooltipStatus={true}
+                      title="第四列数据若不在0-1范围内,log数据处理将不生效"
+                      radioArr={LOG10Arr}
+                      radioStyle={{
+                        paddingLeft: 5,
+                        marginTop: 0,
+                        marginBottom: 15,
+                      }}
+                      radioGroupSubStyle={{
+                        marginBottom: 10,
+                      }}
+                      labelNameStyle={{
+                        display: "block",
+                        width: 86,
+                        marginRight: 20,
+                      }}
+                      radioChange={(value) => this.selectChange(value, "LOG10")}
+                    />
+                  </div>
                 </Panel>
 
                 <Panel
@@ -1083,7 +1167,9 @@ export default class ManhattanPlot extends Component {
                     阈值线
                   </div>
                   <InputAddComponent
-                    labelName="添加阈值"
+                    labelName="阈值"
+                    tooltipHintStatus={true}
+                    title="最多支持添加5条阈值线"
                     value={thresholdDetails}
                     plusStatus={true}
                     inputAddonStyle={{
@@ -1108,17 +1194,17 @@ export default class ManhattanPlot extends Component {
                   />
                   <BlankComponent
                     labelName="阈值线"
-                    tooltipStatus={true}
-                    title="最多支持添加5条阈值线"
+                    // tooltipStatus={true}
+                    // title="最多支持添加5条阈值线"
                     labelNameStyle={{
-                      marginRight: 42,
+                      marginRight: 62,
                     }}
                     blackArr={threshold}
                     deleteClick={(index) => this.deleteClick(index)}
                   />
                   <CustomColorComponent
                     colorBg={threshold_col}
-                    labelName="密度图边框色"
+                    labelName="颜色"
                     colorClass="manhattan-threshold-color"
                     customColorStyle={{
                       marginTop: 25,
@@ -1207,7 +1293,7 @@ export default class ManhattanPlot extends Component {
                     <SelectInputComponent
                       selectValue={signal_pch}
                       inputValue={signal_cex}
-                      labelName="形状大小"
+                      labelName="散点样式"
                       placeholder="取值范围[1,5]"
                       selectArr={markersArr}
                       selectInputBox={{
@@ -1235,7 +1321,7 @@ export default class ManhattanPlot extends Component {
                     />
                     <CustomColorComponent
                       colorBg={signal_col}
-                      labelName="密度图边框色"
+                      labelName="颜色"
                       colorClass="manhattan-signal_col-color"
                       customColorStyle={{
                         marginTop: 25,
@@ -1372,7 +1458,7 @@ export default class ManhattanPlot extends Component {
                   <SelectInputComponent
                     selectValue={highlight_pch}
                     inputValue={highlight_cex}
-                    labelName="形状大小"
+                    labelName="散点样式"
                     placeholder="取值范围[0.5,5]"
                     selectArr={markersArr}
                     selectInputBox={{
@@ -1465,7 +1551,7 @@ export default class ManhattanPlot extends Component {
                     />
                     <CustomColorComponent
                       colorBg={highlight_text_col}
-                      labelName="颜色"
+                      labelName="名称颜色"
                       colorClass="manhattan-highlight_text_col-color"
                       customColorStyle={{
                         marginTop: 25,
@@ -1609,7 +1695,7 @@ export default class ManhattanPlot extends Component {
                     }}
                     placeholder="请输入图表的主标题"
                     onChange={(e) =>
-                      this.inputChange(e.target.value, "main_title")
+                      this.inputChange(e.target.value, "y_title")
                     }
                   />
                   <InputAddonComponent

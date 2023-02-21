@@ -7,7 +7,7 @@ import {
   CollapseContainer,
   AdjustmentContainer,
   PanelList,
-  PanelContainer
+  PanelContainer,
 } from "../common/plotCommon/AdjustmentContainer";
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
 import {
@@ -17,7 +17,8 @@ import {
   ChartColorSelect,
   ChartSelectPlot,
   getTokenFn,
-  downloadImgTableOtherArr
+  downloadImgTableOtherArr,
+  InputAddonComponent,
 } from "../common/analysisCommon/FormComponent";
 import {
   removeColPickMethod,
@@ -25,12 +26,12 @@ import {
   font_list_image,
   setItem,
   getItem,
-  removeItem
+  removeItem,
 } from "../../utils/tableMethods";
 import {
   handleFetchPostJson,
   handleFetchGet,
-  handleFetchPut
+  handleFetchPut,
 } from "../../request/request";
 import cloudApi from "../../fetch/newCloudPlot";
 import $ from "jquery";
@@ -44,7 +45,10 @@ const color_backup = {
   fourth_color: "JAMA",
   fifth_color: "report",
   sixth_color: "DEF",
-  seventh_color: "NPG"
+  seventh_color: "NPG",
+};
+const blurValueObj = {
+  box_width: 0.8,
 };
 
 class SignificanceBoxPlot extends Component {
@@ -64,21 +68,23 @@ class SignificanceBoxPlot extends Component {
       data2: [],
       plot_file_path2: "",
       activeKey: [],
+
+      box_width: 0.8,
       chartParam: {
         color_tip: "seventh_color",
-        color: "NPG"
+        color: "NPG",
       },
       xaxisParam: {
         x_text_font: "sans",
         x_text_size: "12",
         x_text_color: "#000000",
-        x_text_rotate: "0"
+        x_text_rotate: "0",
       },
       yaxisParam: {
         y_text_font: "sans",
         y_text_size: "12",
         y_text_color: "#000000",
-        y_text_rotate: "0"
+        y_text_rotate: "0",
       },
       legendParam: {
         legend_title: "",
@@ -87,14 +93,14 @@ class SignificanceBoxPlot extends Component {
         legend_title_color: "#000000",
         legend_text_font: "sans",
         legend_text_size: "12",
-        legend_text_color: "#000000"
+        legend_text_color: "#000000",
       },
       panelParam: {
         strip_title_font: "sans",
         strip_title_size: "12",
-        strip_title_color: "#000000"
+        strip_title_color: "#000000",
       },
-      chartOpen: false
+      chartOpen: false,
     };
   }
 
@@ -102,7 +108,7 @@ class SignificanceBoxPlot extends Component {
     if (getItem("SignificanceBoxPlot")) {
       this.setState({
         updateState: 2,
-        ...getItem("SignificanceBoxPlot")
+        ...getItem("SignificanceBoxPlot"),
       });
     } else {
       if (this.props.location.state) {
@@ -114,7 +120,7 @@ class SignificanceBoxPlot extends Component {
     }
   }
 
-  previewData = project_id => {
+  previewData = (project_id) => {
     let { chartParam, xaxisParam, yaxisParam, legendParam, panelParam } =
       this.state;
     let param = {
@@ -122,9 +128,9 @@ class SignificanceBoxPlot extends Component {
       xaxisParam: xaxisParam,
       yaxisParam: yaxisParam,
       legendParam: legendParam,
-      panelParam: panelParam
+      panelParam: panelParam,
     };
-    handleFetchGet(`${cloudApi.SigBoxplot}/${project_id}`).then(res => {
+    handleFetchGet(`${cloudApi.SigBoxplot}/${project_id}`).then((res) => {
       if (res.data.code === 2000) {
         let resource = res.data;
         let plot_file_path = resource.data_file.path,
@@ -161,7 +167,7 @@ class SignificanceBoxPlot extends Component {
             updateState: 2,
             tab: 1,
             chartOpen: true,
-            project_id: project_id
+            project_id: project_id,
           },
           () => {
             this.saveArg();
@@ -177,7 +183,7 @@ class SignificanceBoxPlot extends Component {
   }
 
   sampleFn = () => {
-    handleFetchGet(cloudApi.SigBoxplot).then(res => {
+    handleFetchGet(cloudApi.SigBoxplot).then((res) => {
       if (res.data.code === 2000) {
         const data = res.data.data,
           group_data = res.data.group;
@@ -202,15 +208,15 @@ class SignificanceBoxPlot extends Component {
             res.data.sample_data.png.preview +
             "?random=" +
             new Date().toUTCString(),
-          download_obj: download_obj
+          download_obj: download_obj,
         });
       }
     });
   };
 
-  tabFn = index => {
+  tabFn = (index) => {
     this.setState({
-      tab: index
+      tab: index,
     });
   };
 
@@ -240,11 +246,11 @@ class SignificanceBoxPlot extends Component {
         param[key] = "#" + args[1];
         this.forceUpdate();
         $(val).colpickHide();
-      }
+      },
     });
   };
 
-  paramsFn = submit => {
+  paramsFn = (submit) => {
     const params = {};
     const {
       chartParam,
@@ -254,7 +260,7 @@ class SignificanceBoxPlot extends Component {
       panelParam,
       plot_file_path,
       plot_file_path2,
-      project_id
+      project_id,
     } = this.state;
     params.plot_param = Object.assign(
       {},
@@ -292,21 +298,21 @@ class SignificanceBoxPlot extends Component {
       project_path: stateValue.project_path,
       download_obj: stateValue.download_obj,
       tab: stateValue.tab,
-      chartOpen: stateValue.chartOpen
+      chartOpen: stateValue.chartOpen,
     };
     setItem("SignificanceBoxPlot", plotparams);
   };
 
   submitImg = () => {
     this.setState({
-      submitState: 2
+      submitState: 2,
     });
     handleFetchPostJson(cloudApi.SigBoxplot, this.paramsFn(true))
-      .then(res => {
+      .then((res) => {
         if (res.data.code !== 2000) {
           this.setState({
             submitState: 0,
-            updateState: 0
+            updateState: 0,
           });
           message.warning(res.data.message);
         } else {
@@ -327,7 +333,7 @@ class SignificanceBoxPlot extends Component {
               submitState: 1,
               updateState: 2,
               download_obj: download_obj,
-              project_id: res.data.project_id
+              project_id: res.data.project_id,
             },
             () => {
               this.saveArg();
@@ -338,7 +344,7 @@ class SignificanceBoxPlot extends Component {
       .catch(() => {
         this.setState({
           submitState: 0,
-          updateState: 0
+          updateState: 0,
         });
       });
   };
@@ -349,12 +355,12 @@ class SignificanceBoxPlot extends Component {
     }
     this.setState({
       updateState: 1,
-      updateTxt: "更新中..."
+      updateTxt: "更新中...",
     });
-    handleFetchPut(cloudApi.SigBoxplot, this.paramsFn(false)).then(res => {
+    handleFetchPut(cloudApi.SigBoxplot, this.paramsFn(false)).then((res) => {
       this.setState({
         updateState: 2,
-        updateTxt: "更新绘图"
+        updateTxt: "更新绘图",
       });
       if (res.data.code === 2000) {
         message.success("更新成功");
@@ -369,7 +375,7 @@ class SignificanceBoxPlot extends Component {
               res.data.plot_data.png.preview +
               "?random=" +
               new Date().toUTCString(),
-            download_obj: download_obj
+            download_obj: download_obj,
           },
           () => {
             this.saveArg();
@@ -381,7 +387,7 @@ class SignificanceBoxPlot extends Component {
     });
   };
 
-  downloadButton = value => {
+  downloadButton = (value) => {
     window.location.href = this.state.download_obj[value];
   };
 
@@ -394,20 +400,38 @@ class SignificanceBoxPlot extends Component {
         submitState: 0,
         [`data${number}`]: obj.data,
         [`columns${number}`]: obj.columns,
-        [`plot_file_path${number}`]: obj.file_save_path
+        [`plot_file_path${number}`]: obj.file_save_path,
       });
     }
   };
 
-  collapseChange = value => {
+  collapseChange = (value) => {
     this.setState(
       {
-        activeKey: value
+        activeKey: value,
       },
       () => {
         this.colorSelectWrap();
       }
     );
+  };
+
+  inputChange = (value, name) => {
+    this.setState({
+      [name]: value,
+    });
+  };
+
+  blurChange = (value, key) => {
+    if (key === "box_width") {
+      console.log(value);
+      if (value > 2 || value <= 0) {
+        value = 0.8;
+      }
+    }
+    this.setState({
+      [key]: value,
+    });
   };
 
   render() {
@@ -421,6 +445,7 @@ class SignificanceBoxPlot extends Component {
       columns2,
       data2,
       plot_file_path2,
+      box_width,
       chartParam,
       xaxisParam,
       yaxisParam,
@@ -429,7 +454,7 @@ class SignificanceBoxPlot extends Component {
       chartOpen,
       updateState,
       updateTxt,
-      activeKey
+      activeKey,
     } = this.state;
     const panelState = getTokenFn() !== null && chartOpen ? false : true;
 
@@ -471,7 +496,7 @@ class SignificanceBoxPlot extends Component {
               <CollapseContainer
                 {...{
                   collapseChange: this.collapseChange,
-                  activeKey: activeKey
+                  activeKey: activeKey,
                 }}
               >
                 {PanelContainer(
@@ -486,7 +511,36 @@ class SignificanceBoxPlot extends Component {
                         param_name: "chartParam",
                         name: "color_tip",
                         formValueChange: this.formValueChange,
-                        selectList: colorsList
+                        selectList: colorsList,
+                      }}
+                    />
+                    <InputAddonComponent
+                      {...{
+                        labelName: "面板宽度",
+                        type: "number",
+                        min: 0.01,
+                        max: 2.0,
+                        step: 0.01,
+                        value: box_width,
+                        placeholder: "默认值为0.8,取值范围[0.01,2]",
+                        inputAddonStyle: {
+                          paddingLeft: 0,
+                          marginTop: 20,
+                        },
+                        inputStyle: {
+                          width: 230,
+                          marginLeft: 2,
+                        },
+                        labelNameStyle: {
+                          marginRight: 5,
+                          display: "block",
+                          color: "#666666",
+                          width: 86,
+                        },
+                        onChange: (e) =>
+                          this.inputChange(e.target.value, "box_width"),
+                        onBlur: (e) =>
+                          this.blurChange(e.target.value, "box_width"),
                       }}
                     />
                   </PanelList>
@@ -507,7 +561,7 @@ class SignificanceBoxPlot extends Component {
                         formValueChange: this.formValueChange,
                         classType: "xaxis-text-color",
                         color_key: "x_text_color",
-                        font_list: font_list_image
+                        font_list: font_list_image,
                       }}
                     />
                     <ChartSelectPlot
@@ -518,7 +572,7 @@ class SignificanceBoxPlot extends Component {
                         formValueChange: this.formValueChange,
                         selectArr: ["0", "30", "45", "60", "90"],
                         element_name: "角度",
-                        style: { paddingTop: 0 }
+                        style: { paddingTop: 0 },
                       }}
                     />
                   </PanelList>
@@ -539,7 +593,7 @@ class SignificanceBoxPlot extends Component {
                         formValueChange: this.formValueChange,
                         classType: "yaxis-text-color",
                         color_key: "y_text_color",
-                        font_list: font_list_image
+                        font_list: font_list_image,
                       }}
                     />
                     <ChartSelectPlot
@@ -550,7 +604,7 @@ class SignificanceBoxPlot extends Component {
                         formValueChange: this.formValueChange,
                         selectArr: ["0", "30", "45", "60", "90"],
                         element_name: "角度",
-                        style: { paddingTop: 0 }
+                        style: { paddingTop: 0 },
                       }}
                     />
                   </PanelList>
@@ -572,7 +626,7 @@ class SignificanceBoxPlot extends Component {
                         formValueChange: this.formValueChange,
                         classType: "legend-color",
                         color_key: "legend_title_color",
-                        font_list: font_list_image
+                        font_list: font_list_image,
                       }}
                     />
                     <TagStyleComponent
@@ -584,7 +638,7 @@ class SignificanceBoxPlot extends Component {
                         formValueChange: this.formValueChange,
                         classType: "legend-text-color",
                         color_key: "legend_text_color",
-                        font_list: font_list_image
+                        font_list: font_list_image,
                       }}
                     />
                   </PanelList>
@@ -605,7 +659,7 @@ class SignificanceBoxPlot extends Component {
                         formValueChange: this.formValueChange,
                         classType: "panel-text-color",
                         color_key: "strip_title_color",
-                        font_list: font_list_image
+                        font_list: font_list_image,
                       }}
                     />
                   </PanelList>

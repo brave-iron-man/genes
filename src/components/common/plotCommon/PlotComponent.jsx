@@ -4583,6 +4583,7 @@ class InputAddComponent extends Component {
       title,
       placement,
       tooltipStatus,
+      tooltipHintStatus,
       plusStatus,
       onPlusClick,
       disabled,
@@ -4604,6 +4605,18 @@ class InputAddComponent extends Component {
           {tooltipStatus ? (
             <Tooltip title={title} placement={placement || "top"}>
               <Icon type="info-circle" className="spe-label-icon" />
+            </Tooltip>
+          ) : (
+            ""
+          )}
+          {tooltipHintStatus ? (
+            <Tooltip title={title} placement={placement || "top"}>
+              <span>
+                <IconFontSymbol
+                  icon="icon-hint"
+                  style={{ paddingLeft: 5, paddingTop: 5, fontSize: 20 }}
+                />
+              </span>
             </Tooltip>
           ) : (
             ""
