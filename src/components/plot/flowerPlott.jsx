@@ -32,6 +32,7 @@ import {
   discreteColorsCollection,
   SelectComponent,
   SelectBgComponent,
+  SingleCheckbox,
 } from "../common/plotCommon/PlotComponent";
 import {
   InputAddonComponent,
@@ -57,19 +58,19 @@ const collapseChangeArr = [
     classColor: "main_title_color",
   },
   {
-    type: "XSet",
-    id: "#chartSet-xset-color",
-    classColor: "x_text_color",
+    type: "labelSet",
+    id: "#chartSet-labelSet-class-color",
+    classColor: "class_color",
   },
   {
-    type: "YSet",
-    id: "#chartSet-y-title-color",
-    classColor: "y_title_color",
+    type: "labelSet",
+    id: "#chartSet-label-number-color",
+    classColor: "number_color",
   },
   {
-    type: "YSet",
-    id: "#chartSet-yset-color",
-    classColor: "y_text_color",
+    type: "labelSet",
+    id: "#chartSet-label-center-color1",
+    classColor: "center_color1",
   },
 ];
 
@@ -165,6 +166,10 @@ export default class VariWidthBarplot extends Component {
     y_text_font: "Arial",
     y_title_color: "#333333",
     y_text_color: "#000000",
+
+    show_node_label: true,
+    show_number_label: true,
+    show_center_label: true,
   };
 
   componentDidMount() {
@@ -329,7 +334,7 @@ export default class VariWidthBarplot extends Component {
   //   };
 
   //flower绘图
-  drawFlower = (type) => {
+  drawFlower = () => {
     let {
       width,
       height,
@@ -347,7 +352,6 @@ export default class VariWidthBarplot extends Component {
     console.log(width, height);
 
     if (!flower_data.length) return;
-
     let svg = d3
       .select("#flower-container")
       .append("svg")
@@ -364,9 +368,10 @@ export default class VariWidthBarplot extends Component {
     let g = svg
       .append("g")
       .attr("class", "g-flower")
-      .attr("transform", `translate(${width / 2}, ${height / 2 + 20})`);
+      .attr("transform", `translate(${width / 2}, ${height / 2 + 20})`); //g-flower位置
 
     this.flowerUpdate();
+
     svg
       .append("g")
       .attr("class", "circle")
@@ -374,32 +379,33 @@ export default class VariWidthBarplot extends Component {
       .append("circle")
       .transition()
       .duration(1000)
-      .ease(d3.easeLinear)
-      .attr("r", Math.ceil(width / 38))
-      .attr("fill", center_color)
-      .attr("fill-opacity", opacity)
-      .attr("stroke", center_color)
-      .attr("visibility", labelSelect[2].checked ? "visible" : "hidden")
-      .attr("stroke-opacity", 0.8);
+      .ease(d3.easeLinear);
+    // .attr("r", Math.ceil(width / 38))
+    // .attr("fill", center_color)
+    // .attr("fill-opacity", opacity)
+    // .attr("stroke", center_color)
+    // .attr("visibility", labelSelect[2].checked ? "visible" : "hidden")
+    // .attr("stroke-opacity", 0.8);
 
-    d3.select(".circle")
-      .append("text")
-      .text(flower_center)
-      .transition()
-      .duration(1000)
-      .ease(d3.easeLinear)
-      .attr("font-size", center_size)
-      .attr("font-family", center_family)
-      .attr("fill", center_color1)
-      .attr("visibility", labelSelect[2].checked ? "visible" : "hidden")
-      .attr("text-anchor", "middle")
-      .attr("dominant-baseline", "middle")
-      .attr("dy", 3);
+    // d3.select(".circle")
+    //   .append("text")
+    //   .text(flower_center)
+    //   .transition()
+    //   .duration(1000)
+    //   .ease(d3.easeLinear)
+    //   .attr("font-size", center_size)
+    //   .attr("font-family", center_family)
+    //   .attr("fill", center_color1)
+    //   .attr("visibility", labelSelect[2].checked ? "visible" : "hidden")
+    //   .attr("text-anchor", "middle")
+    //   .attr("dominant-baseline", "middle")
+    //   .attr("dy", 3);
 
-    this.mouseFn();
+    // this.mouseFn();
   };
 
   flowerUpdate = () => {};
+
   mouseFn = () => {};
 
   sliderChange = (value) => {
@@ -584,22 +590,21 @@ export default class VariWidthBarplot extends Component {
       main_title_size,
       main_title,
 
-      x_title,
-      x_title_font,
-      x_title_size,
-      x_text_size,
-      x_text_font,
-      x_title_color,
-      x_text_color,
-      x_text_rotate,
+      class_size,
+      class_family,
+      class_color,
 
-      y_title,
-      y_title_font,
-      y_title_size,
-      y_text_size,
-      y_text_font,
-      y_title_color,
-      y_text_color,
+      number_size,
+      number_family,
+      number_color,
+
+      center_size,
+      center_family,
+      center_color1,
+
+      show_node_label,
+      show_number_label,
+      show_center_label,
     } = this.state;
     return (
       <div className="plot">
@@ -613,7 +618,7 @@ export default class VariWidthBarplot extends Component {
               downloadButton={this.downloadButton}
             />
             <div
-              id="#flower-container"
+              id="flower-container"
               style={{
                 position: "relative",
                 height: "calc(100% - 118px)",
@@ -749,7 +754,7 @@ export default class VariWidthBarplot extends Component {
                     labelName="标题"
                     value={main_title}
                     inputAddonStyle={{
-                      paddingLeft: 15,
+                      paddingLeft: 5,
                       marginTop: 5,
                       marginBottom: 24,
                     }}
@@ -783,11 +788,11 @@ export default class VariWidthBarplot extends Component {
                       marginTop: 20,
                     }}
                     labelNameOtherStyle={{
-                      paddingLeft: 20,
+                      paddingLeft: 10,
                       paddingTop: 4,
                       display: "block",
                       width: 70,
-                      marginRight: 20,
+                      marginRight: 10,
                       marginLeft: -5,
                     }}
                     selectFontStyle={{
@@ -806,7 +811,7 @@ export default class VariWidthBarplot extends Component {
                     colorClass="chartSet-main-title-color"
                     customColorStyle={{
                       marginTop: 20,
-                      paddingLeft: 15,
+                      paddingLeft: 5,
                       marginBottom: 5,
                     }}
                     labelNameStyle={{
@@ -823,16 +828,242 @@ export default class VariWidthBarplot extends Component {
                 </Panel>
                 <Panel
                   className="header-new-location-set"
-                  key="XSet"
+                  key="labelSet"
                   forceRender={true}
                   header={
-                    <TooltipComponent content="X轴设置" status={updateState} />
+                    <TooltipComponent content="标签设置" status={updateState} />
                   }
                   //   disabled={storageFn("token") && updateState ? false : true}
                   style={{
                     paddingTop: 0,
                   }}
-                ></Panel>
+                >
+                  <SingleCheckbox
+                    labelName="显示类别设置"
+                    checkedName="显示"
+                    checked={show_node_label}
+                    labelNameStyle={{
+                      marginRight: 20,
+                    }}
+                    singleBoxStyle={{
+                      marginTop: 10,
+                      marginBottom: 15,
+                    }}
+                    checkedChange={(e) =>
+                      this.selectChange(e.target.checked, "show_node_label")
+                    }
+                  />
+                  <div
+                    style={{
+                      borderBottom: "1px solid rgba(0,0,0,0.1)",
+                    }}
+                    className={`${
+                      show_node_label ? "duffvenn-label-border" : " hide"
+                    }`}
+                  >
+                    <FontSizeComponent
+                      labeltitle="字体"
+                      sizeValue={class_size}
+                      familyValue={class_family}
+                      familyArr={font_list}
+                      sizeArr={fontSizeStaticArr}
+                      selectChange={(value, type) => {
+                        let font =
+                          type === "size" ? "class_size" : "class_family";
+                        this.selectChange(value, font, "labelSet");
+                      }}
+                      fontStyle={{
+                        paddingLeft: 0,
+                        marginTop: 20,
+                      }}
+                      labelNameOtherStyle={{
+                        paddingLeft: 10,
+                        paddingTop: 4,
+                        display: "block",
+                        width: 70,
+                        marginRight: 10,
+                        marginLeft: -5,
+                      }}
+                      selectFontStyle={{
+                        marginLeft: 20,
+                        width: 135,
+                        marginRight: 10,
+                        marginBottom: 0,
+                      }}
+                      selectSizeStyle={{
+                        width: 65,
+                      }}
+                    />
+                    <CustomColorComponent
+                      colorBg={class_color}
+                      labelName="颜色"
+                      colorClass="chartSet-labelSet-class-color"
+                      customColorStyle={{
+                        marginTop: 20,
+                        paddingLeft: 0,
+                        marginBottom: 20,
+                      }}
+                      labelNameStyle={{
+                        display: "block",
+                        width: 86,
+                        marginRight: 5,
+                        padding: 5,
+                      }}
+                      customTemplatStyle={{
+                        width: 210,
+                        marginLeft: 6,
+                        background: "#fff",
+                      }}
+                    />
+                  </div>
+                  <SingleCheckbox
+                    labelName="显示数值标签"
+                    checkedName="显示"
+                    checked={show_number_label}
+                    labelNameStyle={{
+                      marginRight: 20,
+                    }}
+                    singleBoxStyle={{
+                      marginTop: 20,
+                      marginBottom: 15,
+                    }}
+                    checkedChange={(e) =>
+                      this.selectChange(e.target.checked, "show_number_label")
+                    }
+                  />
+                  <div
+                    style={{
+                      borderBottom: "1px solid rgba(0,0,0,0.1)",
+                    }}
+                    className={`${show_number_label ? "" : " hide"}`}
+                  >
+                    <FontSizeComponent
+                      labeltitle="字体"
+                      sizeValue={number_size}
+                      familyValue={number_family}
+                      familyArr={font_list}
+                      sizeArr={fontSizeStaticArr}
+                      selectChange={(value, type) => {
+                        let font =
+                          type === "size" ? "number_size" : "number_family";
+                        this.selectChange(value, font, "labelSet");
+                      }}
+                      fontStyle={{
+                        paddingLeft: 0,
+                        marginTop: 20,
+                      }}
+                      labelNameOtherStyle={{
+                        paddingLeft: 10,
+                        paddingTop: 4,
+                        display: "block",
+                        width: 70,
+                        marginRight: 10,
+                        marginLeft: -5,
+                      }}
+                      selectFontStyle={{
+                        marginLeft: 20,
+                        width: 135,
+                        marginRight: 10,
+                        marginBottom: 0,
+                      }}
+                      selectSizeStyle={{
+                        width: 65,
+                      }}
+                    />
+                    <CustomColorComponent
+                      colorBg={number_color}
+                      labelName="颜色"
+                      colorClass="chartSet-label-number-color"
+                      customColorStyle={{
+                        marginTop: 20,
+                        paddingLeft: 0,
+                        marginBottom: 20,
+                      }}
+                      labelNameStyle={{
+                        display: "block",
+                        width: 86,
+                        marginRight: 5,
+                        padding: 5,
+                      }}
+                      customTemplatStyle={{
+                        width: 210,
+                        marginLeft: 6,
+                        background: "#fff",
+                      }}
+                    />
+                  </div>
+                  <SingleCheckbox
+                    labelName="显示中心标签"
+                    checkedName="显示"
+                    checked={show_center_label}
+                    labelNameStyle={{
+                      marginRight: 20,
+                    }}
+                    singleBoxStyle={{
+                      marginTop: 20,
+                      marginBottom: 15,
+                    }}
+                    checkedChange={(e) =>
+                      this.selectChange(e.target.checked, "show_center_label")
+                    }
+                  />
+                  <div className={`${show_center_label ? "" : " hide"}`}>
+                    <FontSizeComponent
+                      labeltitle="字体"
+                      sizeValue={center_size}
+                      familyValue={center_family}
+                      familyArr={font_list}
+                      sizeArr={fontSizeStaticArr}
+                      selectChange={(value, type) => {
+                        let font =
+                          type === "size" ? "center_size" : "center_family";
+                        this.selectChange(value, font, "labelSet");
+                      }}
+                      fontStyle={{
+                        paddingLeft: 0,
+                        marginTop: 20,
+                      }}
+                      labelNameOtherStyle={{
+                        paddingLeft: 10,
+                        paddingTop: 4,
+                        display: "block",
+                        width: 70,
+                        marginRight: 10,
+                        marginLeft: -5,
+                      }}
+                      selectFontStyle={{
+                        marginLeft: 20,
+                        width: 135,
+                        marginRight: 10,
+                        marginBottom: 0,
+                      }}
+                      selectSizeStyle={{
+                        width: 65,
+                      }}
+                    />
+                    <CustomColorComponent
+                      colorBg={center_color1}
+                      labelName="颜色"
+                      colorClass="chartSet-label-center-color1"
+                      customColorStyle={{
+                        marginTop: 20,
+                        paddingLeft: 0,
+                        marginBottom: 20,
+                      }}
+                      labelNameStyle={{
+                        display: "block",
+                        width: 86,
+                        marginRight: 5,
+                        padding: 5,
+                      }}
+                      customTemplatStyle={{
+                        width: 210,
+                        marginLeft: 6,
+                        background: "#fff",
+                      }}
+                    />
+                  </div>
+                </Panel>
               </Collapse>
             </AdjustmentContainer>
           </div>

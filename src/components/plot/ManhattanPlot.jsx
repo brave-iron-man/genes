@@ -177,6 +177,7 @@ const stateObj = {
   add_method: "text",
   highlightDetails: "", //不需要传
   highlight: [],
+  highlight_str: "",
   highlight_cex: 2,
   highlight_pch: "scatter",
   highlight_col: "#FF0000",
@@ -395,6 +396,7 @@ export default class ManhattanPlot extends Component {
               },
               ...data.param_data,
               highlight: highlightArr,
+              highlight_str: data.param_data.highlight_str,
               columns: dataObj.columns,
               dataSource: dataObj.data,
               plot_file_path: data.data.path,
@@ -733,6 +735,7 @@ export default class ManhattanPlot extends Component {
       signal_pch,
       add_method,
       highlight,
+      highlight_str,
       highlightDetails,
       highlight_cex,
       highlight_pch,
@@ -747,6 +750,8 @@ export default class ManhattanPlot extends Component {
       y_title_fontsize,
       axislabel_fontsize,
     } = this.state;
+
+    console.log(highlight_str);
 
     const uploadProps = {
       showUploadList: false,
@@ -973,10 +978,10 @@ export default class ManhattanPlot extends Component {
                         marginRight: 15,
                       }}
                       selectStyle={{
-                        width: 95,
+                        width: 75,
                       }}
                       inputStyle={{
-                        width: 102,
+                        width: 122,
                       }}
                       selectChange={(value) => this.selectChange(value, "pch")}
                       inputChange={(e) =>
@@ -1302,10 +1307,10 @@ export default class ManhattanPlot extends Component {
                         marginRight: 15,
                       }}
                       selectStyle={{
-                        width: 95,
+                        width: 75,
                       }}
                       inputStyle={{
-                        width: 102,
+                        width: 122,
                       }}
                       selectChange={(value) =>
                         this.selectChange(value, "signal_pch")
@@ -1441,7 +1446,8 @@ export default class ManhattanPlot extends Component {
                       </div>
                       <div>
                         <Input
-                          value={highlight}
+                          // value={highlight}
+                          value={highlight_str}
                           disabled={true}
                           style={{
                             width: "210px",
@@ -1469,10 +1475,10 @@ export default class ManhattanPlot extends Component {
                       marginRight: 15,
                     }}
                     selectStyle={{
-                      width: 95,
+                      width: 75,
                     }}
                     inputStyle={{
-                      width: 102,
+                      width: 122,
                     }}
                     selectChange={(value) =>
                       this.selectChange(value, "highlight_pch")
