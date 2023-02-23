@@ -324,7 +324,7 @@ export default class ManhattanPlot extends Component {
 
   // 更新;
   updateFn = () => {
-    const { project_id, loading, highlight, threshold } = this.state;
+    const { project_id, loading, highlight_str, threshold } = this.state;
     if (!project_id || loading) return;
     let params = this.saveArg();
 
@@ -336,7 +336,7 @@ export default class ManhattanPlot extends Component {
       project_id: project_id,
       plot_param: {
         ...params,
-        highlight: highlight.toString(),
+        highlight: highlight_str,
         threshold: threshold.map(Number),
       },
     })
@@ -788,10 +788,10 @@ export default class ManhattanPlot extends Component {
                 handleFetchPostJson("plot/uploadlocal/", formData)
                   .then((res) => {
                     if (res.data.code === 2000) {
-                      let highlight = this.state.highlight;
-                      highlight = res.data.file_save_path;
+                      let highlight_str = this.state.highlight_str;
+                      highlight_str = res.data.file_save_path;
                       this.setState({
-                        highlight,
+                        highlight_str,
                       });
                       message.success("文件上传成功");
                     } else {
