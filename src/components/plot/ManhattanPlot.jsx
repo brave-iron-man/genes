@@ -386,10 +386,15 @@ export default class ManhattanPlot extends Component {
           const dataObj = columnsData(data.data);
           let highlightStr = data.param_data.highlight;
           let highlightArr;
-          if (highlightStr !== "") {
-            highlightArr = highlightStr.split(",");
-          } else {
-            highlightArr = [];
+          console.log(data.param_data.add_method);
+          if (data.param_data.add_method === "text") {
+            if (highlightStr !== "") {
+              highlightArr = highlightStr.split(",");
+            } else {
+              highlightArr = [];
+            }
+          } else if (data.param_data.add_method === "textArea") {
+            highlightStr = highlightStr.replace(/,/g, "\n");
           }
           console.log(highlightArr);
           this.setState(
@@ -403,7 +408,11 @@ export default class ManhattanPlot extends Component {
                 ...data.plot_data,
               },
               ...data.param_data,
-              highlight: highlightArr,
+              // highlight: highlightArr,
+              highlight:
+                data.param_data.add_method === "text"
+                  ? highlightArr
+                  : highlightStr,
               highlight_str: data.param_data.highlight_str,
               columns: dataObj.columns,
               dataSource: dataObj.data,
@@ -641,7 +650,6 @@ export default class ManhattanPlot extends Component {
 
   deleteClick = (index) => {
     let { highlight, threshold } = this.state;
-    // highlight = Array.from(highlight);
     highlight.splice(index, 1);
     threshold.splice(index, 1);
     this.setState({
@@ -759,8 +767,6 @@ export default class ManhattanPlot extends Component {
       y_title_fontsize,
       axislabel_fontsize,
     } = this.state;
-
-    console.log(highlight_str);
 
     const uploadProps = {
       showUploadList: false,
