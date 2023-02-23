@@ -344,7 +344,7 @@ export default class ManhattanPlot extends Component {
       plot_param: {
         ...params,
         // highlight: highlight_str,
-        highlight: add_method === "file" ? highlight_str : highlight,
+        highlight: add_method === "file" ? highlight_str : highlight.toString(),
         threshold: threshold.map(Number),
       },
     })
