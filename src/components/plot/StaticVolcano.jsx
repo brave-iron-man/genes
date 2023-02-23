@@ -18,7 +18,8 @@ import {
   TagStyleComponent,
   ChartInputNumberPlot,
   downloadImgNoSvgArr,
-  ChartRadioComponent
+  ChartRadioComponent,
+  ChartInputPlot
 } from "../common/analysisCommon/FormComponent";
 import {
   removeColPickMethod,
@@ -162,7 +163,7 @@ class StaticVolcano extends Component {
             }
           }
         }
-
+        param.geneParam.genelist = resource.param_data.genelist_str;
         this.setState(
           {
             ...param,
@@ -344,13 +345,8 @@ class StaticVolcano extends Component {
       message.warning("图片高度范围为[5,12]");
       tips = true;
     }
-    if (
-      plot_param.FC < 1 ||
-      plot_param.FC > 100 ||
-      plot_param.FC == null ||
-      plot_param.FC % 1 !== 0
-    ) {
-      message.warning("差异倍数必须为整数且范围为[5,12]");
+    if (plot_param.FC < 1 || plot_param.FC > 100 || plot_param.FC == null) {
+      message.warning("差异倍数取值范围为[1,100]");
       tips = true;
     }
     if (
@@ -732,15 +728,12 @@ class StaticVolcano extends Component {
                   panelState,
                   chartOpen,
                   <PanelList>
-                    <ChartInputNumberPlot
+                    <ChartInputPlot
                       {...{
                         param: parameterParam,
                         param_name: "parameterParam",
                         name: "FC",
                         element_name: "差异倍数",
-                        max: 100,
-                        min: 1,
-                        step: 1,
                         formValueChange: this.formValueChange,
                         placeholder: "默认值2，取值范围[1,100]"
                       }}
