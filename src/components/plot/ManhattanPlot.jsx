@@ -324,7 +324,14 @@ export default class ManhattanPlot extends Component {
 
   // 更新;
   updateFn = () => {
-    const { project_id, loading, highlight_str, threshold } = this.state;
+    const {
+      project_id,
+      loading,
+      highlight_str,
+      threshold,
+      add_method,
+      highlight,
+    } = this.state;
     if (!project_id || loading) return;
     let params = this.saveArg();
 
@@ -336,7 +343,8 @@ export default class ManhattanPlot extends Component {
       project_id: project_id,
       plot_param: {
         ...params,
-        highlight: highlight_str,
+        // highlight: highlight_str,
+        highlight: add_method === "file" ? highlight_str : highlight,
         threshold: threshold.map(Number),
       },
     })
