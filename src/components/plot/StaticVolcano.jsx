@@ -163,7 +163,15 @@ class StaticVolcano extends Component {
             }
           }
         }
-        param.geneParam.genelist = resource.param_data.genelist_str;
+        if (resource.param_data.add_method == "file") {
+          param.geneParam.genelist = resource.param_data.genelist_str;
+        }
+        if (resource.param_data.add_method == "textArea") {
+          param.geneParam.genelist = resource.param_data.genelist_str.replace(
+            /,/g,
+            "\n"
+          );
+        }
         this.setState(
           {
             ...param,
