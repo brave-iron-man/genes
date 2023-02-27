@@ -145,12 +145,12 @@ export default class VariWidthBarplot extends Component {
       },
     ],
 
-    main_title: "",
+    main_title: "123",
     main_title_color: "#333333",
     main_title_size: "12",
     main_title_font: "Arial",
 
-    x_title: "",
+    x_title: "456",
     x_title_font: "Arial",
     x_title_size: 12,
     x_text_size: 12,
@@ -159,7 +159,7 @@ export default class VariWidthBarplot extends Component {
     x_title_color: "#333333",
     x_text_color: "#000000",
 
-    y_title: "",
+    y_title: "789",
     y_title_font: "Arial",
     y_title_size: 12,
     y_text_size: 12,
@@ -379,32 +379,92 @@ export default class VariWidthBarplot extends Component {
       .append("circle")
       .transition()
       .duration(1000)
-      .ease(d3.easeLinear);
-    // .attr("r", Math.ceil(width / 38))
-    // .attr("fill", center_color)
-    // .attr("fill-opacity", opacity)
-    // .attr("stroke", center_color)
-    // .attr("visibility", labelSelect[2].checked ? "visible" : "hidden")
-    // .attr("stroke-opacity", 0.8);
+      .ease(d3.easeLinear)
+      .attr("r", Math.ceil(width / 38)) //小圆半径
+      .attr("fill", center_color)
+      .attr("fill-opacity", opacity)
+      .attr("stroke", center_color)
+      //   .attr("visibility", labelSelect[2].checked ? "visible" : "hidden")
+      .attr("stroke-opacity", 0.8);
 
-    // d3.select(".circle")
-    //   .append("text")
-    //   .text(flower_center)
-    //   .transition()
-    //   .duration(1000)
-    //   .ease(d3.easeLinear)
-    //   .attr("font-size", center_size)
-    //   .attr("font-family", center_family)
-    //   .attr("fill", center_color1)
-    //   .attr("visibility", labelSelect[2].checked ? "visible" : "hidden")
-    //   .attr("text-anchor", "middle")
-    //   .attr("dominant-baseline", "middle")
-    //   .attr("dy", 3);
+    d3.select(".circle")
+      .append("text")
+      .text(flower_center)
+      .transition()
+      .duration(1000)
+      .ease(d3.easeLinear)
+      .attr("font-size", center_size)
+      .attr("font-family", center_family)
+      .attr("fill", center_color1)
+      //   .attr("visibility", labelSelect[2].checked ? "visible" : "hidden")
+      .attr("text-anchor", "middle")
+      .attr("dominant-baseline", "middle")
+      .attr("dy", 2);
 
-    // this.mouseFn();
+    this.mouseFn();
   };
 
-  flowerUpdate = () => {};
+  flowerUpdate = () => {
+    let {
+      width,
+      height,
+      main_title,
+      main_title_size,
+      main_title_color,
+      main_title_font,
+      flowerWidth,
+      color_name1,
+      number_size,
+      number_family,
+      number_color,
+      labelSelect,
+      class_size,
+      class_family,
+      class_color,
+      center_color,
+      opacity,
+      center_color1,
+      center_size,
+      center_family,
+      flower_data,
+      flower_center,
+      show_node_label,
+      show_number_label,
+      show_center_label,
+    } = this.state;
+    if (!flower_data.length) return;
+
+    d3.select(".g-flower").attr(
+      "transform",
+      `translate(${width / 2}, ${height / 2 + 20})`
+    );
+
+    d3.select(".t-title-flower text")
+      .text(main_title)
+      .attr(
+        "transform",
+        `translate(${width / 2}, ${
+          parseInt(width / 9) - 60 > 20 ? parseInt(width / 9) - 60 : 20
+        })`
+      )
+      .attr("font-size", main_title_size)
+      .attr("fill", main_title_color)
+      .attr("font-family", main_title_font);
+
+    let update = d3
+      .select(".g-flower")
+      .selectAll(".g-subflower")
+      .data(flower_data)
+      .attr("transform", (d, i) => {
+        return `rotate(${(360 * i) / flower_data.length}) translate(${parseInt(
+          width / 13.5
+        )}, 0)`;
+      })
+      .attr("index", (d, i) => i);
+
+    let enter = update.enter();
+    let exit = update.exit();
+  };
 
   mouseFn = () => {};
 

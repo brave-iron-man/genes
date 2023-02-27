@@ -11,7 +11,16 @@ import {
 import cloudApi from "../../fetch/newCloudPlot";
 
 import { cloudPlotMsgSuccess, storageFn, columnsData } from "../../utils/utils";
-import { gradientColor_second } from "./../../utils/colorsSet";
+import {
+  discreteColors_first,
+  discreateColorIconSpecies,
+} from "./../../utils/colorsSet";
+import {
+  font_list,
+  font_list_image,
+  fontsize_list,
+  rotate_common_list,
+} from "../../utils/commonData";
 
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
 import ProjectSelectComponent from "../common/plotCommon/ProjectSelectComponent";
@@ -21,6 +30,7 @@ import {
   TooltipComponent,
   CloudTitleComponent,
   CustomColorComponent,
+  FontSizeComponent,
 } from "../common/plotCommon/PlotComponent";
 import {
   RadioWordwrap,
@@ -30,6 +40,8 @@ import {
 import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
 
 import { history } from "../../App";
+
+const hxlustColorArr = [...discreteColors_first, ...discreateColorIconSpecies];
 
 const { Panel } = Collapse;
 let timerInput = null;
@@ -41,35 +53,61 @@ const ledHeightRe = /^([1-9][0-9]?)?$/;
 
 const collapseChangeArr = [
   {
-    type: "chartSet",
-    id: "#geneDensity-area-fill-color",
-    classColor: "area_fill",
+    type: "subtitleSet",
+    id: "#hclust-main-title-color",
+    classColor: "main_title_color",
   },
   {
-    type: "chartSet",
-    id: "#geneDensity-area-border-color",
-    classColor: "area_color",
+    type: "subtitleSet",
+    id: "#hclust-subtitle1-color",
+    classColor: "subtitle_color",
   },
   {
-    type: "chromosomeSet",
-    id: "#geneDensity-chrname-color",
-    classColor: "chr_color",
+    type: "subtitleSet",
+    id: "#hclust-subtitle_bk-color",
+    classColor: "subtitle_bk",
   },
+  {
+    type: "XSet",
+    id: "#hclust-x_text_color-color",
+    classColor: "x_text_color",
+  },
+  {
+    type: "YSet",
+    id: "#y_text_color",
+    classColor: "y_text_color",
+  },
+
   {
     type: "legendSet",
-    id: "#geneDensity-legend-title-color",
+    id: "#hclust-legend_title_color-color",
     classColor: "legend_title_color",
   },
   {
     type: "legendSet",
-    id: "#geneDensity-legend-text-color",
-    classColor: "legend_labels_color",
+    id: "#hclust-legend_text_color-color",
+    classColor: "legend_text_color",
+  },
+  {
+    type: "legendSet",
+    id: "#hclust-legend_title_color2-color",
+    classColor: "legend_title_color2",
+  },
+  {
+    type: "legendSet",
+    id: "#hclust-legend_text_color2-color",
+    classColor: "legend_text_color2",
   },
 ];
 
-const countbyArr = [
-  { name: "百分比", value: "percent" },
-  { name: "绝对数", value: "number" },
+const barArr = [
+  { name: "显示", value: true },
+  { name: "不显示", value: false },
+];
+
+const italicArr = [
+  { name: "是", value: "italic" },
+  { name: "否", value: "plain" },
 ];
 
 const blurValueObj = {
@@ -100,25 +138,48 @@ export default class GeneDensityPlot extends Component {
     plot_data: [],
     activeKey: [],
 
-    window_size: 1000000,
-    count_by: "percent",
-    color_theme: "Bwr",
-    area_fill: "#69CDFF",
-    area_color: "#0076C9",
-    chr_gap: 5,
-    chr_color: "#000000",
-    chr_fontsize: 15,
-    main_title: "Gene Density",
-    main_title_fontsize: 25,
-    x_title: "Gene Position",
-    x_title_fontsize: 20,
-    axis_label_fontsize: 15,
-    legend_title: "Density",
+    // color_name1: "Report2",
+    // color_name2: "Report1",
+    color_name1: "DEF",
+    color_name2: "report",
+    bar: true,
+    top: 10,
+    taxa_italic: "italic",
+
+    main_title: "Hierarchical clustering analysis",
+    main_title_font: "serif",
+    main_title_color: "#000000",
+    main_title_size: 16,
+    subtitle1: "Tree plot",
+    subtitle2: "Bar plot",
+    subtitle_font: "serif",
+    subtitle_size: 14,
+    subtitle_color: "#000000",
+    subtitle_bk: "grey",
+
+    x_text_font: "serif",
+    x_text_size: 10,
+    x_text_color: "#000000",
+
+    y_text_font: "sans",
+    y_text_size: 10,
+    y_text_color: "#000000",
+
+    legend_title: "Taxa",
+    legend_title_font: "serif",
+    legend_title_size: 14,
     legend_title_color: "#000000",
-    legend_title_fontsize: 15,
-    legend_labels_color: "#000000",
-    legend_labels_fontsize: 13,
-    legend_height: 50,
+    legend_text_font: "serif",
+    legend_text_size: 12,
+    legend_text_color: "#000000",
+
+    legend_title2: "Groups",
+    legend_title_font2: "serif",
+    legend_title_size2: 14,
+    legend_title_color2: "#000000",
+    legend_text_font2: "serif",
+    legend_text_size2: 12,
+    legend_text_color2: "#000000",
   };
 
   //   componentDidMount() {
@@ -568,25 +629,47 @@ export default class GeneDensityPlot extends Component {
       columns,
       groupColumns,
 
-      window_size,
-      count_by,
-      color_theme,
-      area_fill,
-      area_color,
-      chr_gap,
-      chr_color,
-      chr_fontsize,
+      color_name1,
+      color_name2,
+      bar,
+      top,
+      taxa_italic,
+
       main_title,
-      main_title_fontsize,
-      x_title,
-      x_title_fontsize,
-      axis_label_fontsize,
+      main_title_font,
+      main_title_color,
+      main_title_size,
+      subtitle1,
+      subtitle2,
+      subtitle_font,
+      subtitle_size,
+      subtitle_color,
+      subtitle_bk,
+
+      x_text_font,
+      x_text_size,
+      x_text_color,
+
+      y_text_font,
+      y_text_size,
+      y_text_color,
+
       legend_title,
+      legend_title_font,
+      legend_title_size,
       legend_title_color,
-      legend_title_fontsize,
-      legend_labels_color,
-      legend_labels_fontsize,
-      legend_height,
+      legend_text_font,
+      legend_text_size,
+      legend_text_color,
+
+      legend_title2,
+      legend_title_font2,
+      legend_title_size2,
+      legend_title_color2,
+      legend_text_font2,
+      legend_text_size2,
+      legend_text_color2,
+
       project_id,
       activeKey,
     } = this.state;
@@ -684,9 +767,68 @@ export default class GeneDensityPlot extends Component {
                     paddingTop: 0,
                   }}
                 >
+                  <SelectIconColumnStyle
+                    value={color_name1}
+                    labelName="物种颜色"
+                    colorsArr={hxlustColorArr}
+                    selectChartChange={(value) =>
+                      this.selectChange(value, "color_name1")
+                    }
+                    selectBoxStyle={{
+                      marginTop: 0,
+                      paddingLeft: 5,
+                      marginBottom: 20,
+                    }}
+                    selectStyle={{
+                      width: 210,
+                      marginLeft: 16,
+                    }}
+                    labelNameStyle={{
+                      marginRight: 30,
+                    }}
+                  />
+                  <SelectIconColumnStyle
+                    value={color_name2}
+                    labelName="分组颜色"
+                    colorsArr={hxlustColorArr}
+                    selectChartChange={(value) =>
+                      this.selectChange(value, "color_name2")
+                    }
+                    selectBoxStyle={{
+                      marginTop: 0,
+                      paddingLeft: 5,
+                      marginBottom: 20,
+                    }}
+                    selectStyle={{
+                      width: 210,
+                      marginLeft: 16,
+                    }}
+                    labelNameStyle={{
+                      marginRight: 30,
+                    }}
+                  />
+                  <RadioWordwrap
+                    value={bar}
+                    labelName="柱状图"
+                    radioArr={barArr}
+                    radioStyle={{
+                      paddingLeft: 5,
+                      marginTop: 15,
+                      marginBottom: 10,
+                    }}
+                    radioGroupSubStyle={{
+                      marginBottom: 10,
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 20,
+                    }}
+                    radioChange={(value) => this.selectChange(value, "bar")}
+                  />
                   <InputAddonComponent
                     labelName="窗口大小"
-                    value={window_size}
+                    value={top}
                     inputAddonStyle={{
                       paddingLeft: 5,
                       marginTop: 10,
@@ -701,18 +843,14 @@ export default class GeneDensityPlot extends Component {
                       display: "block",
                       width: 86,
                     }}
-                    placeholder="取值范围[50000-10000000],默认值1000000"
-                    onChange={(e) =>
-                      this.inputChange(e.target.value, "window_size")
-                    }
-                    onBlur={(e) =>
-                      this.blurChange(e.target.value, "window_size")
-                    }
+                    placeholder="取值范围[5-50],默认值10"
+                    onChange={(e) => this.inputChange(e.target.value, "top")}
+                    onBlur={(e) => this.blurChange(e.target.value, "top")}
                   />
                   <RadioWordwrap
-                    value={count_by}
-                    labelName="统计方式"
-                    radioArr={countbyArr}
+                    value={taxa_italic}
+                    labelName="物种名斜体"
+                    radioArr={italicArr}
                     radioStyle={{
                       paddingLeft: 5,
                       marginTop: 15,
@@ -727,79 +865,8 @@ export default class GeneDensityPlot extends Component {
                       marginRight: 20,
                     }}
                     radioChange={(value) =>
-                      this.selectChange(value, "count_by")
+                      this.selectChange(value, "taxa_italic")
                     }
-                  />
-                  <div
-                    style={{
-                      fontWeight: 700,
-                      color: "rgba(0, 0, 0, 0.6)",
-                      marginBottom: 18,
-                      marginLeft: 5,
-                      marginTop: 12,
-                    }}
-                  >
-                    颜色设置
-                  </div>
-                  <SelectIconColumnStyle
-                    value={color_theme}
-                    labelName="热图颜色"
-                    colorsArr={gradientColor_second}
-                    selectChartChange={(value) =>
-                      this.selectChange(value, "color_theme")
-                    }
-                    selectBoxStyle={{
-                      marginTop: 0,
-                      paddingLeft: 5,
-                      marginBottom: 24,
-                    }}
-                    selectStyle={{
-                      width: 210,
-                      marginLeft: 16,
-                    }}
-                    labelNameStyle={{
-                      marginRight: 30,
-                    }}
-                  />
-                  <CustomColorComponent
-                    colorBg={area_fill}
-                    labelName="密度图填充色"
-                    colorClass="geneDensity-area-fill-color"
-                    customColorStyle={{
-                      marginTop: 0,
-                      paddingLeft: 5,
-                      marginBottom: 25,
-                    }}
-                    labelNameStyle={{
-                      display: "block",
-                      width: 86,
-                      marginRight: 15,
-                    }}
-                    customTemplatStyle={{
-                      width: 210,
-                      marginLeft: 0,
-                      background: "#fff",
-                    }}
-                  />
-                  <CustomColorComponent
-                    colorBg={area_color}
-                    labelName="密度图边框色"
-                    colorClass="geneDensity-area-border-color"
-                    customColorStyle={{
-                      marginTop: 0,
-                      paddingLeft: 5,
-                      marginBottom: 10,
-                    }}
-                    labelNameStyle={{
-                      display: "block",
-                      width: 86,
-                      marginRight: 15,
-                    }}
-                    customTemplatStyle={{
-                      width: 210,
-                      marginLeft: 0,
-                      background: "#fff",
-                    }}
                   />
                 </Panel>
                 <Panel
@@ -826,7 +893,7 @@ export default class GeneDensityPlot extends Component {
                       marginTop: 5,
                     }}
                   >
-                    文本样式
+                    标题样式
                   </div>
                   <InputAddonComponent
                     labelName="标题"
@@ -845,161 +912,45 @@ export default class GeneDensityPlot extends Component {
                       display: "block",
                       width: 86,
                     }}
-                    placeholder="请输入图表的主标题"
                     onChange={(e) =>
                       this.inputChange(e.target.value, "main_title")
                     }
                   />
-                  <InputAddonComponent
-                    labelName="字号"
-                    value={main_title_fontsize}
-                    inputAddonStyle={{
+                  <FontSizeComponent
+                    labeltitle="字体"
+                    sizeValue={main_title_size}
+                    familyValue={main_title_font}
+                    familyArr={font_list_image}
+                    sizeArr={fontsize_list}
+                    selectChange={(value, type) => {
+                      let font =
+                        type === "size" ? "main_title_size" : "main_title_font";
+                      this.selectChange(value, font, "subtitleSet");
+                    }}
+                    fontStyle={{
                       paddingLeft: 5,
-                      marginTop: 10,
-                      marginBottom: 10,
                     }}
-                    inputStyle={{
-                      width: 210,
-                      marginLeft: 2,
-                    }}
-                    labelNameStyle={{
-                      marginRight: 15,
+                    labelNameOtherStyle={{
+                      paddingTop: 4,
                       display: "block",
-                      width: 86,
+                      width: 80,
+                      marginRight: 22,
+                      marginLeft: 0,
                     }}
-                    placeholder="取值范围[5-40],默认值25"
-                    onChange={(e) =>
-                      this.inputChange(e.target.value, "main_title_fontsize")
-                    }
-                    onBlur={(e) =>
-                      this.blurChange(e.target.value, "main_title_fontsize")
-                    }
-                  />
-                </Panel>
-                <Panel
-                  className="header-new-location-set"
-                  key="XSet"
-                  forceRender={true}
-                  header={
-                    <TooltipComponent content="X轴设置" status={updateState} />
-                  }
-                  //   disabled={storageFn("token") && updateState ? false : true}
-                  style={{
-                    paddingTop: 0,
-                  }}
-                >
-                  <InputAddonComponent
-                    labelName="标题"
-                    value={x_title}
-                    inputAddonStyle={{
-                      paddingLeft: 5,
-                      marginTop: 10,
-                      marginBottom: 24,
+                    selectFontStyle={{
+                      marginLeft: 0,
+                      width: 130,
+                      marginRight: 10,
+                      marginBottom: 20,
                     }}
-                    inputStyle={{
-                      width: 210,
-                      marginLeft: 2,
+                    selectSizeStyle={{
+                      width: 65,
                     }}
-                    labelNameStyle={{
-                      marginRight: 15,
-                      display: "block",
-                      width: 86,
-                    }}
-                    placeholder="请输入X轴标题"
-                    onChange={(e) =>
-                      this.inputChange(e.target.value, "x_title")
-                    }
-                  />
-                  <InputAddonComponent
-                    labelName="标题字号"
-                    value={x_title_fontsize}
-                    inputAddonStyle={{
-                      paddingLeft: 5,
-                      marginTop: 10,
-                      marginBottom: 24,
-                    }}
-                    inputStyle={{
-                      width: 210,
-                      marginLeft: 2,
-                    }}
-                    labelNameStyle={{
-                      marginRight: 15,
-                      display: "block",
-                      width: 86,
-                    }}
-                    placeholder="取值范围[5-40],默认值20"
-                    onChange={(e) =>
-                      this.inputChange(e.target.value, "x_title_fontsize")
-                    }
-                    onBlur={(e) =>
-                      this.blurChange(e.target.value, "x_title_fontsize")
-                    }
-                  />
-                  <InputAddonComponent
-                    labelName="标签字号"
-                    value={axis_label_fontsize}
-                    inputAddonStyle={{
-                      paddingLeft: 5,
-                      marginTop: 10,
-                      marginBottom: 10,
-                    }}
-                    inputStyle={{
-                      width: 210,
-                      marginLeft: 2,
-                    }}
-                    labelNameStyle={{
-                      marginRight: 15,
-                      display: "block",
-                      width: 86,
-                    }}
-                    placeholder="取值范围[5-40],默认值15"
-                    onChange={(e) =>
-                      this.inputChange(e.target.value, "axis_label_fontsize")
-                    }
-                    onBlur={(e) =>
-                      this.blurChange(e.target.value, "axis_label_fontsize")
-                    }
-                  />
-                </Panel>
-                <Panel
-                  className="header-new-location-set"
-                  key="YSet"
-                  forceRender={true}
-                  header={
-                    <TooltipComponent content="Y轴设置" status={updateState} />
-                  }
-                  //   disabled={storageFn("token") && updateState ? false : true}
-                  style={{
-                    paddingTop: 0,
-                  }}
-                >
-                  <InputAddonComponent
-                    labelName="间距"
-                    value={chr_gap}
-                    inputAddonStyle={{
-                      paddingLeft: 5,
-                      marginTop: 10,
-                      marginBottom: 25,
-                    }}
-                    inputStyle={{
-                      width: 210,
-                      marginLeft: 2,
-                    }}
-                    labelNameStyle={{
-                      marginRight: 15,
-                      display: "block",
-                      width: 86,
-                    }}
-                    placeholder="取值范围[0-30],默认值5"
-                    onChange={(e) =>
-                      this.inputChange(e.target.value, "chr_gap")
-                    }
-                    onBlur={(e) => this.blurChange(e.target.value, "chr_gap")}
                   />
                   <CustomColorComponent
-                    colorBg={chr_color}
-                    labelName="名称颜色"
-                    colorClass="geneDensity-chrname-color"
+                    colorBg={main_title_color}
+                    labelName="颜色"
+                    colorClass="hclust-main-title-color"
                     customColorStyle={{
                       marginTop: 0,
                       paddingLeft: 5,
@@ -1016,47 +967,20 @@ export default class GeneDensityPlot extends Component {
                       background: "#fff",
                     }}
                   />
+                  <div
+                    style={{
+                      fontWeight: "bold",
+                      color: "rgba(0, 0, 0, 0.6)",
+                      marginBottom: 18,
+                      marginLeft: 5,
+                      marginTop: 5,
+                    }}
+                  >
+                    副标题样式
+                  </div>
                   <InputAddonComponent
-                    labelName="名称字号"
-                    value={chr_fontsize}
-                    inputAddonStyle={{
-                      paddingLeft: 5,
-                      marginTop: 10,
-                      marginBottom: 10,
-                    }}
-                    inputStyle={{
-                      width: 210,
-                      marginLeft: 2,
-                    }}
-                    labelNameStyle={{
-                      marginRight: 15,
-                      display: "block",
-                      width: 86,
-                    }}
-                    placeholder="取值范围[5-40],默认值15"
-                    onChange={(e) =>
-                      this.inputChange(e.target.value, "chr_fontsize")
-                    }
-                    onBlur={(e) =>
-                      this.blurChange(e.target.value, "chr_fontsize")
-                    }
-                  />
-                </Panel>
-                <Panel
-                  className="header-new-location-set"
-                  key="legendSet"
-                  forceRender={true}
-                  header={
-                    <TooltipComponent content="图例设置" status={updateState} />
-                  }
-                  //   disabled={storageFn("token") && updateState ? false : true}
-                  style={{
-                    paddingTop: 0,
-                  }}
-                >
-                  <InputAddonComponent
-                    labelName="图例长度"
-                    value={legend_height}
+                    labelName="标题1"
+                    value={subtitle1}
                     inputAddonStyle={{
                       paddingLeft: 5,
                       marginTop: 10,
@@ -1071,14 +995,115 @@ export default class GeneDensityPlot extends Component {
                       display: "block",
                       width: 86,
                     }}
-                    placeholder="取值范围[30-80],默认值50"
                     onChange={(e) =>
-                      this.inputChange(e.target.value, "legend_height")
-                    }
-                    onBlur={(e) =>
-                      this.blurChange(e.target.value, "legend_height")
+                      this.inputChange(e.target.value, "subtitle1")
                     }
                   />
+                  <InputAddonComponent
+                    labelName="标题2"
+                    value={subtitle2}
+                    inputAddonStyle={{
+                      paddingLeft: 5,
+                      marginTop: 10,
+                      marginBottom: 24,
+                    }}
+                    inputStyle={{
+                      width: 210,
+                      marginLeft: 2,
+                    }}
+                    labelNameStyle={{
+                      marginRight: 15,
+                      display: "block",
+                      width: 86,
+                    }}
+                    onChange={(e) =>
+                      this.inputChange(e.target.value, "subtitle2")
+                    }
+                  />
+                  <FontSizeComponent
+                    labeltitle="字体"
+                    sizeValue={subtitle_size}
+                    familyValue={subtitle_font}
+                    familyArr={font_list_image}
+                    sizeArr={fontsize_list}
+                    selectChange={(value, type) => {
+                      let font =
+                        type === "size" ? "subtitle_size" : "subtitle_font";
+                      this.selectChange(value, font, "subtitleSet");
+                    }}
+                    fontStyle={{
+                      paddingLeft: 5,
+                    }}
+                    labelNameOtherStyle={{
+                      paddingTop: 4,
+                      display: "block",
+                      width: 80,
+                      marginRight: 22,
+                      marginLeft: 0,
+                    }}
+                    selectFontStyle={{
+                      marginLeft: 0,
+                      width: 130,
+                      marginRight: 10,
+                      marginBottom: 20,
+                    }}
+                    selectSizeStyle={{
+                      width: 65,
+                    }}
+                  />
+                  <CustomColorComponent
+                    colorBg={subtitle_color}
+                    labelName="颜色"
+                    colorClass="hclust-subtitle1-color"
+                    customColorStyle={{
+                      marginTop: 0,
+                      paddingLeft: 5,
+                      marginBottom: 25,
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 15,
+                    }}
+                    customTemplatStyle={{
+                      width: 210,
+                      marginLeft: 0,
+                      background: "#fff",
+                    }}
+                  />
+                  <CustomColorComponent
+                    colorBg={subtitle_bk}
+                    labelName="背景颜色"
+                    colorClass="hclust-subtitle_bk-color"
+                    customColorStyle={{
+                      marginTop: 0,
+                      paddingLeft: 5,
+                      marginBottom: 15,
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 15,
+                    }}
+                    customTemplatStyle={{
+                      width: 210,
+                      marginLeft: 0,
+                      background: "#fff",
+                    }}
+                  />
+                </Panel>
+                <Panel
+                  className="header-new-location-set"
+                  key="XSet"
+                  forceRender={true}
+                  header={
+                    <TooltipComponent content="X轴设置" status={updateState} />
+                  }
+                  //   disabled={storageFn("token") && updateState ? false : true}
+                  style={{
+                    paddingTop: 0,
+                  }}
+                >
                   <div
                     style={{
                       fontWeight: "bold",
@@ -1088,7 +1113,157 @@ export default class GeneDensityPlot extends Component {
                       marginTop: 5,
                     }}
                   >
-                    图例标题
+                    标签样式
+                  </div>
+                  <FontSizeComponent
+                    labeltitle="字体"
+                    sizeValue={x_text_size}
+                    familyValue={x_text_font}
+                    familyArr={font_list_image}
+                    sizeArr={fontsize_list}
+                    selectChange={(value, type) => {
+                      let font =
+                        type === "size" ? "x_text_size" : "x_text_font";
+                      this.selectChange(value, font, "XSet");
+                    }}
+                    fontStyle={{
+                      paddingLeft: 5,
+                    }}
+                    labelNameOtherStyle={{
+                      paddingTop: 4,
+                      display: "block",
+                      width: 80,
+                      marginRight: 22,
+                      marginLeft: 0,
+                    }}
+                    selectFontStyle={{
+                      marginLeft: 0,
+                      width: 130,
+                      marginRight: 10,
+                      marginBottom: 20,
+                    }}
+                    selectSizeStyle={{
+                      width: 65,
+                    }}
+                  />
+                  <CustomColorComponent
+                    colorBg={x_text_color}
+                    labelName="颜色"
+                    colorClass="hclust-x_text_color-color"
+                    customColorStyle={{
+                      marginTop: 0,
+                      paddingLeft: 5,
+                      marginBottom: 25,
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 15,
+                    }}
+                    customTemplatStyle={{
+                      width: 210,
+                      marginLeft: 0,
+                      background: "#fff",
+                    }}
+                  />
+                </Panel>
+                <Panel
+                  className="header-new-location-set"
+                  key="YSet"
+                  forceRender={true}
+                  header={
+                    <TooltipComponent content="Y轴设置" status={updateState} />
+                  }
+                  //   disabled={storageFn("token") && updateState ? false : true}
+                  style={{
+                    paddingTop: 0,
+                  }}
+                >
+                  <div
+                    style={{
+                      fontWeight: "bold",
+                      color: "rgba(0, 0, 0, 0.6)",
+                      marginBottom: 18,
+                      marginLeft: 5,
+                      marginTop: 5,
+                    }}
+                  >
+                    标签样式
+                  </div>
+                  <FontSizeComponent
+                    labeltitle="字体"
+                    sizeValue={y_text_size}
+                    familyValue={y_text_font}
+                    familyArr={font_list_image}
+                    sizeArr={fontsize_list}
+                    selectChange={(value, type) => {
+                      let font =
+                        type === "size" ? "y_text_size" : "y_text_font";
+                      this.selectChange(value, font, "YSet");
+                    }}
+                    fontStyle={{
+                      paddingLeft: 5,
+                    }}
+                    labelNameOtherStyle={{
+                      paddingTop: 4,
+                      display: "block",
+                      width: 80,
+                      marginRight: 22,
+                      marginLeft: 0,
+                    }}
+                    selectFontStyle={{
+                      marginLeft: 0,
+                      width: 130,
+                      marginRight: 10,
+                      marginBottom: 20,
+                    }}
+                    selectSizeStyle={{
+                      width: 65,
+                    }}
+                  />
+                  <CustomColorComponent
+                    colorBg={y_text_color}
+                    labelName="颜色"
+                    colorClass="hclust-y_text_color-color"
+                    customColorStyle={{
+                      marginTop: 0,
+                      paddingLeft: 5,
+                      marginBottom: 25,
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 15,
+                    }}
+                    customTemplatStyle={{
+                      width: 210,
+                      marginLeft: 0,
+                      background: "#fff",
+                    }}
+                  />
+                </Panel>
+                <Panel
+                  className="header-new-location-set"
+                  key="legendSet"
+                  forceRender={true}
+                  header={
+                    <TooltipComponent content="图例设置" status={updateState} />
+                  }
+                  //   disabled={storageFn("token") && updateState ? false : true}
+                  style={{
+                    paddingTop: 0,
+                  }}
+                >
+                  <div
+                    style={{
+                      fontWeight: "bold",
+                      color: "rgba(0, 0, 0, 0.6)",
+                      marginBottom: 18,
+                      marginLeft: 5,
+                      marginTop: 5,
+                    }}
+                  >
+                    分组图例
                   </div>
                   <InputAddonComponent
                     labelName="标题"
@@ -1107,40 +1282,47 @@ export default class GeneDensityPlot extends Component {
                       display: "block",
                       width: 86,
                     }}
-                    placeholder="请输入图例标题"
                     onChange={(e) =>
                       this.inputChange(e.target.value, "legend_title")
                     }
                   />
-                  <InputAddonComponent
-                    labelName="字号"
-                    value={legend_title_fontsize}
-                    inputAddonStyle={{
+                  <FontSizeComponent
+                    labeltitle="字体"
+                    sizeValue={legend_title_size}
+                    familyValue={legend_title_font}
+                    familyArr={font_list_image}
+                    sizeArr={fontsize_list}
+                    selectChange={(value, type) => {
+                      let font =
+                        type === "size"
+                          ? "legend_title_size"
+                          : "legend_title_font";
+                      this.selectChange(value, font, "legendSet");
+                    }}
+                    fontStyle={{
                       paddingLeft: 5,
-                      marginTop: 10,
-                      marginBottom: 24,
                     }}
-                    inputStyle={{
-                      width: 210,
-                      marginLeft: 2,
-                    }}
-                    labelNameStyle={{
-                      marginRight: 15,
+                    labelNameOtherStyle={{
+                      paddingTop: 4,
                       display: "block",
-                      width: 86,
+                      width: 80,
+                      marginRight: 22,
+                      marginLeft: 0,
                     }}
-                    placeholder="取值范围[5-40],默认值15"
-                    onChange={(e) =>
-                      this.inputChange(e.target.value, "legend_title_fontsize")
-                    }
-                    onBlur={(e) =>
-                      this.blurChange(e.target.value, "legend_title_fontsize")
-                    }
+                    selectFontStyle={{
+                      marginLeft: 0,
+                      width: 130,
+                      marginRight: 10,
+                      marginBottom: 20,
+                    }}
+                    selectSizeStyle={{
+                      width: 65,
+                    }}
                   />
                   <CustomColorComponent
                     colorBg={legend_title_color}
                     labelName="颜色"
-                    colorClass="geneDensity-legend-title-color"
+                    colorClass="hclust-legend_title_color-color"
                     customColorStyle={{
                       marginTop: 0,
                       paddingLeft: 5,
@@ -1168,9 +1350,74 @@ export default class GeneDensityPlot extends Component {
                   >
                     标签样式
                   </div>
+                  <FontSizeComponent
+                    labeltitle="字体"
+                    sizeValue={legend_text_size}
+                    familyValue={legend_text_font}
+                    familyArr={font_list_image}
+                    sizeArr={fontsize_list}
+                    selectChange={(value, type) => {
+                      let font =
+                        type === "size"
+                          ? "legend_text_size"
+                          : "legend_text_font";
+                      this.selectChange(value, font, "legendSet");
+                    }}
+                    fontStyle={{
+                      paddingLeft: 5,
+                    }}
+                    labelNameOtherStyle={{
+                      paddingTop: 4,
+                      display: "block",
+                      width: 80,
+                      marginRight: 22,
+                      marginLeft: 0,
+                    }}
+                    selectFontStyle={{
+                      marginLeft: 0,
+                      width: 130,
+                      marginRight: 10,
+                      marginBottom: 20,
+                    }}
+                    selectSizeStyle={{
+                      width: 65,
+                    }}
+                  />
+                  <CustomColorComponent
+                    colorBg={legend_text_color}
+                    labelName="颜色"
+                    colorClass="hclust-legend_text_color-color"
+                    customColorStyle={{
+                      marginTop: 0,
+                      paddingLeft: 5,
+                      marginBottom: 25,
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 15,
+                    }}
+                    customTemplatStyle={{
+                      width: 210,
+                      marginLeft: 0,
+                      background: "#fff",
+                    }}
+                  />
+
+                  <div
+                    style={{
+                      fontWeight: "bold",
+                      color: "rgba(0, 0, 0, 0.6)",
+                      marginBottom: 18,
+                      marginLeft: 5,
+                      marginTop: 5,
+                    }}
+                  >
+                    物种图例
+                  </div>
                   <InputAddonComponent
-                    labelName="字号"
-                    value={legend_labels_fontsize}
+                    labelName="标题"
+                    value={legend_title2}
                     inputAddonStyle={{
                       paddingLeft: 5,
                       marginTop: 10,
@@ -1185,18 +1432,111 @@ export default class GeneDensityPlot extends Component {
                       display: "block",
                       width: 86,
                     }}
-                    placeholder="取值范围[5-30],默认值13"
                     onChange={(e) =>
-                      this.inputChange(e.target.value, "legend_labels_fontsize")
-                    }
-                    onBlur={(e) =>
-                      this.blurChange(e.target.value, "legend_labels_fontsize")
+                      this.inputChange(e.target.value, "legend_title2")
                     }
                   />
+                  <FontSizeComponent
+                    labeltitle="字体"
+                    sizeValue={legend_title_size2}
+                    familyValue={legend_title_font2}
+                    familyArr={font_list_image}
+                    sizeArr={fontsize_list}
+                    selectChange={(value, type) => {
+                      let font =
+                        type === "size"
+                          ? "legend_title_size2"
+                          : "legend_title_font2";
+                      this.selectChange(value, font, "legendSet");
+                    }}
+                    fontStyle={{
+                      paddingLeft: 5,
+                    }}
+                    labelNameOtherStyle={{
+                      paddingTop: 4,
+                      display: "block",
+                      width: 80,
+                      marginRight: 22,
+                      marginLeft: 0,
+                    }}
+                    selectFontStyle={{
+                      marginLeft: 0,
+                      width: 130,
+                      marginRight: 10,
+                      marginBottom: 20,
+                    }}
+                    selectSizeStyle={{
+                      width: 65,
+                    }}
+                  />
                   <CustomColorComponent
-                    colorBg={legend_labels_color}
+                    colorBg={legend_title_color2}
                     labelName="颜色"
-                    colorClass="geneDensity-legend-text-color"
+                    colorClass="hclust-legend_title_color2-color"
+                    customColorStyle={{
+                      marginTop: 0,
+                      paddingLeft: 5,
+                      marginBottom: 25,
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 15,
+                    }}
+                    customTemplatStyle={{
+                      width: 210,
+                      marginLeft: 0,
+                      background: "#fff",
+                    }}
+                  />
+                  <div
+                    style={{
+                      fontWeight: "bold",
+                      color: "rgba(0, 0, 0, 0.6)",
+                      marginBottom: 18,
+                      marginLeft: 5,
+                      marginTop: 5,
+                    }}
+                  >
+                    标签样式
+                  </div>
+                  <FontSizeComponent
+                    labeltitle="字体"
+                    sizeValue={legend_text_size2}
+                    familyValue={legend_text_font2}
+                    familyArr={font_list_image}
+                    sizeArr={fontsize_list}
+                    selectChange={(value, type) => {
+                      let font =
+                        type === "size"
+                          ? "legend_text_size2"
+                          : "legend_text_font2";
+                      this.selectChange(value, font, "legendSet");
+                    }}
+                    fontStyle={{
+                      paddingLeft: 5,
+                    }}
+                    labelNameOtherStyle={{
+                      paddingTop: 4,
+                      display: "block",
+                      width: 80,
+                      marginRight: 22,
+                      marginLeft: 0,
+                    }}
+                    selectFontStyle={{
+                      marginLeft: 0,
+                      width: 130,
+                      marginRight: 10,
+                      marginBottom: 20,
+                    }}
+                    selectSizeStyle={{
+                      width: 65,
+                    }}
+                  />
+                  <CustomColorComponent
+                    colorBg={legend_text_color2}
+                    labelName="颜色"
+                    colorClass="hclust-legend_text_color2-color"
                     customColorStyle={{
                       marginTop: 0,
                       paddingLeft: 5,

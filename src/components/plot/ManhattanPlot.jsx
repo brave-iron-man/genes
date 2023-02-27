@@ -872,7 +872,7 @@ export default class ManhattanPlot extends Component {
                     <Zmage
                       src={plotImg}
                       style={{
-                        width: "50%",
+                        width: "74%",
                       }}
                       className="pcii-diagram-zmage"
                     />
@@ -976,7 +976,7 @@ export default class ManhattanPlot extends Component {
 
                   <div
                     className={`isShow ${
-                      plot_type === "density" ? "hide" : ""
+                      plot_type === "manhattan" ? "" : "hide"
                     }`}
                   >
                     <SelectInputComponent
