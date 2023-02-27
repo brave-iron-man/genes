@@ -5,6 +5,9 @@ import CloudFile from "../components/common/CloudFile";
 import Loginpopup from "../components/common/Loginpopup";
 import ChartRouter from "../routers/ChartRouter";
 import { methodsContext } from "./methodsContext";
+import { connect } from "react-redux";
+import { showPlotTool } from "../redux/actions/ShowPlotTool";
+import { bindActionCreators } from "redux";
 import { storageFn } from "../utils/utils";
 import LeftFloatBox from "./../components/common/LeftFloatBox";
 import { handleFetchGet } from "../request/request";
@@ -46,6 +49,7 @@ class ChartOverviewContainer extends Component {
   getAllChart = () => {
     handleFetchGet("/plottool/plottool_overview").then(res => {
       if (res.data.code == 2000) {
+        this.props.showPlotToolAction(res.data.plottools);
         this.setState({
           plotData: res.data.plottools
         });
@@ -158,4 +162,19 @@ class ChartOverviewContainer extends Component {
   }
 }
 
-export default ChartOverviewContainer;
+const mapStateToProps = state => {
+  return {
+    data: state.menuData.data || []
+  };
+};
+
+const mapDispatchToProps = dispatch => {
+  return {
+    showPlotToolAction: bindActionCreators(showPlotTool, dispatch)
+  };
+};
+
+export default connect(
+  mapStateToProps,
+  mapDispatchToProps
+)(ChartOverviewContainer);
