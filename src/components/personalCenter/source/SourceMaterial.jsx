@@ -17,7 +17,8 @@ class SourceMaterial extends React.Component {
     super(props);
     this.state = {
       type: "index",
-      imageArr: []
+      imageArr: [],
+      maxHeight: 0
     };
   }
 
@@ -40,7 +41,10 @@ class SourceMaterial extends React.Component {
     handleFetchGet(`banner/banners/?type=${type}`).then(res => {
       if (res.data.code === 2000) {
         this.setState({
-          imageArr: res.data.banner_list
+          imageArr: res.data.banner_list,
+          maxHeight:
+            document.getElementsByClassName("backend-center")[0].offsetHeight -
+            240
         });
       }
     });
@@ -147,7 +151,10 @@ class SourceMaterial extends React.Component {
 
         <div className="image-container">
           <div className="left-label">图片添加</div>
-          <div className="image-element">
+          <div
+            className="image-element"
+            style={{ maxHeight: this.state.maxHeight }}
+          >
             <SortImageContainer
               arr={imageArr}
               axis="xy"
