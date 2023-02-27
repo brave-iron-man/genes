@@ -177,6 +177,7 @@ const stateObj = {
   add_method: "text",
   highlightDetails: "", //不需要传
   highlight: [],
+  highlight_str: "",
   highlight_cex: 2,
   highlight_pch: "scatter",
   highlight_col: "#FF0000",
@@ -323,7 +324,14 @@ export default class ManhattanPlot extends Component {
 
   // 更新;
   updateFn = () => {
-    const { project_id, loading, highlight, threshold } = this.state;
+    const {
+      project_id,
+      loading,
+      highlight_str,
+      threshold,
+      add_method,
+      highlight,
+    } = this.state;
     if (!project_id || loading) return;
     let params = this.saveArg();
 
@@ -335,7 +343,8 @@ export default class ManhattanPlot extends Component {
       project_id: project_id,
       plot_param: {
         ...params,
-        highlight: highlight.toString(),
+        // highlight: highlight_str,
+        highlight: add_method === "file" ? highlight_str : highlight.toString(),
         threshold: threshold.map(Number),
       },
     })
@@ -377,10 +386,15 @@ export default class ManhattanPlot extends Component {
           const dataObj = columnsData(data.data);
           let highlightStr = data.param_data.highlight;
           let highlightArr;
-          if (highlightStr !== "") {
-            highlightArr = highlightStr.split(",");
-          } else {
-            highlightArr = [];
+          console.log(data.param_data.add_method);
+          if (data.param_data.add_method === "text") {
+            if (highlightStr !== "") {
+              highlightArr = highlightStr.split(",");
+            } else {
+              highlightArr = [];
+            }
+          } else if (data.param_data.add_method === "textArea") {
+            highlightStr = highlightStr.replace(/,/g, "\n");
           }
           console.log(highlightArr);
           this.setState(
@@ -394,7 +408,12 @@ export default class ManhattanPlot extends Component {
                 ...data.plot_data,
               },
               ...data.param_data,
-              highlight: highlightArr,
+              // highlight: highlightArr,
+              highlight:
+                data.param_data.add_method === "text"
+                  ? highlightArr
+                  : highlightStr,
+              highlight_str: data.param_data.highlight_str,
               columns: dataObj.columns,
               dataSource: dataObj.data,
               plot_file_path: data.data.path,
@@ -631,7 +650,6 @@ export default class ManhattanPlot extends Component {
 
   deleteClick = (index) => {
     let { highlight, threshold } = this.state;
-    // highlight = Array.from(highlight);
     highlight.splice(index, 1);
     threshold.splice(index, 1);
     this.setState({
@@ -645,6 +663,7 @@ export default class ManhattanPlot extends Component {
     if (name === "add_method") {
       obj.highlightDetails = "";
       obj.highlight = value === "text" ? [] : "";
+      obj.highlight_str = "";
     }
     this.setState({
       ...obj,
@@ -733,6 +752,7 @@ export default class ManhattanPlot extends Component {
       signal_pch,
       add_method,
       highlight,
+      highlight_str,
       highlightDetails,
       highlight_cex,
       highlight_pch,
@@ -783,10 +803,10 @@ export default class ManhattanPlot extends Component {
                 handleFetchPostJson("plot/uploadlocal/", formData)
                   .then((res) => {
                     if (res.data.code === 2000) {
-                      let highlight = this.state.highlight;
-                      highlight = res.data.file_save_path;
+                      let highlight_str = this.state.highlight_str;
+                      highlight_str = res.data.file_save_path;
                       this.setState({
-                        highlight,
+                        highlight_str,
                       });
                       message.success("文件上传成功");
                     } else {
@@ -852,7 +872,7 @@ export default class ManhattanPlot extends Component {
                     <Zmage
                       src={plotImg}
                       style={{
-                        width: "50%",
+                        width: "74%",
                       }}
                       className="pcii-diagram-zmage"
                     />
@@ -956,7 +976,7 @@ export default class ManhattanPlot extends Component {
 
                   <div
                     className={`isShow ${
-                      plot_type === "density" ? "hide" : ""
+                      plot_type === "manhattan" ? "" : "hide"
                     }`}
                   >
                     <SelectInputComponent
@@ -973,10 +993,10 @@ export default class ManhattanPlot extends Component {
                         marginRight: 15,
                       }}
                       selectStyle={{
-                        width: 95,
+                        width: 75,
                       }}
                       inputStyle={{
-                        width: 102,
+                        width: 122,
                       }}
                       selectChange={(value) => this.selectChange(value, "pch")}
                       inputChange={(e) =>
@@ -1302,10 +1322,10 @@ export default class ManhattanPlot extends Component {
                         marginRight: 15,
                       }}
                       selectStyle={{
-                        width: 95,
+                        width: 75,
                       }}
                       inputStyle={{
-                        width: 102,
+                        width: 122,
                       }}
                       selectChange={(value) =>
                         this.selectChange(value, "signal_pch")
@@ -1441,7 +1461,8 @@ export default class ManhattanPlot extends Component {
                       </div>
                       <div>
                         <Input
-                          value={highlight}
+                          // value={highlight}
+                          value={highlight_str}
                           disabled={true}
                           style={{
                             width: "210px",
@@ -1469,10 +1490,10 @@ export default class ManhattanPlot extends Component {
                       marginRight: 15,
                     }}
                     selectStyle={{
-                      width: 95,
+                      width: 75,
                     }}
                     inputStyle={{
-                      width: 102,
+                      width: 122,
                     }}
                     selectChange={(value) =>
                       this.selectChange(value, "highlight_pch")
