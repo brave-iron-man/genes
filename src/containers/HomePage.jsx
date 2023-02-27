@@ -251,7 +251,7 @@ class HomePage extends Component {
                     className="hco-analyze-transcriptome-three"
                     style={{
                       width: 150,
-                      right: 148,
+                      right: 160,
                       zIndex: 1,
                       marginTop: -55
                     }}
@@ -260,7 +260,7 @@ class HomePage extends Component {
                     src={require("../image/metagenome_smoke.png")}
                     alt="metagenome_smoke.png"
                     className="hco-analyze-transcriptome-three"
-                    style={{ width: 95, right: 175, zIndex: 1, marginTop: 34 }}
+                    style={{ width: 95, right: 184, zIndex: 1, marginTop: 34 }}
                   />
                   <img
                     src={require("../image/metagenome_bg.png")}
