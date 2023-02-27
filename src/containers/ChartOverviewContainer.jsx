@@ -5,15 +5,11 @@ import CloudFile from "../components/common/CloudFile";
 import Loginpopup from "../components/common/Loginpopup";
 import ChartRouter from "../routers/ChartRouter";
 import { methodsContext } from "./methodsContext";
-import { connect } from "react-redux";
-import { showPlotTool } from "../redux/actions/ShowPlotTool";
-import { bindActionCreators } from "redux";
 import { storageFn } from "../utils/utils";
 import LeftFloatBox from "./../components/common/LeftFloatBox";
 import { handleFetchGet } from "../request/request";
 import "../style/colpick.less";
 import "jquery-colpick";
-import api from "../fetch/fetch";
 import "../utils/jquery.PrintArea.js";
 import "../style/backendContainer";
 import "../style/plotCommon";
@@ -34,7 +30,7 @@ class ChartOverviewContainer extends Component {
   }
 
   componentDidMount() {
-    this.getAllChart("func=&mode=&product=&order=count");
+    this.getAllChart();
     this.props.history.listen(route => {
       this.floatReload(route.pathname);
     });
@@ -47,11 +43,12 @@ class ChartOverviewContainer extends Component {
     });
   };
 
-  getAllChart = params => {
-    handleFetchGet(`${api.dashboard}?${params}`).then(res => {
-      if (res.status == 200) {
-        this.props.showPlotToolAction(res.data);
-        this.setState({ plotData: res.data });
+  getAllChart = () => {
+    handleFetchGet("/plottool/plottool_overview").then(res => {
+      if (res.data.code == 2000) {
+        this.setState({
+          plotData: res.data.plottools
+        });
       }
     });
   };
@@ -161,19 +158,4 @@ class ChartOverviewContainer extends Component {
   }
 }
 
-const mapStateToProps = state => {
-  return {
-    data: state.menuData.data || []
-  };
-};
-
-const mapDispatchToProps = dispatch => {
-  return {
-    showPlotToolAction: bindActionCreators(showPlotTool, dispatch)
-  };
-};
-
-export default connect(
-  mapStateToProps,
-  mapDispatchToProps
-)(ChartOverviewContainer);
+export default ChartOverviewContainer;

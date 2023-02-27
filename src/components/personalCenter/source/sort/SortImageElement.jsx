@@ -5,7 +5,7 @@ import { IconFontSymbol } from "../../../common/IconFontComponent";
 class SortImageElement extends Component {
   render() {
     return (
-      <div className="material-img-details-sort">
+      <li className="material-img-details-sort">
         <img src={this.props.item} />
         <div className="fade-content">
           <div className="fade-mark"></div>
@@ -29,7 +29,7 @@ class SortImageElement extends Component {
             />
           </div>
         </div>
-      </div>
+      </li>
     );
   }
 }

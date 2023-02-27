@@ -118,6 +118,7 @@ class SourceMaterial extends React.Component {
   };
 
   render() {
+    const { type, imageArr } = this.state;
     return (
       <div className="source-container">
         <div className="top-title">
@@ -131,7 +132,7 @@ class SourceMaterial extends React.Component {
           <div className="left-label">选择类别</div>
           <div className="select-element">
             <Select
-              value={this.state.type}
+              value={type}
               style={{ width: 240 }}
               onChange={this.handleChange}
             >
@@ -147,17 +148,15 @@ class SourceMaterial extends React.Component {
         <div className="image-container">
           <div className="left-label">图片添加</div>
           <div className="image-element">
-            <div className="left-image-container">
-              <SortImageContainer
-                arr={this.state.imageArr}
-                axis="x"
-                distance={10}
-                onSortEnd={this.onSortEnd}
-                editClick={this.editClick}
-                deleteClick={this.deleteClick}
-                addClick={this.addClick}
-              />
-            </div>
+            <SortImageContainer
+              arr={imageArr}
+              axis="xy"
+              distance={10}
+              onSortEnd={this.onSortEnd}
+              editClick={this.editClick}
+              deleteClick={this.deleteClick}
+              addClick={this.addClick}
+            />
           </div>
         </div>
 
