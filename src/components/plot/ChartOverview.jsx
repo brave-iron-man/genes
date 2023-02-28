@@ -1,5 +1,6 @@
 import React, { Component } from "react";
 import { Input, Icon, Carousel } from "antd";
+import $ from "jquery";
 import {
   NodataComponent,
   ScreenComponent,
@@ -8,10 +9,16 @@ import {
 } from "../common/VideosComponent";
 import { debounceOther } from "../../utils/tableMethods";
 import { handleFetchGet, handleFetchPut } from "../../request/request";
+import { toolTypeArr, productArr, hotRecentArr } from "./../../utils/arraySet";
 import { history } from "../../App";
-import $ from "jquery";
 import api from "./../../fetch/fetch";
+import bannerApi from "./../../fetch/common";
 import "../../style/chartOverview";
+
+const naviagtionState = {
+  page: 1,
+  pageSize: 20
+};
 
 class ChartOverview extends Component {
   state = {
@@ -21,129 +28,24 @@ class ChartOverview extends Component {
     searchValue: "",
     productValue: "全部",
     funClassValue: "全部",
-    hotRecenValue: "count",
+    hotRecentValue: "count",
     recentArr: [],
-    toolTypeArr: [
-      {
-        value: "全部",
-        checked: true
-      },
-      {
-        value: "热图",
-        checked: false
-      },
-      {
-        value: "降维分析",
-        checked: false
-      },
-      {
-        value: "箱线图",
-        checked: false
-      },
-      {
-        value: "关系图",
-        checked: false
-      },
-      {
-        value: "韦恩图",
-        checked: false
-      },
-      {
-        value: "密度图",
-        checked: false
-      },
-      {
-        value: "富集分析",
-        checked: false
-      },
-      {
-        value: "柱状图",
-        checked: false
-      },
-      {
-        value: "散点图",
-        checked: false
-      },
-      {
-        value: "面积图",
-        checked: false
-      },
-      {
-        value: "饼状图",
-        checked: false
-      },
-      {
-        value: "折线图",
-        checked: false
-      },
-      {
-        value: "树状图",
-        checked: false
-      },
-      {
-        value: "桑基图",
-        checked: false
-      },
-      {
-        value: "词云图",
-        checked: false
-      },
-      {
-        value: "注释类",
-        checked: false
-      },
-      {
-        value: "Circos图",
-        checked: false
-      },
-      {
-        value: "差异分析",
-        checked: false
-      }
-    ],
-    productArr: [
-      {
-        value: "全部",
-        checked: true
-      },
-      {
-        value: "通用",
-        checked: false
-      },
-      {
-        value: "微生物",
-        checked: false
-      },
-      {
-        value: "转录组",
-        checked: false
-      }
-    ],
-    hotRecentArr: [
-      {
-        checked: true,
-        type: "count",
-        icon: "icon-hot",
-        title: "最热图表",
-        class: "ssc-style-li-txt",
-        activeClass: "sscs-li-txt-active"
-      },
-      {
-        type: "ctime",
-        checked: false,
-        title: "最近更新",
-        icon: "icon-time",
-        class: "ssc-style-li-txt",
-        activeClass: "sscs-li-txt-active"
-      }
-    ]
+
+    toolTypeArr,
+    productArr,
+    hotRecentArr,
+
+    ...naviagtionState
   };
 
   componentDidMount() {
-    this.getChart("tool_type=&product=&order=count");
+    const { page, pageSize } = this.state;
+    this.getChart(`order=count&page=${page}&page_size=${pageSize}`);
+    // this.getChart("tool_type=&product=&order=count");
     this.getImageList();
   }
 
+  // 获取小工具列表
   getChart = params => {
     handleFetchGet(`${api.dashboard}?${params}`).then(res => {
       if (res.status == 200) {
@@ -154,20 +56,13 @@ class ChartOverview extends Component {
     });
   };
 
+  // 获取banner
   getImageList = () => {
-    handleFetchGet("banner/carmap/?type=plot").then(res => {
-      if (res.data.code === 2000) {
-        this.setState(
-          {
-            bannerList: res.data.banner_list
-          },
-          () => {
-            let _this = this;
-            $(".top-carousel .slick-dots li").mouseenter(function () {
-              _this.carousel.goTo($(this).index());
-            });
-          }
-        );
+    handleFetchGet(`${bannerApi.banner}?type=plot`).then(({ data }) => {
+      if (data.code === 2000) {
+        this.setState({
+          bannerList: data.banner_list
+        });
       }
     });
   };
@@ -190,9 +85,9 @@ class ChartOverview extends Component {
   };
 
   getData = debounceOther(args => {
-    let { toolTypeArr, productArr, hotRecenValue } = this.state;
+    let { toolTypeArr, productArr, hotRecentValue } = this.state;
     if (args[0] !== "") {
-      this.getChart(`name=${args[0]}&order=${hotRecenValue}`);
+      this.getChart(`name=${args[0]}&order=${hotRecentValue}`);
     } else {
       this.setState({
         productValue: "全部",
@@ -200,7 +95,7 @@ class ChartOverview extends Component {
         productArr: this.defaultStatusFn(productArr),
         toolTypeArr: this.defaultStatusFn(toolTypeArr)
       });
-      this.getChart(`tool_type=&product=&order=${hotRecenValue}`);
+      this.getChart(`tool_type=&product=&order=${hotRecentValue}`);
     }
   });
 
@@ -214,13 +109,16 @@ class ChartOverview extends Component {
 
   // 功能类别
   funClassFn = (type, index, checked, value) => {
-    let { hotRecenValue } = this.state;
+    console.log(type, index, checked, value);
+    let { hotRecentValue } = this.state;
     this.state[type].forEach((item, i) => {
       this.state[type][i].checked = false;
     });
     this.state[type][index].checked = !checked;
     this.setState(
       {
+        ...naviagtionState,
+
         searchValue: "",
         [type]: this.state[type],
         [type === "toolTypeArr" ? "funClassValue" : "productValue"]: value
@@ -235,7 +133,7 @@ class ChartOverview extends Component {
             this.state.productValue === "全部"
               ? "="
               : "=" + this.state.productValue
-          }&order=${hotRecenValue}`
+          }&order=${hotRecentValue}`
         );
       }
     );
@@ -248,26 +146,28 @@ class ChartOverview extends Component {
       hotRecentArr,
       productValue,
       funClassValue,
-      hotRecenValue
+      hotRecentValue
     } = this.state;
-    hotRecenValue = type;
+    console.log(index, checked, type);
+    hotRecentValue = type;
     hotRecentArr.forEach((item, i) => {
       hotRecentArr[i].checked = false;
     });
     hotRecentArr[index].checked = true;
     this.setState({
       hotRecentArr,
-      hotRecenValue
+      hotRecentValue,
+      ...naviagtionState
     });
     if (searchValue !== "") {
-      this.getChart(`name=${searchValue}&order=${hotRecenValue}`);
+      this.getChart(`name=${searchValue}&order=${hotRecentValue}`);
     } else {
       this.getChart(
         `tool_type${
           funClassValue === "全部" ? "=" : "=" + funClassValue
         }&product${
           productValue === "全部" ? "=" : "=" + productValue
-        }&order=${hotRecenValue}`
+        }&order=${hotRecentValue}`
       );
     }
   };
@@ -284,7 +184,7 @@ class ChartOverview extends Component {
   };
 
   selectChartFn = (value, name) => {
-    const { searchValue, productValue, funClassValue, hotRecenValue } =
+    const { searchValue, productValue, funClassValue, hotRecentValue } =
       this.state;
     this.setState({
       [name]: value
@@ -293,14 +193,14 @@ class ChartOverview extends Component {
       this.recentUseList();
     } else {
       if (searchValue) {
-        this.getChart(`name=${searchValue}&order=${hotRecenValue}`);
+        this.getChart(`name=${searchValue}&order=${hotRecentValue}`);
       } else {
         this.getChart(
           `tool_type${
             funClassValue === "全部" ? "=" : "=" + funClassValue
           }&product${
             productValue === "全部" ? "=" : "=" + productValue
-          }&order=${hotRecenValue}`
+          }&order=${hotRecentValue}`
         );
       }
     }
@@ -324,7 +224,7 @@ class ChartOverview extends Component {
       hotRecentArr,
       productValue,
       funClassValue,
-      hotRecenValue,
+      hotRecentValue,
       bannerList,
       selectChart,
       data
@@ -370,7 +270,7 @@ class ChartOverview extends Component {
           </div>
         ) : null}
 
-        <div className="title title-margin">
+        {/* <div className="title title-margin">
           <div className="title-left">
             <div
               className={`title-left-all ${
@@ -401,7 +301,7 @@ class ChartOverview extends Component {
             />
             <Icon type="search" className="title-right-icon" />
           </div>
-        </div>
+        </div> */}
 
         {selectChart === "recent" ? (
           <div className="chart-overview-recent">
@@ -452,7 +352,7 @@ class ChartOverview extends Component {
                 searchValue={searchValue}
                 productValue={productValue}
                 funClassValue={funClassValue}
-                hotRecenValue={hotRecenValue}
+                hotRecentValue={hotRecentValue}
               />
             ) : (
               <NodataComponent
