@@ -1,0 +1,16 @@
+{
+  "compilerOptions": {
+    "baseUrl": "./",
+    "paths": {
+      "@/*": ["src/*"],
+      "@util/*": ["src/utils/*"],
+      "@img/*": ["src/image/*"],
+      "@api/*": ["src/fetch/*"],
+      "@redux/*": ["src/redux/*"],
+      "@style/*": ["src/style/*"],
+      "@router/*": ["src/routers/*"],
+      "@component/*": ["src/components/*"]
+    }
+  },
+  "exclude": ["node_modules", "dist"]
+}
