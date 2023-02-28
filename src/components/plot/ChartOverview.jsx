@@ -7,35 +7,31 @@ import {
   ChartListComponent,
   SecondScreenComponent
 } from "../common/VideosComponent";
-import { debounceOther } from "../../utils/tableMethods";
+import { debounceOther } from "@util/tableMethods";
 import { handleFetchGet, handleFetchPut } from "../../request/request";
-import { toolTypeArr, productArr, hotRecentArr } from "./../../utils/arraySet";
+import { toolTypeArr, productArr, hotRecentArr } from "@util/arraySet";
+import { pageSize20 } from "@util/jsonSet";
 import { history } from "../../App";
-import api from "./../../fetch/fetch";
-import bannerApi from "./../../fetch/common";
-import "../../style/chartOverview";
-
-const naviagtionState = {
-  page: 1,
-  pageSize: 20
-};
+import api from "@api/fetch";
+import bannerApi from "@api/common";
+import "@style/chartOverview";
 
 class ChartOverview extends Component {
   state = {
     data: [],
     bannerList: [],
-    selectChart: "all",
+    recentUseArr: [],
+
     searchValue: "",
     productValue: "全部",
     funClassValue: "全部",
     hotRecentValue: "count",
-    recentArr: [],
 
     toolTypeArr,
     productArr,
     hotRecentArr,
 
-    ...naviagtionState
+    ...pageSize20
   };
 
   componentDidMount() {
@@ -71,7 +67,7 @@ class ChartOverview extends Component {
   recentUseList = () => {
     handleFetchGet(api.plotapply).then(({ data }) => {
       this.setState({
-        recentArr: data.code === 2000 ? data.data_list : []
+        recentUseArr: data.code === 2000 ? data.data_list : []
       });
     });
   };
@@ -117,8 +113,7 @@ class ChartOverview extends Component {
     this.state[type][index].checked = !checked;
     this.setState(
       {
-        ...naviagtionState,
-
+        ...pageSize20,
         searchValue: "",
         [type]: this.state[type],
         [type === "toolTypeArr" ? "funClassValue" : "productValue"]: value
@@ -157,7 +152,7 @@ class ChartOverview extends Component {
     this.setState({
       hotRecentArr,
       hotRecentValue,
-      ...naviagtionState
+      ...pageSize20
     });
     if (searchValue !== "") {
       this.getChart(`name=${searchValue}&order=${hotRecentValue}`);
@@ -183,29 +178,6 @@ class ChartOverview extends Component {
     this.carousel[type]();
   };
 
-  selectChartFn = (value, name) => {
-    const { searchValue, productValue, funClassValue, hotRecentValue } =
-      this.state;
-    this.setState({
-      [name]: value
-    });
-    if (value === "recent") {
-      this.recentUseList();
-    } else {
-      if (searchValue) {
-        this.getChart(`name=${searchValue}&order=${hotRecentValue}`);
-      } else {
-        this.getChart(
-          `tool_type${
-            funClassValue === "全部" ? "=" : "=" + funClassValue
-          }&product${
-            productValue === "全部" ? "=" : "=" + productValue
-          }&order=${hotRecentValue}`
-        );
-      }
-    }
-  };
-
   // 点赞
   thumbsUpFn = (params, search) => {
     handleFetchPut(`${api.thumbs_up}?${search}`, params).then(res => {
@@ -217,7 +189,7 @@ class ChartOverview extends Component {
 
   render() {
     const {
-      recentArr,
+      recentUseArr,
       searchValue,
       toolTypeArr,
       productArr,
@@ -226,7 +198,6 @@ class ChartOverview extends Component {
       funClassValue,
       hotRecentValue,
       bannerList,
-      selectChart,
       data
     } = this.state;
     const { showPopup } = this.props.args;
@@ -269,101 +240,48 @@ class ChartOverview extends Component {
             </Carousel>
           </div>
         ) : null}
-
-        {/* <div className="title title-margin">
-          <div className="title-left">
-            <div
-              className={`title-left-all ${
-                selectChart === "all" ? " title-left-active" : ""
-              }`}
-              onClick={() => this.selectChartFn("all", "selectChart")}
-            >
-              全部图表
-            </div>
-            <div
-              className={`title-left-recent ${
-                selectChart === "recent" ? " title-left-active" : ""
-              }`}
-              onClick={() => this.selectChartFn("recent", "selectChart")}
-            >
-              最近使用
-            </div>
-          </div>
-          <div
-            className={`title-right ${selectChart === "all" ? "" : " hide"}`}
-          >
-            <Input
-              value={searchValue}
-              placeholder="搜索你想要的图表"
-              onChange={this.plotChangeFn}
-              className="title-right-input"
-              allowClear={true}
+        <div className="chart-overview-container">
+          <div className="chart-overview-condition">
+            <ScreenComponent
+              title="图表类型"
+              type="toolTypeArr"
+              arr={toolTypeArr}
+              fn={this.funClassFn}
             />
-            <Icon type="search" className="title-right-icon" />
-          </div>
-        </div> */}
-
-        {selectChart === "recent" ? (
-          <div className="chart-overview-recent">
-            {recentArr.length > 0 ? (
-              <ChartListComponent
-                data={recentArr}
-                showPopup={showPopup}
-                goChart={this.goChart}
-              />
-            ) : (
-              <NodataComponent
-                txt="暂无使用记录"
-                visible={true}
-                icon="icon-record_empty"
-                iconStyle={{ fontSize: 200 }}
-              />
-            )}
-          </div>
-        ) : (
-          <div className="chart-overview-container">
-            <div className="chart-overview-condition">
-              <ScreenComponent
-                title="图表类型"
-                type="toolTypeArr"
-                arr={toolTypeArr}
-                fn={this.funClassFn}
-              />
-              <ScreenComponent
-                title="产品类型"
-                type="productArr"
-                arr={productArr}
-                fn={this.funClassFn}
-                liStyle={{ marginBottom: 0 }}
-              />
-            </div>
-            <SecondScreenComponent
-              arr={hotRecentArr}
-              fn={this.hotRecentFn}
-              new_count={new_count}
+            <ScreenComponent
+              title="产品类型"
+              type="productArr"
+              arr={productArr}
+              fn={this.funClassFn}
+              liStyle={{ marginBottom: 0 }}
             />
-            {data.length > 0 ? (
-              <ChartListComponent
-                data={data}
-                thumbsUp={this.thumbsUpFn}
-                showPopup={showPopup}
-                goChart={this.goChart}
-                countIconStatus={true}
-                searchValue={searchValue}
-                productValue={productValue}
-                funClassValue={funClassValue}
-                hotRecentValue={hotRecentValue}
-              />
-            ) : (
-              <NodataComponent
-                type="img"
-                img={require("../../image/plot_nodata.png")}
-                visible={true}
-                boxStyle={{ height: "calc(100% - 268px)" }}
-              />
-            )}
           </div>
-        )}
+          <SecondScreenComponent
+            arr={hotRecentArr}
+            fn={this.hotRecentFn}
+            new_count={new_count}
+          />
+          {data.length > 0 ? (
+            <ChartListComponent
+              data={data}
+              thumbsUp={this.thumbsUpFn}
+              showPopup={showPopup}
+              goChart={this.goChart}
+              countIconStatus={true}
+              searchValue={searchValue}
+              productValue={productValue}
+              funClassValue={funClassValue}
+              hotRecentValue={hotRecentValue}
+            />
+          ) : (
+            <NodataComponent
+              type="img"
+              visible={true}
+              img={require("../../image/plot_nodata.png")}
+              boxStyle={{ height: "calc(100% - 268px)" }}
+            />
+          )}
+        </div>
       </div>
     );
   }
