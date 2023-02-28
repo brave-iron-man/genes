@@ -229,7 +229,7 @@ class HomeNav extends React.Component {
                   marginLeft: 15,
                   cursor: "pointer"
                 }}
-                href="/project/overview"
+                href="/project/projectList/listAnalysis"
                 target="_blank"
                 className={`${isColor ? " h-login-project" : ""}`}
               >

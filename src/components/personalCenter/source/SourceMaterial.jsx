@@ -17,7 +17,8 @@ class SourceMaterial extends React.Component {
     super(props);
     this.state = {
       type: "index",
-      imageArr: []
+      imageArr: [],
+      maxHeight: 0
     };
   }
 
@@ -40,7 +41,10 @@ class SourceMaterial extends React.Component {
     handleFetchGet(`banner/banners/?type=${type}`).then(res => {
       if (res.data.code === 2000) {
         this.setState({
-          imageArr: res.data.banner_list
+          imageArr: res.data.banner_list,
+          maxHeight:
+            document.getElementsByClassName("backend-center")[0].offsetHeight -
+            240
         });
       }
     });
@@ -118,6 +122,7 @@ class SourceMaterial extends React.Component {
   };
 
   render() {
+    const { type, imageArr } = this.state;
     return (
       <div className="source-container">
         <div className="top-title">
@@ -131,7 +136,7 @@ class SourceMaterial extends React.Component {
           <div className="left-label">选择类别</div>
           <div className="select-element">
             <Select
-              value={this.state.type}
+              value={type}
               style={{ width: 240 }}
               onChange={this.handleChange}
             >
@@ -146,18 +151,19 @@ class SourceMaterial extends React.Component {
 
         <div className="image-container">
           <div className="left-label">图片添加</div>
-          <div className="image-element">
-            <div className="left-image-container">
-              <SortImageContainer
-                arr={this.state.imageArr}
-                axis="x"
-                distance={10}
-                onSortEnd={this.onSortEnd}
-                editClick={this.editClick}
-                deleteClick={this.deleteClick}
-                addClick={this.addClick}
-              />
-            </div>
+          <div
+            className="image-element"
+            style={{ maxHeight: this.state.maxHeight }}
+          >
+            <SortImageContainer
+              arr={imageArr}
+              axis="xy"
+              distance={10}
+              onSortEnd={this.onSortEnd}
+              editClick={this.editClick}
+              deleteClick={this.deleteClick}
+              addClick={this.addClick}
+            />
           </div>
         </div>
 

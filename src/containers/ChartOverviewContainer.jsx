@@ -13,7 +13,6 @@ import LeftFloatBox from "./../components/common/LeftFloatBox";
 import { handleFetchGet } from "../request/request";
 import "../style/colpick.less";
 import "jquery-colpick";
-import api from "../fetch/fetch";
 import "../utils/jquery.PrintArea.js";
 import "../style/backendContainer";
 import "../style/plotCommon";
@@ -34,7 +33,7 @@ class ChartOverviewContainer extends Component {
   }
 
   componentDidMount() {
-    this.getAllChart("func=&mode=&product=&order=count");
+    this.getAllChart();
     this.props.history.listen(route => {
       this.floatReload(route.pathname);
     });
@@ -47,11 +46,13 @@ class ChartOverviewContainer extends Component {
     });
   };
 
-  getAllChart = params => {
-    handleFetchGet(`${api.dashboard}?${params}`).then(res => {
-      if (res.status == 200) {
-        this.props.showPlotToolAction(res.data);
-        this.setState({ plotData: res.data });
+  getAllChart = () => {
+    handleFetchGet("/plottool/plottool_overview").then(res => {
+      if (res.data.code == 2000) {
+        this.props.showPlotToolAction(res.data.plottools);
+        this.setState({
+          plotData: res.data.plottools
+        });
       }
     });
   };

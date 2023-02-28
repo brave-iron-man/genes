@@ -197,7 +197,7 @@ class BackendNav extends Component {
                   cursor: "pointer",
                   marginLeft: 15
                 }}
-                href="/project/overview"
+                href="/project/projectList/listAnalysis"
                 target="_blank"
                 className="bn-flex-project"
               >

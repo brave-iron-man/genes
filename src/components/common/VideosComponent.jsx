@@ -394,7 +394,7 @@ const ChartListComponent = (props) => {
     searchValue,
     funClassValue,
     productValue,
-    hotRecenValue,
+    hotRecentValue,
     countIconStatus,
   } = props;
   return (
@@ -407,7 +407,7 @@ const ChartListComponent = (props) => {
             onClick={() => goChart(val.plot_en_name || val.icon_tag)}
           >
             <div className="flex" style={{ position: "relative" }}>
-              {val.is_new && hotRecenValue === "ctime" ? (
+              {val.is_new && hotRecentValue === "ctime" ? (
                 <div
                   style={{
                     position: "absolute",
@@ -473,13 +473,13 @@ const ChartListComponent = (props) => {
                           return;
                         }
                         if (searchValue) {
-                          search = `name=${searchValue}&order=${hotRecenValue}`;
+                          search = `name=${searchValue}&order=${hotRecentValue}`;
                         } else {
                           search = `tool_type${
                             funClassValue === "全部" ? "=" : "=" + funClassValue
                           }&product${
                             productValue === "全部" ? "=" : "=" + productValue
-                          }&order=${hotRecenValue}`;
+                          }&order=${hotRecentValue}`;
                         }
                         thumbsUp(
                           {

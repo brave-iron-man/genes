@@ -31,7 +31,8 @@ class EditMaterial extends React.Component {
       link_intro: "",
       banner_link: "",
       link_url_visible: false,
-      dataSource: []
+      dataSource: [],
+      dataSource_origin: []
     };
   }
 
@@ -105,7 +106,8 @@ class EditMaterial extends React.Component {
           });
         }
         this.setState({
-          dataSource: link_list
+          dataSource: link_list,
+          dataSource_origin: link_list
         });
       }
     });
@@ -155,15 +157,8 @@ class EditMaterial extends React.Component {
   };
 
   addImage = () => {
-    const {
-      type,
-      title,
-      name,
-      is_show,
-      link_type,
-      link,
-      banner_link
-    } = this.state;
+    const { type, title, name, is_show, link_type, link, banner_link } =
+      this.state;
     const param = {
       type: type,
       title: title,
@@ -224,7 +219,6 @@ class EditMaterial extends React.Component {
       banner_link: banner_link,
       id: imageId
     };
-
     if (name == "") {
       message.warning("请输入图片名称");
       return false;
@@ -302,6 +296,35 @@ class EditMaterial extends React.Component {
     });
   };
 
+  inputChange = value => {
+    const dataSource_origin = this.state.dataSource_origin,
+      result = [];
+    let link_intro = "",
+      link = "";
+    dataSource_origin.forEach((item, index) => {
+      if (item.intro.search(value) != -1) {
+        let obj = {};
+        obj.intro = item.intro;
+        obj.name = item.name;
+        obj.key = index;
+        result.push(obj);
+      }
+    });
+
+    result.forEach((item, index) => {
+      item.select = index == 0 ? true : false;
+      if (index == 0) {
+        link_intro = item.intro;
+        link = item.name;
+      }
+    });
+    this.setState({
+      dataSource: result,
+      link_intro: link_intro,
+      link: link
+    });
+  };
+
   render() {
     const columns = [
       {
@@ -326,7 +349,7 @@ class EditMaterial extends React.Component {
     const props = {
       name: "avatar",
       showUploadList: false,
-      accept: "image/jpeg, image/png, image/jpg",
+      accept: "image/jpeg, image/png, image/jpg, image/webp",
       customRequest: config => {
         const formData = new FormData();
         formData.append("banner_img", config.file);
@@ -344,6 +367,14 @@ class EditMaterial extends React.Component {
           cancelText="取消"
           onCancel={this.handleCancelUrl}
         >
+          <div className="search-modal-container">
+            <span>搜索: </span>
+            <Input
+              placeholder="请输入"
+              onChange={e => this.inputChange(e.target.value)}
+            />
+          </div>
+
           <div style={{ height: "300px", overflow: "auto" }}>
             <Table
               dataSource={this.state.dataSource}
@@ -437,7 +468,7 @@ class EditMaterial extends React.Component {
           <div className="form-details">
             <div className="left-label">图片上传</div>
             <div className="right-elements">
-              (格式jpeg、png，文件大小≤3MB，尺寸
+              (格式jpeg、png、webp，文件大小≤3MB，尺寸
               {this.state.type == "college"
                 ? "1920*536"
                 : this.state.type == "mobile"
