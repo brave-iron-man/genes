@@ -331,6 +331,8 @@ export default class ManhattanPlot extends Component {
       threshold,
       add_method,
       highlight,
+      plot_type,
+      draw_density,
     } = this.state;
     if (!project_id || loading) return;
     let params = this.saveArg();
@@ -346,6 +348,7 @@ export default class ManhattanPlot extends Component {
         // highlight: highlight_str,
         highlight: add_method === "file" ? highlight_str : highlight.toString(),
         threshold: threshold.map(Number),
+        draw_density: plot_type === "density" ? true : draw_density,
       },
     })
       .then(({ data }) => {
@@ -1007,6 +1010,33 @@ export default class ManhattanPlot extends Component {
                   </div>
                   <div
                     className={`isShow ${
+                      plot_type === "circular" ? "" : "hide"
+                    }`}
+                  >
+                    <InputAddonComponent
+                      labelName="散点大小"
+                      value={cex}
+                      placeholder="取值范围[0,5]"
+                      inputAddonStyle={{
+                        paddingLeft: 5,
+                        marginTop: 10,
+                        marginBottom: 20,
+                      }}
+                      inputStyle={{
+                        width: 210,
+                        marginLeft: 2,
+                      }}
+                      labelNameStyle={{
+                        marginRight: 15,
+                        display: "block",
+                        width: 86,
+                      }}
+                      onChange={(e) => this.inputChange(e.target.value, "cex")}
+                      onBlur={(e) => this.blurChange(e.target.value, "cex")}
+                    />
+                  </div>
+                  <div
+                    className={`isShow ${
                       plot_type === "density" ? "hide" : ""
                     }`}
                   >
@@ -1081,7 +1111,7 @@ export default class ManhattanPlot extends Component {
                     </div>
                   </div>
                   <div
-                    className={`isShow ${
+                    className={`isShowChr ${
                       plot_type === "density" ? "" : "hide"
                     }`}
                   >

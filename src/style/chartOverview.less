@@ -1,4 +1,5 @@
 @import "../style/cloudPlotCommonImg.less";
+
 .chart-overview {
   position: absolute;
   // position: fixed;
@@ -10,26 +11,32 @@
   padding: 30px 20px;
   overflow: auto;
   background: #f2f2f2;
+
   .top-carousel {
     position: relative;
     border-radius: 5px;
     margin-bottom: 20px;
+
     img {
       width: 100%;
       border-radius: 5px;
       cursor: pointer;
     }
+
     .ant-carousel {
       button {
         height: 4px;
       }
+
       .slick-active button {
         background: #ff8331 !important;
       }
+
       .slick-dots-bottom li:hover {
         background: #ff8331 !important;
       }
     }
+
     .top-carousel-left,
     .top-carousel-right {
       display: none;
@@ -44,11 +51,13 @@
       cursor: pointer;
       z-index: 9;
       background: rgba(0, 0, 0, 0.2);
+
       &:hover {
         display: flex;
         background: rgba(0, 0, 0, 0.4);
       }
     }
+
     .top-carousel-left {
       left: 24px;
     }
@@ -64,12 +73,14 @@
     }
 
     &:hover {
+
       .top-carousel-left,
       .top-carousel-right {
         display: flex;
       }
     }
   }
+
   .title {
     display: flex;
     justify-content: space-between;
@@ -85,6 +96,7 @@
   .title-left {
     display: flex;
   }
+
   .title-left-all,
   .title-left-recent {
     display: flex;
@@ -112,29 +124,90 @@
     color: #fff;
     background: #53a9ff;
   }
-  .title-right {
-    position: relative;
-  }
-  .title-right-input {
-    width: 260px;
-    height: 36px;
-    .ant-input {
-      padding-left: 28px;
-    }
-  }
-  .title-right-icon {
-    position: absolute;
-    left: 0;
-    color: rgba(0, 0, 0, 0.45);
-    font-size: 14px;
-    top: 12px;
-    left: 9px;
-  }
+
+  // .title-right {
+  //   position: relative;
+  // }
+
+
   .chart-overview-condition {
     padding: 20px 15px;
     margin-right: 30px;
     margin-bottom: 40px;
     background: #fff;
+  }
+
+  .chart-overview-new-search {
+    display: flex;
+    position: relative;
+    margin-bottom: 10px;
+    height: 55px;
+
+    .title-right {
+      display: flex;
+      align-items: center;
+      position: absolute;
+      right: 32px;
+      width: 420px;
+      height: 40px;
+      background: #FFFFFF;
+      border-radius: 2px;
+      border: 1px solid #CCCCCC;
+      transition: border 0.5s;
+      box-shadow: 0px 3px 6px rgb(29 106 242 / 10%);
+
+      .title-right-input {
+        width: 326px;
+        height: 36px;
+        padding-right: 20px;
+
+
+        // .chartOver-input-icon-time {
+        //   margin-left: 10px;
+        //   font-size: 14px;
+        // }
+
+        .ant-input {
+          padding-left: 8px;
+          border: none;
+          font-size: 16px;
+          line-height: 40px;
+
+        }
+
+        input.ant-input:focus {
+          box-shadow: none;
+        }
+      }
+
+      .ant-input-affix-wrapper {
+        border: none !important;
+      }
+
+      .title-right-input-button {
+        width: 55px;
+        height: 30px;
+        font-size: 14px;
+        line-height: 18px;
+        color: #FFFFFF;
+        background: #53A9FF;
+        border: none;
+        border-radius: 2px;
+        cursor: pointer;
+      }
+
+      .title-right-icon {
+        position: absolute;
+        left: 0;
+        color: rgba(0, 0, 0, 0.45);
+        font-size: 14px;
+        top: 12px;
+        left: 9px;
+      }
+
+
+    }
+
   }
 
   .chart-overview-product {
@@ -146,7 +219,9 @@
     position: relative;
     height: calc(100% - 315px);
   }
+
   @media screen and (max-width: 1700px) {
+
     .title-margin,
     .chart-overview-recent,
     .chart-overview-condition {
@@ -161,6 +236,7 @@
 
 .drawtool-container {
   text-align: left !important;
+
   .list {
     li {
       position: relative;
@@ -175,12 +251,15 @@
       transition: border 0.5s;
       box-shadow: 0px 3px 6px rgba(29, 106, 242, 0.1);
     }
+
     li:nth-child(4n) {
       margin-right: 0;
     }
+
     li:hover {
       border-color: #1d6af2;
     }
+
     @media screen and (max-width: 1700px) {
       li {
         width: 30%;
@@ -188,9 +267,11 @@
         // margin-right: 1.9%;
         // margin-bottom: 1.9%;
       }
+
       li:nth-child(4n) {
         margin-right: 1.9%;
       }
+
       li:nth-child(3n) {
         margin-right: 0;
       }
@@ -201,9 +282,11 @@
       height: 100%;
       align-items: center;
     }
+
     .left {
       width: 29.6%;
     }
+
     .left-item {
       width: 70px;
       height: 80px;
@@ -216,6 +299,7 @@
     .right {
       width: 67.7%;
     }
+
     .right-item1 {
       margin-bottom: 10px;
       font-size: 14px;
@@ -224,11 +308,47 @@
       line-height: 20px;
       color: rgba(41, 36, 35, 1);
     }
+
     .right-item2 {
       font-size: 12px;
       font-family: "PingFang";
       line-height: 17px;
       color: rgba(131, 132, 134, 0.8);
     }
+  }
+}
+
+.chartOverview-menu-title {
+  width: 84px;
+  height: 20px;
+  margin-left: 16px;
+  margin-top: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  color: rgba(0, 0, 0, 0.6);
+  line-height: 20px;
+}
+
+.chartOverview-menu-list-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  width: 420px;
+  min-height: 60px;
+
+
+  .chartOverview-menu-list {
+    min-width: 86px;
+    max-width: 150px;
+    padding: 0px 10px;
+    margin-left: 16px;
+    margin-top: 8px;
+    margin-bottom: 4px;
+    height: 32px;
+    line-height: 32px;
+    text-align: center;
+    background: #EAF1F9;
+    border-radius: 2px;
+
   }
 }

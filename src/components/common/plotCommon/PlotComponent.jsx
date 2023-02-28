@@ -45,9 +45,6 @@ import {
 } from "../../../utils/commonData";
 import YunbeiCountContainer from "./YunbeiCountContainer";
 import "../../../style/plotComponent";
-import { index } from "d3";
-import { remove } from "@amcharts/amcharts4/.internal/core/utils/Array";
-import { from } from "form-data";
 
 const { Option, OptGroup } = Select;
 const { TabPane } = Tabs;
@@ -4708,6 +4705,28 @@ class BlankComponent extends Component {
   }
 }
 
+//首页搜索下拉
+class ChartOverDropdown extends Component {
+  render() {
+    const { menuArr, routeChange } = this.props;
+    return (
+      <div className="dropdown-component-box">
+        <div className="chartOverview-menu-title">最近使用图表</div>
+        <div className="chartOverview-menu-list-box">
+          {menuArr.map((item) => (
+            <div
+              className="chartOverview-menu-list"
+              key={item.icon_tag}
+              onClick={() => routeChange(item.icon_tag)}
+            >
+              {item.plot_name}
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+}
 export {
   MultiCheckedIconOtherComponent,
   MultiCheckedSvgIconComponent,
@@ -4766,4 +4785,5 @@ export {
   TagModalComponent,
   InputAddComponent,
   BlankComponent,
+  ChartOverDropdown,
 };
