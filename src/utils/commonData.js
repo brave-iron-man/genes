@@ -9,13 +9,13 @@ const font_list = [
   { name: "宋体", value: "SimSun" },
   { name: "仿宋", value: "FangSong" },
   { name: "楷体", value: "KaiTi" },
-  { name: "黑体", value: "SimHei" },
+  { name: "黑体", value: "SimHei" }
 ];
 
 const font_list_image = [
   { name: "serif", value: "serif" },
   { name: "sans", value: "sans" },
-  { name: "mono", value: "mono" },
+  { name: "mono", value: "mono" }
 ];
 
 const fontsize_list = [10, 11, 12, 13, 14, 15, 16];
@@ -25,43 +25,248 @@ const rotate_common_list = [0, 30, 45, 60, 90];
 const markersArr = [
   {
     name: <IconFont icon="icon-o" style={{ color: "#aaa" }} />,
-    value: "scatter",
+    value: "scatter"
   },
   {
     name: <IconFont icon="icon-T" style={{ color: "#aaa" }} />,
-    value: "triangle",
+    value: "triangle"
   },
   {
     name: <IconFont icon="icon-S" style={{ color: "#aaa" }} />,
-    value: "square",
+    value: "square"
   },
   {
     name: <IconFont icon="icon-Wireframe_square" style={{ color: "#aaa" }} />,
-    value: "square1",
+    value: "square1"
   },
   {
     name: <IconFont icon="icon-wireframe_circle" style={{ color: "#aaa" }} />,
-    value: "scatter1",
+    value: "scatter1"
   },
   {
     name: <IconFont icon="icon-plus" style={{ color: "#aaa" }} />,
-    value: "cross",
+    value: "cross"
   },
   {
     name: <IconFont icon="icon-Wireframe_triangle" style={{ color: "#aaa" }} />,
-    value: "triangle1",
+    value: "triangle1"
   },
   {
     name: (
       <IconFont icon="icon-multiplication_sign" style={{ color: "#aaa" }} />
     ),
-    value: "cross1",
+    value: "cross1"
   },
   {
     name: <IconFont icon="icon-asterisk" style={{ color: "#aaa" }} />,
-    value: "rice",
-  },
+    value: "rice"
+  }
 ];
+
+// ======================== 云图汇start ==========================
+// ChrCircos图图表类型列表
+const chrCircosChartType = [
+  {
+    value: "heatmap",
+    title: "热图",
+    icon: require("./../image/g_heatmap.svg"),
+    iconActive: require("./../image/heatmap.svg")
+  },
+  {
+    value: "scatter",
+    title: "散点图",
+    icon: require("./../image/g_scatter.svg"),
+    iconActive: require("./../image/scatter.svg")
+  },
+  {
+    value: "line",
+    title: "折线图",
+    icon: require("./../image/g_polyline.svg"),
+    iconActive: require("./../image/polyline.svg")
+  },
+  {
+    value: "barplot",
+    title: "柱状图",
+    icon: require("./../image/g_histogram.svg"),
+    iconActive: require("./../image/histogram.svg")
+  }
+];
+
+// 小工具类型
+const toolTypeArr = [
+  {
+    value: "全部",
+    checked: true
+  },
+  {
+    value: "热图",
+    checked: false
+  },
+  {
+    value: "降维分析",
+    checked: false
+  },
+  {
+    value: "箱线图",
+    checked: false
+  },
+  {
+    value: "关系图",
+    checked: false
+  },
+  {
+    value: "韦恩图",
+    checked: false
+  },
+  {
+    value: "密度图",
+    checked: false
+  },
+  {
+    value: "富集分析",
+    checked: false
+  },
+  {
+    value: "柱状图",
+    checked: false
+  },
+  {
+    value: "散点图",
+    checked: false
+  },
+  {
+    value: "面积图",
+    checked: false
+  },
+  {
+    value: "饼状图",
+    checked: false
+  },
+  {
+    value: "折线图",
+    checked: false
+  },
+  {
+    value: "树状图",
+    checked: false
+  },
+  {
+    value: "桑基图",
+    checked: false
+  },
+  {
+    value: "词云图",
+    checked: false
+  },
+  {
+    value: "注释类",
+    checked: false
+  },
+  {
+    value: "Circos图",
+    checked: false
+  },
+  {
+    value: "差异分析",
+    checked: false
+  }
+];
+
+// 小工具产品类型
+const productArr = [
+  {
+    value: "全部",
+    checked: true
+  },
+  {
+    value: "通用",
+    checked: false
+  },
+  {
+    value: "微生物",
+    checked: false
+  },
+  {
+    value: "转录组",
+    checked: false
+  }
+];
+
+// 小工具最新最热表头
+const hotRecentArr = [
+  {
+    checked: true,
+    type: "count",
+    icon: "icon-hot",
+    title: "最热图表",
+    class: "ssc-style-li-txt",
+    activeClass: "sscs-li-txt-active"
+  },
+  {
+    type: "ctime",
+    checked: false,
+    title: "最近更新",
+    icon: "icon-time",
+    class: "ssc-style-li-txt",
+    activeClass: "sscs-li-txt-active"
+  }
+];
+
+// chrCircos图图表类型
+const chrCircosType = {
+  scatter: {
+    value: "",
+    type: "scatter",
+    point_shape: "scatter",
+    point_size: 5,
+    color_name: "#FF3333"
+  },
+  line: {
+    value: "",
+    type: "line",
+    line_width: 1,
+    line_dash: "solid",
+    color_name: "#3366FF"
+  },
+  barplot: {
+    value: "",
+    type: "barplot",
+    barplot_width: 0.5,
+    color_name: "AAAS"
+  },
+  heatmap: {
+    value: [],
+    type: "heatmap",
+    heatmap_border: "#FFFFFF",
+    color_name: "Gwr"
+  }
+};
+
+// chrCircos图宽度系数
+const barplotWidthDisplay = {
+  width: ["flex", "none"],
+  custom: ["none", "flex"]
+};
+
+// chrCircos图着色方式
+const trackColorDisplay = {
+  1: ["flex", "none"],
+  0: ["none", "flex"]
+};
+
+// chrCircos图间距
+const chrMarginDisplay = {
+  track_margin: ["flex", "none"],
+  chr_margin: ["none", "flex"]
+};
+
+// 分页字段
+const pageSize20 = {
+  page: 1,
+  pageSize: 20
+};
+
+// ======================== 云图汇end ==========================
 
 export {
   font_list,
@@ -69,4 +274,13 @@ export {
   fontsize_list,
   rotate_common_list,
   markersArr,
+  chrCircosChartType,
+  toolTypeArr,
+  productArr,
+  hotRecentArr,
+  chrCircosType,
+  barplotWidthDisplay,
+  trackColorDisplay,
+  chrMarginDisplay,
+  pageSize20
 };
