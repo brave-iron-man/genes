@@ -1,18 +1,21 @@
 import React, { Component } from "react";
 import { Input, Icon, Carousel, Dropdown } from "antd";
-import $ from "jquery";
 import {
   NodataComponent,
   ScreenComponent,
   ChartListComponent,
-  SecondScreenComponent,
+  SecondScreenComponent
 } from "@component/common/VideosComponent";
 import { ChartOverDropdown } from "@component/common/plotCommon/PlotComponent";
 import { IconFontSymbol } from "@component/common/IconFontComponent";
 import { handleFetchGet, handleFetchPut } from "../../request/request";
-import { toolTypeArr, productArr, hotRecentArr } from "@util/arraySet";
+import {
+  toolTypeArr,
+  productArr,
+  hotRecentArr,
+  pageSize20
+} from "@util/commonData";
 import { debounceOther } from "@util/tableMethods";
-import { pageSize20 } from "@util/jsonSet";
 import { storageFn } from "@util/utils";
 import { history } from "../../App";
 import bannerApi from "@api/common";
@@ -37,7 +40,7 @@ class ChartOverview extends Component {
     productArr,
     hotRecentArr,
 
-    ...pageSize20,
+    ...pageSize20
   };
 
   componentDidMount() {
@@ -50,11 +53,12 @@ class ChartOverview extends Component {
     }
   }
 
-  getChart = (params) => {
-    handleFetchGet(`${api.dashboard}?${params}`).then((res) => {
+  // 获取小工具数据
+  getChart = params => {
+    handleFetchGet(`${api.dashboard}?${params}`).then(res => {
       if (res.status == 200) {
         this.setState({
-          data: res.data,
+          data: res.data
         });
       }
     });
@@ -62,10 +66,10 @@ class ChartOverview extends Component {
 
   // 获取banner
   getImageList = () => {
-    handleFetchGet(`${bannerApi.banner}?type=plot`).then((res) => {
+    handleFetchGet(`${bannerApi.banner}?type=plot`).then(res => {
       if (res.data.code === 2000) {
         this.setState({
-          bannerList: res.data.banner_list,
+          bannerList: res.data.banner_list
         });
       }
     });
@@ -75,12 +79,12 @@ class ChartOverview extends Component {
   recentUseList = () => {
     handleFetchGet(api.plotapply).then(({ data }) => {
       this.setState({
-        recentUseArr: data.code === 2000 ? data.data_list : [],
+        recentUseArr: data.code === 2000 ? data.data_list : []
       });
     });
   };
 
-  defaultStatusFn = (arr) => {
+  defaultStatusFn = arr => {
     arr.forEach((item, index) => {
       arr[index].checked = false;
     });
@@ -88,7 +92,7 @@ class ChartOverview extends Component {
     return arr;
   };
 
-  getData = debounceOther((args) => {
+  getData = debounceOther(args => {
     let { toolTypeArr, productArr, hotRecentValue } = this.state;
     if (args[0] !== "") {
       this.getChart(`name=${args[0]}&order=${hotRecentValue}`);
@@ -97,23 +101,23 @@ class ChartOverview extends Component {
         productValue: "全部",
         funClassValue: "全部",
         productArr: this.defaultStatusFn(productArr),
-        toolTypeArr: this.defaultStatusFn(toolTypeArr),
+        toolTypeArr: this.defaultStatusFn(toolTypeArr)
       });
       this.getChart(`tool_type=&product=&order=${hotRecentValue}`);
     }
   });
 
   // 搜索
-  plotChangeFn = (e) => {
+  plotChangeFn = e => {
     this.setState({
-      searchValue: e.target.value,
+      searchValue: e.target.value
     });
     this.getData(e.target.value);
   };
 
-  searchFn = (e) => {
+  searchFn = e => {
     this.setState({
-      searchValue: e.target.value,
+      searchValue: e.target.value
     });
     this.getData(e.target.value);
   };
@@ -131,7 +135,7 @@ class ChartOverview extends Component {
         ...pageSize20,
         searchValue: "",
         [type]: this.state[type],
-        [type === "toolTypeArr" ? "funClassValue" : "productValue"]: value,
+        [type === "toolTypeArr" ? "funClassValue" : "productValue"]: value
       },
       () => {
         this.getChart(
@@ -156,7 +160,7 @@ class ChartOverview extends Component {
       hotRecentArr,
       productValue,
       funClassValue,
-      hotRecentValue,
+      hotRecentValue
     } = this.state;
     console.log(index, checked, type);
     hotRecentValue = type;
@@ -167,7 +171,7 @@ class ChartOverview extends Component {
     this.setState({
       hotRecentArr,
       hotRecentValue,
-      ...pageSize20,
+      ...pageSize20
     });
     if (searchValue !== "") {
       this.getChart(`name=${searchValue}&order=${hotRecentValue}`);
@@ -183,21 +187,21 @@ class ChartOverview extends Component {
   };
 
   // 去图表
-  goChart = (value) => {
+  goChart = value => {
     history.push({
-      pathname: routePrefix + value,
+      pathname: routePrefix + value
     });
   };
 
-  carouselLeft = (type) => {
+  carouselLeft = type => {
     this.carousel[type]();
   };
 
   // 点赞
   thumbsUpFn = (params, search) => {
-    handleFetchPut(`${api.thumbs_up}?${search}`, params).then((res) => {
+    handleFetchPut(`${api.thumbs_up}?${search}`, params).then(res => {
       this.setState({
-        data: res.status === 200 ? res.data : [],
+        data: res.status === 200 ? res.data : []
       });
     });
   };
@@ -221,7 +225,7 @@ class ChartOverview extends Component {
       productValue,
       funClassValue,
       hotRecentValue,
-      bannerList,
+      bannerList
     } = this.state;
     const { showPopup } = this.props.args;
     let new_count = 0,
@@ -252,9 +256,9 @@ class ChartOverview extends Component {
             <Carousel
               autoplay
               pauseOnDotsHover={true}
-              ref={(el) => (this.carousel = el)}
+              ref={el => (this.carousel = el)}
             >
-              {bannerList.map((item) => {
+              {bannerList.map(item => {
                 return (
                   <div key={item.id} onClick={() => this.goChart(item.link)}>
                     <img src={item.banner_link} />

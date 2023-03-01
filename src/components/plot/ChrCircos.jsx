@@ -34,13 +34,13 @@ import {
   SelectIconColumnStyle
 } from "../common/analysisCommon/FormComponent";
 import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
-import { chrCircosChartType } from "./../../utils/arraySet";
 import {
+  chrCircosChartType,
   chrCircosType,
   barplotWidthDisplay,
   trackColorDisplay,
   chrMarginDisplay
-} from "./../../utils/jsonSet";
+} from "./../../utils/commonData";
 import { history } from "../../App";
 import { storageFn, columnsData } from "../../utils/utils";
 import cloudApi from "../../fetch/newCloudPlot";
