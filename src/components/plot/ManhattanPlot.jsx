@@ -667,6 +667,10 @@ export default class ManhattanPlot extends Component {
       obj.highlightDetails = "";
       obj.highlight = value === "text" ? [] : "";
       obj.highlight_str = "";
+    } else if (name === "plot_type") {
+      this.setState({
+        ...JSON.parse(JSON.stringify(stateObj)),
+      });
     }
     this.setState({
       ...obj,
