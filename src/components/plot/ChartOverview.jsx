@@ -30,14 +30,26 @@ import "@style/chartOverview";
 
 // 小工具路由前缀
 const routePrefix = "/chart/";
+let timer = null;
 
 class ChartOverview extends Component {
   state = {
+    carouselIndex: 0,
+
     data: [],
     bannerList: [],
     recentUseArr: [],
 
     searchValue: "",
+    inputCarouselList: [
+      "曼哈顿图",
+      "基因密度图",
+      "可变宽柱状图",
+      "UpSet图",
+      "交互热图柱状图"
+    ],
+    inputfocus: false,
+
     productValue: "全部",
     funClassValue: "全部",
     hotRecentValue: "count",
@@ -49,14 +61,20 @@ class ChartOverview extends Component {
     ...pageSize20
   };
 
+  inputRef = React.createRef(null);
+
   componentDidMount() {
     const { page, pageSize } = this.state;
     this.getChart(`order=count&page=${page}&page_size=${pageSize}`);
     this.getImageList();
-
     if (storageFn("token")) {
       this.recentUseList();
     }
+    this.inputCarouselChange();
+  }
+
+  componentWillUnmount() {
+    clearInterval(timer);
   }
 
   // 获取小工具数据
@@ -162,6 +180,15 @@ class ChartOverview extends Component {
     }
   };
 
+  // 点赞
+  thumbsUpFn = (params, search) => {
+    handleFetchPut(`${api.thumbs_up}?${search}`, params).then(res => {
+      this.setState({
+        data: res.status === 200 ? res.data : []
+      });
+    });
+  };
+
   defaultStatusFn = arr => {
     arr.forEach((item, index) => {
       arr[index].checked = false;
@@ -185,20 +212,38 @@ class ChartOverview extends Component {
     }
   });
 
-  // 搜索
-  plotChangeFn = e => {
-    this.setState({
-      searchValue: e.target.value
-    });
-    this.getData(e.target.value);
+  // input搜索
+  searchChange = e => {
+    if (e.type === "blur") {
+      this.inputCarouselChange();
+    } else {
+      clearInterval(timer);
+      if (e.type === "change" || e.type === "click") {
+        let searchValue = e.target.value;
+        this.setState({
+          searchValue
+        });
+        this.getData(searchValue);
+        // 清空时无法判断是一次性清空还是回退键清空，顾把这两种清空归为一类都重新聚焦
+        if (!searchValue) {
+          this.inputRef.current.input.focus();
+        }
+      }
+    }
   };
 
-  searchFn = e => {
-    this.setState({
-      searchValue: e.target.value
-    });
-    this.getData(e.target.value);
-  };
+  // button搜索
+  searchBtnFn = debounceOther(() => {
+    clearInterval(timer);
+    let { inputCarouselList, carouselIndex, searchValue } = this.state;
+    let value = searchValue || inputCarouselList[carouselIndex];
+    if (!searchValue) {
+      this.setState({
+        searchValue: value
+      });
+    }
+    this.getData(value);
+  });
 
   // 去图表
   goChart = value => {
@@ -225,8 +270,24 @@ class ChartOverview extends Component {
     );
   };
 
+  // input 轮播
+  inputCarouselChange = () => {
+    let { inputCarouselList, carouselIndex } = this.state;
+    timer = setInterval(() => {
+      if (carouselIndex >= inputCarouselList.length - 1) {
+        carouselIndex = 0;
+      } else {
+        ++carouselIndex;
+      }
+      this.setState({
+        carouselIndex
+      });
+    }, 3000);
+  };
+
   render() {
     const {
+      carouselIndex,
       data,
       recentUseArr,
       searchValue,
@@ -236,7 +297,8 @@ class ChartOverview extends Component {
       productValue,
       funClassValue,
       hotRecentValue,
-      bannerList
+      bannerList,
+      inputCarouselList
     } = this.state;
     const { showPopup } = this.props.args;
     let new_count = 0,
@@ -289,15 +351,18 @@ class ChartOverview extends Component {
                   style={{ fontSize: 17, marginLeft: 10, cursor: "pointer" }}
                 />
                 <Input
+                  className="title-right-input"
                   allowClear={true}
                   value={searchValue}
-                  placeholder="曼哈顿图"
-                  onChange={this.plotChangeFn}
-                  className="title-right-input"
+                  ref={this.inputRef}
+                  placeholder={inputCarouselList[carouselIndex]}
+                  onChange={this.searchChange}
+                  onBlur={this.searchChange}
+                  onFocus={this.searchChange}
                 />
                 <button
                   className="title-right-input-button"
-                  onClick={this.searchFn}
+                  onClick={this.searchBtnFn}
                 >
                   搜索
                 </button>
