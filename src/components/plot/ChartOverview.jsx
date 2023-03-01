@@ -4,16 +4,19 @@ import {
   NodataComponent,
   ScreenComponent,
   ChartListComponent,
-  SecondScreenComponent,
+  SecondScreenComponent
 } from "@component/common/VideosComponent";
-import { ChartOverDropdown } from "@component/common/plotCommon/PlotComponent";
+import {
+  ChartOverDropdown,
+  CloudBannerCarousel
+} from "@component/common/plotCommon/PlotComponent";
 import { IconFontSymbol } from "@component/common/IconFontComponent";
 import { handleFetchGet, handleFetchPut } from "../../request/request";
 import {
   toolTypeArr,
   productArr,
   hotRecentArr,
-  pageSize20,
+  pageSize20
 } from "@util/commonData";
 import { debounceOther } from "@util/tableMethods";
 import { storageFn } from "@util/utils";
@@ -41,7 +44,7 @@ class ChartOverview extends Component {
     productArr,
     hotRecentArr,
 
-    ...pageSize20,
+    ...pageSize20
   };
 
   componentDidMount() {
@@ -59,7 +62,7 @@ class ChartOverview extends Component {
     handleFetchGet(`${api.dashboard}?${params}`).then((res) => {
       if (res.status == 200) {
         this.setState({
-          data: res.data,
+          data: res.data
         });
       }
     });
@@ -70,7 +73,7 @@ class ChartOverview extends Component {
     handleFetchGet(`${bannerApi.banner}?type=plot`).then((res) => {
       if (res.data.code === 2000) {
         this.setState({
-          bannerList: res.data.banner_list,
+          bannerList: res.data.banner_list
         });
       }
     });
@@ -80,45 +83,9 @@ class ChartOverview extends Component {
   recentUseList = () => {
     handleFetchGet(api.plotapply).then(({ data }) => {
       this.setState({
-        recentUseArr: data.code === 2000 ? data.data_list : [],
+        recentUseArr: data.code === 2000 ? data.data_list : []
       });
     });
-  };
-
-  defaultStatusFn = (arr) => {
-    arr.forEach((item, index) => {
-      arr[index].checked = false;
-    });
-    arr[0].checked = true;
-    return arr;
-  };
-
-  getData = debounceOther((args) => {
-    let { toolTypeArr, productArr, hotRecentValue } = this.state;
-    if (args[0] !== "") {
-      this.getChart(`name=${args[0]}&order=${hotRecentValue}`);
-    } else {
-      this.setState({
-        productValue: "全部",
-        funClassValue: "全部",
-        productArr: this.defaultStatusFn(productArr),
-        toolTypeArr: this.defaultStatusFn(toolTypeArr),
-      });
-      this.getChart(`tool_type=&product=&order=${hotRecentValue}`);
-    }
-  });
-
-  // 搜索
-  plotChangeFn = (e) => {
-    this.setState({
-      searchValue: e.target.value,
-    });
-    this.getData(e.target.value);
-  };
-
-  searchFn = (e) => {
-    console.log(123);
-    this.plotChangeFn(e);
   };
 
   // 功能类别
@@ -134,7 +101,7 @@ class ChartOverview extends Component {
         ...pageSize20,
         searchValue: "",
         [type]: this.state[type],
-        [type === "toolTypeArr" ? "funClassValue" : "productValue"]: value,
+        [type === "toolTypeArr" ? "funClassValue" : "productValue"]: value
       },
       () => {
         this.getChart(
@@ -159,7 +126,7 @@ class ChartOverview extends Component {
       hotRecentArr,
       productValue,
       funClassValue,
-      hotRecentValue,
+      hotRecentValue
     } = this.state;
     console.log(index, checked, type);
     hotRecentValue = type;
@@ -170,7 +137,7 @@ class ChartOverview extends Component {
     this.setState({
       hotRecentArr,
       hotRecentValue,
-      ...pageSize20,
+      ...pageSize20
     });
     if (searchValue !== "") {
       this.getChart(`name=${searchValue}&order=${hotRecentValue}`);
@@ -185,24 +152,68 @@ class ChartOverview extends Component {
     }
   };
 
-  // 去图表
-  goChart = (value) => {
-    history.push({
-      pathname: routePrefix + value,
-    });
-  };
-
-  carouselLeft = (type) => {
-    this.carousel[type]();
-  };
-
   // 点赞
   thumbsUpFn = (params, search) => {
     handleFetchPut(`${api.thumbs_up}?${search}`, params).then((res) => {
       this.setState({
-        data: res.status === 200 ? res.data : [],
+        data: res.status === 200 ? res.data : []
       });
     });
+  };
+
+  defaultStatusFn = (arr) => {
+    arr.forEach((item, index) => {
+      arr[index].checked = false;
+    });
+    arr[0].checked = true;
+    return arr;
+  };
+
+  getData = debounceOther((args) => {
+    let { toolTypeArr, productArr, hotRecentValue } = this.state;
+    if (args[0] !== "") {
+      this.getChart(`name=${args[0]}&order=${hotRecentValue}`);
+    } else {
+      this.setState({
+        productValue: "全部",
+        funClassValue: "全部",
+        productArr: this.defaultStatusFn(productArr),
+        toolTypeArr: this.defaultStatusFn(toolTypeArr)
+      });
+      this.getChart(`tool_type=&product=&order=${hotRecentValue}`);
+    }
+  });
+
+  // 搜索
+  plotChangeFn = (e) => {
+    this.setState({
+      searchValue: e.target.value
+    });
+    this.getData(e.target.value);
+  };
+
+  searchFn = (e) => {
+    this.setState({
+      searchValue: e.target.value
+    });
+    this.getData(e.target.value);
+  };
+
+  // 去图表
+  goChart = (value) => {
+    history.push({
+      pathname: routePrefix + value
+    });
+  };
+
+  // 手动切换轮播
+  carouselChange = (type) => {
+    this.carousel[type]();
+  };
+
+  // 绑定轮播ref
+  carouselRefChange = (el) => {
+    this.carousel = el;
   };
 
   // 最近使用组件
@@ -224,7 +235,7 @@ class ChartOverview extends Component {
       productValue,
       funClassValue,
       hotRecentValue,
-      bannerList,
+      bannerList
     } = this.state;
     const { showPopup } = this.props.args;
     let new_count = 0,
@@ -239,33 +250,12 @@ class ChartOverview extends Component {
     return (
       <div className="chart-overview">
         {bannerList.length > 0 ? (
-          <div className="top-carousel">
-            <div
-              className="top-carousel-left"
-              onClick={() => this.carouselLeft("prev")}
-            >
-              <Icon type="left" className="tc-left-icon" />
-            </div>
-            <div
-              className="top-carousel-right"
-              onClick={() => this.carouselLeft("next")}
-            >
-              <Icon type="right" className="tc-right-icon" />
-            </div>
-            <Carousel
-              autoplay
-              pauseOnDotsHover={true}
-              ref={(el) => (this.carousel = el)}
-            >
-              {bannerList.map((item) => {
-                return (
-                  <div key={item.id} onClick={() => this.goChart(item.link)}>
-                    <img src={item.banner_link} />
-                  </div>
-                );
-              })}
-            </Carousel>
-          </div>
+          <CloudBannerCarousel
+            bannerList={bannerList}
+            routeChange={this.goChart}
+            carouselChange={this.carouselChange}
+            carouselRefChange={this.carouselRefChange}
+          />
         ) : null}
 
         <div className="chart-overview-container">
@@ -291,23 +281,18 @@ class ChartOverview extends Component {
               new_count={new_count}
               screenUlBoxStyle={{ marginTop: 5 }}
             />
-            <Dropdown
-              overlay={this.menuBox}
-              // placement="topCenter"
-              disabled={!recentUseArr.length}
-            >
+            <Dropdown overlay={this.menuBox} disabled={!recentUseArr.length}>
               <div className="title-right">
                 <IconFontSymbol
                   icon="icon-time"
-                  // className="chartOver-input-icon-time"
                   style={{ fontSize: 17, marginLeft: 10, cursor: "pointer" }}
                 />
                 <Input
+                  allowClear={true}
                   value={searchValue}
                   placeholder="曼哈顿图"
                   onChange={this.plotChangeFn}
                   className="title-right-input"
-                  allowClear={true}
                 />
                 <button
                   className="title-right-input-button"
