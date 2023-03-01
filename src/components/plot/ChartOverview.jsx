@@ -28,9 +28,9 @@ import bannerApi from "@api/common";
 import api from "@api/fetch";
 import "@style/chartOverview";
 
+let timer = null;
 // 小工具路由前缀
 const routePrefix = "/chart/";
-let timer = null;
 
 class ChartOverview extends Component {
   state = {
@@ -117,9 +117,22 @@ class ChartOverview extends Component {
     });
   };
 
+  // 获取图表/产品/最热/最近参数
+  getParams = () => {
+    const { page, pageSize, funClassValue, productValue, hotRecentValue } =
+      this.state;
+    let search = `page=${page}&page_size=${pageSize}&order=${hotRecentValue}`;
+    if (funClassValue !== "全部") {
+      search += `&tool_type=${funClassValue}`;
+    }
+    if (productValue !== "全部") {
+      search += `&product=${productValue}`;
+    }
+    return search;
+  };
+
   // 图表/产品类型
   funClassFn = (type, index, value) => {
-    let { hotRecentValue } = this.state;
     this.state[type].forEach((item, i) => {
       this.state[type][i].checked = index === i;
     });
@@ -134,59 +147,35 @@ class ChartOverview extends Component {
         [type]: this.state[type]
       },
       () => {
-        this.getChart(
-          `tool_type${
-            this.state.funClassValue === "全部"
-              ? "="
-              : "=" + this.state.funClassValue
-          }&product${
-            this.state.productValue === "全部"
-              ? "="
-              : "=" + this.state.productValue
-          }&order=${hotRecentValue}`
-        );
+        this.getChart(this.getParams());
       }
     );
   };
 
   // 最热、最近
   hotRecentFn = (index, type) => {
-    let {
-      searchValue,
-      hotRecentArr,
-      productValue,
-      funClassValue,
-      hotRecentValue
-    } = this.state;
+    let { page, pageSize, searchValue, hotRecentArr, hotRecentValue } =
+      this.state;
     hotRecentValue = type;
     hotRecentArr.forEach((item, i) => {
       hotRecentArr[i].checked = index === i;
     });
-    this.setState({
-      hotRecentArr,
-      hotRecentValue,
-      ...pageSize20
-    });
-    if (searchValue !== "") {
-      this.getChart(`name=${searchValue}&order=${hotRecentValue}`);
-    } else {
-      this.getChart(
-        `tool_type${
-          funClassValue === "全部" ? "=" : "=" + funClassValue
-        }&product${
-          productValue === "全部" ? "=" : "=" + productValue
-        }&order=${hotRecentValue}`
-      );
-    }
-  };
-
-  // 点赞
-  thumbsUpFn = (params, search) => {
-    handleFetchPut(`${api.thumbs_up}?${search}`, params).then(res => {
-      this.setState({
-        data: res.status === 200 ? res.data : []
-      });
-    });
+    this.setState(
+      {
+        hotRecentArr,
+        hotRecentValue,
+        ...pageSize20
+      },
+      () => {
+        if (searchValue) {
+          this.getChart(
+            `page=${page}&page_size=${pageSize}&name=${searchValue}&order=${hotRecentValue}`
+          );
+        } else {
+          this.getChart(this.getParams());
+        }
+      }
+    );
   };
 
   defaultStatusFn = arr => {
@@ -252,7 +241,7 @@ class ChartOverview extends Component {
     });
   };
 
-  // 手动切换轮播
+  // banner手动切换轮播
   carouselChange = type => {
     this.carousel[type]();
   };
