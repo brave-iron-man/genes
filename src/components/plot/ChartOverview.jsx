@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Input, Icon, Carousel, Dropdown } from "antd";
+import { Input, Dropdown } from "antd";
 import {
   NodataComponent,
   ScreenComponent,
@@ -16,7 +16,10 @@ import {
   toolTypeArr,
   productArr,
   hotRecentArr,
-  pageSize20
+  pageSize20,
+  marginBottom0,
+  heightCalc268,
+  marginTop5
 } from "@util/commonData";
 import { debounceOther } from "@util/tableMethods";
 import { storageFn } from "@util/utils";
@@ -69,10 +72,10 @@ class ChartOverview extends Component {
 
   // 获取banner
   getImageList = () => {
-    handleFetchGet(`${bannerApi.banner}?type=plot`).then(res => {
-      if (res.data.code === 2000) {
+    handleFetchGet(`${bannerApi.banner}?type=plot`).then(({ data }) => {
+      if (data.code === 2000) {
         this.setState({
-          bannerList: res.data.banner_list
+          bannerList: data.banner_list
         });
       }
     });
@@ -87,20 +90,30 @@ class ChartOverview extends Component {
     });
   };
 
-  // 功能类别
-  funClassFn = (type, index, checked, value) => {
-    console.log(type, index, checked, value);
+  // 点赞
+  thumbsUpFn = (params, search) => {
+    handleFetchPut(`${api.thumbs_up}?${search}`, params).then(res => {
+      this.setState({
+        data: res.status === 200 ? res.data : []
+      });
+    });
+  };
+
+  // 图表/产品类型
+  funClassFn = (type, index, value) => {
     let { hotRecentValue } = this.state;
     this.state[type].forEach((item, i) => {
-      this.state[type][i].checked = false;
+      this.state[type][i].checked = index === i;
     });
-    this.state[type][index].checked = !checked;
+    const key = type === "toolTypeArr" ? "funClassValue" : "productValue";
+
     this.setState(
       {
         ...pageSize20,
+
         searchValue: "",
-        [type]: this.state[type],
-        [type === "toolTypeArr" ? "funClassValue" : "productValue"]: value
+        [key]: value,
+        [type]: this.state[type]
       },
       () => {
         this.getChart(
@@ -119,7 +132,7 @@ class ChartOverview extends Component {
   };
 
   // 最热、最近
-  hotRecentFn = (index, checked, type) => {
+  hotRecentFn = (index, type) => {
     let {
       searchValue,
       hotRecentArr,
@@ -127,12 +140,10 @@ class ChartOverview extends Component {
       funClassValue,
       hotRecentValue
     } = this.state;
-    console.log(index, checked, type);
     hotRecentValue = type;
     hotRecentArr.forEach((item, i) => {
-      hotRecentArr[i].checked = false;
+      hotRecentArr[i].checked = index === i;
     });
-    hotRecentArr[index].checked = true;
     this.setState({
       hotRecentArr,
       hotRecentValue,
@@ -149,15 +160,6 @@ class ChartOverview extends Component {
         }&order=${hotRecentValue}`
       );
     }
-  };
-
-  // 点赞
-  thumbsUpFn = (params, search) => {
-    handleFetchPut(`${api.thumbs_up}?${search}`, params).then(res => {
-      this.setState({
-        data: res.status === 200 ? res.data : []
-      });
-    });
   };
 
   defaultStatusFn = arr => {
@@ -270,7 +272,7 @@ class ChartOverview extends Component {
               type="productArr"
               arr={productArr}
               fn={this.funClassFn}
-              liStyle={{ marginBottom: 0 }}
+              liStyle={marginBottom0}
             />
           </div>
           <div className="chart-overview-new-search">
@@ -278,7 +280,7 @@ class ChartOverview extends Component {
               arr={hotRecentArr}
               fn={this.hotRecentFn}
               new_count={new_count}
-              screenUlBoxStyle={{ marginTop: 5 }}
+              screenUlBoxStyle={marginTop5}
             />
             <Dropdown overlay={this.menuBox} disabled={!recentUseArr.length}>
               <div className="title-right">
@@ -317,38 +319,11 @@ class ChartOverview extends Component {
           ) : (
             <NodataComponent
               type="img"
-              img={require("../../image/plot_nodata.png")}
               visible={true}
-              boxStyle={{ height: "calc(100% - 268px)" }}
+              boxStyle={heightCalc268}
+              img={require("../../image/plot_nodata.png")}
             />
           )}
-          <div className="chart-overview-container">
-            <SecondScreenComponent
-              arr={hotRecentArr}
-              fn={this.hotRecentFn}
-              new_count={new_count}
-            />
-            {data.length > 0 ? (
-              <ChartListComponent
-                data={data}
-                thumbsUp={this.thumbsUpFn}
-                showPopup={showPopup}
-                goChart={this.goChart}
-                countIconStatus={true}
-                searchValue={searchValue}
-                productValue={productValue}
-                funClassValue={funClassValue}
-                hotRecentValue={hotRecentValue}
-              />
-            ) : (
-              <NodataComponent
-                type="img"
-                visible={true}
-                img={require("../../image/plot_nodata.png")}
-                boxStyle={{ height: "calc(100% - 268px)" }}
-              />
-            )}
-          </div>
         </div>
       </div>
     );

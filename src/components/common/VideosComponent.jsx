@@ -5,7 +5,7 @@ import {
   Input,
   Tooltip,
   Pagination,
-  ConfigProvider,
+  ConfigProvider
 } from "antd";
 import { Link } from "react-router-dom";
 import zhCN from "antd/es/locale/zh_CN";
@@ -23,7 +23,7 @@ class SingleVideo extends Component {
       total,
       pageSize,
       paginationChange,
-      paginationBool,
+      paginationBool
     } = this.props;
     return (
       <Fragment>
@@ -32,14 +32,14 @@ class SingleVideo extends Component {
           style={{ ...videoBoxStyle }}
         >
           {!!arr.length &&
-            arr.map((item) => (
+            arr.map(item => (
               <li className="sv-component-style-li" key={item.video_id}>
                 <Link
                   to={{
-                    pathname: `/cloudClassroom/video/single/${item.video_id}`,
+                    pathname: `/cloudClassroom/video/single/${item.video_id}`
                   }}
                   target="_blank"
-                  onClick={(e) => {
+                  onClick={e => {
                     if (!localStorage.getItem("token")) {
                       message.error("你还没有登录，请先登录！");
                       e.preventDefault();
@@ -62,7 +62,7 @@ class SingleVideo extends Component {
                           left: "50%",
                           top: "50%",
                           transform: "translate(-50%, -50%)",
-                          textAlign: "center",
+                          textAlign: "center"
                         }}
                       >
                         <IconFont
@@ -78,10 +78,10 @@ class SingleVideo extends Component {
                 </Link>
                 <Link
                   to={{
-                    pathname: `/cloudClassroom/video/single/${item.video_id}`,
+                    pathname: `/cloudClassroom/video/single/${item.video_id}`
                   }}
                   target="_blank"
-                  onClick={(e) => {
+                  onClick={e => {
                     if (!localStorage.getItem("token")) {
                       message.error("你还没有登录，请先登录！");
                       e.preventDefault();
@@ -140,7 +140,7 @@ class SubjectVideo extends Component {
       total,
       paginationChange,
       paginationBool,
-      clicksFn,
+      clicksFn
     } = this.props;
     return (
       <Fragment>
@@ -156,10 +156,10 @@ class SubjectVideo extends Component {
               >
                 <Link
                   to={{
-                    pathname: `/cloudClassroom/courseDetails/${item.special_name}`,
+                    pathname: `/cloudClassroom/courseDetails/${item.special_name}`
                   }}
                   target="_blank"
-                  onClick={(e) => {
+                  onClick={e => {
                     if (!localStorage.getItem("token")) {
                       message.error("你还没有登录，请先登录！");
                       e.preventDefault();
@@ -179,10 +179,10 @@ class SubjectVideo extends Component {
                 </Link>
                 <Link
                   to={{
-                    pathname: `/cloudClassroom/courseDetails/${item.special_name}`,
+                    pathname: `/cloudClassroom/courseDetails/${item.special_name}`
                   }}
                   target="_blank"
-                  onClick={(e) => {
+                  onClick={e => {
                     if (!localStorage.getItem("token")) {
                       message.error("你还没有登录，请先登录！");
                       e.preventDefault();
@@ -230,7 +230,7 @@ class SubjectVideo extends Component {
 }
 
 // 筛选条件组件
-const ScreenComponent = (props) => {
+const ScreenComponent = props => {
   const { title, arr, type, fn, liStyle } = props;
   return (
     <div className="condition-component-style">
@@ -244,9 +244,7 @@ const ScreenComponent = (props) => {
               }`}
               style={{ ...liStyle }}
               key={index}
-              onClick={() =>
-                fn(type, index, item && item.checked, item && item.value)
-              }
+              onClick={() => fn(type, index, item.value, item.checked)}
             >
               {item.value}
             </li>
@@ -257,40 +255,33 @@ const ScreenComponent = (props) => {
 };
 
 // 二级筛选
-const SecondScreenComponent = (props) => {
-  const { arr, fn, new_count, screenUlBoxStyle } = props;
+const SecondScreenComponent = props => {
+  const { arr = [], fn, new_count, screenUlBoxStyle } = props;
   return (
     <ul className="second-screen-component-style " style={screenUlBoxStyle}>
-      {!!arr.length &&
-        arr.map((item, index) => (
-          <li
-            className="ss-component-style-li"
-            key={index}
-            onClick={() => fn(index, item.checked, item.type)}
+      {arr.map((item, index) => (
+        <li
+          key={index}
+          className="ss-component-style-li"
+          onClick={() => fn(index, item.type, item.checked)}
+        >
+          <IconFontSymbol icon={item.icon} style={{ fontSize: 16 }} />
+          <span
+            className={`${item.class} ${item.checked ? item.activeClass : ""}`}
           >
-            <IconFontSymbol icon={item.icon} style={{ fontSize: 16 }} />
-            <span
-              className={`${item.class} ${
-                item.checked ? item.activeClass : ""
-              }`}
-            >
-              {new_count && item.title === "最近更新" ? (
-                <span>
-                  <span>{item.title}</span>
-                  <span style={{ color: "#FF5C50" }}>({new_count}款)</span>
-                </span>
-              ) : (
-                <span>{item.title}</span>
-              )}
-            </span>
-          </li>
-        ))}
+            <span>{item.title}</span>
+            {new_count && item.title === "最近更新" ? (
+              <span style={{ color: "#FF5C50" }}>({new_count}款)</span>
+            ) : null}
+          </span>
+        </li>
+      ))}
     </ul>
   );
 };
 
 // 视频暂无数据组件
-const VideoNodataComponent = (props) => {
+const VideoNodataComponent = props => {
   const { img, txt } = props;
   return (
     <div className="video-nodata-component-style">
@@ -307,7 +298,7 @@ const VideoNodataComponent = (props) => {
 };
 
 // 单个标题（可选icon、查看更多）
-const TitleIconMore = (props) => {
+const TitleIconMore = props => {
   const {
     titleBoxBool,
     titleBoxStyle,
@@ -321,7 +312,7 @@ const TitleIconMore = (props) => {
     moreBool,
     moreStyle,
     moreFn,
-    route,
+    route
   } = props;
   return (
     <div
@@ -356,10 +347,10 @@ const TitleIconMore = (props) => {
 };
 
 // 视频搜索
-const VideoSearchComponent = (props) => {
+const VideoSearchComponent = props => {
   const valueObj = props.dynamicBool
     ? {
-        value: props.inputValue,
+        value: props.inputValue
       }
     : {};
   return (
@@ -372,7 +363,7 @@ const VideoSearchComponent = (props) => {
             type="search"
             style={{
               color: "#D8D8D8",
-              fontSize: 18,
+              fontSize: 18
             }}
           />
         }
@@ -385,9 +376,9 @@ const VideoSearchComponent = (props) => {
 };
 
 // 云图汇列表
-const ChartListComponent = (props) => {
+const ChartListComponent = props => {
   let {
-    data,
+    data = [],
     goChart,
     thumbsUp,
     showPopup,
@@ -395,148 +386,142 @@ const ChartListComponent = (props) => {
     funClassValue,
     productValue,
     hotRecentValue,
-    countIconStatus,
+    countIconStatus
   } = props;
   return (
     <ul className={`chart-list-ul clear ${data.length ? "" : " hide"}`}>
-      {!!data.length &&
-        data.map((val) => (
-          <li
-            className="fl"
-            key={val.plot_en_name || val.icon_tag}
-            onClick={() => goChart(val.plot_en_name || val.icon_tag)}
-          >
-            <div className="flex" style={{ position: "relative" }}>
-              {val.is_new && hotRecentValue === "ctime" ? (
-                <div
-                  style={{
-                    position: "absolute",
-                    top: "-10px",
-                    right: "-1px",
-                  }}
-                >
-                  <img src={require("../../image/new_plot_img.png")} />
-                </div>
-              ) : null}
-              <div className="left">
-                <div
-                  className={`left-item ${val.plot_en_name || val.icon_tag}`}
-                ></div>
+      {data.map(val => (
+        <li
+          className="fl"
+          key={val.plot_en_name || val.icon_tag}
+          onClick={() => goChart(val.plot_en_name || val.icon_tag)}
+        >
+          <div className="flex" style={{ position: "relative" }}>
+            {val.is_new && hotRecentValue === "ctime" ? (
+              <div
+                style={{
+                  position: "absolute",
+                  top: "-10px",
+                  right: "-1px"
+                }}
+              >
+                <img src={require("../../image/new_plot_img.png")} />
               </div>
-              <div className="right">
-                <div className="right-item1">
-                  {val.plot_name}
-                  {val.activity_name && val.yunbei != 0 && (
-                    <span
-                      style={{
-                        fontWeight: "500",
-                        marginLeft: "10px",
-                        padding: "3px 6px",
-                        background: "#FFF2ED",
-                        color: "#FA6400",
-                        borderRadius: "5px",
-                        fontSize: "10px",
-                      }}
-                    >
-                      {val.activity_name}
-                    </span>
-                  )}
-                  <span className="right-item1-time">{val.plot_ctime}</span>
-                </div>
-                <div className="right-item2">{val.plot_instro}</div>
-                <div
-                  className={`right-item3 ${countIconStatus ? "" : " hide"}`}
-                >
-                  <Tooltip title="使用次数" placement="bottom">
-                    <div
-                      className={`right-item3-use${
-                        val.plot_count ? " right-item3-use-active" : ""
-                      }`}
-                    >
-                      <IconFont
-                        icon="icon-statistics"
-                        iconClass="ri-use-icon"
-                      />
-                      <span className="ri-use-txt">{val.plot_count}</span>
-                    </div>
-                  </Tooltip>
-                  <Tooltip title="点赞人数" placement="bottom">
-                    <div
-                      className={`right-item3-thumbs${
-                        val.favor_state ? " right-item3-thumbs-active" : ""
-                      }`}
-                      onClick={(e) => {
-                        let search;
-                        e.stopPropagation();
-                        if (!storageFn("token")) {
-                          showPopup(1);
-                          return;
-                        }
-                        if (searchValue) {
-                          search = `name=${searchValue}&order=${hotRecentValue}`;
-                        } else {
-                          search = `tool_type${
-                            funClassValue === "全部" ? "=" : "=" + funClassValue
-                          }&product${
-                            productValue === "全部" ? "=" : "=" + productValue
-                          }&order=${hotRecentValue}`;
-                        }
-                        thumbsUp(
-                          {
-                            tool: val.plot_name,
-                          },
-                          search
-                        );
-                      }}
-                    >
-                      <IconFont icon="icon-like" iconClass="ri-thumbs-icon" />
-                      <span className="ri-thumbs-txt">{val.favor_count}</span>
-                    </div>
-                  </Tooltip>
-                  <Tooltip title="消耗云贝数" placement="bottom">
-                    <div
-                      className="right-item3-thumbs"
-                      style={{ display: "flex", alignItems: "center" }}
-                    >
-                      <img
-                        src={yunbeiImg}
-                        style={{ width: "19px", height: "16px" }}
-                      />
-                      {val.discounted !== undefined && val.yunbei != 0 ? (
-                        <span>
-                          {/* <span
+            ) : null}
+            <div className="left">
+              <div
+                className={`left-item ${val.plot_en_name || val.icon_tag}`}
+              ></div>
+            </div>
+            <div className="right">
+              <div className="right-item1">
+                {val.plot_name}
+                {val.activity_name && val.yunbei != 0 && (
+                  <span
+                    style={{
+                      fontWeight: "500",
+                      marginLeft: "10px",
+                      padding: "3px 6px",
+                      background: "#FFF2ED",
+                      color: "#FA6400",
+                      borderRadius: "5px",
+                      fontSize: "10px"
+                    }}
+                  >
+                    {val.activity_name}
+                  </span>
+                )}
+                <span className="right-item1-time">{val.plot_ctime}</span>
+              </div>
+              <div className="right-item2">{val.plot_instro}</div>
+              <div className={`right-item3 ${countIconStatus ? "" : " hide"}`}>
+                <Tooltip title="使用次数" placement="bottom">
+                  <div
+                    className={`right-item3-use${
+                      val.plot_count ? " right-item3-use-active" : ""
+                    }`}
+                  >
+                    <IconFont icon="icon-statistics" iconClass="ri-use-icon" />
+                    <span className="ri-use-txt">{val.plot_count}</span>
+                  </div>
+                </Tooltip>
+                <Tooltip title="点赞人数" placement="bottom">
+                  <div
+                    className={`right-item3-thumbs${
+                      val.favor_state ? " right-item3-thumbs-active" : ""
+                    }`}
+                    onClick={e => {
+                      let search;
+                      e.stopPropagation();
+                      if (!storageFn("token")) {
+                        showPopup(1);
+                        return;
+                      }
+                      if (searchValue) {
+                        search = `name=${searchValue}&order=${hotRecentValue}`;
+                      } else {
+                        search = `tool_type${
+                          funClassValue === "全部" ? "=" : "=" + funClassValue
+                        }&product${
+                          productValue === "全部" ? "=" : "=" + productValue
+                        }&order=${hotRecentValue}`;
+                      }
+                      thumbsUp(
+                        {
+                          tool: val.plot_name
+                        },
+                        search
+                      );
+                    }}
+                  >
+                    <IconFont icon="icon-like" iconClass="ri-thumbs-icon" />
+                    <span className="ri-thumbs-txt">{val.favor_count}</span>
+                  </div>
+                </Tooltip>
+                <Tooltip title="消耗云贝数" placement="bottom">
+                  <div
+                    className="right-item3-thumbs"
+                    style={{ display: "flex", alignItems: "center" }}
+                  >
+                    <img
+                      src={yunbeiImg}
+                      style={{ width: "19px", height: "16px" }}
+                    />
+                    {val.discounted !== undefined && val.yunbei != 0 ? (
+                      <span>
+                        {/* <span
                             className="ri-use-txt"
                             style={{ fontWeight: 600 }}
                           >
                             {val.discounted}
                           </span> */}
-                          <span
-                            style={{
-                              marginLeft: "2px",
-                              textDecoration: "line-through",
-                              fontWeight: 600,
-                              color: "#999999",
-                            }}
-                          >
-                            &nbsp;{val.yunbei}&nbsp;
-                          </span>
+                        <span
+                          style={{
+                            marginLeft: "2px",
+                            textDecoration: "line-through",
+                            fontWeight: 600,
+                            color: "#999999"
+                          }}
+                        >
+                          &nbsp;{val.yunbei}&nbsp;
                         </span>
-                      ) : (
-                        <span className="ri-use-txt">{val.yunbei}</span>
-                      )}
-                    </div>
-                  </Tooltip>
-                </div>
+                      </span>
+                    ) : (
+                      <span className="ri-use-txt">{val.yunbei}</span>
+                    )}
+                  </div>
+                </Tooltip>
               </div>
             </div>
-          </li>
-        ))}
+          </div>
+        </li>
+      ))}
     </ul>
   );
 };
 
 // 暂无数据
-const NodataComponent = (props) => {
+const NodataComponent = props => {
   let { img, txt, icon, type, visible, boxStyle, iconStyle } = props;
   return (
     <div
@@ -564,5 +549,5 @@ export {
   ChartListComponent,
   SecondScreenComponent,
   VideoNodataComponent,
-  VideoSearchComponent,
+  VideoSearchComponent
 };
