@@ -266,6 +266,10 @@ const pageSize20 = {
   pageSize: 20
 };
 
+const couldBannerList = [
+  { id: 1, banner_link: require("@img/cloud_default_banner.webp") }
+];
+
 // ======================== 云图汇end ==========================
 
 // ======================== style start ========================
@@ -297,6 +301,7 @@ export {
   trackColorDisplay,
   chrMarginDisplay,
   pageSize20,
+  couldBannerList,
   marginBottom0,
   heightCalc268,
   marginTop5

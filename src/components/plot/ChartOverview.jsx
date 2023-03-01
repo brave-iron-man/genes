@@ -17,6 +17,7 @@ import {
   productArr,
   hotRecentArr,
   pageSize20,
+  couldBannerList,
   marginBottom0,
   heightCalc268,
   marginTop5
@@ -37,7 +38,7 @@ class ChartOverview extends Component {
     carouselIndex: 0,
 
     data: [],
-    bannerList: [],
+    bannerList: couldBannerList,
     recentUseArr: [],
 
     searchValue: "",
@@ -95,6 +96,7 @@ class ChartOverview extends Component {
         this.setState({
           bannerList: data.banner_list
         });
+        // this.preloadBanner(res.data.banner_list);
       }
     });
   };
@@ -117,6 +119,22 @@ class ChartOverview extends Component {
     });
   };
 
+  preloadBanner = arr => {
+    let count = 0;
+    for (let i = 0; i < arr.length; i++) {
+      let img = new Image();
+      img.src = arr[i].banner_link;
+      img.onload = () => {
+        ++count;
+        if (count === arr.length - 1) {
+          this.setState({
+            bannerList: arr
+          });
+        }
+      };
+    }
+  };
+
   // 获取图表/产品/最热/最近参数
   getParams = () => {
     const { page, pageSize, funClassValue, productValue, hotRecentValue } =
@@ -131,8 +149,10 @@ class ChartOverview extends Component {
     return search;
   };
 
-  // 图表/产品类型
-  funClassFn = (type, index, value) => {
+  // 功能类别
+  funClassFn = (type, index, checked, value) => {
+    console.log(type, index, checked, value);
+    let { hotRecentValue } = this.state;
     this.state[type].forEach((item, i) => {
       this.state[type][i].checked = index === i;
     });
@@ -213,7 +233,7 @@ class ChartOverview extends Component {
           searchValue
         });
         this.getData(searchValue);
-        // 清空时无法判断是一次性清空还是回退键清空，顾把这两种清空归为一类都重新聚焦
+        // 清空时无法判断是一次性清空还是回退键清空，故把这两种清空归为一类都重新聚焦
         if (!searchValue) {
           this.inputRef.current.input.focus();
         }
@@ -301,14 +321,12 @@ class ChartOverview extends Component {
 
     return (
       <div className="chart-overview">
-        {bannerList.length > 0 ? (
-          <CloudBannerCarousel
-            bannerList={bannerList}
-            routeChange={this.goChart}
-            carouselChange={this.carouselChange}
-            carouselRefChange={this.carouselRefChange}
-          />
-        ) : null}
+        <CloudBannerCarousel
+          bannerList={bannerList}
+          routeChange={this.goChart}
+          carouselChange={this.carouselChange}
+          carouselRefChange={this.carouselRefChange}
+        />
 
         <div className="chart-overview-container">
           <div className="chart-overview-condition">
