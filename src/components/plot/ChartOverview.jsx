@@ -16,7 +16,8 @@ import {
   toolTypeArr,
   productArr,
   hotRecentArr,
-  pageSize20
+  pageSize20,
+  couldBannerList
 } from "@util/commonData";
 import { debounceOther } from "@util/tableMethods";
 import { storageFn } from "@util/utils";
@@ -34,7 +35,7 @@ class ChartOverview extends Component {
     carouselIndex: 0,
 
     data: [],
-    bannerList: [],
+    bannerList: couldBannerList,
     recentUseArr: [],
 
     searchValue: "",
@@ -92,6 +93,7 @@ class ChartOverview extends Component {
         this.setState({
           bannerList: res.data.banner_list
         });
+        // this.preloadBanner(res.data.banner_list);
       }
     });
   };
@@ -103,6 +105,22 @@ class ChartOverview extends Component {
         recentUseArr: data.code === 2000 ? data.data_list : []
       });
     });
+  };
+
+  preloadBanner = (arr) => {
+    let count = 0;
+    for (let i = 0; i < arr.length; i++) {
+      let img = new Image();
+      img.src = arr[i].banner_link;
+      img.onload = () => {
+        ++count;
+        if (count === arr.length - 1) {
+          this.setState({
+            bannerList: arr
+          });
+        }
+      };
+    }
   };
 
   // 功能类别
@@ -213,7 +231,7 @@ class ChartOverview extends Component {
           searchValue
         });
         this.getData(searchValue);
-        // 清空时无法判断是一次性清空还是回退键清空，顾把这两种清空归为一类都重新聚焦
+        // 清空时无法判断是一次性清空还是回退键清空，故把这两种清空归为一类都重新聚焦
         if (!searchValue) {
           this.inputRef.current.input.focus();
         }
@@ -301,14 +319,12 @@ class ChartOverview extends Component {
 
     return (
       <div className="chart-overview">
-        {bannerList.length > 0 ? (
-          <CloudBannerCarousel
-            bannerList={bannerList}
-            routeChange={this.goChart}
-            carouselChange={this.carouselChange}
-            carouselRefChange={this.carouselRefChange}
-          />
-        ) : null}
+        <CloudBannerCarousel
+          bannerList={bannerList}
+          routeChange={this.goChart}
+          carouselChange={this.carouselChange}
+          carouselRefChange={this.carouselRefChange}
+        />
 
         <div className="chart-overview-container">
           <div className="chart-overview-condition">

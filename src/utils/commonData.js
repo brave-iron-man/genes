@@ -268,6 +268,10 @@ const pageSize20 = {
 
 // ======================== 云图汇end ==========================
 
+const couldBannerList = [
+  { id: 1, banner_link: require("@img/cloud_default_banner.webp") }
+];
+
 export {
   font_list,
   font_list_image,
@@ -282,5 +286,6 @@ export {
   barplotWidthDisplay,
   trackColorDisplay,
   chrMarginDisplay,
-  pageSize20
+  pageSize20,
+  couldBannerList
 };
