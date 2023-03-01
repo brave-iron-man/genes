@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Input, Icon, Carousel, Dropdown } from "antd";
+import { Input, Dropdown } from "antd";
 import {
   NodataComponent,
   ScreenComponent,
@@ -17,7 +17,10 @@ import {
   productArr,
   hotRecentArr,
   pageSize20,
-  couldBannerList
+  couldBannerList,
+  marginBottom0,
+  heightCalc268,
+  marginTop5
 } from "@util/commonData";
 import { debounceOther } from "@util/tableMethods";
 import { storageFn } from "@util/utils";
@@ -88,10 +91,10 @@ class ChartOverview extends Component {
 
   // 获取banner
   getImageList = () => {
-    handleFetchGet(`${bannerApi.banner}?type=plot`).then((res) => {
-      if (res.data.code === 2000) {
+    handleFetchGet(`${bannerApi.banner}?type=plot`).then(({ data }) => {
+      if (data.code === 2000) {
         this.setState({
-          bannerList: res.data.banner_list
+          bannerList: data.banner_list
         });
         // this.preloadBanner(res.data.banner_list);
       }
@@ -128,15 +131,17 @@ class ChartOverview extends Component {
     console.log(type, index, checked, value);
     let { hotRecentValue } = this.state;
     this.state[type].forEach((item, i) => {
-      this.state[type][i].checked = false;
+      this.state[type][i].checked = index === i;
     });
-    this.state[type][index].checked = !checked;
+    const key = type === "toolTypeArr" ? "funClassValue" : "productValue";
+
     this.setState(
       {
         ...pageSize20,
+
         searchValue: "",
-        [type]: this.state[type],
-        [type === "toolTypeArr" ? "funClassValue" : "productValue"]: value
+        [key]: value,
+        [type]: this.state[type]
       },
       () => {
         this.getChart(
@@ -155,7 +160,7 @@ class ChartOverview extends Component {
   };
 
   // 最热、最近
-  hotRecentFn = (index, checked, type) => {
+  hotRecentFn = (index, type) => {
     let {
       searchValue,
       hotRecentArr,
@@ -163,12 +168,10 @@ class ChartOverview extends Component {
       funClassValue,
       hotRecentValue
     } = this.state;
-    console.log(index, checked, type);
     hotRecentValue = type;
     hotRecentArr.forEach((item, i) => {
-      hotRecentArr[i].checked = false;
+      hotRecentArr[i].checked = index === i;
     });
-    hotRecentArr[index].checked = true;
     this.setState({
       hotRecentArr,
       hotRecentValue,
@@ -339,7 +342,7 @@ class ChartOverview extends Component {
               type="productArr"
               arr={productArr}
               fn={this.funClassFn}
-              liStyle={{ marginBottom: 0 }}
+              liStyle={marginBottom0}
             />
           </div>
           <div className="chart-overview-new-search">
@@ -347,7 +350,7 @@ class ChartOverview extends Component {
               arr={hotRecentArr}
               fn={this.hotRecentFn}
               new_count={new_count}
-              screenUlBoxStyle={{ marginTop: 5 }}
+              screenUlBoxStyle={marginTop5}
             />
             <Dropdown overlay={this.menuBox} disabled={!recentUseArr.length}>
               <div className="title-right">
@@ -389,9 +392,9 @@ class ChartOverview extends Component {
           ) : (
             <NodataComponent
               type="img"
-              img={require("../../image/plot_nodata.png")}
               visible={true}
-              boxStyle={{ height: "calc(100% - 268px)" }}
+              boxStyle={heightCalc268}
+              img={require("../../image/plot_nodata.png")}
             />
           )}
         </div>

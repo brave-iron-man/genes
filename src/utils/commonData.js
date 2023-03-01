@@ -266,11 +266,25 @@ const pageSize20 = {
   pageSize: 20
 };
 
-// ======================== 云图汇end ==========================
-
 const couldBannerList = [
   { id: 1, banner_link: require("@img/cloud_default_banner.webp") }
 ];
+
+// ======================== 云图汇end ==========================
+
+// ======================== style start ========================
+const marginBottom0 = {
+  marginBottom: 0
+};
+
+const heightCalc268 = {
+  height: "calc(100% - 268px)"
+};
+
+const marginTop5 = {
+  marginTop: 5
+};
+// ======================== style end ==========================
 
 export {
   font_list,
@@ -287,5 +301,8 @@ export {
   trackColorDisplay,
   chrMarginDisplay,
   pageSize20,
-  couldBannerList
+  couldBannerList,
+  marginBottom0,
+  heightCalc268,
+  marginTop5
 };

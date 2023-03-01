@@ -1,4 +1,4 @@
-import React, { Component, useState, useEffect, createRef } from "react";
+import React, { Component, useState, useEffect, createRef, memo } from "react";
 import {
   Menu,
   Icon,
@@ -4728,43 +4728,50 @@ class ChartOverDropdown extends Component {
 }
 
 // 云图汇banner轮播
-const CloudBannerCarousel = props => {
-  const {
-    bannerList = [],
+const CloudBannerCarousel = memo(
+  props => {
+    const {
+      bannerList = [],
 
-    routeChange,
-    carouselChange,
-    carouselRefChange
-  } = props;
-  return (
-    <div className="cloub-banner-carousel">
-      <div
-        className="banner-carousel-left"
-        onClick={() => carouselChange("prev")}
-      >
-        <Icon type="left" className="carousel-left-icon" />
+      routeChange,
+      carouselChange,
+      carouselRefChange
+    } = props;
+    return (
+      <div className="cloub-banner-carousel">
+        <div
+          className="banner-carousel-left"
+          onClick={() => carouselChange("prev")}
+        >
+          <Icon type="left" className="carousel-left-icon" />
+        </div>
+        <div
+          className="banner-carousel-right"
+          onClick={() => carouselChange("next")}
+        >
+          <Icon type="right" className="carousel-right-icon" />
+        </div>
+        <Carousel
+          className="banner-carousel-box"
+          autoplay
+          pauseOnDotsHover={true}
+          ref={carouselRefChange}
+        >
+          {bannerList.map(item => (
+            <div key={item.id} onClick={() => routeChange(item.link)}>
+              <img src={item.banner_link} className="carousel-box-img" />
+            </div>
+          ))}
+        </Carousel>
       </div>
-      <div
-        className="banner-carousel-right"
-        onClick={() => carouselChange("next")}
-      >
-        <Icon type="right" className="carousel-right-icon" />
-      </div>
-      <Carousel
-        className="banner-carousel-box"
-        autoplay
-        pauseOnDotsHover={true}
-        ref={carouselRefChange}
-      >
-        {bannerList.map(item => (
-          <div key={item.id} onClick={() => routeChange(item.link)}>
-            <img src={item.banner_link} className="carousel-box-img" />
-          </div>
-        ))}
-      </Carousel>
-    </div>
-  );
-};
+    );
+  },
+  (prevProps, nextProps) => {
+    let preValue = JSON.stringify(prevProps.bannerList);
+    let nextValue = JSON.stringify(nextProps.bannerList);
+    return preValue === nextValue;
+  }
+);
 
 export {
   MultiCheckedIconOtherComponent,
