@@ -15,12 +15,7 @@ import {
   discreteColors_first,
   discreateColorIconSpecies
 } from "./../../utils/colorsSet";
-import {
-  font_list,
-  font_list_image,
-  fontsize_list,
-  rotate_common_list
-} from "../../utils/commonData";
+import { font_list_image, fontRange_list } from "../../utils/commonData";
 
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
 import ProjectSelectComponent from "../common/plotCommon/ProjectSelectComponent";
@@ -264,8 +259,8 @@ export default class HclustBarplot extends Component {
       submitState: 2
     });
     handleFetchPostJson(cloudApi.HclustBarplot, {
-      chr_data: plot_file_path,
-      gene_data: plot_file_path1,
+      data: plot_file_path,
+      group: plot_file_path1,
       plot_param: params
     })
       .then(({ data }) => {
@@ -347,8 +342,8 @@ export default class HclustBarplot extends Component {
     handleFetchGet(`${cloudApi.HclustBarplot}/${id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
-          const dataObj = columnsData(data.chr_data);
-          const dataObj1 = columnsData(data.gene_data);
+          const dataObj = columnsData(data.data);
+          const dataObj1 = columnsData(data.group);
 
           this.setState(
             {
@@ -366,8 +361,8 @@ export default class HclustBarplot extends Component {
               dataSource: dataObj.data,
               groupColumns: dataObj1.columns,
               groupDataSource: dataObj1.data,
-              plot_file_path: data.chr_data.path,
-              plot_file_path1: data.gene_data.path,
+              plot_file_path: data.data.path,
+              plot_file_path1: data.group.path,
               plotImg:
                 data.plot_data.png.preview + "?random=" + new Date().getTime()
             },
@@ -441,8 +436,13 @@ export default class HclustBarplot extends Component {
 
       if (index == 0) {
         states = {
+          //   dataSource: obj.data,
+          //   columns: obj.columns
           dataSource: obj.data,
-          columns: obj.columns
+          columns: obj.columns,
+          groupDataSource: [],
+          groupColumns: [],
+          plot_file_path1: ""
         };
       }
       if (index == 1) {
@@ -458,6 +458,16 @@ export default class HclustBarplot extends Component {
         [`plot_file_path${number}`]: obj.file_save_path
       });
     }
+  };
+
+  // 清空分组文件
+  clearFile = (value) => {
+    this.state[`plot_file_path${value > 0 && value}`] = "";
+    if (value > 0) {
+      this.state.groupColumns = [];
+      this.state.groupDataSource = [];
+    }
+    this.forceUpdate();
   };
 
   // 图表展开折叠
@@ -559,17 +569,7 @@ export default class HclustBarplot extends Component {
     } = this.state;
 
     let obj = {};
-    let keys = [
-      "window_size",
-      "chr_gap",
-      "chr_fontsize",
-      "main_title_fontsize",
-      "x_title_fontsize",
-      "axis_label_fontsize",
-      "legend_title_fontsize",
-      "legend_labels_fontsize",
-      "legend_height"
-    ];
+    let keys = ["topn"];
     keys.forEach((item) => {
       obj[item] = Number(other[item]);
     });
@@ -965,11 +965,11 @@ export default class HclustBarplot extends Component {
                     }
                   />
                   <FontSizeComponent
-                    labeltitle="字体"
+                    labeltitle="样式"
                     sizeValue={main_title_size}
                     familyValue={main_title_font}
                     familyArr={font_list_image}
-                    sizeArr={fontsize_list}
+                    sizeArr={fontRange_list}
                     selectChange={(value, type) => {
                       let font =
                         type === "size" ? "main_title_size" : "main_title_font";
@@ -1075,7 +1075,7 @@ export default class HclustBarplot extends Component {
                     sizeValue={subtitle_size}
                     familyValue={subtitle_font}
                     familyArr={font_list_image}
-                    sizeArr={fontsize_list}
+                    sizeArr={fontRange_list}
                     selectChange={(value, type) => {
                       let font =
                         type === "size" ? "subtitle_size" : "subtitle_font";
@@ -1170,7 +1170,7 @@ export default class HclustBarplot extends Component {
                     sizeValue={x_text_size}
                     familyValue={x_text_font}
                     familyArr={font_list_image}
-                    sizeArr={fontsize_list}
+                    sizeArr={fontRange_list}
                     selectChange={(value, type) => {
                       let font =
                         type === "size" ? "x_text_size" : "x_text_font";
@@ -1245,7 +1245,7 @@ export default class HclustBarplot extends Component {
                     sizeValue={y_text_size}
                     familyValue={y_text_font}
                     familyArr={font_list_image}
-                    sizeArr={fontsize_list}
+                    sizeArr={fontRange_list}
                     selectChange={(value, type) => {
                       let font =
                         type === "size" ? "y_text_size" : "y_text_font";
@@ -1341,7 +1341,7 @@ export default class HclustBarplot extends Component {
                     sizeValue={legend_title_size}
                     familyValue={legend_title_font}
                     familyArr={font_list_image}
-                    sizeArr={fontsize_list}
+                    sizeArr={fontRange_list}
                     selectChange={(value, type) => {
                       let font =
                         type === "size"
@@ -1405,7 +1405,7 @@ export default class HclustBarplot extends Component {
                     sizeValue={legend_text_size}
                     familyValue={legend_text_font}
                     familyArr={font_list_image}
-                    sizeArr={fontsize_list}
+                    sizeArr={fontRange_list}
                     selectChange={(value, type) => {
                       let font =
                         type === "size"
@@ -1491,7 +1491,7 @@ export default class HclustBarplot extends Component {
                     sizeValue={legend_title_size2}
                     familyValue={legend_title_font2}
                     familyArr={font_list_image}
-                    sizeArr={fontsize_list}
+                    sizeArr={fontRange_list}
                     selectChange={(value, type) => {
                       let font =
                         type === "size"
@@ -1555,7 +1555,7 @@ export default class HclustBarplot extends Component {
                     sizeValue={legend_text_size2}
                     familyValue={legend_text_font2}
                     familyArr={font_list_image}
-                    sizeArr={fontsize_list}
+                    sizeArr={fontRange_list}
                     selectChange={(value, type) => {
                       let font =
                         type === "size"

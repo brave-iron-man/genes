@@ -19,6 +19,7 @@ const font_list_image = [
 ];
 
 const fontsize_list = [10, 11, 12, 13, 14, 15, 16];
+const fontRange_list = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
 
 const rotate_common_list = [0, 30, 45, 60, 90];
 
@@ -284,6 +285,7 @@ export {
   font_list,
   font_list_image,
   fontsize_list,
+  fontRange_list,
   rotate_common_list,
   markersArr,
   chrCircosChartType,
