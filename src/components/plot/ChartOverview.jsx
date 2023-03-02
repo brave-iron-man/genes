@@ -16,7 +16,6 @@ import {
   toolTypeArr,
   productArr,
   hotRecentArr,
-  pageSize20,
   couldBannerList,
   marginBottom0,
   heightCalc268,
@@ -30,13 +29,15 @@ import api from "@api/fetch";
 import "@style/chartOverview";
 
 let timer = null;
+let bottomDistance = 80;
+let currentScrollTop = 0;
 // 小工具路由前缀
 const routePrefix = "/chart/";
 
 class ChartOverview extends Component {
   state = {
     carouselIndex: 0,
-
+    total: 132,
     data: [],
     bannerList: couldBannerList,
     recentUseArr: [],
@@ -59,31 +60,42 @@ class ChartOverview extends Component {
     productArr,
     hotRecentArr,
 
-    ...pageSize20
+    page: 1,
+    pageSize: 20,
+    scrollState: true
   };
 
   inputRef = React.createRef(null);
 
   componentDidMount() {
-    const { page, pageSize } = this.state;
-    this.getChart(`order=count&page=${page}&page_size=${pageSize}`);
+    this.getChart(this.getParams());
     this.getImageList();
     if (storageFn("token")) {
       this.recentUseList();
     }
-    this.inputCarouselChange();
+
+    window.addEventListener("scroll", this.scrollChange);
   }
 
   componentWillUnmount() {
     clearInterval(timer);
+    window.removeEventListener("scroll", this.scrollChange);
   }
 
   // 获取小工具数据
-  getChart = params => {
+  getChart = (params, type) => {
     handleFetchGet(`${api.dashboard}?${params}`).then(res => {
       if (res.status == 200) {
+        let data = [];
+        if (type === "pagination") {
+          data = this.state.data;
+          data.push(...res.data);
+        } else {
+          data = res.data;
+        }
         this.setState({
-          data: res.data
+          data,
+          scrollState: true
         });
       }
     });
@@ -119,6 +131,33 @@ class ChartOverview extends Component {
     });
   };
 
+  // 滚动事件
+  scrollChange = () => {
+    let { page, total, data, scrollState } = this.state;
+    let scrollTop = document.documentElement.scrollTop;
+    let clientHeight = document.documentElement.clientHeight;
+    let scrollHeight = document.documentElement.scrollHeight;
+    if (
+      scrollState &&
+      total > data.length &&
+      currentScrollTop < scrollTop &&
+      scrollHeight - scrollTop - clientHeight < bottomDistance
+    ) {
+      page += 1;
+      currentScrollTop = scrollTop;
+      this.setState(
+        {
+          page,
+          scrollState: false
+        },
+        () => {
+          this.getChart(this.getParams(), "pagination");
+        }
+      );
+    }
+  };
+
+  // banner预加载
   preloadBanner = arr => {
     let count = 0;
     for (let i = 0; i < arr.length; i++) {
@@ -137,8 +176,14 @@ class ChartOverview extends Component {
 
   // 获取图表/产品/最热/最近参数
   getParams = () => {
-    const { page, pageSize, funClassValue, productValue, hotRecentValue } =
-      this.state;
+    const {
+      page,
+      pageSize,
+      funClassValue,
+      productValue,
+      hotRecentValue,
+      searchValue
+    } = this.state;
     let search = `page=${page}&page_size=${pageSize}&order=${hotRecentValue}`;
     if (funClassValue !== "全部") {
       search += `&tool_type=${funClassValue}`;
@@ -146,13 +191,16 @@ class ChartOverview extends Component {
     if (productValue !== "全部") {
       search += `&product=${productValue}`;
     }
+
+    if (searchValue) {
+      search += `&name=${searchValue}`;
+    }
     return search;
   };
 
   // 功能类别
-  funClassFn = (type, index, checked, value) => {
+  funClassFn = (type, index, value, checked) => {
     console.log(type, index, checked, value);
-    let { hotRecentValue } = this.state;
     this.state[type].forEach((item, i) => {
       this.state[type][i].checked = index === i;
     });
@@ -160,8 +208,7 @@ class ChartOverview extends Component {
 
     this.setState(
       {
-        ...pageSize20,
-
+        page: 1,
         searchValue: "",
         [key]: value,
         [type]: this.state[type]
@@ -174,51 +221,43 @@ class ChartOverview extends Component {
 
   // 最热、最近
   hotRecentFn = (index, type) => {
-    let { page, pageSize, searchValue, hotRecentArr, hotRecentValue } =
-      this.state;
+    let { hotRecentArr, hotRecentValue } = this.state;
     hotRecentValue = type;
     hotRecentArr.forEach((item, i) => {
       hotRecentArr[i].checked = index === i;
     });
     this.setState(
       {
+        page: 1,
         hotRecentArr,
-        hotRecentValue,
-        ...pageSize20
+        hotRecentValue
       },
       () => {
-        if (searchValue) {
-          this.getChart(
-            `page=${page}&page_size=${pageSize}&name=${searchValue}&order=${hotRecentValue}`
-          );
-        } else {
-          this.getChart(this.getParams());
-        }
+        this.getChart(this.getParams());
       }
     );
   };
 
-  defaultStatusFn = arr => {
+  // 还原图表/产品类型初始状态
+  toolTypeState = arr => {
     arr.forEach((item, index) => {
-      arr[index].checked = false;
+      arr[index].checked = !index;
     });
-    arr[0].checked = true;
     return arr;
   };
 
-  getData = debounceOther(args => {
-    let { toolTypeArr, productArr, hotRecentValue } = this.state;
-    if (args[0] !== "") {
-      this.getChart(`name=${args[0]}&order=${hotRecentValue}`);
-    } else {
-      this.setState({
-        productValue: "全部",
-        funClassValue: "全部",
-        productArr: this.defaultStatusFn(productArr),
-        toolTypeArr: this.defaultStatusFn(toolTypeArr)
-      });
-      this.getChart(`tool_type=&product=&order=${hotRecentValue}`);
-    }
+  // 搜索防抖事件
+  searchDebounce = debounceOther(args => {
+    let { toolTypeArr, productArr } = this.state;
+
+    this.setState({
+      page: 1,
+      productValue: "全部",
+      funClassValue: "全部",
+      productArr: this.toolTypeState(productArr),
+      toolTypeArr: this.toolTypeState(toolTypeArr)
+    });
+    this.getChart(this.getParams());
   });
 
   // input搜索
@@ -232,7 +271,7 @@ class ChartOverview extends Component {
         this.setState({
           searchValue
         });
-        this.getData(searchValue);
+        this.searchDebounce(searchValue);
         // 清空时无法判断是一次性清空还是回退键清空，故把这两种清空归为一类都重新聚焦
         if (!searchValue) {
           this.inputRef.current.input.focus();
@@ -251,7 +290,7 @@ class ChartOverview extends Component {
         searchValue: value
       });
     }
-    this.getData(value);
+    this.searchDebounce(value);
   });
 
   // 去图表

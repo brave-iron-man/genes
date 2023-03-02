@@ -1,6 +1,7 @@
 import React from "react";
 import { Route, Switch } from "react-router-dom";
 import { asyncComponent } from "../components/AsyncComponent";
+import store from "./../redux/config/Store";
 
 const AsyncChartOverview = asyncComponent(() =>
   import("../components/plot/ChartOverview")
