@@ -66,6 +66,7 @@ class ChartOverview extends Component {
   };
 
   inputRef = React.createRef(null);
+  carouselRef = React.createRef(null);
 
   componentDidMount() {
     this.getChart(this.getParams());
@@ -302,12 +303,7 @@ class ChartOverview extends Component {
 
   // banner手动切换轮播
   carouselChange = type => {
-    this.carousel[type]();
-  };
-
-  // 绑定轮播ref
-  carouselRefChange = el => {
-    this.carousel = el;
+    this.carouselRef.current[type]();
   };
 
   // 最近使用组件
@@ -362,9 +358,9 @@ class ChartOverview extends Component {
       <div className="chart-overview">
         <CloudBannerCarousel
           bannerList={bannerList}
+          ref={this.carouselRef}
           routeChange={this.goChart}
           carouselChange={this.carouselChange}
-          carouselRefChange={this.carouselRefChange}
         />
 
         <div className="chart-overview-container">
