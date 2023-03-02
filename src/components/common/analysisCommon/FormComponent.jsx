@@ -12,7 +12,7 @@ import {
   Dropdown,
   Menu,
   Modal,
-  InputNumber,
+  InputNumber
 } from "antd";
 import { renderOptionMethod, colorRgb } from "../../../utils/tableMethods";
 import { storageFn } from "../../../utils/utils";
@@ -35,7 +35,7 @@ class SelectComponent extends Component {
       labelName,
       disabled,
       defaulBool,
-      labelClass,
+      labelClass
     } = this.props;
     let changeValue = defaulBool ? { value: value } : { defaultValue: value };
     return (
@@ -60,7 +60,7 @@ class SelectComponent extends Component {
                 cursor: "pointer",
                 position: "relative",
                 top: "2px",
-                opacity: 0.4,
+                opacity: 0.4
               }}
             >
               <IconFont icon="icon-doubt" />
@@ -80,49 +80,49 @@ const heatMapColor = {
   fifth_color: ["#084081", "#6AC1C8", "#F7FCF0"],
   sixth_color: ["#0000FF", "#ffffff", "#FF0000"],
   seventh_color: ["#0000AA", "#A1FFDB", "#AA0000"],
-  eighth_color: ["#3399CC", "#ffffff", "#FF6666"],
+  eighth_color: ["#3399CC", "#ffffff", "#FF6666"]
 };
 const heatMapcoloArr = [
   {
     name: "BrBG",
     value: "first_color",
-    icon: "icon-brbg",
+    icon: "icon-brbg"
   },
   {
     name: "PiYG",
     value: "second_color",
-    icon: "icon-piyg",
+    icon: "icon-piyg"
   },
   {
     name: "RdBu",
     value: "third_color",
-    icon: "icon-rdbu",
+    icon: "icon-rdbu"
   },
   {
     name: "bl2rd",
     value: "fourth_color",
-    icon: "icon-blrd",
+    icon: "icon-blrd"
   },
   {
     name: "gnbu",
     value: "fifth_color",
-    icon: "icon-gnbu",
+    icon: "icon-gnbu"
   },
   {
     name: "Gwr",
     value: "sixth_color",
-    icon: "icon-gwr",
+    icon: "icon-gwr"
   },
   {
     name: "matlablike",
     value: "seventh_color",
-    icon: "icon-matlablike",
+    icon: "icon-matlablike"
   },
   {
     name: "Bwr",
     value: "eighth_color",
-    icon: "icon-bwr",
-  },
+    icon: "icon-bwr"
+  }
 ];
 
 class SelectIconComponent extends Component {
@@ -182,14 +182,14 @@ class SelectIconStyleComponent extends Component {
       selectBoxStyle,
       labelNameStyle,
       selectWrapStyle,
-      selectStyle,
+      selectStyle
     } = this.props;
     const defaultValue = defaultBool
       ? {
-          defaultValue: value,
+          defaultValue: value
         }
       : {
-          value: value,
+          value: value
         };
     return (
       <div
@@ -197,7 +197,7 @@ class SelectIconStyleComponent extends Component {
           display: "flex",
           alignItems: "center",
           marginTop: 30,
-          ...selectBoxStyle,
+          ...selectBoxStyle
         }}
       >
         <span
@@ -205,7 +205,7 @@ class SelectIconStyleComponent extends Component {
             fontSize: 14,
             marginRight: 50,
             color: "rgba(0, 0, 0, 0.6)",
-            ...labelNameStyle,
+            ...labelNameStyle
           }}
         >
           {labelName}
@@ -289,7 +289,7 @@ const valueArr = {
     "#9F8662",
     "#5B5E62",
     "#67697D",
-    "#8A736C",
+    "#8A736C"
   ],
   second_color: [
     "#00468B",
@@ -341,7 +341,7 @@ const valueArr = {
     "#B89392",
     "#868EA1",
     "#6E5E6E",
-    "#D1A588",
+    "#D1A588"
   ],
   third_color: [
     "#BB3B28",
@@ -393,7 +393,7 @@ const valueArr = {
     "#E9ACD9",
     "#D68D9B",
     "#A88686",
-    "#898A95",
+    "#898A95"
   ],
   fourth_color: [
     "#374D54",
@@ -445,7 +445,7 @@ const valueArr = {
     "#8A9C9A",
     "#7F7B8D",
     "#6E6E6A",
-    "#B69A80",
+    "#B69A80"
   ],
   fifth_color: [
     "#BF5A17",
@@ -497,7 +497,7 @@ const valueArr = {
     "#A97FA0",
     "#AA9FA3",
     "#E1CCC7",
-    "#AFBCB3",
+    "#AFBCB3"
   ],
   sixth_color: [
     "#FF6600",
@@ -549,7 +549,7 @@ const valueArr = {
     "#759873",
     "#B09C77",
     "#FFD6AB",
-    "#DCE5B6",
+    "#DCE5B6"
   ],
   seventh_color: [
     "#E54B34",
@@ -601,8 +601,8 @@ const valueArr = {
     "#C1D1CD",
     "#DCA5A5",
     "#7E7770",
-    "#CCCCCC",
-  ],
+    "#CCCCCC"
+  ]
 };
 
 // venn图颜色
@@ -613,7 +613,7 @@ const valueRgbArr = {
     "rgba(0, 139, 69, 1)",
     "rgba(99, 24, 121, 1)",
     "rgba(0, 130, 128, 1)",
-    "rgba(187, 0, 33, 1)",
+    "rgba(187, 0, 33, 1)"
   ],
   second_color: [
     "rgba(0, 70, 139, 1)",
@@ -621,7 +621,7 @@ const valueRgbArr = {
     "rgba(66, 181, 64, 1)",
     "rgba(0, 153, 180, 1)",
     "rgba(146, 94, 159, 1)",
-    "rgba(253, 175, 145, 1)",
+    "rgba(253, 175, 145, 1)"
   ],
   third_color: [
     "rgba(188, 60, 41, 1)",
@@ -629,7 +629,7 @@ const valueRgbArr = {
     "rgba(225, 135, 39, 1)",
     "rgba(32, 133, 78, 1)",
     "rgba(120, 118, 177, 1)",
-    "rgba(111, 153, 173, 1)",
+    "rgba(111, 153, 173, 1)"
   ],
   fourth_color: [
     "rgba(55, 78, 85, 1)",
@@ -637,7 +637,7 @@ const valueRgbArr = {
     "rgba(0, 161, 213, 1)",
     "rgba(178, 71, 69, 1)",
     "rgba(121, 175, 151, 1)",
-    "rgba(106, 101, 153, 1)",
+    "rgba(106, 101, 153, 1)"
   ],
   fifth_color: [
     "rgba(191, 91, 23, 1)",
@@ -645,7 +645,7 @@ const valueRgbArr = {
     "rgba(56, 108, 176, 1)",
     "rgba(253, 192, 134, 1)",
     "rgba(190, 174, 212, 1)",
-    "rgba(127, 201, 127, 1)",
+    "rgba(127, 201, 127, 1)"
   ],
   sixth_color: [
     "rgba(255, 102, 0, 1)",
@@ -653,7 +653,7 @@ const valueRgbArr = {
     "rgba(0, 153, 102, 1)",
     "rgba(255, 102, 102, 1)",
     "rgba(102, 102, 0, 1)",
-    "rgba(204, 255, 204, 1)",
+    "rgba(204, 255, 204, 1)"
   ],
   seventh_color: [
     "rgba(230, 75, 53, 1)",
@@ -661,8 +661,8 @@ const valueRgbArr = {
     "rgba(0, 160, 135, 1)",
     "rgba(60, 84, 136, 1)",
     "rgba(243, 155, 127, 1)",
-    "rgba(132, 145, 180, 1)",
-  ],
+    "rgba(132, 145, 180, 1)"
+  ]
 };
 
 // 花瓣图颜色
@@ -676,7 +676,7 @@ const flowerColors = {
     "#6393F1",
     "#E974FF",
     "#FFA057",
-    "#FE5760",
+    "#FE5760"
   ],
   fourth_color: [
     "#FF4B71",
@@ -687,68 +687,68 @@ const flowerColors = {
     "#1AE5A4",
     "#58A6F5",
     "#6180FE",
-    "#9A6CFE",
-  ],
+    "#9A6CFE"
+  ]
 };
 const flowerArr = [
   {
     name: "方案一",
     value: "first_color",
-    icon: "icon-option_one",
+    icon: "icon-option_one"
   },
   {
     name: "方案二",
     value: "second_color",
-    icon: "icon-option_two",
+    icon: "icon-option_two"
   },
   {
     name: "方案三",
     value: "third_color",
-    icon: "icon-option_three",
+    icon: "icon-option_three"
   },
   {
     name: "方案四",
     value: "fourth_color",
-    icon: "icon-option_four",
-  },
+    icon: "icon-option_four"
+  }
 ];
 
 const coloArr = [
   {
     name: "Science",
     value: "first_color",
-    icon: "icon-aaas",
+    icon: "icon-aaas"
   },
   {
     name: "NPG",
     value: "seventh_color",
-    icon: "icon-npg",
+    icon: "icon-npg"
   },
   {
     name: "Lancet",
     value: "second_color",
-    icon: "icon-lancet",
+    icon: "icon-lancet"
   },
   {
     name: "NEJM",
     value: "third_color",
-    icon: "icon-nejm",
+    icon: "icon-nejm"
   },
   {
     name: "JAMA",
     value: "fourth_color",
-    icon: "icon-jama",
+    icon: "icon-jama"
   },
   {
     name: "Report1",
     value: "fifth_color",
-    icon: "icon-report",
+    icon: "icon-report"
   },
   {
     name: "Report2",
     value: "sixth_color",
-    icon: "icon-def-",
-  },
+    icon: "icon-def-"
+  }
 ];
 
 class SelectIconColumnComponent extends Component {
@@ -816,58 +816,58 @@ const colorAllObj = {
   twelfth_color: ["#084081", "#6AC1C8", "#F7FCF0"],
   thirteenth_color: ["#0000FF", "#ffffff", "#FF0000"],
   fourteenth_color: ["#0000AA", "#A1FFDB", "#AA0000"],
-  fifteenth_color: ["#3399CC", "#ffffff", "#FF6666"],
+  fifteenth_color: ["#3399CC", "#ffffff", "#FF6666"]
 };
 const colorAllArr = [
   {
     name: "离散色",
-    value: "disperse_color",
+    value: "disperse_color"
   },
   ...coloArr,
   {
     name: "渐变色",
-    value: "gradient_color",
+    value: "gradient_color"
   },
   {
     name: "BrBG",
     value: "eighth_color",
-    icon: "icon-brbg",
+    icon: "icon-brbg"
   },
   {
     name: "PiYG",
     value: "ninth_color",
-    icon: "icon-piyg",
+    icon: "icon-piyg"
   },
   {
     name: "RdBu",
     value: "tenth_color",
-    icon: "icon-rdbu",
+    icon: "icon-rdbu"
   },
   {
     name: "bl2rd",
     value: "eleventh_color",
-    icon: "icon-blrd",
+    icon: "icon-blrd"
   },
   {
     name: "gnbu",
     value: "twelfth_color",
-    icon: "icon-gnbu",
+    icon: "icon-gnbu"
   },
   {
     name: "Gwr",
     value: "thirteenth_color",
-    icon: "icon-gwr",
+    icon: "icon-gwr"
   },
   {
     name: "matlablike",
     value: "fourteenth_color",
-    icon: "icon-matlablike",
+    icon: "icon-matlablike"
   },
   {
     name: "Bwr",
     value: "fifteenth_color",
-    icon: "icon-bwr",
-  },
+    icon: "icon-bwr"
+  }
 ];
 
 const unsupportValue = ["渐变型", "离散型"];
@@ -888,7 +888,7 @@ class SelectIconColumnStyle extends Component {
       labelNameStyle,
       selectWrapStyle,
       selectStyle,
-      optionValueStyle,
+      optionValueStyle
     } = this.props;
     const colors = colorBool
       ? colorAllArr
@@ -898,10 +898,10 @@ class SelectIconColumnStyle extends Component {
 
     let valueObj = defaultBool
       ? {
-          defaultValue: value,
+          defaultValue: value
         }
       : {
-          value: value,
+          value: value
         };
     return (
       <div
@@ -909,7 +909,7 @@ class SelectIconColumnStyle extends Component {
           display: "flex",
           alignItems: "center",
           marginTop: 30,
-          ...selectBoxStyle,
+          ...selectBoxStyle
         }}
       >
         <span
@@ -917,7 +917,7 @@ class SelectIconColumnStyle extends Component {
             color: "rgba(0, 0, 0, 0.6)",
             fontSize: 14,
             marginRight: 50,
-            ...labelNameStyle,
+            ...labelNameStyle
           }}
         >
           {labelName}
@@ -970,7 +970,7 @@ class MultiCheckboxComponent extends Component {
       checkedItemStyle,
       checkboxStyle,
       checkedTxtStyle,
-      checkboxChartChange,
+      checkboxChartChange
     } = this.props;
 
     return (
@@ -981,7 +981,7 @@ class MultiCheckboxComponent extends Component {
             color: "rgba(0, 0, 0, 0.6)",
             fontWeight: 500,
             fontFamily: "PingFang",
-            ...labelNameStyle,
+            ...labelNameStyle
           }}
         >
           {labelName}
@@ -1002,7 +1002,7 @@ class MultiCheckboxComponent extends Component {
                     fontFamily: "PingFang",
                     color: "rgba(0, 0, 0, 0.4)",
                     fontWeight: 500,
-                    checkedTxtStyle,
+                    checkedTxtStyle
                   }}
                 >
                   {item.txt}
@@ -1070,7 +1070,7 @@ class RadioComponent extends Component {
                 cursor: "pointer",
                 position: "relative",
                 top: "2px",
-                opacity: 0.4,
+                opacity: 0.4
               }}
             >
               <IconFont icon="icon-doubt" />
@@ -1088,7 +1088,7 @@ class RadioWordwrap extends Component {
       this.props.type
         ? {
             type: this.props.type,
-            value: e.target.value,
+            value: e.target.value
           }
         : e.target.value
     );
@@ -1111,7 +1111,7 @@ class RadioWordwrap extends Component {
       disabled,
       tooltipStatus,
       title,
-      placement,
+      placement
     } = this.props;
     let defaultObj = defaultStatus ? { defaultValue: value } : { value: value };
     return (
@@ -1146,7 +1146,7 @@ class RadioWordwrap extends Component {
                     radioGroupSubArrStyle && radioGroupSubArrStyle.length
                       ? {
                           ...radioGroupSubArrStyle[index],
-                          ...radioGroupSubStyle,
+                          ...radioGroupSubStyle
                         }
                       : { ...radioGroupSubStyle }
                   }
@@ -1158,7 +1158,7 @@ class RadioWordwrap extends Component {
                       radioGroupSubSpanArrStyle.length
                         ? {
                             ...radioGroupSubSpanArrStyle[index],
-                            ...radioGroupSubSpanStyle,
+                            ...radioGroupSubSpanStyle
                           }
                         : { ...radioGroupSubSpanStyle }
                     }
@@ -1179,7 +1179,7 @@ class RadioWordwrap extends Component {
                 marginBottom: -5,
                 fontSize: 16,
                 color: "rgba(0,0,0,0.2)",
-                ...tooltipIconStyle,
+                ...tooltipIconStyle
               }}
             />
           </Tooltip>
@@ -1264,7 +1264,7 @@ class InputOtherComponent extends Component {
                     cursor: "pointer",
                     position: "relative",
                     top: "2px",
-                    opacity: 0.4,
+                    opacity: 0.4
                   }}
                 >
                   <IconFont icon="icon-doubt" />
@@ -1291,7 +1291,7 @@ class InputOtherComponent extends Component {
                     cursor: "pointer",
                     position: "relative",
                     top: "2px",
-                    opacity: 0.4,
+                    opacity: 0.4
                   }}
                 >
                   <IconFont icon="icon-doubt" />
@@ -1320,7 +1320,7 @@ class SelectOtherComponent extends Component {
       title_size,
       text_font,
       text_size,
-      type,
+      type
     } = this.props;
     return (
       <div className="form-details">
@@ -1417,14 +1417,14 @@ class SelectColpickComponent extends Component {
       colorImgStyle,
       colorType,
       colorDisabled,
-      colorId,
+      colorId
     } = this.props;
     const value = defaulBool
       ? {
-          defaultValue: selectValue,
+          defaultValue: selectValue
         }
       : {
-          value: selectValue,
+          value: selectValue
         };
     return (
       <div
@@ -1435,7 +1435,7 @@ class SelectColpickComponent extends Component {
             fontFamily: "PingFang",
             fontWeight: 500,
             color: "rgba(0, 0, 0, 0.6)",
-            ...labelNameStyle,
+            ...labelNameStyle
           }}
         >
           {labelName}
@@ -1447,7 +1447,7 @@ class SelectColpickComponent extends Component {
               width: 150,
               marginRight: 9,
               fontWeight: "normal",
-              ...selectStyle,
+              ...selectStyle
             }}
             disabled={disabled}
             onChange={selectChange}
@@ -1472,7 +1472,7 @@ class SelectColpickComponent extends Component {
               borderRadius: 4,
               cursor: "pointer",
               pointerEvents: colorDisabled ? "none" : "auto",
-              ...colorStyle,
+              ...colorStyle
             }}
           >
             {!colorType || colorType === "img" ? (
@@ -1489,7 +1489,7 @@ class SelectColpickComponent extends Component {
                   height: 20,
                   borderRadius: 4,
                   background: colorBgValue,
-                  ...colorBgStyle,
+                  ...colorBgStyle
                 }}
               ></div>
             ) : (
@@ -1514,7 +1514,7 @@ class SelectAnalysisComponent extends Component {
       isValue,
       isdropdownMatchSelectWidth,
       isSplitParams,
-      isDisabled,
+      isDisabled
     } = this.props;
     return (
       <div className="element-detail">
@@ -1550,7 +1550,7 @@ class SelectAnalysisComponent extends Component {
                 cursor: "pointer",
                 color: "#cccccc",
                 position: "relative",
-                top: "2px",
+                top: "2px"
               }}
             >
               <IconFont icon="icon-doubt" />
@@ -1611,7 +1611,7 @@ class RadioAnalysisComponent extends Component {
                 cursor: "pointer",
                 color: "#cccccc",
                 position: "relative",
-                top: "0px",
+                top: "0px"
               }}
             >
               <IconFont icon="icon-doubt" />
@@ -1655,7 +1655,7 @@ class InputAddonAnalysisComponent extends Component {
                 cursor: "pointer",
                 color: "#cccccc",
                 position: "relative",
-                top: "5px",
+                top: "5px"
               }}
             >
               <IconFont icon="icon-doubt" />
@@ -1696,26 +1696,26 @@ class IconFoldComponent extends Component {
     if (this.props.isFold) {
       $(".right-process-content").animate(
         {
-          width: "455px",
+          width: "455px"
         },
         () => {
           this.props.foldCallBack(false);
         }
       );
       $(".left-process-content").animate({
-        width: $(".analysis-process-content").width() - 465 + "px",
+        width: $(".analysis-process-content").width() - 465 + "px"
       });
     } else {
       $(".right-process-content").animate(
         {
-          width: "0px",
+          width: "0px"
         },
         () => {
           this.props.foldCallBack(true);
         }
       );
       $(".left-process-content").animate({
-        width: "100%",
+        width: "100%"
       });
     }
   };
@@ -1735,7 +1735,7 @@ class IconFoldComponent extends Component {
             color: "#fff",
             lineHeight: "40px",
             textAlign: "center",
-            borderRadius: "2px",
+            borderRadius: "2px"
           }}
           onClick={this.foldClick}
         >
@@ -1766,7 +1766,7 @@ class Transparency extends Component {
           style={{
             color: "rgba(0, 0, 0, 0.6)",
             fontWeight: 500,
-            ...labelNameStyle,
+            ...labelNameStyle
           }}
         >
           {labelName ? labelName : "透明度"}
@@ -1778,7 +1778,7 @@ class Transparency extends Component {
             height: 16,
             marginLeft: 37,
             marginRight: 20,
-            ...iconStyle,
+            ...iconStyle
           }}
           alt="透明度"
         />
@@ -1804,14 +1804,14 @@ class MultiSelectComponent extends Component {
       selectLeftChange,
       selectRightChange,
       selectLeftDisabled,
-      selectRightDisabled,
+      selectRightDisabled
     } = this.props;
     return (
       <div
         style={{
           display: "flex",
           alignItems: "center",
-          ...selectContainer,
+          ...selectContainer
         }}
       >
         <span
@@ -1820,7 +1820,7 @@ class MultiSelectComponent extends Component {
             color: "rgba(0, 0, 0, 0.6)",
             fontWeight: 500,
             fontFamily: "PingFang",
-            ...labelNameStyle,
+            ...labelNameStyle
           }}
         >
           {labelName}
@@ -1829,7 +1829,7 @@ class MultiSelectComponent extends Component {
           style={{
             display: "flex",
             marginLeft: 35,
-            ...selectStyle,
+            ...selectStyle
           }}
         >
           <Select
@@ -1855,7 +1855,7 @@ class MultiSelectComponent extends Component {
               width: 87,
               marginLeft: 12,
               fontWeight: "normal",
-              ...selectRightStyle,
+              ...selectRightStyle
             }}
           >
             {selectRightArr.map((item, index) => (
@@ -1900,17 +1900,19 @@ class InputAddonComponent extends Component {
           style={{
             color: "rgba(0, 0, 0, 0.6)",
             fontWeight: 500,
-            ...labelNameStyle,
+            ...labelNameStyle
           }}
         >
           {labelName}
-          {tooltipStatus ? (
-            <Tooltip title={title} placement={placement || "top"}>
-              <Icon type="info-circle" className="spe-label-icon" />
-            </Tooltip>
-          ) : (
-            ""
-          )}
+          <span>
+            {tooltipStatus ? (
+              <Tooltip title={title} placement={placement || "top"}>
+                <Icon type="info-circle" className="spe-label-icon" />
+              </Tooltip>
+            ) : (
+              ""
+            )}
+          </span>
         </span>
         <Input
           {...value}
@@ -1984,14 +1986,14 @@ class LabelSwitchComponent extends Component {
       checkboxChange,
       defaulBool,
       checked,
-      disabled,
+      disabled
     } = this.props;
     let checkedValue = defaulBool
       ? {
-          defaultChecked: checked,
+          defaultChecked: checked
         }
       : {
-          checked: checked,
+          checked: checked
         };
     return (
       <div style={{ display: "flex", labelStyle }}>
@@ -2030,7 +2032,7 @@ class CheckedAlternativeScheme extends Component {
       checkboxAllChange,
       indeterminate,
       checkedAll,
-      alternativeBox,
+      alternativeBox
     } = this.props;
     const value = defaultBool
       ? { defaultValue: selectValue }
@@ -2042,7 +2044,7 @@ class CheckedAlternativeScheme extends Component {
             fontSize: 14,
             color: "rgba(0, 0, 0, 0.6)",
             fontFamily: "PingFang",
-            ...labelNameStyle,
+            ...labelNameStyle
           }}
         >
           {labelName}
@@ -2073,7 +2075,7 @@ class CheckedAlternativeScheme extends Component {
               border: "1px solid #E1E1E1",
               color: checkedDisabled ? "rgba(0, 0, 0, 0.25)" : "inherit",
               background: checkedDisabled ? "#f5f5f5" : "#fff",
-              ...alternativeBox,
+              ...alternativeBox
             }}
           >
             <ul
@@ -2082,7 +2084,7 @@ class CheckedAlternativeScheme extends Component {
                 overflow: "auto",
                 whiteSpace: "nowrap",
                 marginBottom: 32,
-                ...alternativeUl,
+                ...alternativeUl
               }}
             >
               {displayArr.map((item, index) => (
@@ -2091,7 +2093,7 @@ class CheckedAlternativeScheme extends Component {
                     height: 32,
                     paddingLeft: 16,
                     lineHeight: "32px",
-                    ...alternativeLi,
+                    ...alternativeLi
                   }}
                   key={typeof item === "object" ? item.value : item}
                 >
@@ -2113,7 +2115,7 @@ class CheckedAlternativeScheme extends Component {
                 paddingLeft: 16,
                 lineHeight: "32px",
                 background: "#f5f5f5",
-                ...alternativeLi,
+                ...alternativeLi
               }}
             >
               <Checkbox
@@ -2147,7 +2149,7 @@ class AlternativeScheme extends Component {
       alternativeWrap,
       alternativeSelect,
       alternativeContainer,
-      labelNameStyle,
+      labelNameStyle
     } = this.props;
     const value = defaultBool
       ? { defaultValue: selectValue }
@@ -2159,7 +2161,7 @@ class AlternativeScheme extends Component {
             fontSize: 14,
             color: "rgba(0, 0, 0, 0.6)",
             fontFamily: "PingFang",
-            ...labelNameStyle,
+            ...labelNameStyle
           }}
         >
           {labelName}
@@ -2197,7 +2199,7 @@ class AlternativeScheme extends Component {
               border: "1px solid #E1E1E1",
               color: disabled ? "rgba(0, 0, 0, 0.25)" : "inherit",
               background: disabled ? "#f5f5f5" : "#fff",
-              ...alternativeUl,
+              ...alternativeUl
             }}
           >
             {displayArr.map((item, index) => (
@@ -2230,7 +2232,7 @@ class IntelligenteAlternativeScheme extends Component {
       alternativeWrap,
       alternativeSelect,
       alternativeContainer,
-      labelNameStyle,
+      labelNameStyle
     } = this.props;
     const value = defaultBool
       ? { defaultValue: selectValue }
@@ -2242,7 +2244,7 @@ class IntelligenteAlternativeScheme extends Component {
       >
         <span
           style={{
-            ...labelNameStyle,
+            ...labelNameStyle
           }}
           className="ia-scheme-label"
         >
@@ -2294,7 +2296,7 @@ class IntelligenteAlternativeScheme extends Component {
             style={{
               color: disabled ? "rgba(0, 0, 0, 0.25)" : "inherit",
               background: disabled ? "#f5f5f5" : "#fff",
-              ...alternativeUl,
+              ...alternativeUl
             }}
           >
             {displayArr.map((item, index) => (
@@ -2322,7 +2324,7 @@ class SlideSwitch extends Component {
       switchChange,
       switchContainer,
       labelNameStyle,
-      switchStyle,
+      switchStyle
     } = this.props;
     const value = defaultBool
       ? { defaultChecked: checked }
@@ -2333,7 +2335,7 @@ class SlideSwitch extends Component {
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          ...switchContainer,
+          ...switchContainer
         }}
       >
         <span
@@ -2361,7 +2363,7 @@ class DownloadBtn extends Component {
       exportFile,
       downloadContainer,
       downloadWrapStyle,
-      downloadIconStyle,
+      downloadIconStyle
     } = this.props;
     const downloadMenu = (
       <Menu>
@@ -2394,7 +2396,7 @@ class DownloadBtn extends Component {
               cursor: "pointer",
               borderRadius: 2,
               background: "rgb(240, 240, 240)",
-              ...downloadWrapStyle,
+              ...downloadWrapStyle
             }}
           >
             <IconFont icon="icon-download" style={{ ...downloadIconStyle }} />
@@ -2426,11 +2428,11 @@ class ShowGroupName extends Component {
       placeholder,
       selectTopWrapStyle,
       inputBottomWrapStyle,
-      addonBefore,
+      addonBefore
     } = this.props;
     let placeholderObj = placeholder
       ? {
-          placeholder: placeholder,
+          placeholder: placeholder
         }
       : {};
     let topVal = topDefaultBool
@@ -2444,7 +2446,7 @@ class ShowGroupName extends Component {
         style={{
           display: "flex",
           alignItems: "flex-start",
-          ...groupNameContainer,
+          ...groupNameContainer
         }}
       >
         <span
@@ -2453,7 +2455,7 @@ class ShowGroupName extends Component {
             color: "rgba(0, 0, 0, 0.6)",
             fontWeight: 500,
             fontFamily: "PingFang",
-            ...labelNameStyle,
+            ...labelNameStyle
           }}
         >
           {labelName}
@@ -2461,7 +2463,7 @@ class ShowGroupName extends Component {
         <div
           style={{
             marginLeft: 32,
-            ...selectContainer,
+            ...selectContainer
           }}
         >
           <div style={{ ...selectTopWrapStyle }}>
@@ -2512,7 +2514,7 @@ class CheckedGroup extends Component {
       checkedChange,
       indeterminate,
       checkboxWrapStyle,
-      checkboxSpanStyle,
+      checkboxSpanStyle
     } = this.props;
     return (
       <div style={{ display: "flex", ...checkedGroupStyle }}>
@@ -2522,7 +2524,7 @@ class CheckedGroup extends Component {
             color: "rgba(0, 0, 0, 0.6)",
             fontWeight: 500,
             fontFamily: "PingFang",
-            ...labelNameStyle,
+            ...labelNameStyle
           }}
         >
           {labelName}
@@ -2532,7 +2534,7 @@ class CheckedGroup extends Component {
             style={{
               display: "flex",
               fontWeight: "normal",
-              ...checkedAllStyle,
+              ...checkedAllStyle
             }}
           >
             <Checkbox
@@ -2554,14 +2556,14 @@ class CheckedGroup extends Component {
               overflow: "auto",
               borderRadius: 2,
               border: "1px solid rgba(204,204,204,1)",
-              ...checkboxWrapStyle,
+              ...checkboxWrapStyle
             }}
           >
             {checkedArr.map((item, index) => (
               <li
                 key={item.name}
                 style={{
-                  margin: "10px 0",
+                  margin: "10px 0"
                 }}
               >
                 <Checkbox
@@ -2579,7 +2581,7 @@ class CheckedGroup extends Component {
                       overflow: "hidden",
                       textOverflow: "ellipsis",
                       verticalAlign: "middle",
-                      ...checkboxSpanStyle,
+                      ...checkboxSpanStyle
                     }}
                   >
                     {item.name}
@@ -2594,7 +2596,7 @@ class CheckedGroup extends Component {
                 top: "50%",
                 left: "50%",
                 color: "#ccc",
-                transform: "translate(-50%, -50%)",
+                transform: "translate(-50%, -50%)"
               }}
             >
               暂无数据
@@ -2614,7 +2616,7 @@ class ChartSwitch extends Component {
       chartArr,
       chartChange,
       labelName,
-      labelNameStyle,
+      labelNameStyle
     } = this.props;
     return (
       <div style={{ display: "flex", ...chartContainer }}>
@@ -2624,7 +2626,7 @@ class ChartSwitch extends Component {
             color: "rgba(0, 0, 0, 0.6)",
             fontWeight: 500,
             fontFamily: "PingFang",
-            ...labelNameStyle,
+            ...labelNameStyle
           }}
         >
           {labelName}
@@ -2634,7 +2636,7 @@ class ChartSwitch extends Component {
             display: "flex",
             flexWrap: "wrap",
             marginLeft: 33,
-            ...chartWrap,
+            ...chartWrap
           }}
         >
           {chartArr.map((item, index) => (
@@ -2654,7 +2656,7 @@ class ChartSwitch extends Component {
                   marginRight: 15,
                   marginBottom: 10,
                   cursor: "pointer",
-                  ...item.style,
+                  ...item.style
                 }}
                 onClick={() => chartChange(index, item)}
               >
@@ -2690,7 +2692,7 @@ class UpdownLinkage extends Component {
       labelNameStyle,
       updownStyle,
       upStyle,
-      downStyle,
+      downStyle
     } = this.props;
     return (
       <div style={{ display: "flex", ...updownContainer }}>
@@ -2700,7 +2702,7 @@ class UpdownLinkage extends Component {
             color: "rgba(0, 0, 0, 0.6)",
             fontWeight: 500,
             fontFamily: "PingFang",
-            ...labelNameStyle,
+            ...labelNameStyle
           }}
         >
           {labelName}
@@ -2724,7 +2726,7 @@ class UpdownLinkage extends Component {
               display: "flex",
               flexWrap: "wrap",
               marginTop: 10,
-              ...downStyle,
+              ...downStyle
             }}
           >
             {!!downArr.length &&
@@ -2775,7 +2777,7 @@ class SelectDelIconComponent extends Component {
       value,
       defaultBool,
       selectChange,
-      dropdownMatchSelectWidth,
+      dropdownMatchSelectWidth
     } = this.props;
     let valueObj = defaultBool ? { defaultValue: value } : { value: value };
     return (
@@ -2835,64 +2837,64 @@ const WordCloudColorArr = [
       {
         name: "Set1",
         value: "Set1",
-        icon: "icon-Set1",
+        icon: "icon-Set1"
       },
       {
         name: "Set2",
         value: "Set2",
-        icon: "icon-set2",
+        icon: "icon-set2"
       },
       {
         name: "tab10",
         value: "tab10",
-        icon: "icon-tab10",
+        icon: "icon-tab10"
       },
       {
         name: "tab20",
         value: "tab20",
-        icon: "icon-tab20",
+        icon: "icon-tab20"
       },
       {
         name: "brg",
         value: "brg",
-        icon: "icon-brg",
+        icon: "icon-brg"
       },
       {
         name: "CMRmap",
         value: "CMRmap",
-        icon: "icon-CMRmap",
+        icon: "icon-CMRmap"
       },
       {
         name: "gist_ncar",
         value: "gist_ncar",
-        icon: "icon-gist_ncar",
+        icon: "icon-gist_ncar"
       },
       {
         name: "hsv",
         value: "hsv",
-        icon: "icon-hsv",
+        icon: "icon-hsv"
       },
       {
         name: "gnuplot",
         value: "gnuplot",
-        icon: "icon-gnuplot",
+        icon: "icon-gnuplot"
       },
       {
         name: "jet",
         value: "jet",
-        icon: "icon-jet",
+        icon: "icon-jet"
       },
       {
         name: "rainbow",
         value: "rainbow",
-        icon: "icon-rainbow1",
+        icon: "icon-rainbow1"
       },
       {
         name: "terrain",
         value: "terrain",
-        icon: "icon-terrain",
-      },
-    ],
+        icon: "icon-terrain"
+      }
+    ]
   },
   {
     group: "second",
@@ -2901,75 +2903,75 @@ const WordCloudColorArr = [
       {
         name: "autumn",
         value: "autumn",
-        icon: "icon-autumn",
+        icon: "icon-autumn"
       },
       {
         name: "cool",
         value: "cool",
-        icon: "icon-cool",
+        icon: "icon-cool"
       },
       {
         name: "gray",
         value: "gray",
-        icon: "icon-gray",
+        icon: "icon-gray"
       },
       {
         name: "hot",
         value: "hot",
-        icon: "icon-hot1",
+        icon: "icon-hot1"
       },
       {
         name: "OrRd",
         value: "OrRd",
-        icon: "icon-OrRd",
+        icon: "icon-OrRd"
       },
       {
         name: "plasma",
         value: "plasma",
-        icon: "icon-plasma",
+        icon: "icon-plasma"
       },
       {
         name: "spring",
         value: "spring",
-        icon: "icon-spring",
+        icon: "icon-spring"
       },
       {
         name: "BrBG",
         value: "BrBG",
-        icon: "icon-BrBG",
+        icon: "icon-BrBG"
       },
       {
         name: "bwr",
         value: "bwr",
-        icon: "icon-bwr1",
+        icon: "icon-bwr1"
       },
       {
         name: "coolwarm",
         value: "coolwarm",
-        icon: "icon-coolwarm",
+        icon: "icon-coolwarm"
       },
       {
         name: "PiYG",
         value: "PiYG",
-        icon: "icon-PiYG",
+        icon: "icon-PiYG"
       },
       {
         name: "Spectral",
         value: "Spectral",
-        icon: "icon-spectral",
+        icon: "icon-spectral"
       },
       {
         name: "summer",
         value: "summer",
-        icon: "icon-summer",
+        icon: "icon-summer"
       },
       {
         name: "winter",
         value: "winter",
-        icon: "icon-winter",
-      },
-    ],
-  },
+        icon: "icon-winter"
+      }
+    ]
+  }
 ];
 
 class SelectPlotType extends Component {
@@ -3110,7 +3112,7 @@ class TextStyleComponent extends Component {
         <ColorColpickComponent
           {...{
             classType: this.props.classType,
-            colpick_color: this.props.param[this.props.color_key],
+            colpick_color: this.props.param[this.props.color_key]
           }}
         />
       </div>
@@ -3184,7 +3186,7 @@ class TagStyleComponent extends Component {
         <ColorColpickComponent
           {...{
             classType: this.props.classType,
-            colpick_color: this.props.param[this.props.color_key],
+            colpick_color: this.props.param[this.props.color_key]
           }}
         />
       </div>
@@ -3229,7 +3231,7 @@ class ChartColorSelect extends Component {
               style={{
                 marginLeft: "10px",
                 fontSize: "20px",
-                cursor: "pointer",
+                cursor: "pointer"
               }}
               onClick={() => this.props.modalContent(true)}
             />
@@ -3328,7 +3330,7 @@ class ChartOpacity extends Component {
               style={{
                 width: "16px",
                 height: "16px",
-                color: "#cccccc",
+                color: "#cccccc"
               }}
             />
           )}
@@ -3353,7 +3355,7 @@ class ChartOpacity extends Component {
                     marginLeft: 20,
                     marginRight: 20,
                     position: "relative",
-                    top: 2,
+                    top: 2
                   }
             }
           />
@@ -3363,7 +3365,7 @@ class ChartOpacity extends Component {
               style={{
                 width: "16px",
                 height: "16px",
-                color: "#cccccc",
+                color: "#cccccc"
               }}
             />
           )}
@@ -3586,7 +3588,7 @@ class ChartSliderInputPlot extends Component {
                 icon={this.props.prevIcon}
                 style={{
                   width: "16px",
-                  height: "16px",
+                  height: "16px"
                 }}
               />
             ) : null}
@@ -3609,14 +3611,14 @@ class ChartSliderInputPlot extends Component {
                       marginLeft: 10,
                       marginRight: 10,
                       position: "relative",
-                      top: "-1px",
+                      top: "-1px"
                     }
                   : {
                       width: 220,
                       marginLeft: 0,
                       marginRight: 0,
                       position: "relative",
-                      top: 0,
+                      top: 0
                     }
               }
             />
@@ -3625,7 +3627,7 @@ class ChartSliderInputPlot extends Component {
                 icon={this.props.nextIcon}
                 style={{
                   width: "16px",
-                  height: "16px",
+                  height: "16px"
                 }}
               />
             ) : null}
@@ -3653,13 +3655,13 @@ class ChartSliderInputPlot extends Component {
                       width: "52px",
                       marginLeft: "55px",
                       marginRight: "55px",
-                      textAlign: "center",
+                      textAlign: "center"
                     }
                   : {
                       width: "52px",
                       marginLeft: "80px",
                       marginRight: "70px",
-                      textAlign: "center",
+                      textAlign: "center"
                     }
               }
               disabled={true}
@@ -3705,7 +3707,7 @@ class ChartCheckBoxPlot extends Component {
                 style={{
                   width: "105px",
                   marginLeft: 0,
-                  marginBottom: "5px",
+                  marginBottom: "5px"
                 }}
               >
                 <span className="check-val">{item.check_name}</span>
@@ -3721,80 +3723,80 @@ class ChartCheckBoxPlot extends Component {
 const downloadArr = [
   {
     type: "png",
-    txt: "下载 PNG 图片",
+    txt: "下载 PNG 图片"
   },
   {
     type: "jpg",
-    txt: "下载 JPG 图片",
+    txt: "下载 JPG 图片"
   },
   {
     type: "pdf",
-    txt: "下载 PDF 文件",
+    txt: "下载 PDF 文件"
   },
   {
     type: "svg",
-    txt: "下载 SVG 文件",
-  },
+    txt: "下载 SVG 文件"
+  }
 ];
 
 const downloadImgArr = [
   {
     type: "png",
-    txt: "下载 PNG 图片",
+    txt: "下载 PNG 图片"
   },
   {
     type: "pdf",
-    txt: "下载 PDF 文件",
+    txt: "下载 PDF 文件"
   },
   {
     type: "svg",
-    txt: "下载 SVG 文件",
-  },
+    txt: "下载 SVG 文件"
+  }
 ];
 
 const downloadImgNoSvgArr = [
   {
     type: "png",
-    txt: "下载 PNG 图片",
+    txt: "下载 PNG 图片"
   },
   {
     type: "pdf",
-    txt: "下载 PDF 文件",
-  },
+    txt: "下载 PDF 文件"
+  }
 ];
 
 const downloadImgTableArr = [
   {
     type: "png",
-    txt: "下载 PNG 图片",
+    txt: "下载 PNG 图片"
   },
   {
     type: "pdf",
-    txt: "下载 PDF 文件",
+    txt: "下载 PDF 文件"
   },
   {
     type: "svg",
-    txt: "下载 SVG 文件",
+    txt: "下载 SVG 文件"
   },
   {
     type: "table",
-    txt: "结果表格",
-  },
+    txt: "结果表格"
+  }
 ];
 
 const downloadImgTableOtherArr = [
   {
     type: "png",
-    txt: "下载 PNG 图片",
+    txt: "下载 PNG 图片"
   },
   {
     type: "pdf",
-    txt: "下载 PDF 文件",
+    txt: "下载 PDF 文件"
   },
   {
     type: "table",
-    txt: "结果表格",
-  },
+    txt: "结果表格"
+  }
 ];
 
 const getTokenFn = () => {
@@ -3866,5 +3868,5 @@ export {
   downloadImgNoSvgArr,
   downloadImgTableArr,
   downloadImgTableOtherArr,
-  getTokenFn,
+  getTokenFn
 };
