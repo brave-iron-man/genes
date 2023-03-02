@@ -41,7 +41,7 @@ const consultArr = [
 
 const routeObj = {
   invite: "/invite",
-  chart: "/chart/chartOverview",
+  chart: "/chart/ChartOverview",
   cloudClassroom: "/cloudClassroom",
   analysis: "/analysis/diversityAnalysis",
   transcriptome: "/analysis/transcriptome",
@@ -145,17 +145,17 @@ class HomePage extends Component {
   }
 
   // 去图表总览
-  goChart = value => {
+  goChart = (value) => {
     history.push(routeObj[value]);
   };
 
   //按钮可以显示hover效果
-  afterChange = index => {
+  afterChange = (index) => {
     $(".carousel0, .carousel1,.carousel2").css("z-index", "1");
     $(".carousel" + index).css("z-index", "99");
   };
 
-  buttonClick = route => {
+  buttonClick = (route) => {
     history.push(route);
   };
 

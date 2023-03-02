@@ -195,10 +195,10 @@ export default class MutualBoxplot extends Component {
     this.colorSelectWrap();
   }
 
-  previewData = project_id => {
+  previewData = (project_id) => {
     handleFetchGet(
       `${cloudApi[location.pathname.split("/")[2]]}/${project_id}`
-    ).then(res => {
+    ).then((res) => {
       if (res.data.code === 2000) {
         let resource = res.data.result_list[0],
           param_data = res.data.result_list[1].para_list;
@@ -214,44 +214,46 @@ export default class MutualBoxplot extends Component {
 
   //通过路径获取数据
   barPlotYun = (path, param_data) => {
-    handleFetchPostJson(api.mutubox_yun, { yun_data_path: path }).then(res => {
-      if (res.data.code === 2000) {
-        var data = columnsData(res.data);
-        otherEchartsData = res.data.plot_data.box_data;
-        otherEchartsLabel = res.data.plot_data.header_data;
-        let params = {
-          chartOpen: true,
-          submitState: 1,
-          saveAsImage: true,
-          series: res.data.plot_data.serials,
-          categories: res.data.plot_data.category,
-          echartsLabel: otherEchartsLabel.length
-            ? otherEchartsLabel
-            : this.state.echartsLabel,
-          echartsData: otherEchartsData.length
-            ? otherEchartsData
-            : this.state.echartsData
-        };
-        param_data.forEach(item => {
-          params[item.en_name] = item.value;
-        });
+    handleFetchPostJson(api.mutubox_yun, { yun_data_path: path }).then(
+      (res) => {
+        if (res.data.code === 2000) {
+          var data = columnsData(res.data);
+          otherEchartsData = res.data.plot_data.box_data;
+          otherEchartsLabel = res.data.plot_data.header_data;
+          let params = {
+            chartOpen: true,
+            submitState: 1,
+            saveAsImage: true,
+            series: res.data.plot_data.serials,
+            categories: res.data.plot_data.category,
+            echartsLabel: otherEchartsLabel.length
+              ? otherEchartsLabel
+              : this.state.echartsLabel,
+            echartsData: otherEchartsData.length
+              ? otherEchartsData
+              : this.state.echartsData
+          };
+          param_data.forEach((item) => {
+            params[item.en_name] = item.value;
+          });
 
-        this.setState(
-          {
-            ...params,
-            data: data.data,
-            columns: data.columns,
-            tab: 1,
-            plot_file_path: res.data.sample_filepath
-          },
-          () => {
-            this.saveArg();
-            this.echartsFn();
-            this.colorSelectWrap();
-          }
-        );
+          this.setState(
+            {
+              ...params,
+              data: data.data,
+              columns: data.columns,
+              tab: 1,
+              plot_file_path: res.data.sample_filepath
+            },
+            () => {
+              this.saveArg();
+              this.echartsFn();
+              this.colorSelectWrap();
+            }
+          );
+        }
       }
-    });
+    );
   };
 
   componentWillUnmount() {
@@ -499,7 +501,7 @@ export default class MutualBoxplot extends Component {
 
   //示例文件
   sampleFn = () => {
-    handleFetchGet(cloudApi.MutuBoxPlot).then(res => {
+    handleFetchGet(cloudApi.MutuBoxPlot).then((res) => {
       if (res.data.code === 2000) {
         var data = columnsData(res.data);
         this.setState({
@@ -518,14 +520,14 @@ export default class MutualBoxplot extends Component {
   };
 
   // 图标数据
-  tabFn = index => {
+  tabFn = (index) => {
     this.setState({
       tab: index
     });
   };
 
   // 图表调整切换
-  diagramFn = name => {
+  diagramFn = (name) => {
     if (!storageFn("token") || !this.state.chartOpen) return;
     switch (name) {
       case "graph":
@@ -568,7 +570,7 @@ export default class MutualBoxplot extends Component {
   };
 
   // 切换图表类型
-  chartTypeFn = index => {
+  chartTypeFn = (index) => {
     this.setState(
       {
         type: typeArr[index]
@@ -581,7 +583,7 @@ export default class MutualBoxplot extends Component {
   };
 
   // 显示异常值
-  showOutlier = e => {
+  showOutlier = (e) => {
     this.setState(
       {
         show_outlier: e.target.value
@@ -596,7 +598,7 @@ export default class MutualBoxplot extends Component {
   };
 
   // 显示图注
-  showLegend = e => {
+  showLegend = (e) => {
     this.setState(
       {
         show_legend: e.target.value
@@ -610,7 +612,7 @@ export default class MutualBoxplot extends Component {
   };
 
   //图注位置
-  radioPosition = e => {
+  radioPosition = (e) => {
     this.setState(
       {
         legend_pos: e.target.value
@@ -627,7 +629,7 @@ export default class MutualBoxplot extends Component {
   };
 
   //主题标题
-  themeFn = e => {
+  themeFn = (e) => {
     let val = e.target.value;
     if (val.length <= 12) {
       this.setState(
@@ -644,7 +646,7 @@ export default class MutualBoxplot extends Component {
   };
 
   //选择主题字体family
-  themeFontFn = value => {
+  themeFontFn = (value) => {
     this.setState(
       {
         maintitle_font: value
@@ -656,7 +658,7 @@ export default class MutualBoxplot extends Component {
   };
 
   //选择主题字体大小
-  themeFontsizeFn = value => {
+  themeFontsizeFn = (value) => {
     this.setState(
       {
         maintitle_fontsize: value
@@ -668,7 +670,7 @@ export default class MutualBoxplot extends Component {
   };
 
   //X轴标题
-  xaxisFn = e => {
+  xaxisFn = (e) => {
     let value = e.target.value;
     if (e.target.value.length <= 12) {
       this.setState(
@@ -689,7 +691,7 @@ export default class MutualBoxplot extends Component {
   };
 
   //X轴字体family
-  xaxisFontFn = value => {
+  xaxisFontFn = (value) => {
     this.setState(
       {
         x_axis_font: value
@@ -701,7 +703,7 @@ export default class MutualBoxplot extends Component {
   };
 
   //X轴字体大小
-  xaxisFontsizeFn = value => {
+  xaxisFontsizeFn = (value) => {
     this.setState(
       {
         x_axis_fontsize: value
@@ -713,7 +715,7 @@ export default class MutualBoxplot extends Component {
   };
 
   //X轴文字旋转角度
-  xaxisRotateFn = value => {
+  xaxisRotateFn = (value) => {
     this.setState(
       {
         x_axis_rotate: value
@@ -731,7 +733,7 @@ export default class MutualBoxplot extends Component {
   };
 
   //Y轴标题
-  yaxisFn = e => {
+  yaxisFn = (e) => {
     let value = e.target.value;
     if (e.target.value.length <= 12) {
       this.setState(
@@ -752,7 +754,7 @@ export default class MutualBoxplot extends Component {
   };
 
   //Y轴字体family
-  yaxisFontFn = value => {
+  yaxisFontFn = (value) => {
     this.setState(
       {
         y_axis_font: value
@@ -764,7 +766,7 @@ export default class MutualBoxplot extends Component {
   };
 
   //Y轴字体大小
-  yaxisFontsizeFn = value => {
+  yaxisFontsizeFn = (value) => {
     this.setState(
       {
         y_axis_fontsize: value
@@ -853,7 +855,7 @@ export default class MutualBoxplot extends Component {
   };
 
   //更新绘图
-  updateFn = debounceOther(type => {
+  updateFn = debounceOther((type) => {
     let params;
     if (type[0] == "submit") {
       params = this.paramsFn();
@@ -862,7 +864,7 @@ export default class MutualBoxplot extends Component {
         project_id: this.state.project_id
       });
     }
-    handleFetchPostJson(cloudApi.MutuBoxPlot, params).then(res => {
+    handleFetchPostJson(cloudApi.MutuBoxPlot, params).then((res) => {
       if (res.data.code === 2000) {
         this.setState(
           {
@@ -987,7 +989,7 @@ export default class MutualBoxplot extends Component {
                     colorBool={true}
                     labelName="图表颜色"
                     value={color}
-                    selectChartChange={value =>
+                    selectChartChange={(value) =>
                       this.selectChartChange(value, "color")
                     }
                     selectBoxStyle={{
@@ -1094,7 +1096,7 @@ export default class MutualBoxplot extends Component {
                       onChange={this.themeFontFn}
                       className="family-item2"
                     >
-                      {maintitleFont.map(val => (
+                      {maintitleFont.map((val) => (
                         <Option key={val.value}>{val.name}</Option>
                       ))}
                     </Select>
@@ -1107,7 +1109,7 @@ export default class MutualBoxplot extends Component {
                       onChange={this.themeFontsizeFn}
                       className="size-item2"
                     >
-                      {fontSizeArr.map(val => (
+                      {fontSizeArr.map((val) => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -1148,7 +1150,7 @@ export default class MutualBoxplot extends Component {
                     <div className="caption-item1">标题</div>
                     <Input
                       value={x_axis_title}
-                      onChange={event => this.xaxisFn(event)}
+                      onChange={(event) => this.xaxisFn(event)}
                       placeholder="输入文字不超过12个字符"
                       className="caption-item2"
                     />
@@ -1161,7 +1163,7 @@ export default class MutualBoxplot extends Component {
                       onChange={this.xaxisFontFn}
                       className="family-item2"
                     >
-                      {maintitleFont.map(val => (
+                      {maintitleFont.map((val) => (
                         <Option key={val.value}>{val.name}</Option>
                       ))}
                     </Select>
@@ -1174,7 +1176,7 @@ export default class MutualBoxplot extends Component {
                       onChange={this.xaxisFontsizeFn}
                       className="size-item2"
                     >
-                      {fontSizeArr.map(val => (
+                      {fontSizeArr.map((val) => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -1187,7 +1189,7 @@ export default class MutualBoxplot extends Component {
                       onChange={this.xaxisRotateFn}
                       className="size-item2"
                     >
-                      {rotate.map(val => (
+                      {rotate.map((val) => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -1228,7 +1230,7 @@ export default class MutualBoxplot extends Component {
                     <div className="caption-item1">标题</div>
                     <Input
                       value={y_axis_title}
-                      onChange={event => this.yaxisFn(event)}
+                      onChange={(event) => this.yaxisFn(event)}
                       placeholder="输入文字不超过12个字符"
                       className="caption-item2"
                     />
@@ -1241,7 +1243,7 @@ export default class MutualBoxplot extends Component {
                       onChange={this.yaxisFontFn}
                       className="family-item2"
                     >
-                      {maintitleFont.map(val => (
+                      {maintitleFont.map((val) => (
                         <Option key={val.value}>{val.name}</Option>
                       ))}
                     </Select>
@@ -1254,7 +1256,7 @@ export default class MutualBoxplot extends Component {
                       onChange={this.yaxisFontsizeFn}
                       className="size-item2"
                     >
-                      {fontSizeArr.map(val => (
+                      {fontSizeArr.map((val) => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>

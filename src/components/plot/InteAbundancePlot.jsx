@@ -1,0 +1,888 @@
+import React, { Component } from "react";
+import { Input, Select, Checkbox, message } from "antd";
+import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
+import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
+import { columnsData, colorPrefix, fontSizeArr } from "../../utils/utils";
+import {
+  colorRgb,
+  debounce,
+  removeColPickMethod,
+  font_list,
+  getItem,
+  setItem,
+  removeItem
+} from "../../utils/tableMethods";
+import { getTokenFn } from "../common/analysisCommon/FormComponent";
+import {
+  AdjustmentContainer,
+  ItemListContainer
+} from "../common/plotCommon/AdjustmentContainer";
+import {
+  ChartSet,
+  ThemeSet,
+  XaxisSet,
+  YaxisSet
+} from "../common/plotCommon/SetComponent";
+import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
+import { handleFetchPostJson, handleFetchGet } from "../../request/request";
+import cloudApi from "../../fetch/newCloudPlot";
+import $ from "jquery";
+import Highcharts from "highcharts";
+import Exporting from "highcharts/modules/exporting";
+import "../../style/barplot";
+
+Exporting(Highcharts);
+const { Option } = Select;
+
+class AbundanceComponent extends Component {
+  constructor(...props) {
+    super(...props);
+    this.state = {
+      project_id: "",
+      tab: 0,
+      plot_file_path: "",
+      submitState: 0,
+      columns: [],
+      dataSource: [],
+      graphState: false,
+      themeState: false,
+      xaxisState: false,
+      yaxisState: false,
+      abundanceData: [],
+      chartParam: {
+        color: "Accent",
+        style: "1"
+      },
+      themeParam: {
+        maintitle: "",
+        maintitle_font: "Arial",
+        maintitle_fontsize: 12,
+        maintitle_color: "#000000"
+      },
+      xaxisParam: {
+        x_axis_title: "",
+        x_axis_font: "Arial",
+        x_axis_fontsize: 12,
+        x_axis_color: "#000000"
+      },
+      yaxisParam: {
+        y_axis_title: "",
+        y_axis_font: "Arial",
+        y_axis_fontsize: 12,
+        y_axis_color: "#000000"
+      }
+    };
+    this.Highcharts = null;
+  }
+
+  componentDidMount() {
+    this.colorSelectWrap();
+    if (getItem("AbundancePlot")) {
+      var plot = getItem("AbundancePlot");
+      this.setState(
+        {
+          ...plot.submit,
+          ...plot.other
+        },
+        () => {
+          this.drawChartMethod();
+        }
+      );
+    } else {
+      if (this.props.location.state) {
+        let project_id = this.props.location.state.project_id;
+        this.setState({
+          project_id: project_id
+        });
+        this.previewData(project_id);
+      } else {
+        this.sampleFn();
+      }
+    }
+  }
+
+  previewData = project_id => {
+    handleFetchGet(
+      `${cloudApi[location.pathname.split("/")[2]]}/${project_id}`
+    ).then(res => {
+      if (res.data.code === 2000) {
+        let resource = res.data.result_list[0],
+          param_data = res.data.result_list[1].para_list;
+        this.barPlotYun(resource.return_data_path, param_data, true);
+      } else {
+        message.warning(res.data.message);
+      }
+    });
+  };
+
+  componentWillUnmount() {
+    removeColPickMethod();
+    removeItem("tab");
+    removeItem("AbundancePlot");
+  }
+
+  sampleFn = () => {
+    handleFetchGet(cloudApi.InteAbundancePlot).then(res => {
+      if (res.data.code === 2000) {
+        var data = columnsData(res.data);
+        this.setState({
+          dataSource: data.data,
+          columns: data.columns,
+          plot_file_path: res.data.sample_filepath,
+          submitState: 0,
+          abundanceData: res.data.plot_data
+        });
+
+        this.drawChartMethod();
+      }
+    });
+  };
+
+  tabFn = index => {
+    this.setState({
+      tab: index
+    });
+  };
+
+  diagramFn = name => {
+    const { graphState, themeState, xaxisState, yaxisState, chartOpen } =
+      this.state;
+    if (!getTokenFn() || !chartOpen) return;
+    switch (name) {
+      case "graph":
+        this.setState({
+          graphState: !graphState
+        });
+        break;
+      case "theme":
+        this.setState({
+          themeState: !themeState
+        });
+        break;
+      case "xaxis":
+        this.setState({
+          xaxisState: !xaxisState
+        });
+        break;
+      case "yaxis":
+        this.setState({
+          yaxisState: !yaxisState
+        });
+        break;
+    }
+  };
+
+  formValueChange = (value, name, param) => {
+    const { chartParam, themeParam, xaxisParam, yaxisParam } = this.state;
+    if (param === "chartParam") {
+      chartParam[name] = value;
+    } else if (param === "themeParam") {
+      themeParam[name] = value;
+      this.updateThemeMethod(themeParam);
+    } else if (param === "xaxisParam") {
+      xaxisParam[name] = value;
+      this.updateXaxisMethod(xaxisParam);
+    } else {
+      yaxisParam[name] = value;
+      this.updateYaxisMethod(yaxisParam);
+    }
+    this.setState(
+      {
+        themeParam: themeParam,
+        xaxisParam: xaxisParam,
+        yaxisParam: yaxisParam
+      },
+      () => {
+        this.updateFn(false);
+      }
+    );
+  };
+
+  updateThemeMethod = themeParam => {
+    this.Highcharts.title.update({
+      text: themeParam.maintitle,
+      style: {
+        color: themeParam.maintitle_color,
+        fontSize: themeParam.maintitle_fontsize,
+        fontFamily: themeParam.maintitle_font
+      }
+    });
+  };
+
+  updateXaxisMethod = xaxisParam => {
+    this.Highcharts.xAxis[0].setTitle({
+      text: xaxisParam.x_axis_title,
+      style: {
+        color: xaxisParam.x_axis_color,
+        fontSize: xaxisParam.x_axis_fontsize,
+        fontFamily: xaxisParam.x_axis_font
+      }
+    });
+  };
+
+  updateYaxisMethod = yaxisParam => {
+    this.Highcharts.yAxis[0].setTitle({
+      text: yaxisParam.y_axis_title,
+      style: {
+        color: yaxisParam.y_axis_color,
+        fontSize: yaxisParam.y_axis_fontsize,
+        fontFamily: yaxisParam.y_axis_font
+      }
+    });
+  };
+
+  plotStyleFn = e => {
+    const chartParam = this.state.chartParam;
+    chartParam.style = e.target.checked ? "1" : "0";
+    this.setState({
+      chartParam: chartParam
+    });
+    const obj = {
+      gridLineWidth: e.target.checked ? 2 : 0
+    };
+    this.Highcharts.yAxis[0].update(obj);
+    this.Highcharts.xAxis[0].update(obj);
+    this.updateFn(false);
+  };
+
+  colorSelectWrap = () => {
+    this.colorSelect(".theme-color", ".theme-color-colpick");
+    this.colorSelect(".xaxis-color", ".xaxis-color-colpick");
+    this.colorSelect(".yaxis-color", ".yaxis-color-colpick");
+  };
+
+  fixColor = val => {
+    const { themeParam, xaxisParam, yaxisParam } = this.state;
+    if (val === ".theme-color") {
+      return colorPrefix(themeParam.maintitle_color);
+    } else if (val === ".xaxis-color") {
+      return colorPrefix(xaxisParam.x_axis_color);
+    } else {
+      return colorPrefix(yaxisParam.y_axis_color);
+    }
+  };
+
+  colorSelect = (val, el) => {
+    $(val).colpick({
+      layout: "rgbhex",
+      color: this.fixColor(val),
+      livePreview: true,
+      element: el,
+      onSubmit: (hsb, hex, rgb, el) => {
+        const { themeParam, xaxisParam, yaxisParam } = this.state;
+        if (val === ".theme-color") {
+          themeParam.maintitle_color = "#" + hex;
+          this.updateThemeMethod(themeParam);
+        } else if (val === ".xaxis-color") {
+          xaxisParam.x_axis_color = "#" + hex;
+          this.updateXaxisMethod(xaxisParam);
+        } else {
+          yaxisParam.y_axis_color = "#" + hex;
+          this.updateYaxisMethod(yaxisParam);
+        }
+        this.setState({
+          themeParam: themeParam,
+          xaxisParam: xaxisParam,
+          yaxisParam: yaxisParam
+        });
+        this.updateFn(false);
+        $(el).colpickHide();
+      }
+    });
+  };
+
+  drawChartMethod = () => {
+    const { chartParam, themeParam, xaxisParam, yaxisParam, abundanceData } =
+      this.state;
+    Highcharts.setOptions({
+      lang: {
+        viewFullscreen: "全屏显示",
+        downloadJPEG: "下载 JPEG 图片",
+        downloadPDF: "下载 PDF 文件",
+        downloadPNG: "下载 PNG 图片",
+        downloadSVG: "下载 SVG 文件",
+        printChart: "打印图表"
+      }
+    });
+
+    const dafaultMenuItem =
+      Highcharts.getOptions().exporting.buttons.contextButton.menuItems;
+
+    this.Highcharts = Highcharts.chart("highcharts-box", {
+      chart: {
+        plotBorderColor: "#828282",
+        plotBorderWidth: 1
+      },
+      title: {
+        text: themeParam.maintitle,
+        style: {
+          color: themeParam.maintitle_color,
+          fontSize: themeParam.maintitle_fontsize,
+          fontFamily: themeParam.maintitle_font
+        }
+      },
+      xAxis: {
+        lineColor: "#828282",
+        lineWidth: 1,
+        title: {
+          text: xaxisParam.x_axis_title,
+          style: {
+            color: xaxisParam.x_axis_color,
+            fontSize: xaxisParam.x_axis_fontsize,
+            fontFamily: xaxisParam.x_axis_font
+          }
+        },
+        max: abundanceData[0].data.length + abundanceData[0].data.length / 10,
+        min: -10,
+        gridLineWidth: chartParam.style === "1" ? 2 : 0
+      },
+      yAxis: {
+        title: {
+          text: yaxisParam.y_axis_title,
+          style: {
+            color: yaxisParam.y_axis_color,
+            fontSize: yaxisParam.y_axis_fontsize,
+            fontFamily: yaxisParam.y_axis_font
+          }
+        },
+        gridLineWidth: chartParam.style === "1" ? 2 : 0,
+        tickAmount: 5,
+        max: 15,
+        min: 0
+      },
+      legend: {
+        layout: "vertical",
+        align: "right",
+        verticalAlign: "middle"
+      },
+      plotOptions: {
+        series: {
+          marker: {
+            enabled: false,
+            states: {
+              hover: {
+                enabled: false
+              }
+            }
+          }
+        }
+      },
+      series: abundanceData,
+      tooltip: {
+        enabled: false
+      },
+      credits: {
+        enabled: false
+      },
+      exporting: {
+        filename: "abundancePlot",
+        buttons: {
+          contextButton: {
+            menuItems: [
+              dafaultMenuItem[0],
+              dafaultMenuItem[3],
+              dafaultMenuItem[4],
+              dafaultMenuItem[5],
+              dafaultMenuItem[6],
+              dafaultMenuItem[1]
+            ]
+          }
+        }
+      }
+    });
+  };
+
+  submitImg = () => {
+    this.setState(
+      {
+        previewBool: true,
+        submitState: 2
+      },
+      () => {
+        this.updateFn(true);
+      }
+    );
+  };
+
+  updateFn = debounce(isRender => {
+    const { project_id } = this.state;
+    let params;
+    if (isRender) {
+      params = this.paramsFn();
+    } else {
+      params = Object.assign(this.paramsFn(), {
+        project_id: project_id
+      });
+    }
+    handleFetchPostJson(cloudApi.InteAbundancePlot, params).then(res => {
+      if (res.data.code === 2000) {
+        this.setState(
+          {
+            submitState: 1,
+            tab: 1,
+            project_id: res.data.project_id,
+            chartOpen: true
+          },
+          () => {
+            this.saveArg();
+            if (isRender) {
+              this.drawChartMethod();
+            }
+          }
+        );
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  }, 800);
+
+  paramsFn = () => {
+    const { chartParam, themeParam, xaxisParam, yaxisParam, plot_file_path } =
+      this.state;
+    const params = Object.assign(
+      {},
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam
+    );
+    params.style = params.style;
+    params.plot_filepath = plot_file_path;
+    params.project_state = "successed";
+    return params;
+  };
+
+  saveArg = () => {
+    var plotparams = {
+      submit: {
+        chartParam: this.state.chartParam,
+        themeParam: this.state.themeParam,
+        xaxisParam: this.state.xaxisParam,
+        yaxisParam: this.state.yaxisParam
+      },
+      other: {
+        tab: this.state.tab,
+        dataSource: this.state.dataSource,
+        columns: this.state.columns,
+        abundanceData: this.state.abundanceData,
+        graphState: this.state.graphState,
+        themeState: this.state.themeState,
+        xaxisState: this.state.xaxisState,
+        yaxisState: this.state.yaxisState,
+        submitState: this.state.submitState,
+        project_id: this.state.project_id,
+        chartOpen: this.state.chartOpen
+      }
+    };
+    setItem("AbundancePlot", plotparams);
+  };
+
+  barPlotYun = (path, param_data, type) => {
+    handleFetchPostJson("plot/iabun_yun/", { yun_data_path: path }).then(
+      res => {
+        if (res.data.code === 2000) {
+          var data = columnsData(res.data);
+
+          let param = {
+            chartParam: this.state.chartParam,
+            themeParam: this.state.themeParam,
+            xaxisParam: this.state.xaxisParam,
+            yaxisParam: this.state.yaxisParam
+          };
+          if (type) {
+            param_data.forEach(item => {
+              if (item.en_name == "color" || item.en_name == "style") {
+                param["chartParam"][item.en_name] = item.value;
+              }
+              if (
+                item.en_name == "maintitle" ||
+                item.en_name.split("_")[0] == "maintitle"
+              ) {
+                param["themeParam"][item.en_name] = item.value;
+              }
+              if (item.en_name.split("_")[0] == "x") {
+                param["xaxisParam"][item.en_name] = item.value;
+              }
+              if (item.en_name.split("_")[0] == "y") {
+                param["yaxisParam"][item.en_name] = item.value;
+              }
+            });
+          }
+
+          this.setState(
+            {
+              ...param,
+              tab: type ? 1 : 0,
+              submitState: type ? 1 : 0,
+              abundanceData: res.data.plot_data,
+              dataSource: data.data,
+              columns: data.columns,
+              plot_file_path: res.data.yun_data_path,
+              abundanceData: res.data.plot_data,
+              chartOpen: true
+            },
+            () => {
+              if (type) {
+                this.colorSelectWrap();
+                this.drawChartMethod();
+              }
+            }
+          );
+        }
+      }
+    );
+  };
+
+  callBackFile = (obj, type, originData) => {
+    if (type == obj) {
+      this.sampleFn();
+    } else {
+      if (type == "cloud") {
+        this.barPlotYun(obj.file_save_path, {}, false);
+      } else {
+        this.setState({
+          submitState: 0,
+          dataSource: obj.data,
+          columns: obj.columns,
+          plot_file_path: originData.local_filepath,
+          abundanceData: originData.plot_data
+        });
+      }
+    }
+  };
+
+  render() {
+    const {
+      tab,
+      plot_file_path,
+      columns,
+      dataSource,
+      submitState,
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam,
+      graphState,
+      themeState,
+      xaxisState,
+      yaxisState,
+      chartOpen
+    } = this.state;
+
+    return (
+      <div className="plot">
+        <div className="plot-content">
+          <div className="plot-content-item1">
+            <CloudTitleComponent helpBool={true} helpTitle="查看帮助" />
+            <div className="plot-content-img-box">
+              <div className="plot-content-img-download">
+                <div id="highcharts-box" className="plot-area"></div>
+              </div>
+            </div>
+          </div>
+
+          <div className="plot-content-item2">
+            <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
+
+            <ReconstructionUploadComponent
+              tab={tab}
+              plot_file_path={plot_file_path}
+              callBackFile={this.callBackFile}
+              columns={columns}
+              data={dataSource}
+              submitState={submitState}
+              submitImg={this.submitImg}
+              args={this.props.args}
+              uploadApi="plot/iabun_local/"
+            />
+
+            <AdjustmentContainer tab={tab}>
+              <ul className="tab-right-ul">
+                <ChartSet
+                  graphState={graphState}
+                  diagramFn={this.diagramFn}
+                  chartOpen={chartOpen}
+                />
+                <ItemListContainer tips={graphState}>
+                  <div className="chart-color" style={{ borderBottom: "none" }}>
+                    <div className="chart-color-item1 new-chart-title">
+                      图表颜色
+                    </div>
+                    <Select
+                      defaultValue={"暂无颜色"}
+                      className="chart-color-select new-right-element"
+                    >
+                      <Option key="0" value="0">
+                        暂无颜色
+                      </Option>
+                    </Select>
+                  </div>
+
+                  <div className="chart-style" style={{ borderBottom: "none" }}>
+                    <div className="chart-style-item1 new-chart-title">
+                      图表样式
+                    </div>
+                    <div className="chart-style-item2">
+                      <Checkbox
+                        checked={chartParam.style === "1" ? true : false}
+                        onChange={this.plotStyleFn}
+                      >
+                        <span className="check-val">添加网格线</span>
+                      </Checkbox>
+                    </div>
+                  </div>
+                </ItemListContainer>
+
+                <ThemeSet
+                  themeState={themeState}
+                  diagramFn={this.diagramFn}
+                  chartOpen={chartOpen}
+                />
+                <ItemListContainer tips={themeState}>
+                  <div className="third-title">文本样式</div>
+                  <div className="caption">
+                    <div className="caption-item1 new-chart-title">标题</div>
+                    <Input
+                      value={themeParam.maintitle}
+                      onChange={e =>
+                        this.formValueChange(
+                          e.target.value,
+                          "maintitle",
+                          "themeParam"
+                        )
+                      }
+                      className="caption-item2 new-right-element"
+                    />
+                  </div>
+                  <div className="family">
+                    <div className="family-item1 new-chart-title">字体</div>
+                    <Select
+                      value={themeParam.maintitle_font}
+                      onChange={value =>
+                        this.formValueChange(
+                          value,
+                          "maintitle_font",
+                          "themeParam"
+                        )
+                      }
+                      className="family-item2 new-family-item2"
+                    >
+                      {font_list.map(item => (
+                        <Option key={item.value} value={item.value}>
+                          {item.name}
+                        </Option>
+                      ))}
+                    </Select>
+
+                    <Select
+                      value={themeParam.maintitle_fontsize}
+                      onChange={value =>
+                        this.formValueChange(
+                          value,
+                          "maintitle_fontsize",
+                          "themeParam"
+                        )
+                      }
+                      className="size-item2 new-size-item2"
+                    >
+                      {fontSizeArr.map(val => (
+                        <Option key={val} value={val}>
+                          {val}
+                        </Option>
+                      ))}
+                    </Select>
+                  </div>
+
+                  <div className="color-template-box">
+                    <div className="color-template">
+                      <div className="color-template-item1 new-chart-title">
+                        颜色
+                      </div>
+                      <div className="color-template-item2 new-right-element-color">
+                        <div
+                          style={{ background: themeParam.maintitle_color }}
+                          className="color-template-bg"
+                        ></div>
+                        <div className="color-template-val">
+                          {colorRgb(themeParam.maintitle_color)}
+                        </div>
+                        <div className="theme-color color-template-icon">
+                          <img
+                            src={require("../../image/color_template.png")}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="colpick-move theme-color-colpick"></div>
+                  </div>
+                </ItemListContainer>
+
+                <XaxisSet
+                  xaxisState={xaxisState}
+                  diagramFn={this.diagramFn}
+                  chartOpen={chartOpen}
+                />
+                <ItemListContainer tips={xaxisState}>
+                  <div className="third-title">文本样式</div>
+                  <div className="caption">
+                    <div className="caption-item1 new-chart-title">标题</div>
+                    <Input
+                      value={xaxisParam.x_axis_title}
+                      onChange={e =>
+                        this.formValueChange(
+                          e.target.value,
+                          "x_axis_title",
+                          "xaxisParam"
+                        )
+                      }
+                      className="caption-item2 new-right-element"
+                    />
+                  </div>
+                  <div className="family">
+                    <div className="family-item1 new-chart-title">字体</div>
+                    <Select
+                      value={xaxisParam.x_axis_font}
+                      onChange={value =>
+                        this.formValueChange(value, "x_axis_font", "xaxisParam")
+                      }
+                      className="family-item2 new-family-item2"
+                    >
+                      {font_list.map(item => (
+                        <Option key={item.value} value={item.value}>
+                          {item.name}
+                        </Option>
+                      ))}
+                    </Select>
+
+                    <Select
+                      value={xaxisParam.x_axis_fontsize}
+                      onChange={value =>
+                        this.formValueChange(
+                          value,
+                          "x_axis_fontsize",
+                          "xaxisParam"
+                        )
+                      }
+                      className="size-item2 new-size-item2"
+                    >
+                      {fontSizeArr.map(val => (
+                        <Option key={val} value={val}>
+                          {val}
+                        </Option>
+                      ))}
+                    </Select>
+                  </div>
+
+                  <div className="color-template-box">
+                    <div className="color-template">
+                      <div className="color-template-item1 new-chart-title">
+                        颜色
+                      </div>
+                      <div className="color-template-item2 new-right-element-color">
+                        <div
+                          style={{ background: xaxisParam.x_axis_color }}
+                          className="color-template-bg"
+                        ></div>
+                        <div className="color-template-val">
+                          {colorRgb(xaxisParam.x_axis_color)}
+                        </div>
+                        <div className="xaxis-color color-template-icon">
+                          <img
+                            src={require("../../image/color_template.png")}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="colpick-move xaxis-color-colpick"></div>
+                  </div>
+                </ItemListContainer>
+
+                <YaxisSet
+                  yaxisState={yaxisState}
+                  diagramFn={this.diagramFn}
+                  chartOpen={chartOpen}
+                />
+                <ItemListContainer tips={yaxisState}>
+                  <div className="third-title">文本样式</div>
+                  <div className="caption">
+                    <div className="caption-item1 new-chart-title">标题</div>
+                    <Input
+                      value={yaxisParam.y_axis_title}
+                      onChange={e =>
+                        this.formValueChange(
+                          e.target.value,
+                          "y_axis_title",
+                          "yaxisParam"
+                        )
+                      }
+                      className="caption-item2 new-right-element"
+                    />
+                  </div>
+                  <div className="family">
+                    <div className="family-item1 new-chart-title">字体</div>
+                    <Select
+                      value={yaxisParam.y_axis_font}
+                      onChange={value =>
+                        this.formValueChange(value, "y_axis_font", "yaxisParam")
+                      }
+                      className="family-item2 new-family-item2"
+                    >
+                      {font_list.map(item => (
+                        <Option key={item.value} value={item.value}>
+                          {item.name}
+                        </Option>
+                      ))}
+                    </Select>
+
+                    <Select
+                      value={yaxisParam.y_axis_fontsize}
+                      onChange={value =>
+                        this.formValueChange(
+                          value,
+                          "y_axis_fontsize",
+                          "yaxisParam"
+                        )
+                      }
+                      className="size-item2 new-size-item2"
+                    >
+                      {fontSizeArr.map(val => (
+                        <Option key={val} value={val}>
+                          {val}
+                        </Option>
+                      ))}
+                    </Select>
+                  </div>
+
+                  <div className="color-template-box">
+                    <div className="color-template">
+                      <div className="color-template-item1 new-chart-title">
+                        颜色
+                      </div>
+                      <div className="color-template-item2 new-right-element-color">
+                        <div
+                          style={{ background: yaxisParam.y_axis_color }}
+                          className="color-template-bg"
+                        ></div>
+                        <div className="color-template-val">
+                          {colorRgb(yaxisParam.y_axis_color)}
+                        </div>
+                        <div className="yaxis-color color-template-icon">
+                          <img
+                            src={require("../../image/color_template.png")}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="colpick-move colpick-move-resize  yaxis-color-colpick"></div>
+                  </div>
+                </ItemListContainer>
+              </ul>
+            </AdjustmentContainer>
+          </div>
+        </div>
+      </div>
+    );
+  }
+}
+
+export default AbundanceComponent;

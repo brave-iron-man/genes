@@ -1,0 +1,1057 @@
+import React, { Component } from "react";
+import * as d3 from "d3";
+import { Checkbox, message } from "antd";
+import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
+import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
+import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
+import {
+  debounceOther,
+  removeColPickMethod,
+  dataReorganization,
+  stripscript,
+  setItem,
+  getItem,
+  removeItem,
+  getOldMethod,
+  getCategoryMethod
+} from "../../utils/tableMethods";
+import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
+import {
+  CollapseContainer,
+  AdjustmentContainer,
+  PanelList,
+  PanelContainer
+} from "../common/plotCommon/AdjustmentContainer";
+import {
+  coloArr,
+  valueArr,
+  TextStyleComponent,
+  TagStyleComponent,
+  ChartColorSelect,
+  ChartRadioComponent,
+  ChartCheckComponent,
+  getTokenFn,
+  downloadArr
+} from "../common/analysisCommon/FormComponent";
+import {
+  handleFetchPostJson,
+  handleFetchGet,
+  handleFetchPut
+} from "../../request/request";
+import cloudApi from "../../fetch/newCloudPlot";
+import $ from "jquery";
+import "../../style/InteStripBarplot";
+
+class RadialBarChart extends Component {
+  constructor(...props) {
+    super(...props);
+    this.state = {
+      project_id: "",
+      tab: 0,
+      plot_file_path: "",
+      submitState: 0,
+      columns: [],
+      data: [],
+      activeKey: [],
+      chartParam: {
+        color_name: "first_color",
+        sortType: "none",
+        isLegend: true,
+        addGride: true,
+        isScale: true
+      },
+      themeParam: {
+        main_title: "",
+        main_title_font: "Arial",
+        main_title_size: 12,
+        main_title_color: "#000000"
+      },
+      xaxisParam: {
+        x_text_size: 12,
+        x_text_font: "Arial",
+        x_text_color: "#000000"
+      },
+      yaxisParam: {
+        y_text_size: 12,
+        y_text_font: "Arial",
+        y_text_color: "#000000"
+      },
+      legendParam: {
+        legend_text_font: "Arial",
+        legend_text_size: 12,
+        legend_text_color: "#000000"
+      },
+      width: 0,
+      height: 0,
+      chartData: {},
+      category_color: [],
+      modalVisible: false,
+      chartOpen: false,
+      old_obj: {}
+    };
+  }
+
+  componentDidMount() {
+    window.addEventListener("resize", this.resizeChange);
+    if (getItem("RadialBarChart")) {
+      this.setState(
+        {
+          ...getItem("RadialBarChart")
+        },
+        () => {
+          this.resizeChange();
+        }
+      );
+    } else {
+      if (this.props.location.state) {
+        let project_id = this.props.location.state.project_id;
+        this.previewData(project_id);
+      } else {
+        this.sampleFn();
+      }
+    }
+  }
+
+  previewData = project_id => {
+    let { chartParam, themeParam, xaxisParam, yaxisParam, legendParam } =
+      this.state;
+    let param = {
+      chartParam: chartParam,
+      themeParam: themeParam,
+      xaxisParam: xaxisParam,
+      yaxisParam: yaxisParam,
+      legendParam: legendParam
+    };
+    handleFetchGet(`${cloudApi.RadarBarPlot}/${project_id}`).then(res => {
+      if (res.data.code === 2000) {
+        let data_file = res.data.data_file,
+          param_data = res.data.param_data,
+          chartData = res.data.plot_data.plot_data;
+        for (let key in param_data) {
+          let value = param_data[key];
+          for (let items in param) {
+            if (param[items].hasOwnProperty(key)) {
+              param[items][key] = value;
+            }
+          }
+        }
+        let data = dataReorganization(
+          data_file.show_data.length > 51
+            ? data_file.show_data.slice(0, 51)
+            : data_file.show_data
+        );
+        this.setState(
+          {
+            ...param,
+            submitState: 1,
+            project_id: project_id,
+            plot_file_path: data_file.path,
+            data: data.data,
+            columns: data.columns,
+            tab: 1,
+            chartOpen: true,
+            chartData: chartData
+          },
+          () => {
+            this.resizeChange("color_name");
+          }
+        );
+      } else {
+        message.warning(res.data.message);
+      }
+    });
+  };
+
+  resizeChange = name => {
+    const resize_node = document.getElementById("plot-content-img-box");
+    const { chartData, chartParam, category_color, old_obj } = this.state;
+    if (resize_node) {
+      const { clientWidth, clientHeight } = resize_node;
+      if (clientWidth != null && clientHeight != null) {
+        if (category_color.length == 0 || name == "color_name") {
+          let color_arr = valueArr[chartParam.color_name];
+          const category_color_arr = getCategoryMethod(
+            chartData.categories,
+            color_arr,
+            false
+          );
+          const old_data = getOldMethod(
+            category_color_arr,
+            old_obj,
+            color_arr,
+            chartParam.color_name
+          );
+          this.setState(
+            {
+              category_color: category_color_arr,
+              resetColor: true,
+              old_obj: old_data
+            },
+            () => {
+              this.setState({
+                resetColor: false
+              });
+            }
+          );
+        }
+
+        this.setState(
+          {
+            width: clientWidth * 0.9,
+            height: clientHeight
+          },
+          () => {
+            this.createChart();
+          }
+        );
+      }
+    }
+  };
+
+  componentWillUnmount() {
+    removeColPickMethod();
+    removeItem("RadialBarChart");
+  }
+
+  createChart = () => {
+    const {
+      width,
+      height,
+      chartData,
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam,
+      legendParam,
+      category_color
+    } = this.state;
+
+    let new_color = [];
+    category_color.forEach(item => {
+      new_color.push(item.color);
+    });
+
+    const chartDataBack = {},
+      chartDataBackOther = {};
+    chartDataBack.categories = [...chartData.categories];
+    chartDataBackOther.categories = [...chartData.categories];
+    chartDataBack.series = [];
+    chartDataBackOther.series = [];
+    chartData.series.forEach(item => {
+      let obj = {},
+        obj2 = {};
+      obj.name = item.name;
+      obj2.name = item.name;
+      obj.data = [...item.data];
+      obj2.data = [...item.data];
+      chartDataBack.series.push(obj);
+      chartDataBackOther.series.push(obj2);
+    });
+
+    //此处为按数值排序
+    chartDataBack.series.forEach(item => {
+      item.total = item.data.reduce((total, prev) => {
+        return total + prev;
+      }, 0);
+    });
+    chartDataBack.series.sort((prev, next) => {
+      return next.total - prev.total;
+    });
+
+    //此处是按名称排序
+    let newName = [],
+      newOtherSeries = [];
+    chartDataBackOther.series.forEach(item => {
+      newName.push(item.name);
+    });
+    newName.sort();
+    newName.forEach(item => {
+      let obj = {};
+      chartDataBackOther.series.forEach(data => {
+        if (data.name == item) {
+          obj.name = item;
+          obj.data = data.data;
+        }
+      });
+      newOtherSeries.push(obj);
+    });
+
+    const innerRadius = Math.min(width, height) / 2 - 130,
+      outerRadius = Math.min(width, height) / 2,
+      series =
+        chartParam.sortType == "number"
+          ? chartDataBack.series
+          : chartParam.sortType == "name"
+          ? newOtherSeries
+          : chartData.series, //1.按正常的渲染时此处为chartData 2.按数值排序的此处为chartDataBack 3.按名称排序此处为newOtherSeries
+      categories =
+        chartParam.sortType == "number"
+          ? chartDataBack.categories
+          : chartData.categories,
+      newData = [],
+      newCategories = [];
+
+    series.forEach(item => {
+      let total = item.data.reduce((total, prev) => {
+        return prev + total;
+      }, 0);
+      let obj = {};
+      obj.State = item.name;
+      obj.total = total;
+      item.data.forEach((value, index) => {
+        obj[stripscript(categories[index])] = value;
+      });
+      newData.push(obj);
+    });
+    categories.forEach(item => {
+      newCategories.push(stripscript(item));
+    });
+
+    d3.selectAll(".radialBarChart").select("svg").remove();
+    const svg = d3
+      .select(".radialBarChart")
+      .append("svg")
+      .attr("id", "radialBarChart")
+      .attr("viewBox", `${-width / 2} ${-height / 2} ${width} ${height}`)
+      .attr("width", width)
+      .attr("height", height + 150);
+
+    const xScale = d3
+      .scaleBand()
+      .domain(newData.map(d => d.State))
+      .range([0, 2 * Math.PI])
+      .align(0);
+
+    const yScale = d3
+      .scaleLinear()
+      .domain([0, d3.max(newData, d => d.total)])
+      .range([innerRadius, outerRadius]);
+
+    const zColorScale = d3
+      .scaleOrdinal()
+      .domain(newCategories)
+      .range(new_color);
+
+    const arc = d3
+      .arc()
+      .innerRadius(d => yScale(d[0]))
+      .outerRadius(d => yScale(d[1]))
+      .startAngle(d => xScale(d.data.State))
+      .endAngle(d => xScale(d.data.State) + xScale.bandwidth())
+      .padAngle(0.01)
+      .padRadius(innerRadius);
+
+    svg
+      .append("g")
+      .selectAll("g")
+      .data(d3.stack().keys(newCategories)(newData))
+      .join("g")
+      .attr("fill", d => zColorScale(d.key))
+      .attr("class", d => `path-detail-container path-detail-${d.key}`)
+      .attr("id", d => d.key)
+      .selectAll("path")
+      .data(d => d)
+      .join("path")
+      .attr("cursor", "pointer")
+      .on("mousemove", function (e) {
+        const State = e.data.State,
+          value = e.data[d3.select(this.parentNode).attr("id")],
+          x_offset = d3.mouse(this)[0],
+          y_offset = d3.mouse(this)[1];
+        let categories_value;
+        categories.forEach(item => {
+          if (stripscript(item) === d3.select(this.parentNode).attr("id")) {
+            categories_value = item;
+          }
+        });
+
+        d3.select(".tips-content")
+          .style("display", "block")
+          .style("left", x_offset + width / 2 + 20 + "px")
+          .style("top", y_offset + (height + 150) / 2 - 20 + "px");
+
+        d3.select(".data-tips").text(categories_value);
+        d3.select(".hour-tips").text(State);
+        d3.select(".value-tips").text(value);
+      })
+      .on("mouseout", () => {
+        d3.select(".tips-content").style("display", "none");
+      })
+      .attr("opacity", 1)
+      .attr("d", arc);
+
+    const xAxis = g =>
+      g.attr("text-anchor", "middle").call(g =>
+        g
+          .selectAll("g")
+          .data(newData)
+          .enter()
+          .append("g")
+          .attr(
+            "transform",
+            d => `
+            rotate(${
+              ((xScale(d.State) + xScale.bandwidth() / 2) * 180) / Math.PI - 90
+            })
+            translate(${innerRadius},0)
+          `
+          )
+          .call(g => g.append("line").attr("x2", -5).attr("stroke", "#000"))
+          .call(g =>
+            g
+              .append("text")
+              .attr("class", "xaxis-text-detail")
+              .attr("fill", xaxisParam.x_text_color)
+              .attr("font-size", xaxisParam.x_text_size)
+              .attr("font-family", xaxisParam.x_text_font)
+              .attr("transform", d =>
+                (xScale(d.State) + xScale.bandwidth() / 2 + Math.PI / 2) %
+                  (2 * Math.PI) <
+                Math.PI
+                  ? "rotate(90) translate(0,16)"
+                  : "rotate(-90) translate(0,-9)"
+              )
+              .text(d => d.State)
+          )
+      );
+
+    const yAxis = g =>
+      g.attr("text-anchor", "end").call(g =>
+        g
+          .selectAll("g")
+          .data(yScale.ticks(6).slice(1))
+          .join("g")
+          .attr("fill", "none")
+          .call(g =>
+            g
+              .append("circle")
+              .attr("stroke", "#000")
+              .attr("stroke-opacity", 0.5)
+              .attr("r", yScale)
+              .attr("display", chartParam.addGride ? "block" : "none")
+          )
+          .call(g =>
+            g
+              .append("text")
+              .attr("display", chartParam.isScale ? "block" : "none")
+              .attr("class", "yaxis-text-detail")
+              .attr("x", -6)
+              .attr("y", d => -yScale(d))
+              .attr("dy", "0.35em")
+              .attr("stroke", "#fff")
+              .attr("stroke-width", 5)
+              .text(d => d)
+              .clone(true)
+              .attr("fill", yaxisParam.y_text_color)
+              .attr("font-size", yaxisParam.y_text_size)
+              .attr("font-family", yaxisParam.y_text_font)
+              .attr("stroke", "none")
+          )
+      );
+
+    const legend = g =>
+      g
+        .append("g")
+        .selectAll("g")
+        .data(categories)
+        .join("g")
+        .attr(
+          "transform",
+          (d, i) =>
+            `translate(-30,${(i - (categories.length - 1) / 2) * 20 - 20})`
+        )
+        .call(g =>
+          g
+            .append("rect")
+            .attr("width", 18)
+            .attr("height", 18)
+            .attr("fill", d => {
+              return zColorScale(stripscript(d));
+            })
+            .attr("cursor", "pointer")
+            .on("mouseenter", e => {
+              d3.selectAll(`.path-detail-${stripscript(e)}`)
+                .selectAll("path")
+                .attr("opacity", 1);
+              newCategories.forEach(item => {
+                if (item !== stripscript(e)) {
+                  d3.selectAll(`.path-detail-${item}`)
+                    .selectAll("path")
+                    .attr("opacity", 0.3);
+                }
+              });
+            })
+            .on("mouseout", () => {
+              d3.selectAll(".path-detail-container")
+                .selectAll("path")
+                .attr("opacity", 1);
+            })
+        )
+        .call(g =>
+          g
+            .append("text")
+            .attr("class", "legend-text-detail")
+            .attr("fill", legendParam.legend_text_color)
+            .attr("font-size", legendParam.legend_text_size)
+            .attr("font-family", legendParam.legend_text_font)
+            .attr("x", 24)
+            .attr("y", 9)
+            .attr("dy", "0.35em")
+            .text(d => d)
+        );
+
+    svg
+      .append("g")
+      .attr("class", "main-title-container")
+      .append("text")
+      .attr("class", "main-title-text")
+      .attr("transform", `translate(0 ${-height / 2 - 40})`)
+      .attr("text-anchor", "middle")
+      .text(themeParam.main_title)
+      .attr("font-size", themeParam.main_title_size)
+      .attr("font-family", themeParam.main_title_font)
+      .attr("fill", themeParam.main_title_color);
+
+    svg.append("g").call(xAxis);
+    svg.append("g").call(yAxis);
+
+    if (chartParam.isLegend) {
+      svg.append("g").call(legend);
+    }
+  };
+
+  sampleFn = () => {
+    handleFetchGet(cloudApi.RadarBarPlot).then(res => {
+      if (res.data.code === 2000) {
+        const data = res.data.data;
+        const dataSource = dataReorganization(
+          data.show_data.length > 51
+            ? data.show_data.slice(0, 51)
+            : data.show_data
+        );
+        const plot_data = res.data.json.plot_data;
+        this.setState(
+          {
+            plot_file_path: data.data_path,
+            columns: dataSource.columns,
+            data: dataSource.data,
+            submitState: 0,
+            chartData: plot_data
+          },
+          () => {
+            this.resizeChange("color_name");
+          }
+        );
+      }
+    });
+  };
+
+  tabFn = index => {
+    this.setState({
+      tab: index
+    });
+  };
+
+  formValueChange = (value, name, param) => {
+    this.state[param][name] = value;
+    this.updateMethod(param, name);
+    this.forceUpdate();
+    this.updateFn();
+  };
+
+  updateMethod = (type, name) => {
+    const { themeParam, xaxisParam, yaxisParam, legendParam } = this.state;
+    if (type == "chartParam") {
+      if (name == "color_name") {
+        this.resizeChange("color_name");
+      } else {
+        this.createChart();
+      }
+    }
+    if (type == "themeParam") {
+      d3.select(".main-title-container")
+        .selectAll("text")
+        .text(themeParam.main_title)
+        .attr("fill", themeParam.main_title_color)
+        .attr("font-size", themeParam.main_title_size)
+        .attr("font-family", themeParam.main_title_font);
+    }
+    if (type == "xaxisParam") {
+      d3.selectAll(".xaxis-text-detail")
+        .attr("fill", xaxisParam.x_text_color)
+        .attr("font-size", xaxisParam.x_text_size)
+        .attr("font-family", xaxisParam.x_text_font);
+    }
+    if (type == "yaxisParam") {
+      d3.selectAll(".yaxis-text-detail")
+        .attr("fill", yaxisParam.y_text_color)
+        .attr("font-size", yaxisParam.y_text_size)
+        .attr("font-family", yaxisParam.y_text_font);
+    }
+    if (type == "legendParam") {
+      d3.selectAll(".legend-text-detail")
+        .attr("fill", legendParam.legend_text_color)
+        .attr("font-size", legendParam.legend_text_size)
+        .attr("font-family", legendParam.legend_text_font);
+    }
+  };
+
+  colorSelectWrap = () => {
+    const { themeParam, xaxisParam, yaxisParam, legendParam } = this.state;
+    this.colorSelect(
+      themeParam,
+      "main_title_color",
+      ".theme-color",
+      "themeParam"
+    );
+    this.colorSelect(
+      xaxisParam,
+      "x_text_color",
+      ".xaxis-text-color",
+      "xaxisParam"
+    );
+    this.colorSelect(
+      yaxisParam,
+      "y_text_color",
+      ".yaxis-text-color",
+      "yaxisParam"
+    );
+    this.colorSelect(
+      legendParam,
+      "legend_text_color",
+      ".legend-text-color",
+      "legendParam"
+    );
+  };
+
+  colorSelect = (param, key, val, param_name) => {
+    $(val).colpick({
+      layout: "rgbhex",
+      color: param[key],
+      onSubmit: (...args) => {
+        param[key] = "#" + args[1];
+        this.updateMethod(param_name);
+        this.forceUpdate();
+        this.updateFn();
+        $(val).colpickHide();
+      }
+    });
+  };
+
+  updateFn = debounceOther(() => {
+    handleFetchPut(cloudApi.RadarBarPlot, this.paramsFn(false)).then(res => {
+      if (res.data.code === 2000) {
+        this.saveArg();
+        this.resizeChange();
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  });
+
+  paramsFn = submit => {
+    const {
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam,
+      legendParam,
+      plot_file_path,
+      project_id
+    } = this.state;
+    let params = {};
+    params.plot_param = Object.assign(
+      {},
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam,
+      legendParam
+    );
+    if (submit) {
+      params.data_file = plot_file_path;
+    } else {
+      params.project_id = project_id;
+    }
+    return params;
+  };
+
+  submitImg = () => {
+    this.setState({
+      submitState: 2
+    });
+    handleFetchPostJson(cloudApi.RadarBarPlot, this.paramsFn(true)).then(
+      res => {
+        if (res.data.code === 2000) {
+          let chartData = res.data.plot_data.plot_data;
+          this.setState(
+            {
+              submitState: 1,
+              tab: 1,
+              chartOpen: true,
+              project_id: res.data.project_id,
+              chartData: chartData
+            },
+            () => {
+              this.saveArg();
+              this.resizeChange("color_name");
+            }
+          );
+        } else {
+          this.setState({
+            submitState: 0
+          });
+          message.error(res.data.message);
+        }
+      }
+    );
+  };
+
+  saveArg = () => {
+    const stateValue = this.state;
+    const plotparams = {
+      chartParam: stateValue.chartParam,
+      themeParam: stateValue.themeParam,
+      xaxisParam: stateValue.xaxisParam,
+      yaxisParam: stateValue.yaxisParam,
+      legendParam: stateValue.legendParam,
+      data: stateValue.data,
+      columns: stateValue.columns,
+      submitState: stateValue.submitState,
+      project_id: stateValue.project_id,
+      plot_file_path: stateValue.plot_file_path,
+      chartData: stateValue.chartData,
+      chartOpen: stateValue.chartOpen,
+      tab: stateValue.tab,
+      old_obj: stateValue.old_obj
+    };
+    setItem("RadialBarChart", plotparams);
+  };
+
+  downloadButton = value => {
+    const { width, height } = this.state;
+    const svg = document.querySelector("#radialBarChart");
+    const xml = new XMLSerializer().serializeToString(svg);
+    if (svg == null) {
+      message.info("绘图失败，暂不支持下载！");
+      return;
+    }
+    handleFetchPostJson("transformer/svg", {
+      source: xml,
+      prefix: "radialBarChart",
+      type: value,
+      size: [width, height + 150]
+    }).then(res => {
+      window.location.href = res.data.file_url;
+    });
+  };
+
+  callBackFile = (obj, type) => {
+    if (type == obj) {
+      this.sampleFn();
+    } else {
+      this.setState({
+        submitState: 0,
+        data: obj.data,
+        columns: obj.columns,
+        plot_file_path: obj.file_save_path
+      });
+    }
+  };
+
+  modalContent = value => {
+    this.setState({
+      modalVisible: value
+    });
+  };
+
+  handleOk = old_obj => {
+    const chartParam = this.state.chartParam;
+    chartParam.color_name = old_obj.color_name;
+    this.setState(
+      {
+        chartParam: chartParam,
+        modalVisible: false,
+        category_color: old_obj.category_color,
+        old_obj: old_obj
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  };
+
+  collapseChange = value => {
+    this.setState(
+      {
+        activeKey: value
+      },
+      () => {
+        this.colorSelectWrap();
+      }
+    );
+  };
+
+  render() {
+    const {
+      tab,
+      plot_file_path,
+      columns,
+      data,
+      submitState,
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam,
+      legendParam,
+      category_color,
+      modalVisible,
+      chartOpen,
+      activeKey,
+      resetColor,
+      old_obj
+    } = this.state;
+    const panelState = getTokenFn() !== null && chartOpen ? false : true;
+
+    return (
+      <div className="plot">
+        <ColorModalComponent
+          {...{
+            modalVisible: modalVisible,
+            handleCancel: this.modalContent,
+            handleOk: this.handleOk,
+            category_color: category_color,
+            coloArr: coloArr,
+            valueArr: valueArr,
+            color_name: chartParam.color_name,
+            reset: resetColor,
+            old_obj
+          }}
+        />
+        <div className="plot-content">
+          <div className="plot-content-item1">
+            <CloudTitleComponent
+              helpBool={true}
+              downloadState={true}
+              downloadArr={downloadArr}
+              downloadButton={this.downloadButton}
+            />
+            <div
+              className="plot-content-img-box"
+              id="plot-content-img-box"
+              style={{
+                position: "relative",
+                marginTop: "20px"
+              }}
+            >
+              <div className="plot-content-img-download">
+                <div className="radialBarChart"></div>
+                <div className="tips-content">
+                  <div>
+                    <span>categories</span>
+                    <span className="data-tips"></span>
+                  </div>
+                  <div>
+                    <span>sample</span>
+                    <span className="hour-tips"></span>
+                  </div>
+                  <div>
+                    <span>value</span>
+                    <span className="value-tips"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="plot-content-item2">
+            <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
+
+            <ReconstructionUploadComponent
+              tab={tab}
+              plot_file_path={plot_file_path}
+              callBackFile={this.callBackFile}
+              columns={columns}
+              data={data}
+              submitState={submitState}
+              submitImg={this.submitImg}
+              args={this.props.args}
+            />
+
+            <AdjustmentContainer tab={tab}>
+              <CollapseContainer
+                {...{
+                  collapseChange: this.collapseChange,
+                  activeKey: activeKey
+                }}
+              >
+                {PanelContainer(
+                  "图表设置",
+                  "chartParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <ChartColorSelect
+                      {...{
+                        param: chartParam,
+                        param_name: "chartParam",
+                        name: "color_name",
+                        formValueChange: this.formValueChange,
+                        selectList: coloArr,
+                        isModal: true,
+                        modalContent: this.modalContent
+                      }}
+                    />
+
+                    <div className="chart-style cancel-border-bottom chart-common-plot">
+                      <div className="chart-style-item1 new-chart-title">
+                        图表样式
+                      </div>
+                      <div className="chart-style-item2">
+                        <Checkbox
+                          checked={chartParam.isLegend}
+                          onChange={e =>
+                            this.formValueChange(
+                              e.target.checked,
+                              "isLegend",
+                              "chartParam"
+                            )
+                          }
+                        >
+                          <span className="check-val">显示图例</span>
+                        </Checkbox>
+
+                        <Checkbox
+                          checked={chartParam.addGride}
+                          onChange={e =>
+                            this.formValueChange(
+                              e.target.checked,
+                              "addGride",
+                              "chartParam"
+                            )
+                          }
+                        >
+                          <span className="check-val">添加网格线</span>
+                        </Checkbox>
+                      </div>
+                    </div>
+
+                    <ChartCheckComponent
+                      {...{
+                        param: chartParam,
+                        param_name: "chartParam",
+                        name: "isScale",
+                        element_name: "",
+                        check_name: "显示刻度",
+                        formValueChange: this.formValueChange,
+                        style: { marginTop: "10px" }
+                      }}
+                    />
+
+                    <ChartRadioComponent
+                      {...{
+                        name: "sortType",
+                        param: chartParam,
+                        param_name: "chartParam",
+                        element_name: "排序方式",
+                        radioArr: [
+                          { name: "按数值", value: "number" },
+                          { name: "按名称", value: "name" },
+                          { name: "不排序", value: "none" }
+                        ],
+                        formValueChange: this.formValueChange
+                      }}
+                    />
+                  </PanelList>
+                )}
+
+                {PanelContainer(
+                  "主标题设置",
+                  "themeParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <TextStyleComponent
+                      {...{
+                        param: themeParam,
+                        param_name: "themeParam",
+                        title: "main_title",
+                        title_font: "main_title_font",
+                        title_size: "main_title_size",
+                        formValueChange: this.formValueChange,
+                        classType: "theme-color",
+                        color_key: "main_title_color"
+                      }}
+                    />
+                  </PanelList>
+                )}
+
+                {PanelContainer(
+                  "X轴设置",
+                  "xaxisParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <TagStyleComponent
+                      {...{
+                        param: xaxisParam,
+                        param_name: "xaxisParam",
+                        text_font: "x_text_font",
+                        text_size: "x_text_size",
+                        formValueChange: this.formValueChange,
+                        classType: "xaxis-text-color",
+                        color_key: "x_text_color"
+                      }}
+                    />
+                  </PanelList>
+                )}
+
+                {PanelContainer(
+                  "Y轴设置",
+                  "yaxisParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <TagStyleComponent
+                      {...{
+                        param: yaxisParam,
+                        param_name: "yaxisParam",
+                        text_font: "y_text_font",
+                        text_size: "y_text_size",
+                        formValueChange: this.formValueChange,
+                        classType: "yaxis-text-color",
+                        color_key: "y_text_color"
+                      }}
+                    />
+                  </PanelList>
+                )}
+
+                {PanelContainer(
+                  "图例设置",
+                  "legendParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <TagStyleComponent
+                      {...{
+                        param: legendParam,
+                        param_name: "legendParam",
+                        text_font: "legend_text_font",
+                        text_size: "legend_text_size",
+                        formValueChange: this.formValueChange,
+                        classType: "legend-text-color",
+                        color_key: "legend_text_color"
+                      }}
+                    />
+                  </PanelList>
+                )}
+              </CollapseContainer>
+            </AdjustmentContainer>
+          </div>
+        </div>
+      </div>
+    );
+  }
+}
+
+export default RadialBarChart;

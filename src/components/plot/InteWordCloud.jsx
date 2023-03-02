@@ -1,0 +1,485 @@
+import React, { Component } from "react";
+import * as am4core from "@amcharts/amcharts4/core";
+import * as am4plugins_wordCloud from "@amcharts/amcharts4/plugins/wordCloud";
+import am4themes_frozen from "@amcharts/amcharts4/themes/frozen";
+import am4themes_amcharts from "@amcharts/amcharts4/themes/amcharts";
+import am4themes_material from "@amcharts/amcharts4/themes/material";
+import am4themes_spiritedaway from "@amcharts/amcharts4/themes/spiritedaway";
+import am4themes_moonrisekingdom from "@amcharts/amcharts4/themes/moonrisekingdom";
+import { Input, message } from "antd";
+import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
+import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
+import ReconstructionUploadTextareaComponent from "../common/plotCommon/ReconstructionUploadTextareaComponent";
+import {
+  debounceOther,
+  setItem,
+  getItem,
+  removeItem
+} from "../../utils/tableMethods";
+import {
+  CollapseContainer,
+  AdjustmentContainer,
+  PanelList,
+  PanelContainer
+} from "../common/plotCommon/AdjustmentContainer";
+import {
+  ChartColorSelect,
+  ChartInputPlot,
+  ChartInputNumberPlot,
+  getTokenFn,
+  downloadArr
+} from "../common/analysisCommon/FormComponent";
+import {
+  handleFetchPostJson,
+  handleFetchGet,
+  handleFetchPut
+} from "../../request/request";
+import cloudApi from "../../fetch/newCloudPlot";
+
+const colorsName = {
+  frozen: am4themes_frozen,
+  amcharts: am4themes_amcharts,
+  material: am4themes_material,
+  spirit: am4themes_spiritedaway,
+  moon: am4themes_moonrisekingdom
+};
+
+const colorArr = [
+  {
+    name: "方案一",
+    value: "amcharts",
+    icon: "icon-amcharts"
+  },
+  {
+    name: "方案二",
+    value: "spirit",
+    icon: "icon-spirit"
+  },
+  {
+    name: "方案三",
+    value: "moon",
+    icon: "icon-moon"
+  },
+  {
+    name: "方案四",
+    value: "material",
+    icon: "icon-material"
+  },
+  {
+    name: "方案五",
+    value: "frozen",
+    icon: "icon-frozen"
+  }
+];
+
+class WordCloud extends Component {
+  constructor(...props) {
+    super(...props);
+    this.state = {
+      project_id: "",
+      tab: 0,
+      plot_file_path: "",
+      submitState: 0,
+      chartData: "",
+      activeKey: [],
+      chartParam: {
+        color_name: "amcharts",
+        word_number: "200",
+        word_length: "2",
+        word_size: "80"
+      },
+      width: 0,
+      height: 0,
+      show_data: "",
+      chartOpen: false
+    };
+  }
+
+  componentDidMount() {
+    window.addEventListener("resize", this.resizeChange);
+    if (getItem("WordCloud")) {
+      this.setState(
+        {
+          ...getItem("WordCloud")
+        },
+        () => {
+          this.resizeChange();
+        }
+      );
+    } else {
+      if (this.props.location.state) {
+        let project_id = this.props.location.state.project_id;
+        this.previewData(project_id);
+      } else {
+        this.resizeChange();
+        this.sampleFn();
+      }
+    }
+  }
+
+  previewData = project_id => {
+    let { chartParam } = this.state;
+    let param = {
+      chartParam: chartParam
+    };
+    handleFetchGet(`${cloudApi.InteWordCloud}/${project_id}`).then(res => {
+      if (res.data.code === 2000) {
+        let param_data = res.data.param_data,
+          chartData = res.data.plot_data.plot_data || "",
+          data_file = res.data.data_file;
+        for (let key in param_data) {
+          let value = param_data[key];
+          for (let items in param) {
+            if (param[items].hasOwnProperty(key)) {
+              param[items][key] = value;
+            }
+          }
+        }
+        this.setState(
+          {
+            ...param,
+            submitState: 1,
+            project_id: project_id,
+            plot_file_path: data_file.path,
+            show_data: data_file.show_data.join(""),
+            tab: 1,
+            chartOpen: true,
+            chartData: chartData
+          },
+          () => {
+            this.resizeChange();
+          }
+        );
+      } else {
+        message.warning(res.data.message);
+      }
+    });
+  };
+
+  resizeChange = () => {
+    const resize_node = document.getElementById("plot-content-img-box");
+    if (resize_node) {
+      const { clientWidth, clientHeight } = resize_node;
+      if (clientWidth != null && clientHeight != null) {
+        this.setState(
+          {
+            width: clientWidth,
+            height: clientHeight * 0.95
+          },
+          () => {
+            this.createChart();
+          }
+        );
+      }
+    }
+  };
+
+  componentWillUnmount() {
+    removeItem("WordCloud");
+    clearTimeout(this.timeOut);
+  }
+
+  sampleFn = () => {
+    handleFetchGet(cloudApi.InteWordCloud).then(res => {
+      if (res.data.code === 2000) {
+        const data = res.data;
+        this.setState(
+          {
+            plot_file_path: data.show_data.path,
+            show_data: data.show_data.show_data.join(""),
+            submitState: 0,
+            chartData: res.data.plot_data.plot_data || ""
+          },
+          () => {
+            this.resizeChange();
+          }
+        );
+      }
+    });
+  };
+
+  tabFn = index => {
+    this.setState({
+      tab: index
+    });
+  };
+
+  formValueChange = (value, name, param) => {
+    const { chartParam } = this.state;
+    if (param === "chartParam") {
+      chartParam[name] = value;
+      this.createChart();
+    }
+    this.setState({
+      chartParam: chartParam
+    });
+    this.updateFn();
+  };
+
+  createChart = () => {
+    const { chartParam, chartData } = this.state;
+
+    am4core.useTheme(colorsName[chartParam.color_name]);
+    let chart = am4core.create("chartdiv", am4plugins_wordCloud.WordCloud);
+    let series = chart.series.push(new am4plugins_wordCloud.WordCloudSeries());
+    chart.padding(20, 20, 20, 20);
+
+    series.accuracy = 4;
+    series.step = 15;
+    series.rotationThreshold = 0.7;
+    series.maxCount = Number(chartParam.word_number);
+    series.minWordLength = Number(chartParam.word_length);
+    series.labels.template.margin(4, 4, 4, 4);
+    series.maxFontSize = Number(chartParam.word_size);
+    series.text = chartData;
+    series.colors = new am4core.ColorSet();
+    series.colors.passOptions = {};
+    series.angles = [0, -90];
+    series.fontWeight = "700";
+    let eles = document.querySelectorAll("[aria-labelledby$=-title]");
+    eles.forEach(ele => {
+      ele.style.visibility = "hidden";
+    });
+  };
+
+  submitImg = () => {
+    this.setState({
+      submitState: 2
+    });
+    handleFetchPostJson(cloudApi.InteWordCloud, this.paramsFn(true)).then(
+      res => {
+        if (res.data.code === 2000) {
+          this.setState(
+            {
+              submitState: 1,
+              tab: 1,
+              chartOpen: true,
+              project_id: res.data.project_id,
+              chartData: res.data.plot_data.plot_data || ""
+            },
+            () => {
+              this.saveArg();
+              this.resizeChange();
+            }
+          );
+        } else {
+          this.setState({
+            submitState: 0
+          });
+          message.error(res.data.message);
+        }
+      }
+    );
+  };
+
+  paramsFn = submit => {
+    const params = {};
+    const { chartParam, plot_file_path, project_id } = this.state;
+    params.plot_param = Object.assign({}, chartParam);
+    if (submit) {
+      params.data_file = plot_file_path;
+    } else {
+      params.project_id = project_id;
+    }
+    return params;
+  };
+
+  saveArg = () => {
+    const stateValue = this.state;
+    const plotparams = {
+      chartParam: stateValue.chartParam,
+      fileState: stateValue.fileState,
+      submitState: stateValue.submitState,
+      project_id: stateValue.project_id,
+      chartData: stateValue.chartData,
+      plot_file_path: stateValue.plot_file_path,
+      show_data: stateValue.show_data,
+      tab: stateValue.tab,
+      chartOpen: stateValue.chartOpen
+    };
+    setItem("WordCloud", plotparams);
+  };
+
+  updateFn = debounceOther(() => {
+    handleFetchPut(cloudApi.InteWordCloud, this.paramsFn(false)).then(res => {
+      if (res.data.code === 2000) {
+        this.setState(
+          {
+            project_id: res.data.project_id,
+            submitState: 1,
+            tab: 1
+          },
+          () => {
+            this.saveArg();
+          }
+        );
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  });
+
+  downloadButton = value => {
+    const { width, height } = this.state;
+    const svg = document.querySelector("#chartdiv").querySelector("svg");
+    const xml = new XMLSerializer().serializeToString(svg);
+    handleFetchPostJson("transformer/svg", {
+      source: xml,
+      prefix: "交互词云图",
+      type: value,
+      size: [width, height]
+    }).then(res => {
+      window.location.href = res.data.file_url;
+    });
+  };
+
+  callBackFile = (obj, type) => {
+    if (type == obj) {
+      this.sampleFn();
+    } else {
+      this.setState({
+        submitState: 0,
+        show_data: obj.show_data,
+        plot_file_path: obj.file_save_path
+      });
+    }
+  };
+
+  collapseChange = value => {
+    this.setState({
+      activeKey: value
+    });
+  };
+
+  render() {
+    const {
+      height,
+      width,
+      tab,
+      plot_file_path,
+      submitState,
+      chartParam,
+      show_data,
+      chartOpen,
+      activeKey
+    } = this.state;
+    const panelState = getTokenFn() !== null && chartOpen ? false : true;
+
+    return (
+      <div className="plot">
+        <div className="plot-content">
+          <div className="plot-content-item1">
+            <CloudTitleComponent
+              helpBool={true}
+              downloadState={true}
+              downloadArr={downloadArr}
+              downloadButton={this.downloadButton}
+            />
+            <div
+              className="plot-content-img-box"
+              id="plot-content-img-box"
+              style={{ position: "relative" }}
+            >
+              <div className="plot-content-img-download">
+                <div
+                  id="chartdiv"
+                  style={{ height: height, width: width, paddingTop: "50px" }}
+                ></div>
+              </div>
+            </div>
+          </div>
+
+          <div className="plot-content-item2">
+            <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
+
+            <ReconstructionUploadTextareaComponent
+              tab={tab}
+              plot_file_path={plot_file_path}
+              show_data={show_data}
+              callBackFile={this.callBackFile}
+              submitState={submitState}
+              submitImg={this.submitImg}
+              args={this.props.args}
+            />
+
+            <AdjustmentContainer tab={tab}>
+              <CollapseContainer
+                {...{
+                  collapseChange: this.collapseChange,
+                  activeKey: activeKey
+                }}
+              >
+                {PanelContainer(
+                  "图表设置",
+                  "chartParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <ChartColorSelect
+                      {...{
+                        param: chartParam,
+                        param_name: "chartParam",
+                        name: "color_name",
+                        formValueChange: this.formValueChange,
+                        selectList: colorArr
+                      }}
+                    />
+                  </PanelList>
+                )}
+
+                {PanelContainer(
+                  "标签设置",
+                  "tagParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <div className="chart-color cancel-border-bottom chart-common-plot">
+                      <div className="chart-style-item1 new-chart-title">
+                        最大单词数
+                      </div>
+                      <div className="chart-style-item2 new-right-element">
+                        <Input
+                          addonBefore="TOP"
+                          value={chartParam.word_number}
+                          onChange={e =>
+                            this.formValueChange(
+                              e.target.value,
+                              "word_number",
+                              "chartParam"
+                            )
+                          }
+                          style={{ width: "242px" }}
+                        />
+                      </div>
+                    </div>
+                    <ChartInputPlot
+                      {...{
+                        param: chartParam,
+                        param_name: "chartParam",
+                        name: "word_length",
+                        element_name: "最小字符长度",
+                        formValueChange: this.formValueChange,
+                        placeholder: "请输入1—10的数字"
+                      }}
+                    />
+                    <ChartInputNumberPlot
+                      {...{
+                        param: chartParam,
+                        param_name: "chartParam",
+                        name: "word_size",
+                        element_name: "最大字号",
+                        formValueChange: this.formValueChange
+                      }}
+                    />
+                  </PanelList>
+                )}
+              </CollapseContainer>
+            </AdjustmentContainer>
+          </div>
+        </div>
+      </div>
+    );
+  }
+}
+
+export default WordCloud;

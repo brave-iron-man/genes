@@ -16,7 +16,7 @@ import {
   TooltipComponent,
   CloudTitleComponent,
   CloudUpdateComponent
-} from "./../common/plotCommon/PlotComponent";
+} from "../common/plotCommon/PlotComponent";
 import { InputAddonComponent } from "../common/analysisCommon/FormComponent";
 import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
 import {
@@ -101,7 +101,7 @@ export default class VFDB extends Component {
   }
 
   // 示例文件接口
-  sampleFn = type => {
+  sampleFn = (type) => {
     this.setState({
       loading: true
     });
@@ -133,7 +133,7 @@ export default class VFDB extends Component {
           });
         });
       })
-      .catch(err => {
+      .catch((err) => {
         this.setState({
           loading: false
         });
@@ -142,7 +142,7 @@ export default class VFDB extends Component {
   };
 
   // 结果预览
-  resultPreview = id => {
+  resultPreview = (id) => {
     this.setState({
       loading: true
     });
@@ -172,7 +172,7 @@ export default class VFDB extends Component {
           project_id: id
         });
       })
-      .catch(err => {
+      .catch((err) => {
         this.setState({
           loading: false
         });
@@ -180,11 +180,11 @@ export default class VFDB extends Component {
       });
   };
 
-  searchChangeDebounce = debounce(value => {
+  searchChangeDebounce = debounce((value) => {
     this.searchChange(value);
   });
 
-  searchChange = value => {
+  searchChange = (value) => {
     let arr = [];
     let { originalData, columns } = this.state;
     searchMethod(originalData, columns, value, arr);
@@ -194,7 +194,7 @@ export default class VFDB extends Component {
     });
   };
 
-  checkBoxChange = value => {
+  checkBoxChange = (value) => {
     const new_columns = [];
     const { searchValue } = this.state;
     const columns_backend = this.state.columns_backend;
@@ -210,7 +210,7 @@ export default class VFDB extends Component {
   };
 
   // 右侧图表数据、图表调整
-  tabFn = index => {
+  tabFn = (index) => {
     this.setState({
       tab: index
     });
@@ -297,7 +297,7 @@ export default class VFDB extends Component {
           }
         );
       })
-      .catch(err => {
+      .catch((err) => {
         message.error("提交失败！");
         this.setState({
           submitState: 0
@@ -342,7 +342,7 @@ export default class VFDB extends Component {
           }
         );
       })
-      .catch(err => {
+      .catch((err) => {
         message.error("更新失败！");
       });
   };
@@ -484,7 +484,7 @@ export default class VFDB extends Component {
                       labelName={item.labelName}
                       placeholder={item.placeholder}
                       inputValue={this.state[item.type]}
-                      onChange={e => this.inputFn(item.type, e.target.value)}
+                      onChange={(e) => this.inputFn(item.type, e.target.value)}
                       inputStyle={{
                         width: 242
                       }}

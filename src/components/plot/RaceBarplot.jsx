@@ -1,0 +1,881 @@
+import React, { Component } from "react";
+import * as am4core from "@amcharts/amcharts4/core";
+import * as am4charts from "@amcharts/amcharts4/charts";
+import am4themes_animated from "@amcharts/amcharts4/themes/animated";
+import { Input, message } from "antd";
+import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
+import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
+import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
+import {
+  removeColPickMethod,
+  dataReorganization,
+  debounceOther,
+  getItem,
+  setItem,
+  removeItem
+} from "../../utils/tableMethods";
+import {
+  coloArr,
+  valueArr,
+  TextStyleComponent,
+  TagStyleComponent,
+  ChartCheckComponent,
+  ChartColorSelect,
+  ChartSliderInputPlot,
+  ChartRadioComponent,
+  ChartSelectPlot,
+  getTokenFn,
+  downloadArr
+} from "../common/analysisCommon/FormComponent";
+import {
+  CollapseContainer,
+  AdjustmentContainer,
+  PanelList,
+  PanelContainer
+} from "../common/plotCommon/AdjustmentContainer";
+import {
+  handleFetchPostJson,
+  handleFetchGet,
+  handleFetchPut
+} from "../../request/request";
+import cloudApi from "../../fetch/newCloudPlot";
+import $ from "jquery";
+
+am4core.useTheme(am4themes_animated);
+
+class BarChartRace extends Component {
+  constructor(...props) {
+    super(...props);
+    this.state = {
+      project_id: "",
+      tab: 0,
+      plot_file_path: "",
+      submitState: 0,
+      columns: [],
+      data: [],
+      chartData: [],
+      activeKey: [],
+      chartParam: {
+        color_name: "first_color",
+        opacity: 0.5,
+        radius: 0,
+        display: true,
+        orderBy: "des",
+        step: "4000"
+      },
+      xaxisParam: {
+        x_title: "",
+        x_title_font: "Arial",
+        x_title_size: "12",
+        x_title_color: "#000000",
+        x_text_font: "Arial",
+        x_text_size: "12",
+        x_text_color: "#000000",
+        rotate: "0"
+      },
+      tagParam: {
+        tagDisabled: true,
+        tag_number_text_color: "#000000",
+        tag_number_text_font: "Arial",
+        tag_number_text_size: "12",
+        tag_text_color: "#000000",
+        tag_text_font: "Arial",
+        tag_text_size: "50"
+      },
+      yaxisParam: {
+        y_title: "",
+        y_title_font: "Arial",
+        y_title_size: "12",
+        y_title_color: "#000000",
+        y_text_font: "Arial",
+        y_text_size: "12",
+        y_text_color: "#000000"
+      },
+      width: 0,
+      height: 0,
+      chartOpen: false
+    };
+  }
+
+  componentDidMount() {
+    window.addEventListener("resize", this.resizeChange);
+    if (getItem("BarChartRace")) {
+      this.setState(
+        {
+          ...getItem("BarChartRace")
+        },
+        () => {
+          this.resizeChange();
+        }
+      );
+    } else {
+      if (this.props.location.state) {
+        let project_id = this.props.location.state.project_id;
+        this.previewData(project_id);
+      } else {
+        this.sampleFn();
+      }
+    }
+  }
+
+  previewData = project_id => {
+    let { chartParam, tagParam, xaxisParam, yaxisParam } = this.state;
+    let param = {
+      chartParam: chartParam,
+      xaxisParam: xaxisParam,
+      yaxisParam: yaxisParam,
+      tagParam: tagParam
+    };
+    handleFetchGet(`${cloudApi.RaceBarplot}/${project_id}`).then(res => {
+      if (res.data.code === 2000) {
+        let data_file = res.data.data_file,
+          param_data = res.data.param_data,
+          chartData = res.data.plot_data.plot_data;
+        for (let key in param_data) {
+          let value = param_data[key];
+          for (let items in param) {
+            if (param[items].hasOwnProperty(key)) {
+              param[items][key] = value;
+            }
+          }
+        }
+        let data = dataReorganization(data_file.show_data);
+        this.setState(
+          {
+            ...param,
+            submitState: 1,
+            project_id: project_id,
+            plot_file_path: data_file.path,
+            data: data.data,
+            columns: data.columns,
+            tab: 1,
+            chartOpen: true,
+            chartData: chartData
+          },
+          () => {
+            this.resizeChange();
+          }
+        );
+      } else {
+        message.warning(res.data.message);
+      }
+    });
+  };
+
+  resizeChange = () => {
+    const resize_node = document.getElementById("plot-content-img-box");
+    if (resize_node) {
+      const { clientWidth, clientHeight } = resize_node;
+      if (clientWidth != null && clientHeight != null) {
+        this.setState(
+          {
+            width: clientWidth,
+            height: clientHeight * 0.95
+          },
+          () => {
+            this.createChart();
+          }
+        );
+      }
+    }
+  };
+
+  componentWillUnmount() {
+    removeColPickMethod();
+    removeItem("BarChartRace");
+  }
+
+  sampleFn = () => {
+    handleFetchGet(cloudApi.RaceBarplot).then(res => {
+      if (res.data.code === 2000) {
+        const data = res.data.data;
+        const dataSource = dataReorganization(
+          data.show_data.length > 51
+            ? data.show_data.slice(0, 51)
+            : data.show_data
+        );
+        this.setState(
+          {
+            plot_file_path: data.data_path,
+            columns: dataSource.columns,
+            data: dataSource.data,
+            submitState: 0,
+            chartData: res.data.json.plot_data || []
+          },
+          () => {
+            this.resizeChange();
+          }
+        );
+      }
+    });
+  };
+
+  tabFn = index => {
+    this.setState({
+      tab: index
+    });
+  };
+
+  formValueChange = (value, name, param) => {
+    this.state[param][name] = value;
+    this.forceUpdate();
+    this.updateMethod(param, name);
+    this.updateFn();
+  };
+
+  updateMethod = (param, name) => {
+    const { xaxisParam, yaxisParam, tagParam, chartParam } = this.state;
+    if (param == "xaxisParam") {
+      this.labels_template_x.fill = xaxisParam.x_text_color;
+      this.labels_template_x.fontSize = xaxisParam.x_text_size;
+      this.labels_template_x.fontFamily = xaxisParam.x_text_font;
+      this.labels_template_x.rotation = xaxisParam.rotate;
+
+      this.xTitle.text = xaxisParam.x_title;
+      this.xTitle.fill = xaxisParam.x_title_color;
+      this.xTitle.fontSize = xaxisParam.x_title_size;
+      this.xTitle.fontFamily = xaxisParam.x_title_font;
+    } else if (param == "tagParam") {
+      if (name == "tagDisabled") {
+        this.labelOther.fillOpacity = tagParam.tagDisabled ? 1 : 0;
+      } else {
+        this.labelOther.fontSize = tagParam.tag_text_size;
+        this.labelOther.fontFamily = tagParam.tag_text_font;
+        this.labelOther.fill = tagParam.tag_text_color;
+      }
+    } else if (param == "yaxisParam") {
+      this.labels_template_y.fill = yaxisParam.y_text_color;
+      this.labels_template_y.fontSize = yaxisParam.y_text_size;
+      this.labels_template_y.fontFamily = yaxisParam.y_text_font;
+
+      this.yTitle.text = yaxisParam.y_title;
+      this.yTitle.fill = yaxisParam.y_title_color;
+      this.yTitle.fontSize = yaxisParam.y_title_size;
+      this.yTitle.fontFamily = yaxisParam.y_title_font;
+    } else {
+      if (name == "opacity") {
+        this.seriesOther.columns.template.fillOpacity = chartParam.opacity;
+      } else if (name == "display") {
+        this.playButtonOther.y = am4core.percent(chartParam.display ? 95 : 130);
+      } else {
+        this.createChart();
+      }
+    }
+  };
+
+  colorSelectWrap = () => {
+    const { xaxisParam, yaxisParam, tagParam } = this.state;
+    this.colorSelect(xaxisParam, "x_title_color", ".xaxis-color", "xaxisParam");
+    this.colorSelect(yaxisParam, "y_title_color", ".yaxis-color", "yaxisParam");
+    this.colorSelect(
+      xaxisParam,
+      "x_text_color",
+      ".xaxis-text-color",
+      "xaxisParam"
+    );
+    this.colorSelect(
+      yaxisParam,
+      "y_text_color",
+      ".yaxis-text-color",
+      "yaxisParam"
+    );
+    this.colorSelect(tagParam, "tag_text_color", ".tag-text-color", "tagParam");
+    this.colorSelect(
+      tagParam,
+      "tag_number_text_color",
+      ".tag-number-text-color",
+      "tagParam"
+    );
+  };
+
+  colorSelect = (param, key, val, param_name) => {
+    $(val).colpick({
+      layout: "rgbhex",
+      color: param[key],
+      onSubmit: (...args) => {
+        param[key] = "#" + args[1];
+        this.updateMethod(param_name);
+        this.forceUpdate();
+        this.updateFn();
+        $(val).colpickHide();
+      }
+    });
+  };
+
+  createChart = () => {
+    const { chartData, chartParam, xaxisParam, yaxisParam, tagParam } =
+      this.state;
+    let colorArr = valueArr[chartParam.color_name];
+    let backup_color = [...valueArr[chartParam.color_name]];
+    for (let i = 0; i < 10; i++) {
+      colorArr = colorArr.concat(backup_color);
+    }
+
+    let allValue = [];
+    chartData.forEach(item => {
+      item.data.forEach(data => {
+        allValue.push(data.value);
+      });
+    });
+
+    let chart = am4core.create("chartdiv", am4charts.XYChart);
+    let stepDuration = Number(chartParam.step);
+    let label = chart.plotContainer.createChild(am4core.Label);
+    this.labelOther = label;
+    this.labelOther.x = am4core.percent(97);
+    this.labelOther.y = am4core.percent(95);
+    this.labelOther.horizontalCenter = "right";
+    this.labelOther.verticalCenter = "middle";
+    this.labelOther.dx = -15;
+    this.labelOther.fontSize = tagParam.tag_text_size;
+    this.labelOther.fontFamily = tagParam.tag_text_font;
+    this.labelOther.fill = tagParam.tag_text_color;
+    this.labelOther.fillOpacity = tagParam.tagDisabled ? 1 : 0;
+
+    let playButton = chart.plotContainer.createChild(am4core.PlayButton);
+    this.playButtonOther = playButton;
+    this.playButtonOther.x = am4core.percent(97);
+    this.playButtonOther.y = am4core.percent(chartParam.display ? 95 : 130);
+    this.playButtonOther.dy = -2;
+    this.playButtonOther.verticalCenter = "middle";
+    this.playButtonOther.events.on("toggled", function (event) {
+      if (event.target.isActive) {
+        play();
+      } else {
+        stop();
+      }
+    });
+
+    let categoryAxis = chart.yAxes.push(new am4charts.CategoryAxis());
+    categoryAxis.renderer.grid.template.location = 0;
+    categoryAxis.dataFields.category = "name";
+    categoryAxis.renderer.minGridDistance = 1;
+    categoryAxis.renderer.inversed = chartParam.orderBy == "asc" ? false : true;
+    categoryAxis.renderer.grid.template.disabled = true;
+
+    this.labels_template_x = categoryAxis.renderer.labels.template;
+    this.labels_template_x.fill = xaxisParam.x_text_color;
+    this.labels_template_x.fontSize = xaxisParam.x_text_size;
+    this.labels_template_x.fontFamily = xaxisParam.x_text_font;
+    this.labels_template_x.rotation = xaxisParam.rotate;
+
+    this.xTitle = categoryAxis.title;
+    this.xTitle.text = xaxisParam.x_title;
+    this.xTitle.fill = xaxisParam.x_title_color;
+    this.xTitle.fontSize = xaxisParam.x_title_size;
+    this.xTitle.fontFamily = xaxisParam.x_title_font;
+
+    let valueAxis = chart.xAxes.push(new am4charts.ValueAxis());
+    valueAxis.min = 0;
+    valueAxis.rangeChangeEasing = am4core.ease.linear;
+    valueAxis.rangeChangeDuration = stepDuration;
+    valueAxis.extraMax = 0.1;
+
+    this.labels_template_y = valueAxis.renderer.labels.template;
+    this.labels_template_y.fill = yaxisParam.y_text_color;
+    this.labels_template_y.fontSize = yaxisParam.y_text_size;
+    this.labels_template_y.fontFamily = yaxisParam.y_text_font;
+
+    this.yTitle = valueAxis.title;
+    this.yTitle.text = yaxisParam.y_title;
+    this.yTitle.fill = yaxisParam.y_title_color;
+    this.yTitle.fontSize = yaxisParam.y_title_size;
+    this.yTitle.fontFamily = yaxisParam.y_title_font;
+
+    let series = chart.series.push(new am4charts.ColumnSeries());
+    this.seriesOther = series;
+    this.seriesOther.dataFields.categoryY = "name";
+    this.seriesOther.dataFields.valueX = "value";
+    this.seriesOther.tooltipText = "{valueX.value}";
+    this.seriesOther.columns.template.strokeOpacity = 0;
+    this.seriesOther.columns.template.fillOpacity = chartParam.opacity;
+    this.seriesOther.columns.template.column.cornerRadiusBottomRight = 5;
+    this.seriesOther.columns.template.column.cornerRadiusTopRight = 5;
+    this.seriesOther.interpolationDuration = stepDuration;
+    this.seriesOther.interpolationEasing = am4core.ease.linear;
+
+    this.labelBullet = series.bullets.push(new am4charts.LabelBullet());
+    this.labelBullet.label.horizontalCenter = "left";
+    this.labelBullet.label.text =
+      "{values.valueX.workingValue.formatNumber('#.')}";
+    this.labelBullet.label.textAlign = "end";
+    this.labelBullet.label.dx = 10;
+    this.labelBullet.label.fill = tagParam.tag_number_text_color;
+    this.labelBullet.label.fontSize = tagParam.tag_number_text_size;
+    this.labelBullet.label.fontFamily = tagParam.tag_number_text_font;
+
+    chart.zoomOutButton.disabled = true;
+
+    this.seriesOther.columns.template.adapter.add(
+      "fill",
+      function (fill, target) {
+        return colorArr[target.dataItem.index];
+      }
+    );
+
+    let year = 0;
+    label.text = chartData[0].category;
+    let interval;
+
+    function play() {
+      interval = setInterval(function () {
+        nextYear();
+      }, stepDuration);
+      nextYear();
+    }
+
+    function stop() {
+      if (interval) {
+        clearInterval(interval);
+      }
+    }
+
+    function nextYear() {
+      year++;
+      if (year > chartData.length - 1) {
+        year = 0;
+      }
+
+      let newData = chartData[year].data;
+      let itemsWithNonZero = 0;
+      for (let i = 0; i < chart.data.length; i++) {
+        chart.data[i].value = newData[i].value;
+        if (chart.data[i].value > 0) {
+          itemsWithNonZero++;
+        }
+      }
+      if (year == 0) {
+        series.interpolationDuration = stepDuration / 4;
+        valueAxis.rangeChangeDuration = stepDuration / 4;
+      } else {
+        series.interpolationDuration = stepDuration;
+        valueAxis.rangeChangeDuration = stepDuration;
+      }
+      chart.invalidateRawData();
+      label.text = chartData[year].category;
+      categoryAxis.zoom({
+        start: 0,
+        end: itemsWithNonZero / categoryAxis.dataItems.length
+      });
+    }
+
+    categoryAxis.sortBySeries = series;
+    chart.data = JSON.parse(JSON.stringify(chartData[year].data));
+    categoryAxis.zoom({ start: 0, end: 1 / chart.data.length });
+
+    series.events.on("inited", function () {
+      setTimeout(function () {
+        playButton.isActive = true;
+      }, 2000);
+    });
+
+    let eles = document.querySelectorAll("[aria-labelledby$=-title]");
+    eles.forEach(ele => {
+      ele.style.visibility = "hidden";
+    });
+  };
+
+  paramsFn = submit => {
+    const params = {};
+    const {
+      chartParam,
+      xaxisParam,
+      yaxisParam,
+      tagParam,
+      plot_file_path,
+      project_id
+    } = this.state;
+    params.plot_param = Object.assign(
+      {},
+      chartParam,
+      xaxisParam,
+      tagParam,
+      yaxisParam
+    );
+    if (submit) {
+      params.data_file = plot_file_path;
+    } else {
+      params.project_id = project_id;
+    }
+
+    return params;
+  };
+
+  saveArg = () => {
+    const stateValue = this.state;
+    const plotparams = {
+      chartParam: stateValue.chartParam,
+      xaxisParam: stateValue.xaxisParam,
+      yaxisParam: stateValue.yaxisParam,
+      tagParam: stateValue.tagParam,
+      data: stateValue.data,
+      columns: stateValue.columns,
+      fileState: stateValue.fileState,
+      submitState: stateValue.submitState,
+      project_id: stateValue.project_id,
+      chartData: stateValue.chartData,
+      plot_file_path: stateValue.plot_file_path,
+      chartOpen: stateValue.chartOpen,
+      tab: stateValue.tab
+    };
+    setItem("BarChartRace", plotparams);
+  };
+
+  submitImg = () => {
+    this.setState({
+      submitState: 2
+    });
+    handleFetchPostJson(cloudApi.RaceBarplot, this.paramsFn(true)).then(res => {
+      if (res.data.code === 2000) {
+        this.setState(
+          {
+            submitState: 1,
+            tab: 1,
+            chartOpen: true,
+            project_id: res.data.project_id,
+            chartData: res.data.plot_data.plot_data || []
+          },
+          () => {
+            this.saveArg();
+            this.resizeChange();
+          }
+        );
+      } else {
+        this.setState({
+          submitState: 0
+        });
+        message.error(res.data.message);
+      }
+    });
+  };
+
+  updateFn = debounceOther(() => {
+    handleFetchPut(cloudApi.RaceBarplot, this.paramsFn(false)).then(res => {
+      if (res.data.code === 2000) {
+        this.setState(
+          {
+            project_id: res.data.project_id,
+            submitState: 1,
+            tab: 1
+          },
+          () => {
+            this.saveArg();
+          }
+        );
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  });
+
+  downloadButton = value => {
+    const { width, height } = this.state;
+    const svg = document.querySelector("#chartdiv").querySelector("svg");
+    const xml = new XMLSerializer().serializeToString(svg);
+    handleFetchPostJson("transformer/svg", {
+      source: xml,
+      prefix: "赛跑条形图",
+      type: value,
+      size: [width, height]
+    }).then(res => {
+      window.location.href = res.data.file_url;
+    });
+  };
+
+  callBackFile = (obj, type) => {
+    if (type == obj) {
+      this.sampleFn();
+    } else {
+      this.setState({
+        submitState: 0,
+        data: obj.data,
+        columns: obj.columns,
+        plot_file_path: obj.file_save_path
+      });
+    }
+  };
+  collapseChange = value => {
+    this.setState(
+      {
+        activeKey: value
+      },
+      () => {
+        this.colorSelectWrap();
+      }
+    );
+  };
+
+  render() {
+    const {
+      height,
+      width,
+      tab,
+      plot_file_path,
+      columns,
+      data,
+      submitState,
+      chartParam,
+      xaxisParam,
+      yaxisParam,
+      tagParam,
+      chartOpen,
+      activeKey
+    } = this.state;
+    const panelState = getTokenFn() !== null && chartOpen ? false : true;
+
+    return (
+      <div className="plot">
+        <div className="plot-content">
+          <div className="plot-content-item1">
+            <CloudTitleComponent
+              helpBool={true}
+              downloadState={true}
+              downloadArr={downloadArr}
+              downloadButton={this.downloadButton}
+            />
+            <div
+              className="plot-content-img-box"
+              id="plot-content-img-box"
+              style={{ position: "relative" }}
+            >
+              <div className="plot-content-img-download">
+                <div
+                  id="chartdiv"
+                  style={{ height: height, width: width, paddingTop: "50px" }}
+                ></div>
+              </div>
+            </div>
+          </div>
+
+          <div className="plot-content-item2">
+            <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
+
+            <ReconstructionUploadComponent
+              tab={tab}
+              plot_file_path={plot_file_path}
+              callBackFile={this.callBackFile}
+              columns={columns}
+              data={data}
+              submitState={submitState}
+              submitImg={this.submitImg}
+              args={this.props.args}
+            />
+
+            <AdjustmentContainer tab={tab}>
+              <CollapseContainer
+                {...{
+                  collapseChange: this.collapseChange,
+                  activeKey: activeKey
+                }}
+              >
+                {PanelContainer(
+                  "图表设置",
+                  "chartParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <ChartColorSelect
+                      {...{
+                        param: chartParam,
+                        param_name: "chartParam",
+                        name: "color_name",
+                        formValueChange: this.formValueChange,
+                        selectList: coloArr
+                      }}
+                    />
+                    <ChartSliderInputPlot
+                      {...{
+                        param: chartParam,
+                        param_name: "chartParam",
+                        name: "opacity",
+                        element_name: "透明度",
+                        formValueChange: this.formValueChange,
+                        min: 0,
+                        max: 1,
+                        step: 0.01
+                      }}
+                    />
+                    <div
+                      className="chart-color cancel-border-bottom"
+                      style={{ marginTop: "30px", paddingBottom: 0 }}
+                    >
+                      <div className="chart-style-item1 new-chart-title">
+                        动画速率
+                      </div>
+                      <div className="chart-style-item2">
+                        <Input
+                          type="number"
+                          value={chartParam.step}
+                          onChange={e =>
+                            this.formValueChange(
+                              e.target.value,
+                              "step",
+                              "chartParam"
+                            )
+                          }
+                          style={{ width: "100px" }}
+                          className="caption-item2"
+                        />
+                        <span style={{ marginLeft: "10px", fontSize: "16px" }}>
+                          ms
+                        </span>
+                      </div>
+                    </div>
+                    <ChartRadioComponent
+                      {...{
+                        name: "orderBy",
+                        param: chartParam,
+                        param_name: "chartParam",
+                        element_name: "排序方式",
+                        radioArr: [
+                          { name: "升序", value: "asc" },
+                          { name: "降序", value: "des" }
+                        ],
+                        formValueChange: this.formValueChange
+                      }}
+                    />
+                    <ChartCheckComponent
+                      {...{
+                        param_name: "chartParam",
+                        name: "display",
+                        param: chartParam,
+                        element_name: "播放按钮",
+                        check_name: "显示",
+                        formValueChange: this.formValueChange
+                      }}
+                    />
+                  </PanelList>
+                )}
+
+                {PanelContainer(
+                  "标签设置",
+                  "tagParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <ChartCheckComponent
+                      {...{
+                        param_name: "tagParam",
+                        name: "tagDisabled",
+                        param: tagParam,
+                        element_name: "分类标签",
+                        check_name: "显示",
+                        formValueChange: this.formValueChange
+                      }}
+                    />
+                    <div
+                      style={{
+                        display: tagParam.tagDisabled ? "block" : "none",
+                        marginTop: "10px"
+                      }}
+                    >
+                      <TagStyleComponent
+                        {...{
+                          param: tagParam,
+                          param_name: "tagParam",
+                          text_font: "tag_text_font",
+                          text_size: "tag_text_size",
+                          fontsize_list: [
+                            "20",
+                            "30",
+                            "40",
+                            "50",
+                            "60",
+                            "70",
+                            "80",
+                            "90",
+                            "100"
+                          ],
+                          formValueChange: this.formValueChange,
+                          classType: "tag-text-color",
+                          color_key: "tag_text_color"
+                        }}
+                      />
+                    </div>
+                  </PanelList>
+                )}
+
+                {PanelContainer(
+                  "X轴设置",
+                  "xaxisParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <TextStyleComponent
+                      {...{
+                        param: yaxisParam,
+                        param_name: "yaxisParam",
+                        title: "y_title",
+                        title_font: "y_title_font",
+                        title_size: "y_title_size",
+                        formValueChange: this.formValueChange,
+                        classType: "yaxis-color",
+                        color_key: "y_title_color"
+                      }}
+                    />
+                    <TagStyleComponent
+                      {...{
+                        param: yaxisParam,
+                        param_name: "yaxisParam",
+                        text_font: "y_text_font",
+                        text_size: "y_text_size",
+                        formValueChange: this.formValueChange,
+                        classType: "yaxis-text-color",
+                        color_key: "y_text_color"
+                      }}
+                    />
+                  </PanelList>
+                )}
+
+                {PanelContainer(
+                  "Y轴设置",
+                  "yaxisParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <TextStyleComponent
+                      {...{
+                        param: xaxisParam,
+                        param_name: "xaxisParam",
+                        title: "x_title",
+                        title_font: "x_title_font",
+                        title_size: "x_title_size",
+                        formValueChange: this.formValueChange,
+                        classType: "xaxis-color",
+                        color_key: "x_title_color"
+                      }}
+                    />
+                    <TagStyleComponent
+                      {...{
+                        param: xaxisParam,
+                        param_name: "xaxisParam",
+                        text_font: "x_text_font",
+                        text_size: "x_text_size",
+                        formValueChange: this.formValueChange,
+                        classType: "xaxis-text-color",
+                        color_key: "x_text_color"
+                      }}
+                    />
+                    <ChartSelectPlot
+                      {...{
+                        param: xaxisParam,
+                        param_name: "xaxisParam",
+                        name: "rotate",
+                        element_name: "角度",
+                        formValueChange: this.formValueChange,
+                        style: { paddingTop: 0 },
+                        selectArr: ["0", "30", "45", "60", "90"]
+                      }}
+                    />
+                  </PanelList>
+                )}
+              </CollapseContainer>
+            </AdjustmentContainer>
+          </div>
+        </div>
+      </div>
+    );
+  }
+}
+
+export default BarChartRace;
