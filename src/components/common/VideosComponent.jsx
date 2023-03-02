@@ -390,7 +390,7 @@ const ChartListComponent = props => {
   } = props;
   return (
     <ul className={`chart-list-ul clear ${data.length ? "" : " hide"}`}>
-      {data.map(val => (
+      {data.map((val, index) => (
         <li
           className="fl"
           key={val.plot_en_name || val.icon_tag}
@@ -470,7 +470,9 @@ const ChartListComponent = props => {
                         {
                           tool: val.plot_name
                         },
-                        search
+                        search,
+                        val,
+                        index
                       );
                     }}
                   >
