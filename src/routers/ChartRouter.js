@@ -6,7 +6,7 @@ class ChartRouter extends React.Component {
   render() {
     return (
       <Switch>
-        {store.getState().menuData.data.map((item) => (
+        {store.getState().menuData.data.map(item => (
           <Route
             exact
             key={item.path}

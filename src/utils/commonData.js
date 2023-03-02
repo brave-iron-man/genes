@@ -260,12 +260,6 @@ const chrMarginDisplay = {
   chr_margin: ["none", "flex"]
 };
 
-// 分页字段
-const pageSize20 = {
-  page: 1,
-  pageSize: 20
-};
-
 const couldBannerList = [
   { id: 1, banner_link: require("@img/cloud_default_banner.webp") }
 ];
@@ -300,7 +294,6 @@ export {
   barplotWidthDisplay,
   trackColorDisplay,
   chrMarginDisplay,
-  pageSize20,
   couldBannerList,
   marginBottom0,
   heightCalc268,

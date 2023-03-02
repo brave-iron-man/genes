@@ -4728,50 +4728,49 @@ class ChartOverDropdown extends Component {
 }
 
 // 云图汇banner轮播
-const CloudBannerCarousel = memo(
-  props => {
-    const {
-      bannerList = [],
 
-      routeChange,
-      carouselChange,
-      carouselRefChange
-    } = props;
-    return (
-      <div className="cloub-banner-carousel">
-        <div
-          className="banner-carousel-left"
-          onClick={() => carouselChange("prev")}
-        >
-          <Icon type="left" className="carousel-left-icon" />
-        </div>
-        <div
-          className="banner-carousel-right"
-          onClick={() => carouselChange("next")}
-        >
-          <Icon type="right" className="carousel-right-icon" />
-        </div>
-        <Carousel
-          className="banner-carousel-box"
-          autoplay
-          pauseOnDotsHover={true}
-          ref={carouselRefChange}
-        >
-          {bannerList.map(item => (
-            <div key={item.id} onClick={() => routeChange(item.link)}>
-              <img src={item.banner_link} className="carousel-box-img" />
-            </div>
-          ))}
-        </Carousel>
+let CloudBannerCarousel = React.forwardRef((props, ref) => {
+  const {
+    bannerList = [],
+
+    routeChange,
+    carouselChange
+  } = props;
+  return (
+    <div className="cloub-banner-carousel">
+      <div
+        className="banner-carousel-left"
+        onClick={() => carouselChange("prev")}
+      >
+        <Icon type="left" className="carousel-left-icon" />
       </div>
-    );
-  },
-  (prevProps, nextProps) => {
-    let preValue = JSON.stringify(prevProps.bannerList);
-    let nextValue = JSON.stringify(nextProps.bannerList);
-    return preValue === nextValue;
-  }
-);
+      <div
+        className="banner-carousel-right"
+        onClick={() => carouselChange("next")}
+      >
+        <Icon type="right" className="carousel-right-icon" />
+      </div>
+      <Carousel
+        autoplay
+        ref={ref}
+        pauseOnDotsHover={true}
+        className="banner-carousel-box"
+      >
+        {bannerList.map(item => (
+          <div key={item.id} onClick={() => routeChange(item.link)}>
+            <img src={item.banner_link} className="carousel-box-img" />
+          </div>
+        ))}
+      </Carousel>
+    </div>
+  );
+});
+
+CloudBannerCarousel = memo(CloudBannerCarousel, (prevProps, nextProps) => {
+  let preValue = JSON.stringify(prevProps.bannerList);
+  let nextValue = JSON.stringify(nextProps.bannerList);
+  return preValue === nextValue;
+});
 
 export {
   MultiCheckedIconOtherComponent,
