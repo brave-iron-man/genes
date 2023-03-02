@@ -49,7 +49,7 @@ class HomeNav extends React.Component {
   };
 
   //登录
-  goLR = query => {
+  goLR = (query) => {
     history.push({
       pathname: query,
       state: {
@@ -67,7 +67,7 @@ class HomeNav extends React.Component {
     this.props.getImg && this.props.getImg(img, name);
   };
 
-  goBack = value => {
+  goBack = (value) => {
     history.push({
       pathname:
         value == "chart"
@@ -84,7 +84,7 @@ class HomeNav extends React.Component {
     });
   };
 
-  modalClick = value => {
+  modalClick = (value) => {
     this.setState({ visible: value });
   };
 
@@ -146,7 +146,7 @@ class HomeNav extends React.Component {
           {this.props.isClassroom ? (
             <div className="classroom-button-list">
               <Link
-                to="/chart/chartOverview"
+                to="/chart/ChartOverview"
                 className={`h-nav-link${isColor ? " h-nav-link-color" : ""}`}
               >
                 云图汇

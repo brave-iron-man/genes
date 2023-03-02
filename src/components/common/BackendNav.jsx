@@ -57,7 +57,7 @@ class BackendNav extends Component {
   };
 
   //登录
-  goLR = query => {
+  goLR = (query) => {
     history.push({
       pathname: query,
       state: {
@@ -75,7 +75,7 @@ class BackendNav extends Component {
     this.props.userNameFn && this.props.userNameFn(name);
   };
 
-  topNav = value => {
+  topNav = (value) => {
     if (value !== "") {
       history.push(value);
     }
@@ -91,7 +91,7 @@ class BackendNav extends Component {
     history.push("/invite");
   };
 
-  modalClick = value => {
+  modalClick = (value) => {
     this.setState({ visible: value });
   };
 
@@ -115,7 +115,7 @@ class BackendNav extends Component {
           {this.props.isShow && (
             <div className="bn-flex-item0">
               <div>
-                <Link to="/chart/chartOverview">云图汇</Link>
+                <Link to="/chart/ChartOverview">云图汇</Link>
               </div>
               <div>
                 <Link to="/analysis/overView">云分析</Link>

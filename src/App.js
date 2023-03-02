@@ -25,8 +25,8 @@ import InviteFriendsContainer from "./containers/InviteFriends";
 import Questionnaire from "./components/personalCenter/yunbei/Questionnaire";
 import "./style/base";
 import "./style/appendixPage";
-import { Provider } from "react-redux";
 import store from "./redux/config/Store";
+import { Provider } from "react-redux";
 import { baiduTongji } from "./utils/baiduStatistics";
 
 export const history = createBrowserHistory();
@@ -56,8 +56,11 @@ window.onbeforeunload = function () {
 };
 
 class App extends Component {
+  state = {
+    toolList: []
+  };
   componentDidMount() {
-    history.listen(location => {
+    history.listen((location) => {
       if (
         process.env.NODE_ENV === "production" &&
         window.location.origin === "https://www.genescloud.cn"
@@ -68,6 +71,7 @@ class App extends Component {
       }
     });
   }
+
   render() {
     return (
       <Provider store={store}>

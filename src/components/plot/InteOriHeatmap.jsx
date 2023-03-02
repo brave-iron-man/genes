@@ -1,0 +1,927 @@
+import React, { Component } from "react";
+import * as am4core from "@amcharts/amcharts4/core";
+import * as am4charts from "@amcharts/amcharts4/charts";
+import { message } from "antd";
+import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
+import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
+import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
+import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
+import {
+  TagStyleComponent,
+  ChartColorSelect,
+  ChartSelectPlotType,
+  ChartSelectPlot,
+  ChartSliderInputPlot,
+  ChartRadioComponent,
+  getTokenFn,
+  downloadArr
+} from "../common/analysisCommon/FormComponent";
+import {
+  removeColPickMethod,
+  dataReorganization,
+  debounceOther,
+  setItem,
+  getItem,
+  removeItem,
+  getOldMethod
+} from "../../utils/tableMethods";
+import {
+  CollapseContainer,
+  AdjustmentContainer,
+  PanelList,
+  PanelContainer
+} from "../common/plotCommon/AdjustmentContainer";
+import {
+  handleFetchPostJson,
+  handleFetchGet,
+  handleFetchPut
+} from "../../request/request";
+import cloudApi from "../../fetch/newCloudPlot";
+import $ from "jquery";
+
+const heatMapColor = {
+  first_color: ["#f44335", "#ffd668"],
+  second_color: ["#f44335", "#FCCCCA"],
+  third_color: ["#CE1256", "#E7E1EF"],
+  fourth_color: ["#238443", "#D9F0A3"],
+  fifth_color: ["#0868AC", "#E0F3DB"],
+  sixth_color: ["#810F7C", "#BFD3E6"]
+};
+const heatMapcolorArr = [
+  {
+    name: "ReOr",
+    value: "first_color",
+    icon: "icon-ReOr"
+  },
+  {
+    name: "Reds",
+    value: "second_color",
+    icon: "icon-Reds"
+  },
+  {
+    name: "RdPu",
+    value: "third_color",
+    icon: "icon-RdPu"
+  },
+  {
+    name: "Greens",
+    value: "fourth_color",
+    icon: "icon-Greens"
+  },
+  {
+    name: "BuGr",
+    value: "fifth_color",
+    icon: "icon-BuGr"
+  },
+  {
+    name: "PuBu",
+    value: "sixth_color",
+    icon: "icon-PuBu"
+  }
+];
+const imageTypeArr = [
+  {
+    icon: "icon-g_heat_map_with_legend",
+    selectIcon: "icon-heat_map_with_legend",
+    name: "矩形图",
+    value: "rect"
+  },
+  {
+    icon: "icon-g_radar_heat_map",
+    selectIcon: "icon-radar_heat_map",
+    name: "圆形图",
+    value: "radar"
+  }
+];
+
+class RadarHeatMap extends Component {
+  constructor(...props) {
+    super(...props);
+    this.state = {
+      project_id: "",
+      tab: 0,
+      plot_file_path: "",
+      submitState: 0,
+      columns: [],
+      data: [],
+      chartData: [],
+      chartState: false,
+      xaxisState: false,
+      yaxisState: false,
+      legendState: false,
+      activeKey: [],
+      chartParam: {
+        color_name: "first_color",
+        plot_type: "rect"
+      },
+      xaxisParam: {
+        x_text_font: "Arial",
+        x_text_size: 12,
+        x_text_color: "#000000",
+        rotate: 30
+      },
+      yaxisParam: {
+        y_text_font: "Arial",
+        y_text_size: 12,
+        y_text_color: "#000000"
+      },
+      legendParam: {
+        legend_text_font: "Arial",
+        legend_text_size: 12,
+        legend_text_color: "#000000",
+        legend_position: "right",
+        legend_width: 60
+      },
+      width: 0,
+      height: 0,
+      category_color: [],
+      modalVisible: false,
+      chartOpen: false,
+      old_obj: {}
+    };
+  }
+
+  componentDidMount() {
+    window.addEventListener("resize", this.resizeChange);
+    if (getItem("RadarHeatMap")) {
+      this.setState(
+        {
+          ...getItem("RadarHeatMap")
+        },
+        () => {
+          this.resizeChange();
+        }
+      );
+    } else {
+      if (this.props.location.state) {
+        let project_id = this.props.location.state.project_id;
+        this.previewData(project_id);
+      } else {
+        this.sampleFn();
+      }
+    }
+  }
+
+  previewData = project_id => {
+    let { chartParam, xaxisParam, yaxisParam, legendParam } = this.state;
+    let param = {
+      chartParam: chartParam,
+      xaxisParam: xaxisParam,
+      yaxisParam: yaxisParam,
+      legendParam: legendParam
+    };
+    handleFetchGet(`${cloudApi.InteOriHeatmap}/${project_id}`).then(res => {
+      if (res.data.code === 2000) {
+        let data_file = res.data.data_file,
+          param_data = res.data.param_data,
+          chartData = res.data.plot_data.plot_data;
+        for (let key in param_data) {
+          let value = param_data[key];
+          for (let items in param) {
+            if (param[items].hasOwnProperty(key)) {
+              param[items][key] = value;
+            }
+          }
+        }
+        let data = dataReorganization(data_file.show_data);
+        this.setState(
+          {
+            ...param,
+            submitState: 1,
+            project_id: project_id,
+            plot_file_path: data_file.path,
+            data: data.data,
+            columns: data.columns,
+            tab: 1,
+            chartData: chartData,
+            chartOpen: true
+          },
+          () => {
+            this.resizeChange("color_name");
+          }
+        );
+      } else {
+        message.warning(res.data.message);
+      }
+    });
+  };
+
+  resizeChange = name => {
+    const resize_node = document.getElementById("plot-content-img-box");
+    const { chartParam, category_color, old_obj } = this.state;
+    if (resize_node) {
+      const { clientWidth, clientHeight } = resize_node;
+      if (clientWidth != null && clientHeight != null) {
+        if (category_color.length == 0 || name == "color_name") {
+          let category_color1 = [
+            { name: "high", color: "", selected: true },
+            { name: "lower", color: "", selected: false }
+          ];
+          const backup_data = [...heatMapColor[chartParam.color_name]];
+          category_color1.forEach((item, index) => {
+            item.color = backup_data[index];
+          });
+          let color_arr = heatMapColor[chartParam.color_name];
+          const old_data = getOldMethod(
+            category_color1,
+            old_obj,
+            color_arr,
+            chartParam.color_name
+          );
+          this.setState(
+            {
+              category_color: category_color1,
+              resetColor: true,
+              old_obj: old_data
+            },
+            () => {
+              this.setState({
+                resetColor: false
+              });
+            }
+          );
+        }
+        this.setState(
+          {
+            width: clientWidth,
+            height: clientHeight * 0.95
+          },
+          () => {
+            this.createChart();
+          }
+        );
+      }
+    }
+  };
+
+  componentWillUnmount() {
+    removeColPickMethod();
+    removeItem("RadarHeatMap");
+  }
+
+  sampleFn = () => {
+    handleFetchGet(cloudApi.InteOriHeatmap).then(res => {
+      if (res.data.code === 2000) {
+        const data = res.data.data;
+        const dataSource = dataReorganization(
+          data.show_data.length > 51
+            ? data.show_data.slice(0, 51)
+            : data.show_data
+        );
+        this.setState(
+          {
+            plot_file_path: data.data_path,
+            columns: dataSource.columns,
+            data: dataSource.data,
+            submitState: 0,
+            chartData: res.data.json.plot_data || []
+          },
+          () => {
+            this.resizeChange("color_name");
+          }
+        );
+      }
+    });
+  };
+
+  tabFn = index => {
+    this.setState({
+      tab: index
+    });
+  };
+
+  formValueChange = (value, name, param) => {
+    this.state[param][name] = value;
+    this.forceUpdate();
+    this.updateMethod(param, name);
+    this.updateFn();
+  };
+
+  updateMethod = (param, name) => {
+    const { xaxisParam, yaxisParam, legendParam, chartParam } = this.state;
+    if (param == "xaxisParam") {
+      this.labels_template_x.fill = xaxisParam.x_text_color;
+      this.labels_template_x.fontSize = xaxisParam.x_text_size;
+      this.labels_template_x.fontFamily = xaxisParam.x_text_font;
+      this.labels_template_x.rotation = xaxisParam.rotate;
+      if (chartParam.plot_type !== "radar") {
+        if (xaxisParam.rotate == 90) {
+          this.labels_template_x.dx = 15;
+        } else if (xaxisParam.rotate == 0) {
+          this.labels_template_x.dx = 0;
+        } else if (xaxisParam.rotate == 30) {
+          this.labels_template_x.dx = 15;
+        } else if (xaxisParam.rotate == 45) {
+          this.labels_template_x.dx = 20;
+        } else {
+          this.labels_template_x.dx = 20;
+        }
+      }
+    } else if (param == "yaxisParam") {
+      this.labels_template_y.fill = yaxisParam.y_text_color;
+      this.labels_template_y.fontSize = yaxisParam.y_text_size;
+      this.labels_template_y.fontFamily = yaxisParam.y_text_font;
+    } else if (param == "legendParam") {
+      if (name == "legend_width" || name == "legend_position") {
+        this.createChart();
+      } else {
+        this.legend_label_template.fontSize = legendParam.legend_text_size;
+        this.legend_label_template.fill = legendParam.legend_text_color;
+        this.legend_label_template.fontFamily = legendParam.legend_text_font;
+      }
+    } else {
+      if (name == "color_name") {
+        this.resizeChange("color_name");
+      } else {
+        this.createChart();
+      }
+    }
+  };
+
+  colorSelectWrap = () => {
+    const { xaxisParam, yaxisParam, legendParam } = this.state;
+    this.colorSelect(
+      xaxisParam,
+      "x_text_color",
+      ".xaxis-text-color",
+      "xaxisParam"
+    );
+    this.colorSelect(
+      yaxisParam,
+      "y_text_color",
+      ".yaxis-text-color",
+      "yaxisParam"
+    );
+    this.colorSelect(
+      legendParam,
+      "legend_text_color",
+      ".legend-text-color",
+      "legendParam"
+    );
+  };
+
+  colorSelect = (param, key, val, param_name) => {
+    $(val).colpick({
+      layout: "rgbhex",
+      color: param[key],
+      onSubmit: (...args) => {
+        param[key] = "#" + args[1];
+        this.updateMethod(param_name);
+        this.forceUpdate();
+        this.updateFn();
+        $(val).colpickHide();
+      }
+    });
+  };
+
+  createChart = () => {
+    const {
+      chartParam,
+      xaxisParam,
+      yaxisParam,
+      legendParam,
+      chartData,
+      category_color
+    } = this.state;
+
+    var chart;
+    if (chartParam.plot_type == "radar") {
+      chart = am4core.create("chartdiv", am4charts.RadarChart);
+      chart.innerRadius = am4core.percent(30);
+      if (legendParam.legend_position == "right") {
+        chart.padding(30, 100, 30, 30);
+      } else {
+        chart.padding(30, 30, 30, 30);
+      }
+
+      var xAxis = chart.xAxes.push(new am4charts.CategoryAxis());
+      var yAxis = chart.yAxes.push(new am4charts.CategoryAxis());
+
+      xAxis.dataFields.category = "x";
+      yAxis.dataFields.category = "y";
+      xAxis.renderer.grid.template.disabled = true;
+      xAxis.renderer.minGridDistance = 10;
+
+      yAxis.renderer.minGridDistance = 5;
+      yAxis.renderer.grid.template.disabled = true;
+      yAxis.renderer.inversed = true;
+
+      var yAxisLabel = new am4charts.AxisLabelCircular();
+      yAxisLabel.bent = true;
+      yAxisLabel.events.on("validated", function (event) {
+        event.target.fixPosition(
+          -90,
+          am4core.math.getDistance({
+            x: event.target.pixelX,
+            y: event.target.pixelY
+          }) - 5
+        );
+        event.target.dx = -event.target.pixelX;
+        event.target.dy = -event.target.pixelY;
+      });
+
+      var series = chart.series.push(new am4charts.RadarColumnSeries());
+      series.dataFields.categoryX = "x";
+      series.dataFields.categoryY = "y";
+      series.dataFields.value = "value";
+      series.sequencedInterpolation = true;
+
+      var columnTemplate = series.columns.template;
+      columnTemplate.strokeWidth = 2;
+      columnTemplate.strokeOpacity = 1;
+      columnTemplate.stroke = am4core.color("#ffffff");
+      columnTemplate.tooltipText =
+        "{y}, {x}: {value.workingValue.formatNumber('#.')}";
+      columnTemplate.width = am4core.percent(100);
+      columnTemplate.height = am4core.percent(100);
+
+      chart.seriesContainer.zIndex = -5;
+      columnTemplate.hiddenState.properties.opacity = 0;
+    } else {
+      var chart = am4core.create("chartdiv", am4charts.XYChart);
+      chart.maskBullets = false;
+
+      if (legendParam.legend_position == "right") {
+        chart.padding(30, 100, 30, 30);
+      } else {
+        chart.padding(30, 30, 30, 30);
+      }
+
+      var xAxis = chart.xAxes.push(new am4charts.CategoryAxis());
+      var yAxis = chart.yAxes.push(new am4charts.CategoryAxis());
+
+      xAxis.dataFields.category = "x";
+      yAxis.dataFields.category = "y";
+
+      xAxis.renderer.grid.template.disabled = true;
+      xAxis.renderer.minGridDistance = 10;
+
+      yAxis.renderer.grid.template.disabled = true;
+      yAxis.renderer.inversed = true;
+      yAxis.renderer.minGridDistance = 30;
+
+      var series = chart.series.push(new am4charts.ColumnSeries());
+      series.dataFields.categoryX = "x";
+      series.dataFields.categoryY = "y";
+      series.dataFields.value = "value";
+      series.sequencedInterpolation = true;
+      series.defaultState.transitionDuration = 3000;
+
+      var bgColor = new am4core.InterfaceColorSet().getFor("background");
+
+      var columnTemplate = series.columns.template;
+      columnTemplate.strokeWidth = 1;
+      columnTemplate.strokeOpacity = 0.2;
+      columnTemplate.stroke = bgColor;
+      columnTemplate.tooltipText =
+        "{x}, {y}: {value.workingValue.formatNumber('#.')}";
+      columnTemplate.width = am4core.percent(100);
+      columnTemplate.height = am4core.percent(100);
+    }
+
+    this.labels_template_x = xAxis.renderer.labels.template;
+    this.labels_template_x.location = 0.5;
+    this.labels_template_x.bent = true;
+    this.labels_template_x.radius = 5;
+    this.labels_template_x.fill = xaxisParam.x_text_color;
+    this.labels_template_x.fontSize = xaxisParam.x_text_size;
+    this.labels_template_x.fontFamily = xaxisParam.x_text_font;
+    this.labels_template_x.rotation = xaxisParam.rotate;
+    if (chartParam.plot_type !== "radar") {
+      if (xaxisParam.rotate == 90) {
+        this.labels_template_x.dx = 15;
+      } else if (xaxisParam.rotate == 0) {
+        this.labels_template_x.dx = 0;
+      } else if (xaxisParam.rotate == 30) {
+        this.labels_template_x.dx = 15;
+      } else if (xaxisParam.rotate == 45) {
+        this.labels_template_x.dx = 20;
+      } else {
+        this.labels_template_x.dx = 20;
+      }
+    }
+    this.labels_template_y = yAxis.renderer.labels.template;
+    this.labels_template_y.fill = yaxisParam.y_text_color;
+    this.labels_template_y.fontSize = yaxisParam.y_text_size;
+    this.labels_template_y.fontFamily = yaxisParam.y_text_font;
+
+    series.heatRules.push({
+      target: columnTemplate,
+      property: "fill",
+      min: am4core.color(category_color[1].color),
+      max: am4core.color(category_color[0].color)
+    });
+
+    let heatLegend = null;
+    if (legendParam.legend_position == "bottom") {
+      heatLegend = chart.bottomAxesContainer.createChild(am4charts.HeatLegend);
+      heatLegend.width = am4core.percent(Number(legendParam.legend_width));
+      heatLegend.orientation = "horizontal";
+    } else {
+      heatLegend = chart.rightAxesContainer.createChild(am4charts.HeatLegend);
+      heatLegend.height = am4core.percent(Number(legendParam.legend_width));
+      heatLegend.orientation = "vertical";
+      heatLegend.dy = 60;
+      if (chartParam.plot_type !== "radar") {
+        heatLegend.dx = 30;
+      }
+    }
+    heatLegend.series = series;
+    this.legend_label_template = heatLegend.valueAxis.renderer.labels.template;
+    this.legend_label_template.fontSize = legendParam.legend_text_size;
+    this.legend_label_template.fill = legendParam.legend_text_color;
+    this.legend_label_template.fontFamily = legendParam.legend_text_font;
+    heatLegend.valueAxis.renderer.minGridDistance = 30;
+
+    series.columns.template.events.on("over", function (event) {
+      handleHover(event.target);
+    });
+    series.columns.template.events.on("hit", function (event) {
+      handleHover(event.target);
+    });
+
+    function handleHover(column) {
+      if (!isNaN(column.dataItem.value)) {
+        heatLegend.valueAxis.showTooltipAt(column.dataItem.value);
+      } else {
+        heatLegend.valueAxis.hideTooltip();
+      }
+    }
+
+    series.columns.template.events.on("out", function (event) {
+      heatLegend.valueAxis.hideTooltip();
+    });
+
+    chart.data = chartData;
+
+    let eles = document.querySelectorAll("[aria-labelledby$=-title]");
+    eles.forEach(ele => {
+      ele.style.visibility = "hidden";
+    });
+  };
+
+  submitImg = () => {
+    this.setState({
+      submitState: 2
+    });
+    handleFetchPostJson(cloudApi.InteOriHeatmap, this.paramsFn(true)).then(
+      res => {
+        if (res.data.code === 2000) {
+          this.setState(
+            {
+              submitState: 1,
+              tab: 1,
+              chartOpen: true,
+              project_id: res.data.project_id,
+              chartData: res.data.plot_data.plot_data || []
+            },
+            () => {
+              this.saveArg();
+              this.resizeChange("color_name");
+            }
+          );
+        } else {
+          this.setState({
+            submitState: 0
+          });
+          message.error(res.data.message);
+        }
+      }
+    );
+  };
+
+  paramsFn = submit => {
+    const params = {};
+    const {
+      chartParam,
+      xaxisParam,
+      yaxisParam,
+      legendParam,
+      plot_file_path,
+      project_id
+    } = this.state;
+    params.plot_param = Object.assign(
+      {},
+      chartParam,
+      xaxisParam,
+      yaxisParam,
+      legendParam
+    );
+    if (submit) {
+      params.data_file = plot_file_path;
+    } else {
+      params.project_id = project_id;
+    }
+    return params;
+  };
+
+  saveArg = () => {
+    const stateValue = this.state;
+    const plotparams = {
+      chartParam: stateValue.chartParam,
+      xaxisParam: stateValue.xaxisParam,
+      yaxisParam: stateValue.yaxisParam,
+      legendParam: stateValue.legendParam,
+      data: stateValue.data,
+      columns: stateValue.columns,
+      fileState: stateValue.fileState,
+      submitState: stateValue.submitState,
+      project_id: stateValue.project_id,
+      chartData: stateValue.chartData,
+      plot_file_path: stateValue.plot_file_path,
+      tab: stateValue.tab,
+      chartOpen: stateValue.chartOpen,
+      old_obj: stateValue.old_obj
+    };
+    setItem("RadarHeatMap", plotparams);
+  };
+
+  updateFn = debounceOther(() => {
+    handleFetchPut(cloudApi.InteOriHeatmap, this.paramsFn(false)).then(res => {
+      if (res.data.code === 2000) {
+        this.setState(
+          {
+            project_id: res.data.project_id,
+            submitState: 1,
+            tab: 1
+          },
+          () => {
+            this.saveArg();
+          }
+        );
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  });
+
+  downloadButton = value => {
+    const { width, height } = this.state;
+    const svg = document.querySelector("#chartdiv").querySelector("svg");
+    const xml = new XMLSerializer().serializeToString(svg);
+    handleFetchPostJson("transformer/svg", {
+      source: xml,
+      prefix: "交互原值热图",
+      type: value,
+      size: [width, height]
+    }).then(res => {
+      window.location.href = res.data.file_url;
+    });
+  };
+
+  callBackFile = (obj, type) => {
+    if (type == obj) {
+      this.sampleFn();
+    } else {
+      this.setState({
+        submitState: 0,
+        data: obj.data,
+        columns: obj.columns,
+        plot_file_path: obj.file_save_path
+      });
+    }
+  };
+
+  modalContent = value => {
+    this.setState({
+      modalVisible: value
+    });
+  };
+
+  handleOk = old_obj => {
+    const chartParam = this.state.chartParam;
+    chartParam.color_name = old_obj.color_name;
+    this.setState(
+      {
+        chartParam: chartParam,
+        modalVisible: false,
+        category_color: old_obj.category_color,
+        old_obj: old_obj
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  };
+
+  collapseChange = value => {
+    this.setState(
+      {
+        activeKey: value
+      },
+      () => {
+        this.colorSelectWrap();
+      }
+    );
+  };
+  render() {
+    const {
+      height,
+      width,
+      tab,
+      plot_file_path,
+      columns,
+      data,
+      submitState,
+      chartParam,
+      xaxisParam,
+      yaxisParam,
+      legendParam,
+      category_color,
+      modalVisible,
+      chartOpen,
+      resetColor,
+      old_obj,
+      activeKey
+    } = this.state;
+    const panelState = getTokenFn() !== null && chartOpen ? false : true;
+
+    return (
+      <div className="plot">
+        <ColorModalComponent
+          {...{
+            modalVisible: modalVisible,
+            handleCancel: this.modalContent,
+            handleOk: this.handleOk,
+            category_color: category_color,
+            coloArr: heatMapcolorArr,
+            valueArr: heatMapColor,
+            color_name: chartParam.color_name,
+            reset: resetColor,
+            old_obj: old_obj
+          }}
+        />
+        <div className="plot-content">
+          <div className="plot-content-item1">
+            <CloudTitleComponent
+              helpBool={true}
+              downloadState={true}
+              downloadArr={downloadArr}
+              downloadButton={this.downloadButton}
+            />
+            <div
+              className="plot-content-img-box"
+              id="plot-content-img-box"
+              style={{ position: "relative" }}
+            >
+              <div className="plot-content-img-download">
+                <div
+                  id="chartdiv"
+                  style={{ height: height, width: width, paddingTop: "50px" }}
+                ></div>
+              </div>
+            </div>
+          </div>
+
+          <div className="plot-content-item2">
+            <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
+
+            <ReconstructionUploadComponent
+              tab={tab}
+              plot_file_path={plot_file_path}
+              callBackFile={this.callBackFile}
+              columns={columns}
+              data={data}
+              submitState={submitState}
+              submitImg={this.submitImg}
+              args={this.props.args}
+            />
+
+            <AdjustmentContainer tab={tab}>
+              <CollapseContainer
+                {...{
+                  collapseChange: this.collapseChange,
+                  activeKey: activeKey
+                }}
+              >
+                {PanelContainer(
+                  "图表设置",
+                  "chartParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <ChartColorSelect
+                      {...{
+                        param: chartParam,
+                        param_name: "chartParam",
+                        name: "color_name",
+                        formValueChange: this.formValueChange,
+                        modalContent: this.modalContent,
+                        isModal: true,
+                        selectList: heatMapcolorArr
+                      }}
+                    />
+                    <ChartSelectPlotType
+                      {...{
+                        imageTypeArr: imageTypeArr,
+                        name: "plot_type",
+                        param: chartParam,
+                        param_name: "chartParam",
+                        formValueChange: this.formValueChange
+                      }}
+                    />
+                  </PanelList>
+                )}
+                {PanelContainer(
+                  "X轴设置",
+                  "xaxisParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <TagStyleComponent
+                      {...{
+                        param: xaxisParam,
+                        param_name: "xaxisParam",
+                        text_font: "x_text_font",
+                        text_size: "x_text_size",
+                        formValueChange: this.formValueChange,
+                        classType: "xaxis-text-color",
+                        color_key: "x_text_color"
+                      }}
+                    />
+                    <ChartSelectPlot
+                      {...{
+                        param: xaxisParam,
+                        param_name: "xaxisParam",
+                        name: "rotate",
+                        formValueChange: this.formValueChange,
+                        element_name: "角度",
+                        selectArr: [0, 30, 45, 60, 90]
+                      }}
+                    />
+                  </PanelList>
+                )}
+                {PanelContainer(
+                  "Y轴设置",
+                  "yaxisParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <TagStyleComponent
+                      {...{
+                        param: yaxisParam,
+                        param_name: "yaxisParam",
+                        text_font: "y_text_font",
+                        text_size: "y_text_size",
+                        formValueChange: this.formValueChange,
+                        classType: "yaxis-text-color",
+                        color_key: "y_text_color"
+                      }}
+                    />
+                  </PanelList>
+                )}
+
+                {PanelContainer(
+                  "图例设置",
+                  "legendParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <ChartRadioComponent
+                      {...{
+                        param_name: "legendParam",
+                        param: legendParam,
+                        name: "legend_position",
+                        element_name: "位置",
+                        formValueChange: this.formValueChange,
+                        radioArr: [
+                          { name: "水平", value: "bottom" },
+                          { name: "垂直", value: "right" }
+                        ]
+                      }}
+                    />
+                    <ChartSliderInputPlot
+                      {...{
+                        param: legendParam,
+                        param_name: "legendParam",
+                        name: "legend_width",
+                        element_name: "宽度",
+                        formValueChange: this.formValueChange,
+                        min: 1,
+                        max: 100,
+                        step: 1
+                      }}
+                    />
+                    <TagStyleComponent
+                      {...{
+                        param: legendParam,
+                        param_name: "legendParam",
+                        text_font: "legend_text_font",
+                        text_size: "legend_text_size",
+                        formValueChange: this.formValueChange,
+                        classType: "legend-text-color",
+                        color_key: "legend_text_color"
+                      }}
+                    />
+                  </PanelList>
+                )}
+              </CollapseContainer>
+            </AdjustmentContainer>
+          </div>
+        </div>
+      </div>
+    );
+  }
+}
+
+export default RadarHeatMap;

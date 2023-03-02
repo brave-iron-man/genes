@@ -17,7 +17,7 @@ import {
   DownloadMenuComponent,
   ThemeSetRotateComponent,
   MultiCheckedIconComponent
-} from "./../common/plotCommon/PlotComponent";
+} from "../common/plotCommon/PlotComponent";
 import ReconstructionUploadTextareaComponent from "../common/plotCommon/ReconstructionUploadTextareaComponent";
 import { RadioWordwrap } from "../common/analysisCommon/FormComponent";
 import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
@@ -160,7 +160,7 @@ export default class IntCirEvoTree extends Component {
   }
 
   // 示例接口
-  sampleFn = type => {
+  sampleFn = (type) => {
     handleFetchGet(cloudApi.CirclePhyTree)
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -187,13 +187,13 @@ export default class IntCirEvoTree extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch((err) => {
         message.error("获取数据失败！");
       });
   };
 
   // 结果预览
-  resultPreview = id => {
+  resultPreview = (id) => {
     handleFetchGet(`${cloudApi.CirclePhyTree}/${id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -219,13 +219,13 @@ export default class IntCirEvoTree extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch((err) => {
         message.error("获取失败！");
       });
   };
 
   // 右侧图表数据、图表调整
-  tabFn = index => {
+  tabFn = (index) => {
     this.setState({
       tab: index
     });
@@ -266,7 +266,7 @@ export default class IntCirEvoTree extends Component {
     );
   };
 
-  formatter = value => {
+  formatter = (value) => {
     let { treeWidth } = this.state;
     let val = value.toString();
     if (reNumber.test(val) || !val) {
@@ -276,7 +276,7 @@ export default class IntCirEvoTree extends Component {
     }
   };
 
-  inputChange = value => {
+  inputChange = (value) => {
     if (!reNumber.test(value)) return;
     this.setState(
       {
@@ -290,7 +290,7 @@ export default class IntCirEvoTree extends Component {
   };
 
   // 图表展开折叠
-  collapseChange = key => {
+  collapseChange = (key) => {
     if (key.includes("chartSet")) {
       this.setState({}, () => {
         this.bindColpickMethods(
@@ -378,7 +378,7 @@ export default class IntCirEvoTree extends Component {
 
     function setRadius(d, y0, k) {
       d.radius = (y0 += d.data.length) * k;
-      if (d.children) d.children.forEach(d => setRadius(d, y0, k));
+      if (d.children) d.children.forEach((d) => setRadius(d, y0, k));
     }
 
     function maxLength(d) {
@@ -386,8 +386,8 @@ export default class IntCirEvoTree extends Component {
     }
 
     const root = d3
-      .hierarchy(plotData, d => d.branchset)
-      .sum(d => (d.branchset ? 0 : 1))
+      .hierarchy(plotData, (d) => d.branchset)
+      .sum((d) => (d.branchset ? 0 : 1))
       .sort(
         (a, b) =>
           a.value - b.value || d3.ascending(a.data.length, b.data.length)
@@ -448,14 +448,14 @@ export default class IntCirEvoTree extends Component {
       )
       .attr(
         "transform",
-        d => `
+        (d) => `
         rotate(${(d.x * 180) / Math.PI - 90})
         translate(${d.y},0)
       `
       )
       .attr(
         "transform",
-        d =>
+        (d) =>
           `rotate(${d.x - 90}) translate(${this.innerRadius + 1},0)${
             d.x < 180 ? "" : " rotate(180)"
           }`
@@ -470,7 +470,7 @@ export default class IntCirEvoTree extends Component {
       .attr("stroke", "#000")
       .attr("stroke-opacity", 0.25)
       .selectAll("path")
-      .data(root.links().filter(d => !d.target.children))
+      .data(root.links().filter((d) => !d.target.children))
       .join("path")
       .attr("stroke-width", branchWidth)
       .each(function (d) {
@@ -503,13 +503,13 @@ export default class IntCirEvoTree extends Component {
       .attr("dy", ".31em")
       .attr(
         "transform",
-        d =>
+        (d) =>
           `rotate(${d.x - 90}) translate(${this.innerRadius + 12},0)${
             d.x < 180 ? "" : " rotate(180)"
           }`
       )
-      .attr("text-anchor", d => (d.x < 180 ? "start" : "end"))
-      .text(d => d.data.name)
+      .attr("text-anchor", (d) => (d.x < 180 ? "start" : "end"))
+      .text((d) => d.data.name)
       .attr("font-family", l_text_font)
       .attr("font-size", l_text_size)
       .attr("fill", l_text_color)
@@ -544,7 +544,7 @@ export default class IntCirEvoTree extends Component {
       svg.style("top", "50%").style("transform", "translate(0, -50%)");
     }
   };
-  update = checked => {
+  update = (checked) => {
     const t = d3.transition().duration(750);
     this.linkExtension
       .transition(t)
@@ -557,11 +557,11 @@ export default class IntCirEvoTree extends Component {
       .attr("d", checked ? this.linkVariable : this.linkConstant);
   };
 
-  linkExtensionConstant = d => {
+  linkExtensionConstant = (d) => {
     return this.linkStep(d.target.x, d.target.y, d.target.x, this.innerRadius);
   };
 
-  linkExtensionVariable = d => {
+  linkExtensionVariable = (d) => {
     return this.linkStep(
       d.target.x,
       d.target.radius,
@@ -570,11 +570,11 @@ export default class IntCirEvoTree extends Component {
     );
   };
 
-  linkConstant = d => {
+  linkConstant = (d) => {
     return this.linkStep(d.source.x, d.source.y, d.target.x, d.target.y);
   };
 
-  linkVariable = d => {
+  linkVariable = (d) => {
     return this.linkStep(
       d.source.x,
       d.source.radius,
@@ -611,7 +611,7 @@ export default class IntCirEvoTree extends Component {
       endRadius * s1
     );
   };
-  mouseovered = active => {
+  mouseovered = (active) => {
     return function (d) {
       d3.select(this).classed("label--active", active);
       d3.select(d.linkExtensionNode)
@@ -623,7 +623,7 @@ export default class IntCirEvoTree extends Component {
   };
 
   // 下载
-  downloadButton = type => {
+  downloadButton = (type) => {
     let svg = document.querySelector("#tree-of-life svg");
     downloadImg(
       svg,
@@ -703,7 +703,7 @@ export default class IntCirEvoTree extends Component {
   };
 
   // 改变状态
-  callbackFn = params => {
+  callbackFn = (params) => {
     handleFetchPostJson(api.callback, params).then(() => {});
   };
 
@@ -724,7 +724,7 @@ export default class IntCirEvoTree extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch((err) => {
         message.error("更新失败！");
       });
   };
@@ -813,7 +813,7 @@ export default class IntCirEvoTree extends Component {
                 expandIcon={({ isActive }) => (
                   <Icon type="caret-right" rotate={isActive ? 90 : 0} />
                 )}
-                onChange={key => this.collapseChange(key)}
+                onChange={(key) => this.collapseChange(key)}
               >
                 <Panel
                   key="chartSet"
@@ -847,11 +847,11 @@ export default class IntCirEvoTree extends Component {
                     iconLeft="icon-thick_branches"
                     iconRight="icon-branch_fine"
                     sliderValue={Number(branchWidth)}
-                    sliderChange={value =>
+                    sliderChange={(value) =>
                       this.selectChange(value, "branchWidth", "slider")
                     }
                     inputValue={branchWidth.toString()}
-                    inputChange={e =>
+                    inputChange={(e) =>
                       this.selectChange(e.target.value, "branchWidth", "input")
                     }
                     nodeSizeStyle={{
@@ -879,7 +879,7 @@ export default class IntCirEvoTree extends Component {
                       marginLeft: 25,
                       marginBottom: 15
                     }}
-                    radioChange={value =>
+                    radioChange={(value) =>
                       this.selectChange(value, "branchLength")
                     }
                   />

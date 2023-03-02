@@ -131,7 +131,7 @@ export default class FancyPie extends Component {
   }
 
   // 示例接口
-  sampleFn = type => {
+  sampleFn = (type) => {
     handleFetchGet(cloudApi.PlateletsPie)
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -155,13 +155,13 @@ export default class FancyPie extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch((err) => {
         message.error("获取数据失败！");
       });
   };
 
   // 结果预览
-  resultPreview = id => {
+  resultPreview = (id) => {
     handleFetchGet(`${cloudApi.PlateletsPie}/${id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -184,7 +184,7 @@ export default class FancyPie extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch((err) => {
         message.error("获取失败！");
       });
   };
@@ -210,7 +210,7 @@ export default class FancyPie extends Component {
   };
 
   // 右侧图表数据、图表调整
-  tabFn = index => {
+  tabFn = (index) => {
     this.setState({
       tab: index
     });
@@ -269,7 +269,7 @@ export default class FancyPie extends Component {
   };
 
   // 图表展开折叠
-  collapseChange = key => {
+  collapseChange = (key) => {
     if (key.includes("labelSet")) {
       this.setState({}, () => {
         this.bindColpickMethods(
@@ -492,7 +492,7 @@ export default class FancyPie extends Component {
           }
         );
       })
-      .catch(err => {
+      .catch((err) => {
         message.error("提交失败！");
         this.setState({
           submitState: 0
@@ -519,7 +519,7 @@ export default class FancyPie extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch((err) => {
         message.error("更新失败！");
       });
   };
@@ -605,7 +605,7 @@ export default class FancyPie extends Component {
                 expandIcon={({ isActive }) => (
                   <Icon type="caret-right" rotate={isActive ? 90 : 0} />
                 )}
-                onChange={key => this.collapseChange(key)}
+                onChange={(key) => this.collapseChange(key)}
               >
                 <Panel
                   key="chartSet"
@@ -618,7 +618,7 @@ export default class FancyPie extends Component {
                     labelName="图表颜色"
                     selectValue={chartColors}
                     colorArrIcon={disGraColorsArr}
-                    selectChange={value =>
+                    selectChange={(value) =>
                       this.selectChange(value, "chartColors", "chartSet")
                     }
                     labelNameStyle={{
@@ -663,7 +663,7 @@ export default class FancyPie extends Component {
                     firstIconType="symbol"
                     firstIcon="icon-sharp"
                     sliderValue={flowerShape * 100}
-                    sliderChange={value =>
+                    sliderChange={(value) =>
                       this.sliderChange(value, "flowerShape", "chartSet")
                     }
                   />
@@ -674,7 +674,7 @@ export default class FancyPie extends Component {
                     firstIconType="symbol"
                     firstIcon="icon-small"
                     sliderValue={flowerR * 100}
-                    sliderChange={value =>
+                    sliderChange={(value) =>
                       this.sliderChange(value, "flowerR", "chartSet")
                     }
                     sliderBox={{
@@ -689,7 +689,7 @@ export default class FancyPie extends Component {
                     lastIcon="icon-large_gap"
                     firstIcon="icon-small_gap"
                     sliderValue={flowerSpace * 10000}
-                    sliderChange={value =>
+                    sliderChange={(value) =>
                       this.sliderChange(value, "flowerSpace", "chartSet")
                     }
                   />
@@ -721,7 +721,7 @@ export default class FancyPie extends Component {
                     value={legend_pos}
                     radioArr={radioArr}
                     labelName="图注位置"
-                    radioChange={value =>
+                    radioChange={(value) =>
                       this.selectChange(value, "legend_pos")
                     }
                     labelNameStyle={{
