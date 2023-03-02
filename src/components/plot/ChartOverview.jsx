@@ -37,7 +37,7 @@ const routePrefix = "/chart/";
 class ChartOverview extends Component {
   state = {
     carouselIndex: 0,
-    total: 132,
+    total: 0,
     data: [],
     bannerList: couldBannerList,
     recentUseArr: [],
@@ -85,19 +85,19 @@ class ChartOverview extends Component {
 
   // 获取小工具数据
   getChart = (params, type) => {
-    handleFetchGet(`${api.dashboard}?${params}`).then(({ data }) => {
-      if (data.code == 2000) {
+    handleFetchGet(`${api.dashboard}?${params}`).then(res => {
+      if (res.data.code == 2000) {
         let data = [];
         if (type === "pagination") {
           data = this.state.data;
-          data.push(...data.res);
+          data.push(...res.data.res);
         } else {
-          data = data.res;
+          data = res.data.res;
         }
         this.setState({
           data,
-          total: data.allNum,
-          scrollState: true
+          scrollState: true,
+          total: res.data.allNum
         });
       }
     });
@@ -130,11 +130,11 @@ class ChartOverview extends Component {
     handleFetchPut(`${api.thumbs_up}?${search}`, params).then(res => {
       if (res.data.code === 2000) {
         let favor_state = item.favor_state;
-        let favor_count = item.favor_count;
+        let favor_count = favor_state
+          ? item.favor_count - 1
+          : item.favor_count + 1;
         data[index].favor_state = !favor_state;
-        data[index].favor_count = favor_state
-          ? favor_count - 1
-          : favor_count + 1;
+        data[index].favor_count = favor_count;
         this.setState({
           data
         });
@@ -149,6 +149,7 @@ class ChartOverview extends Component {
     let clientHeight = document.documentElement.clientHeight;
     let scrollHeight = document.documentElement.scrollHeight;
     if (
+      total &&
       scrollState &&
       total > data.length &&
       currentScrollTop < scrollTop &&
