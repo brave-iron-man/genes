@@ -43,13 +43,7 @@ class ChartOverview extends Component {
     recentUseArr: [],
 
     searchValue: "",
-    inputCarouselList: [
-      "曼哈顿图",
-      "基因密度图",
-      "可变宽柱状图",
-      "UpSet图",
-      "交互热图柱状图"
-    ],
+    inputCarouselList: [],
     inputfocus: false,
 
     productValue: "全部",
@@ -88,14 +82,19 @@ class ChartOverview extends Component {
     handleFetchGet(`${api.dashboard}?${params}`).then(res => {
       if (res.data.code == 2000) {
         let data = [];
+        let inputCarouselList = [];
         if (type === "pagination") {
           data = this.state.data;
           data.push(...res.data.res);
         } else {
           data = res.data.res;
         }
+        res.data.new_plots.forEach(item => {
+          inputCarouselList.push(item.plot_name);
+        });
         this.setState({
           data,
+          inputCarouselList,
           scrollState: true,
           total: res.data.allNum
         });
@@ -356,14 +355,6 @@ class ChartOverview extends Component {
       inputCarouselList
     } = this.state;
     const { showPopup } = this.props.args;
-    let new_count = 0,
-      new_arr = [];
-    data.forEach((item, index) => {
-      if (item.is_new) {
-        new_arr.push(index);
-      }
-    });
-    new_count = new_arr.length;
 
     return (
       <div className="chart-overview">
@@ -394,8 +385,8 @@ class ChartOverview extends Component {
             <SecondScreenComponent
               arr={hotRecentArr}
               fn={this.hotRecentFn}
-              new_count={new_count}
               screenUlBoxStyle={marginTop5}
+              new_count={inputCarouselList.length}
             />
             <Dropdown overlay={this.menuBox} disabled={!recentUseArr.length}>
               <div className="title-right">
