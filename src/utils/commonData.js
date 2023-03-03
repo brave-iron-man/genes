@@ -65,6 +65,9 @@ const markersArr = [
 ];
 
 // ======================== 云图汇start ==========================
+// 小工具暂无数据图片
+const nodataImg = require("@img/plot_nodata.png");
+
 // ChrCircos图图表类型列表
 const chrCircosChartType = [
   {
@@ -299,5 +302,6 @@ export {
   couldBannerList,
   marginBottom0,
   heightCalc268,
-  marginTop5
+  marginTop5,
+  nodataImg
 };

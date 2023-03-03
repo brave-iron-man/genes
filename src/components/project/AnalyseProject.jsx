@@ -398,7 +398,7 @@ export default class AnalyseProject extends Component {
       orderIn: "", //排序
       fieldIn: "", //哪个字段排序
       fields: "",
-      fieldsIn: "",
+      fieldsIn: "iproject_id",
       range: [],
       rangeIn: [],
       content: "",
@@ -634,6 +634,7 @@ export default class AnalyseProject extends Component {
   // 搜索
   searchChange = e => {
     let type = this.state.tab ? "internal" : "ordinary";
+    console.log(paramsObj[type].content);
     this.setState({
       [paramsObj[type].content]: e.target.value.replace(/\s/g, "")
     });
@@ -641,7 +642,8 @@ export default class AnalyseProject extends Component {
 
   // 时间选择
   rangeChange = (dates, dateStrings) => {
-    let type = this.state.tab ? "internal" : "ordinary";
+    let state = this.state;
+    let type = state.tab ? "internal" : "ordinary";
     let obj = {
       type: type,
       page: 1,
@@ -649,20 +651,22 @@ export default class AnalyseProject extends Component {
       range: dateStrings,
       searchStart:
         dateStrings[0] &&
-        !(
-          this.state[paramsObj[type].content] &&
-          this.state[paramsObj[type].fields]
-        )
+        !(state[paramsObj[type].content] && state[paramsObj[type].fields])
           ? true
           : false,
-      order_fileds: this.state[paramsObj[type].field],
-      order_regulation: this.state[paramsObj[type].order]
+      order_fileds: state[paramsObj[type].field],
+      order_regulation: state[paramsObj[type].order],
+      content: state[paramsObj[type].content],
+      fields: state[paramsObj[type].fields]
     };
     let optional = {
       [paramsObj[type].range]: obj.range,
       [paramsObj[type].searchStart]: obj.searchStart
     };
-    if (!dateStrings[0] || obj.searchStart) {
+    console.log(dateStrings);
+    console.log(obj);
+    if (!dateStrings[0]) {
+      // if (!dateStrings[0] || obj.searchStart) {
       optional[paramsObj[type].page] = 1;
       optional[paramsObj[type].pageSize] = 10;
       this.plotprojectFn(obj);
@@ -693,7 +697,8 @@ export default class AnalyseProject extends Component {
     if (searchStart && range && range[0]) {
       query += `start_time=${range[0]}&end_time=${range[1]}&`;
     }
-    if (searchStart && range && range[0] && fields && content) {
+    if (fields && content) {
+      // if (searchStart && range && range[0] && fields && content) {
       query += `fields=${fields}&content=${content}&`;
     }
     if (page) {
