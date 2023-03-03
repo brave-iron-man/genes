@@ -893,29 +893,29 @@ export default class HclustBarplot extends Component {
                         display: "block",
                         color: "rgba(0, 0, 0, 0.6)",
                         width: 86,
-                        marginRight: 30
+                        marginRight: 35
                       }}
                       radioChange={(value) =>
                         this.selectChange(value, "taxa_italic")
                       }
                     />
-                    <SingleCheckbox
-                      labelName="去除未注释"
-                      checkedName="去除"
-                      checked={delUnanno}
-                      labelNameStyle={{
-                        marginRight: 30,
-                        paddingLeft: 0
-                      }}
-                      singleBoxStyle={{
-                        marginTop: 10,
-                        marginBottom: 15
-                      }}
-                      checkedChange={(e) =>
-                        this.selectChange(e.target.checked, "delUnanno")
-                      }
-                    />
                   </div>
+                  <SingleCheckbox
+                    labelName="去除未注释"
+                    checkedName="去除"
+                    checked={delUnanno}
+                    labelNameStyle={{
+                      marginRight: 35,
+                      paddingLeft: 0
+                    }}
+                    singleBoxStyle={{
+                      marginTop: 10,
+                      marginBottom: 15
+                    }}
+                    checkedChange={(e) =>
+                      this.selectChange(e.target.checked, "delUnanno")
+                    }
+                  />
                 </Panel>
                 <Panel
                   className="header-new-location-set"
