@@ -68,7 +68,7 @@ class ChartOverview extends Component {
     if (storageFn("token")) {
       this.recentUseList();
     }
-
+    this.inputCarouselChange();
     window.addEventListener("scroll", this.scrollChange);
   }
 
@@ -79,7 +79,7 @@ class ChartOverview extends Component {
 
   // 获取小工具数据
   getChart = (params, type) => {
-    handleFetchGet(`${api.dashboard}?${params}`).then(res => {
+    handleFetchGet(`${api.dashboard}?${params}`).then((res) => {
       if (res.data.code == 2000) {
         let data = [];
         let inputCarouselList = [];
@@ -126,7 +126,7 @@ class ChartOverview extends Component {
   // 点赞
   thumbsUpFn = (params, search, item, index) => {
     let { data } = this.state;
-    handleFetchPut(`${api.thumbs_up}?${search}`, params).then(res => {
+    handleFetchPut(`${api.thumbs_up}?${search}`, params).then((res) => {
       if (res.data.code === 2000) {
         let favor_state = item.favor_state;
         let favor_count = favor_state
@@ -169,7 +169,7 @@ class ChartOverview extends Component {
   };
 
   // banner预加载
-  preloadBanner = arr => {
+  preloadBanner = (arr) => {
     let count = 0;
     for (let i = 0; i < arr.length; i++) {
       let img = new Image();
@@ -250,7 +250,7 @@ class ChartOverview extends Component {
   };
 
   // 还原图表/产品类型初始状态
-  toolTypeState = arr => {
+  toolTypeState = (arr) => {
     arr.forEach((item, index) => {
       arr[index].checked = !index;
     });
@@ -258,7 +258,7 @@ class ChartOverview extends Component {
   };
 
   // 搜索防抖事件
-  searchDebounce = debounceOther(args => {
+  searchDebounce = debounceOther((args) => {
     let { toolTypeArr, productArr } = this.state;
 
     this.setState({
@@ -272,7 +272,7 @@ class ChartOverview extends Component {
   });
 
   // input搜索
-  searchChange = e => {
+  searchChange = (e) => {
     if (e.type === "blur") {
       this.inputCarouselChange();
     } else {
@@ -305,14 +305,14 @@ class ChartOverview extends Component {
   });
 
   // 去图表
-  goChart = value => {
+  goChart = (value) => {
     history.push({
       pathname: routePrefix + value
     });
   };
 
   // banner手动切换轮播
-  carouselChange = type => {
+  carouselChange = (type) => {
     this.carouselRef.current[type]();
   };
 
