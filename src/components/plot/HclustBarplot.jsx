@@ -227,7 +227,7 @@ export default class HclustBarplot extends Component {
               groupColumns: tableObj2.columns,
               groupDataSource: tableObj2.data,
               plot_file_path: data.data.data_path,
-              plot_file_path1: data.group.data.data_path,
+              plot_file_path1: data.group.data_path,
               plotImg:
                 data.sample_data.png.preview + "?random=" + new Date().getTime()
             };
@@ -248,7 +248,7 @@ export default class HclustBarplot extends Component {
     const { loading, plot_file_path, plot_file_path1 } = this.state;
     if (loading) {
       return;
-    } else if (!plot_file_path && !plot_file_path1) {
+    } else if (!plot_file_path) {
       message.warning("请上传数据文件！");
       return;
     }
@@ -686,7 +686,7 @@ export default class HclustBarplot extends Component {
                     <Zmage
                       src={plotImg}
                       style={{
-                        width: "50%"
+                        width: "75%"
                       }}
                       className="pcii-diagram-zmage"
                     />
