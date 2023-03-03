@@ -56,7 +56,6 @@ const paramsObj = {
     checked: "checked",
     loading: "loading",
     pageSize: "pageSize",
-    searchStart: "searchStart",
     selectedRowKeys: "selectedRowKeys",
     apiSearch: api.com_search
   },
@@ -72,7 +71,6 @@ const paramsObj = {
     checked: "checkedIn",
     loading: "loadingIn",
     pageSize: "pageSizeIn",
-    searchStart: "searchStartIn",
     selectedRowKeys: "selectedRowKeysIn",
     apiSearch: api.inner_search
   },
@@ -403,8 +401,6 @@ export default class AnalyseProject extends Component {
       rangeIn: [],
       content: "",
       contentIn: "",
-      searchStart: false,
-      searchStartIn: false,
       modalVisible: false,
       shareUserErr: "",
       project_id: "",
@@ -420,20 +416,14 @@ export default class AnalyseProject extends Component {
   }
 
   componentDidMount() {
-    this.plotprojectFn({
-      type: "internal",
-      page: 1,
-      page_size: 10,
-      searchStart: false
-    });
-
+    this.plotprojectFn(this.getSearch());
     this.shareList();
   }
 
   // tab切换
-  tab = index => {
+  tab = tab => {
     this.setState({
-      tab: index
+      tab
     });
   };
 
@@ -543,10 +533,26 @@ export default class AnalyseProject extends Component {
     });
   };
 
+  // 获取列表请求参数
+  getSearch = () => {
+    const state = this.state;
+    const { tab } = this.state;
+    const search = {
+      type: tab,
+      range: state[paramsObj[tab].range],
+      fields: state[paramsObj[tab].fields],
+      content: state[paramsObj[tab].content],
+      page: state[paramsObj[tab].page],
+      page_size: state[paramsObj[tab].pageSize],
+      order_regulation: state[paramsObj[tab].order],
+      order_fileds: state[paramsObj[tab].field]
+    };
+
+    return search;
+  };
+
   editName = (type, value) => {
     const { tab, nameType, name_project_id } = this.state;
-    let selectType = tab ? "internal" : "ordinary";
-
     if (type === "cancel") {
       this.setState({
         nameVisisble: false
@@ -564,17 +570,7 @@ export default class AnalyseProject extends Component {
           if (nameType === "share") {
             this.shareList();
           } else {
-            this.plotprojectFn({
-              type: selectType,
-              range: this.state[paramsObj[selectType].range],
-              fields: this.state[paramsObj[selectType].fields],
-              content: this.state[paramsObj[selectType].content],
-              page: this.state[paramsObj[selectType].page],
-              page_size: this.state[paramsObj[selectType].pageSize],
-              order_regulation: this.state[paramsObj[selectType].order],
-              order_fileds: this.state[paramsObj[selectType].field],
-              searchStart: this.state[paramsObj[selectType].searchStart]
-            });
+            this.plotprojectFn(this.getSearch());
           }
         }
         message.success(data.message);
@@ -584,102 +580,83 @@ export default class AnalyseProject extends Component {
 
   // 导出全部
   exportAll = () => {
-    // let type = this.state.tab ? "internal" : "ordinary";
+    const state = this.state;
+    const { tab } = this.state;
     this.plotprojectFn({
       page: 1,
-      type: this.state.tab,
+      type: tab,
       download: "excel",
-      range: this.state[paramsObj[type].range],
-      fields: this.state[paramsObj[type].fields],
-      content: this.state[paramsObj[type].content],
-      page_size: this.state[paramsObj[type].total],
-      searchStart: this.state[paramsObj[type].searchStart]
+      range: state[paramsObj[tab].range],
+      fields: state[paramsObj[tab].fields],
+      content: state[paramsObj[tab].content],
+      page_size: state[paramsObj[tab].total]
     });
   };
 
   // 选择select
   selectChange = value => {
-    let type = this.state.tab;
-    // let type = this.state.tab ? "internal" : "ordinary";
+    const { tab } = this.state;
     this.setState({
-      [paramsObj[type].fields]: value
+      [paramsObj[tab].fields]: value
     });
   };
 
   // 搜索按钮
   inputSearch = () => {
-    let type = this.state.tab;
-    // let type = this.state.tab ? "internal" : "ordinary";
-    let obj = {
-      range: this.state[paramsObj[type].range],
-      fields: this.state[paramsObj[type].fields],
-      content: this.state[paramsObj[type].content],
-      order_fileds: this.state[paramsObj[type].field],
-      order_regulation: this.state[paramsObj[type].order]
-    };
-    // if (obj.range[0] && obj.fields && obj.content) {
-    this.plotprojectFn({
-      ...obj,
-      page: 1,
-      page_size: 10,
-      type: type,
-      searchStart: true
-    });
-    this.setState({
-      [paramsObj[type].page]: 1,
-      [paramsObj[type].pageSize]: 10,
-      [paramsObj[type].searchStart]: true
-    });
-    // }
+    const { tab } = this.state;
+    this.setState(
+      {
+        [paramsObj[tab].page]: 1,
+        [paramsObj[tab].pageSize]: 10
+      },
+      () => {
+        this.plotprojectFn(this.getSearch());
+      }
+    );
   };
 
   // 搜索
   searchChange = e => {
-    let type = this.state.tab;
-    // let type = this.state.tab ? "internal" : "ordinary";
-    console.log(paramsObj[type].content);
-    this.setState({
-      [paramsObj[type].content]: e.target.value.replace(/\s/g, "")
-    });
+    let value = e.target.value;
+    const { tab } = this.state;
+    this.setState(
+      {
+        [paramsObj[tab].page]: 1,
+        [paramsObj[tab].pageSize]: 10,
+        [paramsObj[tab].content]: value.replace(/\s/g, "")
+      },
+      () => {
+        if (!value) {
+          this.plotprojectFn(this.getSearch());
+        }
+      }
+    );
   };
 
   // 时间选择
   rangeChange = (dates, dateStrings) => {
     let state = this.state;
-    let type = state.tab;
-    // let type = state.tab ? "internal" : "ordinary";
-    let obj = {
-      type: type,
-      page: 1,
-      page_size: 10,
-      range: dateStrings,
-      searchStart:
-        dateStrings[0] &&
-        !(state[paramsObj[type].content] && state[paramsObj[type].fields])
-          ? true
-          : false,
-      order_fileds: state[paramsObj[type].field],
-      order_regulation: state[paramsObj[type].order],
-      content: state[paramsObj[type].content],
-      fields: state[paramsObj[type].fields]
-    };
+    const { tab } = this.state;
     let optional = {
-      [paramsObj[type].range]: obj.range,
-      [paramsObj[type].searchStart]: obj.searchStart
+      [paramsObj[tab].page]: 1,
+      [paramsObj[tab].pageSize]: 10,
+      [paramsObj[tab].range]: dateStrings
     };
-    if (!dateStrings[0]) {
-      // if (!dateStrings[0] || obj.searchStart) {
-      optional[paramsObj[type].page] = 1;
-      optional[paramsObj[type].pageSize] = 10;
-      this.plotprojectFn(obj);
-    }
 
-    this.setState({
-      ...optional
-    });
+    this.setState(
+      {
+        ...optional
+      },
+      () => {
+        if (!dateStrings[0]) {
+          this.plotprojectFn(this.getSearch());
+        }
+      }
+    );
   };
   // 绘图项目
   plotprojectFn = params => {
+    let state = this.state;
     let {
       range,
       fields,
@@ -688,19 +665,18 @@ export default class AnalyseProject extends Component {
       page_size,
       order_regulation,
       order_fileds,
-      searchStart,
       type,
       download
     } = params;
+    if (!download && state[paramsObj[type].loading]) return;
     this.setState({
       [paramsObj[type].loading]: download ? false : true
     });
     let query = "";
-    if (searchStart && range && range[0]) {
+    if (range && range[0]) {
       query += `start_time=${range[0]}&end_time=${range[1]}&`;
     }
     if (fields && content) {
-      // if (searchStart && range && range[0] && fields && content) {
       query += `fields=${fields}&content=${content}&`;
     }
     if (page) {
@@ -724,8 +700,8 @@ export default class AnalyseProject extends Component {
             });
           });
           let obj = {
-            filter: type === "ordinary" ? sheetFilter : sheetFilterIn,
-            header: type === "ordinary" ? sheetHeader : sheetHeaderIn
+            filter: type === "share" ? sheetFilter : sheetFilterIn,
+            header: type === "share" ? sheetHeader : sheetHeaderIn
           };
           transformExcel(arr, obj.filter, obj.header);
         } else {
@@ -747,28 +723,22 @@ export default class AnalyseProject extends Component {
 
   // 排序
   handleTableChange = (pagination, filters, sorter, type) => {
-    let params = {
-      order_regulation: sorter.order
-        ? sorter.order === "descend"
-          ? "desc"
-          : "asc"
-        : "",
-      order_fileds: sorter.field,
-      page: pagination.current,
-      range: this.state[paramsObj[type].range],
-      fields: this.state[paramsObj[type].fields],
-      content: this.state[paramsObj[type].content],
-      page_size: pagination.pageSize,
-      searchStart: this.state[paramsObj[type].searchStart]
-    };
-
-    this.setState({
-      [paramsObj[type].order]: params.order_regulation,
-      [paramsObj[type].field]: sorter.field,
-      [paramsObj[type].page]: pagination.current,
-      [paramsObj[type].pageSize]: pagination.pageSize
-    });
-    this.plotprojectFn({ ...params, type: type });
+    const order = sorter.order
+      ? sorter.order === "descend"
+        ? "desc"
+        : "asc"
+      : "";
+    this.setState(
+      {
+        [paramsObj[type].order]: order,
+        [paramsObj[type].field]: sorter.field,
+        [paramsObj[type].page]: pagination.current,
+        [paramsObj[type].pageSize]: pagination.pageSize
+      },
+      () => {
+        this.plotprojectFn(this.getSearch());
+      }
+    );
   };
 
   // 选中checkbox
@@ -808,17 +778,7 @@ export default class AnalyseProject extends Component {
     };
     handleFetchPatch(api.delanalyproject, params).then(res => {
       if (res.data.code === 2000) {
-        this.plotprojectFn({
-          type: type,
-          order_regulation: this.state[paramsObj[type].order],
-          order_fileds: this.state[paramsObj[type].field],
-          page: this.state[paramsObj[type].page],
-          page_size: this.state[paramsObj[type].pageSize],
-          searchStart: this.state[paramsObj[type].searchStart],
-          range: this.state[paramsObj[type].range],
-          fields: this.state[paramsObj[type].fields],
-          content: this.state[paramsObj[type].content]
-        });
+        this.plotprojectFn(this.getSearch());
       } else {
         message.error("删除失败");
         this.setState({
