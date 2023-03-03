@@ -44,7 +44,7 @@ const shareColor = {
   分享中: "ongoing"
 };
 const paramsObj = {
-  ordinary: {
+  share: {
     data: "data",
     total: "total",
     order: "order",
@@ -378,7 +378,7 @@ export default class AnalyseProject extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      tab: 1,
+      tab: "internal",
       selectedRowKeys: [], //keys
       selectedRowKeysIn: [],
       pageSize: 10, //每页10
@@ -584,10 +584,10 @@ export default class AnalyseProject extends Component {
 
   // 导出全部
   exportAll = () => {
-    let type = this.state.tab ? "internal" : "ordinary";
+    // let type = this.state.tab ? "internal" : "ordinary";
     this.plotprojectFn({
       page: 1,
-      type: type,
+      type: this.state.tab,
       download: "excel",
       range: this.state[paramsObj[type].range],
       fields: this.state[paramsObj[type].fields],
@@ -599,7 +599,8 @@ export default class AnalyseProject extends Component {
 
   // 选择select
   selectChange = value => {
-    let type = this.state.tab ? "internal" : "ordinary";
+    let type = this.state.tab;
+    // let type = this.state.tab ? "internal" : "ordinary";
     this.setState({
       [paramsObj[type].fields]: value
     });
@@ -607,7 +608,8 @@ export default class AnalyseProject extends Component {
 
   // 搜索按钮
   inputSearch = () => {
-    let type = this.state.tab ? "internal" : "ordinary";
+    let type = this.state.tab;
+    // let type = this.state.tab ? "internal" : "ordinary";
     let obj = {
       range: this.state[paramsObj[type].range],
       fields: this.state[paramsObj[type].fields],
@@ -615,25 +617,26 @@ export default class AnalyseProject extends Component {
       order_fileds: this.state[paramsObj[type].field],
       order_regulation: this.state[paramsObj[type].order]
     };
-    if (obj.range[0] && obj.fields && obj.content) {
-      this.plotprojectFn({
-        ...obj,
-        page: 1,
-        page_size: 10,
-        type: type,
-        searchStart: true
-      });
-      this.setState({
-        [paramsObj[type].page]: 1,
-        [paramsObj[type].pageSize]: 10,
-        [paramsObj[type].searchStart]: true
-      });
-    }
+    // if (obj.range[0] && obj.fields && obj.content) {
+    this.plotprojectFn({
+      ...obj,
+      page: 1,
+      page_size: 10,
+      type: type,
+      searchStart: true
+    });
+    this.setState({
+      [paramsObj[type].page]: 1,
+      [paramsObj[type].pageSize]: 10,
+      [paramsObj[type].searchStart]: true
+    });
+    // }
   };
 
   // 搜索
   searchChange = e => {
-    let type = this.state.tab ? "internal" : "ordinary";
+    let type = this.state.tab;
+    // let type = this.state.tab ? "internal" : "ordinary";
     console.log(paramsObj[type].content);
     this.setState({
       [paramsObj[type].content]: e.target.value.replace(/\s/g, "")
@@ -643,7 +646,8 @@ export default class AnalyseProject extends Component {
   // 时间选择
   rangeChange = (dates, dateStrings) => {
     let state = this.state;
-    let type = state.tab ? "internal" : "ordinary";
+    let type = state.tab;
+    // let type = state.tab ? "internal" : "ordinary";
     let obj = {
       type: type,
       page: 1,
@@ -663,8 +667,6 @@ export default class AnalyseProject extends Component {
       [paramsObj[type].range]: obj.range,
       [paramsObj[type].searchStart]: obj.searchStart
     };
-    console.log(dateStrings);
-    console.log(obj);
     if (!dateStrings[0]) {
       // if (!dateStrings[0] || obj.searchStart) {
       optional[paramsObj[type].page] = 1;
@@ -796,12 +798,13 @@ export default class AnalyseProject extends Component {
 
   // 删除项目
   delete = type => {
-    if (!this.state[paramsObj[type].selectedRowKeys].length) return;
+    let state = this.state;
+    if (!state[paramsObj[type].selectedRowKeys].length) return;
     this.setState({
       [paramsObj[type].loading]: true
     });
     let params = {
-      del_project_id_list: this.state[paramsObj[type].selectedRowKeys]
+      del_project_id_list: state[paramsObj[type].selectedRowKeys]
     };
     handleFetchPatch(api.delanalyproject, params).then(res => {
       if (res.data.code === 2000) {
@@ -978,6 +981,7 @@ export default class AnalyseProject extends Component {
 
   render() {
     const {
+      tab,
       modalVisible,
       project_id,
       shareData,
@@ -987,10 +991,9 @@ export default class AnalyseProject extends Component {
       selectedRowKeysShare
     } = this.state;
     // 设置rowSelection
-
     const rowSelectionIn = {
       onChange: (selectedRowKeys, selectedRows) =>
-        this.onSelectChange(selectedRowKeys, selectedRows, "internal"),
+        this.onSelectChange(selectedRowKeys, selectedRows, "common"),
       selectedRowKeys: this.state.selectedRowKeysIn
     };
     const rowSelectionShare = {
@@ -1015,17 +1018,17 @@ export default class AnalyseProject extends Component {
           <ul className="content-user">
             <li
               className={`content-user-item2${
-                this.state.tab ? " content-user-active" : ""
+                tab === "internal" ? " content-user-active" : ""
               }`}
-              onClick={() => this.tab(1)}
+              onClick={() => this.tab("internal")}
             >
               派森诺项目
             </li>
             <li
               className={`content-user-item1 ${
-                this.state.tab ? "" : " content-user-active"
+                tab === "internal" ? "" : " content-user-active"
               }`}
-              onClick={() => this.tab(0)}
+              onClick={() => this.tab("share")}
             >
               共享项目
             </li>
@@ -1038,7 +1041,7 @@ export default class AnalyseProject extends Component {
               paddingLeft: 12
             }}
           >
-            <div className={`${this.state.tab ? "" : "hide"}`}>
+            <div className={`${tab === "internal" ? "" : "hide"}`}>
               <FilterComponent
                 {...{
                   exportAll: this.exportAll,
@@ -1055,7 +1058,7 @@ export default class AnalyseProject extends Component {
               />
             </div>
           </div>
-          <div className={`content-table${this.state.tab ? "" : " hide"}`}>
+          <div className={`content-table${tab === "internal" ? "" : " hide"}`}>
             <TableComponent
               {...{
                 rowSelection: rowSelectionIn,
@@ -1072,7 +1075,7 @@ export default class AnalyseProject extends Component {
               }}
             />
           </div>
-          <div className={`content-table${this.state.tab ? " hide" : ""}`}>
+          <div className={`content-table${tab === "internal" ? " hide" : ""}`}>
             <Table
               scroll={{ x: "100%" }}
               columns={shareColumns}
@@ -1093,23 +1096,23 @@ export default class AnalyseProject extends Component {
                 }}
               />
             </div>
-            {modalVisible ? (
-              <ShareProject
-                id={project_id}
-                visible={modalVisible}
-                sureCancel={this.sureCancel}
-                {...this.props}
-              />
-            ) : null}
-            {nameVisisble ? (
-              <EditProjectName
-                value={originName}
-                callback={this.editName}
-                originDisabled={true}
-              />
-            ) : null}
           </div>
         </div>
+        {modalVisible ? (
+          <ShareProject
+            id={project_id}
+            visible={modalVisible}
+            sureCancel={this.sureCancel}
+            {...this.props}
+          />
+        ) : null}
+        {nameVisisble ? (
+          <EditProjectName
+            value={originName}
+            callback={this.editName}
+            originDisabled={true}
+          />
+        ) : null}
       </div>
     );
   }
