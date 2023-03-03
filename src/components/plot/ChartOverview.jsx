@@ -85,7 +85,7 @@ class ChartOverview extends Component {
         let toolLst = [];
         let inputCarouselList = [];
         if (type === "pagination") {
-          toolLst = this.state.data;
+          toolLst = this.state.toolLst;
           toolLst.push(...data.res);
         } else {
           toolLst = data.res;
