@@ -1,492 +1,346 @@
+.body,
 .home {
-  position: fixed;
   width: 100%;
-  height: 100%;
   overflow: auto;
-  background: linear-gradient(
-    89deg,
-    rgba(41, 187, 239, 1) 0%,
-    rgba(29, 86, 242, 1) 100%
-  );
-  .h-carousel-box {
-    position: relative;
-    width: 79%;
-    min-width: 1200px;
-    height: calc(~"100% - 200px - 60px");
-    margin: 0 auto;
-    margin-top: 60px;
-    overflow: hidden;
+
+  // 头部导航栏
+  .h-header-box {
+    height: 60px;
+    background: rgba(205, 226, 240);
   }
-  .slick-slide > div,
-  .h-carousel-one {
-    height: 100%;
-  }
-  .hc-one-analyze,
-  .hc-one-interactive {
-    position: relative;
-  }
-  .hc-one-analyze-transcriptome {
-    width: auto;
-    height: 100%;
-    .hco-analyze-transcriptome-one,
-    .hco-analyze-transcriptome-two,
-    .hco-analyze-transcriptome-three {
-      position: absolute;
-      right: 0;
-      top: 50%;
-      width: 510px;
-      transform: translateY(-50%);
+
+
+  .h-section-part1 {
+    width: 100%;
+    height: 536px;
+    background: linear-gradient(180deg, #CDE2F0 0%, #FFFFFF 52%, #FCE6FF 100%);
+
+    .h-carousel-box {
+      width: 79%;
+      position: relative;
+      min-width: 1200px;
+      height: calc(~"100% - 150px");
+      margin: 0 auto;
+      overflow: hidden;
+
+      .hc-one-left-item2 {
+        line-height: 36px;
+        margin-top: 15px;
+        margin-bottom: 30px;
+        font-size: 24px;
+        font-weight: bold;
+        color: rgba(0, 0, 0, 0.6);
+
+        .hc-highlight-color {
+          color: rgba(250, 100, 0, 1);
+        }
+      }
+
+      .hc-one-left-item3 {
+        width: 140px;
+        height: 48px;
+        line-height: 48px;
+        text-align: center;
+        font-size: 16px;
+        border-radius: 4px;
+        cursor: pointer;
+        color: #FFFFFF;
+        background: #1D6AF2;
+      }
     }
-    .hco-analyze-transcriptome-one {
-      margin-top: 9px;
+
+    .slick-slide>div,
+    .h-carousel-one {
+      height: 100%;
     }
-    .hco-analyze-transcriptome-two {
-      margin-top: 47px;
+
+    .hc-one-analyze,
+    .hc-one-interactive {
+      position: relative;
+    }
+
+    .hc-one-analyze-transcriptome {
+      width: auto;
+      height: 100%;
+
+      .hco-analyze-transcriptome-one,
+      .hco-analyze-transcriptome-two,
+      .hco-analyze-transcriptome-three {
+        position: absolute;
+        right: 0;
+        top: 50%;
+        width: 510px;
+        transform: translateY(-50%);
+      }
+
+      .hco-analyze-transcriptome-one {
+        margin-top: 9px;
+      }
+
+      .hco-analyze-transcriptome-two {
+        margin-top: 47px;
+      }
+    }
+
+    .h-carousel-one {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .h-carousel-one-child {
+      display: flex;
+      height: 100%;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .ant-carousel,
+    .h-carousel,
+    .slick-list,
+    .slick-track {
+      height: 100%;
+    }
+
+    .h-modules-box {
+      position: relative;
+
+      .h-modules {
+        display: flex;
+        width: 80%;
+        min-width: 1200px;
+        height: 140px;
+        margin: 0 auto;
+        margin-top: 10px;
+
+        li {
+          flex: 1;
+          position: relative;
+          cursor: pointer;
+          list-style-type: none;
+        }
+
+        li>div {
+          display: flex;
+          align-items: center;
+          height: 100%;
+        }
+
+        img {
+          margin-left: 6.1%;
+          margin-right: 4%;
+        }
+
+        div {
+          font-size: 16px;
+        }
+
+        .title {
+          font-weight: bold;
+          color: rgba(0, 0, 0, 0.8);
+          line-height: 22px;
+        }
+
+        .txt {
+          font-size: 14px;
+          color: rgba(0, 0, 0, 0.6);
+          margin-top: 6px;
+        }
+
+        .h-modules-item1,
+        .h-modules-item2,
+        .h-modules-item3 {
+          background: rgba(255, 255, 255, 0.4);
+        }
+
+
+        .h-modules-item1:hover,
+        .h-modules-item2:hover,
+        .h-modules-item3:hover {
+          background: rgba(255, 255, 255, 0.8);
+
+          .title {
+            color: #1D6AF2;
+          }
+        }
+      }
+
+      .h-modules-consult {
+        position: fixed;
+        right: 30px;
+        top: 60%;
+        transform: translateY(-50%);
+        width: 36px;
+        height: 36px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        border-radius: 2px;
+        box-shadow: 0px 3px 6px rgba(37, 43, 46, 0.16);
+        background: rgba(100, 133, 255, 1);
+      }
+
+      .h-modules-bottom {
+        position: relative;
+        z-index: 1111;
+        height: 60px;
+        line-height: 60px;
+        text-align: center;
+        color: rgba(255, 255, 255, 0.8);
+        background: linear-gradient(89deg, #29bbef 0%, #1d56f2 100%);
+      }
     }
   }
-  .hc-one-analyze-item1,
-  .hc-one-interactive-item1 {
-    position: relative;
-    width: 568px;
+
+  .h-section-part2 {
+    width: 100%;
+    justify-content: space-between;
+
+    .h-section-part2-title {
+      margin-top: 60px;
+      margin-bottom: 24px;
+      text-align: center;
+      font-size: 28px;
+      font-weight: bold;
+      color: rgba(0, 0, 0, 0.8);
+      line-height: 42px;
+    }
+
+    .h-section-part2-subtitle {
+      text-align: center;
+      white-space: nowrap;
+      font-size: 24px;
+      font-weight: 500;
+      color: rgba(0, 0, 0, 0.6);
+      line-height: 36px;
+      margin-bottom: 24px;
+    }
+
+    .h-section-part2-analyse {
+      display: flex;
+      margin: 0 auto;
+      width: 1200px;
+      height: 469px;
+      background: #E5E9EA;
+      border-radius: 12px;
+      margin-bottom: 30px;
+
+      ul {
+        li {
+          width: 346px;
+          height: 50px;
+          line-height: 50px;
+          font-size: 18px;
+          font-weight: 500;
+          color: rgba(0, 0, 0, 0.6);
+          background: #FFFFFF;
+          border-radius: 8px;
+          margin-left: 24px;
+          margin-top: 24px;
+          text-align: center;
+          cursor: pointer;
+        }
+
+        li:hover {
+          color: rgba(29, 106, 242, 1);
+          font-weight: bold;
+        }
+      }
+    }
+
+    .analyse-advantage-show {
+      width: 1200px;
+      height: 500px;
+      background: #F0F1F1;
+      margin: 0 auto;
+
+    }
   }
-  .hco-analyze-img1,
-  .hc-one-analyze-item2,
-  .hc-one-interactive-item2 {
-    position: absolute;
-    z-index: 99;
-  }
-  .hco-analyze-img1,
-  .hc-one-analyze-item2 {
-    top: -1px;
-  }
-  .hc-one-interactive-item2 {
-    top: -72px;
-  }
-  .hco-left-img1 {
-    position: relative;
-    top: -6px;
-  }
-  .hco-left-img2 {
-    margin-top: 10px;
-    margin-bottom: 20px;
-  }
+
+
+
   @media screen and (max-width: 1800px) {
     .hc-one-analyze-transcriptome {
+
       .hco-analyze-transcriptome-one,
       .hco-analyze-transcriptome-two,
       .hco-analyze-transcriptome-three {
         width: 400px;
       }
+
       .hco-analyze-transcriptome-two {
         margin-top: 37px;
       }
     }
   }
+
   @media screen and (max-width: 1441px) {
-    // .hc-one-left-item1,
+
     .hc-one-analyze-item1,
     .hc-one-interactive-item1 {
       width: 450px;
     }
+
     .hc-one-left-item1 {
-      height: 43px;
-    }
-    .hc-one-analyze-item2 {
-      left: 20px;
-      width: 304px;
-    }
-    .hc-one-interactive-item2 {
-      left: 12px;
-      width: 294px;
-    }
-    .hco-analyze-img1 {
-      left: 166px;
-      width: 99px;
-    }
-    .hco-left-img1 {
-      width: 150px;
-    }
-    .hco-left-img2 {
-      width: 500px;
-    }
-    .hco-left-img3 {
-      width: 250px;
+      font-size: 36px;
+      font-weight: bold;
+
+      span:nth-child(1) {
+        color: #1D6AF2;
+      }
+
+      span:nth-child(2) {
+        color: rgba(0, 0, 0, 0.6)
+      }
     }
   }
 
   @media screen and (min-width: 1441px) and (max-width: 1600px) {
-    // .hc-one-left-item1 {
-    //   width: 450px;
-    // }
+
     .hc-one-left-item1 {
-      height: 48px;
-    }
-    .hc-one-analyze-item1,
-    .hc-one-interactive-item1 {
-      width: 500px;
-    }
-    .hc-one-analyze-item2 {
-      left: 23px;
-      width: 337px;
-    }
-    .hc-one-interactive-item2 {
-      left: 17px;
-      width: 320px;
-    }
-    .hco-analyze-img1 {
-      left: 184px;
-      width: 110px;
-    }
-    .hco-left-img1 {
-      width: 165px;
-    }
-    .hco-left-img2 {
-      width: 520px;
-    }
-    .hco-left-img3 {
-      width: 265px;
-    }
-  }
-  @media screen and (min-width: 1601px) and (max-width: 1768px) {
-    // .hc-one-left-item1 {
-    //   width: 500px;
-    // }
-    .hc-one-left-item1 {
-      height: 53px;
-    }
-    .hc-one-analyze-item1,
-    .hc-one-interactive-item1 {
-      width: 520px;
-    }
-    .hc-one-analyze-item2 {
-      left: 24px;
-      width: 350px;
-    }
-    .hc-one-interactive-item2 {
-      left: 18px;
-      width: 330px;
-    }
-    .hco-analyze-img1 {
-      left: 191px;
-      width: 115px;
-    }
-    .hco-left-img1 {
-      width: 190px;
-    }
-    .hco-left-img2 {
-      width: 545px;
-    }
-    .hco-left-img3 {
-      width: 290px;
-    }
-  }
-  @media screen and (min-width: 1769px) {
-    // .hc-one-left-item1 {
-    //   width: 520px;
-    // }
-    .hc-one-left-item1 {
-      height: 57px;
-    }
-    .hc-one-analyze-item1,
-    .hc-one-interactive-item1 {
-      width: 568px;
-    }
-    .hc-one-analyze-item2 {
-      left: 27px;
-      width: 380px;
-    }
-    .hc-one-interactive-item2 {
-      left: 21px;
-      width: 355px;
-    }
-    .hco-analyze-img1 {
-      left: 209px;
-      width: 125px;
-    }
-    .hco-left-img1 {
-      width: auto;
-    }
-    .hco-left-img2 {
-      width: auto;
-    }
-    .hco-left-img3 {
-      width: auto;
-    }
-  }
-
-  .hc-one-left-item2 {
-    line-height: 36px;
-    margin-top: 15px;
-    margin-bottom: 30px;
-    font-size: 28px;
-    color: rgba(245, 243, 255, 1);
-  }
-  .hc-one-left-item3 {
-    width: 140px;
-    height: 48px;
-    line-height: 48px;
-    text-align: center;
-    font-size: 16px;
-    border-radius: 4px;
-    cursor: pointer;
-    color: rgba(29, 106, 242, 1);
-    background: rgba(255, 255, 255, 1);
-  }
-  .hc-one-left-item3:hover {
-    box-shadow: 0px 3px 6px rgba(83, 89, 101, 0.3);
-  }
-  .h-carousel-one {
-    position: relative;
-    overflow: hidden;
-  }
-  .h-carousel-one-child {
-    display: flex;
-    height: 100%;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  .ant-carousel,
-  .h-carousel,
-  .slick-list,
-  .slick-track {
-    height: 100%;
-  }
-
-  .h-modules-box {
-    position: relative;
-    .h-modules-bg {
-      position: absolute;
-      width: 100%;
-      height: 200px;
-      background: linear-gradient(
-        275deg,
-        rgba(30, 62, 242, 1) 0%,
-        rgba(30, 65, 242, 1) 1%,
-        rgba(0, 172, 248, 1) 100%
-      );
-      opacity: 0.4;
-      bottom: 0;
-    }
-    .h-modules {
-      display: flex;
-      width: 80%;
-      // width: 78.75%;
-      min-width: 1200px;
-      height: 140px;
-      margin: 0 auto;
-      li {
-        flex: 1;
-        position: relative;
-        cursor: pointer;
-        list-style-type: none;
-      }
-
-      li > div {
-        display: flex;
-        align-items: center;
-        height: 100%;
-      }
-      img {
-        margin-left: 6.1%;
-        margin-right: 4%;
-      }
-      div {
-        font-size: 16px;
-        color: #fff;
-      }
-      .title {
-        margin-bottom: 8px;
-      }
-      .txt {
-        font-size: 14px;
-      }
-      .h-modules-item1 {
-        background: rgba(36, 145, 242, 1);
-      }
-      .h-modules-item2 {
-        background: #2282f1;
-      }
-      .h-modules-item3 {
-        background: #2074f1;
-      }
-      .h-modules-item1:hover,
-      .h-modules-item2:hover,
-      .h-modules-item3:hover {
-        background: rgba(0, 185, 255, 0.9);
-      }
-
-      .h-hover-one,
-      .h-hover-two {
-        display: none;
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 140px;
-        line-height: 140px;
-        text-align: center;
-        overflow: hidden;
-        div {
-          position: absolute;
-          top: 0;
-          left: 0;
-          width: 100%;
-          height: 140px;
-        }
-        span {
-          position: relative;
-          z-index: 999;
-        }
-      }
-      .h-modules-item3:hover .h-modules-opacity {
-        opacity: 0.4;
-        filter: blur(1px);
-      }
-      .h-modules-item3:hover .h-hover-two {
-        display: block;
-      }
-      .h-modules-item3:hover .h-hover-two div {
-        background: rgba(0, 185, 255, 0.7);
-      }
-    }
-    .h-modules-consult {
-      position: fixed;
-      right: 30px;
-      top: 60%;
-      transform: translateY(-50%);
-      width: 36px;
-      height: 36px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      border-radius: 2px;
-      box-shadow: 0px 3px 6px rgba(37, 43, 46, 0.16);
-      background: rgba(100, 133, 255, 1);
-    }
-    .h-modules-bottom {
-      position: relative;
-      z-index: 1111;
-      height: 60px;
-      line-height: 60px;
-      text-align: center;
-      color: rgba(255, 255, 255, 0.8);
-      background: linear-gradient(89deg, #29bbef 0%, #1d56f2 100%);
-    }
-  }
-
-  #home-screen {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
-    // height: 500px;
-    height: 100%;
-    overflow: hidden;
-    perspective: 900px;
-    -webkit-perspective: 900px;
-    // background: url("./../image/cube_bg.png");
-    // background-size: cover;
-    // background: linear-gradient(89deg, #29bbef 0%, #1d56f2 100%);
-
-    .home-screen-cube {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 0;
-      height: 0;
-      margin: 0;
-      user-select: none;
-      transform-style: preserve-3d;
-      -webkit-transform-style: preserve-3d;
-    }
-
-    .hs-cube-face {
-      position: absolute;
-      margin-left: -250px;
-      margin-top: -150px;
-      width: 500px;
-      height: 300px;
-      /* margin-left: -300px;
-      margin-top: -200px;
-      width: 600px;
-      height: 400px; */
-      cursor: pointer;
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
-      transform-origin: 50% 50%;
-      -webkit-transform-origin: 50% 50%;
-      transition: outline 0.5s ease-in-out 0s;
-      background: #fff;
-    }
-
-    .hs-cube-button {
-      position: absolute;
-      margin-left: -125px;
-      margin-top: -75px;
-      width: 250px;
-      height: 150px;
-      /* margin-left: -150px;
-      margin-top: -100px;
-      width: 300px;
-      height: 200px; */
-    }
-    .hs-cube-face:hover {
-      outline: 10px solid #fff !important;
-    }
-    .hsc-face-img {
-      width: 100%;
-      height: 100%;
-    }
-
-    .hsc-face-btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: absolute;
-      bottom: 0;
-      // bottom: 15px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 110px;
-      height: 36px;
-      font-size: 14px;
-      color: #fff;
-      cursor: pointer;
-      border-radius: 4px;
-      background: linear-gradient(89deg, #ffd668 0%, #f44335 100%);
-    }
-  }
-}
-
-.new-project-container {
-  display: flex;
-  .left-content {
-    div:nth-child(1) {
-      font-size: 16px;
-      font-family: "PingFang";
+      font-size: 40px;
       font-weight: bold;
-      color: rgba(0, 0, 0, 0.6);
-      line-height: 26px;
+
+      span:nth-child(1) {
+        color: #1D6AF2;
+      }
+
+      span:nth-child(2) {
+        color: rgba(0, 0, 0, 0.6)
+      }
     }
-    .item {
-      font-size: 14px;
-      font-family: "PingFang";
-      font-weight: 500;
-      color: rgba(0, 0, 0, 0.6);
-      line-height: 26px;
+
+
+  }
+
+  @media screen and (min-width: 1601px) and (max-width: 1768px) {
+
+    .hc-one-left-item1 {
+      font-size: 44px;
+      font-weight: bold;
+
+      span:nth-child(1) {
+        color: #1D6AF2;
+      }
+
+      span:nth-child(2) {
+        color: rgba(0, 0, 0, 0.6)
+      }
     }
-    .bottom-button {
-      background: linear-gradient(270deg, #2666ff 0%, #32c7ff 100%);
-      border-radius: 6px;
-      width: 110px;
-      height: 32px;
-      margin-top: 15px;
-      line-height: 32px;
-      color: #fff;
-      text-align: center;
-      cursor: pointer;
-      font-size: 14px;
+  }
+
+  @media screen and (min-width: 1769px) {
+
+    .hc-one-left-item1 {
+      font-size: 48px;
+      font-weight: bold;
+
+      span:nth-child(1) {
+        color: #1D6AF2;
+      }
+
+      span:nth-child(2) {
+        color: rgba(0, 0, 0, 0.6)
+      }
     }
   }
 }
