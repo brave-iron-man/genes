@@ -165,9 +165,9 @@ class HomePage extends Component {
     $(".carousel" + index).css("z-index", "99");
   };
 
-  buttonClick = (route) => {
-    history.push(route);
-  };
+  // buttonClick = (route) => {
+  //   history.push(route);
+  // };
 
   render() {
     return (
@@ -288,17 +288,133 @@ class HomePage extends Component {
           </div>
           <div className="h-section-part2-analyse">
             <ul>
-              {productList.map((item) => (
-                <li>{item}</li> //默认选中第一个 还没做
+              {productList.map((item, index) => (
+                <li
+                  key={index}
+                  className={checked === index ? "checkedActive" : ""}
+                  onClick={this.clickList.bind(this.item, index)}
+                >
+                  {item}
+                </li> //默认选中第一个 还没做
               ))}
             </ul>
-            <div></div>
+            <div className="section-part2-analyse-details">123</div>
           </div>
           <div className="h-section-part2-subtitle">
             对云分析产品优势进行展示
           </div>
           <div className="analyse-advantage-show"></div>
+          <div className="h-section-part2-title">云图汇</div>
+          <div className="h-section-part2-subtitle">
+            多样化的绘图服务，让科研成果惊艳世界
+          </div>
+          <div className="h-section-part2-plots"></div>
+          <button
+            className="section-part2-viewmore-button"
+            onClick={() => this.goChart("chart")}
+          >
+            查看更多图表
+          </button>
+          <div className="h-section-part2-title">云学院</div>
+          <div className="h-section-part2-subtitle">
+            多样化的在线知识，让学识技能更加精进
+          </div>
+          <div className="h-section-part2-college"></div>
+
+          <button
+            className="section-part2-viewmore-button"
+            onClick={() => this.goChart("cloudClassroom")}
+          >
+            查看更多视频
+          </button>
         </section>
+
+        <section className="h-section-part3">
+          <div className="section-part3-user-distribution"></div>
+          <div className="section-part3-user-login">
+            <div className="section-part3-login-txt">
+              立即注册,即可免费试用100+款专业小工具,开启您的绘图之旅！
+            </div>
+            <button className="section-part3-login-button">立即加入</button>
+          </div>
+        </section>
+
+        <footer className="h-footer-box">
+          <div className="h-footer-content">
+            <div className="h-footer-title">热门产品</div>
+            <ul>
+              <li>微生物多样性分析</li>
+              <li>真核有参转录组分析</li>
+              <li>BSA性状定位</li>
+              <li>单细胞浏览器</li>
+              <li>宏基因组分析</li>
+            </ul>
+          </div>
+
+          <div className="h-footer-content">
+            <div className="h-footer-title">热门图表</div>
+            <ul>
+              <li>关联热图</li>
+              <li>差异检验箱线图</li>
+              <li>RDA冗余分析</li>
+              <li>热图</li>
+              <li>柱状图</li>
+            </ul>
+          </div>
+
+          <div className="h-footer-content">
+            <div className="h-footer-title">关于我们</div>
+            <ul>
+              <li>基因云简介</li>
+              <li>使用指南</li>
+              <li>意见反馈</li>
+            </ul>
+          </div>
+
+          <div className="h-footer-content">
+            <div className="h-footer-title">友情链接</div>
+            <ul>
+              <li>派森诺生物</li>
+            </ul>
+          </div>
+
+          <div className="h-footer-content">
+            <div className="h-footer-title">联系我们</div>
+            <ul>
+              <li>联系电话:4009-202-898</li>
+              <li>联系邮箱:gc_support@personalbio.cn</li>
+            </ul>
+            <div className="h-footer-contact">
+              <div>
+                <div className="h-footer-contact-picture"></div>
+                <div className="h-footer-contact-name">基因云公众号</div>
+              </div>
+              <div>
+                <div className="h-footer-contact-picture"></div>
+                <div className="h-footer-contact-name">派森诺生物</div>
+              </div>
+            </div>
+          </div>
+        </footer>
+
+        <div className="home-bottom">
+          2019-{new Date().getFullYear()} 派森诺基因云 版权所有
+          <a href="https://beian.miit.gov.cn/#/Integrated/index">
+            沪ICP备16045426号-2
+          </a>
+          <a href="http://www.beian.gov.cn/portal/registerSystemInfo?spm=5176.12825654.7y9jhqsfz.111.3dbd2c4aAmpuAf&aly_as=HZpuohYS">
+            <img
+              src={require("./../image/police.png")}
+              style={{
+                width: 20,
+                marginLeft: 30,
+                marginRight: 5,
+                verticalAlign: "sub"
+              }}
+            />
+            网安备案号: 沪公网安备 31011802003940号
+          </a>
+        </div>
       </div>
     );
   }

@@ -193,7 +193,7 @@
 
   .h-section-part2 {
     width: 100%;
-    justify-content: space-between;
+    text-align: center;
 
     .h-section-part2-title {
       margin-top: 60px;
@@ -244,6 +244,19 @@
           color: rgba(29, 106, 242, 1);
           font-weight: bold;
         }
+
+        .checkedActive {
+          color: rgba(29, 106, 242, 1);
+          font-weight: bold;
+        }
+      }
+
+      .section-part2-analyse-details {
+        width: 785px;
+        height: 415px;
+        background: #FFFFFF;
+        border-radius: 8px;
+        margin: 24px;
       }
     }
 
@@ -252,95 +265,232 @@
       height: 500px;
       background: #F0F1F1;
       margin: 0 auto;
+      margin-bottom: 60px;
+    }
 
+    .h-section-part2-plots {
+      width: 1200px;
+      height: 560px;
+      background: #F3F4F4;
+      border-radius: 12px;
+      margin: 0 auto;
+      margin-bottom: 30px;
+    }
+
+    .h-section-part2-college {
+      width: 1200px;
+      height: 600px;
+      background: #F3F4F4;
+      margin: 0 auto;
+      margin-bottom: 30px;
+    }
+
+    .section-part2-viewmore-button {
+      width: 180px;
+      height: 48px;
+      background: #1D6AF2;
+      border: none;
+      border-radius: 8px;
+      font-size: 24px;
+      font-weight: 500;
+      color: #FFFFFF;
+      line-height: 36px;
+      cursor: pointer;
     }
   }
 
+  .h-section-part3 {
+    width: 100%;
+    text-align: center;
+    margin-top: 60px;
 
-
-  @media screen and (max-width: 1800px) {
-    .hc-one-analyze-transcriptome {
-
-      .hco-analyze-transcriptome-one,
-      .hco-analyze-transcriptome-two,
-      .hco-analyze-transcriptome-three {
-        width: 400px;
-      }
-
-      .hco-analyze-transcriptome-two {
-        margin-top: 37px;
-      }
-    }
-  }
-
-  @media screen and (max-width: 1441px) {
-
-    .hc-one-analyze-item1,
-    .hc-one-interactive-item1 {
-      width: 450px;
+    .section-part3-user-distribution {
+      height: 640px;
+      background: #F7F7F7;
     }
 
-    .hc-one-left-item1 {
-      font-size: 36px;
-      font-weight: bold;
+    .section-part3-user-login {
+      height: 180px;
+      background: #E6EDF7;
+      font-size: 18px;
+      color: rgba(0, 0, 0, 0.6);
+      line-height: 25px;
 
-      span:nth-child(1) {
-        color: #1D6AF2;
+      .section-part3-login-txt {
+        padding-top: 46px;
+        white-space: nowrap;
       }
 
-      span:nth-child(2) {
-        color: rgba(0, 0, 0, 0.6)
-      }
-    }
-  }
-
-  @media screen and (min-width: 1441px) and (max-width: 1600px) {
-
-    .hc-one-left-item1 {
-      font-size: 40px;
-      font-weight: bold;
-
-      span:nth-child(1) {
-        color: #1D6AF2;
-      }
-
-      span:nth-child(2) {
-        color: rgba(0, 0, 0, 0.6)
-      }
-    }
-
-
-  }
-
-  @media screen and (min-width: 1601px) and (max-width: 1768px) {
-
-    .hc-one-left-item1 {
-      font-size: 44px;
-      font-weight: bold;
-
-      span:nth-child(1) {
-        color: #1D6AF2;
-      }
-
-      span:nth-child(2) {
-        color: rgba(0, 0, 0, 0.6)
+      .section-part3-login-button {
+        width: 180px;
+        height: 42px;
+        margin-top: 20px;
+        background: #1D6AF2;
+        border: none;
+        border-radius: 8px;
+        font-size: 18px;
+        color: #FFFFFF;
+        line-height: 25px;
       }
     }
   }
 
-  @media screen and (min-width: 1769px) {
+  .h-footer-box {
+    width: 1200px;
+    margin: 0 auto;
+    margin-top: 60px;
+    display: flex;
+    border-bottom: 1px solid #CCCCCC;
 
-    .hc-one-left-item1 {
-      font-size: 48px;
-      font-weight: bold;
+    .h-footer-content {
+      margin-left: 135px;
+      margin-bottom: 40px;
 
-      span:nth-child(1) {
-        color: #1D6AF2;
+      .h-footer-title {
+        height: 22px;
+        font-size: 16px;
+        color: rgba(0, 0, 0, 0.8);
+        line-height: 22px;
+        margin-bottom: 12px;
       }
 
-      span:nth-child(2) {
-        color: rgba(0, 0, 0, 0.6)
+      ul {
+        margin-top: 12px;
+
+        li {
+          height: 20px;
+          font-size: 14px;
+          font-weight: 400;
+          color: rgba(0, 0, 0, 0.6);
+          line-height: 20px;
+          margin-bottom: 6px;
+        }
       }
+
+      .h-footer-contact {
+        margin-top: 12px;
+        display: flex;
+
+
+        .h-footer-contact-picture {
+          width: 80px;
+          height: 80px;
+          background: #FFFFFF;
+          border-radius: 5px;
+          border: 1px solid #CCCCCC;
+          margin-right: 30px;
+
+        }
+
+        .h-footer-contact-name {
+          height: 17px;
+          font-size: 12px;
+          font-weight: 400;
+          color: rgba(0, 0, 0, 0.6);
+          line-height: 17px;
+          padding-left: 7px;
+          padding-top: 10px;
+        }
+      }
+    }
+
+    .h-footer-content:nth-child(1) {
+      margin-left: 0;
+    }
+
+
+  }
+
+  .home-bottom {
+    text-align: center;
+    height: 60px;
+    line-height: 60px;
+    text-align: center;
+  }
+}
+
+@media screen and (max-width: 1800px) {
+  .hc-one-analyze-transcriptome {
+
+    .hco-analyze-transcriptome-one,
+    .hco-analyze-transcriptome-two,
+    .hco-analyze-transcriptome-three {
+      width: 400px;
+    }
+
+    .hco-analyze-transcriptome-two {
+      margin-top: 37px;
+    }
+  }
+}
+
+@media screen and (max-width: 1441px) {
+
+  .hc-one-analyze-item1,
+  .hc-one-interactive-item1 {
+    width: 450px;
+  }
+
+  .hc-one-left-item1 {
+    font-size: 36px;
+    font-weight: bold;
+
+    span:nth-child(1) {
+      color: #1D6AF2;
+    }
+
+    span:nth-child(2) {
+      color: rgba(0, 0, 0, 0.6)
+    }
+  }
+}
+
+@media screen and (min-width: 1441px) and (max-width: 1600px) {
+
+  .hc-one-left-item1 {
+    font-size: 40px;
+    font-weight: bold;
+
+    span:nth-child(1) {
+      color: #1D6AF2;
+    }
+
+    span:nth-child(2) {
+      color: rgba(0, 0, 0, 0.6)
+    }
+  }
+
+
+}
+
+@media screen and (min-width: 1601px) and (max-width: 1768px) {
+
+  .hc-one-left-item1 {
+    font-size: 44px;
+    font-weight: bold;
+
+    span:nth-child(1) {
+      color: #1D6AF2;
+    }
+
+    span:nth-child(2) {
+      color: rgba(0, 0, 0, 0.6)
+    }
+  }
+}
+
+@media screen and (min-width: 1769px) {
+
+  .hc-one-left-item1 {
+    font-size: 48px;
+    font-weight: bold;
+
+    span:nth-child(1) {
+      color: #1D6AF2;
+    }
+
+    span:nth-child(2) {
+      color: rgba(0, 0, 0, 0.6)
     }
   }
 }
