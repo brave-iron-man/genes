@@ -1,20 +1,16 @@
-/*
- * @Author: wangyao 
- * @Date: 2019-09-03 21:55:14 
- * @Last Modified by: wangyao
- * @Last Modified time: 2021-01-07 15:47:55
- */
-@import "../style/cloudPlotCommonImg.less";
 .project-detail {
   height: 100%;
   padding: 30px;
+
   .file-hover {
     cursor: pointer;
     font-family: Helvetica;
+
     &:hover {
       color: #1d6af2;
     }
   }
+
   // title
   .title {
     font-size: 16px;
@@ -22,33 +18,41 @@
     padding-bottom: 20px;
     border-bottom: 1px solid #ccc;
   }
+
   // center
   .center {
     display: flex;
     align-items: center;
     padding: 40px 0;
     border-bottom: 1px solid #eee;
+
     .center-img {
       width: 100px;
     }
+
     .center-item2 {
       margin-left: 30px;
       margin-right: 50px;
     }
+
     .id,
     .status {
       color: #666;
     }
+
     .id {
       font-size: 14px;
       font-family: Helvetica;
     }
+
     .status {
       font-size: 12px;
     }
+
     .status-item1 {
       margin-right: 10px;
     }
+
     .center-item3 {
       width: 109px;
       height: 32px;
@@ -61,6 +65,7 @@
       cursor: pointer;
       border: 1px solid rgba(83, 169, 255, 1);
     }
+
     .center-fail {
       color: #ccc;
       border-color: #ccc;
@@ -74,141 +79,7 @@
     background-position: center;
     background-size: cover;
   }
-  .cloud-cloud-img();
-  // .BoxPlot {
-  //   background: url(../image/chart_box.png) no-repeat center;
-  //   background-size: cover;
-  // }
-  // .HeatMap {
-  //   background: url(../image/chart_heat.png) no-repeat center;
-  //   background-size: cover;
-  // }
-  // .FlowerPlot {
-  //   background: url(../image/chart_flower.png) no-repeat center;
-  //   background-size: cover;
-  // }
-  // .TreePlot {
-  //   background: url(../image/chart_tree.png) no-repeat center;
-  //   background-size: cover;
-  // }
-  // .BarPlot {
-  //   background: url(../image/p_histogram.png) no-repeat center;
-  //   background-size: cover;
-  // }
-  // .PiePlot {
-  //   background: url(../image/Interactive_pie.png) no-repeat center;
-  //   background-size: cover;
-  // }
-  // .VennPlot {
-  //   background: url(../image/Interaction_venn.png) no-repeat center;
-  //   background-size: cover;
-  // }
-  // .NetWorkPlot {
-  //   background: url(../image/Interactive_network.png) no-repeat center;
-  //   background-size: cover;
-  // }
-  // .ChordPlot {
-  //   background: url(../image/Interactive_chords.png) no-repeat center;
-  //   background-size: cover;
-  // }
-  // .PCAPlot {
-  //   background: url(../image/chart_pca.png) no-repeat center;
-  //   background-size: cover;
-  // }
-  // .PCA3DPlot {
-  //   background: url(../image/chart_3dpca.png) no-repeat center;
-  //   background-size: cover;
-  // }
-  // .PieNetWorkPlot {
-  //   background: url(../image/chart_pienetwork.png) no-repeat center;
-  //   background-size: cover;
-  // }
-  // .MutuBoxPlot {
-  //   background: url(../image/Interactive_box.png) no-repeat center;
-  //   background-size: cover;
-  // }
-  // .NMDSPlot {
-  //   background: url(../image/chart_nmds.png) no-repeat center;
-  //   background-size: cover;
-  // }
-  // .AbundancePlot {
-  //   background: url(../image/chart_abundance.png) no-repeat center;
-  //   background-size: cover;
-  // }
-  // .ScatterPlot {
-  //   background: url(../image/chart_scatter.png) no-repeat center;
-  //   background-size: cover;
-  // }
-  // .InteAbundancePlot {
-  //   background: url(../image/chart_interact_abundance.png) no-repeat center;
-  //   background-size: cover;
-  // }
 
-  // .InteStripBarplot {
-  //   background: url(../image/chart_strip_barplot.png) no-repeat center;
-  //   background-size: cover;
-  // }
-  // .InteHeatMap {
-  //   background: url(../image/heat_map.png) no-repeat center;
-  //   background-size: cover;
-  // }
-  // .BoxPlot {
-  //   background: url(../image/project_box.png) no-repeat center;
-  // }
-  // .HeatMap {
-  //   background: url(../image/project_heat.png) no-repeat center;
-  // }
-  // .FlowerPlot {
-  //   background: url(../image/project_flower.png) no-repeat center;
-  // }
-  // .TreePlot {
-  //   background: url(../image/project_tree.png) no-repeat center;
-  // }
-  // .BarPlot {
-  //   background: url(../image/p_histogram.png) no-repeat center;
-  // }
-  // .PiePlot {
-  //   background: url(../image/Interactive_pie.png) no-repeat center;
-  // }
-  // .VennPlot {
-  //   background: url(../image/Interaction_venn.png) no-repeat center;
-  // }
-  // .NetWorkPlot {
-  //   background: url(../image/Interactive_network.png) no-repeat center;
-  // }
-  // .ChordPlot {
-  //   background: url(../image/Interactive_chords.png) no-repeat center;
-  // }
-  // .PCAPlot {
-  //   background: url(../image/project_pca.png) no-repeat center;
-  // }
-  // .PCA3DPlot {
-  //   background: url(../image/project_3dpca.png) no-repeat center;
-  // }
-  // .PieNetWorkPlot {
-  //   background: url(../image/project_pienetwork.png) no-repeat center;
-  // }
-  // .MutuBoxPlot {
-  //   background: url(../image/Interactive_box.png) no-repeat center;
-  // }
-  // .NMDSPlot {
-  //   background: url(../image/project_nmds.png) no-repeat center;
-  // }
-  // .AbundancePlot {
-  //   background: url(../image/project_abundance.png) no-repeat center;
-  // }
-  // .ScatterPlot {
-  //   background: url(../image/project_scatter.png) no-repeat center;
-  // }
-  // .InteAbundancePlot {
-  //   background: url(../image/project_interact_abundance.png) no-repeat center;
-  // }
-  // .InteStripBarplot {
-  //   background: url(../image/project_strip_barplot.png) no-repeat center;
-  // }
-  // .InteHeatMap {
-  //   background: url(../image/heat_map.png) no-repeat center;
-  // }
   .tab {
     display: inline-flex;
     margin-top: 20px;
@@ -216,25 +87,30 @@
     font-size: 14px;
     color: rgba(0, 0, 0, 0.4);
     border-bottom: 1px solid #ccc;
+
     div {
       height: 42px;
       line-height: 42px;
       cursor: pointer;
     }
+
     .active {
       font-size: 16px;
       color: #1d6af2;
       font-weight: bold;
       border-bottom: 2px solid #1d6af2;
     }
+
     .tab-item2 {
       margin: 0 50px;
     }
   }
+
   // 项目数据
   .data {
     .btn {
       display: flex;
+
       .btn-item1,
       .btn-item2,
       .btn-item3 {
@@ -250,6 +126,7 @@
         cursor: pointer;
         border: 1px solid #d7d8da;
       }
+
       .btn-item4 {
         display: flex;
         justify-content: center;
@@ -260,6 +137,7 @@
         font-size: 14px;
         color: #53a9ff;
         border: 1px solid #53a9ff;
+
         .folder {
           width: 16px;
           height: 15px;
@@ -267,6 +145,7 @@
           background: url("../image/project-folder_active.png");
         }
       }
+
       // div {
       //   display: flex;
       //   align-items: center;
@@ -287,44 +166,53 @@
           width: 100px;
           height: 36px;
         }
+
         span,
         i {
           color: #d7d8da;
         }
       }
+
       .btn-upload {
         .ant-upload {
           background: #53a9ff;
         }
+
         span,
         i {
           color: #f5f5f5;
         }
       }
+
       .delete,
       .download,
       .upload {
         display: inline-block;
         margin-right: 10px;
       }
+
       .delete {
         width: 14px;
         height: 16px;
         border: none;
         background: url(../image/delete_gray.png) no-repeat center;
       }
+
       .delete-active {
         background: url(../image/delete.png) no-repeat center;
       }
+
       .download {
         width: 13px;
         height: 15px;
         border: none;
         background: url(../image/download_project_gray.png) no-repeat center;
       }
+
       .download-active {
         background: url(../image/download_project.png) no-repeat center;
       }
+
       .upload {
         width: 13px;
         height: 16px;
@@ -347,6 +235,7 @@
 
   // 参数设置
   .set {
+
     // .set-item {
     //   margin-bottom: 10px;
     // }
@@ -357,18 +246,21 @@
       color: rgba(41, 36, 35, 1);
       margin-bottom: 20px;
     }
+
     .set-subtitle {
       display: flex;
       font-size: 14px;
       line-height: 20px;
       margin-bottom: 20px;
     }
+
     .set-subtitle-item1 {
       min-width: 115px;
       text-align: right;
       color: #292423;
       margin-right: 20px;
     }
+
     .set-subtitle-item2 {
       color: #838486;
     }
@@ -377,6 +269,7 @@
   // 日志信息
   .log {
     height: ~"calc(100% - 309px)";
+
     .log-nodata {
       display: flex;
       justify-content: center;
@@ -385,6 +278,7 @@
       text-align: center;
       background: #f2f2f2;
       border: 1px solid rgba(204, 204, 204, 1);
+
       div {
         margin-top: 21px;
         font-size: 14px;
@@ -398,11 +292,13 @@
     width: 150px;
     vertical-align: middle;
   }
+
   .add-check {
     margin-left: 5px;
     color: #18d181;
     cursor: pointer;
   }
+
   .add-close {
     margin-left: 5px;
     color: #ff5050;
