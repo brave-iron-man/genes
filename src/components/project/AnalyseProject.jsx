@@ -44,7 +44,7 @@ const shareColor = {
   分享中: "ongoing"
 };
 const paramsObj = {
-  ordinary: {
+  share: {
     data: "data",
     total: "total",
     order: "order",
@@ -56,7 +56,6 @@ const paramsObj = {
     checked: "checked",
     loading: "loading",
     pageSize: "pageSize",
-    searchStart: "searchStart",
     selectedRowKeys: "selectedRowKeys",
     apiSearch: api.com_search
   },
@@ -72,14 +71,8 @@ const paramsObj = {
     checked: "checkedIn",
     loading: "loadingIn",
     pageSize: "pageSizeIn",
-    searchStart: "searchStartIn",
     selectedRowKeys: "selectedRowKeysIn",
     apiSearch: api.inner_search
-  },
-  common: {
-    checked: "checkedShare",
-    data: "shareData",
-    selectedRowKeys: "selectedRowKeysShare"
   }
 };
 // 状态
@@ -244,7 +237,7 @@ const transformExcel = (params, filter, header) => {
 };
 const DelAllComponent = props => {
   let arr = [];
-  if (props.type === "common") {
+  if (props.type === "share") {
     arr = props.data.filter(item => item.shareState !== shareStatus.sharing);
   }
   return (
@@ -378,7 +371,7 @@ export default class AnalyseProject extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      tab: 1,
+      tab: "internal",
       selectedRowKeys: [], //keys
       selectedRowKeysIn: [],
       pageSize: 10, //每页10
@@ -398,20 +391,14 @@ export default class AnalyseProject extends Component {
       orderIn: "", //排序
       fieldIn: "", //哪个字段排序
       fields: "",
-      fieldsIn: "",
+      fieldsIn: "iproject_id",
       range: [],
       rangeIn: [],
       content: "",
       contentIn: "",
-      searchStart: false,
-      searchStartIn: false,
       modalVisible: false,
       shareUserErr: "",
       project_id: "",
-      shareData: [],
-      shareLoading: false,
-      checkedShare: false,
-      selectedRowKeysShare: [],
       nameType: "",
       originName: "",
       name_project_id: "",
@@ -420,20 +407,14 @@ export default class AnalyseProject extends Component {
   }
 
   componentDidMount() {
-    this.plotprojectFn({
-      type: "internal",
-      page: 1,
-      page_size: 10,
-      searchStart: false
-    });
-
+    this.plotprojectFn(this.getSearch());
     this.shareList();
   }
 
   // tab切换
-  tab = index => {
+  tab = tab => {
     this.setState({
-      tab: index
+      tab
     });
   };
 
@@ -543,10 +524,26 @@ export default class AnalyseProject extends Component {
     });
   };
 
+  // 获取列表请求参数
+  getSearch = () => {
+    const state = this.state;
+    const { tab } = this.state;
+    const search = {
+      type: tab,
+      range: state[paramsObj[tab].range],
+      fields: state[paramsObj[tab].fields],
+      content: state[paramsObj[tab].content],
+      page: state[paramsObj[tab].page],
+      page_size: state[paramsObj[tab].pageSize],
+      order_regulation: state[paramsObj[tab].order],
+      order_fileds: state[paramsObj[tab].field]
+    };
+
+    return search;
+  };
+
   editName = (type, value) => {
     const { tab, nameType, name_project_id } = this.state;
-    let selectType = tab ? "internal" : "ordinary";
-
     if (type === "cancel") {
       this.setState({
         nameVisisble: false
@@ -564,17 +561,7 @@ export default class AnalyseProject extends Component {
           if (nameType === "share") {
             this.shareList();
           } else {
-            this.plotprojectFn({
-              type: selectType,
-              range: this.state[paramsObj[selectType].range],
-              fields: this.state[paramsObj[selectType].fields],
-              content: this.state[paramsObj[selectType].content],
-              page: this.state[paramsObj[selectType].page],
-              page_size: this.state[paramsObj[selectType].pageSize],
-              order_regulation: this.state[paramsObj[selectType].order],
-              order_fileds: this.state[paramsObj[selectType].field],
-              searchStart: this.state[paramsObj[selectType].searchStart]
-            });
+            this.plotprojectFn(this.getSearch());
           }
         }
         message.success(data.message);
@@ -584,96 +571,83 @@ export default class AnalyseProject extends Component {
 
   // 导出全部
   exportAll = () => {
-    let type = this.state.tab ? "internal" : "ordinary";
+    const state = this.state;
+    const { tab } = this.state;
     this.plotprojectFn({
       page: 1,
-      type: type,
+      type: tab,
       download: "excel",
-      range: this.state[paramsObj[type].range],
-      fields: this.state[paramsObj[type].fields],
-      content: this.state[paramsObj[type].content],
-      page_size: this.state[paramsObj[type].total],
-      searchStart: this.state[paramsObj[type].searchStart]
+      range: state[paramsObj[tab].range],
+      fields: state[paramsObj[tab].fields],
+      content: state[paramsObj[tab].content],
+      page_size: state[paramsObj[tab].total]
     });
   };
 
   // 选择select
   selectChange = value => {
-    let type = this.state.tab ? "internal" : "ordinary";
+    const { tab } = this.state;
     this.setState({
-      [paramsObj[type].fields]: value
+      [paramsObj[tab].fields]: value
     });
   };
 
   // 搜索按钮
   inputSearch = () => {
-    let type = this.state.tab ? "internal" : "ordinary";
-    let obj = {
-      range: this.state[paramsObj[type].range],
-      fields: this.state[paramsObj[type].fields],
-      content: this.state[paramsObj[type].content],
-      order_fileds: this.state[paramsObj[type].field],
-      order_regulation: this.state[paramsObj[type].order]
-    };
-    if (obj.range[0] && obj.fields && obj.content) {
-      this.plotprojectFn({
-        ...obj,
-        page: 1,
-        page_size: 10,
-        type: type,
-        searchStart: true
-      });
-      this.setState({
-        [paramsObj[type].page]: 1,
-        [paramsObj[type].pageSize]: 10,
-        [paramsObj[type].searchStart]: true
-      });
-    }
+    const { tab } = this.state;
+    this.setState(
+      {
+        [paramsObj[tab].page]: 1,
+        [paramsObj[tab].pageSize]: 10
+      },
+      () => {
+        this.plotprojectFn(this.getSearch());
+      }
+    );
   };
 
   // 搜索
   searchChange = e => {
-    let type = this.state.tab ? "internal" : "ordinary";
-    this.setState({
-      [paramsObj[type].content]: e.target.value.replace(/\s/g, "")
-    });
+    let value = e.target.value;
+    const { tab } = this.state;
+    this.setState(
+      {
+        [paramsObj[tab].page]: 1,
+        [paramsObj[tab].pageSize]: 10,
+        [paramsObj[tab].content]: value.replace(/\s/g, "")
+      },
+      () => {
+        if (!value) {
+          this.plotprojectFn(this.getSearch());
+        }
+      }
+    );
   };
 
   // 时间选择
   rangeChange = (dates, dateStrings) => {
-    let type = this.state.tab ? "internal" : "ordinary";
-    let obj = {
-      type: type,
-      page: 1,
-      page_size: 10,
-      range: dateStrings,
-      searchStart:
-        dateStrings[0] &&
-        !(
-          this.state[paramsObj[type].content] &&
-          this.state[paramsObj[type].fields]
-        )
-          ? true
-          : false,
-      order_fileds: this.state[paramsObj[type].field],
-      order_regulation: this.state[paramsObj[type].order]
-    };
+    let state = this.state;
+    const { tab } = this.state;
     let optional = {
-      [paramsObj[type].range]: obj.range,
-      [paramsObj[type].searchStart]: obj.searchStart
+      [paramsObj[tab].page]: 1,
+      [paramsObj[tab].pageSize]: 10,
+      [paramsObj[tab].range]: dateStrings
     };
-    if (!dateStrings[0] || obj.searchStart) {
-      optional[paramsObj[type].page] = 1;
-      optional[paramsObj[type].pageSize] = 10;
-      this.plotprojectFn(obj);
-    }
 
-    this.setState({
-      ...optional
-    });
+    this.setState(
+      {
+        ...optional
+      },
+      () => {
+        if (!dateStrings[0]) {
+          this.plotprojectFn(this.getSearch());
+        }
+      }
+    );
   };
   // 绘图项目
   plotprojectFn = params => {
+    let state = this.state;
     let {
       range,
       fields,
@@ -682,18 +656,18 @@ export default class AnalyseProject extends Component {
       page_size,
       order_regulation,
       order_fileds,
-      searchStart,
       type,
       download
     } = params;
+    if (!download && state[paramsObj[type].loading]) return;
     this.setState({
       [paramsObj[type].loading]: download ? false : true
     });
     let query = "";
-    if (searchStart && range && range[0]) {
+    if (range && range[0]) {
       query += `start_time=${range[0]}&end_time=${range[1]}&`;
     }
-    if (searchStart && range && range[0] && fields && content) {
+    if (fields && content) {
       query += `fields=${fields}&content=${content}&`;
     }
     if (page) {
@@ -717,8 +691,8 @@ export default class AnalyseProject extends Component {
             });
           });
           let obj = {
-            filter: type === "ordinary" ? sheetFilter : sheetFilterIn,
-            header: type === "ordinary" ? sheetHeader : sheetHeaderIn
+            filter: type === "share" ? sheetFilter : sheetFilterIn,
+            header: type === "share" ? sheetHeader : sheetHeaderIn
           };
           transformExcel(arr, obj.filter, obj.header);
         } else {
@@ -740,115 +714,74 @@ export default class AnalyseProject extends Component {
 
   // 排序
   handleTableChange = (pagination, filters, sorter, type) => {
-    let params = {
-      order_regulation: sorter.order
-        ? sorter.order === "descend"
-          ? "desc"
-          : "asc"
-        : "",
-      order_fileds: sorter.field,
-      page: pagination.current,
-      range: this.state[paramsObj[type].range],
-      fields: this.state[paramsObj[type].fields],
-      content: this.state[paramsObj[type].content],
-      page_size: pagination.pageSize,
-      searchStart: this.state[paramsObj[type].searchStart]
-    };
-
-    this.setState({
-      [paramsObj[type].order]: params.order_regulation,
-      [paramsObj[type].field]: sorter.field,
-      [paramsObj[type].page]: pagination.current,
-      [paramsObj[type].pageSize]: pagination.pageSize
-    });
-    this.plotprojectFn({ ...params, type: type });
+    const order = sorter.order
+      ? sorter.order === "descend"
+        ? "desc"
+        : "asc"
+      : "";
+    this.setState(
+      {
+        [paramsObj[type].order]: order,
+        [paramsObj[type].field]: sorter.field,
+        [paramsObj[type].page]: pagination.current,
+        [paramsObj[type].pageSize]: pagination.pageSize
+      },
+      () => {
+        this.plotprojectFn(this.getSearch());
+      }
+    );
   };
 
   // 选中checkbox
   checkedFn = (e, type) => {
     let obj = {};
-    if (type === "common") {
-      let arr = this.state[paramsObj[type].data].filter(
+    let state = this.state;
+    let checked = e.target.checked;
+    if (type === "share") {
+      let arr = state[paramsObj[type].data].filter(
         item => item.shareState !== shareStatus.sharing
       );
       obj = {
-        [paramsObj[type].selectedRowKeys]: e.target.checked
+        [paramsObj[type].selectedRowKeys]: checked
           ? arr.map(item => item.key)
           : []
       };
     } else {
       obj = {
-        [paramsObj[type].selectedRowKeys]: e.target.checked
-          ? this.state[paramsObj[type].data].map(item => item.key)
+        [paramsObj[type].selectedRowKeys]: checked
+          ? state[paramsObj[type].data].map(item => item.key)
           : []
       };
     }
     this.setState({
       ...obj,
-      [paramsObj[type].checked]: e.target.checked
+      [paramsObj[type].checked]: checked
     });
   };
 
   // 删除项目
   delete = type => {
-    if (!this.state[paramsObj[type].selectedRowKeys].length) return;
+    let state = this.state;
+    if (!state[paramsObj[type].selectedRowKeys].length) return;
     this.setState({
       [paramsObj[type].loading]: true
     });
     let params = {
-      del_project_id_list: this.state[paramsObj[type].selectedRowKeys]
+      del_project_id_list: state[paramsObj[type].selectedRowKeys]
     };
-    handleFetchPatch(api.delanalyproject, params).then(res => {
-      if (res.data.code === 2000) {
-        this.plotprojectFn({
-          type: type,
-          order_regulation: this.state[paramsObj[type].order],
-          order_fileds: this.state[paramsObj[type].field],
-          page: this.state[paramsObj[type].page],
-          page_size: this.state[paramsObj[type].pageSize],
-          searchStart: this.state[paramsObj[type].searchStart],
-          range: this.state[paramsObj[type].range],
-          fields: this.state[paramsObj[type].fields],
-          content: this.state[paramsObj[type].content]
-        });
-      } else {
-        message.error("删除失败");
-        this.setState({
+    handleFetchPatch(api.delanalyproject, params).then(({ data }) => {
+      this.setState(
+        {
           [paramsObj[type].loading]: false
-        });
-      }
-    });
-  };
-
-  // 单元格事件
-  rowCell = (val, index, type) => {
-    if (
-      (type === "common" ||
-        type === "com_transcriptome" ||
-        type === "com_bsaAnalysis" ||
-        type === "com_metagenome" ||
-        type === "com_scAnalysis") &&
-      val.share_state !== "分享成功"
-    ) {
-      message.error(`${val.share_state}不能进入！`);
-      return;
-    }
-    history.push({
-      pathname: "/project/projectList/detail",
-      state: {
-        type,
-        project_id: val.analysis_project_id,
-        dataSource: val.analysis_project_datasource,
-        project_state:
-          type === "common" ||
-          type === "com_transcriptome" ||
-          type === "com_bsaAnalysis" ||
-          type === "com_metagenome" ||
-          type === "com_scAnalysis"
-            ? "successed"
-            : status(val.analysis_project_state).alias,
-        img: val.analysis_project_class.applysis_apply_pngpath
-      }
+        },
+        () => {
+          if (data.code === 2000) {
+            this.plotprojectFn(this.getSearch());
+          } else {
+            message.error(data.message);
+          }
+        }
+      );
     });
   };
 
@@ -869,15 +802,15 @@ export default class AnalyseProject extends Component {
 
   // 删除共享
   shareDel = (type, arr) => {
-    const { selectedRowKeysShare } = this.state;
+    const { selectedRowKeys } = this.state;
     handleFetchPatch(api.del_share, {
-      del_list: type === "single" ? arr : selectedRowKeysShare
+      del_list: type === "single" ? arr : selectedRowKeys
     }).then(({ data }) => {
       if (data.code === 2000) {
         this.shareList();
         this.setState({
-          checkedShare: false,
-          selectedRowKeysShare: []
+          checked: false,
+          selectedRowKeys: []
         });
       } else {
         message.error(data.message);
@@ -886,11 +819,11 @@ export default class AnalyseProject extends Component {
   };
 
   // 处理分享列表数据
-  processShareData = data => {
-    let shareData = [];
-    data.forEach(item => {
+  processShareData = arr => {
+    let data = [];
+    arr.forEach(item => {
       let analysis_apply_name = item.analysis_project_class.analysis_apply_name;
-      shareData.push({
+      data.push({
         key: item.analysis_project_id,
         analysis_project_id: (
           <a
@@ -951,14 +884,14 @@ export default class AnalyseProject extends Component {
       });
     });
     this.setState({
-      shareData,
-      shareLoading: false
+      data,
+      loading: false
     });
   };
   // 用户共享项目列表
   shareList = () => {
     this.setState({
-      shareLoading: true
+      loading: true
     });
     handleFetchGet(api.share_list)
       .then(({ data }) => {
@@ -966,23 +899,15 @@ export default class AnalyseProject extends Component {
       })
       .catch(() => {
         this.setState({
-          shareLoading: false
+          loading: false
         });
       });
   };
 
   render() {
-    const {
-      modalVisible,
-      project_id,
-      shareData,
-      shareLoading,
-      originName,
-      nameVisisble,
-      selectedRowKeysShare
-    } = this.state;
+    const { tab, modalVisible, project_id, originName, nameVisisble } =
+      this.state;
     // 设置rowSelection
-
     const rowSelectionIn = {
       onChange: (selectedRowKeys, selectedRows) =>
         this.onSelectChange(selectedRowKeys, selectedRows, "internal"),
@@ -990,12 +915,12 @@ export default class AnalyseProject extends Component {
     };
     const rowSelectionShare = {
       onChange: (selectedRowKeys, selectedRows) =>
-        this.onSelectChange(selectedRowKeys, selectedRows, "common"),
+        this.onSelectChange(selectedRowKeys, selectedRows, "share"),
       getCheckboxProps: record => ({
         disabled: record.shareState === shareStatus.sharing,
         shareState: record.share_state
       }),
-      selectedRowKeys: this.state.selectedRowKeysShare
+      selectedRowKeys: this.state.selectedRowKeys
     };
     return (
       <div className="analyse-project item-wrap-common analyse-project-table">
@@ -1010,17 +935,17 @@ export default class AnalyseProject extends Component {
           <ul className="content-user">
             <li
               className={`content-user-item2${
-                this.state.tab ? " content-user-active" : ""
+                tab === "internal" ? " content-user-active" : ""
               }`}
-              onClick={() => this.tab(1)}
+              onClick={() => this.tab("internal")}
             >
               派森诺项目
             </li>
             <li
               className={`content-user-item1 ${
-                this.state.tab ? "" : " content-user-active"
+                tab === "internal" ? "" : " content-user-active"
               }`}
-              onClick={() => this.tab(0)}
+              onClick={() => this.tab("share")}
             >
               共享项目
             </li>
@@ -1033,7 +958,7 @@ export default class AnalyseProject extends Component {
               paddingLeft: 12
             }}
           >
-            <div className={`${this.state.tab ? "" : "hide"}`}>
+            <div className={`${tab === "internal" ? "" : "hide"}`}>
               <FilterComponent
                 {...{
                   exportAll: this.exportAll,
@@ -1050,7 +975,7 @@ export default class AnalyseProject extends Component {
               />
             </div>
           </div>
-          <div className={`content-table${this.state.tab ? "" : " hide"}`}>
+          <div className={`content-table${tab === "internal" ? "" : " hide"}`}>
             <TableComponent
               {...{
                 rowSelection: rowSelectionIn,
@@ -1067,44 +992,44 @@ export default class AnalyseProject extends Component {
               }}
             />
           </div>
-          <div className={`content-table${this.state.tab ? " hide" : ""}`}>
+          <div className={`content-table${tab === "internal" ? " hide" : ""}`}>
             <Table
+              pagination={false}
               scroll={{ x: "100%" }}
               columns={shareColumns}
-              dataSource={shareData}
-              loading={shareLoading}
-              pagination={false}
+              dataSource={this.state.data}
+              loading={this.state.loading}
               rowSelection={rowSelectionShare}
             />
             <div style={{ marginTop: 70, marginLeft: -9 }}>
               <DelAllComponent
                 {...{
-                  data: shareData,
-                  selectedRowKeys: selectedRowKeysShare,
-                  type: "common",
-                  checkedFn: this.checkedFn,
-                  checked: this.state.checkedShare,
-                  delete: this.shareDel
+                  type: "share",
+                  data: this.state.data,
+                  checked: this.state.checked,
+                  selectedRowKeys: this.state.selectedRowKeys,
+                  delete: this.shareDel,
+                  checkedFn: this.checkedFn
                 }}
               />
             </div>
-            {modalVisible ? (
-              <ShareProject
-                id={project_id}
-                visible={modalVisible}
-                sureCancel={this.sureCancel}
-                {...this.props}
-              />
-            ) : null}
-            {nameVisisble ? (
-              <EditProjectName
-                value={originName}
-                callback={this.editName}
-                originDisabled={true}
-              />
-            ) : null}
           </div>
         </div>
+        {modalVisible ? (
+          <ShareProject
+            id={project_id}
+            visible={modalVisible}
+            sureCancel={this.sureCancel}
+            {...this.props}
+          />
+        ) : null}
+        {nameVisisble ? (
+          <EditProjectName
+            value={originName}
+            callback={this.editName}
+            originDisabled={true}
+          />
+        ) : null}
       </div>
     );
   }

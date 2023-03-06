@@ -43,13 +43,13 @@ class LeftNav extends Component {
       props.props.location.pathname.split("/")[
         props.props.location.pathname.split("/").length - 1
       ];
-    props.data.forEach((item) => {
+    props.data.forEach(item => {
       if (keys == item.plot_en_name) {
         open = item.tool_type;
       }
     });
     if (open === "undefiend") {
-      defaultOpenKeys = ["chartOverview"];
+      defaultOpenKeys = ["ChartOverview"];
     } else {
       defaultOpenKeys = [open];
     }
@@ -93,13 +93,13 @@ class LeftNav extends Component {
       props.props.location.pathname.split("/")[
         props.props.location.pathname.split("/").length - 1
       ];
-    if (path_key == "chartOverview") {
+    if (path_key == "ChartOverview") {
       this.setState({
         openKeysArr: []
       });
     } else {
       let open = "";
-      chartArr.forEach((item) => {
+      chartArr.forEach(item => {
         if (item.plot_en_name == path_key) {
           open = item.tool_type;
         }
@@ -113,16 +113,16 @@ class LeftNav extends Component {
   getTool = () => {
     const chartArr = this.state.chartArr;
     let routerContainer = [];
-    menuOrder.forEach((item) => {
+    menuOrder.forEach(item => {
       let obj = {};
       obj.key = item;
       obj.name = item;
       obj.icon = "";
       routerContainer.push(obj);
     });
-    routerContainer.forEach((item) => {
+    routerContainer.forEach(item => {
       item.childRoutes = [];
-      chartArr.forEach((data) => {
+      chartArr.forEach(data => {
         let obj = {};
         obj.key = data.plot_en_name;
         obj.name = data.plot_name;
@@ -134,14 +134,14 @@ class LeftNav extends Component {
       });
     });
     routerContainer.unshift({
-      key: "chartOverview",
+      key: "ChartOverview",
       name: "图表总览",
       icon: "icon-chart"
     });
-    routerContainer.forEach((item) => {
+    routerContainer.forEach(item => {
       if (item.childRoutes) {
         let arr = [];
-        item.childRoutes.forEach((data) => {
+        item.childRoutes.forEach(data => {
           arr.push(data.name);
         });
         item.arr = arr;
@@ -150,14 +150,14 @@ class LeftNav extends Component {
         });
       }
     });
-    routerContainer.forEach((item) => {
+    routerContainer.forEach(item => {
       if (item.childRoutes) {
-        item.childRoutes.forEach((data) => {
+        item.childRoutes.forEach(data => {
           data.index = item.arr.indexOf(data.name);
         });
       }
     });
-    routerContainer.forEach((item) => {
+    routerContainer.forEach(item => {
       if (item.childRoutes) {
         item.childRoutes.sort((prev, next) => {
           return prev.index - next.index;
@@ -169,7 +169,7 @@ class LeftNav extends Component {
     });
   };
 
-  openChange = (arr) => {
+  openChange = arr => {
     let new_arr = [arr[arr.length - 1]];
     this.setState({
       openKeysArr: new_arr
@@ -190,7 +190,7 @@ class LeftNav extends Component {
           openKeys={this.state.openKeysArr}
           onOpenChange={this.openChange}
         >
-          {this.state.routerContainer.map((val) =>
+          {this.state.routerContainer.map(val =>
             !val.childRoutes ? (
               <Menu.Item key={val.key}>
                 <div style={{ marginLeft: -4 }}>
@@ -249,7 +249,7 @@ class LeftNav extends Component {
                 }
                 inlineCollapsed={true}
               >
-                {val.childRoutes.map((value) => (
+                {val.childRoutes.map(value => (
                   <Menu.Item key={value.key} style={{ paddingLeft: "40px" }}>
                     <div className={`sub-menu-item`}>
                       <Link

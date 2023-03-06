@@ -1,8 +1,8 @@
-@import "../style/cloudPlotCommonImg.less";
 // 单个视频列表样式
 .single-video-component-style {
   display: flex;
   flex-wrap: wrap;
+
   .sv-component-style-li {
     width: 285px;
     height: 240px;
@@ -13,25 +13,31 @@
     margin-bottom: 20px;
     box-shadow: 0px 0px 10px 6px rgba(51, 62, 73, 0.1);
   }
+
   .sv-component-style-li:nth-child(4n) {
     margin-right: 0;
   }
+
   .svc-style-li-type {
     position: relative;
     height: 140px;
     cursor: pointer;
+
     &:hover {
       .svcs-li-type-mask {
         display: block;
       }
+
       .svcs-li-type-gradient {
         display: block;
       }
+
       .svcs-li-type-img {
         filter: contrast(1.2) saturate(1.1);
       }
     }
   }
+
   .svcs-li-type-mask {
     display: none;
     position: absolute;
@@ -42,10 +48,12 @@
     border-radius: 4px 4px 0 0;
     background: rgba(0, 0, 0, 0.2);
   }
+
   .svcs-li-type-gradient {
     display: none;
     // background: rgba(0, 0, 0, 0.2);
   }
+
   .svcs-li-type-img,
   .svcs-li-type-gradient {
     width: 285px;
@@ -53,25 +61,30 @@
     // width: 266px;
     // height: 140px;
   }
+
   .svcs-li-type-img {
     display: block;
     border-radius: 4px 4px 0 0;
     border-bottom: 1px solid rgba(204, 204, 204, 0.5);
   }
+
   .svcs-li-type-star,
   .svcs-li-type-gradient {
     position: absolute;
     left: 0;
     top: 0;
   }
+
   .svcs-li-type-star {
     padding: 7px 14px;
     background: rgba(83, 169, 255, 1);
     border-radius: 2px 0px 0px 0px;
   }
+
   .svcsl-type-star-icon {
     color: #ffc528;
   }
+
   .svcsl-type-star-txt {
     vertical-align: middle;
     font-size: 14px;
@@ -80,6 +93,7 @@
     color: #fff;
     margin-left: 5px;
   }
+
   .clbtcl-type-gradient {
     background: rgba(59, 60, 62, 0.25);
     border-radius: 2px 2px 0px 0px;
@@ -89,6 +103,7 @@
     //   rgba(29, 86, 242, 0.7) 100%
     // );
   }
+
   .svcsl-type-gradient-icon {
     // width: 45px;
     font-size: 45px;
@@ -101,6 +116,7 @@
     font-family: Helvetica;
     color: rgba(255, 255, 255, 1);
   }
+
   .svc-style-li-title {
     max-width: 240px;
     overflow: hidden;
@@ -113,22 +129,26 @@
     color: rgba(0, 0, 0, 0.8);
     line-height: 20px;
     cursor: pointer;
+
     &:hover {
       color: #1d6af2;
     }
   }
+
   .svc-style-li-condition {
     display: flex;
     justify-content: space-between;
     align-items: center;
     padding: 0 20px;
   }
+
   .svcs-li-condition-item1 {
     font-size: 14px;
     font-family: "PingFang";
     font-weight: 500;
     color: rgba(0, 0, 0, 0.6);
   }
+
   .svcs-li-condition-item2 {
     font-size: 12px;
     font-family: "PingFang";
@@ -148,6 +168,7 @@
 // 视频一级筛选样式
 .condition-component-style {
   display: flex;
+
   .condition-component-style-title {
     line-height: 28px;
     font-size: 14px;
@@ -155,11 +176,13 @@
     color: rgba(0, 0, 0, 0.6);
     white-space: nowrap;
   }
+
   .cc-style-title-type {
     display: flex;
     flex-wrap: wrap;
     margin-left: 15px;
   }
+
   .ccs-title-type-li {
     padding: 0 25px;
     // margin-left: 5px;
@@ -171,9 +194,11 @@
     color: rgba(0, 0, 0, 0.6);
     cursor: pointer;
   }
+
   .ccs-title-type-li:nth-child(1) {
     margin-right: 0;
   }
+
   .ccst-type-li-active {
     font-weight: bold;
     color: #fff;
@@ -187,16 +212,19 @@
   display: flex;
   align-items: center;
   margin-bottom: 24px;
+
   .ss-component-style-li {
     margin-right: 40px;
     cursor: pointer;
   }
+
   .ssc-style-li-txt {
     margin-left: 5px;
     font-size: 16px;
     font-family: "PingFang";
     color: rgba(0, 0, 0, 0.6);
   }
+
   .sscs-li-txt-active {
     font-weight: bold;
     color: #1d6af2;
@@ -206,10 +234,12 @@
 // 视频无数据样式
 .video-nodata-component-style {
   text-align: center;
+
   .vn-component-style-img {
     display: block;
     margin-bottom: 26px;
   }
+
   .vn-component-style-txt {
     font-size: 14px;
     font-family: "PingFang";
@@ -227,12 +257,14 @@
     display: flex;
     align-items: center;
   }
+
   .tim-style-txt {
     font-size: 18px;
     font-family: "PingFang";
     font-weight: 800;
     color: rgba(0, 0, 0, 0.8);
   }
+
   .ti-more-style-right {
     font-size: 14px;
     color: #999;
@@ -249,12 +281,14 @@
   align-items: center;
   margin-top: 40px;
   margin-bottom: 20px;
+
   .vs-component-style-title {
     font-size: 20px;
     font-family: "PingFang";
     font-weight: bold;
     color: rgba(0, 0, 0, 0.6);
   }
+
   .vs-component-style-input {
     width: 240px;
     height: 40px;
@@ -277,25 +311,31 @@
     transition: border 0.5s;
     box-shadow: 0px 3px 6px rgba(29, 106, 242, 0.1);
   }
+
   li:nth-child(4n) {
     margin-right: 0;
   }
+
   li:hover {
     border-color: #1d6af2;
   }
+
   @media screen and (max-width: 1700px) {
     .title-margin {
       margin-right: 70px;
     }
+
     li {
       width: 31.2%;
       min-width: 300px;
       // margin-right: 1.9%;
       // margin-bottom: 1.9%;
     }
+
     li:nth-child(4n) {
       margin-right: 1.9%;
     }
+
     li:nth-child(3n) {
       margin-right: 0;
     }
@@ -306,21 +346,25 @@
     height: 100%;
     align-items: center;
   }
+
   .left {
     width: 29.6%;
   }
+
   .left-item {
     width: 70px;
     height: 80px;
     margin: 0 auto;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
     // margin-left: ~"calc((100% - 70px) * 0.6) ";
   }
-
-  .cloud-cloud-img();
 
   .right {
     width: 67.7%;
   }
+
   .right-item1 {
     margin-bottom: 10px;
     font-size: 14px;
@@ -338,36 +382,44 @@
     font-weight: normal;
     font-family: "PingFang";
   }
+
   .right-item2 {
     font-size: 12px;
     font-family: "PingFang";
     line-height: 17px;
     color: rgba(131, 132, 134, 0.8);
   }
+
   .right-item3 {
     margin-top: 5px;
   }
+
   .right-item3,
   .right-item3-use,
   .right-item3-thumbs {
     display: flex;
     align-items: flex-end;
   }
+
   .right-item3-use,
   .right-item3-thumbs {
     font-size: 14px;
     font-family: "PingFang";
     color: rgba(0, 0, 0, 0.25);
   }
+
   .right-item3-use-active {
     color: #53a9ff;
   }
+
   .right-item3-thumbs {
     margin-left: 15px;
   }
+
   .right-item3-thumbs-active {
     color: #ff8331;
   }
+
   .ri-use-txt,
   .ri-thumbs-txt {
     margin-left: 5px;
@@ -384,14 +436,17 @@
   // height: calc(100% - 268px);
   height: 100%;
   text-align: center;
+
   .cod-inner-img {
     width: 200px;
   }
+
   .cod-innner-txt {
     margin-top: 20px;
     font-size: 16px;
     font-family: "PingFang";
     color: rgba(0, 0, 0, 0.4);
+
     span {
       cursor: pointer;
       color: #53a9ff;

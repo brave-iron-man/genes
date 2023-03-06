@@ -5,21 +5,22 @@ import api from "../../fetch/fetch";
 import { handleFetchGet } from "../../request/request";
 import BreadcrumbOwn from "../common/BreadcrumbOwn";
 import { IconFontSymbol } from "../common/IconFontComponent";
+import { getToolIconUrl } from "@util/commonMethod";
 import "../../style/overviewInfo";
 const { TabPane } = Tabs;
 const breadcrumb = ["项目中心", "项目概况"];
 const plotAnalysis = [
   {
     name: "plotProcess",
-    api: api.plotprocess,
+    api: api.plotprocess
   },
   {
     name: "analysisProcess",
-    api: api.process,
-  },
+    api: api.process
+  }
 ];
 // 状态转换
-const stateTranform = (state) => {
+const stateTranform = state => {
   let status;
   if (state === "待运行") {
     status = "waiting";
@@ -44,18 +45,18 @@ const judgeProcess = (type, state) => {
         success: {
           class: " pplbpf-txt-success",
           icon: "icon-success",
-          txt: "完成",
+          txt: "完成"
         },
         analysis: {
           class: "",
           icon: "icon-g_analyzing",
-          txt: "分析",
+          txt: "分析"
         },
         fund: {
           class: "",
           icon: "icon-g_form",
-          txt: "创建",
-        },
+          txt: "创建"
+        }
       };
       break;
     case "failed":
@@ -63,18 +64,18 @@ const judgeProcess = (type, state) => {
         success: {
           class: " pplbpf-txt-fail",
           icon: "icon-fail",
-          txt: "失败",
+          txt: "失败"
         },
         analysis: {
           class: "",
           icon: "icon-g_analyzing",
-          txt: "分析",
+          txt: "分析"
         },
         fund: {
           class: "",
           icon: "icon-g_form",
-          txt: "创建",
-        },
+          txt: "创建"
+        }
       };
       break;
     case "ongoing":
@@ -82,18 +83,18 @@ const judgeProcess = (type, state) => {
         success: {
           class: "",
           icon: "icon-g_undone",
-          txt: "未完成",
+          txt: "未完成"
         },
         analysis: {
           class: " applbpa-box-txting",
           icon: "icon-analyzing",
-          txt: "分析中",
+          txt: "分析中"
         },
         fund: {
           class: "",
           icon: "icon-g_form",
-          txt: "创建",
-        },
+          txt: "创建"
+        }
       };
       break;
     case "waiting":
@@ -101,18 +102,18 @@ const judgeProcess = (type, state) => {
         success: {
           class: "",
           icon: "icon-g_undone",
-          txt: "未完成",
+          txt: "未完成"
         },
         analysis: {
           class: "",
           icon: "icon-g_analyzing",
-          txt: "分析",
+          txt: "分析"
         },
         fund: {
           class: " pplbp-fund-txting",
           icon: "icon-g_form",
-          txt: "创建",
-        },
+          txt: "创建"
+        }
       };
       break;
   }
@@ -120,7 +121,7 @@ const judgeProcess = (type, state) => {
 };
 
 // 转为技术状态
-const supportState = (state) => {
+const supportState = state => {
   let obj = {};
   if (state === "待运行") {
     obj.status = "待拷贝";
@@ -134,12 +135,12 @@ const supportState = (state) => {
   return obj;
 };
 
-const Process = (props) => {
+const Process = props => {
   return (
     <Fragment>
       <ul className="plot-project clear">
         {props.arr.length &&
-          props.arr.map((val) => {
+          props.arr.map(val => {
             let state = val.plot_project_state
               ? val.plot_project_state
               : val.analysis_project_state;
@@ -163,16 +164,9 @@ const Process = (props) => {
                 </div>
                 <div className="pp-li-block">
                   <div className="ppl-block-img">
-                    <div
-                      className={`pplb-img-item ${
-                        val.icon_type ? val.icon_type : " hide"
-                      }`}
-                    ></div>
                     <img
-                      src={val.icon}
-                      className={`pplb-img-analysis${
-                        val.icon_type ? " hide" : ""
-                      }`}
+                      className="pplb-img-analysis"
+                      src={getToolIconUrl(val.icon_type || val.icon)}
                     />
                   </div>
                   <div className="ppl-block-content">
@@ -207,7 +201,7 @@ const Process = (props) => {
                               fontSize: 20,
                               background: "#fff",
                               marginLeft: "auto",
-                              marginRight: "auto",
+                              marginRight: "auto"
                             }}
                           />
                           <div
@@ -230,7 +224,7 @@ const Process = (props) => {
                               fontSize: 20,
                               background: "#fff",
                               marginLeft: "auto",
-                              marginRight: "auto",
+                              marginRight: "auto"
                             }}
                           />
                           <div
@@ -253,7 +247,7 @@ const Process = (props) => {
                               fontSize: 20,
                               background: "#fff",
                               marginLeft: "auto",
-                              marginRight: "auto",
+                              marginRight: "auto"
                             }}
                           />
                           <div
@@ -281,26 +275,26 @@ export default class ProjectOverview extends Component {
     tab: "1",
     plotBool: true,
     plotProcess: [],
-    analysisProcess: [],
+    analysisProcess: []
   };
   componentDidMount() {
-    plotAnalysis.forEach((item) => {
+    plotAnalysis.forEach(item => {
       this.projectProcessFn(item);
     });
   }
   // 获取数据
-  projectProcessFn = (obj) => {
-    handleFetchGet(obj.api).then((res) => {
+  projectProcessFn = obj => {
+    handleFetchGet(obj.api).then(res => {
       if (res.data.code === 2000) {
         let plotObj =
           obj.name === "plotProcess"
             ? {
-                plotBool: res.data && res.data.data_list.length ? true : false,
+                plotBool: res.data && res.data.data_list.length ? true : false
               }
             : {};
         this.setState({
           ...plotObj,
-          [obj.name]: res.data.data_list,
+          [obj.name]: res.data.data_list
         });
       }
     });
@@ -311,12 +305,12 @@ export default class ProjectOverview extends Component {
     let params;
     if (type === "plot") {
       params = {
-        en_name: val.icon_type,
+        en_name: val.icon_type
       };
     } else {
       params = {
         dataSource: val.datasource,
-        img: val.icon,
+        img: val.icon
       };
     }
 
@@ -342,8 +336,8 @@ export default class ProjectOverview extends Component {
           type === "plot"
             ? val.plot_project_state
             : stateTranform(val.analysis_project_state),
-        ...params,
-      },
+        ...params
+      }
     });
   };
   render() {
@@ -360,7 +354,7 @@ export default class ProjectOverview extends Component {
             height: 48,
             paddingLeft: 20,
             marginBottom: 8,
-            background: "#ffff",
+            background: "#ffff"
           }}
         >
           <BreadcrumbOwn breadcrumb={breadcrumb} />
@@ -369,9 +363,9 @@ export default class ProjectOverview extends Component {
           <Tabs
             style={{ height: "100%" }}
             className="overview-tab"
-            onChange={(key) => {
+            onChange={key => {
               this.setState({
-                tab: key,
+                tab: key
               });
             }}
             defaultActiveKey={tab}
@@ -399,7 +393,7 @@ export default class ProjectOverview extends Component {
                       type: "plot",
                       txt: "云图汇项目进展",
                       fn: this.goProjectDetail,
-                      arr: plotProcess,
+                      arr: plotProcess
                     }}
                   />
                 </div>
@@ -442,7 +436,7 @@ export default class ProjectOverview extends Component {
                       type: "inner",
                       txt: "云分析项目进展",
                       fn: this.goProjectDetail,
-                      arr: analysisProcess,
+                      arr: analysisProcess
                     }}
                   />
                 </div>

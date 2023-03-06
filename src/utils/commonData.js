@@ -65,6 +65,9 @@ const markersArr = [
 ];
 
 // ======================== 云图汇start ==========================
+// 小工具暂无数据图片
+const nodataImg = require("@img/plot_nodata.png");
+
 // ChrCircos图图表类型列表
 const chrCircosChartType = [
   {
@@ -279,6 +282,18 @@ const heightCalc268 = {
 const marginTop5 = {
   marginTop: 5
 };
+
+const widthPercent60 = {
+  width: "60%"
+};
+
+const grid = {
+  display: "grid"
+};
+
+const placeItemsCenter = {
+  placeItems: "center"
+};
 // ======================== style end ==========================
 
 export {
@@ -299,5 +314,9 @@ export {
   couldBannerList,
   marginBottom0,
   heightCalc268,
-  marginTop5
+  marginTop5,
+  nodataImg,
+  widthPercent60,
+  grid,
+  placeItemsCenter
 };
