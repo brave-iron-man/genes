@@ -282,6 +282,18 @@ const heightCalc268 = {
 const marginTop5 = {
   marginTop: 5
 };
+
+const widthPercent60 = {
+  width: "60%"
+};
+
+const grid = {
+  display: "grid"
+};
+
+const placeItemsCenter = {
+  placeItems: "center"
+};
 // ======================== style end ==========================
 
 export {
@@ -303,5 +315,8 @@ export {
   marginBottom0,
   heightCalc268,
   marginTop5,
-  nodataImg
+  nodataImg,
+  widthPercent60,
+  grid,
+  placeItemsCenter
 };

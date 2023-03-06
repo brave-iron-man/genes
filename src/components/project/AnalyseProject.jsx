@@ -73,11 +73,6 @@ const paramsObj = {
     pageSize: "pageSizeIn",
     selectedRowKeys: "selectedRowKeysIn",
     apiSearch: api.inner_search
-  },
-  common: {
-    checked: "checkedShare",
-    data: "shareData",
-    selectedRowKeys: "selectedRowKeysShare"
   }
 };
 // 状态
@@ -404,10 +399,6 @@ export default class AnalyseProject extends Component {
       modalVisible: false,
       shareUserErr: "",
       project_id: "",
-      // shareData: [],
-      // shareLoading: false,
-      // checkedShare: false,
-      // selectedRowKeysShare: [],
       nameType: "",
       originName: "",
       name_project_id: "",
@@ -715,7 +706,6 @@ export default class AnalyseProject extends Component {
 
   // selectedRowKeys
   onSelectChange = (selectedRowKeys, selectedRows, type) => {
-    console.log(type);
     this.setState({
       [paramsObj[type].selectedRowKeys]: selectedRowKeys,
       [paramsObj[type].checked]: selectedRowKeys.length ? true : false
@@ -744,11 +734,10 @@ export default class AnalyseProject extends Component {
 
   // 选中checkbox
   checkedFn = (e, type) => {
-    console.log(type);
     let obj = {};
     let state = this.state;
     let checked = e.target.checked;
-    if (type === "common") {
+    if (type === "share") {
       let arr = state[paramsObj[type].data].filter(
         item => item.shareState !== shareStatus.sharing
       );
@@ -793,39 +782,6 @@ export default class AnalyseProject extends Component {
           }
         }
       );
-    });
-  };
-
-  // 单元格事件
-  rowCell = (val, index, type) => {
-    console.log(type);
-    if (
-      (type === "common" ||
-        type === "com_transcriptome" ||
-        type === "com_bsaAnalysis" ||
-        type === "com_metagenome" ||
-        type === "com_scAnalysis") &&
-      val.share_state !== "分享成功"
-    ) {
-      message.error(`${val.share_state}不能进入！`);
-      return;
-    }
-    history.push({
-      pathname: "/project/projectList/detail",
-      state: {
-        type,
-        project_id: val.analysis_project_id,
-        dataSource: val.analysis_project_datasource,
-        project_state:
-          type === "common" ||
-          type === "com_transcriptome" ||
-          type === "com_bsaAnalysis" ||
-          type === "com_metagenome" ||
-          type === "com_scAnalysis"
-            ? "successed"
-            : status(val.analysis_project_state).alias,
-        img: val.analysis_project_class.applysis_apply_pngpath
-      }
     });
   };
 
