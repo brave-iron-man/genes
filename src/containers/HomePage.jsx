@@ -168,6 +168,12 @@ class HomePage extends Component {
   // buttonClick = (route) => {
   //   history.push(route);
   // };
+  clickList(id, list, index) {
+    this.setState({
+      sort: id,
+      isShow: index
+    });
+  }
 
   render() {
     return (
@@ -291,8 +297,8 @@ class HomePage extends Component {
               {productList.map((item, index) => (
                 <li
                   key={index}
-                  className={checked === index ? "checkedActive" : ""}
-                  onClick={this.clickList.bind(this.item, index)}
+                  // className={checked === index ? "checkedActive" : ""}
+                  // onClick={this.clickList.bind(this.item, index)}
                 >
                   {item}
                 </li> //默认选中第一个 还没做
