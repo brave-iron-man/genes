@@ -9,6 +9,7 @@ import HomeNav from "../components/home/HomeNav";
 import { homeScreen } from "../utils/utils";
 import $ from "jquery";
 import "../style/home";
+import { sort } from "d3";
 const new_project = require("../image/new-project.png");
 
 const productList = [
@@ -146,7 +147,8 @@ class HomePage extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      visible: false
+      visible: false,
+      checked: 0
     };
   }
   componentDidMount() {
@@ -165,17 +167,10 @@ class HomePage extends Component {
     $(".carousel" + index).css("z-index", "99");
   };
 
-  // buttonClick = (route) => {
-  //   history.push(route);
-  // };
-  clickList(id, list, index) {
-    this.setState({
-      sort: id,
-      isShow: index
-    });
-  }
+  clickList = () => {};
 
   render() {
+    const { checked } = this.state;
     return (
       <div className="home">
         {/* 头部导航栏 */}
@@ -297,8 +292,8 @@ class HomePage extends Component {
               {productList.map((item, index) => (
                 <li
                   key={index}
-                  // className={checked === index ? "checkedActive" : ""}
-                  // onClick={this.clickList.bind(this.item, index)}
+                  className={checked === index ? "checkedActive" : ""}
+                  onClick={this.clickList}
                 >
                   {item}
                 </li> //默认选中第一个 还没做
