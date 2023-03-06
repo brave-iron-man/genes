@@ -242,7 +242,7 @@ const transformExcel = (params, filter, header) => {
 };
 const DelAllComponent = props => {
   let arr = [];
-  if (props.type === "common") {
+  if (props.type === "share") {
     arr = props.data.filter(item => item.shareState !== shareStatus.sharing);
   }
   return (
@@ -404,10 +404,10 @@ export default class AnalyseProject extends Component {
       modalVisible: false,
       shareUserErr: "",
       project_id: "",
-      shareData: [],
-      shareLoading: false,
-      checkedShare: false,
-      selectedRowKeysShare: [],
+      // shareData: [],
+      // shareLoading: false,
+      // checkedShare: false,
+      // selectedRowKeysShare: [],
       nameType: "",
       originName: "",
       name_project_id: "",
@@ -715,6 +715,7 @@ export default class AnalyseProject extends Component {
 
   // selectedRowKeys
   onSelectChange = (selectedRowKeys, selectedRows, type) => {
+    console.log(type);
     this.setState({
       [paramsObj[type].selectedRowKeys]: selectedRowKeys,
       [paramsObj[type].checked]: selectedRowKeys.length ? true : false
@@ -743,26 +744,29 @@ export default class AnalyseProject extends Component {
 
   // 选中checkbox
   checkedFn = (e, type) => {
+    console.log(type);
     let obj = {};
+    let state = this.state;
+    let checked = e.target.checked;
     if (type === "common") {
-      let arr = this.state[paramsObj[type].data].filter(
+      let arr = state[paramsObj[type].data].filter(
         item => item.shareState !== shareStatus.sharing
       );
       obj = {
-        [paramsObj[type].selectedRowKeys]: e.target.checked
+        [paramsObj[type].selectedRowKeys]: checked
           ? arr.map(item => item.key)
           : []
       };
     } else {
       obj = {
-        [paramsObj[type].selectedRowKeys]: e.target.checked
-          ? this.state[paramsObj[type].data].map(item => item.key)
+        [paramsObj[type].selectedRowKeys]: checked
+          ? state[paramsObj[type].data].map(item => item.key)
           : []
       };
     }
     this.setState({
       ...obj,
-      [paramsObj[type].checked]: e.target.checked
+      [paramsObj[type].checked]: checked
     });
   };
 
@@ -776,20 +780,25 @@ export default class AnalyseProject extends Component {
     let params = {
       del_project_id_list: state[paramsObj[type].selectedRowKeys]
     };
-    handleFetchPatch(api.delanalyproject, params).then(res => {
-      if (res.data.code === 2000) {
-        this.plotprojectFn(this.getSearch());
-      } else {
-        message.error("删除失败");
-        this.setState({
+    handleFetchPatch(api.delanalyproject, params).then(({ data }) => {
+      this.setState(
+        {
           [paramsObj[type].loading]: false
-        });
-      }
+        },
+        () => {
+          if (data.code === 2000) {
+            this.plotprojectFn(this.getSearch());
+          } else {
+            message.error(data.message);
+          }
+        }
+      );
     });
   };
 
   // 单元格事件
   rowCell = (val, index, type) => {
+    console.log(type);
     if (
       (type === "common" ||
         type === "com_transcriptome" ||
@@ -837,15 +846,15 @@ export default class AnalyseProject extends Component {
 
   // 删除共享
   shareDel = (type, arr) => {
-    const { selectedRowKeysShare } = this.state;
+    const { selectedRowKeys } = this.state;
     handleFetchPatch(api.del_share, {
-      del_list: type === "single" ? arr : selectedRowKeysShare
+      del_list: type === "single" ? arr : selectedRowKeys
     }).then(({ data }) => {
       if (data.code === 2000) {
         this.shareList();
         this.setState({
-          checkedShare: false,
-          selectedRowKeysShare: []
+          checked: false,
+          selectedRowKeys: []
         });
       } else {
         message.error(data.message);
@@ -854,11 +863,11 @@ export default class AnalyseProject extends Component {
   };
 
   // 处理分享列表数据
-  processShareData = data => {
-    let shareData = [];
-    data.forEach(item => {
+  processShareData = arr => {
+    let data = [];
+    arr.forEach(item => {
       let analysis_apply_name = item.analysis_project_class.analysis_apply_name;
-      shareData.push({
+      data.push({
         key: item.analysis_project_id,
         analysis_project_id: (
           <a
@@ -919,14 +928,14 @@ export default class AnalyseProject extends Component {
       });
     });
     this.setState({
-      shareData,
-      shareLoading: false
+      data,
+      loading: false
     });
   };
   // 用户共享项目列表
   shareList = () => {
     this.setState({
-      shareLoading: true
+      loading: true
     });
     handleFetchGet(api.share_list)
       .then(({ data }) => {
@@ -934,36 +943,28 @@ export default class AnalyseProject extends Component {
       })
       .catch(() => {
         this.setState({
-          shareLoading: false
+          loading: false
         });
       });
   };
 
   render() {
-    const {
-      tab,
-      modalVisible,
-      project_id,
-      shareData,
-      shareLoading,
-      originName,
-      nameVisisble,
-      selectedRowKeysShare
-    } = this.state;
+    const { tab, modalVisible, project_id, originName, nameVisisble } =
+      this.state;
     // 设置rowSelection
     const rowSelectionIn = {
       onChange: (selectedRowKeys, selectedRows) =>
-        this.onSelectChange(selectedRowKeys, selectedRows, "common"),
+        this.onSelectChange(selectedRowKeys, selectedRows, "internal"),
       selectedRowKeys: this.state.selectedRowKeysIn
     };
     const rowSelectionShare = {
       onChange: (selectedRowKeys, selectedRows) =>
-        this.onSelectChange(selectedRowKeys, selectedRows, "common"),
+        this.onSelectChange(selectedRowKeys, selectedRows, "share"),
       getCheckboxProps: record => ({
         disabled: record.shareState === shareStatus.sharing,
         shareState: record.share_state
       }),
-      selectedRowKeys: this.state.selectedRowKeysShare
+      selectedRowKeys: this.state.selectedRowKeys
     };
     return (
       <div className="analyse-project item-wrap-common analyse-project-table">
@@ -1037,22 +1038,22 @@ export default class AnalyseProject extends Component {
           </div>
           <div className={`content-table${tab === "internal" ? " hide" : ""}`}>
             <Table
+              pagination={false}
               scroll={{ x: "100%" }}
               columns={shareColumns}
-              dataSource={shareData}
-              loading={shareLoading}
-              pagination={false}
+              dataSource={this.state.data}
+              loading={this.state.loading}
               rowSelection={rowSelectionShare}
             />
             <div style={{ marginTop: 70, marginLeft: -9 }}>
               <DelAllComponent
                 {...{
-                  data: shareData,
-                  selectedRowKeys: selectedRowKeysShare,
-                  type: "common",
-                  checkedFn: this.checkedFn,
-                  checked: this.state.checkedShare,
-                  delete: this.shareDel
+                  type: "share",
+                  data: this.state.data,
+                  checked: this.state.checked,
+                  selectedRowKeys: this.state.selectedRowKeys,
+                  delete: this.shareDel,
+                  checkedFn: this.checkedFn
                 }}
               />
             </div>
