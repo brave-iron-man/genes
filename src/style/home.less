@@ -4,7 +4,7 @@
   overflow: auto;
 
   // 头部导航栏
-  .h-header-box {}
+  // .h-header-box {}
 
 
   .h-section-part1 {
@@ -296,19 +296,94 @@
     }
   }
 
+  .h-modules-consult {
+    // display: flex;
+    // justify-content: center;
+    // align-items: center;
+    position: fixed;
+    right: 30px;
+    top: 70%;
+    transform: translateY(-50%);
+    width: 48px;
+    height: 150px;
+    background: #FFFFFF;
+    box-shadow: 0px 0px 6px -2px rgba(26, 130, 222, 0.3);
+    border-radius: 44px;
+    border: 1px solid #EDF3FF;
+
+    .icon-customer_service-box {
+      width: 36px;
+      height: 36px;
+      background: #EFEFEF;
+      border-radius: 18px;
+      text-align: center;
+      line-height: 36px;
+      margin: 6px 6px 14px;
+    }
+
+
+  }
+
   .h-section-part3 {
     width: 100%;
     text-align: center;
     margin-top: 60px;
 
     .section-part3-user-distribution {
-      height: 640px;
+      height: 690px;
       background: #F7F7F7;
+
+      .h-section-part3-map {
+        height: 556px;
+      }
+
+      .h-section-part3-mapdata {
+        height: 132px;
+        background: linear-gradient(180deg, #FFFFFF 0%, #E1F5FF 99%);
+        border: 1px solid #C9E4FF;
+
+        ul {
+          width: 1200px;
+          margin: 25px auto;
+          display: flex;
+
+          li {
+            width: 300px;
+
+            .h-section-mapdata-txt {
+              height: 25px;
+              font-size: 18px;
+              font-weight: 500;
+              color: rgba(0, 0, 0, 0.6);
+              line-height: 25px;
+            }
+
+            .h-section-mapdata-data {
+              color: rgba(0, 0, 0, 0.8);
+
+              span {
+                font-size: 48px;
+                line-height: 57px;
+              }
+            }
+
+            .h-section-mapdata-data:hover {
+              color: #1D6AF2;
+
+              span {
+                font-size: 48px;
+                line-height: 57px;
+              }
+            }
+          }
+
+        }
+      }
     }
 
     .section-part3-user-login {
       height: 180px;
-      background: #E6EDF7;
+      background: linear-gradient(180deg, rgba(64, 66, 72, 0.75) 0%, rgba(36, 41, 51, 0.86) 100%);
       font-size: 18px;
       color: rgba(0, 0, 0, 0.6);
       line-height: 25px;

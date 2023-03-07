@@ -13,12 +13,22 @@ import { sort } from "d3";
 const new_project = require("../image/new-project.png");
 
 const productList = [
-  "微生物群落多样性组成谱分析",
-  "真核有参转录组分析",
-  "真核有参转录组分析",
-  "单细胞浏览器",
-  "微生物宏基因组分析",
-  "更多产品分析 →"
+  {
+    checked: true,
+    title: "微生物群落多样性组成谱分析"
+  },
+  {
+    checked: false,
+    title: "真核有参转录组分析"
+  },
+
+  {
+    checked: false,
+    title: "BSA性状定位分析"
+  },
+  { checked: false, title: "单细胞浏览器" },
+  { checked: false, title: "微生物宏基因组分析" },
+  { checked: false, title: "更多产品分析 →" }
 ];
 
 const consultArr = [
@@ -148,7 +158,8 @@ class HomePage extends Component {
     super(props);
     this.state = {
       visible: false,
-      checked: 0
+      checked: 0,
+      productList
     };
   }
   componentDidMount() {
@@ -167,10 +178,19 @@ class HomePage extends Component {
     $(".carousel" + index).css("z-index", "99");
   };
 
-  clickList = () => {};
+  clickList = (index) => {
+    let { productList } = this.state;
+    productList.forEach((item, i) => {
+      item.checked = i === index;
+    });
+
+    this.setState({
+      productList
+    });
+  };
 
   render() {
-    const { checked } = this.state;
+    const { checked, productList } = this.state;
     return (
       <div className="home">
         {/* 头部导航栏 */}
@@ -291,12 +311,12 @@ class HomePage extends Component {
             <ul>
               {productList.map((item, index) => (
                 <li
-                  key={index}
-                  className={checked === index ? "checkedActive" : ""}
-                  onClick={this.clickList}
+                  key={item.title}
+                  className={item.checked ? "checkedActive" : ""}
+                  onClick={() => this.clickList(index)}
                 >
-                  {item}
-                </li> //默认选中第一个 还没做
+                  {item.title}
+                </li>
               ))}
             </ul>
             <div className="section-part2-analyse-details">123</div>
@@ -329,9 +349,56 @@ class HomePage extends Component {
             查看更多视频
           </button>
         </section>
+        <div className="h-modules-consult">
+          <Popover placement="left" style={{ height: 234 }}>
+            <div className="icon-customer_service-box">
+              <IconFont icon="icon-customer_service" style={{ fontSize: 20 }} />
+            </div>
+          </Popover>
+          <Popover placement="left" style={{ height: 234 }}>
+            <div className="icon-customer_service-box">
+              <IconFont icon="icon-customer_service" style={{ fontSize: 20 }} />
+            </div>
+          </Popover>
+          <Popover placement="left" style={{ height: 234 }}>
+            <div className="icon-customer_service-box">
+              <IconFont icon="icon-customer_service" style={{ fontSize: 20 }} />
+            </div>
+          </Popover>
+        </div>
 
         <section className="h-section-part3">
-          <div className="section-part3-user-distribution"></div>
+          <div className="section-part3-user-distribution">
+            <div className="h-section-part3-map"></div>
+            <div className="h-section-part3-mapdata">
+              <ul>
+                <li>
+                  <div className="h-section-mapdata-txt">云分析作业量</div>
+                  <div className="h-section-mapdata-data">
+                    <span>200000</span>个
+                  </div>
+                </li>
+                <li>
+                  <div className="h-section-mapdata-txt">云图汇作业量</div>
+                  <div className="h-section-mapdata-data">
+                    <span>200000</span>个
+                  </div>
+                </li>
+                <li>
+                  <div className="h-section-mapdata-txt">云学院观看量</div>
+                  <div className="h-section-mapdata-data">
+                    <span>200000</span>个
+                  </div>
+                </li>
+                <li>
+                  <div className="h-section-mapdata-txt">云平台访问量</div>
+                  <div className="h-section-mapdata-data">
+                    <span>200000</span>个
+                  </div>
+                </li>
+              </ul>
+            </div>
+          </div>
           <div className="section-part3-user-login">
             <div className="section-part3-login-txt">
               立即注册,即可免费试用100+款专业小工具,开启您的绘图之旅！
