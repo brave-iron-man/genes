@@ -308,7 +308,6 @@ class HomePage extends Component {
             </ul>
           </div>
         </section>
-
         <section className="h-section-part2">
           <div className="h-section-part2-title">云分析</div>
           <div className="h-section-part2-subtitle">
