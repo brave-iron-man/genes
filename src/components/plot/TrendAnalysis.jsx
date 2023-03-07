@@ -10,7 +10,7 @@ import ReconstructionMultipleUploadComponent from "../common/plotCommon/Reconstr
 import {
   handleFetchGet,
   handleFetchPut,
-  handleFetchPostJson,
+  handleFetchPostJson
 } from "../../request/request";
 import { storageFn, columnsData, fontSizeStaticArr } from "../../utils/utils";
 import {
@@ -19,11 +19,11 @@ import {
   LineStyleComponent,
   FontSizeComponent,
   CloudTitleComponent,
-  CustomColorComponent,
+  CustomColorComponent
 } from "../common/plotCommon/PlotComponent";
 import {
   RadioWordwrap,
-  InputAddonComponent,
+  InputAddonComponent
 } from "../common/analysisCommon/FormComponent";
 import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
 import cloudApi from "../../fetch/newCloudPlot";
@@ -31,82 +31,91 @@ import { history } from "../../App"; //忘记这个会导致提交失败
 import $ from "jquery";
 
 const { Panel } = Collapse;
-let timerInput = null;
 
 const subclusterRe = /^(([1][0-9]?)|[1-9]|20)?$/;
-// const xangleRe = /^(\d|[0-9]\d{1,2})?$/;
 const xangleRe = /^([1-9]|[1-9]\d|1\d{2}|2\d{2}|3\d{2}|400)?$/;
 
 const downloadArr = [
   {
     type: "png",
-    txt: "下载 PNG 图片",
+    txt: "下载 PNG 图片"
   },
   {
     type: "pdf",
-    txt: "下载 PDF 文件",
+    txt: "下载 PDF 文件"
   },
   {
     type: "svg",
-    txt: "下载 SVG 文件",
+    txt: "下载 SVG 文件"
   },
   {
     type: "cluster_file",
-    txt: "下载 TSV 文件",
-  },
+    txt: "下载 TSV 文件"
+  }
 ];
 
 const clusteringdArr = [
   {
     name: "complete",
-    value: "complete",
+    value: "complete"
   },
   {
     name: "average",
-    value: "average",
+    value: "average"
   },
   {
     name: "single",
-    value: "single",
-  },
+    value: "single"
+  }
 ];
 const distanceArr = [
   {
     name: "euclidean",
-    value: "euclidean",
+    value: "euclidean"
   },
   {
     name: "manhattan",
-    value: "manhattan",
-  },
+    value: "manhattan"
+  }
 ];
 const blurValueObj = {
   subcluster: 9,
-  xangle: 90,
+  xangle: 90
 };
 const scaleArr = [
   {
     name: "none",
-    value: "none",
+    value: "none"
   },
   {
     name: "log10",
-    value: "log10",
+    value: "log10"
   },
   {
     name: "row",
-    value: "row",
-  },
+    value: "row"
+  }
 ];
 const dataproArr = [
   {
     name: "按组求均值",
-    value: "T",
+    value: "T"
   },
   {
     name: "无",
-    value: "F",
+    value: "F"
+  }
+];
+
+const sampleseqArr = [
+  {
+    name: "是",
+    value: true
   },
+  {
+    name: "否",
+    value: false
+  }
 ];
 
 const imageArr = [
@@ -114,7 +123,7 @@ const imageArr = [
   { img: "short_straight_line", value: "dashed" },
   { img: "point", value: "dotted" },
   { img: "dash_dot", value: "dotdash" },
-  { img: "long_dash", value: "longdash" },
+  { img: "long_dash", value: "longdash" }
 ];
 const lineShapeArr = [];
 imageArr.forEach((item) => {
@@ -126,36 +135,36 @@ imageArr.forEach((item) => {
 const familyArr = [
   {
     name: "Arial",
-    value: "Arial",
+    value: "Arial"
   },
   {
     name: "Times New Roman",
-    value: "Times New Roman",
+    value: "Times New Roman"
   },
   {
     name: "Calibri",
-    value: "Calibri",
+    value: "Calibri"
   },
   {
     name: "verdana",
-    value: "verdana",
+    value: "verdana"
   },
   {
     name: "宋体",
-    value: "宋体",
+    value: "宋体"
   },
   {
     name: "仿宋",
-    value: "仿宋",
+    value: "仿宋"
   },
   {
     name: "楷体",
-    value: "楷体",
+    value: "楷体"
   },
   {
     name: "黑体",
-    value: "黑体",
-  },
+    value: "黑体"
+  }
 ];
 
 let states = {
@@ -175,6 +184,7 @@ let states = {
   subcluster: 9, //subcluster数
   scale: "row", //标准化
   data_processing: "F", //数据处理
+  plot_sample_seq: false,
   linetype: "solid", //线条类型
   linecolor: "#0000FF", // 线条颜色
   xtitlefont: "Arial", //x轴字体
@@ -184,7 +194,7 @@ let states = {
   ytitlefont: "Arial",
   ytitlesize: 8,
   ytitlecolor: "#000000",
-  ytitle: "centered log2(fpkm+1)",
+  ytitle: "centered log2(fpkm+1)"
 };
 
 export default class TrendAnalysis extends Component {
@@ -198,7 +208,7 @@ export default class TrendAnalysis extends Component {
     plot_file_path3: "",
     updateTxt: "更新绘图",
 
-    ...JSON.parse(JSON.stringify(states)),
+    ...JSON.parse(JSON.stringify(states))
   };
 
   componentDidMount() {
@@ -207,13 +217,13 @@ export default class TrendAnalysis extends Component {
       this.sampleFn("preview");
       this.resultPreview(state.project_id);
       this.setState({
-        project_id: state.project_id,
+        project_id: state.project_id
       });
     } else if (sessionStorage.getItem("TrendAnalysis")) {
       this.setState({
         loading: false,
         ...JSON.parse(sessionStorage.getItem("TrendAnalysis")),
-        tableVisible: false,
+        tableVisible: false
       });
     } else {
       this.sampleFn("default");
@@ -221,21 +231,20 @@ export default class TrendAnalysis extends Component {
   }
 
   componentWillUnmount() {
-    clearTimeout(timerInput);
     sessionStorage.removeItem("TrendAnalysis");
   }
 
   // 右侧图表数据、图表调整
   tabFn = (index) => {
     this.setState({
-      tab: index,
+      tab: index
     });
   };
 
   // 图表展开折叠
   collapseChange = (key) => {
     this.setState({
-      activeKey: key,
+      activeKey: key
     });
     if (key.includes("trendlineSet")) {
       this.setState({}, () => {
@@ -278,10 +287,10 @@ export default class TrendAnalysis extends Component {
           return;
         }
         this.setState({
-          [name]: "#" + hex,
+          [name]: "#" + hex
         });
         $(el).colpickHide();
-      },
+      }
     });
   };
 
@@ -297,7 +306,7 @@ export default class TrendAnalysis extends Component {
             const tableObj3 = columnsData(data.list);
             obj = {
               downloadUrl: {
-                ...data.sample_data,
+                ...data.sample_data
               },
               columns: tableObj1.columns,
               dataSource: tableObj1.data,
@@ -309,9 +318,7 @@ export default class TrendAnalysis extends Component {
               plot_file_path2: data.map.data_path,
               plot_file_path3: data.list.data_path,
               plotImg:
-                data.sample_data.png.preview +
-                "?random=" +
-                new Date().getTime(),
+                data.sample_data.png.preview + "?random=" + new Date().getTime()
             };
           }
           obj.submitState = 0;
@@ -342,7 +349,7 @@ export default class TrendAnalysis extends Component {
               updateState: 2,
               submitState: 1,
               downloadUrl: {
-                ...data.plot_data,
+                ...data.plot_data
               },
 
               ...data.param_data,
@@ -356,7 +363,7 @@ export default class TrendAnalysis extends Component {
               plot_file_path2: data.map.data_path,
               plot_file_path3: data.list.data_path,
               plotImg:
-                data.plot_data.png.preview + "?random=" + new Date().getTime(),
+                data.plot_data.png.preview + "?random=" + new Date().getTime()
             },
             () => {
               sessionStorage.setItem(
@@ -386,35 +393,29 @@ export default class TrendAnalysis extends Component {
     }
 
     this.setState({
-      submitState: 2,
+      submitState: 2
     });
     handleFetchPostJson(cloudApi.TrendAnalysis, {
       fpkm: plot_file_path,
       list: plot_file_path3,
       map: plot_file_path2,
       plot_param: {
-        ...this.saveArg(),
-      },
+        ...this.saveArg()
+      }
     })
       .then(({ data }) => {
         if (data.code === 2000) {
           history.replace(location.pathname);
           cloudPlotMsgSuccess(data.project_id);
           this.setState({
-            submitState: 1,
+            submitState: 1
           });
-          // obj = {
-          //   updateState: 0,
-          //   project_id: data.project_id,
-          // };
         } else {
           message.error(data.message);
         }
         this.setState(
           {
-            // ...obj,
-            loading: false,
-            // submitState: data.code === 2000 ? 1 : 0,
+            loading: false
           },
           () => {
             if (data.code === 2000) {
@@ -430,7 +431,7 @@ export default class TrendAnalysis extends Component {
         message.error("提交失败！");
         this.setState({
           submitState: 0,
-          loading: false,
+          loading: false
         });
       });
   };
@@ -443,11 +444,11 @@ export default class TrendAnalysis extends Component {
 
     this.setState({
       updateState: 1,
-      updateTxt: "更新中...",
+      updateTxt: "更新中..."
     });
     handleFetchPut(cloudApi.TrendAnalysis, {
       project_id: project_id,
-      plot_param: params,
+      plot_param: params
     })
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -460,7 +461,7 @@ export default class TrendAnalysis extends Component {
           {
             loading: false,
             updateState: 2,
-            updateTxt: "更新绘图",
+            updateTxt: "更新绘图"
           },
           () => {
             if (data.code === 2000) {
@@ -476,7 +477,7 @@ export default class TrendAnalysis extends Component {
         this.setState({
           updateState: 2,
           loading: false,
-          updateTxt: "更新绘图",
+          updateTxt: "更新绘图"
         });
         message.error("更新失败！");
       });
@@ -498,7 +499,7 @@ export default class TrendAnalysis extends Component {
   onChange = (e) => {
     console.log("radio checked", e.target.value);
     this.setState({
-      value: e.target.value,
+      value: e.target.value
     });
   };
 
@@ -523,7 +524,7 @@ export default class TrendAnalysis extends Component {
     }
 
     this.setState({
-      ...obj,
+      ...obj
     });
   };
 
@@ -534,7 +535,7 @@ export default class TrendAnalysis extends Component {
       if (!xangleRe.test(value) || value > 360) return;
     }
     this.setState({
-      [name]: value,
+      [name]: value
     });
   };
 
@@ -551,7 +552,7 @@ export default class TrendAnalysis extends Component {
       value = blurValueObj[key];
     }
     this.setState({
-      [key]: value,
+      [key]: value
     });
   };
 
@@ -559,7 +560,7 @@ export default class TrendAnalysis extends Component {
     this.setState({
       ...JSON.parse(JSON.stringify(states)),
       updateState: 0,
-      activeKey: [],
+      activeKey: []
     });
     this.sampleFn("default");
   };
@@ -567,7 +568,7 @@ export default class TrendAnalysis extends Component {
   projectCallBack = (value, type) => {
     if (type == "change") {
       this.setState({
-        project_id: value,
+        project_id: value
       });
       if (value == "") {
         this.stateChange();
@@ -577,7 +578,7 @@ export default class TrendAnalysis extends Component {
     } else {
       if (value) {
         this.setState({
-          project_id: "",
+          project_id: ""
         });
         this.stateChange();
       }
@@ -613,7 +614,7 @@ export default class TrendAnalysis extends Component {
     } = this.state;
 
     return {
-      ...other,
+      ...other
     };
   };
 
@@ -626,7 +627,7 @@ export default class TrendAnalysis extends Component {
         submitState: 0,
         [`dataSource${number}`]: obj.data,
         [`columns${number}`]: obj.columns,
-        [`plot_file_path${number}`]: obj.file_save_path,
+        [`plot_file_path${number}`]: obj.file_save_path
       });
     }
   };
@@ -659,6 +660,7 @@ export default class TrendAnalysis extends Component {
       subcluster,
       scale,
       data_processing,
+      plot_sample_seq,
       linetype,
       linecolor,
       xtitlefont,
@@ -668,7 +670,7 @@ export default class TrendAnalysis extends Component {
       ytitlefont,
       ytitlesize,
       ytitlecolor,
-      ytitle,
+      ytitle
     } = this.state;
     return (
       <div className="plot">
@@ -685,7 +687,7 @@ export default class TrendAnalysis extends Component {
             <ProjectSelectComponent
               {...{
                 project_id: project_id,
-                projectCallBack: this.projectCallBack,
+                projectCallBack: this.projectCallBack
               }}
             />
             {/* 表格数据 */}
@@ -698,7 +700,7 @@ export default class TrendAnalysis extends Component {
                   width: "100%",
                   height: "calc(100% - 44px)",
                   overflow: "hidden",
-                  textAlign: "center",
+                  textAlign: "center"
                 }}
               >
                 <Spin
@@ -709,7 +711,7 @@ export default class TrendAnalysis extends Component {
                   <Zmage
                     src={plotImg}
                     style={{
-                      width: "57%",
+                      width: "57%"
                     }}
                     className="pcii-diagram-zmage"
                   />
@@ -758,7 +760,7 @@ export default class TrendAnalysis extends Component {
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                   style={{
-                    paddingTop: 0,
+                    paddingTop: 0
                   }}
                 >
                   <SelectComponent
@@ -770,13 +772,13 @@ export default class TrendAnalysis extends Component {
                     }
                     selectStyle={{
                       marginLeft: 15,
-                      width: 210,
+                      width: 210
                     }}
                     selectBox={{
-                      paddingLeft: 5,
+                      paddingLeft: 5
                     }}
                     labelNameStyle={{
-                      marginRight: 30,
+                      marginRight: 30
                     }}
                   />
                   <RadioWordwrap
@@ -786,12 +788,12 @@ export default class TrendAnalysis extends Component {
                     radioStyle={{
                       paddingLeft: 5,
                       marginTop: 20,
-                      marginBottom: 20,
+                      marginBottom: 20
                     }}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 20,
+                      marginRight: 20
                     }}
                     radioChange={(value) =>
                       this.selectChange(value, "clustering_distance")
@@ -803,16 +805,16 @@ export default class TrendAnalysis extends Component {
                     inputAddonStyle={{
                       paddingLeft: 5,
                       marginTop: 20,
-                      marginBottom: 20,
+                      marginBottom: 20
                     }}
                     inputStyle={{
                       width: 210,
-                      marginLeft: 10,
+                      marginLeft: 10
                     }}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 5,
+                      marginRight: 5
                     }}
                     placeholder="取值范围[2-20]，默认值9"
                     onChange={(e) =>
@@ -829,12 +831,12 @@ export default class TrendAnalysis extends Component {
                     radioStyle={{
                       paddingLeft: 5,
                       marginTop: 20,
-                      marginBottom: 20,
+                      marginBottom: 20
                     }}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 20,
+                      marginRight: 20
                     }}
                     radioChange={(value) => this.selectChange(value, "scale")}
                   />
@@ -845,15 +847,35 @@ export default class TrendAnalysis extends Component {
                     radioStyle={{
                       paddingLeft: 5,
                       marginTop: 20,
-                      marginBottom: 0,
+                      marginBottom: 0
                     }}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 20,
+                      marginRight: 20
                     }}
                     radioChange={(value) =>
                       this.selectChange(value, "data_processing")
+                    }
+                  />
+                  <RadioWordwrap
+                    value={plot_sample_seq}
+                    labelName="数据处理"
+                    tooltipStatus={true}
+                    title="选择样本是否按首字母排序"
+                    radioArr={sampleseqArr}
+                    radioStyle={{
+                      paddingLeft: 5,
+                      marginTop: 20,
+                      marginBottom: 0
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 20
+                    }}
+                    radioChange={(value) =>
+                      this.selectChange(value, "plot_sample_seq")
                     }
                   />
                 </Panel>
@@ -869,7 +891,7 @@ export default class TrendAnalysis extends Component {
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                   style={{
-                    paddingTop: 0,
+                    paddingTop: 0
                   }}
                 >
                   <LineStyleComponent
@@ -879,14 +901,14 @@ export default class TrendAnalysis extends Component {
                       this.selectChange(value, "linetype")
                     }
                     labelNameStyle={{
-                      marginRight: 30,
+                      marginRight: 30
                     }}
                     selectStyle={{
-                      width: 210,
+                      width: 210
                     }}
                     lineStyleBox={{
                       marginTop: 5,
-                      paddingLeft: 5,
+                      paddingLeft: 5
                     }}
                     selectImgStyle={{ width: 180 }}
                   />
@@ -897,16 +919,16 @@ export default class TrendAnalysis extends Component {
                     customColorStyle={{
                       marginTop: 20,
                       marginBottom: 5,
-                      paddingLeft: 5,
+                      paddingLeft: 5
                     }}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 0,
+                      marginRight: 0
                     }}
                     customTemplatStyle={{
                       width: 210,
-                      background: "#fff",
+                      background: "#fff"
                     }}
                   />
                 </Panel>
@@ -919,7 +941,7 @@ export default class TrendAnalysis extends Component {
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                   style={{
-                    paddingTop: 0,
+                    paddingTop: 0
                   }}
                 >
                   <div className="trendAnalysis-self-title">标签样式</div>
@@ -935,7 +957,7 @@ export default class TrendAnalysis extends Component {
                     }}
                     fontStyle={{
                       paddingLeft: 10,
-                      marginTop: 20,
+                      marginTop: 20
                     }}
                     labelNameOtherStyle={{
                       paddingLeft: 10,
@@ -943,16 +965,16 @@ export default class TrendAnalysis extends Component {
                       display: "block",
                       width: 70,
                       marginRight: 10,
-                      marginLeft: -5,
+                      marginLeft: -5
                     }}
                     selectFontStyle={{
                       marginLeft: 10,
                       width: 135,
                       marginRight: 10,
-                      marginBottom: 20,
+                      marginBottom: 20
                     }}
                     selectSizeStyle={{
-                      width: 65,
+                      width: 65
                     }}
                   />
                   <CustomColorComponent
@@ -962,17 +984,17 @@ export default class TrendAnalysis extends Component {
                     customColorStyle={{
                       marginTop: 0,
                       marginBottom: 0,
-                      paddingLeft: 15,
+                      paddingLeft: 15
                     }}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 0,
+                      marginRight: 0
                     }}
                     customTemplatStyle={{
                       width: 210,
                       marginLeft: -5,
-                      background: "#fff",
+                      background: "#fff"
                     }}
                   />
                   <InputAddonComponent
@@ -981,16 +1003,16 @@ export default class TrendAnalysis extends Component {
                     inputAddonStyle={{
                       paddingLeft: 15,
                       marginTop: 20,
-                      marginBottom: 5,
+                      marginBottom: 5
                     }}
                     inputStyle={{
                       width: 210,
-                      marginLeft: -10,
+                      marginLeft: -10
                     }}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 5,
+                      marginRight: 5
                     }}
                     placeholder="取值范围[0-360]，默认值90"
                     onChange={(e) => this.inputChange(e.target.value, "xangle")}
@@ -1006,7 +1028,7 @@ export default class TrendAnalysis extends Component {
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                   style={{
-                    paddingTop: 0,
+                    paddingTop: 0
                   }}
                 >
                   <div className="trendAnalysis-self-title">标题样式</div>
@@ -1016,15 +1038,15 @@ export default class TrendAnalysis extends Component {
                     inputAddonStyle={{
                       paddingLeft: 15,
                       marginTop: 15,
-                      marginBottom: 20,
+                      marginBottom: 20
                     }}
                     inputStyle={{
                       width: 210,
-                      marginLeft: -5,
+                      marginLeft: -5
                     }}
                     labelNameStyle={{
                       display: "block",
-                      width: 86,
+                      width: 86
                     }}
                     placeholder="请输入y轴标题"
                     onChange={(e) => this.inputChange(e.target.value, "ytitle")}
@@ -1042,7 +1064,7 @@ export default class TrendAnalysis extends Component {
                     }}
                     fontStyle={{
                       paddingLeft: 10,
-                      marginTop: 15,
+                      marginTop: 15
                     }}
                     labelNameOtherStyle={{
                       paddingLeft: 10,
@@ -1050,16 +1072,16 @@ export default class TrendAnalysis extends Component {
                       display: "block",
                       width: 70,
                       marginRight: 10,
-                      marginLeft: -5,
+                      marginLeft: -5
                     }}
                     selectFontStyle={{
                       marginLeft: 10,
                       width: 135,
                       marginRight: 10,
-                      marginBottom: 20,
+                      marginBottom: 20
                     }}
                     selectSizeStyle={{
-                      width: 65,
+                      width: 65
                     }}
                   />
                   <CustomColorComponent
@@ -1069,17 +1091,17 @@ export default class TrendAnalysis extends Component {
                     customColorStyle={{
                       marginTop: 0,
                       marginBottom: 0,
-                      paddingLeft: 15,
+                      paddingLeft: 15
                     }}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 0,
+                      marginRight: 0
                     }}
                     customTemplatStyle={{
                       width: 210,
                       marginLeft: -5,
-                      background: "#fff",
+                      background: "#fff"
                     }}
                   />
                 </Panel>
