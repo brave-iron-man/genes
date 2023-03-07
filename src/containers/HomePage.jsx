@@ -31,6 +31,13 @@ const productList = [
   { checked: false, title: "更多产品分析 →" }
 ];
 
+const distributionArr = [
+  {
+    title: "云分析作业量",
+    num: "200000"
+  }
+];
+
 const consultArr = [
   {
     type: "symbol",
@@ -349,23 +356,6 @@ class HomePage extends Component {
             查看更多视频
           </button>
         </section>
-        <div className="h-modules-consult">
-          <Popover placement="left" style={{ height: 234 }}>
-            <div className="icon-customer_service-box">
-              <IconFont icon="icon-customer_service" style={{ fontSize: 20 }} />
-            </div>
-          </Popover>
-          <Popover placement="left" style={{ height: 234 }}>
-            <div className="icon-customer_service-box">
-              <IconFont icon="icon-customer_service" style={{ fontSize: 20 }} />
-            </div>
-          </Popover>
-          <Popover placement="left" style={{ height: 234 }}>
-            <div className="icon-customer_service-box">
-              <IconFont icon="icon-customer_service" style={{ fontSize: 20 }} />
-            </div>
-          </Popover>
-        </div>
 
         <section className="h-section-part3">
           <div className="section-part3-user-distribution">
@@ -404,6 +394,35 @@ class HomePage extends Component {
               立即注册,即可免费试用100+款专业小工具,开启您的绘图之旅！
             </div>
             <button className="section-part3-login-button">立即加入</button>
+          </div>
+        </section>
+
+        <section className="h-modules-consult">
+          <Popover
+            placement="left"
+            style={{ height: 234 }}
+            content={
+              <ul>
+                <li></li>
+              </ul>
+            }
+          >
+            <div className="icon-customer_service-box">
+              <IconFont icon="icon-phone" style={{ fontSize: 22 }} />
+            </div>
+          </Popover>
+          <Popover placement="left" style={{ height: 234 }}>
+            <div className="icon-customer_service-box">
+              <IconFont icon="icon-fankui" style={{ fontSize: 22 }} />
+            </div>
+          </Popover>
+          <Popover placement="left" style={{ height: 234 }}>
+            <div className="icon-customer_service-box">
+              <IconFont icon="icon-saoma" style={{ fontSize: 22 }} />
+            </div>
+          </Popover>
+          <div className="icon-customer_service-top">
+            <IconFont icon="icon-fanhui" style={{ fontSize: 22 }} />
           </div>
         </section>
 
