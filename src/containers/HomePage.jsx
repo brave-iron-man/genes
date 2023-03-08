@@ -335,7 +335,18 @@ class HomePage extends Component {
           <div className="h-section-part2-subtitle">
             多样化的绘图服务，让科研成果惊艳世界
           </div>
-          <div className="h-section-part2-plots"></div>
+          <div className="h-section-part2-plots">
+            <div className="h-section-part2-plots-top">
+              <ul>
+                <li></li>
+                <li></li>
+                <li></li>
+                <li></li>
+                <li></li>
+              </ul>
+            </div>
+            <div className="h-section-part2-plots-botom"></div>
+          </div>
           <button
             className="section-part2-viewmore-button"
             onClick={() => this.goChart("chart")}
@@ -399,9 +410,18 @@ class HomePage extends Component {
         <section className="h-modules-consult">
           <Popover
             placement="left"
-            style={{ height: 234 }}
             content={
-              <ul>
+              <ul className="h-modules-consult-phone">
+                <li>
+                  <div>
+                    <IconFont icon="icon-phone" />
+                  </div>
+                  <div>
+                    联系电话
+                    <br />
+                    4009-202-898
+                  </div>
+                </li>
                 <li></li>
               </ul>
             }
@@ -410,7 +430,11 @@ class HomePage extends Component {
               <IconFont icon="icon-phone" style={{ fontSize: 22 }} />
             </div>
           </Popover>
-          <Popover placement="left" style={{ height: 234 }}>
+          <Popover
+            placement="left"
+            style={{ height: 234 }}
+            content="信息反馈与建议"
+          >
             <div className="icon-customer_service-box">
               <IconFont icon="icon-fankui" style={{ fontSize: 22 }} />
             </div>
@@ -420,9 +444,11 @@ class HomePage extends Component {
               <IconFont icon="icon-saoma" style={{ fontSize: 22 }} />
             </div>
           </Popover>
-          <div className="icon-customer_service-top">
-            <IconFont icon="icon-fanhui" style={{ fontSize: 22 }} />
-          </div>
+          <a href="#top">
+            <div className="icon-customer_service-top">
+              <IconFont icon="icon-fanhui" style={{ fontSize: 22 }} />
+            </div>
+          </a>
         </section>
 
         <footer className="h-footer-box">
