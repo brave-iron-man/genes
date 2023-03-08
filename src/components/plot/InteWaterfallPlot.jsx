@@ -1,0 +1,780 @@
+import React, { Component } from "react";
+import * as G2 from "@antv/g2";
+import { message } from "antd";
+import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
+import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
+import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
+import {
+  removeColPickMethod,
+  dataReorganization,
+  debounceOther,
+  setItem,
+  getItem,
+  removeItem
+} from "../../utils/tableMethods";
+import {
+  CollapseContainer,
+  AdjustmentContainer,
+  PanelList,
+  PanelContainer
+} from "../common/plotCommon/AdjustmentContainer";
+import {
+  TextStyleComponent,
+  TagStyleComponent,
+  ChartRadioComponent,
+  ChartSelectPlot,
+  ColorColpickComponent,
+  getTokenFn,
+  downloadArr
+} from "../common/analysisCommon/FormComponent";
+import {
+  handleFetchPostJson,
+  handleFetchGet,
+  handleFetchPut
+} from "../../request/request";
+import cloudApi from "../../fetch/newCloudPlot";
+import $ from "jquery";
+
+const imageArr = [
+  { img: "straigh_line", value: "0" },
+  { img: "short_straight_line", value: "10 10" },
+  { img: "point", value: "2 2" },
+  { img: "dash_dot", value: "10 10 2 2" },
+  { img: "long_dash", value: "2 10 2 2" }
+];
+const lineShapeArr = [];
+imageArr.forEach(item => {
+  let obj = {};
+  obj.name = (
+    <img src={require(`../../image/${item.img}.png`)} style={{ width: 180 }} />
+  );
+  obj.value = item.value;
+  lineShapeArr.push(obj);
+});
+
+class WaterfallChart extends Component {
+  constructor(...props) {
+    super(...props);
+    this.state = {
+      project_id: "",
+      tab: 0,
+      plot_file_path: "",
+      submitState: 0,
+      columns: [],
+      data: [],
+      activeKey: [],
+      chartParam: {
+        chart_color: "#1890FF",
+        total_color: "#8c8c8c",
+        other_color: "#ed143d",
+        line: true,
+        line_style: "2 2"
+      },
+      xaxisParam: {
+        x_title: "",
+        x_title_font: "Arial",
+        x_title_size: 12,
+        x_title_color: "#000000",
+        x_text_font: "Arial",
+        x_text_size: 12,
+        x_text_color: "#000000",
+        rotate_x: 0
+      },
+      yaxisParam: {
+        y_title: "",
+        y_title_font: "Arial",
+        y_title_size: 12,
+        y_title_color: "#000000",
+        y_text_font: "Arial",
+        y_text_size: 12,
+        y_text_color: "#000000"
+      },
+      width: 0,
+      height: 0,
+      chartData: [],
+      chartOpen: false
+    };
+  }
+
+  componentDidMount() {
+    window.addEventListener("resize", this.resizeChange);
+    if (getItem("WaterfallChart")) {
+      this.setState(
+        {
+          ...getItem("WaterfallChart")
+        },
+        () => {
+          this.resizeChange();
+        }
+      );
+    } else {
+      if (this.props.location.state) {
+        let project_id = this.props.location.state.project_id;
+        this.previewData(project_id);
+      } else {
+        this.sampleFn();
+      }
+    }
+  }
+
+  previewData = project_id => {
+    let { chartParam, xaxisParam, yaxisParam } = this.state;
+    let param = {
+      chartParam: chartParam,
+      xaxisParam: xaxisParam,
+      yaxisParam: yaxisParam
+    };
+    handleFetchGet(`${cloudApi.InteWaterfallPlot}/${project_id}`).then(res => {
+      if (res.data.code === 2000) {
+        let data_file = res.data.data_file,
+          param_data = res.data.param_data,
+          chartData = res.data.plot_data.plot_data;
+        for (let key in param_data) {
+          let value = param_data[key];
+          for (let items in param) {
+            if (param[items].hasOwnProperty(key)) {
+              param[items][key] = value;
+            }
+          }
+        }
+        let data = dataReorganization(
+          data_file.show_data.length > 51
+            ? data_file.show_data.slice(0, 51)
+            : data_file.show_data
+        );
+        this.setState(
+          {
+            ...param,
+            submitState: 1,
+            project_id: project_id,
+            plot_file_path: data_file.path,
+            data: data.data,
+            columns: data.columns,
+            tab: 1,
+            chartOpen: true,
+            chartData: chartData
+          },
+          () => {
+            this.resizeChange();
+          }
+        );
+      } else {
+        message.warning(res.data.message);
+      }
+    });
+  };
+
+  resizeChange = () => {
+    const resize_node = document.getElementById("plot-content-img-box");
+    if (resize_node) {
+      const { clientWidth, clientHeight } = resize_node;
+      if (clientWidth != null && clientHeight != null) {
+        this.setState(
+          {
+            width: clientWidth,
+            height: clientHeight * 0.95
+          },
+          () => {
+            this.createChart();
+          }
+        );
+      }
+    }
+  };
+
+  componentWillUnmount() {
+    removeColPickMethod();
+    removeItem("WaterfallChart");
+  }
+
+  sampleFn = () => {
+    handleFetchGet(cloudApi.InteWaterfallPlot).then(res => {
+      if (res.data.code === 2000) {
+        const data = res.data.data;
+        const dataSource = dataReorganization(
+          data.show_data.length > 51
+            ? data.show_data.slice(0, 51)
+            : data.show_data
+        );
+        const plot_data = res.data.json.plot_data;
+        this.setState(
+          {
+            plot_file_path: data.data_path,
+            columns: dataSource.columns,
+            data: dataSource.data,
+            submitState: 0,
+            chartData: plot_data
+          },
+          () => {
+            this.resizeChange();
+          }
+        );
+      }
+    });
+  };
+
+  tabFn = index => {
+    this.setState({
+      tab: index
+    });
+  };
+
+  formValueChange = (value, name, param) => {
+    this.state[param][name] = value;
+    this.forceUpdate();
+    this.createChart();
+    this.updateFn();
+  };
+
+  colorSelectWrap = () => {
+    const { chartParam, xaxisParam, yaxisParam } = this.state;
+    this.colorSelect(xaxisParam, "x_title_color", ".xaxis-color");
+    this.colorSelect(yaxisParam, "y_title_color", ".yaxis-color");
+    this.colorSelect(chartParam, "chart_color", ".chart-all-color");
+    this.colorSelect(chartParam, "total_color", ".total-all-color");
+    this.colorSelect(chartParam, "other_color", ".other-all-color");
+    this.colorSelect(xaxisParam, "x_text_color", ".xaxis-text-color");
+    this.colorSelect(yaxisParam, "y_text_color", ".yaxis-text-color");
+  };
+
+  colorSelect = (param, key, val) => {
+    $(val).colpick({
+      layout: "rgbhex",
+      color: param[key],
+      onSubmit: (...args) => {
+        param[key] = "#" + args[1];
+        this.forceUpdate();
+        this.createChart();
+        this.updateFn();
+        $(val).colpickHide();
+      }
+    });
+  };
+
+  submitImg = () => {
+    this.setState({
+      submitState: 2
+    });
+    handleFetchPostJson(cloudApi.InteWaterfallPlot, this.paramsFn(true)).then(
+      res => {
+        if (res.data.code === 2000) {
+          let chartData = res.data.plot_data.plot_data;
+          this.setState(
+            {
+              submitState: 1,
+              tab: 1,
+              chartOpen: true,
+              project_id: res.data.project_id,
+              chartData: chartData
+            },
+            () => {
+              this.saveArg();
+              this.resizeChange();
+            }
+          );
+        } else {
+          this.setState({
+            submitState: 0
+          });
+          message.error(res.data.message);
+        }
+      }
+    );
+  };
+
+  paramsFn = submit => {
+    const params = {};
+    const { chartParam, xaxisParam, yaxisParam, plot_file_path, project_id } =
+      this.state;
+    params.plot_param = Object.assign({}, chartParam, xaxisParam, yaxisParam);
+    if (submit) {
+      params.data_file = plot_file_path;
+    } else {
+      params.project_id = project_id;
+    }
+    return params;
+  };
+
+  saveArg = () => {
+    const stateValue = this.state;
+    const plotparams = {
+      chartParam: stateValue.chartParam,
+      xaxisParam: stateValue.xaxisParam,
+      yaxisParam: stateValue.yaxisParam,
+      data: stateValue.data,
+      columns: stateValue.columns,
+      submitState: stateValue.submitState,
+      project_id: stateValue.project_id,
+      chartData: stateValue.chartData,
+      plot_file_path: stateValue.plot_file_path,
+      tab: stateValue.tab,
+      chartOpen: stateValue.chartOpen
+    };
+    setItem("WaterfallChart", plotparams);
+  };
+
+  updateFn = debounceOther(() => {
+    handleFetchPut(cloudApi.InteWaterfallPlot, this.paramsFn(false)).then(
+      res => {
+        if (res.data.code === 2000) {
+          this.saveArg();
+          this.resizeChange();
+        } else {
+          message.error(res.data.message);
+        }
+      }
+    );
+  });
+
+  createChart = () => {
+    let that = this;
+    const { chartData, height, chartParam, xaxisParam, yaxisParam } =
+      this.state;
+    const total = chartData[chartData.length - 1].name;
+    const chartDataFields = [];
+    chartData.forEach(item => {
+      let obj = {};
+      obj.name = item.name;
+      obj.value = item.value;
+      chartDataFields.push(obj);
+    });
+
+    document.getElementById("mountNode").innerHTML = "";
+    G2.Shape.registerShape("interval", "waterfall", {
+      draw: function draw(cfg, container) {
+        let attrs = that.getFillAttrs(cfg);
+        let rectPath = that.getRectPath(cfg.points);
+        rectPath = this.parsePath(rectPath);
+        let interval = container.addShape("path", {
+          attrs: G2.Util.mix(attrs, {
+            path: rectPath
+          })
+        });
+
+        if (cfg.nextPoints) {
+          let linkPath = [
+            ["M", cfg.points[2].x, cfg.points[2].y],
+            ["L", cfg.nextPoints[0].x, cfg.nextPoints[0].y]
+          ];
+
+          if (cfg.nextPoints[0].y === 0) {
+            linkPath[1] = ["L", cfg.nextPoints[1].x, cfg.nextPoints[1].y];
+          }
+          linkPath = this.parsePath(linkPath);
+          container.addShape("path", {
+            attrs: {
+              path: linkPath,
+              stroke: chartParam.line ? "#8c8c8c" : "#ffffff",
+              lineDash: chartParam.line_style.split(" ")
+            }
+          });
+        }
+
+        return interval;
+      }
+    });
+
+    for (let i = 0; i < chartDataFields.length; i++) {
+      let item = chartDataFields[i];
+      if (i > 0 && i < chartDataFields.length - 1) {
+        if (G2.Util.isArray(chartDataFields[i - 1].value)) {
+          item.value = [
+            chartDataFields[i - 1].value[1],
+            item.value + chartDataFields[i - 1].value[1]
+          ];
+        } else {
+          item.value = [
+            chartDataFields[i - 1].value,
+            item.value + chartDataFields[i - 1].value
+          ];
+        }
+      }
+    }
+
+    let chart = new G2.Chart({
+      container: "mountNode",
+      forceFit: true,
+      height: height,
+      animate: false,
+      renderer: "svg",
+      padding: [70, 70, 70, 70]
+    });
+    chart.source(chartDataFields);
+    // 自定义图例
+    chart.legend(false);
+    chart
+      .interval()
+      .position("name*value")
+      .color("name", name => {
+        for (let i = 0; i < chartData.length; i++) {
+          let item = chartData[i];
+          if (item.name == name) {
+            if (name == total) {
+              return chartParam.total_color;
+            } else {
+              if (item.value >= 0) {
+                return chartParam.chart_color;
+              }
+              if (item.value < 0) {
+                return chartParam.other_color;
+              }
+            }
+          }
+        }
+      })
+      .tooltip("name*value", (name, value) => {
+        if (G2.Util.isArray(value)) {
+          return {
+            name: "value",
+            value: value[1] - value[0]
+          };
+        }
+
+        return {
+          name: "value",
+          value: value
+        };
+      })
+      .shape("waterfall");
+
+    chart.scale({
+      name: {
+        sync: true,
+        alias: xaxisParam.x_title
+      },
+      value: {
+        sync: true,
+        alias: yaxisParam.y_title
+      }
+    });
+
+    chart.axis("name", {
+      title:
+        xaxisParam.x_title.trim() == ""
+          ? null
+          : {
+              textStyle: {
+                fontSize: xaxisParam.x_title_size,
+                textAlign: "center",
+                fill: xaxisParam.x_title_color,
+                fontFamily: xaxisParam.x_title_font
+              }
+            },
+      label: {
+        rotate: xaxisParam.rotate_x,
+        offset:
+          xaxisParam.rotate_x == "0"
+            ? 15
+            : xaxisParam.rotate_x == "30"
+            ? 20
+            : xaxisParam.rotate_x == "45"
+            ? 20
+            : xaxisParam.rotate_x == "60"
+            ? 25
+            : 30,
+        textStyle: {
+          fontWeight: "normal",
+          fontSize: xaxisParam.x_text_size,
+          fill: xaxisParam.x_text_color,
+          fontFamily: xaxisParam.x_text_font,
+          textBaseline: "top"
+        }
+      }
+    });
+
+    chart.axis("value", {
+      title:
+        yaxisParam.y_title.trim() == ""
+          ? null
+          : {
+              textStyle: {
+                fontSize: yaxisParam.y_title_size,
+                textAlign: "center",
+                fill: yaxisParam.y_title_color,
+                fontFamily: yaxisParam.y_title_font
+              }
+            },
+      label: {
+        textStyle: {
+          fontWeight: "normal",
+          fontSize: yaxisParam.y_text_size,
+          fill: yaxisParam.y_text_color,
+          fontFamily: yaxisParam.y_text_font
+        }
+      }
+    });
+
+    chart.render();
+  };
+
+  getRectPath = points => {
+    let path = [];
+    for (let i = 0; i < points.length; i++) {
+      let point = points[i];
+      if (point) {
+        let action = i === 0 ? "M" : "L";
+        path.push([action, point.x, point.y]);
+      }
+    }
+    let first = points[0];
+    path.push(["L", first.x, first.y]);
+    path.push(["z"]);
+    return path;
+  };
+
+  getFillAttrs = cfg => {
+    let defaultAttrs = G2.Global.shape.interval;
+    let attrs = G2.Util.mix({}, defaultAttrs, cfg.style, {
+      fill: cfg.color,
+      stroke: cfg.color,
+      fillOpacity: cfg.opacity
+    });
+    return attrs;
+  };
+
+  downloadButton = value => {
+    const svg = document.querySelector("#mountNode").querySelector("svg");
+    svg.removeAttribute("style");
+    svg.removeAttribute("viewBox");
+    const width = svg.clientWidth;
+    const height = svg.clientHeight;
+    if (svg == null) {
+      message.info("绘图失败，暂不支持下载！");
+      return;
+    }
+    const xml = new XMLSerializer().serializeToString(svg);
+    handleFetchPostJson("transformer/svg", {
+      source: xml,
+      prefix: "瀑布图",
+      type: value,
+      size: [width, height]
+    })
+      .then(res => {
+        if (res.data.errMsg === "ok") {
+          window.location.href = res.data.file_url;
+        } else {
+          message.error("下载失败！");
+        }
+      })
+      .catch(() => {
+        message.error("下载失败！");
+      });
+  };
+
+  callBackFile = (obj, type) => {
+    if (type == obj) {
+      this.sampleFn();
+    } else {
+      this.setState({
+        submitState: 0,
+        data: obj.data,
+        columns: obj.columns,
+        plot_file_path: obj.file_save_path
+      });
+    }
+  };
+
+  collapseChange = value => {
+    this.setState(
+      {
+        activeKey: value
+      },
+      () => {
+        this.colorSelectWrap();
+      }
+    );
+  };
+
+  render() {
+    const {
+      tab,
+      plot_file_path,
+      columns,
+      data,
+      submitState,
+      chartParam,
+      xaxisParam,
+      yaxisParam,
+      chartOpen,
+      activeKey,
+      height,
+      width
+    } = this.state;
+    const panelState = getTokenFn() !== null && chartOpen ? false : true;
+
+    return (
+      <div className="plot">
+        <div className="plot-content">
+          <div className="plot-content-item1">
+            <CloudTitleComponent
+              helpBool={true}
+              downloadState={true}
+              downloadArr={downloadArr}
+              downloadButton={this.downloadButton}
+            />
+            <div className="plot-content-img-box" id="plot-content-img-box">
+              <div
+                id="mountNode"
+                style={{ width: width, height: height }}
+              ></div>
+            </div>
+          </div>
+
+          <div className="plot-content-item2">
+            <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
+
+            <ReconstructionUploadComponent
+              tab={tab}
+              plot_file_path={plot_file_path}
+              callBackFile={this.callBackFile}
+              columns={columns}
+              data={data}
+              submitState={submitState}
+              submitImg={this.submitImg}
+              args={this.props.args}
+            />
+
+            <AdjustmentContainer tab={tab}>
+              <CollapseContainer
+                {...{
+                  collapseChange: this.collapseChange,
+                  activeKey: activeKey
+                }}
+              >
+                {PanelContainer(
+                  "图表设置",
+                  "chartParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <ColorColpickComponent
+                      {...{
+                        classType: "chart-all-color",
+                        colpick_color: chartParam.chart_color,
+                        title: "正值颜色"
+                      }}
+                    />
+                    <ColorColpickComponent
+                      {...{
+                        classType: "other-all-color",
+                        colpick_color: chartParam.other_color,
+                        title: "负值颜色"
+                      }}
+                    />
+                    <ColorColpickComponent
+                      {...{
+                        classType: "total-all-color",
+                        colpick_color: chartParam.total_color,
+                        title: "汇总颜色"
+                      }}
+                    />
+                    <ChartRadioComponent
+                      {...{
+                        name: "line",
+                        param: chartParam,
+                        param_name: "chartParam",
+                        element_name: "显示连接线",
+                        radioArr: [
+                          { name: "显示", value: true },
+                          { name: "隐藏", value: false }
+                        ],
+                        formValueChange: this.formValueChange
+                      }}
+                    />
+                    <ChartSelectPlot
+                      {...{
+                        param: chartParam,
+                        param_name: "chartParam",
+                        name: "line_style",
+                        element_name: "连接线样式",
+                        selectArr: lineShapeArr,
+                        formValueChange: this.formValueChange
+                      }}
+                    />
+                  </PanelList>
+                )}
+
+                {PanelContainer(
+                  "X轴设置",
+                  "xaxisParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <TextStyleComponent
+                      {...{
+                        param: xaxisParam,
+                        param_name: "xaxisParam",
+                        title: "x_title",
+                        title_font: "x_title_font",
+                        title_size: "x_title_size",
+                        formValueChange: this.formValueChange,
+                        classType: "xaxis-color",
+                        color_key: "x_title_color"
+                      }}
+                    />
+                    <TagStyleComponent
+                      {...{
+                        param: xaxisParam,
+                        param_name: "xaxisParam",
+                        text_font: "x_text_font",
+                        text_size: "x_text_size",
+                        formValueChange: this.formValueChange,
+                        classType: "xaxis-text-color",
+                        color_key: "x_text_color"
+                      }}
+                    />
+                    <ChartSelectPlot
+                      {...{
+                        param: xaxisParam,
+                        param_name: "xaxisParam",
+                        name: "rotate_x",
+                        element_name: "连接线样式",
+                        selectArr: ["0", "30", "45", "60", "90"],
+                        formValueChange: this.formValueChange,
+                        style: { paddingTop: 0 }
+                      }}
+                    />
+                  </PanelList>
+                )}
+
+                {PanelContainer(
+                  "Y轴设置",
+                  "yaxisParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <TextStyleComponent
+                      {...{
+                        param: yaxisParam,
+                        param_name: "yaxisParam",
+                        title: "y_title",
+                        title_font: "y_title_font",
+                        title_size: "y_title_size",
+                        formValueChange: this.formValueChange,
+                        classType: "yaxis-color",
+                        color_key: "y_title_color"
+                      }}
+                    />
+                    <TagStyleComponent
+                      {...{
+                        param: yaxisParam,
+                        param_name: "yaxisParam",
+                        text_font: "y_text_font",
+                        text_size: "y_text_size",
+                        formValueChange: this.formValueChange,
+                        classType: "yaxis-text-color",
+                        color_key: "y_text_color"
+                      }}
+                    />
+                  </PanelList>
+                )}
+              </CollapseContainer>
+            </AdjustmentContainer>
+          </div>
+        </div>
+      </div>
+    );
+  }
+}
+
+export default WaterfallChart;

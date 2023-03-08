@@ -19,6 +19,7 @@ const font_list_image = [
 ];
 
 const fontsize_list = [10, 11, 12, 13, 14, 15, 16];
+const fontRange_list = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
 
 const rotate_common_list = [0, 30, 45, 60, 90];
 
@@ -64,6 +65,9 @@ const markersArr = [
 ];
 
 // ======================== 云图汇start ==========================
+// 小工具暂无数据图片
+const nodataImg = require("@img/plot_nodata.png");
+
 // ChrCircos图图表类型列表
 const chrCircosChartType = [
   {
@@ -260,12 +264,6 @@ const chrMarginDisplay = {
   chr_margin: ["none", "flex"]
 };
 
-// 分页字段
-const pageSize20 = {
-  page: 1,
-  pageSize: 20
-};
-
 const couldBannerList = [
   { id: 1, banner_link: require("@img/cloud_default_banner.webp") }
 ];
@@ -284,12 +282,25 @@ const heightCalc268 = {
 const marginTop5 = {
   marginTop: 5
 };
+
+const widthPercent60 = {
+  width: "60%"
+};
+
+const grid = {
+  display: "grid"
+};
+
+const placeItemsCenter = {
+  placeItems: "center"
+};
 // ======================== style end ==========================
 
 export {
   font_list,
   font_list_image,
   fontsize_list,
+  fontRange_list,
   rotate_common_list,
   markersArr,
   chrCircosChartType,
@@ -300,9 +311,12 @@ export {
   barplotWidthDisplay,
   trackColorDisplay,
   chrMarginDisplay,
-  pageSize20,
   couldBannerList,
   marginBottom0,
   heightCalc268,
-  marginTop5
+  marginTop5,
+  nodataImg,
+  widthPercent60,
+  grid,
+  placeItemsCenter
 };

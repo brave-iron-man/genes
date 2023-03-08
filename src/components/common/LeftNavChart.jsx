@@ -49,7 +49,7 @@ class LeftNav extends Component {
       }
     });
     if (open === "undefiend") {
-      defaultOpenKeys = ["chartOverview"];
+      defaultOpenKeys = ["ChartOverview"];
     } else {
       defaultOpenKeys = [open];
     }
@@ -93,7 +93,7 @@ class LeftNav extends Component {
       props.props.location.pathname.split("/")[
         props.props.location.pathname.split("/").length - 1
       ];
-    if (path_key == "chartOverview") {
+    if (path_key == "ChartOverview") {
       this.setState({
         openKeysArr: []
       });
@@ -134,7 +134,7 @@ class LeftNav extends Component {
       });
     });
     routerContainer.unshift({
-      key: "chartOverview",
+      key: "ChartOverview",
       name: "图表总览",
       icon: "icon-chart"
     });
@@ -195,7 +195,7 @@ class LeftNav extends Component {
               <Menu.Item key={val.key}>
                 <div style={{ marginLeft: -4 }}>
                   <Link
-                    to="/chart/chartOverview"
+                    to="/chart/ChartOverview"
                     style={{
                       color: "#fff",
                       display: "flex"

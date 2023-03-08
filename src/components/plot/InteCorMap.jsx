@@ -1,0 +1,2472 @@
+import React, { Component } from "react";
+import * as d3 from "d3";
+import { message } from "antd";
+import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
+import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
+import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
+import ReconstructionMultipleUploadComponent from "../common/plotCommon/ReconstructionMultipleUploadComponent";
+import {
+  dataJsonMethod,
+  stripscript,
+  debounceOther,
+  removeColPickMethod,
+  dataReorganization,
+  fontsize_list,
+  getItem,
+  setItem,
+  removeItem,
+  getOldMethod,
+  getCategoryMethod
+} from "../../utils/tableMethods";
+import {
+  CollapseContainer,
+  AdjustmentContainer,
+  PanelList,
+  PanelContainer
+} from "../common/plotCommon/AdjustmentContainer";
+import {
+  heatMapcoloArr,
+  coloArr,
+  valueArr,
+  heatMapColor,
+  ColorColpickComponent,
+  TextStyleComponent,
+  TagStyleComponent,
+  ChartColorSelect,
+  ChartRadioComponent,
+  ChartSelectPlot,
+  ChartSliderInputPlot,
+  ChartCheckBoxPlot,
+  getTokenFn,
+  downloadArr
+} from "../common/analysisCommon/FormComponent";
+import {
+  handleFetchPostJson,
+  handleFetchGet,
+  handleFetchPut
+} from "../../request/request";
+import $ from "jquery";
+import cloudApi from "../../fetch/newCloudPlot";
+import "../../style/InteStripBarplot";
+
+class CorrelationPlot extends Component {
+  constructor(...props) {
+    super(...props);
+    this.state = {
+      project_id: "",
+      tab: 0,
+      plot_file_path: "",
+      plot_file_path2: "",
+      submitState: 0,
+      columns: [],
+      columns2: [],
+      dataSource: [],
+      dataSource2: [],
+      activeKey: [],
+      chartParam: {
+        color_name: "first_color",
+        group_color: "first_color",
+        type: "1",
+        show_group: "1",
+        number: "1",
+        show_name: "cols_rows",
+        clustering: "cols_rows",
+        latin_italics: true,
+        text_color: "#000000",
+        width_coe: 6,
+        height_coe: 6,
+        text_font_size: 10
+      },
+      parameterParam: {
+        cor_method: "pearson",
+        clustering_method: "complete",
+        clustering_distance: "euclidean",
+        scale: "none"
+      },
+      themeParam: {
+        main_title: "",
+        main_title_font: "Arial",
+        main_title_size: 12,
+        main_title_color: "#000000"
+      },
+      xaxisParam: {
+        x_title: "",
+        x_title_font: "Arial",
+        x_title_size: 12,
+        x_title_color: "#000000",
+        x_text_font: "Arial",
+        x_text_size: 12,
+        x_text_color: "#000000"
+      },
+      yaxisParam: {
+        y_title: "",
+        y_title_font: "Arial",
+        y_title_size: 12,
+        y_title_color: "#000000",
+        y_text_font: "Arial",
+        y_text_size: 12,
+        y_text_color: "#000000"
+      },
+      legendParam: {
+        legend_title: "",
+        legend_title_font: "Arial",
+        legend_title_size: 12,
+        legend_title_color: "#000000",
+        legend_text_font: "Arial",
+        legend_text_size: 12,
+        legend_text_color: "#000000",
+        legend_title2: "Group",
+        legend_title_font2: "Arial",
+        legend_title_size2: 12,
+        legend_title_color2: "#000000",
+        legend_text_font2: "Arial",
+        legend_text_size2: 12,
+        legend_text_color2: "#000000"
+      },
+      width: 0,
+      height: 0,
+      margin: {
+        top: 50,
+        left: 50,
+        bottom: 100,
+        right: 0
+      },
+      gridSizeHeight: 0,
+      gridSizeWidth: 0,
+      backup_xLines: [],
+      backup_yLines: [],
+      groupHeight: 20,
+      treeDepth_num: 10,
+      heatMapData: [],
+      colJSON: [],
+      rowJSON: [],
+      groupArr: [],
+      uniqueArr: [],
+      xLines: [],
+      yLines: [],
+      xSelectedArr: [],
+      ySelectedArr: [],
+      max_length: 0,
+      max_x_length: 0,
+      group_max_length: 0,
+      renameArr: [],
+      category_color: [],
+      category_color_group: [],
+      modalVisible: false,
+      modalVisible_group: false,
+      chartOpen: false,
+      old_obj1: {},
+      old_obj2: {}
+    };
+    this.timeOut = null;
+  }
+
+  componentDidMount() {
+    window.addEventListener("resize", this.resizeChange);
+    if (getItem("CorrelationPlot")) {
+      this.setState(
+        {
+          ...getItem("CorrelationPlot")
+        },
+        () => {
+          this.resizeChange();
+        }
+      );
+    } else {
+      if (this.props.location.state) {
+        let project_id = this.props.location.state.project_id;
+        this.previewData(project_id);
+      } else {
+        this.sampleFn();
+      }
+    }
+  }
+
+  previewData = project_id => {
+    let {
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam,
+      parameterParam,
+      margin
+    } = this.state;
+    let param = {
+      chartParam: chartParam,
+      themeParam: themeParam,
+      xaxisParam: xaxisParam,
+      yaxisParam: yaxisParam,
+      parameterParam: parameterParam
+    };
+    handleFetchGet(`${cloudApi.InteCorMap}/${project_id}`).then(res => {
+      if (res.data.code === 2000) {
+        let data_file = res.data.data_file,
+          group_file = res.data.group_file,
+          param_data = res.data.param_data,
+          plot_data = res.data.plot_data;
+        for (let key in param_data) {
+          let value = param_data[key];
+          for (let items in param) {
+            if (param[items].hasOwnProperty(key)) {
+              param[items][key] = value;
+            }
+          }
+        }
+
+        let data1 = dataReorganization(data_file.show_data);
+        let data2 = dataReorganization(group_file.show_data);
+        let dataJson = plot_data;
+        let data;
+        if (dataJson.grouporder) {
+          data = dataJsonMethod(dataJson, dataJson.grouporder);
+        } else {
+          data = dataJsonMethod(dataJson);
+        }
+        let yLabel_length = [],
+          xLabel_length = [];
+        data.yLabel.forEach(item => {
+          yLabel_length.push(item.length);
+        });
+        data.xLabel.forEach(item => {
+          xLabel_length.push(item.length);
+        });
+        let max_length = d3.max(yLabel_length, d => {
+          return d;
+        });
+        let max_x_length = d3.max(xLabel_length, d => {
+          return d;
+        });
+        let group_max_length = d3.max(data.groupArr, d => {
+          return d.group.length;
+        });
+        margin.right = max_length * 10 + group_max_length * 16 + 100;
+        margin.bottom = max_x_length * 10 + 80;
+
+        this.setState(
+          {
+            ...param,
+            submitState: 1,
+            project_id: project_id,
+            plot_file_path: data_file.path,
+            plot_file_path2: group_file.path,
+            dataSource: data1.data,
+            columns: data1.columns,
+            dataSource2: data2.data,
+            columns2: data2.columns,
+            tab: 1,
+            chartOpen: true,
+            yLines: data.yLabel,
+            xLines: data.xLabel,
+            heatMapData: data.heatMapData,
+            colJSON: data.colJSON,
+            rowJSON: data.rowJSON,
+            groupArr: data.groupArr,
+            uniqueArr: data.uniqueArr,
+            max_length: max_length,
+            max_x_length: max_x_length,
+            group_max_length: group_max_length,
+            renameArr: data.xLabel
+          },
+          () => {
+            this.resizeChange();
+          }
+        );
+      } else {
+        message.warning(res.data.message);
+      }
+    });
+  };
+
+  resizeChange = name => {
+    const resize_node = document.getElementById("plot-content-img-box");
+    if (resize_node) {
+      const {
+        margin,
+        yLines,
+        xLines,
+        max_length,
+        group_max_length,
+        max_x_length,
+        chartParam,
+        uniqueArr,
+        category_color,
+        category_color_group,
+        old_obj2,
+        old_obj1
+      } = this.state;
+      const { clientWidth, clientHeight } = resize_node;
+      if (clientWidth != null && clientHeight != null) {
+        if (
+          category_color.length == 0 ||
+          name == "color_name" ||
+          this.state.uploadRender == "re"
+        ) {
+          let backup_data = [...heatMapColor[chartParam.color_name]];
+          const category_color_arr = getCategoryMethod({}, backup_data, true);
+          const old_data1 = getOldMethod(
+            category_color_arr,
+            old_obj1,
+            backup_data,
+            chartParam.color_name
+          );
+
+          this.setState(
+            {
+              category_color: category_color_arr,
+              resetColor: true,
+              old_obj1: old_data1
+            },
+            () => {
+              this.setState({ resetColor: false });
+            }
+          );
+        }
+        if (
+          category_color_group.length == 0 ||
+          name == "group_color" ||
+          this.state.uploadRender == "re"
+        ) {
+          let color_arr = valueArr[chartParam.group_color];
+          const category_color_arr = getCategoryMethod(
+            uniqueArr,
+            color_arr,
+            false
+          );
+          const old_data2 = getOldMethod(
+            category_color_arr,
+            old_obj2,
+            color_arr,
+            chartParam.group_color
+          );
+
+          this.setState(
+            {
+              category_color_group: category_color_arr,
+              resetColor_group: true,
+              old_obj2: old_data2
+            },
+            () => {
+              this.setState({
+                resetColor_group: false
+              });
+            }
+          );
+        }
+
+        margin.right = max_length * 12 + group_max_length * 16 + 100;
+        margin.bottom = max_x_length * 10 + 80;
+        this.setState(
+          {
+            width: Number.parseInt(
+              clientWidth * (chartParam.width_coe / 100) * xLines.length +
+                margin.left +
+                margin.right
+            ),
+            height: Number.parseInt(
+              clientWidth * (chartParam.height_coe / 100) * yLines.length +
+                margin.top +
+                margin.bottom
+            ),
+            gridSizeHeight: Number.parseInt(
+              clientWidth * (chartParam.height_coe / 100)
+            ),
+            gridSizeWidth: Number.parseInt(
+              clientWidth * (chartParam.width_coe / 100)
+            )
+          },
+          () => {
+            this.drawChart();
+          }
+        );
+      }
+    }
+  };
+
+  componentWillUnmount() {
+    removeColPickMethod();
+    removeItem("CorrelationPlot");
+  }
+
+  sampleFn = () => {
+    handleFetchGet(cloudApi.InteCorMap).then(res => {
+      if (res.data.code === 2000) {
+        let data_origin = { show_data: res.data.data.show_data };
+        let data_origin2 = { show_data: res.data.group.show_group };
+        let data1 = dataReorganization(
+          data_origin.show_data.length > 51
+            ? data_origin.show_data.slice(0, 51)
+            : data_origin.show_data
+        );
+        let data2 = dataReorganization(
+          data_origin2.show_data.length > 51
+            ? data_origin2.show_data.slice(0, 51)
+            : data_origin2.show_data
+        );
+        let dataJson = res.data.json;
+        let margin = this.state.margin;
+        let data;
+        if (dataJson.grouporder) {
+          data = dataJsonMethod(dataJson, dataJson.grouporder);
+        } else {
+          data = dataJsonMethod(dataJson);
+        }
+
+        let yLabel_length = [],
+          xLabel_length = [];
+        data.yLabel.forEach(item => {
+          yLabel_length.push(item.length);
+        });
+        data.xLabel.forEach(item => {
+          xLabel_length.push(item.length);
+        });
+        let max_length = d3.max(yLabel_length, d => {
+          return d;
+        });
+        let max_x_length = d3.max(xLabel_length, d => {
+          return d;
+        });
+        let group_max_length = d3.max(data.groupArr, d => {
+          return d.group.length;
+        });
+
+        margin.right = max_length * 10 + group_max_length * 16 + 100;
+        margin.bottom = max_x_length * 10 + 80;
+        this.setState(
+          {
+            yLines: data.yLabel,
+            xLines: data.xLabel,
+            heatMapData: data.heatMapData,
+            colJSON: data.colJSON,
+            rowJSON: data.rowJSON,
+            groupArr: data.groupArr,
+            uniqueArr: data.uniqueArr,
+            max_length: max_length,
+            max_x_length: max_x_length,
+            group_max_length: group_max_length,
+            renameArr: data.xLabel,
+            dataSource: data1.data,
+            columns: data1.columns,
+            dataSource2: data2.data,
+            columns2: data2.columns,
+            plot_file_path: res.data.data.data_path,
+            plot_file_path2: res.data.group.group_path,
+            submitState: 0,
+            uploadRender: "re"
+          },
+          () => {
+            this.resizeChange();
+            this.state.uploadRender = "";
+          }
+        );
+      }
+    });
+  };
+
+  paramsFn = submit => {
+    const {
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam,
+      parameterParam,
+      plot_file_path,
+      plot_file_path2,
+      project_id
+    } = this.state;
+    let params = {};
+    params.plot_param = Object.assign(
+      {},
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam,
+      parameterParam
+    );
+    if (submit) {
+      params.data_file = plot_file_path;
+      params.group_file = plot_file_path2;
+    } else {
+      params.project_id = project_id;
+    }
+    return params;
+  };
+
+  updateFn = debounceOther(() => {
+    const { isParameter, margin } = this.state;
+    this.saveArg();
+    handleFetchPut(cloudApi.InteCorMap, this.paramsFn(false)).then(res => {
+      if (res.data.code === 2000) {
+        this.state.project_id = res.data.project_id;
+        let dataJson = res.data.plot_data || {};
+        let data;
+        if (dataJson.grouporder) {
+          data = dataJsonMethod(dataJson, dataJson.grouporder);
+        } else {
+          data = dataJsonMethod(dataJson);
+        }
+
+        let yLabel_length = [],
+          xLabel_length = [];
+        data.yLabel.forEach(item => {
+          yLabel_length.push(item.length);
+        });
+        data.xLabel.forEach(item => {
+          xLabel_length.push(item.length);
+        });
+        let max_length = d3.max(yLabel_length, d => {
+          return d;
+        });
+        let max_x_length = d3.max(xLabel_length, d => {
+          return d;
+        });
+        let group_max_length = d3.max(data.groupArr, d => {
+          return d.group.length;
+        });
+        margin.right = max_length * 10 + group_max_length * 16 + 100;
+        margin.bottom = max_x_length * 10 + 80;
+        this.setState(
+          {
+            yLines: data.yLabel,
+            xLines: data.xLabel,
+            heatMapData: data.heatMapData,
+            colJSON: data.colJSON,
+            rowJSON: data.rowJSON,
+            groupArr: data.groupArr,
+            uniqueArr: data.uniqueArr,
+            max_length: max_length,
+            max_x_length: max_x_length,
+            group_max_length: group_max_length,
+            renameArr: data.xLabel,
+            submitState: 1,
+            tab: 1
+          },
+          () => {
+            if (isParameter) {
+              this.resizeChange("color_name");
+            }
+          }
+        );
+      } else {
+        message.error(res.data.message);
+      }
+    });
+  });
+
+  saveArg = () => {
+    const stateValue = this.state;
+    const plotparams = {
+      chartParam: stateValue.chartParam,
+      themeParam: stateValue.themeParam,
+      xaxisParam: stateValue.xaxisParam,
+      yaxisParam: stateValue.yaxisParam,
+      parameterParam: stateValue.parameterParam,
+      dataSource: stateValue.dataSource,
+      columns: stateValue.columns,
+      dataSource2: stateValue.dataSource2,
+      columns2: stateValue.columns2,
+      yLines: stateValue.yLines,
+      xLines: stateValue.xLines,
+      heatMapData: stateValue.heatMapData,
+      colJSON: stateValue.colJSON,
+      rowJSON: stateValue.rowJSON,
+      groupArr: stateValue.groupArr,
+      uniqueArr: stateValue.uniqueArr,
+      max_length: stateValue.max_length,
+      max_x_length: stateValue.max_x_length,
+      group_max_length: stateValue.group_max_length,
+      renameArr: stateValue.xLines,
+      submitState: stateValue.submitState,
+      project_id: stateValue.project_id,
+      margin: stateValue.margin,
+      plot_file_path: stateValue.plot_file_path,
+      plot_file_path2: stateValue.plot_file_path2,
+      chartOpen: stateValue.chartOpen,
+      tab: stateValue.tab,
+      old_obj1: stateValue.old_obj1,
+      old_obj2: stateValue.old_obj2
+    };
+    setItem("CorrelationPlot", plotparams);
+  };
+
+  submitImg = () => {
+    this.setState({
+      submitState: 2
+    });
+    handleFetchPostJson(cloudApi.InteCorMap, this.paramsFn(true)).then(res => {
+      if (res.data.code === 2000) {
+        this.state.project_id = res.data.project_id;
+        let dataJson = res.data.plot_data || {};
+        let margin = this.state.margin;
+        let data;
+        if (dataJson.grouporder) {
+          data = dataJsonMethod(dataJson, dataJson.grouporder);
+        } else {
+          data = dataJsonMethod(dataJson);
+        }
+
+        let yLabel_length = [],
+          xLabel_length = [];
+        data.yLabel.forEach(item => {
+          yLabel_length.push(item.length);
+        });
+        data.xLabel.forEach(item => {
+          xLabel_length.push(item.length);
+        });
+        let max_length = d3.max(yLabel_length, d => {
+          return d;
+        });
+        let max_x_length = d3.max(xLabel_length, d => {
+          return d;
+        });
+        let group_max_length = d3.max(data.groupArr, d => {
+          return d.group.length;
+        });
+        margin.right = max_length * 10 + group_max_length * 16 + 100;
+        margin.bottom = max_x_length * 10 + 80;
+        this.setState(
+          {
+            yLines: data.yLabel,
+            xLines: data.xLabel,
+            heatMapData: data.heatMapData,
+            colJSON: data.colJSON,
+            rowJSON: data.rowJSON,
+            groupArr: data.groupArr,
+            uniqueArr: data.uniqueArr,
+            max_length: max_length,
+            max_x_length: max_x_length,
+            group_max_length: group_max_length,
+            renameArr: data.xLabel,
+            submitState: 1,
+            tab: 1,
+            chartOpen: true,
+            uploadRender: "re"
+          },
+          () => {
+            this.saveArg();
+            this.resizeChange();
+            this.state.uploadRender = "";
+          }
+        );
+      } else {
+        this.setState({
+          submitState: 0
+        });
+        message.error(res.data.message);
+      }
+    });
+  };
+
+  tabFn = index => {
+    this.setState({
+      tab: index
+    });
+  };
+
+  formValueChange = (value, name, param, types) => {
+    const { chartParam, themeParam, xaxisParam, yaxisParam, parameterParam } =
+      this.state;
+    if (param == "chartParam") {
+      chartParam[name] = value;
+      if (name == "show_name") {
+        d3.select(".yLabels-container")
+          .selectAll("text")
+          .attr("opacity", value == "cols_rows" || value == "rows" ? "1" : "0");
+        d3.select(".xLabels-container")
+          .selectAll("text")
+          .attr("opacity", value == "cols_rows" || value == "cols" ? "1" : "0");
+      } else if (name == "text_font_size") {
+        d3.selectAll(".chartSet-text").attr("font-size", value + "px");
+      } else {
+        if (name == "color_name" || name == "group_color") {
+          this.resizeChange(name);
+        } else {
+          this.drawChart();
+        }
+      }
+    } else if (param == "parameterParam") {
+      parameterParam[name] = value;
+    } else if (param == "themeParam") {
+      themeParam[name] = value;
+      this.updateMethod(param);
+    } else if (param == "xaxisParam") {
+      xaxisParam[name] = value;
+      this.updateMethod(param);
+      if (types == "tag") {
+        this.updateMethodTag(param);
+      }
+    } else {
+      yaxisParam[name] = value;
+      this.updateMethod(param);
+      if (types == "tag") {
+        this.updateMethodTag(param);
+      }
+    }
+    this.setState(
+      {
+        chartParam: chartParam,
+        themeParam: themeParam,
+        xaxisParam: xaxisParam,
+        yaxisParam: yaxisParam,
+        isParameter: param == "parameterParam" ? true : false
+      },
+      () => {
+        this.updateFn();
+      }
+    );
+  };
+
+  updateMethodTag = type => {
+    const xaxisParam = this.state.xaxisParam,
+      yaxisParam = this.state.yaxisParam;
+    if (type == "xaxisParam") {
+      d3.select(".xLabels-container")
+        .selectAll("text")
+        .attr("fill", xaxisParam.x_text_color)
+        .attr("font-size", xaxisParam.x_text_size)
+        .attr("font-family", xaxisParam.x_text_font);
+    } else {
+      d3.select(".yLabels-container")
+        .selectAll("text")
+        .attr("fill", yaxisParam.y_text_color)
+        .attr("font-size", yaxisParam.y_text_size)
+        .attr("font-family", yaxisParam.y_text_font);
+    }
+  };
+
+  updateMethod = type => {
+    const { chartParam, themeParam, xaxisParam, yaxisParam } = this.state;
+    if (type == "themeParam") {
+      d3.select(".main-title-container")
+        .selectAll("text")
+        .text(themeParam.main_title)
+        .attr("fill", themeParam.main_title_color)
+        .attr("font-size", themeParam.main_title_size)
+        .attr("font-family", themeParam.main_title_font);
+    } else if (type == "chartParam") {
+      d3.selectAll(".chartSet-text").attr("fill", chartParam.text_color);
+    } else if (type == "xaxisParam") {
+      d3.select(".xaxis-title-container")
+        .selectAll("text")
+        .text(xaxisParam.x_title)
+        .attr("fill", xaxisParam.x_title_color)
+        .attr("font-size", xaxisParam.x_title_size)
+        .attr("font-family", xaxisParam.x_title_font);
+    } else {
+      d3.select(".yaxis-title-container")
+        .selectAll("text")
+        .text(yaxisParam.y_title)
+        .attr("fill", yaxisParam.y_title_color)
+        .attr("font-size", yaxisParam.y_title_size)
+        .attr("font-family", yaxisParam.y_title_font);
+    }
+  };
+
+  plotStyleFn = (e, name) => {
+    const chartParam = this.state.chartParam;
+    chartParam[name] = e ? "1" : "0";
+
+    if (name == "number") {
+      this.resizeChange();
+    } else {
+      d3.selectAll(".rect-details-item").style(
+        "stroke-width",
+        chartParam.type === "1" ? "0.7px" : "0px"
+      );
+    }
+    this.setState(
+      {
+        chartParam: chartParam,
+        isParameter: false
+      },
+      () => {
+        this.updateFn();
+      }
+    );
+  };
+
+  radioChangeOther = (e, name) => {
+    const { parameterParam } = this.state;
+    parameterParam[name] = e;
+    this.setState(
+      {
+        parameterParam: parameterParam,
+        isParameter: true
+      },
+      () => {
+        this.updateFn();
+      }
+    );
+  };
+
+  radioChange = (e, name) => {
+    const chartParam = this.state.chartParam;
+    chartParam[name] = e;
+    this.setState(
+      {
+        chartParam: chartParam,
+        isParameter: false
+      },
+      () => {
+        this.updateFn();
+      }
+    );
+    if (name === "show_group") {
+      this.resizeChange();
+    } else {
+      d3.select(".yLabels-container")
+        .selectAll("text")
+        .attr("font-style", chartParam.latin_italics ? "italic" : "normal");
+    }
+  };
+
+  transparencyChange = (value, name) => {
+    const { chartParam } = this.state;
+    chartParam[name] = value;
+    this.setState({
+      chartParam: chartParam
+    });
+    this.resizeChange();
+    this.updateFn();
+  };
+
+  colorSelectWrap = () => {
+    const { themeParam, chartParam, xaxisParam, yaxisParam } = this.state;
+    this.colorSelect(chartParam, "text_color", ".chartparam-color");
+    this.colorSelect(themeParam, "main_title_color", ".theme-color");
+    this.colorSelect(xaxisParam, "x_title_color", ".xaxis-color");
+    this.colorSelect(yaxisParam, "y_title_color", ".yaxis-color");
+    this.colorSelect(xaxisParam, "x_text_color", ".xaxis-text-color");
+    this.colorSelect(yaxisParam, "y_text_color", ".yaxis-text-color");
+  };
+
+  colorSelect = (param, key, val) => {
+    $(val).colpick({
+      layout: "rgbhex",
+      color: param[key],
+      onSubmit: (...args) => {
+        param[key] = "#" + args[1];
+        if (val == ".theme-color") {
+          this.updateMethod("themeParam");
+        } else if (val == ".chartparam-color") {
+          this.updateMethod("chartParam");
+        } else if (val == ".xaxis-color") {
+          this.updateMethod("xaxisParam");
+        } else if (val == ".yaxis-color") {
+          this.updateMethod("yaxisParam");
+        } else if (val == ".xaxis-text-color") {
+          this.updateMethodTag("xaxisParam");
+        } else {
+          this.updateMethodTag("yaxisParam");
+        }
+        this.forceUpdate();
+        this.updateFn();
+
+        $(val).colpickHide();
+      }
+    });
+  };
+
+  group = (array, subGroupLength) => {
+    let index = 0;
+    let newArray = [];
+    while (index < array.length) {
+      newArray.push(array.slice(index, (index += subGroupLength)));
+    }
+    return newArray;
+  };
+
+  downloadButton = value => {
+    const { width, height, toRight, toBottom } = this.state;
+    const svg = document.querySelector("#heatmap_chart");
+    const xml = new XMLSerializer().serializeToString(svg);
+    if (svg == null) {
+      message.info("绘图失败，暂不支持下载！");
+      return;
+    }
+    handleFetchPostJson("transformer/svg", {
+      source: xml,
+      prefix: "相关系数图",
+      type: value,
+      size: [width + toRight, height + toBottom]
+    })
+      .then(res => {
+        if (res.data.errMsg == "ok") {
+          window.location.href = res.data.file_url;
+        } else {
+          message.error("下载失败！");
+        }
+      })
+      .catch(() => {
+        message.error("下载失败！");
+      });
+  };
+
+  drawChart = () => {
+    var that = this;
+    const {
+      yLines,
+      xLines,
+      width,
+      height,
+      margin,
+      gridSizeWidth,
+      gridSizeHeight,
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam,
+      heatMapData,
+      colJSON,
+      rowJSON,
+      groupArr,
+      uniqueArr,
+      treeDepth_num,
+      legendParam,
+      category_color_group,
+      category_color
+    } = this.state;
+    this.state.groupHeight = chartParam.show_group == "0" ? -2 : 20;
+    this.state.backup_xLines = [];
+    this.state.backup_yLines = [];
+    /*
+      横向树状图所需要的变量
+    */
+    const yLines_treeRoot = d3.hierarchy(rowJSON !== null ? rowJSON : []);
+    d3.tree(yLines_treeRoot);
+    //nodes
+    const yLines_nodes = yLines_treeRoot.descendants();
+    //links
+    const yLines_links = yLines_treeRoot.links();
+    const yLines_depthArr = [];
+    let yLines_depthNum,
+      i1 = 0,
+      yLines_new_depthArr,
+      toRight = 0;
+    yLines_nodes.forEach(item => {
+      yLines_depthArr.push(item.depth);
+    });
+    yLines_depthNum = yLines_treeRoot.height;
+    /*
+      纵向树状图所需要的变量 
+     */
+    const xLines_treeRoot = d3.hierarchy(colJSON !== null ? colJSON : []);
+    d3.tree(xLines_treeRoot);
+    //nodes
+    const xLines_nodes = xLines_treeRoot.descendants();
+    //links
+    const xLines_links = xLines_treeRoot.links();
+    const xLines_depthArr = [];
+    let xLines_depthNum,
+      i2 = 0,
+      xLines_new_depthArr,
+      toBottom = 0;
+    xLines_nodes.forEach(item => {
+      xLines_depthArr.push(item.depth);
+    });
+    xLines_depthNum = xLines_treeRoot.height;
+
+    if (chartParam.clustering === "rows") {
+      toRight = yLines_depthNum * treeDepth_num;
+      toBottom = 0 + this.state.groupHeight + 2;
+    } else if (chartParam.clustering === "cols") {
+      toRight = 0;
+      toBottom = xLines_depthNum * treeDepth_num + this.state.groupHeight + 2;
+    } else if (chartParam.clustering === "none") {
+      toRight = 0;
+      toBottom = 0 + this.state.groupHeight + 2;
+    } else {
+      toRight = yLines_depthNum * treeDepth_num;
+      toBottom = xLines_depthNum * treeDepth_num + this.state.groupHeight + 2;
+    }
+
+    this.setState({
+      toRight: toRight,
+      toBottom: toBottom
+    });
+
+    /*
+     正式绘图 
+    */
+    const colors = [];
+    category_color.forEach(item => {
+      colors.push(item.color);
+    });
+
+    d3.selectAll(".charts").select("svg").remove();
+
+    const svg = d3
+      .select(".charts")
+      .append("svg")
+      .attr("id", "heatmap_chart")
+      .attr("width", width + toRight)
+      .attr("height", height + toBottom);
+
+    const offsetX =
+      $("#heatmap_chart").offset().left - $(".charts").offset().left;
+
+    svg
+      .append("g")
+      .attr("class", "yLabels-container")
+      .attr("transform", `translate(${margin.left},${margin.top})`)
+      .selectAll(".yLabels")
+      .data(yLines)
+      .enter()
+      .append("text")
+      .attr("class", d => {
+        return `y-${stripscript(d)}`;
+      })
+      .text(d => {
+        return d;
+      })
+      .attr("transform", (d, i) => {
+        return `translate(${xLines.length * gridSizeWidth + 5 + toRight},${
+          i * gridSizeHeight + gridSizeHeight / 2 + toBottom + 5
+        })`;
+      })
+      .attr("text-anchor", "start")
+      .attr("fill", yaxisParam.y_text_color)
+      .attr("font-style", chartParam.latin_italics ? "italic" : "normal")
+      .attr("font-family", yaxisParam.y_text_font)
+      .attr("font-size", yaxisParam.y_text_size)
+      .attr(
+        "opacity",
+        chartParam.show_name === "rows" || chartParam.show_name === "cols_rows"
+          ? "1"
+          : "0"
+      );
+
+    let newXlinesArr = [];
+    this.state.renameArr.forEach((item, index) => {
+      let obj = {};
+      obj.old = xLines[index];
+      obj.new = item;
+      newXlinesArr.push(obj);
+    });
+
+    svg
+      .append("g")
+      .attr("class", "xLabels-container")
+      .attr("transform", `translate(${margin.left},${margin.top})`)
+      .selectAll(".xLabels")
+      .data(newXlinesArr)
+      .enter()
+      .append("text")
+      .attr("class", d => {
+        return `x-${stripscript(d.old)}`;
+      })
+      .text(d => {
+        return d.new;
+      })
+      .attr("transform", (d, i) => {
+        return `translate(${
+          i * gridSizeWidth + 5 + gridSizeWidth / 2 + toRight
+        },${yLines.length * gridSizeHeight + 6 + toBottom})rotate(-90)`;
+      })
+      .attr("text-anchor", "end")
+      .attr("fill", xaxisParam.x_text_color)
+      .attr("font-family", xaxisParam.x_text_font)
+      .attr("font-size", xaxisParam.x_text_size)
+      .attr(
+        "opacity",
+        chartParam.show_name === "cols" || chartParam.show_name === "cols_rows"
+          ? "1"
+          : "0"
+      );
+
+    //数据的三个重要的值
+    const data_tip = [
+      d3.min(heatMapData, d => {
+        return d.value;
+      }),
+      d3.median(heatMapData, d => {
+        return d.value;
+      }),
+      d3.max(heatMapData, d => {
+        return d.value;
+      })
+    ];
+
+    const data_tip_backup = [];
+    data_tip.map(item => {
+      data_tip_backup.push(item.toFixed(2));
+    });
+
+    const colorScale = d3.scaleLinear().domain(data_tip_backup).range(colors);
+
+    heatMapData.sort((a, b) => {
+      return a.value - b.value;
+    });
+
+    const rect_container = svg
+      .append("g")
+      .attr("class", "rect-container")
+      .attr("transform", `translate(${margin.left},${margin.top})`);
+
+    for (let i = 0; i < heatMapData.length; i++) {
+      const rect_details = rect_container
+        .append("g")
+        .attr("class", "rect-details")
+        .attr(
+          "hour_length",
+          `${xLines.indexOf(heatMapData[i].hour) * gridSizeWidth + toRight}`
+        )
+        .attr(
+          "day_length",
+          `${yLines.indexOf(heatMapData[i].day) * gridSizeHeight + toBottom}`
+        )
+        .attr("hour", `${heatMapData[i].hour}`)
+        .attr("day", `${heatMapData[i].day}`)
+        .attr("value", heatMapData[i].value)
+        .on("mouseover", function () {
+          let self = d3.select(this);
+          const hour = self.attr("hour"),
+            day = self.attr("day"),
+            value = self.attr("value"),
+            hour_length = Number.parseInt(self.attr("hour_length")),
+            day_length = Number.parseInt(self.attr("day_length"));
+
+          d3.selectAll(`.xLines${hour_length}`).style("opacity", "0.4");
+          d3.selectAll(`.yLines${day_length}`).style("opacity", "0.4");
+
+          d3.select(".tips-content")
+            .style("display", "block")
+            .style(
+              "left",
+              (xLines.indexOf(hour) + 1) * gridSizeWidth +
+                toRight +
+                margin.left +
+                offsetX +
+                "px"
+            )
+            .style(
+              "top",
+              (yLines.indexOf(day) + 1) * gridSizeHeight +
+                toBottom +
+                margin.top +
+                "px"
+            );
+          d3.select(".data-tips").text(day);
+          d3.select(".hour-tips").text(
+            that.state.renameArr[xLines.indexOf(hour)]
+          );
+          d3.select(".value-tips").text(value);
+          d3.select(`.x-${stripscript(hour)}`).attr("fill", "red");
+          d3.select(`.y-${stripscript(day)}`).attr("fill", "red");
+        })
+        .on("mouseout", function () {
+          let self = d3.select(this);
+          const hour_length = Number.parseInt(self.attr("hour_length")),
+            day_length = Number.parseInt(self.attr("day_length")),
+            hour = self.attr("hour"),
+            day = self.attr("day");
+
+          d3.select(".tips-content").style("display", "none");
+          d3.selectAll(`.xLines${hour_length}`).style("opacity", "1");
+          d3.selectAll(`.yLines${day_length}`).style("opacity", "1");
+
+          !that.state.xSelectedArr.includes(hour) &&
+            d3.selectAll(`.x-${stripscript(hour)}`).attr("fill", "black");
+
+          !that.state.ySelectedArr.includes(day) &&
+            d3.selectAll(`.y-${stripscript(day)}`).attr("fill", "black");
+        });
+
+      rect_details
+        .append("rect")
+        .attr(
+          "class",
+          `xLines${Number.parseInt(
+            xLines.indexOf(heatMapData[i].hour) * gridSizeWidth + toRight
+          )} yLines${Number.parseInt(
+            yLines.indexOf(heatMapData[i].day) * gridSizeHeight + toBottom
+          )} rect-details-item`
+        )
+        .attr(
+          "x",
+          Number.parseInt(
+            xLines.indexOf(heatMapData[i].hour) * gridSizeWidth + toRight
+          )
+        )
+        .attr(
+          "y",
+          Number.parseInt(
+            yLines.indexOf(heatMapData[i].day) * gridSizeHeight + toBottom
+          )
+        )
+        .attr("id", heatMapData[i].value)
+        .attr("width", gridSizeWidth)
+        .attr("height", gridSizeHeight)
+        .style("cursor", "pointer")
+        .style("fill", colorScale(heatMapData[i].value))
+        .style("stroke", "#fefefe")
+        .style("stroke-width", chartParam.type === "1" ? "0.7px" : "0px")
+        .style("opacity", 0.2)
+        .transition()
+        .duration(1500)
+        .style("opacity", 1);
+
+      rect_details
+        .append("text")
+        .attr("class", "chartSet-text")
+        .attr(
+          "x",
+          Number.parseInt(
+            xLines.indexOf(heatMapData[i].hour) * gridSizeWidth +
+              toRight +
+              gridSizeWidth / 2
+          )
+        )
+        .attr(
+          "y",
+          Number.parseInt(
+            yLines.indexOf(heatMapData[i].day) * gridSizeHeight +
+              toBottom +
+              gridSizeHeight / 2 +
+              5
+          )
+        )
+        .text(heatMapData[i].value.toFixed(4))
+        .attr("text-anchor", "middle")
+        .attr("cursor", "pointer")
+        .attr("fill", chartParam.text_color)
+        .attr("font-family", "Arial")
+        .attr("font-size", chartParam.text_font_size)
+        .attr("visibility", chartParam.number == "1" ? "visible" : "hidden");
+    }
+
+    const legend_container = svg
+      .append("g")
+      .attr("class", "legend-container")
+      .attr(
+        "transform",
+        `translate(${
+          margin.left +
+          gridSizeWidth * xLines.length +
+          toRight +
+          this.state.max_length * 18
+        },${margin.top + toBottom})`
+      );
+
+    legend_container
+      .append("g")
+      .attr("class", "legend-title-container")
+      .append("text")
+      .attr("x", -5)
+      .attr("y", 5)
+      .attr("class", "legend-title")
+      .text(legendParam.legend_title)
+      .attr("fill", legendParam.legend_title_color)
+      .attr("font-family", legendParam.legend_title_font)
+      .attr("font-size", legendParam.legend_title_size);
+
+    const defs = legend_container.append("defs");
+
+    const linearGradient = defs
+      .append("linearGradient")
+      .attr("id", "linearColor")
+      .attr("x1", "0%")
+      .attr("y1", "0%")
+      .attr("x2", "0%")
+      .attr("y2", "100%");
+
+    linearGradient
+      .append("stop")
+      .attr("offset", "0%")
+      .style("stop-color", colors[2]);
+
+    linearGradient
+      .append("stop")
+      .attr("offset", "50%")
+      .style("stop-color", colors[1]);
+
+    linearGradient
+      .append("stop")
+      .attr("offset", "100%")
+      .style("stop-color", colors[0]);
+
+    legend_container
+      .append("rect")
+      .attr("x", 0)
+      .attr("y", 10)
+      .attr("width", 10)
+      .attr("height", 100)
+      .style("fill", "url(#" + linearGradient.attr("id") + ")");
+
+    legend_container
+      .append("g")
+      .selectAll(".ledend_text")
+      .data(data_tip_backup)
+      .enter()
+      .append("text")
+      .attr("class", "legend-text")
+      .text(d => {
+        return d;
+      })
+      .attr("x", 15)
+      .attr("y", (d, i) => {
+        if (i === 0) {
+          return 110;
+        } else if (i === 1) {
+          return 65;
+        } else {
+          return 20;
+        }
+      })
+      .attr("text-anchor", "start")
+      .attr("fill", legendParam.legend_text_color)
+      .attr("font-size", legendParam.legend_text_size)
+      .attr("font-family", legendParam.legend_text_font);
+
+    const newGroup = [];
+    let nums = 0;
+    groupArr.forEach(item => {
+      let obj = {
+        x: 0,
+        w: 0,
+        group: 0
+      };
+      obj.x = nums;
+      nums += item.data.length;
+      obj.w = item.data.length;
+      obj.group = item.groupIndex;
+      newGroup.push(obj);
+    });
+
+    const group_container = svg
+      .append("g")
+      .attr("class", "group-container")
+      .attr("transform", `translate(${margin.left},${margin.top})`)
+      .style(
+        "display",
+        this.state.chartParam.show_group === "1" ? "block" : "none"
+      );
+
+    group_container
+      .selectAll(".group-rect")
+      .data(newGroup)
+      .enter()
+      .append("rect")
+      .attr("x", d => {
+        return d.x * gridSizeWidth + toRight;
+      })
+      .attr("y", toBottom - this.state.groupHeight)
+      .attr("width", d => {
+        return d.w * gridSizeWidth;
+      })
+      .attr(
+        "height",
+        this.state.chartParam.show_group === "1"
+          ? this.state.groupHeight - 3
+          : 0
+      )
+      .style("fill", d => {
+        return category_color_group[d.group].color;
+      });
+
+    const group_legend_container = svg
+      .append("g")
+      .attr("class", "legend-container")
+      .attr(
+        "transform",
+        `translate(${
+          margin.left +
+          gridSizeWidth * xLines.length +
+          toRight +
+          55 +
+          this.state.max_length * 15
+        },${margin.top + toBottom})`
+      )
+      .style(
+        "display",
+        this.state.chartParam.show_group === "1" ? "block" : "none"
+      );
+
+    group_legend_container
+      .selectAll(".rect-group")
+      .data(uniqueArr)
+      .enter()
+      .append("rect")
+      .attr("x", 0)
+      .attr("y", (d, i) => {
+        return i * 20 + 10;
+      })
+      .attr("height", 20)
+      .attr("width", 20)
+      .style("fill", (d, i) => {
+        return category_color_group[i].color;
+      });
+
+    group_legend_container
+      .append("text")
+      .attr("class", "legend-group-detail")
+      .text(legendParam.legend_title2)
+      .attr("x", 12)
+      .attr("y", 4)
+      .attr("text-anchor", "middle")
+      .attr("fill", legendParam.legend_title_color2)
+      .attr("font-size", legendParam.legend_title_size2)
+      .attr("font-family", legendParam.legend_title_font2);
+
+    const group_text_container = group_legend_container
+      .append("g")
+      .attr("class", "group-text");
+    group_text_container
+      .selectAll(".text-group")
+      .data(uniqueArr)
+      .enter()
+      .append("text")
+      .attr("class", "group-text-detail")
+      .text(d => {
+        return d;
+      })
+      .attr("y", (d, i) => {
+        return i * 20 + 20 / 2 + 15;
+      })
+      .attr("x", 20 + 5)
+      .attr("text-anchor", "start")
+      .attr("fill", legendParam.legend_text_color2)
+      .attr("font-size", legendParam.legend_text_size2)
+      .attr("font-family", legendParam.legend_title_font2);
+
+    svg
+      .append("g")
+      .attr("class", "main-title-container")
+      .append("text")
+      .attr("class", "main-title-text")
+      .attr(
+        "transform",
+        `translate(${
+          (width - margin.left - margin.right) / 2 + toRight + margin.left
+        } 25)`
+      )
+      .attr("text-anchor", "middle")
+      .text(themeParam.main_title)
+      .attr("font-size", themeParam.main_title_size)
+      .attr("font-family", themeParam.main_title_font)
+      .attr("fill", themeParam.main_title_color);
+
+    svg
+      .append("g")
+      .attr("class", "xaxis-title-container")
+      .append("text")
+      .attr("class", "xaxis-title")
+      .attr(
+        "transform",
+        `translate(${
+          (width - margin.left - margin.right) / 2 + margin.left + toRight
+        } ${height + toBottom - 60})`
+      )
+      .attr("text-anchor", "middle")
+      .text(xaxisParam.x_title)
+      .attr("font-size", xaxisParam.x_title_size)
+      .attr("font-family", xaxisParam.x_title_font)
+      .attr("fill", xaxisParam.x_title_color);
+
+    svg
+      .append("g")
+      .attr("class", "yaxis-title-container")
+      .append("text")
+      .attr("class", "yaxis-title")
+      .attr(
+        "transform",
+        `translate(${10} ${
+          (height - margin.top - margin.bottom) / 2 + margin.top + toBottom
+        }) rotate(-90)`
+      )
+      .attr("text-anchor", "middle")
+      .text(yaxisParam.y_title)
+      .attr("font-size", yaxisParam.y_title_size)
+      .attr("font-family", yaxisParam.y_title_font)
+      .attr("fill", yaxisParam.y_title_color);
+    /*
+    
+  
+  横向树状图
+
+  
+  */
+
+    let yLines_num = [];
+    for (let i = 0; i < yLines.length; i++) {
+      yLines_num.push({
+        name: yLines[i],
+        num: gridSizeHeight / 2 + i * gridSizeHeight
+      });
+    }
+
+    yLines_new_depthArr = Array.from(new Set(yLines_depthArr)).sort((a, b) => {
+      return b - a;
+    });
+
+    const transverse_tree = svg
+      .append("g")
+      .attr("class", "transverse")
+      .attr("transform", `translate(${margin.left},${margin.top})`);
+
+    transverse_tree.selectAll(".transverse").data(yLines_nodes, d => {
+      return d.id || (d.id = ++i1);
+    });
+
+    //数据中添加标识 判断是否需要计算
+    this.signMethod(yLines_nodes);
+
+    //树的深度每层乘以一定的系数
+    for (let i = 0; i < yLines_nodes.length; i++) {
+      let item = yLines_nodes[i];
+      this.state.backup_yLines.push({
+        id: "yLines_" + item.id,
+        name: item.data.name,
+        isClick: false
+      });
+      if (item.children) {
+        if (item.depth === 1) {
+          item.y = 2;
+        } else if (item.depth === 0) {
+          item.y = 0;
+        } else {
+          item.y = item.depth * treeDepth_num;
+        }
+      } else {
+        item.y = yLines_depthNum * treeDepth_num;
+      }
+    }
+
+    const outsideArr1 = [];
+    function getOutsideArr1(obj) {
+      if (obj !== undefined) {
+        for (let i = 0; i < obj.length; i++) {
+          let item = obj[i];
+          if (item.children) {
+            getOutsideArr1(item.children);
+          } else {
+            outsideArr1.push(item.name);
+          }
+        }
+      }
+    }
+    if (rowJSON !== null) {
+      getOutsideArr1(rowJSON.children);
+    }
+
+    const outsideX1 = [];
+    for (let i = 0; i < outsideArr1.length; i++) {
+      let item = outsideArr1[i];
+      for (let j = 0; j < yLines_num.length; j++) {
+        let data = yLines_num[j];
+        if (item === data.name) {
+          outsideX1.push({
+            name: item,
+            x: data.num + toBottom
+          });
+        }
+      }
+    }
+
+    for (let i = 0; i < yLines_nodes.length; i++) {
+      let item = yLines_nodes[i];
+      for (let j = 0; j < outsideX1.length; j++) {
+        let data = outsideX1[j];
+        if (item.data.name === data.name) {
+          item.x = data.x;
+        }
+      }
+    }
+
+    for (let i = 0; i < yLines_new_depthArr.length; i++) {
+      let data = yLines_new_depthArr[i];
+      for (let j = 0; j < yLines_nodes.length; j++) {
+        let item = yLines_nodes[j];
+        if (item.children) {
+          if (data === item.depth) {
+            let childrenArr = item.children;
+            item.x =
+              (childrenArr[childrenArr.length - 1]["x"] - childrenArr[0]["x"]) /
+                2 +
+              childrenArr[0]["x"];
+          }
+        }
+      }
+    }
+
+    const _transverseFunLine = transverse_tree
+      .selectAll("path.links")
+      .data(yLines_links, d => {
+        return d.target.id;
+      })
+      .enter()
+      .insert("path", "g")
+      .attr("id", d => {
+        return `yLines_${d.target.id}`;
+      })
+      .attr("class", "links")
+      .style("cursor", "pointer")
+      .style("fill", "none")
+      .style("stroke", "#333333")
+      .style("stroke-width", "2px")
+      .on("click", function () {
+        const self = this;
+        that.mouseOperation(yLines_nodes, self, "yLines");
+      });
+
+    /**
+     *
+     *
+     *
+     * 纵向树状图
+     */
+
+    let xLines_num = [];
+    for (let i = 0; i < xLines.length; i++) {
+      xLines_num.push({
+        name: xLines[i],
+        num: gridSizeWidth / 2 + i * gridSizeWidth
+      });
+    }
+
+    xLines_new_depthArr = Array.from(new Set(xLines_depthArr)).sort((a, b) => {
+      return b - a;
+    });
+
+    const portrait_tree = svg
+      .append("g")
+      .attr("class", "portrait")
+      .attr("transform", `translate(${margin.left},${margin.top})`);
+
+    portrait_tree.selectAll(".portrait").data(xLines_nodes, d => {
+      return d.id || (d.id = ++i2);
+    });
+
+    //数据中添加标识 判断是否需要计算
+    this.signMethod(xLines_nodes);
+
+    //树的深度每层乘以一定的系数
+    for (let i = 0; i < xLines_nodes.length; i++) {
+      let item = xLines_nodes[i];
+      this.state.backup_xLines.push({
+        id: "xLines_" + item.id,
+        name: item.data.name,
+        isClick: false
+      });
+      if (item.children) {
+        if (item.depth === 1) {
+          item.y = 2;
+        } else if (item.depth === 0) {
+          item.y = 0;
+        } else {
+          item.y = item.depth * treeDepth_num;
+        }
+      } else {
+        item.y = xLines_depthNum * treeDepth_num;
+      }
+    }
+
+    const outsideArr2 = [];
+    function getOutsideArr2(obj) {
+      if (obj !== undefined) {
+        for (let i = 0; i < obj.length; i++) {
+          let item = obj[i];
+          if (item.children) {
+            getOutsideArr2(item.children);
+          } else {
+            outsideArr2.push(item.name);
+          }
+        }
+      }
+    }
+
+    if (colJSON !== null) {
+      getOutsideArr2(colJSON.children);
+    }
+
+    const outsideX2 = [];
+    for (let i = 0; i < outsideArr2.length; i++) {
+      let item = outsideArr2[i];
+      for (let j = 0; j < xLines_num.length; j++) {
+        let data = xLines_num[j];
+        if (item === data.name) {
+          outsideX2.push({
+            name: item,
+            x: data.num + toRight
+          });
+        }
+      }
+    }
+
+    for (let i = 0; i < xLines_nodes.length; i++) {
+      let item = xLines_nodes[i];
+      for (let j = 0; j < outsideX2.length; j++) {
+        let data = outsideX2[j];
+        if (item.data.name === data.name) {
+          item.x = data.x;
+        }
+      }
+    }
+
+    for (let i = 0; i < xLines_new_depthArr.length; i++) {
+      let data = xLines_new_depthArr[i];
+      for (let j = 0; j < xLines_nodes.length; j++) {
+        let item = xLines_nodes[j];
+        if (item.children) {
+          if (data === item.depth) {
+            let childrenArr = item.children;
+            item.x =
+              (childrenArr[childrenArr.length - 1]["x"] - childrenArr[0]["x"]) /
+                2 +
+              childrenArr[0]["x"];
+          }
+        }
+      }
+    }
+
+    const _portraitFunLine = portrait_tree
+      .selectAll("path.links")
+      .data(xLines_links, d => {
+        return d.target.id;
+      })
+      .enter()
+      .insert("path", "g")
+      .attr("id", d => {
+        return `xLines_${d.target.id}`;
+      })
+      .attr("class", "links")
+      .style("cursor", "pointer")
+      .style("fill", "none")
+      .style("stroke", "#333333")
+      .style("stroke-width", "2px")
+      .on("click", function () {
+        const self = this;
+        that.mouseOperation(xLines_nodes, self, "xLines");
+      });
+
+    if (
+      chartParam.clustering === "cols" ||
+      chartParam.clustering === "cols_rows"
+    ) {
+      _portraitFunLine.attr("d", this.portraitFunLine);
+    }
+
+    if (
+      chartParam.clustering === "rows" ||
+      chartParam.clustering === "cols_rows"
+    ) {
+      _transverseFunLine.attr("d", this.transverseFunLine);
+    }
+  };
+
+  mouseOperation = (nodes_arr, self, lines_tip) => {
+    const now_id_item = nodes_arr.filter(items => {
+      return `${lines_tip}_${items.id}` === d3.select(self).attr("id");
+    })[0];
+    const id_arr = [],
+      all_arr = [],
+      selectedX = [],
+      selectedY = [];
+    this.getAllChildrenMethod(now_id_item.parent, id_arr, lines_tip);
+    this.state.backup_xLines.forEach(item => {
+      if (item.isClick) {
+        selectedX.push(item);
+      }
+    });
+
+    this.state.backup_yLines.forEach(item => {
+      if (item.isClick) {
+        selectedY.push(item);
+      }
+    });
+
+    if (lines_tip === "xLines") {
+      let isSame = this.arrMethod(selectedX, id_arr);
+      id_arr.forEach(item => {
+        this.state.backup_xLines.forEach(data => {
+          if (id_arr.length === selectedX.length && isSame) {
+            if (item.id === data.id) {
+              item.isClick = data.isClick;
+            }
+          } else {
+            item.isClick = false;
+            data.isClick = false;
+          }
+        });
+      });
+    } else {
+      let isSamey = this.arrMethod(selectedY, id_arr);
+      id_arr.forEach(item => {
+        this.state.backup_yLines.forEach(data => {
+          if (id_arr.length === selectedY.length && isSamey) {
+            if (item.id === data.id) {
+              item.isClick = data.isClick;
+            }
+          } else {
+            item.isClick = false;
+            data.isClick = false;
+          }
+        });
+      });
+    }
+
+    nodes_arr.forEach(item => {
+      all_arr.push({
+        id: (lines_tip === "xLines" ? "xLines_" : "yLines_") + item.id,
+        name: item.data.name
+      });
+    });
+
+    const set = id_arr.map(item => {
+      return item.id;
+    });
+    const resArr = all_arr.filter(item => !set.includes(item.id));
+    resArr.forEach(item => {
+      item.isClick = false;
+    });
+
+    let { xSelectedArr, ySelectedArr } = this.state;
+    if (lines_tip === "xLines") {
+      xSelectedArr.length = 0;
+    } else {
+      ySelectedArr.length = 0;
+    }
+
+    id_arr.forEach(item => {
+      if (lines_tip === "xLines") {
+        if (item.isClick) {
+          xSelectedArr.length = 0;
+          d3.select(`#${item.id}`).style("stroke", "#333333");
+          this.state.backup_xLines.forEach(data => {
+            if (item.id === data.id) {
+              data.isClick = false;
+            }
+          });
+        } else {
+          xSelectedArr.push(item.name);
+          d3.select(`#${item.id}`).style("stroke", "red");
+          this.state.backup_xLines.forEach(data => {
+            if (item.id === data.id) {
+              data.isClick = true;
+            }
+          });
+        }
+      } else {
+        if (item.isClick) {
+          ySelectedArr.length = 0;
+          d3.select(`#${item.id}`).style("stroke", "#333333");
+          this.state.backup_yLines.forEach(data => {
+            if (item.id === data.id) {
+              data.isClick = false;
+            }
+          });
+        } else {
+          ySelectedArr.push(item.name);
+          d3.select(`#${item.id}`).style("stroke", "red");
+          this.state.backup_yLines.forEach(data => {
+            if (item.id === data.id) {
+              data.isClick = true;
+            }
+          });
+        }
+      }
+    });
+
+    this.setState({
+      xSelectedArr: [...new Set(xSelectedArr)],
+      ySelectedArr: [...new Set(ySelectedArr)]
+    });
+
+    this.state.xLines.forEach(item => {
+      xSelectedArr.includes(item)
+        ? d3.selectAll(`.x-${stripscript(item)}`).attr("fill", "red")
+        : d3.selectAll(`.x-${stripscript(item)}`).attr("fill", "black");
+    });
+
+    this.state.yLines.forEach(item => {
+      ySelectedArr.includes(item)
+        ? d3.selectAll(`.y-${stripscript(item)}`).attr("fill", "red")
+        : d3.selectAll(`.y-${stripscript(item)}`).attr("fill", "black");
+    });
+
+    resArr.forEach(item => {
+      d3.select(`#${item.id}`).style("stroke", "#333333");
+    });
+  };
+
+  //判断数组是否相同
+  arrMethod = (arr1, arr2) => {
+    const new_arr1 = [],
+      new_arr2 = [];
+    arr1.forEach(item => {
+      new_arr1.push(item.id);
+    });
+    arr2.forEach(item => {
+      new_arr2.push(item.id);
+    });
+    if (new_arr1.sort().toString() === new_arr2.sort().toString()) {
+      return true;
+    } else {
+      return false;
+    }
+  };
+
+  getAllChildrenMethod = (obj, id_arr, lines_tip) => {
+    if (Object.prototype.toString.call(obj) === "[object Array]") {
+      obj.forEach(item => {
+        id_arr.push({
+          id: (lines_tip === "xLines" ? "xLines_" : "yLines_") + item.id,
+          name: item.data.name,
+          isClick: false
+        });
+        if (item.children) {
+          this.getAllChildrenMethod(item.children, id_arr, lines_tip);
+        }
+      });
+    } else {
+      if (obj.children) {
+        this.getAllChildrenMethod(obj.children, id_arr, lines_tip);
+      }
+    }
+  };
+
+  signMethod = arr => {
+    arr.forEach(item => {
+      if (item.children) {
+        this.signMethod(item.children);
+        item.children.forEach(d => {
+          if (d.depth > 1 && d.children) {
+            d.parent.children.forEach(data => {
+              data.isChildren = true;
+            });
+          }
+        });
+      }
+    });
+  };
+
+  transverseFunLine = obj => {
+    //路径 根据节点坐标绘制path的路径
+    const s = obj.source,
+      t = obj.target,
+      treeDepth_num = this.state.treeDepth_num;
+    if (t.isChildren) {
+      return `M${s.y},${s.x}L${s.y + treeDepth_num},${s.x}L${
+        s.y + treeDepth_num
+      },${t.x}L${t.y},${t.x}`;
+    } else {
+      return `M${s.y},${s.x}L${s.y + (t.y - s.y) / 2},${s.x}L${
+        s.y + (t.y - s.y) / 2
+      },${t.x}L${t.y},${t.x}`;
+    }
+  };
+
+  portraitFunLine = obj => {
+    //路径 根据节点坐标绘制path的路径
+    const s = obj.source,
+      t = obj.target,
+      treeDepth_num = this.state.treeDepth_num;
+
+    if (t.isChildren) {
+      return `M${s.x},${s.y}L${s.x},${s.y + treeDepth_num}L${t.x},${
+        s.y + treeDepth_num
+      }L${t.x},${t.y}`;
+    } else {
+      return `M${s.x},${s.y}L${s.x},${s.y + (t.y - s.y) / 2}L${t.x},${
+        s.y + (t.y - s.y) / 2
+      }L${t.x},${t.y}`;
+    }
+  };
+
+  modalContentGroup = () => {
+    this.setState({
+      modalVisible_group: true
+    });
+  };
+
+  handleCancel_group = () => {
+    this.setState({
+      modalVisible_group: false
+    });
+  };
+
+  handleOk_group = old_obj => {
+    const chartParam = this.state.chartParam;
+    chartParam.group_color = old_obj.color_name;
+    this.setState(
+      {
+        chartParam: chartParam,
+        modalVisible_group: false,
+        category_color_group: old_obj.category_color,
+        old_obj2: old_obj
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  };
+
+  modalContent = () => {
+    this.setState({
+      modalVisible: true
+    });
+  };
+
+  handleCancel = () => {
+    this.setState({
+      modalVisible: false
+    });
+  };
+
+  handleOk = old_obj => {
+    const chartParam = this.state.chartParam;
+    chartParam.color_name = old_obj.color_name;
+    this.setState(
+      {
+        chartParam: chartParam,
+        modalVisible: false,
+        category_color: old_obj.category_color,
+        old_obj1: old_obj
+      },
+      () => {
+        this.resizeChange();
+      }
+    );
+  };
+
+  callBackFile = (obj, type, index) => {
+    let number = index >= 1 ? index + 1 : "";
+    if (type == obj) {
+      this.sampleFn();
+    } else {
+      this.setState({
+        submitState: 0,
+        [`dataSource${number}`]: obj.data,
+        [`columns${number}`]: obj.columns,
+        [`plot_file_path${number}`]: obj.file_save_path
+      });
+    }
+  };
+
+  collapseChange = value => {
+    this.setState(
+      {
+        activeKey: value
+      },
+      () => {
+        this.colorSelectWrap();
+      }
+    );
+  };
+
+  render() {
+    const {
+      tab,
+      plot_file_path,
+      plot_file_path2,
+      columns,
+      columns2,
+      dataSource,
+      dataSource2,
+      submitState,
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam,
+      parameterParam,
+      category_color,
+      category_color_group,
+      modalVisible,
+      modalVisible_group,
+      resetColor,
+      resetColor_group,
+      chartOpen,
+      activeKey,
+      old_obj1,
+      old_obj2
+    } = this.state;
+    const panelState = getTokenFn() !== null && chartOpen ? false : true;
+
+    return (
+      <div className="plot">
+        <ColorModalComponent
+          {...{
+            modalVisible: modalVisible,
+            handleCancel: this.handleCancel,
+            handleOk: this.handleOk,
+            category_color: category_color,
+            coloArr: heatMapcoloArr,
+            valueArr: heatMapColor,
+            color_name: chartParam.color_name,
+            reset: resetColor,
+            old_obj: old_obj1
+          }}
+        />
+        <ColorModalComponent
+          {...{
+            modalVisible: modalVisible_group,
+            handleCancel: this.handleCancel_group,
+            handleOk: this.handleOk_group,
+            category_color: category_color_group,
+            coloArr: coloArr,
+            valueArr: valueArr,
+            color_name: chartParam.group_color,
+            reset: resetColor_group,
+            old_obj: old_obj2
+          }}
+        />
+        <div className="plot-content">
+          <div className="plot-content-item1">
+            <CloudTitleComponent
+              helpBool={true}
+              downloadState={true}
+              downloadArr={downloadArr}
+              downloadButton={this.downloadButton}
+            />
+            <div
+              className="plot-content-img-box"
+              id="plot-content-img-box"
+              style={{
+                position: "relative",
+                textAlign: "center",
+                marginTop: "20px"
+              }}
+            >
+              <div className="plot-content-img-download">
+                <div className="charts"></div>
+                <div className="tips-content">
+                  <div>
+                    <span>X：</span>
+                    <span className="hour-tips"></span>
+                  </div>
+                  <div>
+                    <span>Y：</span>
+                    <span className="data-tips"></span>
+                  </div>
+                  <div>
+                    <span>value：</span>
+                    <span className="value-tips"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="plot-content-item2">
+            <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
+
+            <ReconstructionMultipleUploadComponent
+              tab={tab}
+              submitState={submitState}
+              uploadFileTile={["数据文件", "分组文件"]}
+              args={this.props.args}
+              submitImg={this.submitImg}
+              callBackFile={this.callBackFile}
+              plot_file_path={plot_file_path}
+              columns={columns}
+              data={dataSource}
+              plot_file_path2={plot_file_path2}
+              columns2={columns2}
+              data2={dataSource2}
+            />
+
+            <AdjustmentContainer tab={tab}>
+              <CollapseContainer
+                {...{
+                  collapseChange: this.collapseChange,
+                  activeKey: activeKey
+                }}
+              >
+                {PanelContainer(
+                  "图表设置",
+                  "chartParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <ChartColorSelect
+                      {...{
+                        param: chartParam,
+                        param_name: "chartParam",
+                        name: "color_name",
+                        formValueChange: this.formValueChange,
+                        modalContent: this.modalContent,
+                        isModal: true,
+                        selectList: heatMapcoloArr
+                      }}
+                    />
+                    <ChartRadioComponent
+                      {...{
+                        param_name: "chartParam",
+                        param: chartParam,
+                        name: "show_group",
+                        element_name: "显示分组",
+                        formValueChange: value => {
+                          this.radioChange(value, "show_group");
+                        },
+                        radioArr: [
+                          { name: "是", value: "1" },
+                          { name: "否", value: "0" }
+                        ]
+                      }}
+                    />
+                    <ChartColorSelect
+                      {...{
+                        param: chartParam,
+                        param_name: "chartParam",
+                        name: "group_color",
+                        formValueChange: this.formValueChange,
+                        modalContent: this.modalContentGroup,
+                        isModal: true,
+                        selectList: coloArr,
+                        element_name: "分组颜色",
+                        disabled: chartParam.show_group == "1" ? false : true
+                      }}
+                    />
+                    <ColorColpickComponent
+                      {...{
+                        classType: "chartparam-color",
+                        colpick_color: chartParam.text_color,
+                        title: "数值颜色"
+                      }}
+                    />
+                    <ChartSelectPlot
+                      {...{
+                        param: chartParam,
+                        param_name: "chartParam",
+                        name: "text_font_size",
+                        selectArr: fontsize_list,
+                        element_name: "数值字体大小",
+                        formValueChange: this.formValueChange
+                      }}
+                    />
+                    <ChartSelectPlot
+                      {...{
+                        param: chartParam,
+                        param_name: "chartParam",
+                        name: "clustering",
+                        selectArr: [
+                          { name: "行列", value: "cols_rows" },
+                          { name: "列", value: "cols" },
+                          { name: "行", value: "rows" },
+                          { name: "无", value: "none" }
+                        ],
+                        element_name: "显示聚类",
+                        formValueChange: this.formValueChange
+                      }}
+                    />
+                    <ChartSelectPlot
+                      {...{
+                        param: chartParam,
+                        param_name: "chartParam",
+                        name: "show_name",
+                        selectArr: [
+                          { name: "行列", value: "cols_rows" },
+                          { name: "列", value: "cols" },
+                          { name: "行", value: "rows" },
+                          { name: "无", value: "none" }
+                        ],
+                        element_name: "显示名称",
+                        formValueChange: this.formValueChange
+                      }}
+                    />
+                    <ChartCheckBoxPlot
+                      {...{
+                        param: chartParam,
+                        param_name: "chartParam",
+                        checkArr: [
+                          { name: "type", check_name: "添加网格线" },
+                          { name: "number", check_name: "显示数值" }
+                        ],
+                        element_name: "图表样式",
+                        formValueChange: (value, name) => {
+                          this.plotStyleFn(value, name);
+                        },
+                        isOther: true
+                      }}
+                    />
+                    <ChartRadioComponent
+                      {...{
+                        param_name: "chartParam",
+                        param: chartParam,
+                        name: "latin_italics",
+                        element_name: "行名字体样式",
+                        formValueChange: value => {
+                          this.radioChange(value, "latin_italics");
+                        },
+                        radioArr: [
+                          { name: "倾斜", value: true },
+                          { name: "正常", value: false }
+                        ]
+                      }}
+                    />
+                    <ChartSliderInputPlot
+                      {...{
+                        param: chartParam,
+                        param_name: "chartParam",
+                        name: "width_coe",
+                        element_name: "单元格宽度",
+                        formValueChange: this.formValueChange,
+                        min: 1,
+                        max: 10,
+                        step: 0.5
+                      }}
+                    />
+                    <ChartSliderInputPlot
+                      {...{
+                        param: chartParam,
+                        param_name: "chartParam",
+                        name: "height_coe",
+                        element_name: "单元格高度",
+                        formValueChange: this.formValueChange,
+                        min: 1,
+                        max: 10,
+                        step: 0.5
+                      }}
+                    />
+                  </PanelList>
+                )}
+
+                {PanelContainer(
+                  "参数调整",
+                  "parameterParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <ChartSelectPlot
+                      {...{
+                        param: parameterParam,
+                        param_name: "parameterParam",
+                        name: "cor_method",
+                        selectArr: ["pearson", "kendall", "spearman"],
+                        element_name: "相关性算法",
+                        formValueChange: this.formValueChange
+                      }}
+                    />
+                    <ChartSelectPlot
+                      {...{
+                        param: parameterParam,
+                        param_name: "parameterParam",
+                        name: "clustering_method",
+                        selectArr: ["none", "single", "complete", "average"],
+                        element_name: "聚类方式",
+                        formValueChange: this.formValueChange
+                      }}
+                    />
+                    <ChartSelectPlot
+                      {...{
+                        param: parameterParam,
+                        param_name: "parameterParam",
+                        name: "clustering_distance",
+                        selectArr: ["euclidean", "manhattan"],
+                        element_name: "距离算法",
+                        formValueChange: this.formValueChange
+                      }}
+                    />
+                    <ChartRadioComponent
+                      {...{
+                        param_name: "parameterParam",
+                        param: parameterParam,
+                        name: "scale",
+                        element_name: "数据处理",
+                        formValueChange: value => {
+                          this.radioChangeOther(value, "scale");
+                        },
+                        radioArr: [
+                          { name: "none", value: "none" },
+                          { name: "log10", value: "log10" }
+                        ]
+                      }}
+                    />
+                  </PanelList>
+                )}
+
+                {PanelContainer(
+                  "主标题设置",
+                  "themeParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <TextStyleComponent
+                      {...{
+                        param: themeParam,
+                        param_name: "themeParam",
+                        title: "main_title",
+                        title_font: "main_title_font",
+                        title_size: "main_title_size",
+                        formValueChange: this.formValueChange,
+                        classType: "theme-color",
+                        color_key: "main_title_color"
+                      }}
+                    />
+                  </PanelList>
+                )}
+
+                {PanelContainer(
+                  "X轴设置",
+                  "xaxisParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <TextStyleComponent
+                      {...{
+                        param: xaxisParam,
+                        param_name: "xaxisParam",
+                        title: "x_title",
+                        title_font: "x_title_font",
+                        title_size: "x_title_size",
+                        formValueChange: this.formValueChange,
+                        classType: "xaxis-color",
+                        color_key: "x_title_color"
+                      }}
+                    />
+                    <TagStyleComponent
+                      {...{
+                        param: xaxisParam,
+                        param_name: "xaxisParam",
+                        text_font: "x_text_font",
+                        text_size: "x_text_size",
+                        formValueChange: this.formValueChange,
+                        classType: "xaxis-text-color",
+                        color_key: "x_text_color",
+                        isTag: true
+                      }}
+                    />
+                  </PanelList>
+                )}
+
+                {PanelContainer(
+                  "Y轴设置",
+                  "yaxisParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
+                    <TextStyleComponent
+                      {...{
+                        param: yaxisParam,
+                        param_name: "yaxisParam",
+                        title: "y_title",
+                        title_font: "y_title_font",
+                        title_size: "y_title_size",
+                        formValueChange: this.formValueChange,
+                        classType: "yaxis-color",
+                        color_key: "y_title_color"
+                      }}
+                    />
+                    <TagStyleComponent
+                      {...{
+                        param: yaxisParam,
+                        param_name: "yaxisParam",
+                        text_font: "y_text_font",
+                        text_size: "y_text_size",
+                        formValueChange: this.formValueChange,
+                        classType: "yaxis-text-color",
+                        color_key: "y_text_color",
+                        isTag: true
+                      }}
+                    />
+                  </PanelList>
+                )}
+              </CollapseContainer>
+            </AdjustmentContainer>
+          </div>
+        </div>
+      </div>
+    );
+  }
+}
+
+export default CorrelationPlot;

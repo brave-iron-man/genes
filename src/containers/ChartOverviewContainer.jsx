@@ -3,6 +3,7 @@ import BackendNav from "../components/common/BackendNav";
 import LeftNavChart from "../components/common/LeftNavChart";
 import CloudFile from "../components/common/CloudFile";
 import Loginpopup from "../components/common/Loginpopup";
+import { asyncComponent } from "../components/AsyncComponent";
 import ChartRouter from "../routers/ChartRouter";
 import { methodsContext } from "./methodsContext";
 import { connect } from "react-redux";
@@ -34,25 +35,42 @@ class ChartOverviewContainer extends Component {
 
   componentDidMount() {
     this.getAllChart();
-    this.props.history.listen(route => {
+    this.props.history.listen((route) => {
       this.floatReload(route.pathname);
     });
     this.floatReload(location.pathname);
   }
 
-  floatReload = pathname => {
+  floatReload = (pathname) => {
     this.setState({
-      floatState: pathname === "/chart/chartOverview" ? false : true
+      floatState: pathname === "/chart/ChartOverview" ? false : true
     });
   };
 
   getAllChart = () => {
-    handleFetchGet("/plottool/plottool_overview").then(res => {
+    handleFetchGet("/plottool/plottool_overview").then((res) => {
       if (res.data.code == 2000) {
-        this.props.showPlotToolAction(res.data.plottools);
         this.setState({
           plotData: res.data.plottools
         });
+        let menuData = [
+          {
+            path: `/chart/ChartOverview`,
+            component: asyncComponent(() =>
+              import(`../components/plot/ChartOverview`)
+            )
+          }
+        ];
+        res.data.plottools.forEach((item) => {
+          menuData.push({
+            ...item,
+            path: `/chart/${item.plot_en_name}`,
+            component: asyncComponent(() =>
+              import(`../components/plot/${item.plot_en_name}`)
+            )
+          });
+        });
+        this.props.showPlotToolAction(menuData);
       }
     });
   };
@@ -67,7 +85,7 @@ class ChartOverviewContainer extends Component {
   };
 
   // 显示隐藏弹出框
-  showPopupFn = index => {
+  showPopupFn = (index) => {
     this.setState({
       visibleState: index ? true : false
     });
@@ -162,13 +180,13 @@ class ChartOverviewContainer extends Component {
   }
 }
 
-const mapStateToProps = state => {
+const mapStateToProps = (state) => {
   return {
     data: state.menuData.data || []
   };
 };
 
-const mapDispatchToProps = dispatch => {
+const mapDispatchToProps = (dispatch) => {
   return {
     showPlotToolAction: bindActionCreators(showPlotTool, dispatch)
   };
