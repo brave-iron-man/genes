@@ -27,8 +27,8 @@ const productList = [
     title: "BSA性状定位分析"
   },
   { checked: false, title: "单细胞浏览器" },
-  { checked: false, title: "微生物宏基因组分析" },
-  { checked: false, title: "更多产品分析 →" }
+  { checked: false, title: "微生物宏基因组分析" }
+  // { checked: false, title: "更多产品分析 →" }
 ];
 
 const distributionArr = [
@@ -160,18 +160,36 @@ const moreCube = [
   }
 ];
 
+let leftLoopCarousel = [1, 2, 3, 4, 5];
+
 class HomePage extends Component {
   constructor(props) {
     super(props);
     this.state = {
       visible: false,
       checked: 0,
-      productList
+      productList,
+      leftLoopCarousel,
+      left: 0
     };
   }
   componentDidMount() {
     $(".carousel0").css("z-index", "99");
     // homeScreen();
+
+    let { left, leftLoopCarousel } = this.state;
+    setInterval(() => {
+      left += 1;
+      if (left > 354) {
+        left = 0;
+        let first = leftLoopCarousel.splice(0, 1);
+        leftLoopCarousel.push(...first);
+      }
+      this.setState({
+        left,
+        leftLoopCarousel
+      });
+    }, 5);
   }
 
   // 去图表总览
@@ -197,7 +215,7 @@ class HomePage extends Component {
   };
 
   render() {
-    const { checked, productList } = this.state;
+    const { checked, productList, left, leftLoopCarousel } = this.state;
     return (
       <div className="home">
         {/* 头部导航栏 */}
@@ -324,6 +342,7 @@ class HomePage extends Component {
                   {item.title}
                 </li>
               ))}
+              <li>更多产品分析 →</li>
             </ul>
             <div className="section-part2-analyse-details">123</div>
           </div>
@@ -337,12 +356,20 @@ class HomePage extends Component {
           </div>
           <div className="h-section-part2-plots">
             <div className="h-section-part2-plots-top">
-              <ul>
-                <li></li>
-                <li></li>
-                <li></li>
-                <li></li>
-                <li></li>
+              <ul style={{ position: "relative", left: -left }}>
+                {leftLoopCarousel.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+                {/* <li>1</li>
+                <li>2</li>
+                <li>3</li>
+                <li>4</li>
+                <li>5</li> */}
+
+                {/* <li>2</li>
+                <li>3</li>
+                <li>4</li>
+                <li>5</li> */}
               </ul>
             </div>
             <div className="h-section-part2-plots-botom"></div>
@@ -407,22 +434,34 @@ class HomePage extends Component {
           </div>
         </section>
 
-        <section className="h-modules-consult">
+        <aside className="h-modules-consult">
           <Popover
             placement="left"
             content={
-              <ul className="h-modules-consult-phone">
+              <ul className="home-modules-consult-phone">
                 <li>
-                  <div>
-                    <IconFont icon="icon-phone" />
+                  <div className="icon-phone-box">
+                    <IconFont icon="icon-phone" style={{ fontSize: 22 }} />
                   </div>
-                  <div>
+                  <div className="consult-phone-box">
                     联系电话
                     <br />
                     4009-202-898
                   </div>
                 </li>
-                <li></li>
+                <li>
+                  <div className="icon-phone-box">
+                    <IconFont
+                      icon="icon-message_linear1"
+                      style={{ fontSize: 22 }}
+                    />
+                  </div>
+                  <div className="consult-phone-box">
+                    联系邮箱
+                    <br />
+                    gc_support@personalbio.cn
+                  </div>
+                </li>
               </ul>
             }
           >
@@ -449,7 +488,7 @@ class HomePage extends Component {
               <IconFont icon="icon-fanhui" style={{ fontSize: 22 }} />
             </div>
           </a>
-        </section>
+        </aside>
 
         <footer className="h-footer-box">
           <div className="h-footer-content">
