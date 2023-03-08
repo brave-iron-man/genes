@@ -860,7 +860,7 @@ export default class TrendAnalysis extends Component {
                   />
                   <RadioWordwrap
                     value={plot_sample_seq}
-                    labelName="数据处理"
+                    labelName="样本排序"
                     tooltipStatus={true}
                     title="选择样本是否按首字母排序"
                     radioArr={sampleseqArr}
