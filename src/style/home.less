@@ -284,7 +284,6 @@
           margin: 0;
           padding: 0;
           list-style: none;
-          height: 100%;
           // animation: move 8s linear infinite;
 
           li {
@@ -303,9 +302,32 @@
         //   animation-play-state: paused;
         // }
 
-        @keyframes move {
-          100% {
-            transform: translateX(-1500px);
+        // @keyframes move {
+        //   100% {
+        //     transform: translateX(-1500px);
+        //   }
+        // }
+      }
+
+      .h-section-part2-plots-bottom {
+        width: 1200px;
+        overflow: hidden;
+
+        ul {
+          display: flex;
+          margin: 0;
+          padding: 0;
+          list-style: none;
+
+          li {
+            width: 330px;
+            min-width: 330px;
+            height: 240px;
+            margin-top: 24px;
+            margin-right: 24px;
+            background: skyblue;
+            border-radius: 8px;
+            cursor: pointer;
           }
         }
       }

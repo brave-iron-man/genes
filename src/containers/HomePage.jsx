@@ -12,6 +12,9 @@ import "../style/home";
 import { sort } from "d3";
 const new_project = require("../image/new-project.png");
 
+let timer = null;
+let timer2 = null;
+
 const productList = [
   {
     checked: true,
@@ -161,6 +164,7 @@ const moreCube = [
 ];
 
 let leftLoopCarousel = [1, 2, 3, 4, 5];
+let rightLoopCarousel = [5, 4, 3, 2, 1];
 
 class HomePage extends Component {
   constructor(props) {
@@ -169,16 +173,18 @@ class HomePage extends Component {
       visible: false,
       checked: 0,
       productList,
+      left: 0,
+      right: 0,
       leftLoopCarousel,
-      left: 0
+      rightLoopCarousel
     };
   }
   componentDidMount() {
     $(".carousel0").css("z-index", "99");
     // homeScreen();
 
-    let { left, leftLoopCarousel } = this.state;
-    setInterval(() => {
+    let { left, leftLoopCarousel, right, rightLoopCarousel } = this.state;
+    timer = setInterval(() => {
       left += 1;
       if (left > 354) {
         left = 0;
@@ -190,6 +196,25 @@ class HomePage extends Component {
         leftLoopCarousel
       });
     }, 5);
+
+    timer2 = setInterval(() => {
+      right += 1;
+      if (right > 334) {
+        right = 0;
+        let first = rightLoopCarousel.splice(4, 1);
+        rightLoopCarousel.unshift(...first);
+        console.log(first);
+      }
+      this.setState({
+        right,
+        rightLoopCarousel
+      });
+    }, 5);
+  }
+
+  componentWillUnmount() {
+    clearInterval(timer);
+    clearInterval(timer2);
   }
 
   // 去图表总览
@@ -214,8 +239,20 @@ class HomePage extends Component {
     });
   };
 
+  pausedCarousel = () => {
+    clearInterval(timer);
+    clearInterval(timer2);
+  };
+
   render() {
-    const { checked, productList, left, leftLoopCarousel } = this.state;
+    const {
+      checked,
+      productList,
+      left,
+      leftLoopCarousel,
+      right,
+      rightLoopCarousel
+    } = this.state;
     return (
       <div className="home">
         {/* 头部导航栏 */}
@@ -358,21 +395,21 @@ class HomePage extends Component {
             <div className="h-section-part2-plots-top">
               <ul style={{ position: "relative", left: -left }}>
                 {leftLoopCarousel.map((item) => (
-                  <li key={item}>{item}</li>
+                  <li key={item} onClick={this.pausedCarousel}>
+                    {item}
+                  </li>
                 ))}
-                {/* <li>1</li>
-                <li>2</li>
-                <li>3</li>
-                <li>4</li>
-                <li>5</li> */}
-
-                {/* <li>2</li>
-                <li>3</li>
-                <li>4</li>
-                <li>5</li> */}
               </ul>
             </div>
-            <div className="h-section-part2-plots-botom"></div>
+            <div className="h-section-part2-plots-bottom">
+              <ul style={{ position: "relative", right: -right }}>
+                {rightLoopCarousel.map((item) => (
+                  <li key={item} onClick={this.pausedCarousel}>
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
           <button
             className="section-part2-viewmore-button"
