@@ -1,16 +1,13 @@
 import React, { Component } from "react";
 import { history } from "../App";
-import { Carousel, Popover, Icon, Modal, Button } from "antd";
+import { Carousel, Popover, Button } from "antd";
 import {
   IconFont,
   IconFontSymbol
 } from "../components/common/IconFontComponent";
-import HomeNav from "../components/home/HomeNav";
-import { homeScreen } from "../utils/utils";
+import { storageFn } from "@util/utils";
 import $ from "jquery";
 import "../style/home";
-import { sort } from "d3";
-const new_project = require("../image/new-project.png");
 
 let timer = null;
 let timer2 = null;
@@ -18,55 +15,40 @@ let timer2 = null;
 const productList = [
   {
     checked: true,
-    title: "微生物群落多样性组成谱分析"
+    title: "微生物群落多样性组成谱分析",
+    icon: "icon-microorganism"
   },
   {
     checked: false,
-    title: "真核有参转录组分析"
+    title: "真核有参转录组分析",
+    icon: "icon-transcription2"
   },
 
   {
     checked: false,
-    title: "BSA性状定位分析"
+    title: "BSA性状定位分析",
+    icon: "icon-BSA1"
   },
-  { checked: false, title: "单细胞浏览器" },
-  { checked: false, title: "微生物宏基因组分析" }
-  // { checked: false, title: "更多产品分析 →" }
+  { checked: false, title: "单细胞浏览器", icon: "icon-unicellular1" },
+  { checked: false, title: "微生物宏基因组分析", icon: "icon-metagenome1" }
 ];
 
 const distributionArr = [
   {
     title: "云分析作业量",
     num: "200000"
-  }
-];
-
-const consultArr = [
-  {
-    type: "symbol",
-    icon: "icon-phone",
-    title: "咨询热线",
-    txt: "4009-202-898",
-    size: {
-      fontSize: 18
-    }
   },
   {
-    type: "txt",
-    icon: "mail",
-    title: "联系邮箱",
-    txt: "gc_support@personalbio.cn",
-    size: {
-      fontSize: 16
-    }
+    title: "云图汇作业量",
+    num: "200000"
   },
   {
-    type: "img",
-    icon: "scan",
-    title: "扫码关注",
-    size: {
-      fontSize: 16
-    }
+    title: "云学院观看量",
+    num: "200000"
+  },
+  {
+    title: "云平台访问量",
+    num: "200000"
   }
 ];
 
@@ -79,89 +61,14 @@ const routeObj = {
   bsaAnalysis: "/analysis/bsaAnalysis",
   analysis_all: "analysis/overView",
   unicellularAnalysis: "/analysis/unicellularAnalysis",
-  metagenome: "/analysis/metagenome"
+  metagenome: "/analysis/metagenome",
+  login: "/login"
 };
 
-const singleCube = [
-  {
-    id: "2",
-    route: "/chart/HighBoxplot",
-    style: {},
-    img: require("./../image/2.gif"),
-    transform: "rotateY(90deg) translateZ(-300px)"
-  },
-  {
-    id: "3",
-    route: "/chart/ComDensityPlot",
-    style: {},
-    img: require("./../image/3.gif"),
-    transform: "rotateY(-90deg) translateZ(-300px)"
-  },
-  {
-    id: "4",
-    route: "/chart/InteStripBarplot",
-    style: {},
-    img: require("./../image/4.svg"),
-    transform: "rotateY(180deg) translateZ(-400px)"
-  },
-  {
-    id: "5",
-    route: "/chart/ErrorBarplot",
-    style: {},
-    img: require("./../image/5.gif"),
-    transform: "rotateX(90deg) translateZ(-170px)"
-  },
-  {
-    id: "6",
-    route: "/chart/CorPlot",
-    style: {},
-    img: require("./../image/6.jpg"),
-    transform: "rotateX(-90deg) translateZ(-190px)"
-  },
-  {
-    id: "7",
-    route: "/chart/RDA",
-    style: { visibility: "hidden" },
-    img: require("./../image/7.jpg"),
-    transform: "rotateY(180deg) translateZ(305px)"
-  }
-];
-const moreCube = [
-  {
-    alt: "7",
-    img: require("./../image/7.jpg"),
-    transform: "translateY(-60px) translateZ(-340px) scale(0.5)"
-  },
-  {
-    alt: "2",
-    img: require("./../image/2.gif"),
-    transform:
-      "translateX(-145px) translateY(-60px) translateZ(-340px) scale(0.5)"
-  },
-  {
-    alt: "6",
-    img: require("./../image/6.jpg"),
-    transform:
-      "translateX(145px) translateY(-60px) translateZ(-340px) scale(0.5)"
-  },
-  {
-    alt: "4",
-    img: require("./../image/4.svg"),
-    transform: "translateY(50px) translateZ(-340px) scale(0.5)"
-  },
-  {
-    alt: "5",
-    img: require("./../image/5.gif"),
-    transform:
-      "translateX(-145px) translateY(50px) translateZ(-340px) scale(0.5)"
-  },
-  {
-    alt: "3",
-    img: require("./../image/3.gif"),
-    transform:
-      "translateX(145px) translateY(50px) translateZ(-340px) scale(0.5)"
-  }
-];
+const bottomDistance = 150;
+const carouselBegin = 1916;
+const carouselEnd = 3355;
+const returnTop = 700;
 
 let leftLoopCarousel = [1, 2, 3, 4, 5];
 let rightLoopCarousel = [5, 4, 3, 2, 1];
@@ -176,45 +83,39 @@ class HomePage extends Component {
       left: 0,
       right: 0,
       leftLoopCarousel,
-      rightLoopCarousel
+      rightLoopCarousel,
+      scrollState: true,
+      scrollIndex: 0,
+      preScrollTop: 0,
+      scrollTopDis: 0
     };
+    this.isFirstLoading = true;
   }
   componentDidMount() {
-    $(".carousel0").css("z-index", "99");
-    // homeScreen();
-
-    let { left, leftLoopCarousel, right, rightLoopCarousel } = this.state;
-    timer = setInterval(() => {
-      left += 1;
-      if (left > 354) {
-        left = 0;
-        let first = leftLoopCarousel.splice(0, 1);
-        leftLoopCarousel.push(...first);
-      }
-      this.setState({
-        left,
-        leftLoopCarousel
+    $(".h-section-part2-plots-top")
+      .on("mouseenter", () => {
+        clearInterval(timer);
+      })
+      .on("mouseleave", () => {
+        this.leftLoopCarousel();
       });
-    }, 5);
-
-    timer2 = setInterval(() => {
-      right += 1;
-      if (right > 334) {
-        right = 0;
-        let first = rightLoopCarousel.splice(4, 1);
-        rightLoopCarousel.unshift(...first);
-        console.log(first);
-      }
-      this.setState({
-        right,
-        rightLoopCarousel
+    $(".h-section-part2-plots-bottom")
+      .on("mouseenter", () => {
+        clearInterval(timer2);
+      })
+      .on("mouseleave", () => {
+        this.rightLoopCarousel();
       });
-    }, 5);
+
+    window.addEventListener("scroll", this.scrollChange);
   }
 
   componentWillUnmount() {
     clearInterval(timer);
     clearInterval(timer2);
+    $(".h-section-part2-plots-top").off();
+    $(".h-section-part2-plots-bottom").off();
+    window.removeEventListener("scroll", this.scrollChange);
   }
 
   // 去图表总览
@@ -239,19 +140,107 @@ class HomePage extends Component {
     });
   };
 
-  pausedCarousel = () => {
+  leftLoopCarousel = () => {
+    let { left, leftLoopCarousel } = this.state;
     clearInterval(timer);
+    timer = setInterval(() => {
+      left += 1;
+      if (left > 354) {
+        left = 0;
+        let first = leftLoopCarousel.splice(0, 1);
+        leftLoopCarousel.push(...first);
+      }
+      this.setState({
+        left,
+        leftLoopCarousel
+      });
+    }, 6);
+  };
+  rightLoopCarousel = () => {
+    let { right, rightLoopCarousel } = this.state;
+
     clearInterval(timer2);
+    timer2 = setInterval(() => {
+      right += 1;
+      if (right > 354) {
+        right = 0;
+        let first = rightLoopCarousel.splice(4, 1);
+        rightLoopCarousel.unshift(...first);
+        console.log(123);
+      }
+      this.setState({
+        right,
+        rightLoopCarousel
+      });
+    }, 6);
+  };
+
+  pausedCarousel = () => {};
+
+  // 滚动 页面懒加载
+  scrollChange = () => {
+    // 在页面刷新和重新进入主页时 将滚动条位置还原为0
+    if (this.isFirstLoading) {
+      this.isFirstLoading = false;
+      document.documentElement.scrollTop = 0;
+      return;
+    }
+
+    let { scrollState, preScrollTop, scrollIndex } = this.state;
+    let scrollTop = document.documentElement.scrollTop;
+    let offsetHeight = document.documentElement.offsetHeight;
+    let scrollHeight = document.documentElement.scrollHeight;
+
+    // preScrollTop < scrollTop 防止渲染出的下面的部分 再返回上面部分时再次渲染
+    if (
+      scrollHeight - offsetHeight - scrollTop <= bottomDistance &&
+      preScrollTop < scrollTop
+    ) {
+      ++scrollIndex;
+      this.setState({
+        scrollIndex,
+        preScrollTop: scrollTop
+      });
+    }
+
+    if (
+      scrollState &&
+      scrollTop + offsetHeight > carouselBegin &&
+      scrollTop + offsetHeight < carouselEnd
+    ) {
+      this.setState(
+        {
+          scrollState: false
+        },
+        () => {
+          this.leftLoopCarousel();
+          this.rightLoopCarousel();
+        }
+      );
+    } else if (
+      scrollTop + offsetHeight < carouselBegin ||
+      scrollTop + offsetHeight > carouselEnd
+    ) {
+      clearInterval(timer);
+      clearInterval(timer2);
+      this.setState({
+        scrollState: true
+      });
+    }
+    this.setState({
+      scrollTopDis: scrollTop
+    });
   };
 
   render() {
     const {
-      checked,
       productList,
       left,
       leftLoopCarousel,
       right,
-      rightLoopCarousel
+      rightLoopCarousel,
+      scrollIndex,
+      scrollTopDis
     } = this.state;
     return (
       <div className="home">
@@ -259,7 +248,12 @@ class HomePage extends Component {
         <header className="h-header-box"></header>
         <section className="h-section-part1">
           <div className="h-carousel-box">
-            <Carousel autoplay effect="fade" className="h-carousel">
+            <Carousel
+              autoplay
+              effect="fade"
+              afterChange={this.afterChange}
+              className="h-carousel"
+            >
               <div className="h-carousel-one carousel4">
                 <div className="h-carousel-one-child">
                   <div className="hc-one-left">
@@ -364,121 +358,151 @@ class HomePage extends Component {
           </div>
         </section>
         <section className="h-section-part2">
-          <div className="h-section-part2-title">云分析</div>
-          <div className="h-section-part2-subtitle">
-            更简单的数据分析，让数据信息精彩呈现
-          </div>
-          <div className="h-section-part2-analyse">
-            <ul>
-              {productList.map((item, index) => (
-                <li
-                  key={item.title}
-                  className={item.checked ? "checkedActive" : ""}
-                  onClick={() => this.clickList(index)}
-                >
-                  {item.title}
-                </li>
-              ))}
-              <li>更多产品分析 →</li>
-            </ul>
-            <div className="section-part2-analyse-details">123</div>
-          </div>
-          <div className="h-section-part2-subtitle">
-            对云分析产品优势进行展示
-          </div>
-          <div className="analyse-advantage-show"></div>
-          <div className="h-section-part2-title">云图汇</div>
-          <div className="h-section-part2-subtitle">
-            多样化的绘图服务，让科研成果惊艳世界
-          </div>
-          <div className="h-section-part2-plots">
-            <div className="h-section-part2-plots-top">
-              <ul style={{ position: "relative", left: -left }}>
-                {leftLoopCarousel.map((item) => (
-                  <li key={item} onClick={this.pausedCarousel}>
-                    {item}
-                  </li>
-                ))}
-              </ul>
+          <div className={`${scrollIndex >= 0 ? "" : " hide"}`}>
+            <div className="h-section-part2-title">云分析</div>
+            <div className="h-section-part2-subtitle">
+              更简单的数据分析，让数据信息精彩呈现
             </div>
-            <div className="h-section-part2-plots-bottom">
-              <ul style={{ position: "relative", right: -right }}>
-                {rightLoopCarousel.map((item) => (
-                  <li key={item} onClick={this.pausedCarousel}>
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-          <button
-            className="section-part2-viewmore-button"
-            onClick={() => this.goChart("chart")}
-          >
-            查看更多图表
-          </button>
-          <div className="h-section-part2-title">云学院</div>
-          <div className="h-section-part2-subtitle">
-            多样化的在线知识，让学识技能更加精进
-          </div>
-          <div className="h-section-part2-college"></div>
-
-          <button
-            className="section-part2-viewmore-button"
-            onClick={() => this.goChart("cloudClassroom")}
-          >
-            查看更多视频
-          </button>
-        </section>
-
-        <section className="h-section-part3">
-          <div className="section-part3-user-distribution">
-            <div className="h-section-part3-map"></div>
-            <div className="h-section-part3-mapdata">
+            <div className="h-section-part2-analyse">
               <ul>
-                <li>
-                  <div className="h-section-mapdata-txt">云分析作业量</div>
-                  <div className="h-section-mapdata-data">
-                    <span>200000</span>个
-                  </div>
-                </li>
-                <li>
-                  <div className="h-section-mapdata-txt">云图汇作业量</div>
-                  <div className="h-section-mapdata-data">
-                    <span>200000</span>个
-                  </div>
-                </li>
-                <li>
-                  <div className="h-section-mapdata-txt">云学院观看量</div>
-                  <div className="h-section-mapdata-data">
-                    <span>200000</span>个
-                  </div>
-                </li>
-                <li>
-                  <div className="h-section-mapdata-txt">云平台访问量</div>
-                  <div className="h-section-mapdata-data">
-                    <span>200000</span>个
-                  </div>
+                {productList.map((item, index) => (
+                  <li
+                    key={item.title}
+                    icon={item.icon}
+                    className={item.checked ? "checkedActive" : ""}
+                    onClick={() => this.clickList(index)}
+                  >
+                    <span
+                      className="part2-icon-style"
+                      style={{
+                        color: "rgba(0, 0, 0, 0.6)"
+                      }}
+                    >
+                      <IconFontSymbol icon={item.icon} />
+                    </span>
+                    {item.title}
+                  </li>
+                ))}
+                <li onClick={() => this.goChart("analysis_all")}>
+                  <span className="part2-icon-style">
+                    <IconFontSymbol icon="icon-more_products" />
+                  </span>
+                  更多产品分析 →
                 </li>
               </ul>
+              <div className="section-part2-analyse-details">123</div>
             </div>
           </div>
-          <div className="section-part3-user-login">
-            <div className="section-part3-login-txt">
-              立即注册,即可免费试用100+款专业小工具,开启您的绘图之旅！
+
+          <div className={`${scrollIndex >= 1 ? "" : " hide"}`}>
+            <div className="h-section-part2-subtitle">
+              对云分析产品优势进行展示
             </div>
-            <button className="section-part3-login-button">立即加入</button>
+            <div className="analyse-advantage-show"></div>
+          </div>
+          <div className={`${scrollIndex >= 2 ? "" : " hide"}`}>
+            <div className="h-section-part2-title">云图汇</div>
+            <div className="h-section-part2-subtitle">
+              多样化的绘图服务，让科研成果惊艳世界
+            </div>
+            <div className="h-section-part2-plots">
+              <div className="h-section-part2-plots-top">
+                <ul style={{ position: "relative", left: -left }}>
+                  {leftLoopCarousel.map((item) => (
+                    <li key={item} onClick={this.pausedCarousel}>
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="h-section-part2-plots-bottom">
+                <ul
+                  style={{
+                    display: "flex",
+                    justifyContent: "end",
+                    position: "relative",
+                    right: -right
+                  }}
+                >
+                  {rightLoopCarousel.map((item) => (
+                    <li key={item} onClick={this.pausedCarousel}>
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="part2-plots-shadow-left"></div>
+              <div className="part2-plots-shadow-right"></div>
+            </div>
+            <Button
+              className="section-part2-viewmore-button"
+              onClick={() => this.goChart("chart")}
+            >
+              查看更多图表
+            </Button>
+          </div>
+          <div className={`${scrollIndex >= 3 ? "" : " hide"}`}>
+            <div className="h-section-part2-title">云学院</div>
+            <div className="h-section-part2-subtitle">
+              多样化的在线知识，让学识技能更加精进
+            </div>
+            <div className="h-section-part2-college"></div>
+
+            <Button
+              className="section-part2-viewmore-button"
+              onClick={() => this.goChart("cloudClassroom")}
+            >
+              查看更多视频
+            </Button>
           </div>
         </section>
+
+        <div className={`${scrollIndex >= 4 ? "" : " hide"}`}>
+          <section className="h-section-part3">
+            <div className="section-part3-user-distribution">
+              <div className="section-part3-user-distribution-box">
+                <div className="h-section-part3-map"></div>
+                <div className="h-section-part3-mapdata">
+                  <ul>
+                    {distributionArr.map((item, index) => (
+                      <li key={item.title}>
+                        <div className="h-section-mapdata-txt">
+                          {item.title}
+                        </div>
+                        <div className="h-section-mapdata-data">
+                          <span>{item.num}</span>个
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+            {/* <div className={`${storageFn("token") ? "hide" : " "}`}> */}
+            <div className="section-part3-user-login">
+              <div className="section-part3-login-txt">
+                立即注册,即可免费试用100+款专业小工具,开启您的绘图之旅！
+              </div>
+              <Button
+                className="section-part3-login-button"
+                onClick={() => this.goChart("login")}
+              >
+                立即加入
+              </Button>
+            </div>
+            {/* </div> */}
+          </section>
+        </div>
 
         <aside className="h-modules-consult">
           <Popover
             placement="left"
+            style={{ paddingLeft: 0 }}
             content={
               <ul className="home-modules-consult-phone">
                 <li>
                   <div className="icon-phone-box">
-                    <IconFont icon="icon-phone" style={{ fontSize: 22 }} />
+                    <IconFont icon="icon-telephone" style={{ fontSize: 22 }} />
                   </div>
                   <div className="consult-phone-box">
                     联系电话
@@ -488,10 +512,7 @@ class HomePage extends Component {
                 </li>
                 <li>
                   <div className="icon-phone-box">
-                    <IconFont
-                      icon="icon-message_linear1"
-                      style={{ fontSize: 22 }}
-                    />
+                    <IconFont icon="icon-mailbox1" style={{ fontSize: 22 }} />
                   </div>
                   <div className="consult-phone-box">
                     联系邮箱
@@ -503,7 +524,7 @@ class HomePage extends Component {
             }
           >
             <div className="icon-customer_service-box">
-              <IconFont icon="icon-phone" style={{ fontSize: 22 }} />
+              <IconFont icon="icon-telephone" style={{ fontSize: 22 }} />
             </div>
           </Popover>
           <Popover
@@ -512,96 +533,129 @@ class HomePage extends Component {
             content="信息反馈与建议"
           >
             <div className="icon-customer_service-box">
-              <IconFont icon="icon-fankui" style={{ fontSize: 22 }} />
+              <IconFont icon="icon-feedback" style={{ fontSize: 22 }} />
             </div>
           </Popover>
-          <Popover placement="left" style={{ height: 234 }}>
+          <Popover
+            placement="left"
+            style={{ height: 234 }}
+            content={
+              <img
+                src={require("../image/tencent.jpg")}
+                style={{
+                  width: 80,
+                  height: 80
+                }}
+              />
+            }
+          >
             <div className="icon-customer_service-box">
-              <IconFont icon="icon-saoma" style={{ fontSize: 22 }} />
+              <IconFont icon="icon-genes_code" style={{ fontSize: 22 }} />
             </div>
           </Popover>
-          <a href="#top">
-            <div className="icon-customer_service-top">
-              <IconFont icon="icon-fanhui" style={{ fontSize: 22 }} />
-            </div>
-          </a>
+          <div className={`${scrollTopDis > returnTop ? "" : " hide"}`}>
+            <a href="#top">
+              <div className="icon-customer_service-top">
+                <IconFont icon="icon-back_top" style={{ fontSize: 24 }} />
+              </div>
+            </a>
+          </div>
         </aside>
 
-        <footer className="h-footer-box">
-          <div className="h-footer-content">
-            <div className="h-footer-title">热门产品</div>
-            <ul>
-              <li>微生物多样性分析</li>
-              <li>真核有参转录组分析</li>
-              <li>BSA性状定位</li>
-              <li>单细胞浏览器</li>
-              <li>宏基因组分析</li>
-            </ul>
-          </div>
-
-          <div className="h-footer-content">
-            <div className="h-footer-title">热门图表</div>
-            <ul>
-              <li>关联热图</li>
-              <li>差异检验箱线图</li>
-              <li>RDA冗余分析</li>
-              <li>热图</li>
-              <li>柱状图</li>
-            </ul>
-          </div>
-
-          <div className="h-footer-content">
-            <div className="h-footer-title">关于我们</div>
-            <ul>
-              <li>基因云简介</li>
-              <li>使用指南</li>
-              <li>意见反馈</li>
-            </ul>
-          </div>
-
-          <div className="h-footer-content">
-            <div className="h-footer-title">友情链接</div>
-            <ul>
-              <li>派森诺生物</li>
-            </ul>
-          </div>
-
-          <div className="h-footer-content">
-            <div className="h-footer-title">联系我们</div>
-            <ul>
-              <li>联系电话:4009-202-898</li>
-              <li>联系邮箱:gc_support@personalbio.cn</li>
-            </ul>
-            <div className="h-footer-contact">
-              <div>
-                <div className="h-footer-contact-picture"></div>
-                <div className="h-footer-contact-name">基因云公众号</div>
+        <div className={`${scrollIndex >= 4 ? "" : " hide"}`}>
+          <footer className="h-footer-box">
+            <div className="h-footer-list">
+              <div className="h-footer-content">
+                <div className="h-footer-title">热门产品</div>
+                <ul>
+                  <li>微生物多样性分析</li>
+                  <li>真核有参转录组分析</li>
+                  <li>BSA性状定位</li>
+                  <li>单细胞浏览器</li>
+                  <li>宏基因组分析</li>
+                </ul>
               </div>
-              <div>
-                <div className="h-footer-contact-picture"></div>
-                <div className="h-footer-contact-name">派森诺生物</div>
+
+              <div className="h-footer-content">
+                <div className="h-footer-title">热门图表</div>
+                <ul>
+                  <li>关联热图</li>
+                  <li>差异检验箱线图</li>
+                  <li>RDA冗余分析</li>
+                  <li>热图</li>
+                  <li>柱状图</li>
+                </ul>
+              </div>
+
+              <div className="h-footer-content">
+                <div className="h-footer-title">关于我们</div>
+                <ul>
+                  <li>基因云简介</li>
+                  <li>使用指南</li>
+                  <li>意见反馈</li>
+                </ul>
+              </div>
+
+              <div className="h-footer-content">
+                <div className="h-footer-title">友情链接</div>
+                <ul>
+                  <li>派森诺生物</li>
+                </ul>
+              </div>
+
+              <div className="h-footer-content">
+                <div className="h-footer-title">联系我们</div>
+                <ul>
+                  <li>联系电话:4009-202-898</li>
+                  <li>联系邮箱:gc_support@personalbio.cn</li>
+                </ul>
+                <div className="h-footer-contact">
+                  <div>
+                    <div className="h-footer-contact-picture">
+                      <img
+                        src={require("../image/tencent.jpg")}
+                        style={{
+                          width: 75,
+                          height: 75
+                        }}
+                      />
+                    </div>
+                    <div className="h-footer-contact-name">基因云公众号</div>
+                  </div>
+                  <div>
+                    <div className="h-footer-contact-picture">
+                      <img
+                        src={require("../image/qrcode.jpg")}
+                        style={{
+                          width: 75,
+                          height: 75
+                        }}
+                      />
+                    </div>
+                    <div className="h-footer-contact-name">派森诺生物</div>
+                  </div>
+                </div>
               </div>
             </div>
-          </div>
-        </footer>
-
-        <div className="home-bottom">
-          2019-{new Date().getFullYear()} 派森诺基因云 版权所有
-          <a href="https://beian.miit.gov.cn/#/Integrated/index">
-            沪ICP备16045426号-2
-          </a>
-          <a href="http://www.beian.gov.cn/portal/registerSystemInfo?spm=5176.12825654.7y9jhqsfz.111.3dbd2c4aAmpuAf&aly_as=HZpuohYS">
-            <img
-              src={require("./../image/police.png")}
-              style={{
-                width: 20,
-                marginLeft: 30,
-                marginRight: 5,
-                verticalAlign: "sub"
-              }}
-            />
-            网安备案号: 沪公网安备 31011802003940号
-          </a>
+            <div className="home-bottom">
+              2019-{new Date().getFullYear()} 派森诺基因云 版权所有
+              <a href="https://beian.miit.gov.cn/#/Integrated/index">
+                沪ICP备16045426号-2
+              </a>
+              <a href="http://www.beian.gov.cn/portal/registerSystemInfo?spm=5176.12825654.7y9jhqsfz.111.3dbd2c4aAmpuAf&aly_as=HZpuohYS">
+                <img
+                  src={require("./../image/police.png")}
+                  style={{
+                    width: 20,
+                    marginLeft: 30,
+                    marginRight: 5,
+                    verticalAlign: "sub"
+                  }}
+                />
+                网安备案号: 沪公网安备 31011802003940号
+              </a>
+            </div>
+          </footer>
         </div>
       </div>
     );

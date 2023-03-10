@@ -235,8 +235,13 @@
           border-radius: 8px;
           margin-left: 24px;
           margin-top: 24px;
-          text-align: center;
+          text-align: start;
           cursor: pointer;
+
+          .part2-icon-style {
+            padding: 0 10px 0 20px;
+            color: rgba(0, 0, 0, 0.6);
+          }
         }
 
         li:hover {
@@ -274,6 +279,7 @@
       border-radius: 12px;
       margin: 0 auto;
       margin-bottom: 30px;
+      position: relative;
 
       .h-section-part2-plots-top {
         width: 1200px;
@@ -284,7 +290,6 @@
           margin: 0;
           padding: 0;
           list-style: none;
-          // animation: move 8s linear infinite;
 
           li {
             width: 330px;
@@ -297,16 +302,6 @@
             cursor: pointer;
           }
         }
-
-        // ul:hover {
-        //   animation-play-state: paused;
-        // }
-
-        // @keyframes move {
-        //   100% {
-        //     transform: translateX(-1500px);
-        //   }
-        // }
       }
 
       .h-section-part2-plots-bottom {
@@ -324,12 +319,30 @@
             min-width: 330px;
             height: 240px;
             margin-top: 24px;
-            margin-right: 24px;
+            margin-left: 24px;
             background: skyblue;
             border-radius: 8px;
             cursor: pointer;
           }
         }
+      }
+
+      .part2-plots-shadow-left {
+        width: 40px;
+        height: 560px;
+        background: linear-gradient(90deg, #FFFFFF 0%, #FFFFFF 6%, rgba(255, 255, 255, 0.48) 100%);
+        position: absolute;
+        left: 0;
+        top: 0,
+      }
+
+      .part2-plots-shadow-right {
+        width: 40px;
+        height: 560px;
+        background: linear-gradient(-90deg, #FFFFFF 0%, #FFFFFF 6%, rgba(255, 255, 255, 0.48) 100%);
+        position: absolute;
+        right: 0;
+        top: 0,
       }
 
     }
@@ -368,10 +381,6 @@
     border-radius: 44px;
     border: 1px solid #EDF3FF;
 
-    a {
-      color: rgba(0, 0, 0, 0.60);
-    }
-
     .icon-customer_service-box {
       width: 36px;
       height: 36px;
@@ -409,59 +418,74 @@
       height: 690px;
       background: #F7F7F7;
 
-      .h-section-part3-map {
-        height: 556px;
-      }
+      .section-part3-user-distribution-box {
+        width: 1200px;
+        margin: 0 auto;
+        display: flex;
 
-      .h-section-part3-mapdata {
-        height: 132px;
-        background: linear-gradient(180deg, #FFFFFF 0%, #E1F5FF 99%);
-        border: 1px solid #C9E4FF;
+        .h-section-part3-map {
+          width: 900px;
+          height: 690px;
+        }
 
-        ul {
-          width: 1200px;
-          margin: 25px auto;
-          display: flex;
+        .h-section-part3-mapdata {
+          ul {
+            margin-top: 112px;
 
-          li {
-            width: 300px;
+            li {
+              width: 300px;
+              height: 134px;
+              background: linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0%, #E1F5FF 100%);
+              border-radius: 8px;
+              border: 1px solid #53A9FF;
+              margin-top: 12px;
+              margin-left: 22px;
+              text-align: start;
+              padding-left: 24px;
+              padding-top: 20px;
+              cursor: pointer;
 
-            .h-section-mapdata-txt {
-              height: 25px;
-              font-size: 18px;
-              font-weight: 500;
-              color: rgba(0, 0, 0, 0.6);
-              line-height: 25px;
-            }
+              .h-section-mapdata-txt {
+                height: 25px;
+                font-size: 18px;
+                font-weight: 500;
+                color: rgba(0, 0, 0, 0.6);
+                line-height: 25px;
+              }
 
-            .h-section-mapdata-data {
-              color: rgba(0, 0, 0, 0.8);
+              .h-section-mapdata-data {
+                color: rgba(0, 0, 0, 0.8);
 
-              span {
-                font-size: 48px;
-                line-height: 57px;
+                span {
+                  font-size: 48px;
+                  line-height: 57px;
+                }
+              }
+
+              .h-section-mapdata-data:hover {
+                color: #1D6AF2;
+
+                span {
+                  font-size: 48px;
+                  line-height: 57px;
+                }
               }
             }
 
-            .h-section-mapdata-data:hover {
-              color: #1D6AF2;
-
-              span {
-                font-size: 48px;
-                line-height: 57px;
-              }
-            }
           }
-
         }
       }
+
+
+
+
     }
 
     .section-part3-user-login {
       height: 180px;
       background: linear-gradient(180deg, rgba(64, 66, 72, 0.75) 0%, rgba(36, 41, 51, 0.86) 100%);
       font-size: 18px;
-      color: rgba(0, 0, 0, 0.6);
+      color: #FFFFFF;
       line-height: 25px;
 
       .section-part3-login-txt {
@@ -473,87 +497,97 @@
         width: 180px;
         height: 42px;
         margin-top: 20px;
-        background: #1D6AF2;
+        color: #1D6AF2;
         border: none;
         border-radius: 8px;
         font-size: 18px;
-        color: #FFFFFF;
+        background: #FFFFFF;
         line-height: 25px;
+        cursor: pointer;
       }
     }
   }
 
   .h-footer-box {
-    width: 1200px;
-    margin: 0 auto;
-    margin-top: 60px;
-    display: flex;
-    border-bottom: 1px solid #CCCCCC;
 
-    .h-footer-content {
-      margin-left: 135px;
-      margin-bottom: 40px;
+    .h-footer-list {
+      width: 1200px;
+      margin: 0 auto;
+      margin-top: 60px;
+      display: flex;
+      border-bottom: 1px solid #CCCCCC;
 
-      .h-footer-title {
-        height: 22px;
-        font-size: 16px;
-        color: rgba(0, 0, 0, 0.8);
-        line-height: 22px;
-        margin-bottom: 12px;
-      }
+      .h-footer-content {
+        margin-left: 135px;
+        margin-bottom: 40px;
 
-      ul {
-        margin-top: 12px;
+        .h-footer-title {
+          height: 22px;
+          font-size: 16px;
+          color: rgba(0, 0, 0, 0.8);
+          line-height: 22px;
+          margin-bottom: 12px;
+        }
 
-        li {
-          height: 20px;
-          font-size: 14px;
-          font-weight: 400;
-          color: rgba(0, 0, 0, 0.6);
-          line-height: 20px;
-          margin-bottom: 6px;
+        ul {
+          margin-top: 12px;
+
+          li {
+            height: 20px;
+            font-size: 14px;
+            font-weight: 400;
+            color: rgba(0, 0, 0, 0.6);
+            line-height: 20px;
+            margin-bottom: 6px;
+          }
+        }
+
+        .h-footer-contact {
+          margin-top: 12px;
+          display: flex;
+
+
+          .h-footer-contact-picture {
+            width: 80px;
+            height: 80px;
+            background: #FFFFFF;
+            border-radius: 5px;
+            border: 1px solid #CCCCCC;
+            margin-right: 30px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+          }
+
+          .h-footer-contact-name {
+            height: 17px;
+            font-size: 12px;
+            font-weight: 400;
+            color: rgba(0, 0, 0, 0.6);
+            line-height: 17px;
+            padding-left: 7px;
+            padding-top: 10px;
+          }
         }
       }
 
-      .h-footer-contact {
-        margin-top: 12px;
-        display: flex;
-
-
-        .h-footer-contact-picture {
-          width: 80px;
-          height: 80px;
-          background: #FFFFFF;
-          border-radius: 5px;
-          border: 1px solid #CCCCCC;
-          margin-right: 30px;
-
-        }
-
-        .h-footer-contact-name {
-          height: 17px;
-          font-size: 12px;
-          font-weight: 400;
-          color: rgba(0, 0, 0, 0.6);
-          line-height: 17px;
-          padding-left: 7px;
-          padding-top: 10px;
-        }
+      .h-footer-content:nth-child(1) {
+        margin-left: 0;
       }
     }
 
-    .h-footer-content:nth-child(1) {
-      margin-left: 0;
+    .home-bottom {
+      text-align: center;
+      height: 60px;
+      line-height: 60px;
+      text-align: center;
     }
 
+    a {
+      color: rgba(0, 0, 0, 0.6);
+    }
 
-  }
-
-  .home-bottom {
-    text-align: center;
-    height: 60px;
-    line-height: 60px;
-    text-align: center;
   }
 }
 
@@ -565,9 +599,10 @@
   li {
     display: flex;
     align-items: center;
-    width: 232px;
+    width: 242px;
     height: 54px;
     border-radius: 2px;
+    padding-left: 6px;
 
 
     .icon-phone-box {

@@ -57,7 +57,7 @@ class ChartOverview extends Component {
     page: 1,
     pageSize: 20,
     scrollState: true,
-    currentScrollTop: 0
+    preScrollTop: 0
   };
 
   inputRef = React.createRef(null);
@@ -148,7 +148,7 @@ class ChartOverview extends Component {
 
   // 滚动事件
   scrollChange = () => {
-    let { page, total, toolLst, scrollState, currentScrollTop } = this.state;
+    let { page, total, toolLst, scrollState, preScrollTop } = this.state;
     let scrollTop = document.documentElement.scrollTop;
     let clientHeight = document.documentElement.clientHeight;
     let scrollHeight = document.documentElement.scrollHeight;
@@ -157,7 +157,7 @@ class ChartOverview extends Component {
       total &&
       scrollState &&
       total > toolLst.length &&
-      currentScrollTop < scrollTop &&
+      preScrollTop < scrollTop &&
       scrollHeight - scrollTop - clientHeight < bottomDistance
     ) {
       page += 1;
@@ -165,7 +165,7 @@ class ChartOverview extends Component {
         {
           page,
           scrollState: false,
-          currentScrollTop: scrollTop
+          preScrollTop: scrollTop
         },
         () => {
           this.getChart(this.getParams(), "pagination");
@@ -228,7 +228,7 @@ class ChartOverview extends Component {
         page: 1,
         searchValue: "",
         [key]: value,
-        currentScrollTop: 0,
+        preScrollTop: 0,
         [type]: this.state[type]
       },
       () => {
@@ -249,7 +249,7 @@ class ChartOverview extends Component {
         page: 1,
         hotRecentArr,
         hotRecentValue,
-        currentScrollTop: 0
+        preScrollTop: 0
       },
       () => {
         this.getChart(this.getParams());
@@ -271,7 +271,7 @@ class ChartOverview extends Component {
 
     this.setState({
       page: 1,
-      currentScrollTop: 0,
+      preScrollTop: 0,
       productValue: "全部",
       funClassValue: "全部",
       productArr: this.toolTypeState(productArr),
