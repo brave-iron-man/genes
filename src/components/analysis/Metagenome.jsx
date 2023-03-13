@@ -3,7 +3,6 @@ import { Tabs, Modal, Menu, message } from "antd";
 import { IconFont } from "../common/IconFontComponent";
 import BreadcrumbOwn from "../common/BreadcrumbOwn";
 import { history } from "../../App";
-// import api from "../../fetch/bsaAnalysisApi";
 import { direct_obj } from "./OverView";
 import { handleFetchGet } from "../../request/request";
 import { storageFn } from "../../utils/utils";
@@ -13,59 +12,49 @@ const { TabPane } = Tabs;
 // 结果示例
 const result = [
   {
-    title: "SNP碱基偏好性分布图",
-    img: require("./../../image/snp_image.png")
+    title: "物种&功能组成Circos图",
+    img: require("./../../image/TaxFuncCircos.png")
   },
   {
-    title: "SNP在染色体上的分布图",
-    img: require("./../../image/snpColorBody_image.png")
+    title: "物种&功能差异分析",
+    img: require("./../../image/taxFuncDiffStat.png")
   },
   {
-    title: "SNP碱基突变频谱图",
-    img: require("./../../image/snp_image2.png")
+    title: "随机森林分析",
+    img: require("./../../image/taxRF.png")
   },
   {
-    title: "SNPindex定位结果染色体分布图",
-    img: require("./../../image/snpIndex_image.png")
+    title: "关联网络分析",
+    img: require("./../../image/visualizeNet.jpg")
   },
   {
-    title: "SNPindex定位结果Circos图",
-    img: require("./../../image/circos_image.png")
-  },
-  {
-    title: "ED值法定位结果图",
-    img: require("./../../image/ed_image.png")
-  },
-  {
-    title: "GPS法定位结果图",
-    img: require("./../../image/gps_image2.png")
-  },
-  {
-    title: "Mutmap SNPindex定位结果图",
-    img: require("./../../image/mutmap_image.png")
+    title: "物种-功能贡献度分析",
+    img: require("./../../image/taxContribution.png")
   }
 ];
 
 const featureArr = [
   {
-    title: "内容全面，分析方法多，阈值线任意调整",
+    title: "全面",
+    children: ["涵盖14大主流功能数据库，多维度数据解析"]
+  },
+  {
+    title: "专业",
+    children: ["集成基于Reads集和Genes集数据，两种模式各取所长"]
+  },
+  {
+    title: "高效",
+    children: ["数据集个性化定制与分析，一键拥有"]
+  },
+  {
+    title: "创新",
     children: [
-      "BSA云平台可视化系统主要包括九个模块：测序数据整理与质控、比对分析、SNP检测、Indel检测、SNP-index分析、ED分析、GPS分析、Mutmap分析以及自定义候选区域分析。全面覆盖了BSA生信分析内容。",
-      "每一个项目采用4种分析方法（分别是QTL-seq分析即SNPindex分析法、ED值分析、GPS（Graded Pool-seq）分析、Mutmap分析）。每一种分析方法灵活设置分析参数，比如深度参数，不同分析方法的定位结果的阈值线也可以根据需要进行任意调整，在派森诺基因云做分析就是这么任性！",
-      "此外，我们还精心设计了三栏式布局：左侧导航栏可直达每个分析模块；中间的图表展示栏让您的结果在C位；右侧的参数设置栏，让您的分析调整随心所欲！"
+      "GTDB数据库（细菌古菌微生物）+NCBI数据库（真核微生物）+RVDB数据库（病毒），创新整合物种注释数据库"
     ]
   },
   {
-    title: "一键组合取多种分析方法定位结果的交集，候选区域尽情自定义",
-    children: [
-      "不同分析方法有不同的定位区间，为了缩小定位区间找到更加精确的结果，需要对不同分析方法的定位结果取交集，所以该可视化系统中专门开发了”候选区域分析”章节，一键选择随意组合不同分析方法取定位结果的交集。该系统也支持用户自定义候选区间，进而对自定义候选区域进行基因注释、引物设计、序列提取等操作。"
-    ]
-  },
-  {
-    title: "图表丰富 交互炫酷",
-    children: [
-      "本可视化系统包含条形图、散点图、饼状图、Circos圈图等多种交互图表类型，多种图表样式还能自由切换哦！图形结果支持png、pdf等多种常见高清/无损图像格式导出，图片查看还支持全屏、缩放、360度旋转。您还可以轻松享受Nature、Science等国际顶级期刊的专业配色方案、一键式快捷出图！我们还贴心地提供了数据排序、搜索、导出等多种功能，让您的分析眼中有图，心中有数！"
-    ]
+    title: "突破",
+    children: ["可交互创建和展示物种与功能数据集，让数据看得见"]
   }
 ];
 class Metagenome extends Component {
@@ -214,7 +203,7 @@ class Metagenome extends Component {
             </li>
           </ul>
         </section>
-        {/* <footer className="da-footer">
+        <footer className="da-footer">
           <Tabs defaultActiveKey="1">
             <TabPane
               tab={
@@ -250,12 +239,10 @@ class Metagenome extends Component {
               key="2"
             >
               <div className="da-footer-process">
-                <p className="daf-process-title">
-                  首先对高通量测序的原始下机数据根据序列质量进行初步评估与过滤，获得高质量数据。将高质量数据比对到参考基因组，统计比对信息。鉴定变异位点，统计变异的信息，绘制具备论文发表水准的变异位点分布图，全方位、客观地呈现以上分析结果。对变异的信息做注释，并以图表的形式展示相应的注释结果。定位控制性状的候选区间，对候选位点做注释，对相应的候选基因做GO、KEGG注释。并在候选区间内开发分子标记，设计引物。
-                </p>
+                <p className="daf-process-title"></p>
                 <div className="daf-process-img">
                   <img
-                    src={require("../../image/bsaPrint_img.png")}
+                    src={require("../../image/metageonme-process.png")}
                     style={{ width: "60%" }}
                   />
                 </div>
@@ -315,7 +302,7 @@ class Metagenome extends Component {
               </div>
             </TabPane>
           </Tabs>
-        </footer> */}
+        </footer>
         <Modal
           title="温馨提示"
           footer={null}
