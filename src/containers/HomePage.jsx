@@ -323,6 +323,12 @@ class HomePage extends Component {
         <header className="h-header-box"></header>
         <section className="h-section-part1">
           <div className="h-carousel-box">
+            <div className="banner-carousel-left">
+              <Icon type="left" className="carousel-left-icon" />
+            </div>
+            <div className="banner-carousel-right">
+              <Icon type="right" className="carousel-right-icon" />
+            </div>
             <Carousel
               autoplay
               effect="fade"
@@ -391,7 +397,7 @@ class HomePage extends Component {
               >
                 <div>
                   <img
-                    src={require("../image/cloud_analysis2.png")}
+                    src={require("../image/cloud_analysis.svg")}
                     style={{ width: 63 }}
                   />
                   <div>
@@ -409,7 +415,7 @@ class HomePage extends Component {
               >
                 <div>
                   <img
-                    src={require("../image/cloud_atlas2.png")}
+                    src={require("../image/cloud_atlas.svg")}
                     style={{ width: 63 }}
                   />
                   <div>
@@ -426,14 +432,14 @@ class HomePage extends Component {
                 onClick={() => this.goChart("cloudClassroom")}
               >
                 <div>
-                  {/* <img
-                    src={require("../image/cloud_college2.png")}
+                  <img
+                    src={require("../image/cloud_college.svg")}
                     style={{ width: 63 }}
-                  /> */}
-                  <IconFontSymbol
+                  />
+                  {/* <IconFontSymbol
                     icon="icon-cloud_college"
                     style={{ fontSize: 63, margin: 10 }}
-                  />
+                  /> */}
                   <div>
                     <div className="title">云学院</div>
                     <div className="txt">
