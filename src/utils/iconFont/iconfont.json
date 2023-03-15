@@ -6,6 +6,13 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "34551588",
+      "name": "cloud_college",
+      "font_class": "cloud_college",
+      "unicode": "e9b9",
+      "unicode_decimal": 59833
+    },
+    {
       "icon_id": "34520461",
       "name": "mailbox",
       "font_class": "mailbox1",

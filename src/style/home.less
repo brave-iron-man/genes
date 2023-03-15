@@ -102,14 +102,15 @@
 
     .h-modules-box {
       position: relative;
+      background: rgba(255, 255, 255, 0.4);
 
       .h-modules {
         display: flex;
         width: 76%;
         min-width: 1200px;
-        height: 140px;
+        height: 90px;
         margin: 0 auto;
-        margin-top: 10px;
+        margin-top: 60px;
 
         li {
           flex: 1;
@@ -145,11 +146,11 @@
           margin-top: 6px;
         }
 
-        .h-modules-item1,
-        .h-modules-item2,
-        .h-modules-item3 {
-          background: rgba(255, 255, 255, 0.4);
-        }
+        // .h-modules-item1,
+        // .h-modules-item2,
+        // .h-modules-item3 {
+        //   background: rgba(255, 255, 255, 0.4);
+        // }
 
 
         .h-modules-item1:hover,
@@ -229,7 +230,6 @@
           height: 50px;
           line-height: 50px;
           font-size: 18px;
-          font-weight: 500;
           color: rgba(0, 0, 0, 0.6);
           background: #FFFFFF;
           border-radius: 8px;
@@ -239,19 +239,28 @@
           cursor: pointer;
 
           .part2-icon-style {
+            display: inline-block;
             padding: 0 10px 0 20px;
             color: rgba(0, 0, 0, 0.6);
           }
         }
 
-        li:hover {
-          color: rgba(29, 106, 242, 1);
-          font-weight: bold;
-        }
+        // li:hover {
+        //   color: #1D6AF2;
+        //   font-weight: bold;
+
+        //   .part2-icon-style {
+        //     color: #1D6AF2;
+        //   }
+        // }
 
         .checkedActive {
-          color: rgba(29, 106, 242, 1);
+          color: #1D6AF2;
           font-weight: bold;
+
+          .part2-icon-style {
+            color: #1D6AF2;
+          }
         }
       }
 
@@ -349,7 +358,7 @@
 
     .h-section-part2-college {
       width: 1200px;
-      height: 600px;
+      height: 670px;
       background: #F3F4F4;
       margin: 0 auto;
       margin-bottom: 30px;
@@ -375,7 +384,7 @@
     top: 60%;
     transform: translateY(-50%);
     width: 48px;
-    height: 150px;
+    // height: 150px;
     background: #FFFFFF;
     box-shadow: 0px 0px 6px -2px rgba(26, 130, 222, 0.3);
     border-radius: 44px;
@@ -398,7 +407,6 @@
       text-align: center;
       line-height: 48px;
       font-weight: bold;
-      // transform: translateY(-50%);
       width: 48px;
       height: 48px;
       background: #FFFFFF;
@@ -412,74 +420,84 @@
   .h-section-part3 {
     width: 100%;
     text-align: center;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0%, #E1F5FF 100%);
+    border: 1px solid #C9E4FF;
     margin-top: 60px;
 
-    .section-part3-user-distribution {
-      height: 690px;
-      background: #F7F7F7;
 
-      .section-part3-user-distribution-box {
-        width: 1200px;
-        margin: 0 auto;
+    .h-section-part3-usedata {
+      width: 1200px;
+      margin: 0 auto;
+
+      ul {
         display: flex;
 
-        .h-section-part3-map {
-          width: 900px;
-          height: 690px;
-        }
 
-        .h-section-part3-mapdata {
-          ul {
-            margin-top: 112px;
+        li {
+          width: 298px;
+          height: 132px;
+          border-right: 1px solid #C9E4FF;
+          text-align: start;
+          cursor: pointer;
 
-            li {
-              width: 300px;
-              height: 134px;
-              background: linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0%, #E1F5FF 100%);
-              border-radius: 8px;
-              border: 1px solid #53A9FF;
-              margin-top: 12px;
-              margin-left: 22px;
-              text-align: start;
-              padding-left: 24px;
-              padding-top: 20px;
-              cursor: pointer;
+          .h-section-usedata-box {
+            margin-left: 24px;
 
-              .h-section-mapdata-txt {
-                height: 25px;
-                font-size: 18px;
-                font-weight: 500;
-                color: rgba(0, 0, 0, 0.6);
-                line-height: 25px;
-              }
-
-              .h-section-mapdata-data {
-                color: rgba(0, 0, 0, 0.8);
-
-                span {
-                  font-size: 48px;
-                  line-height: 57px;
-                }
-              }
-
-              .h-section-mapdata-data:hover {
-                color: #1D6AF2;
-
-                span {
-                  font-size: 48px;
-                  line-height: 57px;
-                }
-              }
+            .h-section-usedata-txt {
+              margin-top: 20px;
+              height: 25px;
+              font-size: 18px;
+              font-weight: 500;
+              color: rgba(0, 0, 0, 0.6);
+              line-height: 25px;
             }
 
+            .h-section-usedata-data {
+              color: rgba(0, 0, 0, 0.8);
+
+              span {
+                font-size: 48px;
+                line-height: 57px;
+              }
+            }
+          }
+
+          .h-section-usedata-txt {
+            margin-top: 20px;
+            height: 25px;
+            font-size: 18px;
+            font-weight: 500;
+            color: rgba(0, 0, 0, 0.6);
+            line-height: 25px;
+          }
+
+          .h-section-usedata-data {
+            color: rgba(0, 0, 0, 0.8);
+
+            span {
+              font-size: 48px;
+              line-height: 57px;
+            }
+          }
+
+          .h-section-usedata-data:hover {
+            color: #1D6AF2;
+
+            span {
+              font-size: 48px;
+              line-height: 57px;
+            }
           }
         }
+
+        li:nth-child(4) {
+          border: none;
+        }
+
       }
 
-
-
-
     }
+
 
     .section-part3-user-login {
       height: 180px;
@@ -539,6 +557,7 @@
             color: rgba(0, 0, 0, 0.6);
             line-height: 20px;
             margin-bottom: 6px;
+            cursor: pointer;
           }
         }
 

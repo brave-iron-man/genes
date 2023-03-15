@@ -1,6 +1,6 @@
 import React, { Component } from "react";
 import { history } from "../App";
-import { Carousel, Popover, Button } from "antd";
+import { Carousel, Popover, Button, Icon } from "antd";
 import {
   IconFont,
   IconFontSymbol
@@ -8,6 +8,7 @@ import {
 import { storageFn } from "@util/utils";
 import $ from "jquery";
 import "../style/home";
+import { div } from "echarts-gl";
 
 let timer = null;
 let timer2 = null;
@@ -62,8 +63,82 @@ const routeObj = {
   analysis_all: "analysis/overView",
   unicellularAnalysis: "/analysis/unicellularAnalysis",
   metagenome: "/analysis/metagenome",
-  login: "/login"
+  feedback: "/backend/mailWrap/feedbackList",
+  CorHeatmap: "chart/CorHeatmap",
+  SigBoxplot: "chart/SigBoxplot",
+  RDA: "chart/RDA",
+  HeatMap: "chart/HeatMap",
+  BarPlot: "chart/BarPlot"
 };
+
+const hotProduct = [
+  {
+    title: "微生物多样性分析",
+    value: "analysis",
+    path: "/analysis/diversityAnalysis"
+  },
+  {
+    title: "真核有参转录组分析",
+    value: "transcriptome",
+    path: "/analysis/transcriptome"
+  },
+  {
+    title: "BSA性状定位",
+    value: "bsaAnalysis",
+    path: "/analysis/bsaAnalysis"
+  },
+  {
+    title: "单细胞浏览器",
+    value: "unicellularAnalysis",
+    path: "/analysis/unicellularAnalysis"
+  },
+  {
+    title: "宏基因组分析",
+    value: "metagenome",
+    path: "/analysis/metagenome"
+  }
+];
+
+const hotPlot = [
+  {
+    title: "关联热图",
+    value: "CorHeatmap",
+    path: "chart/CorHeatmap"
+  },
+  {
+    title: "差异检验箱线图",
+    value: "SigBoxplot",
+    path: "chart/SigBoxplot"
+  },
+  {
+    title: "RDA冗余分析",
+    value: "RDA",
+    path: "chart/RDA"
+  },
+  {
+    title: "热图",
+    value: "HeatMap",
+    path: "chart/HeatMap"
+  },
+  {
+    title: "柱状图",
+    value: "BarPlot",
+    path: "chart/BarPlot"
+  }
+];
+
+const aboutUs = [
+  {
+    title: "使用指南",
+    value: "CorHeatmap",
+    path: "chart/CorHeatmap"
+  },
+  {
+    title: "意见反馈",
+    value: "feedback",
+    path: "/backend/mailWrap/feedbackList"
+  }
+];
 
 const bottomDistance = 150;
 const carouselBegin = 1916;
@@ -315,7 +390,10 @@ class HomePage extends Component {
                 onClick={() => this.goChart("analysis_all")}
               >
                 <div>
-                  <img src={require("../image/analysis.png")} />
+                  <img
+                    src={require("../image/cloud_analysis2.png")}
+                    style={{ width: 63 }}
+                  />
                   <div>
                     <div className="title">云分析</div>
                     <div className="txt">
@@ -330,7 +408,10 @@ class HomePage extends Component {
                 onClick={() => this.goChart("chart")}
               >
                 <div>
-                  <img src={require("../image/map.png")} />
+                  <img
+                    src={require("../image/cloud_atlas2.png")}
+                    style={{ width: 63 }}
+                  />
                   <div>
                     <div className="title">云图汇</div>
                     <div className="txt">
@@ -345,7 +426,14 @@ class HomePage extends Component {
                 onClick={() => this.goChart("cloudClassroom")}
               >
                 <div>
-                  <img src={require("../image/college.png")} />
+                  {/* <img
+                    src={require("../image/cloud_college2.png")}
+                    style={{ width: 63 }}
+                  /> */}
+                  <IconFontSymbol
+                    icon="icon-cloud_college"
+                    style={{ fontSize: 63, margin: 10 }}
+                  />
                   <div>
                     <div className="title">云学院</div>
                     <div className="txt">
@@ -372,20 +460,21 @@ class HomePage extends Component {
                     className={item.checked ? "checkedActive" : ""}
                     onClick={() => this.clickList(index)}
                   >
-                    <span
-                      className="part2-icon-style"
-                      style={{
-                        color: "rgba(0, 0, 0, 0.6)"
-                      }}
-                    >
-                      <IconFontSymbol icon={item.icon} />
+                    <span className="part2-icon-style">
+                      <IconFont
+                        icon={item.icon}
+                        style={{ fontSize: 20, fontWeight: "normal" }}
+                      />
                     </span>
                     {item.title}
                   </li>
                 ))}
                 <li onClick={() => this.goChart("analysis_all")}>
                   <span className="part2-icon-style">
-                    <IconFontSymbol icon="icon-more_products" />
+                    <IconFont
+                      icon="icon-more_products"
+                      style={{ fontSize: 20, fontWeight: "normal" }}
+                    />
                   </span>
                   更多产品分析 →
                 </li>
@@ -446,7 +535,16 @@ class HomePage extends Component {
             <div className="h-section-part2-subtitle">
               多样化的在线知识，让学识技能更加精进
             </div>
-            <div className="h-section-part2-college"></div>
+            <div className="h-section-part2-college">
+              <video
+                muted
+                loop
+                autoPlay
+                controls
+                src="https://genescloud.cn/web/video/genescloud/college.mp4"
+                style={{ width: "100%", height: "100%", objectFit: "cover" }}
+              ></video>
+            </div>
 
             <Button
               className="section-part2-viewmore-button"
@@ -459,38 +557,31 @@ class HomePage extends Component {
 
         <div className={`${scrollIndex >= 4 ? "" : " hide"}`}>
           <section className="h-section-part3">
-            <div className="section-part3-user-distribution">
-              <div className="section-part3-user-distribution-box">
-                <div className="h-section-part3-map"></div>
-                <div className="h-section-part3-mapdata">
-                  <ul>
-                    {distributionArr.map((item, index) => (
-                      <li key={item.title}>
-                        <div className="h-section-mapdata-txt">
-                          {item.title}
-                        </div>
-                        <div className="h-section-mapdata-data">
-                          <span>{item.num}</span>个
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
+            <div className="h-section-part3-usedata">
+              <ul>
+                {distributionArr.map((item, index) => (
+                  <li key={item.title}>
+                    <div className="h-section-usedata-box">
+                      <div className="h-section-usedata-txt">{item.title}</div>
+                      <div className="h-section-usedata-data">
+                        <span>{item.num}</span>个
+                      </div>
+                    </div>
+                  </li>
+                ))}
+              </ul>
             </div>
-            {/* <div className={`${storageFn("token") ? "hide" : " "}`}> */}
             <div className="section-part3-user-login">
               <div className="section-part3-login-txt">
-                立即注册,即可免费试用100+款专业小工具,开启您的绘图之旅！
+                基因云免费提供100+款专业小工具，快来开启您的绘图之旅！
               </div>
               <Button
                 className="section-part3-login-button"
-                onClick={() => this.goChart("login")}
+                onClick={() => this.goChart("chart")}
               >
-                立即加入
+                立即使用
               </Button>
             </div>
-            {/* </div> */}
           </section>
         </div>
 
@@ -530,29 +621,41 @@ class HomePage extends Component {
           <Popover
             placement="left"
             style={{ height: 234 }}
-            content="信息反馈与建议"
-          >
-            <div className="icon-customer_service-box">
-              <IconFont icon="icon-feedback" style={{ fontSize: 22 }} />
-            </div>
-          </Popover>
-          <Popover
-            placement="left"
-            style={{ height: 234 }}
             content={
-              <img
-                src={require("../image/tencent.jpg")}
-                style={{
-                  width: 80,
-                  height: 80
-                }}
-              />
+              <div>
+                <div style={{ textAlign: "center" }}>派森诺基因云</div>
+                <img
+                  src={require("../image/派森诺基因云公众号.jpg")}
+                  style={{
+                    width: 90,
+                    height: 90,
+                    border: "1px solid #e1e1e1",
+                    marginTop: 3,
+                    padding: 2
+                  }}
+                />
+              </div>
             }
           >
             <div className="icon-customer_service-box">
               <IconFont icon="icon-genes_code" style={{ fontSize: 22 }} />
             </div>
           </Popover>
+          <Popover
+            placement="left"
+            style={{ height: 234 }}
+            content="信息反馈与建议"
+          >
+            <div
+              className={`${
+                storageFn("token") ? "icon-customer_service-box" : "hide"
+              }`}
+              onClick={() => this.goChart("feedback")}
+            >
+              <IconFont icon="icon-feedback" style={{ fontSize: 22 }} />
+            </div>
+          </Popover>
+
           <div className={`${scrollTopDis > returnTop ? "" : " hide"}`}>
             <a href="#top">
               <div className="icon-customer_service-top">
@@ -562,44 +665,57 @@ class HomePage extends Component {
           </div>
         </aside>
 
-        <div className={`${scrollIndex >= 4 ? "" : " hide"}`}>
+        <div className={`${scrollIndex >= 5 ? "" : " hide"}`}>
           <footer className="h-footer-box">
             <div className="h-footer-list">
               <div className="h-footer-content">
                 <div className="h-footer-title">热门产品</div>
                 <ul>
-                  <li>微生物多样性分析</li>
-                  <li>真核有参转录组分析</li>
-                  <li>BSA性状定位</li>
-                  <li>单细胞浏览器</li>
-                  <li>宏基因组分析</li>
+                  {hotProduct.map((item) => (
+                    <li
+                      key={item.title}
+                      onClick={() => this.goChart(item.value)}
+                    >
+                      {item.title}
+                    </li>
+                  ))}
                 </ul>
               </div>
 
               <div className="h-footer-content">
                 <div className="h-footer-title">热门图表</div>
                 <ul>
-                  <li>关联热图</li>
-                  <li>差异检验箱线图</li>
-                  <li>RDA冗余分析</li>
-                  <li>热图</li>
-                  <li>柱状图</li>
+                  {hotPlot.map((item) => (
+                    <li
+                      key={item.title}
+                      onClick={() => this.goChart(item.value)}
+                    >
+                      {item.title}
+                    </li>
+                  ))}
                 </ul>
               </div>
 
               <div className="h-footer-content">
                 <div className="h-footer-title">关于我们</div>
                 <ul>
-                  <li>基因云简介</li>
-                  <li>使用指南</li>
-                  <li>意见反馈</li>
+                  {aboutUs.map((item) => (
+                    <li
+                      key={item.title}
+                      onClick={() => this.goChart(item.value)}
+                    >
+                      {item.title}
+                    </li>
+                  ))}
                 </ul>
               </div>
 
               <div className="h-footer-content">
                 <div className="h-footer-title">友情链接</div>
                 <ul>
-                  <li>派森诺生物</li>
+                  <a href="http://www.personalbio.cn/#">
+                    <li>派森诺生物</li>
+                  </a>
                 </ul>
               </div>
 
@@ -625,7 +741,7 @@ class HomePage extends Component {
                   <div>
                     <div className="h-footer-contact-picture">
                       <img
-                        src={require("../image/qrcode.jpg")}
+                        src={require("../image/派森诺基因云公众号.jpg")}
                         style={{
                           width: 75,
                           height: 75
