@@ -711,10 +711,10 @@ export default class ChrCircos extends Component {
       ...other
     } = this.state;
 
-    let plotData = [];
+    let plot_data = [];
     this.state.switchStatusList.forEach((checked, index) => {
       if (checked) {
-        plotData.push(this.state.plotData[index]);
+        plot_data.push(this.state.plotData[index]);
       }
     });
     let obj = {};
@@ -728,8 +728,8 @@ export default class ChrCircos extends Component {
     return {
       ...other,
       ...obj,
-      plotData,
-      track: plotData.length
+      plot_data,
+      track: plot_data.length
     };
   };
 
