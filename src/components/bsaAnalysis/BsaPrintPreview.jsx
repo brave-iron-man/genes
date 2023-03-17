@@ -169,11 +169,11 @@ class BsaPrintPreview extends React.Component {
     );
     const onVisibilityChange = () => {
       if (!document[hiddenProperty]) {
-        if (localStorage.getItem("documentHiddenBsa") == "false") {
+        if (localStorage.getItem("documentHidden") == "false") {
           window.location.reload();
         }
       } else {
-        localStorage.setItem("documentHiddenBsa", true);
+        localStorage.setItem("documentHidden", true);
       }
     };
     document.addEventListener(visibilityChangeEvent, onVisibilityChange);

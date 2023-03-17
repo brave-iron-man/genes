@@ -56,7 +56,7 @@ class BsaAnalysisProcessContainer extends Component {
     );
     const onVisibilityChange = () => {
       if (!document[hiddenProperty]) {
-        localStorage.setItem("documentHiddenBsa", false);
+        localStorage.setItem("documentHidden", false);
       }
     };
     document.addEventListener(visibilityChangeEvent, onVisibilityChange);
