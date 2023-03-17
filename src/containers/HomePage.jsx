@@ -1,6 +1,8 @@
 import React, { Component } from "react";
 import { history } from "../App";
-import { Carousel, Popover, Button, Icon } from "antd";
+import { Popover, Button, Tabs } from "antd";
+import { Link } from "react-router-dom";
+
 import {
   IconFont,
   IconFontSymbol
@@ -8,67 +10,152 @@ import {
 import { storageFn } from "@util/utils";
 import $ from "jquery";
 import "../style/home";
-import { div } from "echarts-gl";
+import { HomeBannerCarousel } from "../components/common/plotCommon//PlotComponent";
 
+const { TabPane } = Tabs;
 let timer = null;
 let timer2 = null;
+
+const modulesList = [
+  {
+    title: "云分析",
+    synopsis: "更简单的数据分析，让数据信息精彩呈现",
+    img: require("../image/cloud_analysis.svg"),
+    path: "/analysis/overView"
+  },
+  {
+    title: "云图汇",
+    synopsis: "多样化的绘图服务，让科研成果惊艳世界",
+    img: require("../image/cloud_atlas.svg"),
+    path: "/chart/ChartOverview"
+  },
+  {
+    title: "云学院",
+    synopsis: "多样化的在线知识，让学识技能更加精进",
+    img: require("../image/cloud_college.svg"),
+    path: "/cloudClassroom"
+  }
+];
 
 const productList = [
   {
     checked: true,
     title: "微生物群落多样性组成谱分析",
-    icon: "icon-microorganism"
+    icon: "icon-microorganism",
+    advantage: {
+      title: "产品优势",
+      details: [
+        "全面覆盖二代、三代基因测序",
+        "支持16S、ITS、18S功能基因",
+        "基于QIIME2,突破QIIME2",
+        "提供QIIME2原生qzv文件在线下载"
+      ]
+    },
+    button: "查看详情",
+    img: require("../image/microbiological_illustration.png"),
+    path: "/analysis/diversityAnalysis"
   },
   {
     checked: false,
     title: "真核有参转录组分析",
-    icon: "icon-transcription2"
+    icon: "icon-transcription2",
+    advantage: {
+      title: "产品优势",
+      details: [
+        "涵盖9大全流程分析,计算分析更全面",
+        "上下调分开分析，差异结果获取更灵活",
+        "多软件交叉分析，差异结果分析更精准",
+        "分析内容任意选，一键提交分析更便捷"
+      ]
+    },
+    button: "查看详情",
+    img: require("../image/eukaryotic_illustration.png"),
+    path: "/analysis/transcriptome"
   },
 
   {
     checked: false,
     title: "BSA性状定位分析",
-    icon: "icon-BSA1"
+    icon: "icon-BSA1",
+    advantage: {
+      title: "产品优势",
+      details: [
+        "集合四大定位方法于一体，适用多种类型群体",
+        "涵盖九大BSA生信分析模块",
+        "支持自定义候选区间",
+        "提供丰富专业图表类型"
+      ]
+    },
+    button: "查看详情",
+    img: require("../image/microbiological_illustration.png"),
+    path: "/analysis/bsaAnalysis"
   },
-  { checked: false, title: "单细胞浏览器", icon: "icon-unicellular1" },
-  { checked: false, title: "微生物宏基因组分析", icon: "icon-metagenome1" }
+  {
+    checked: false,
+    title: "单细胞浏览器",
+    icon: "icon-unicellular1",
+    advantage: {
+      title: "产品优势",
+      details: [
+        "Umap图,tSNE图一键可视化",
+        "自由选择目标细胞群展示",
+        "marker基因随心筛选",
+        "表达数据一目了然"
+      ]
+    },
+    button: "查看详情",
+    img: require("../image/microbiological_illustration.png"),
+    path: "/analysis/unicellularAnalysis"
+  },
+  {
+    checked: false,
+    title: "微生物宏基因组分析",
+    icon: "icon-metagenome1",
+    advantage: {
+      title: "产品优势",
+      details: [
+        "涵盖14大主流功能数据库",
+        "集成Reads集和Genes集数据",
+        "整合多种数据库(GTDB+NCBI+RVDB)",
+        "自定义创建和展示物种和功能数据集"
+      ]
+    },
+    button: "查看详情",
+    img: require("../image/microbiological_illustration.png"),
+    path: "/analysis/metagenome"
+  }
 ];
 
 const distributionArr = [
   {
     title: "云分析作业量",
-    num: "200000"
+    num: 200000,
+    img: require("../image/analytical_operation.png")
   },
   {
     title: "云图汇作业量",
-    num: "200000"
+    num: 200000,
+    img: require("../image/drawing_operation.png")
   },
   {
     title: "云学院观看量",
-    num: "200000"
+    num: 200000,
+    img: require("../image/video_viewing.png")
   },
   {
     title: "云平台访问量",
-    num: "200000"
+    num: 200000,
+    img: require("../image/cloud_user.png")
   }
 ];
 
 const routeObj = {
-  invite: "/invite",
-  chart: "/chart/ChartOverview",
-  cloudClassroom: "/cloudClassroom",
-  analysis: "/analysis/diversityAnalysis",
   transcriptome: "/analysis/transcriptome",
   bsaAnalysis: "/analysis/bsaAnalysis",
   analysis_all: "analysis/overView",
   unicellularAnalysis: "/analysis/unicellularAnalysis",
   metagenome: "/analysis/metagenome",
-  feedback: "/backend/mailWrap/feedbackList",
-  CorHeatmap: "chart/CorHeatmap",
-  SigBoxplot: "chart/SigBoxplot",
-  RDA: "chart/RDA",
-  HeatMap: "chart/HeatMap",
-  BarPlot: "chart/BarPlot"
+  feedback: "/backend/mailWrap/feedbackList"
 };
 
 const hotProduct = [
@@ -103,40 +190,27 @@ const hotPlot = [
   {
     title: "关联热图",
     value: "CorHeatmap",
-    path: "chart/CorHeatmap"
+    path: "/chart/CorHeatmap"
   },
   {
     title: "差异检验箱线图",
     value: "SigBoxplot",
-    path: "chart/SigBoxplot"
+    path: "/chart/SigBoxplot"
   },
   {
     title: "RDA冗余分析",
     value: "RDA",
-    path: "chart/RDA"
+    path: "/chart/RDA"
   },
   {
     title: "热图",
     value: "HeatMap",
-    path: "chart/HeatMap"
+    path: "/chart/HeatMap"
   },
   {
     title: "柱状图",
     value: "BarPlot",
-    path: "chart/BarPlot"
-  }
-];
-
-const aboutUs = [
-  {
-    title: "使用指南",
-    value: "CorHeatmap",
-    path: "chart/CorHeatmap"
-  },
-  {
-    title: "意见反馈",
-    value: "feedback",
-    path: "/backend/mailWrap/feedbackList"
+    path: "/chart/BarPlot"
   }
 ];
 
@@ -153,8 +227,8 @@ class HomePage extends Component {
     super(props);
     this.state = {
       visible: false,
-      checked: 0,
       productList,
+      productIndex: 0,
       left: 0,
       right: 0,
       leftLoopCarousel,
@@ -166,6 +240,9 @@ class HomePage extends Component {
     };
     this.isFirstLoading = true;
   }
+
+  carouselRef = React.createRef(null);
+
   componentDidMount() {
     $(".h-section-part2-plots-top")
       .on("mouseenter", () => {
@@ -181,6 +258,9 @@ class HomePage extends Component {
       .on("mouseleave", () => {
         this.rightLoopCarousel();
       });
+    $(".h-section-part2-analyse ul li").on("mouseenter", () => {
+      console.log(111);
+    });
 
     window.addEventListener("scroll", this.scrollChange);
   }
@@ -195,23 +275,20 @@ class HomePage extends Component {
 
   // 去图表总览
   goChart = (value) => {
+    console.log(123);
     history.push(routeObj[value]);
   };
 
-  //按钮可以显示hover效果
-  afterChange = (index) => {
-    $(".carousel0, .carousel1,.carousel2").css("z-index", "1");
-    $(".carousel" + index).css("z-index", "99");
-  };
-
-  clickList = (index) => {
+  clickList = (index, value) => {
     let { productList } = this.state;
+    console.log(value);
     productList.forEach((item, i) => {
       item.checked = i === index;
     });
 
     this.setState({
-      productList
+      productList,
+      productIndex: index
     });
   };
 
@@ -307,8 +384,14 @@ class HomePage extends Component {
     });
   };
 
+  // 手动切换轮播
+  carouselChange = (type) => {
+    this.carouselRef.current[type]();
+  };
+
   render() {
     const {
+      productIndex,
       productList,
       left,
       leftLoopCarousel,
@@ -317,137 +400,32 @@ class HomePage extends Component {
       scrollIndex,
       scrollTopDis
     } = this.state;
+
     return (
       <div className="home">
         {/* 头部导航栏 */}
         <header className="h-header-box"></header>
         <section className="h-section-part1">
-          <div className="h-carousel-box">
-            <div className="banner-carousel-left">
-              <Icon type="left" className="carousel-left-icon" />
-            </div>
-            <div className="banner-carousel-right">
-              <Icon type="right" className="carousel-right-icon" />
-            </div>
-            <Carousel
-              autoplay
-              effect="fade"
-              afterChange={this.afterChange}
-              className="h-carousel"
-            >
-              <div className="h-carousel-one carousel4">
-                <div className="h-carousel-one-child">
-                  <div className="hc-one-left">
-                    <div className="hc-one-left-item1">
-                      <span>宏基因组</span>
-                      <span>分析可视化系统</span>
-                    </div>
-                    <div className="hc-one-left-item2">
-                      <span>自定义创建</span>
-                      <span className="hc-highlight-color">基因集</span>与
-                      <span className="hc-highlight-color">读长集</span>
-                      <span>助力科研大展「宏」图</span>
-                    </div>
-                    <Button
-                      className="hc-one-left-item3"
-                      onClick={() => this.goChart("metagenome")}
-                    >
-                      立即使用
-                    </Button>
-                  </div>
-                  <div className="hc-one-analyze hc-one-analyze-transcriptome">
-                    <img
-                      src={require("../image/metagenome_rocket.gif")}
-                      alt="metagenome_rocket.gif"
-                      className="hco-analyze-transcriptome-three"
-                      style={{
-                        width: 150,
-                        right: 160,
-                        zIndex: 1,
-                        marginTop: -55
-                      }}
-                    />
-                    <img
-                      src={require("../image/metagenome_smoke.png")}
-                      alt="metagenome_smoke.png"
-                      className="hco-analyze-transcriptome-three"
-                      style={{
-                        width: 95,
-                        right: 184,
-                        zIndex: 1,
-                        marginTop: 34
-                      }}
-                    />
-                    <img
-                      src={require("../image/metagenome_bg.png")}
-                      alt="metagenome_bg.png"
-                      className="hco-analyze-transcriptome-three"
-                      style={{ width: 500, marginTop: 30 }}
-                    />
-                  </div>
-                </div>
-              </div>
-            </Carousel>
-          </div>
+          <HomeBannerCarousel
+            ref={this.carouselRef}
+            routeChange={this.goChart}
+            carouselChange={this.carouselChange}
+          />
           <div className="h-modules-box">
             <ul className="h-modules">
-              <li
-                className="h-modules-item2"
-                onClick={() => this.goChart("analysis_all")}
-              >
-                <div>
-                  <img
-                    src={require("../image/cloud_analysis.svg")}
-                    style={{ width: 63 }}
-                  />
-                  <div>
-                    <div className="title">云分析</div>
-                    <div className="txt">
-                      更简单的数据分析，让数据信息精彩呈现
+              {modulesList.map((item) => (
+                <li className="h-modules-item2" key={item.title}>
+                  <Link to={item.path}>
+                    <div>
+                      <img src={item.img} style={{ width: 63 }} />
+                      <div>
+                        <div className="title">{item.title}</div>
+                        <div className="txt">{item.synopsis}</div>
+                      </div>
                     </div>
-                  </div>
-                </div>
-              </li>
-
-              <li
-                className="h-modules-item1"
-                onClick={() => this.goChart("chart")}
-              >
-                <div>
-                  <img
-                    src={require("../image/cloud_atlas.svg")}
-                    style={{ width: 63 }}
-                  />
-                  <div>
-                    <div className="title">云图汇</div>
-                    <div className="txt">
-                      多样化的绘图服务，让科研成果惊艳世界
-                    </div>
-                  </div>
-                </div>
-              </li>
-
-              <li
-                className="h-modules-item3"
-                onClick={() => this.goChart("cloudClassroom")}
-              >
-                <div>
-                  <img
-                    src={require("../image/cloud_college.svg")}
-                    style={{ width: 63 }}
-                  />
-                  {/* <IconFontSymbol
-                    icon="icon-cloud_college"
-                    style={{ fontSize: 63, margin: 10 }}
-                  /> */}
-                  <div>
-                    <div className="title">云学院</div>
-                    <div className="txt">
-                      多样化的在线知识，让学识技能更加精进
-                    </div>
-                  </div>
-                </div>
-              </li>
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
         </section>
@@ -464,7 +442,7 @@ class HomePage extends Component {
                     key={item.title}
                     icon={item.icon}
                     className={item.checked ? "checkedActive" : ""}
-                    onClick={() => this.clickList(index)}
+                    onClick={() => this.clickList(index, item.title)}
                   >
                     <span className="part2-icon-style">
                       <IconFont
@@ -485,7 +463,26 @@ class HomePage extends Component {
                   更多产品分析 →
                 </li>
               </ul>
-              <div className="section-part2-analyse-details">123</div>
+              <div className="section-part2-analyse-details">
+                <div className="analyse-details-left">
+                  <div className="section-part2-analyse-advantage">
+                    {productList[productIndex].advantage.title}
+                  </div>
+                  <ul>
+                    {productList[productIndex].advantage.details.map(
+                      (value) => (
+                        <li key={value}>{value}</li>
+                      )
+                    )}
+                  </ul>
+                  <Link to={productList[productIndex].path}>
+                    <div key="btn" className="analyse-advantage-button">
+                      {productList[productIndex].button}
+                    </div>
+                  </Link>
+                </div>
+                <img key="img" src={productList[productIndex].img} />
+              </div>
             </div>
           </div>
 
@@ -567,6 +564,7 @@ class HomePage extends Component {
               <ul>
                 {distributionArr.map((item, index) => (
                   <li key={item.title}>
+                    <img src={item.img} />
                     <div className="h-section-usedata-box">
                       <div className="h-section-usedata-txt">{item.title}</div>
                       <div className="h-section-usedata-data">
@@ -578,15 +576,17 @@ class HomePage extends Component {
               </ul>
             </div>
             <div className="section-part3-user-login">
-              <div className="section-part3-login-txt">
-                基因云免费提供100+款专业小工具，快来开启您的绘图之旅！
+              <div className="section-part3-login-bg">
+                <div className="section-part3-login-txt">
+                  基因云免费提供100+款专业小工具，快来开启您的绘图之旅！
+                </div>
+                <Button
+                  className="section-part3-login-button"
+                  onClick={() => this.goChart("chart")}
+                >
+                  立即使用
+                </Button>
               </div>
-              <Button
-                className="section-part3-login-button"
-                onClick={() => this.goChart("chart")}
-              >
-                立即使用
-              </Button>
             </div>
           </section>
         </div>
@@ -678,12 +678,9 @@ class HomePage extends Component {
                 <div className="h-footer-title">热门产品</div>
                 <ul>
                   {hotProduct.map((item) => (
-                    <li
-                      key={item.title}
-                      onClick={() => this.goChart(item.value)}
-                    >
-                      {item.title}
-                    </li>
+                    <Link to={item.path} key={item.title}>
+                      <li>{item.title}</li>
+                    </Link>
                   ))}
                 </ul>
               </div>
@@ -692,12 +689,9 @@ class HomePage extends Component {
                 <div className="h-footer-title">热门图表</div>
                 <ul>
                   {hotPlot.map((item) => (
-                    <li
-                      key={item.title}
-                      onClick={() => this.goChart(item.value)}
-                    >
-                      {item.title}
-                    </li>
+                    <Link to={item.path} key={item.title}>
+                      <li>{item.title}</li>
+                    </Link>
                   ))}
                 </ul>
               </div>
@@ -705,14 +699,14 @@ class HomePage extends Component {
               <div className="h-footer-content">
                 <div className="h-footer-title">关于我们</div>
                 <ul>
-                  {aboutUs.map((item) => (
-                    <li
-                      key={item.title}
-                      onClick={() => this.goChart(item.value)}
-                    >
-                      {item.title}
-                    </li>
-                  ))}
+                  <a href="https://lh6249c0t5.feishu.cn/docx/TrepdC3tSoFqmTxKYiLclMsxnTr">
+                    <li>使用指南</li>
+                  </a>
+                  <div className={`${storageFn("token") ? "" : "hide"}`}>
+                    <Link to="/backend/mailWrap/feedbackList">
+                      <li>意见反馈</li>
+                    </Link>
+                  </div>
                 </ul>
               </div>
 
@@ -735,7 +729,7 @@ class HomePage extends Component {
                   <div>
                     <div className="h-footer-contact-picture">
                       <img
-                        src={require("../image/tencent.jpg")}
+                        src={require("../image/派森诺基因云公众号.jpg")}
                         style={{
                           width: 75,
                           height: 75
@@ -747,7 +741,7 @@ class HomePage extends Component {
                   <div>
                     <div className="h-footer-contact-picture">
                       <img
-                        src={require("../image/派森诺基因云公众号.jpg")}
+                        src={require("../image/psn_code.png")}
                         style={{
                           width: 75,
                           height: 75
