@@ -99,11 +99,11 @@ const scaleArr = [
 const dataproArr = [
   {
     name: "按组求均值",
-    value: "T"
+    value: true
   },
   {
     name: "无",
-    value: "F"
+    value: false
   }
 ];
 
@@ -183,7 +183,7 @@ let states = {
   clustering_distance: "euclidean", //距离算法
   subcluster: 9, //subcluster数
   scale: "row", //标准化
-  data_processing: "F", //数据处理
+  data_processing: false, //数据处理
   plot_sample_seq: false,
   linetype: "solid", //线条类型
   linecolor: "#0000FF", // 线条颜色
@@ -860,7 +860,7 @@ export default class TrendAnalysis extends Component {
                   />
                   <RadioWordwrap
                     value={plot_sample_seq}
-                    labelName="数据处理"
+                    labelName="样本排序"
                     tooltipStatus={true}
                     title="选择样本是否按首字母排序"
                     radioArr={sampleseqArr}

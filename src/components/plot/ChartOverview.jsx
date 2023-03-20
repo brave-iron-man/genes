@@ -217,7 +217,6 @@ class ChartOverview extends Component {
 
   // 功能类别
   funClassFn = (type, index, value, checked) => {
-    console.log(type, index, checked, value);
     this.state[type].forEach((item, i) => {
       this.state[type][i].checked = index === i;
     });
