@@ -4804,63 +4804,65 @@ let HomeBannerCarousel = React.forwardRef((props, ref) => {
         className="h-carousel"
       >
         <div className="h-carousel-one carousel4">
-          <div
-            className="h-carousel-one-child"
-            onClick={() => {
-              routeChange("metagenome");
-            }}
-          >
-            <div className="hc-one-left">
-              <div className="hc-one-left-item1">
-                <span>宏基因组</span>
-                <span>分析可视化系统</span>
+          <Link to="/analysis/metagenome">
+            <div
+              className="h-carousel-one-child"
+              // onClick={() => {
+              //   routeChange("metagenome");
+              // }}
+            >
+              <div className="hc-one-left">
+                <div className="hc-one-left-item1">
+                  <span>宏基因组</span>
+                  <span>分析可视化系统</span>
+                </div>
+                <div className="hc-one-left-item2">
+                  <span>自定义创建</span>
+                  <span className="hc-highlight-color">基因集</span>与
+                  <span className="hc-highlight-color">读长集</span>
+                  <span>助力科研大展「宏」图</span>
+                </div>
+                <Button
+                  className="hc-one-left-item3"
+                  // onClick={() => {
+                  //   routeChange("metagenome");
+                  // }}
+                >
+                  立即使用
+                </Button>
               </div>
-              <div className="hc-one-left-item2">
-                <span>自定义创建</span>
-                <span className="hc-highlight-color">基因集</span>与
-                <span className="hc-highlight-color">读长集</span>
-                <span>助力科研大展「宏」图</span>
+              <div className="hc-one-analyze hc-one-analyze-transcriptome">
+                <img
+                  src={require("../../../image/metagenome_rocket.gif")}
+                  alt="metagenome_rocket.gif"
+                  className="hco-analyze-transcriptome-three"
+                  style={{
+                    width: 150,
+                    right: 160,
+                    zIndex: 1,
+                    marginTop: -55
+                  }}
+                />
+                <img
+                  src={require("../../../image/metagenome_smoke.png")}
+                  alt="metagenome_smoke.png"
+                  className="hco-analyze-transcriptome-three"
+                  style={{
+                    width: 95,
+                    right: 184,
+                    zIndex: 1,
+                    marginTop: 34
+                  }}
+                />
+                <img
+                  src={require("../../../image/metagenome_bg.png")}
+                  alt="metagenome_bg.png"
+                  className="hco-analyze-transcriptome-three"
+                  style={{ width: 500, marginTop: 30 }}
+                />
               </div>
-              <Button
-                className="hc-one-left-item3"
-                onClick={() => {
-                  routeChange("metagenome");
-                }}
-              >
-                立即使用
-              </Button>
             </div>
-            <div className="hc-one-analyze hc-one-analyze-transcriptome">
-              <img
-                src={require("../../../image/metagenome_rocket.gif")}
-                alt="metagenome_rocket.gif"
-                className="hco-analyze-transcriptome-three"
-                style={{
-                  width: 150,
-                  right: 160,
-                  zIndex: 1,
-                  marginTop: -55
-                }}
-              />
-              <img
-                src={require("../../../image/metagenome_smoke.png")}
-                alt="metagenome_smoke.png"
-                className="hco-analyze-transcriptome-three"
-                style={{
-                  width: 95,
-                  right: 184,
-                  zIndex: 1,
-                  marginTop: 34
-                }}
-              />
-              <img
-                src={require("../../../image/metagenome_bg.png")}
-                alt="metagenome_bg.png"
-                className="hco-analyze-transcriptome-three"
-                style={{ width: 500, marginTop: 30 }}
-              />
-            </div>
-          </div>
+          </Link>
         </div>
         <div>111</div>
         <div>222</div>

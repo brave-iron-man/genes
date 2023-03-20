@@ -87,7 +87,7 @@ const productList = [
       ]
     },
     button: "查看详情",
-    img: require("../image/microbiological_illustration.png"),
+    img: require("../image/BSA_pic.png"),
     path: "/analysis/bsaAnalysis"
   },
   {
@@ -104,7 +104,7 @@ const productList = [
       ]
     },
     button: "查看详情",
-    img: require("../image/microbiological_illustration.png"),
+    img: require("../image/monoplast_pic.png"),
     path: "/analysis/unicellularAnalysis"
   },
   {
@@ -121,7 +121,7 @@ const productList = [
       ]
     },
     button: "查看详情",
-    img: require("../image/microbiological_illustration.png"),
+    img: require("../image/metagenome _pic.png"),
     path: "/analysis/metagenome"
   }
 ];
@@ -148,15 +148,6 @@ const distributionArr = [
     img: require("../image/cloud_user.png")
   }
 ];
-
-const routeObj = {
-  transcriptome: "/analysis/transcriptome",
-  bsaAnalysis: "/analysis/bsaAnalysis",
-  analysis_all: "analysis/overView",
-  unicellularAnalysis: "/analysis/unicellularAnalysis",
-  metagenome: "/analysis/metagenome",
-  feedback: "/backend/mailWrap/feedbackList"
-};
 
 const hotProduct = [
   {
@@ -244,6 +235,21 @@ class HomePage extends Component {
   carouselRef = React.createRef(null);
 
   componentDidMount() {
+    this.mouseChange();
+    window.addEventListener("scroll", this.scrollChange);
+  }
+
+  componentWillUnmount() {
+    clearInterval(timer);
+    clearInterval(timer2);
+    $(".h-section-part2-plots-top").off();
+    $(".h-section-part2-plots-bottom").off();
+    $(".h-section-part2-analyse ul li").off();
+    window.removeEventListener("scroll", this.scrollChange);
+  }
+
+  // 鼠标事件
+  mouseChange = () => {
     $(".h-section-part2-plots-top")
       .on("mouseenter", () => {
         clearInterval(timer);
@@ -258,30 +264,19 @@ class HomePage extends Component {
       .on("mouseleave", () => {
         this.rightLoopCarousel();
       });
-    $(".h-section-part2-analyse ul li").on("mouseenter", () => {
-      console.log(111);
+    $(".h-section-part2-analyse ul li").on("mouseenter", (e) => {
+      let productIndex = $(e.target).index();
+      // let productListLen = this.state.productList.length;
+      // if (productListLen === productIndex) return;
+      this.setState({
+        productIndex
+      });
     });
-
-    window.addEventListener("scroll", this.scrollChange);
-  }
-
-  componentWillUnmount() {
-    clearInterval(timer);
-    clearInterval(timer2);
-    $(".h-section-part2-plots-top").off();
-    $(".h-section-part2-plots-bottom").off();
-    window.removeEventListener("scroll", this.scrollChange);
-  }
-
-  // 去图表总览
-  goChart = (value) => {
-    console.log(123);
-    history.push(routeObj[value]);
   };
 
+  // 云分析切换
   clickList = (index, value) => {
     let { productList } = this.state;
-    console.log(value);
     productList.forEach((item, i) => {
       item.checked = i === index;
     });
@@ -292,6 +287,7 @@ class HomePage extends Component {
     });
   };
 
+  // 云图汇轮播
   leftLoopCarousel = () => {
     let { left, leftLoopCarousel } = this.state;
     clearInterval(timer);
@@ -408,7 +404,6 @@ class HomePage extends Component {
         <section className="h-section-part1">
           <HomeBannerCarousel
             ref={this.carouselRef}
-            routeChange={this.goChart}
             carouselChange={this.carouselChange}
           />
           <div className="h-modules-box">
@@ -436,24 +431,42 @@ class HomePage extends Component {
               更简单的数据分析，让数据信息精彩呈现
             </div>
             <div className="h-section-part2-analyse">
-              <ul>
-                {productList.map((item, index) => (
-                  <li
-                    key={item.title}
-                    icon={item.icon}
-                    className={item.checked ? "checkedActive" : ""}
-                    onClick={() => this.clickList(index, item.title)}
-                  >
+              <div className="h-section-part2-analyse-list">
+                <ul>
+                  {productList.map((item, index) => (
+                    <li
+                      key={item.title}
+                      icon={item.icon}
+                      className={productIndex === index ? "checkedActive" : ""}
+                      // className={item.checked ? "checkedActive" : ""}
+                      // onClick={() => this.clickList(index, item.title)}
+                    >
+                      <span className="part2-icon-style">
+                        <IconFont
+                          icon={item.icon}
+                          style={{ fontSize: 20, fontWeight: "normal" }}
+                        />
+                      </span>
+                      {item.title}
+                    </li>
+                  ))}
+                  {/* <li>
+                  <Link to="/analysis/overView">
                     <span className="part2-icon-style">
                       <IconFont
-                        icon={item.icon}
+                        icon="icon-more_products"
                         style={{ fontSize: 20, fontWeight: "normal" }}
                       />
                     </span>
-                    {item.title}
-                  </li>
-                ))}
-                <li onClick={() => this.goChart("analysis_all")}>
+                    更多产品分析 →
+                  </Link>
+                </li> */}
+                </ul>
+                {/* <li className="part2-analyse-list-more"> */}
+                <Link
+                  to="/analysis/overView"
+                  className="part2-analyse-list-more"
+                >
                   <span className="part2-icon-style">
                     <IconFont
                       icon="icon-more_products"
@@ -461,8 +474,10 @@ class HomePage extends Component {
                     />
                   </span>
                   更多产品分析 →
-                </li>
-              </ul>
+                </Link>
+                {/* </li> */}
+              </div>
+
               <div className="section-part2-analyse-details">
                 <div className="analyse-details-left">
                   <div className="section-part2-analyse-advantage">
@@ -526,12 +541,11 @@ class HomePage extends Component {
               <div className="part2-plots-shadow-left"></div>
               <div className="part2-plots-shadow-right"></div>
             </div>
-            <Button
-              className="section-part2-viewmore-button"
-              onClick={() => this.goChart("chart")}
-            >
-              查看更多图表
-            </Button>
+            <Link to="/chart/ChartOverview">
+              <Button className="section-part2-viewmore-button">
+                查看更多图表
+              </Button>
+            </Link>
           </div>
           <div className={`${scrollIndex >= 3 ? "" : " hide"}`}>
             <div className="h-section-part2-title">云学院</div>
@@ -548,13 +562,11 @@ class HomePage extends Component {
                 style={{ width: "100%", height: "100%", objectFit: "cover" }}
               ></video>
             </div>
-
-            <Button
-              className="section-part2-viewmore-button"
-              onClick={() => this.goChart("cloudClassroom")}
-            >
-              查看更多视频
-            </Button>
+            <Link to="/cloudClassroom">
+              <Button className="section-part2-viewmore-button">
+                查看更多视频
+              </Button>
+            </Link>
           </div>
         </section>
 
@@ -580,12 +592,11 @@ class HomePage extends Component {
                 <div className="section-part3-login-txt">
                   基因云免费提供100+款专业小工具，快来开启您的绘图之旅！
                 </div>
-                <Button
-                  className="section-part3-login-button"
-                  onClick={() => this.goChart("chart")}
-                >
-                  立即使用
-                </Button>
+                <Link to="/chart/ChartOverview">
+                  <Button className="section-part3-login-button">
+                    立即使用
+                  </Button>
+                </Link>
               </div>
             </div>
           </section>
@@ -652,14 +663,15 @@ class HomePage extends Component {
             style={{ height: 234 }}
             content="信息反馈与建议"
           >
-            <div
-              className={`${
-                storageFn("token") ? "icon-customer_service-box" : "hide"
-              }`}
-              onClick={() => this.goChart("feedback")}
-            >
-              <IconFont icon="icon-feedback" style={{ fontSize: 22 }} />
-            </div>
+            <Link to="/backend/mailWrap/feedbackList">
+              <div
+                className={`${
+                  storageFn("token") ? "icon-customer_service-box" : "hide"
+                }`}
+              >
+                <IconFont icon="icon-feedback" style={{ fontSize: 22 }} />
+              </div>
+            </Link>
           </Popover>
 
           <div className={`${scrollTopDis > returnTop ? "" : " hide"}`}>
