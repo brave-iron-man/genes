@@ -6,11 +6,39 @@
   "description": "",
   "glyphs": [
     {
-      "icon_id": "34551588",
-      "name": "cloud_college",
-      "font_class": "cloud_college",
-      "unicode": "e9b9",
-      "unicode_decimal": 59833
+      "icon_id": "34578167",
+      "name": "g_report_download ",
+      "font_class": "g_report_download",
+      "unicode": "e9bc",
+      "unicode_decimal": 59836
+    },
+    {
+      "icon_id": "34573761",
+      "name": "g_file_download ",
+      "font_class": "g_file_download",
+      "unicode": "e9ba",
+      "unicode_decimal": 59834
+    },
+    {
+      "icon_id": "34573762",
+      "name": "report_download",
+      "font_class": "report_download",
+      "unicode": "e9bb",
+      "unicode_decimal": 59835
+    },
+    {
+      "icon_id": "34573764",
+      "name": "file_download",
+      "font_class": "file_download",
+      "unicode": "e9bd",
+      "unicode_decimal": 59837
+    },
+    {
+      "icon_id": "34573766",
+      "name": "generate_download",
+      "font_class": "generate_download",
+      "unicode": "e9bf",
+      "unicode_decimal": 59839
     },
     {
       "icon_id": "34520461",

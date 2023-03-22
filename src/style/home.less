@@ -301,7 +301,7 @@
             height: 50px;
             line-height: 50px;
             font-size: 18px;
-            color: rgba(0, 0, 0, 0.6);
+            color: #999;
             background: #FFFFFF;
             border-radius: 8px;
             margin-left: 24px;
@@ -312,7 +312,7 @@
             .part2-icon-style {
               display: inline-block;
               padding: 0 10px 0 20px;
-              color: rgba(0, 0, 0, 0.6);
+              color: #999;
             }
           }
 
@@ -341,7 +341,7 @@
           height: 50px;
           line-height: 50px;
           font-size: 18px;
-          color: rgba(0, 0, 0, 0.6);
+          color: #999;
           background: #FFFFFF;
           border-radius: 8px;
           margin-left: 24px;
@@ -352,7 +352,7 @@
           .part2-icon-style {
             display: inline-block;
             padding: 0 10px 0 20px;
-            color: rgba(0, 0, 0, 0.6);
+            color: #999;
           }
         }
 
@@ -523,16 +523,37 @@
     }
 
     .section-part2-viewmore-button {
-      width: 180px;
+      display: flex;
+      justify-self: center;
+      align-items: center;
+      width: 162px;
       height: 48px;
-      background: #1D6AF2;
-      border: none;
+      margin: 0 auto;
+      background: linear-gradient(270deg, #1D6AF2 0%, #3EA3FA 100%);
       border-radius: 8px;
-      font-size: 24px;
+      border: none;
+      font-size: 16px;
       font-weight: 500;
       color: #FFFFFF;
-      line-height: 36px;
+      line-height: 48px;
       cursor: pointer;
+
+      div:nth-child(1) {
+        width: 112px;
+        height: 48px;
+        margin-left: 6px;
+      }
+
+      div:nth-child(2) {
+        width: 26px;
+        height: 26px;
+        border-radius: 13px;
+        background: linear-gradient(90deg, rgba(255, 255, 255, 0.53) 0%, #FFFFFF 100%);
+        color: rgba(30, 108, 243, 1);
+        font-size: 18px;
+        font-weight: bold;
+        line-height: 26px
+      }
     }
   }
 
@@ -557,6 +578,7 @@
       line-height: 36px;
       margin: 6px 6px 14px;
       cursor: pointer;
+      color: rgba(151, 151, 151, 1);
     }
 
     .icon-customer_service-top {
@@ -780,6 +802,10 @@
 
     a {
       color: rgba(0, 0, 0, 0.6);
+    }
+
+    a:hover {
+      color: #1D6AF2;
     }
 
   }

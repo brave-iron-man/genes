@@ -4798,6 +4798,7 @@ let HomeBannerCarousel = React.forwardRef((props, ref) => {
         <Icon type="right" className="carousel-right-icon" />
       </div>
       <Carousel
+        dots={false}
         autoplay
         ref={ref}
         pauseOnDotsHover={true}

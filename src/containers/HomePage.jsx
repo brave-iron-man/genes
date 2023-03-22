@@ -1,6 +1,6 @@
 import React, { Component } from "react";
 import { history } from "../App";
-import { Popover, Button, Tabs } from "antd";
+import { Popover, Button, Tabs, Icon } from "antd";
 import { Link } from "react-router-dom";
 
 import {
@@ -15,6 +15,7 @@ import { HomeBannerCarousel } from "../components/common/plotCommon//PlotCompone
 const { TabPane } = Tabs;
 let timer = null;
 let timer2 = null;
+let timer3 = null;
 
 const modulesList = [
   {
@@ -206,8 +207,9 @@ const hotPlot = [
 ];
 
 const bottomDistance = 150;
-const carouselBegin = 1916;
-const carouselEnd = 3355;
+const chartCarouselBegin = 1916;
+const chattCarouselEnd = 3355;
+const analyseCarouselEnd = 1930;
 const returnTop = 700;
 
 let leftLoopCarousel = [1, 2, 3, 4, 5];
@@ -227,7 +229,9 @@ class HomePage extends Component {
       scrollState: true,
       scrollIndex: 0,
       preScrollTop: 0,
-      scrollTopDis: 0
+      scrollTopDis: 0,
+
+      analyseState: false
     };
     this.isFirstLoading = true;
   }
@@ -236,12 +240,14 @@ class HomePage extends Component {
 
   componentDidMount() {
     this.mouseChange();
+    this.analyseCarousel();
     window.addEventListener("scroll", this.scrollChange);
   }
 
   componentWillUnmount() {
     clearInterval(timer);
     clearInterval(timer2);
+    clearInterval(timer3);
     $(".h-section-part2-plots-top").off();
     $(".h-section-part2-plots-bottom").off();
     $(".h-section-part2-analyse ul li").off();
@@ -264,14 +270,20 @@ class HomePage extends Component {
       .on("mouseleave", () => {
         this.rightLoopCarousel();
       });
-    $(".h-section-part2-analyse ul li").on("mouseenter", (e) => {
-      let productIndex = $(e.target).index();
-      // let productListLen = this.state.productList.length;
-      // if (productListLen === productIndex) return;
-      this.setState({
-        productIndex
+
+    $(".h-section-part2-analyse ul li")
+      .on("mouseenter", (e) => {
+        clearInterval(timer3);
+        let productIndex = $(e.currentTarget).index();
+        // let productListLen = this.state.productList.length;
+        // if (productListLen === productIndex) return;
+        this.setState({
+          productIndex
+        });
+      })
+      .on("mouseleave", () => {
+        this.analyseCarousel();
       });
-    });
   };
 
   // 云分析切换
@@ -285,6 +297,22 @@ class HomePage extends Component {
       productList,
       productIndex: index
     });
+  };
+
+  // 云分析轮播
+  analyseCarousel = () => {
+    let { productList, productIndex } = this.state;
+    clearInterval(timer3);
+    timer3 = setInterval(() => {
+      if (productIndex >= productList.length - 1) {
+        productIndex = 0;
+      } else {
+        ++productIndex;
+      }
+      this.setState({
+        productIndex
+      });
+    }, 1000);
   };
 
   // 云图汇轮播
@@ -314,7 +342,6 @@ class HomePage extends Component {
         right = 0;
         let first = rightLoopCarousel.splice(4, 1);
         rightLoopCarousel.unshift(...first);
-        console.log(123);
       }
       this.setState({
         right,
@@ -334,10 +361,11 @@ class HomePage extends Component {
       return;
     }
 
-    let { scrollState, preScrollTop, scrollIndex } = this.state;
+    let { scrollState, preScrollTop, scrollIndex, analyseState } = this.state;
     let scrollTop = document.documentElement.scrollTop;
     let offsetHeight = document.documentElement.offsetHeight;
     let scrollHeight = document.documentElement.scrollHeight;
+    let computeDis = scrollTop + offsetHeight;
 
     // preScrollTop < scrollTop 防止渲染出的下面的部分 再返回上面部分时再次渲染
     if (
@@ -351,31 +379,34 @@ class HomePage extends Component {
       });
     }
 
+    if (analyseState && computeDis < analyseCarouselEnd) {
+      analyseState = false;
+      this.analyseCarousel();
+    } else if (!analyseState && computeDis > analyseCarouselEnd) {
+      analyseState = true;
+      clearInterval(timer3);
+    }
+
     if (
       scrollState &&
-      scrollTop + offsetHeight > carouselBegin &&
-      scrollTop + offsetHeight < carouselEnd
+      computeDis > chartCarouselBegin &&
+      computeDis < chattCarouselEnd
     ) {
-      this.setState(
-        {
-          scrollState: false
-        },
-        () => {
-          this.leftLoopCarousel();
-          this.rightLoopCarousel();
-        }
-      );
+      scrollState = false;
+      this.leftLoopCarousel();
+      this.rightLoopCarousel();
     } else if (
-      scrollTop + offsetHeight < carouselBegin ||
-      scrollTop + offsetHeight > carouselEnd
+      !scrollState &&
+      (computeDis < chartCarouselBegin || computeDis > chattCarouselEnd)
     ) {
+      scrollState = true;
       clearInterval(timer);
       clearInterval(timer2);
-      this.setState({
-        scrollState: true
-      });
     }
+
     this.setState({
+      analyseState,
+      scrollState,
       scrollTopDis: scrollTop
     });
   };
@@ -542,9 +573,12 @@ class HomePage extends Component {
               <div className="part2-plots-shadow-right"></div>
             </div>
             <Link to="/chart/ChartOverview">
-              <Button className="section-part2-viewmore-button">
-                查看更多图表
-              </Button>
+              <div className="section-part2-viewmore-button">
+                <div>查看更多图表</div>
+                <div>
+                  <Icon type="right" />
+                </div>
+              </div>
             </Link>
           </div>
           <div className={`${scrollIndex >= 3 ? "" : " hide"}`}>
@@ -563,9 +597,12 @@ class HomePage extends Component {
               ></video>
             </div>
             <Link to="/cloudClassroom">
-              <Button className="section-part2-viewmore-button">
-                查看更多视频
-              </Button>
+              <div className="section-part2-viewmore-button">
+                <div>查看更多视频</div>
+                <div>
+                  <Icon type="right" />
+                </div>
+              </div>
             </Link>
           </div>
         </section>
