@@ -2081,3 +2081,83 @@
     background: #1D6AF2;
   }
 }
+
+// home联系侧边栏
+.h-modules-consult {
+  position: fixed;
+  right: 30px;
+  top: 60%;
+  transform: translateY(-50%);
+  width: 48px;
+  // height: 150px;
+  background: #FFFFFF;
+  box-shadow: 0px 0px 6px -2px rgba(26, 130, 222, 0.3);
+  border-radius: 44px;
+  border: 1px solid #EDF3FF;
+
+  .icon-customer_service-box {
+    width: 36px;
+    height: 36px;
+    background: #EFEFEF;
+    border-radius: 18px;
+    text-align: center;
+    line-height: 36px;
+    margin: 6px 6px 14px;
+    cursor: pointer;
+    color: rgb(100, 100, 100);
+  }
+
+  .icon-customer_service-top {
+    position: fixed;
+    top: 105%;
+    text-align: center;
+    line-height: 48px;
+    font-weight: bold;
+    width: 48px;
+    height: 48px;
+    background: #FFFFFF;
+    box-shadow: 0px 0px 6px -2px rgba(26, 130, 222, 0.3);
+    border-radius: 44px;
+    border: 1px solid #EDF3FF;
+    cursor: pointer;
+  }
+}
+
+.home-modules-consult-phone {
+  .ant-popover-inner-content {
+    padding: 10px;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    width: 242px;
+    height: 54px;
+    border-radius: 2px;
+    padding-left: 6px;
+
+
+    .icon-phone-box {
+      width: 36px;
+      height: 36px;
+      background: #EFEFEF;
+      border-radius: 18px;
+      text-align: center;
+      line-height: 36px;
+    }
+
+    .consult-phone-box {
+      margin-left: 8px;
+    }
+  }
+
+  li:hover {
+    background: #F6F8FA;
+    color: rgba(29, 106, 242, 1);
+
+    .icon-phone-box {
+      background: #FFFFFF;
+    }
+  }
+
+}

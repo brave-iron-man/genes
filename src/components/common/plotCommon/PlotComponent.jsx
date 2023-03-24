@@ -17,7 +17,8 @@ import {
   InputNumber,
   Button,
   Tabs,
-  Carousel
+  Carousel,
+  Popover
 } from "antd";
 import { Link } from "react-router-dom";
 import $ from "jquery";
@@ -4878,6 +4879,113 @@ HomeBannerCarousel = memo(HomeBannerCarousel, (prevProps, nextProps) => {
   return preValue === nextValue;
 });
 
+// home页右侧联系我们侧边栏
+class HomeConsult extends Component {
+  constructor(props) {
+    super(props);
+    this.state = {
+      scrollTop: 0
+    };
+  }
+  componentDidMount() {
+    window.addEventListener("scroll", this.scrollChange);
+  }
+  componentWillUnmount() {
+    window.removeEventListener("scroll", this.scrollChange);
+  }
+  scrollChange = () => {
+    let scrollTop = document.documentElement.scrollTop;
+    this.setState({
+      scrollTop
+    });
+  };
+  render() {
+    const { scrollTop } = this.state;
+    return (
+      <div className="h-modules-consult">
+        <Popover
+          placement="left"
+          style={{ paddingLeft: 0 }}
+          content={
+            <ul className="home-modules-consult-phone">
+              <li>
+                <div className="icon-phone-box">
+                  <IconFont icon="icon-telephone" style={{ fontSize: 22 }} />
+                </div>
+                <div className="consult-phone-box">
+                  联系电话
+                  <br />
+                  4009-202-898
+                </div>
+              </li>
+              <li>
+                <div className="icon-phone-box">
+                  <IconFont icon="icon-mailbox1" style={{ fontSize: 22 }} />
+                </div>
+                <div className="consult-phone-box">
+                  联系邮箱
+                  <br />
+                  gc_support@personalbio.cn
+                </div>
+              </li>
+            </ul>
+          }
+        >
+          <div className="icon-customer_service-box">
+            <IconFont icon="icon-telephone" style={{ fontSize: 22 }} />
+          </div>
+        </Popover>
+        <Popover
+          placement="left"
+          style={{ height: 234 }}
+          content={
+            <div>
+              <div style={{ textAlign: "center" }}>派森诺基因云</div>
+              <img
+                src={require("../../../image/派森诺基因云公众号.jpg")}
+                style={{
+                  width: 90,
+                  height: 90,
+                  border: "1px solid #e1e1e1",
+                  marginTop: 3,
+                  padding: 2
+                }}
+              />
+            </div>
+          }
+        >
+          <div className="icon-customer_service-box">
+            <IconFont icon="icon-genes_code" style={{ fontSize: 22 }} />
+          </div>
+        </Popover>
+        <Popover
+          placement="left"
+          style={{ height: 234 }}
+          content="信息反馈与建议"
+        >
+          <Link to="/backend/mailWrap/feedbackList">
+            <div
+              className={`${
+                storageFn("token") ? "icon-customer_service-box" : "hide"
+              }`}
+            >
+              <IconFont icon="icon-feedback" style={{ fontSize: 22 }} />
+            </div>
+          </Link>
+        </Popover>
+
+        <div className={`${scrollTop > 700 ? "" : " hide"}`}>
+          <a href="#top">
+            <div className="icon-customer_service-top">
+              <IconFont icon="icon-back_top" style={{ fontSize: 24 }} />
+            </div>
+          </a>
+        </div>
+      </div>
+    );
+  }
+}
+
 export {
   MultiCheckedIconOtherComponent,
   MultiCheckedSvgIconComponent,
@@ -4938,5 +5046,6 @@ export {
   BlankComponent,
   ChartOverDropdown,
   CloudBannerCarousel,
-  HomeBannerCarousel
+  HomeBannerCarousel,
+  HomeConsult
 };

@@ -10,7 +10,10 @@ import {
 import { storageFn } from "@util/utils";
 import $ from "jquery";
 import "../style/home";
-import { HomeBannerCarousel } from "../components/common/plotCommon//PlotComponent";
+import {
+  HomeBannerCarousel,
+  HomeConsult
+} from "../components/common/plotCommon//PlotComponent";
 
 const { TabPane } = Tabs;
 let timer = null;
@@ -38,95 +41,6 @@ const modulesList = [
   }
 ];
 
-const productList = [
-  {
-    checked: true,
-    title: "微生物群落多样性组成谱分析",
-    icon: "icon-microorganism",
-    advantage: {
-      title: "产品优势",
-      details: [
-        "全面覆盖二代、三代基因测序",
-        "支持16S、ITS、18S功能基因",
-        "基于QIIME2,突破QIIME2",
-        "提供QIIME2原生qzv文件在线下载"
-      ]
-    },
-    button: "查看详情",
-    img: require("../image/microbiological_illustration.png"),
-    path: "/analysis/diversityAnalysis"
-  },
-  {
-    checked: false,
-    title: "真核有参转录组分析",
-    icon: "icon-transcription2",
-    advantage: {
-      title: "产品优势",
-      details: [
-        "涵盖9大全流程分析,计算分析更全面",
-        "上下调分开分析，差异结果获取更灵活",
-        "多软件交叉分析，差异结果分析更精准",
-        "分析内容任意选，一键提交分析更便捷"
-      ]
-    },
-    button: "查看详情",
-    img: require("../image/eukaryotic_illustration.png"),
-    path: "/analysis/transcriptome"
-  },
-
-  {
-    checked: false,
-    title: "BSA性状定位分析",
-    icon: "icon-BSA1",
-    advantage: {
-      title: "产品优势",
-      details: [
-        "集合四大定位方法于一体，适用多种类型群体",
-        "涵盖九大BSA生信分析模块",
-        "支持自定义候选区间",
-        "提供丰富专业图表类型"
-      ]
-    },
-    button: "查看详情",
-    img: require("../image/BSA_pic.png"),
-    path: "/analysis/bsaAnalysis"
-  },
-  {
-    checked: false,
-    title: "单细胞浏览器",
-    icon: "icon-unicellular1",
-    advantage: {
-      title: "产品优势",
-      details: [
-        "Umap图,tSNE图一键可视化",
-        "自由选择目标细胞群展示",
-        "marker基因随心筛选",
-        "表达数据一目了然"
-      ]
-    },
-    button: "查看详情",
-    img: require("../image/monoplast_pic.png"),
-    path: "/analysis/unicellularAnalysis"
-  },
-  {
-    checked: false,
-    title: "微生物宏基因组分析",
-    icon: "icon-metagenome1",
-    advantage: {
-      title: "产品优势",
-      details: [
-        "涵盖14大主流功能数据库",
-        "集成Reads集和Genes集数据",
-        "整合多种数据库(GTDB+NCBI+RVDB)",
-        "自定义创建和展示物种和功能数据集"
-      ]
-    },
-    button: "查看详情",
-    img: require("../image/metagenome _pic.png"),
-    path: "/analysis/metagenome"
-  }
-];
-
 const distributionArr = [
   {
     title: "云分析作业量",
@@ -150,61 +64,7 @@ const distributionArr = [
   }
 ];
 
-const hotProduct = [
-  {
-    title: "微生物多样性分析",
-    value: "analysis",
-    path: "/analysis/diversityAnalysis"
-  },
-  {
-    title: "真核有参转录组分析",
-    value: "transcriptome",
-    path: "/analysis/transcriptome"
-  },
-  {
-    title: "BSA性状定位",
-    value: "bsaAnalysis",
-    path: "/analysis/bsaAnalysis"
-  },
-  {
-    title: "单细胞浏览器",
-    value: "unicellularAnalysis",
-    path: "/analysis/unicellularAnalysis"
-  },
-  {
-    title: "宏基因组分析",
-    value: "metagenome",
-    path: "/analysis/metagenome"
-  }
-];
-
-const hotPlot = [
-  {
-    title: "关联热图",
-    value: "CorHeatmap",
-    path: "/chart/CorHeatmap"
-  },
-  {
-    title: "差异检验箱线图",
-    value: "SigBoxplot",
-    path: "/chart/SigBoxplot"
-  },
-  {
-    title: "RDA冗余分析",
-    value: "RDA",
-    path: "/chart/RDA"
-  },
-  {
-    title: "热图",
-    value: "HeatMap",
-    path: "/chart/HeatMap"
-  },
-  {
-    title: "柱状图",
-    value: "BarPlot",
-    path: "/chart/BarPlot"
-  }
-];
+const copyrightTime = "2019-2023";
 
 const bottomDistance = 150;
 const chartCarouselBegin = 1916;
@@ -220,7 +80,7 @@ class HomePage extends Component {
     super(props);
     this.state = {
       visible: false,
-      productList,
+      // productList,
       productIndex: 0,
       left: 0,
       right: 0,
@@ -231,7 +91,234 @@ class HomePage extends Component {
       preScrollTop: 0,
       scrollTopDis: 0,
 
-      analyseState: false
+      analyseState: false,
+
+      analysis: {
+        mainTitle: "云分析",
+        subtitle: "更简单的数据分析，让数据信息精彩呈现",
+        productList: [
+          {
+            checked: true,
+            title: "微生物群落多样性组成谱分析",
+            icon: "icon-microorganism",
+            advantage: {
+              title: "产品优势",
+              details: [
+                "全面覆盖二代、三代基因测序",
+                "支持16S、ITS、18S功能基因",
+                "基于QIIME2,突破QIIME2",
+                "提供QIIME2原生qzv文件在线下载"
+              ]
+            },
+            button: "查看详情",
+            img: require("../image/microbiological_illustration.png"),
+            path: "/analysis/diversityAnalysis"
+          },
+          {
+            checked: false,
+            title: "真核有参转录组分析",
+            icon: "icon-transcription2",
+            advantage: {
+              title: "产品优势",
+              details: [
+                "涵盖9大全流程分析,计算分析更全面",
+                "上下调分开分析，差异结果获取更灵活",
+                "多软件交叉分析，差异结果分析更精准",
+                "分析内容任意选，一键提交分析更便捷"
+              ]
+            },
+            button: "查看详情",
+            img: require("../image/eukaryotic_illustration.png"),
+            path: "/analysis/transcriptome"
+          },
+
+          {
+            checked: false,
+            title: "BSA性状定位分析",
+            icon: "icon-BSA1",
+            advantage: {
+              title: "产品优势",
+              details: [
+                "集合四大定位方法于一体，适用多种类型群体",
+                "涵盖九大BSA生信分析模块",
+                "支持自定义候选区间",
+                "提供丰富专业图表类型"
+              ]
+            },
+            button: "查看详情",
+            img: require("../image/BSA_pic.png"),
+            path: "/analysis/bsaAnalysis"
+          },
+          {
+            checked: false,
+            title: "单细胞浏览器",
+            icon: "icon-unicellular1",
+            advantage: {
+              title: "产品优势",
+              details: [
+                "Umap图,tSNE图一键可视化",
+                "自由选择目标细胞群展示",
+                "marker基因随心筛选",
+                "表达数据一目了然"
+              ]
+            },
+            button: "查看详情",
+            img: require("../image/monoplast_pic.png"),
+            path: "/analysis/unicellularAnalysis"
+          },
+          {
+            checked: false,
+            title: "微生物宏基因组分析",
+            icon: "icon-metagenome1",
+            advantage: {
+              title: "产品优势",
+              details: [
+                "涵盖14大主流功能数据库",
+                "集成Reads集和Genes集数据",
+                "整合多种数据库(GTDB+NCBI+RVDB)",
+                "自定义创建和展示物种和功能数据集"
+              ]
+            },
+            button: "查看详情",
+            img: require("../image/metagenome _pic.png"),
+            path: "/analysis/metagenome"
+          }
+        ],
+        moreProduct: "更多产品分析 →",
+        videoTitle: "对云分析产品优势进行展示",
+        video:
+          "https://genescloud.cn/web/video/genescloud/college.mp4  (云分析的视频链接)"
+      },
+
+      chart: {
+        mainTitle: "云图汇",
+        subtitle: "多样化的绘图服务，让科研成果惊艳世界",
+        hotList: [
+          {
+            img: require("../image/clustering_analysis.jpg"),
+            route: "chart/CorHeatmap"
+          },
+          {
+            img: require("../image/forest_analysis.jpg"),
+            route: "chart/CorHeatmap"
+          },
+          {
+            img: require("../image/taxRF.png"),
+            route: "chart/CorHeatmap"
+          },
+          {
+            img: require("../image/visualizeNet.jpg"),
+            route: "chart/CorHeatmap"
+          },
+          {
+            img: require("../image/transcriptome_pca.png"),
+            route: "chart/CorHeatmap"
+          }
+        ],
+        latestList: [
+          {
+            img: require("../image/clustering_analysis.jpg"),
+            route: "chart/CorHeatmap"
+          },
+          {
+            img: require("../image/forest_analysis.jpg"),
+            route: "chart/CorHeatmap"
+          },
+          {
+            img: require("../image/taxRF.png"),
+            route: "chart/CorHeatmap"
+          },
+          {
+            img: require("../image/visualizeNet.jpg"),
+            route: "chart/CorHeatmap"
+          },
+          {
+            img: require("../image/transcriptome_pca.png"),
+            route: "chart/CorHeatmap"
+          }
+        ]
+      },
+
+      cloudClassroom: {
+        mainTitle: "云学院",
+        subtitle: "多样化的在线知识，让学识技能更加精进",
+        video: "https://genescloud.cn/web/video/genescloud/college.mp4"
+      },
+
+      footerList: [
+        {
+          title: "热门产品",
+          list: [
+            {
+              title: "微生物多样性分析",
+              path: "/analysis/diversityAnalysis"
+            },
+            {
+              title: "真核有参转录组分析",
+              path: "/analysis/transcriptome"
+            },
+            {
+              title: "BSA性状定位",
+              path: "/analysis/bsaAnalysis"
+            },
+            {
+              title: "单细胞浏览器",
+              path: "/analysis/unicellularAnalysis"
+            },
+            {
+              title: "宏基因组分析",
+              path: "/analysis/metagenome"
+            }
+          ]
+        },
+        {
+          title: "热门图表",
+          list: [
+            {
+              title: "关联热图",
+              path: "chart/CorHeatmap"
+            },
+            {
+              title: "差异检验箱线图",
+              path: "chart/SigBoxplot"
+            },
+            {
+              title: "RDA冗余分析",
+              path: "chart/RDA"
+            },
+            {
+              title: "热图",
+              path: "chart/HeatMap"
+            },
+            {
+              title: "柱状图",
+              path: "chart/BarPlot"
+            }
+          ]
+        },
+        {
+          title: "关于我们",
+          list: [
+            {
+              title: "使用指南",
+              path: "https://lh6249c0t5.feishu.cn/docx/TrepdC3tSoFqmTxKYiLclMsxnTr"
+            },
+            {
+              title: "意见反馈",
+              path: "/backend/mailWrap/feedbackList"
+            }
+          ]
+        },
+        {
+          title: "友情链接",
+          list: [
+            {
+              title: "派森诺生物",
+              path: "http://www.personalbio.cn/#"
+            }
+          ]
+        }
+      ]
     };
     this.isFirstLoading = true;
   }
@@ -288,23 +375,24 @@ class HomePage extends Component {
 
   // 云分析切换
   clickList = (index, value) => {
-    let { productList } = this.state;
-    productList.forEach((item, i) => {
+    let { productList, analysis } = this.state;
+    analysis.productList.forEach((item, i) => {
       item.checked = i === index;
     });
 
     this.setState({
-      productList,
+      // productList,
+      analysis,
       productIndex: index
     });
   };
 
   // 云分析轮播
   analyseCarousel = () => {
-    let { productList, productIndex } = this.state;
+    let { productList, productIndex, analysis } = this.state;
     clearInterval(timer3);
     timer3 = setInterval(() => {
-      if (productIndex >= productList.length - 1) {
+      if (productIndex >= analysis.productList.length - 1) {
         productIndex = 0;
       } else {
         ++productIndex;
@@ -312,40 +400,42 @@ class HomePage extends Component {
       this.setState({
         productIndex
       });
-    }, 1000);
+    }, 3000);
   };
 
   // 云图汇轮播
   leftLoopCarousel = () => {
-    let { left, leftLoopCarousel } = this.state;
+    let { left, leftLoopCarousel, chart } = this.state;
     clearInterval(timer);
     timer = setInterval(() => {
       left += 1;
       if (left > 354) {
         left = 0;
-        let first = leftLoopCarousel.splice(0, 1);
-        leftLoopCarousel.push(...first);
+        let first = chart.hotList.splice(0, 1);
+        chart.hotList.push(...first);
       }
       this.setState({
         left,
-        leftLoopCarousel
+        // leftLoopCarousel,
+        chart
       });
     }, 6);
   };
   rightLoopCarousel = () => {
-    let { right, rightLoopCarousel } = this.state;
+    let { right, rightLoopCarousel, chart } = this.state;
 
     clearInterval(timer2);
     timer2 = setInterval(() => {
       right += 1;
       if (right > 354) {
         right = 0;
-        let first = rightLoopCarousel.splice(4, 1);
-        rightLoopCarousel.unshift(...first);
+        let first = chart.latestList.splice(4, 1);
+        chart.latestList.unshift(...first);
       }
       this.setState({
         right,
-        rightLoopCarousel
+        // rightLoopCarousel
+        chart
       });
     }, 6);
   };
@@ -425,7 +515,11 @@ class HomePage extends Component {
       right,
       rightLoopCarousel,
       scrollIndex,
-      scrollTopDis
+      scrollTopDis,
+      analysis,
+      chart,
+      cloudClassroom,
+      footerList
     } = this.state;
 
     return (
@@ -464,7 +558,7 @@ class HomePage extends Component {
             <div className="h-section-part2-analyse">
               <div className="h-section-part2-analyse-list">
                 <ul>
-                  {productList.map((item, index) => (
+                  {analysis.productList.map((item, index) => (
                     <li
                       key={item.title}
                       icon={item.icon}
@@ -481,19 +575,7 @@ class HomePage extends Component {
                       {item.title}
                     </li>
                   ))}
-                  {/* <li>
-                  <Link to="/analysis/overView">
-                    <span className="part2-icon-style">
-                      <IconFont
-                        icon="icon-more_products"
-                        style={{ fontSize: 20, fontWeight: "normal" }}
-                      />
-                    </span>
-                    更多产品分析 →
-                  </Link>
-                </li> */}
                 </ul>
-                {/* <li className="part2-analyse-list-more"> */}
                 <Link
                   to="/analysis/overView"
                   className="part2-analyse-list-more"
@@ -504,30 +586,29 @@ class HomePage extends Component {
                       style={{ fontSize: 20, fontWeight: "normal" }}
                     />
                   </span>
-                  更多产品分析 →
+                  {analysis.moreProduct}
                 </Link>
-                {/* </li> */}
               </div>
 
               <div className="section-part2-analyse-details">
                 <div className="analyse-details-left">
                   <div className="section-part2-analyse-advantage">
-                    {productList[productIndex].advantage.title}
+                    {analysis.productList[productIndex].advantage.title}
                   </div>
                   <ul>
-                    {productList[productIndex].advantage.details.map(
+                    {analysis.productList[productIndex].advantage.details.map(
                       (value) => (
                         <li key={value}>{value}</li>
                       )
                     )}
                   </ul>
-                  <Link to={productList[productIndex].path}>
+                  <Link to={analysis.productList[productIndex].path}>
                     <div key="btn" className="analyse-advantage-button">
-                      {productList[productIndex].button}
+                      {analysis.productList[productIndex].button}
                     </div>
                   </Link>
                 </div>
-                <img key="img" src={productList[productIndex].img} />
+                <img key="img" src={analysis.productList[productIndex].img} />
               </div>
             </div>
           </div>
@@ -546,10 +627,12 @@ class HomePage extends Component {
             <div className="h-section-part2-plots">
               <div className="h-section-part2-plots-top">
                 <ul style={{ position: "relative", left: -left }}>
-                  {leftLoopCarousel.map((item) => (
-                    <li key={item} onClick={this.pausedCarousel}>
-                      {item}
-                    </li>
+                  {chart.hotList.map((item) => (
+                    <Link to={item.route}>
+                      <li key={item}>
+                        <img src={item.img} style={{ width: "100%" }} />
+                      </li>
+                    </Link>
                   ))}
                 </ul>
               </div>
@@ -562,10 +645,12 @@ class HomePage extends Component {
                     right: -right
                   }}
                 >
-                  {rightLoopCarousel.map((item) => (
-                    <li key={item} onClick={this.pausedCarousel}>
-                      {item}
-                    </li>
+                  {chart.latestList.map((item) => (
+                    <Link to={item.route}>
+                      <li key={item}>
+                        <img src={item.img} style={{ width: "100%" }} />
+                      </li>
+                    </Link>
                   ))}
                 </ul>
               </div>
@@ -592,7 +677,7 @@ class HomePage extends Component {
                 loop
                 autoPlay
                 controls
-                src="https://genescloud.cn/web/video/genescloud/college.mp4"
+                src={cloudClassroom.video}
                 style={{ width: "100%", height: "100%", objectFit: "cover" }}
               ></video>
             </div>
@@ -639,133 +724,31 @@ class HomePage extends Component {
           </section>
         </div>
 
-        <aside className="h-modules-consult">
-          <Popover
-            placement="left"
-            style={{ paddingLeft: 0 }}
-            content={
-              <ul className="home-modules-consult-phone">
-                <li>
-                  <div className="icon-phone-box">
-                    <IconFont icon="icon-telephone" style={{ fontSize: 22 }} />
-                  </div>
-                  <div className="consult-phone-box">
-                    联系电话
-                    <br />
-                    4009-202-898
-                  </div>
-                </li>
-                <li>
-                  <div className="icon-phone-box">
-                    <IconFont icon="icon-mailbox1" style={{ fontSize: 22 }} />
-                  </div>
-                  <div className="consult-phone-box">
-                    联系邮箱
-                    <br />
-                    gc_support@personalbio.cn
-                  </div>
-                </li>
-              </ul>
-            }
-          >
-            <div className="icon-customer_service-box">
-              <IconFont icon="icon-telephone" style={{ fontSize: 22 }} />
-            </div>
-          </Popover>
-          <Popover
-            placement="left"
-            style={{ height: 234 }}
-            content={
-              <div>
-                <div style={{ textAlign: "center" }}>派森诺基因云</div>
-                <img
-                  src={require("../image/派森诺基因云公众号.jpg")}
-                  style={{
-                    width: 90,
-                    height: 90,
-                    border: "1px solid #e1e1e1",
-                    marginTop: 3,
-                    padding: 2
-                  }}
-                />
-              </div>
-            }
-          >
-            <div className="icon-customer_service-box">
-              <IconFont icon="icon-genes_code" style={{ fontSize: 22 }} />
-            </div>
-          </Popover>
-          <Popover
-            placement="left"
-            style={{ height: 234 }}
-            content="信息反馈与建议"
-          >
-            <Link to="/backend/mailWrap/feedbackList">
-              <div
-                className={`${
-                  storageFn("token") ? "icon-customer_service-box" : "hide"
-                }`}
-              >
-                <IconFont icon="icon-feedback" style={{ fontSize: 22 }} />
-              </div>
-            </Link>
-          </Popover>
-
-          <div className={`${scrollTopDis > returnTop ? "" : " hide"}`}>
-            <a href="#top">
-              <div className="icon-customer_service-top">
-                <IconFont icon="icon-back_top" style={{ fontSize: 24 }} />
-              </div>
-            </a>
-          </div>
-        </aside>
-
         <div className={`${scrollIndex >= 5 ? "" : " hide"}`}>
           <footer className="h-footer-box">
             <div className="h-footer-list">
-              <div className="h-footer-content">
-                <div className="h-footer-title">热门产品</div>
-                <ul>
-                  {hotProduct.map((item) => (
-                    <Link to={item.path} key={item.title}>
-                      <li>{item.title}</li>
-                    </Link>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="h-footer-content">
-                <div className="h-footer-title">热门图表</div>
-                <ul>
-                  {hotPlot.map((item) => (
-                    <Link to={item.path} key={item.title}>
-                      <li>{item.title}</li>
-                    </Link>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="h-footer-content">
-                <div className="h-footer-title">关于我们</div>
-                <ul>
-                  <a href="https://lh6249c0t5.feishu.cn/docx/TrepdC3tSoFqmTxKYiLclMsxnTr">
-                    <li>使用指南</li>
-                  </a>
-                  <div className={`${storageFn("token") ? "" : "hide"}`}>
-                    <Link to="/backend/mailWrap/feedbackList">
-                      <li>意见反馈</li>
-                    </Link>
+              <div className="h-footer-content-left">
+                {footerList.map((item) => (
+                  <div>
+                    <div className="h-footer-title">{item.title}</div>
+                    <ul>
+                      {item.list.map((item) => (
+                        <li
+                          key={item.title}
+                          className={`${
+                            item.title === "意见反馈" && !storageFn("token")
+                              ? "hide"
+                              : ""
+                          }`}
+                        >
+                          <a href={item.path} target="_blank">
+                            {item.title}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
-                </ul>
-              </div>
-
-              <div className="h-footer-content">
-                <div className="h-footer-title">友情链接</div>
-                <ul>
-                  <a href="http://www.personalbio.cn/#">
-                    <li>派森诺生物</li>
-                  </a>
-                </ul>
+                ))}
               </div>
 
               <div className="h-footer-content">
@@ -802,8 +785,9 @@ class HomePage extends Component {
                 </div>
               </div>
             </div>
+
             <div className="home-bottom">
-              2019-{new Date().getFullYear()} 派森诺基因云 版权所有
+              {copyrightTime} 派森诺基因云 版权所有
               <a href="https://beian.miit.gov.cn/#/Integrated/index">
                 沪ICP备16045426号-2
               </a>
@@ -822,6 +806,9 @@ class HomePage extends Component {
             </div>
           </footer>
         </div>
+
+        {/* 联系我们侧边栏 */}
+        <HomeConsult />
       </div>
     );
   }
