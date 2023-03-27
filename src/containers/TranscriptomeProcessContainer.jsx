@@ -29,7 +29,7 @@ class TranscriptomeProcessContainer extends Component {
     );
     const onVisibilityChange = () => {
       if (!document[hiddenProperty]) {
-        localStorage.setItem("documentHiddenTrans", false);
+        localStorage.setItem("documentHidden", false);
       }
     };
     document.addEventListener(visibilityChangeEvent, onVisibilityChange);

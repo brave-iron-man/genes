@@ -10,7 +10,7 @@ import ReconstructionMultipleUploadComponent from "../common/plotCommon/Reconstr
 import {
   handleFetchGet,
   handleFetchPut,
-  handleFetchPostJson,
+  handleFetchPostJson
 } from "../../request/request";
 import { storageFn, columnsData, fontSizeStaticArr } from "../../utils/utils";
 import {
@@ -22,19 +22,19 @@ import {
   FontSizeComponent,
   CloudTitleComponent,
   CustomColorComponent,
-  MultiCheckedIconOtherComponent,
+  MultiCheckedIconOtherComponent
 } from "../common/plotCommon/PlotComponent";
 import {
   RadioWordwrap,
   InputAddonComponent,
-  SelectIconColumnStyle,
+  SelectIconColumnStyle
 } from "../common/analysisCommon/FormComponent";
 import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
 import cloudApi from "../../fetch/newCloudPlot";
 import {
   discreteColors_first,
   discreateColorIconSpecies,
-  gradientColor_second,
+  gradientColor_second
 } from "./../../utils/colorsSet";
 import { history } from "../../App"; //忘记这个会导致提交失败
 import $ from "jquery";
@@ -51,80 +51,57 @@ const diagangleRe = /^(-?\d{0,2})$/;
 const familyArr = ["sans", "serif", "mono"];
 
 const specdistmethodArr = [
-  {
-    name: "manhattan",
-    value: "manhattan",
-  },
-  {
-    name: "euclidean",
-    value: "euclidean",
-  },
-  {
-    name: "canberra",
-    value: "canberra",
-  },
-  {
-    name: "bray",
-    value: "bray",
-  },
-  {
-    name: "kulczynski",
-    value: "kulczynski",
-  },
-  {
-    name: "jaccard",
-    value: "jaccard",
-  },
-  {
-    name: "gower",
-    value: "gower",
-  },
-  {
-    name: "altGower",
-    value: "altGower",
-  },
-  {
-    name: "binomial",
-    value: "binomial",
-  },
-  {
-    name: "mahalanobis",
-    value: "mahalanobis",
-  },
+  "manhattan",
+  "euclidean",
+  "canberra",
+  "bray",
+  "kulczynski",
+  "jaccard",
+  "gower",
+  "altGower",
+  "binomial",
+  "mahalanobis"
+];
+
+const mantelfunArr = [
+  "mantel",
+  "mantel.randtest",
+  "mantel.rtest",
+  "mantel.partial"
 ];
 const showText = {
   TRUE: true,
-  FALSE: false,
+  FALSE: false
 };
 
 const showTextReverse = {
   true: "TRUE",
-  false: "FALSE",
+  false: "FALSE"
 };
 const envscaleArr = [
   {
     name: "否",
-    value: false,
+    value: false
   },
   {
     name: "是",
-    value: true,
-  },
+    value: true
+  }
 ];
 
 const correlatemethoddArr = [
   {
     name: "pearson",
-    value: "pearson",
+    value: "pearson"
   },
   {
     name: "spearman",
-    value: "spearman",
+    value: "spearman"
   },
   {
     name: "kendall",
-    value: "kendall",
-  },
+    value: "kendall"
+  }
 ];
 
 const netheatColorarrs = [...gradientColor_second];
@@ -134,38 +111,38 @@ const heatmapArr = [
     icon: "icon-g_top_right",
     iconActive: "icon-top_right",
     value: "upper",
-    title: "右上角",
+    title: "右上角"
   },
   {
     icon: "icon-g_top_left",
     iconActive: "icon-top_left",
     value: "lower",
-    title: "左下角",
-  },
+    title: "左下角"
+  }
 ];
 const heatmapcoloronlyArr = [
   {
     name: "格子大小+颜色",
-    value: false,
+    value: false
   },
   {
     name: "颜色",
-    value: true,
-  },
+    value: true
+  }
 ];
 const showsigthresArr = [
   {
     name: "星号+r值",
-    value: "all",
+    value: "all"
   },
   {
     name: "星号",
-    value: "sig",
+    value: "sig"
   },
   {
     name: "无",
-    value: "none",
-  },
+    value: "none"
+  }
 ];
 const blurValueObj = {
   sig_thres_size: 5,
@@ -175,57 +152,57 @@ const blurValueObj = {
   link_label_size: 20,
   link_size_min: 0.5,
   link_size_max: 5,
-  diag_label_angle: 0,
+  diag_label_angle: 0
 };
 
 const linkcolorColorarrs = [
   ...discreteColors_first,
-  ...discreateColorIconSpecies,
+  ...discreateColorIconSpecies
 ];
 const legendpositionArr = [
   {
     name: "左边",
-    value: "left",
+    value: "left"
   },
   {
     name: "左下角",
-    value: "left-bottom",
+    value: "left-bottom"
   },
   {
     name: "左上角",
-    value: "left-top",
+    value: "left-top"
   },
   {
     name: "右下角",
-    value: "right-bottom",
+    value: "right-bottom"
   },
   {
     name: "右上角",
-    value: "right-top",
+    value: "right-top"
   },
   {
     name: "右边",
-    value: "right",
-  },
+    value: "right"
+  }
 ];
 
 const downloadArr = [
   {
     type: "png",
-    txt: "下载 PNG 图片",
+    txt: "下载 PNG 图片"
   },
   {
     type: "pdf",
-    txt: "下载 PDF 文件",
+    txt: "下载 PDF 文件"
   },
   {
     type: "svg",
-    txt: "下载 SVG 文件",
+    txt: "下载 SVG 文件"
   },
   {
     type: "result_zip",
-    txt: "下载 ZIP 文件",
-  },
+    txt: "下载 ZIP 文件"
+  }
 ];
 
 let states = {
@@ -242,6 +219,7 @@ let states = {
   relationVisible: false,
 
   spec_dist_method: "bray", //丰度算法
+  mantel_fun: "mantel",
   env_scale: "FALSE", //是否标准化
   env_dist_method: "euclidean", //因子距离算法
   correlate_method: "pearson", //因子丰度算法
@@ -279,7 +257,7 @@ let states = {
   legend_text_font: "sans", //图例标题字体
   legend_text_size: "18", //图例标题字号
   activeKey: [], //控制图表调整分组的开关
-  activeKey1: ["1"],
+  activeKey1: ["1"]
 };
 export default class NetHeatmap extends Component {
   state = {
@@ -292,7 +270,7 @@ export default class NetHeatmap extends Component {
     updateTxt: "更新绘图",
     tableVisible: false,
 
-    ...JSON.parse(JSON.stringify(states)),
+    ...JSON.parse(JSON.stringify(states))
   };
   componentDidMount() {
     const { state } = this.props.location;
@@ -300,13 +278,13 @@ export default class NetHeatmap extends Component {
       this.sampleFn("preview");
       this.resultPreview(state.project_id);
       this.setState({
-        project_id: state.project_id,
+        project_id: state.project_id
       });
     } else if (sessionStorage.getItem("NetHeatmap")) {
       this.setState({
         loading: false,
         ...JSON.parse(sessionStorage.getItem("NetHeatmap")),
-        tableVisible: false,
+        tableVisible: false
       });
     } else {
       this.sampleFn("default");
@@ -321,7 +299,7 @@ export default class NetHeatmap extends Component {
   // 右侧图表数据、图表调整
   tabFn = (index) => {
     this.setState({
-      tab: index,
+      tab: index
     });
   };
 
@@ -329,7 +307,7 @@ export default class NetHeatmap extends Component {
   collapseChange = (key, type) => {
     if (type === "parent") {
       this.setState({
-        activeKey: key,
+        activeKey: key
       });
     }
     if (key.includes("heatSet")) {
@@ -379,10 +357,10 @@ export default class NetHeatmap extends Component {
           return;
         }
         this.setState({
-          [name]: "#" + hex,
+          [name]: "#" + hex
         });
         $(el).colpickHide();
-      },
+      }
     });
   };
 
@@ -397,17 +375,17 @@ export default class NetHeatmap extends Component {
               {
                 group: "node",
                 checked: true,
-                children: [],
-              },
+                children: []
+              }
             ];
             let specSelectList = [];
             data.spec_data_colnames.forEach((item) => {
               specSelectList.push({
                 label: item,
-                checked: false,
+                checked: false
               });
               specSelect[0].children.push({
-                label: item,
+                label: item
               });
             });
             const tableObj1 = columnsData(data.spec_data);
@@ -416,7 +394,7 @@ export default class NetHeatmap extends Component {
               specSelect,
               specSelectList,
               downloadUrl: {
-                ...data.sample_data,
+                ...data.sample_data
               },
               columns: tableObj1.columns,
               dataSource: tableObj1.data,
@@ -425,9 +403,7 @@ export default class NetHeatmap extends Component {
               plot_file_path: data.spec_data.data_path,
               plot_file_path1: data.env_data.data_path,
               plotImg:
-                data.sample_data.png.preview +
-                "?random=" +
-                new Date().getTime(),
+                data.sample_data.png.preview + "?random=" + new Date().getTime()
             };
           }
           obj.submitState = 0;
@@ -458,7 +434,7 @@ export default class NetHeatmap extends Component {
               submitState: 1,
               // activeKey:["heatSet"], 展开一级分组
               downloadUrl: {
-                ...data.plot_data,
+                ...data.plot_data
               },
 
               ...data.param_data,
@@ -469,7 +445,7 @@ export default class NetHeatmap extends Component {
               plot_file_path: data.spec_file.path,
               plot_file_path1: data.env_file.path,
               plotImg:
-                data.plot_data.png.preview + "?random=" + new Date().getTime(),
+                data.plot_data.png.preview + "?random=" + new Date().getTime()
             },
             () => {
               sessionStorage.setItem("NetHeatmap", JSON.stringify(this.state));
@@ -501,26 +477,26 @@ export default class NetHeatmap extends Component {
     // }
 
     this.setState({
-      submitState: 2,
+      submitState: 2
     });
     handleFetchPostJson(cloudApi.NetHeatmap, {
       spec_file: plot_file_path,
       env_file: plot_file_path1,
-      plot_param: params,
+      plot_param: params
     })
       .then(({ data }) => {
         if (data.code === 2000) {
           history.replace(location.pathname);
           cloudPlotMsgSuccess(data.project_id);
           this.setState({
-            submitState: 1,
+            submitState: 1
           });
         } else {
           message.error(data.message);
         }
         this.setState(
           {
-            loading: false,
+            loading: false
           },
           () => {
             if (data.code === 2000) {
@@ -533,7 +509,7 @@ export default class NetHeatmap extends Component {
         message.error("提交失败！");
         this.setState({
           submitState: 0,
-          loading: false,
+          loading: false
         });
       });
   };
@@ -550,11 +526,11 @@ export default class NetHeatmap extends Component {
 
     this.setState({
       updateState: 1,
-      updateTxt: "更新中...",
+      updateTxt: "更新中..."
     });
     handleFetchPut(cloudApi.NetHeatmap, {
       project_id: project_id,
-      plot_param: params,
+      plot_param: params
     })
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -567,7 +543,7 @@ export default class NetHeatmap extends Component {
           {
             loading: false,
             updateState: 2,
-            updateTxt: "更新绘图",
+            updateTxt: "更新绘图"
           },
           () => {
             if (data.code === 2000) {
@@ -580,7 +556,7 @@ export default class NetHeatmap extends Component {
         this.setState({
           updateState: 2,
           loading: false,
-          updateTxt: "更新绘图",
+          updateTxt: "更新绘图"
         });
         message.error("更新失败！");
       });
@@ -599,7 +575,7 @@ export default class NetHeatmap extends Component {
   onChange = (e) => {
     console.log("radio checked", e.target.value);
     this.setState({
-      value: e.target.value,
+      value: e.target.value
     });
   };
 
@@ -624,7 +600,7 @@ export default class NetHeatmap extends Component {
     }
 
     this.setState({
-      ...obj,
+      ...obj
     });
   };
 
@@ -650,7 +626,7 @@ export default class NetHeatmap extends Component {
         specSelect.push({
           group: inputValue,
           checked: true,
-          children: arr,
+          children: arr
         });
         obj.specSelect = specSelect;
       }
@@ -677,7 +653,7 @@ export default class NetHeatmap extends Component {
       if (!diagangleRe.test(value)) return;
     }
     this.setState({
-      [name]: value,
+      [name]: value
     });
   };
 
@@ -714,7 +690,7 @@ export default class NetHeatmap extends Component {
       value = blurValueObj[key];
     }
     this.setState({
-      [key]: value,
+      [key]: value
     });
   };
 
@@ -722,7 +698,7 @@ export default class NetHeatmap extends Component {
     this.setState({
       ...JSON.parse(JSON.stringify(states)),
       updateState: 0,
-      activeKey: [],
+      activeKey: []
     });
     this.sampleFn("default");
   };
@@ -731,7 +707,7 @@ export default class NetHeatmap extends Component {
     history.replace(location.pathname);
     if (type == "change") {
       this.setState({
-        project_id: value,
+        project_id: value
       });
       if (value == "") {
         this.stateChange();
@@ -741,7 +717,7 @@ export default class NetHeatmap extends Component {
     } else {
       if (value) {
         this.setState({
-          project_id: "",
+          project_id: ""
         });
         this.stateChange();
       }
@@ -777,7 +753,7 @@ export default class NetHeatmap extends Component {
     arr.forEach((item) => {
       let obj = {
         name: item.group,
-        values: [],
+        values: []
       };
       item.children.forEach((value) => {
         obj.values.push(value.label);
@@ -793,7 +769,7 @@ export default class NetHeatmap extends Component {
       "diag_label_angle",
       "link_size_min",
       "link_size_max",
-      "link_label_size",
+      "link_label_size"
     ];
     keys.forEach((item) => {
       obj[item] = Number(other[item]);
@@ -802,7 +778,7 @@ export default class NetHeatmap extends Component {
     return {
       ...other,
       ...obj,
-      spec_select,
+      spec_select
     };
   };
 
@@ -821,17 +797,17 @@ export default class NetHeatmap extends Component {
         {
           group: "node",
           checked: true,
-          children: [],
-        },
+          children: []
+        }
       ];
       let specSelectList = [];
       obj.columns.slice(1).forEach((item) => {
         specSelectList.push({
           label: item.title,
-          checked: false,
+          checked: false
         });
         specSelect[0].children.push({
-          label: item.title,
+          label: item.title
         });
       });
 
@@ -840,7 +816,7 @@ export default class NetHeatmap extends Component {
           specSelect,
           specSelectList,
           dataSource: obj.data,
-          columns: obj.columns,
+          columns: obj.columns
         };
         // this.setState({
         //   dataSource: obj.data,
@@ -850,7 +826,7 @@ export default class NetHeatmap extends Component {
       if (index == 1) {
         states = {
           groupDataSource: obj.data,
-          groupColumns: obj.columns,
+          groupColumns: obj.columns
         };
         // this.setState({
         //   groupDataSource: obj.data,
@@ -861,7 +837,7 @@ export default class NetHeatmap extends Component {
       this.setState({
         ...states,
         submitState: 0,
-        [`plot_file_path${number}`]: obj.file_save_path,
+        [`plot_file_path${number}`]: obj.file_save_path
       });
     }
   };
@@ -886,6 +862,7 @@ export default class NetHeatmap extends Component {
       groupColumns,
 
       spec_dist_method,
+      mantel_fun,
       env_scale,
       env_dist_method,
       correlate_method,
@@ -922,7 +899,7 @@ export default class NetHeatmap extends Component {
       legend_text_size,
       project_id,
       activeKey,
-      activeKey1,
+      activeKey1
     } = this.state;
 
     return (
@@ -941,7 +918,7 @@ export default class NetHeatmap extends Component {
             <ProjectSelectComponent
               {...{
                 project_id: project_id,
-                projectCallBack: this.projectCallBack,
+                projectCallBack: this.projectCallBack
               }}
             />
             {/* 表格数据 */}
@@ -954,7 +931,7 @@ export default class NetHeatmap extends Component {
                   width: "100%",
                   textAlign: "center",
                   height: "calc(100% - 44px)",
-                  overflow: "hidden",
+                  overflow: "hidden"
                 }}
               >
                 <Spin
@@ -965,7 +942,7 @@ export default class NetHeatmap extends Component {
                   <Zmage
                     src={plotImg}
                     style={{
-                      width: "59%",
+                      width: "59%"
                     }}
                     className="pcii-diagram-zmage"
                   />
@@ -1011,7 +988,7 @@ export default class NetHeatmap extends Component {
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                   style={{
-                    paddingTop: 0,
+                    paddingTop: 0
                   }}
                 >
                   <SelectNode
@@ -1032,13 +1009,32 @@ export default class NetHeatmap extends Component {
                     }
                     selectStyle={{
                       marginLeft: 15,
-                      width: 210,
+                      width: 210
+                    }}
+                    selectBox={{
+                      paddingLeft: 0
+                    }}
+                    labelNameStyle={{
+                      marginRight: 30
+                    }}
+                  />
+                  <SelectComponent
+                    labelName="检验方法"
+                    value={mantel_fun}
+                    selectArr={mantelfunArr}
+                    selectChange={(value) =>
+                      this.selectChange(value, "mantel_fun")
+                    }
+                    selectStyle={{
+                      marginLeft: 15,
+                      width: 210
                     }}
                     selectBox={{
                       paddingLeft: 0,
+                      marginTop: 24
                     }}
                     labelNameStyle={{
-                      marginRight: 30,
+                      marginRight: 30
                     }}
                   />
                 </Panel>
@@ -1051,7 +1047,7 @@ export default class NetHeatmap extends Component {
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                   style={{
-                    paddingTop: 0,
+                    paddingTop: 0
                   }}
                 >
                   <RadioWordwrap
@@ -1061,12 +1057,12 @@ export default class NetHeatmap extends Component {
                     radioStyle={{
                       paddingLeft: 5,
                       marginTop: 5,
-                      marginBottom: 25,
+                      marginBottom: 25
                     }}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 20,
+                      marginRight: 20
                     }}
                     radioChange={(value) =>
                       this.selectChange(value, "env_scale")
@@ -1081,14 +1077,14 @@ export default class NetHeatmap extends Component {
                     }
                     selectStyle={{
                       marginLeft: 15,
-                      width: 210,
+                      width: 210
                     }}
                     selectBox={{
                       paddingLeft: 5,
-                      marginBottom: 25,
+                      marginBottom: 25
                     }}
                     labelNameStyle={{
-                      marginRight: 30,
+                      marginRight: 30
                     }}
                   />
                   <SelectComponent
@@ -1100,13 +1096,13 @@ export default class NetHeatmap extends Component {
                     }
                     selectStyle={{
                       marginLeft: 15,
-                      width: 210,
+                      width: 210
                     }}
                     selectBox={{
-                      paddingLeft: 5,
+                      paddingLeft: 5
                     }}
                     labelNameStyle={{
-                      marginRight: 16,
+                      marginRight: 16
                     }}
                   />
                 </Panel>
@@ -1119,7 +1115,7 @@ export default class NetHeatmap extends Component {
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                   style={{
-                    paddingTop: 0,
+                    paddingTop: 0
                   }}
                 >
                   <Collapse
@@ -1151,14 +1147,14 @@ export default class NetHeatmap extends Component {
                         }
                         selectBoxStyle={{
                           marginTop: 0,
-                          paddingLeft: 35,
+                          paddingLeft: 35
                         }}
                         selectStyle={{
                           width: 210,
-                          marginLeft: 16,
+                          marginLeft: 16
                         }}
                         labelNameStyle={{
-                          marginRight: 30,
+                          marginRight: 30
                         }}
                       />
                       <CustomColorComponent
@@ -1168,17 +1164,17 @@ export default class NetHeatmap extends Component {
                         customColorStyle={{
                           marginTop: 25,
                           paddingLeft: 35,
-                          marginBottom: 0,
+                          marginBottom: 0
                         }}
                         labelNameStyle={{
                           display: "block",
                           width: 86,
-                          marginRight: 0,
+                          marginRight: 0
                         }}
                         customTemplatStyle={{
                           width: 210,
                           marginLeft: 16,
-                          background: "#fff",
+                          background: "#fff"
                         }}
                       />
                       <MultiCheckedIconOtherComponent
@@ -1189,21 +1185,21 @@ export default class NetHeatmap extends Component {
                           display: "block",
                           width: 86,
                           minWidth: 86,
-                          marginRight: 15,
+                          marginRight: 15
                         }}
                         iconStyle={{
-                          fontSize: 34,
+                          fontSize: 34
                         }}
                         iconContainerStyle={{
                           marginBottom: 20,
                           marginRight: 15,
-                          marginTop: 20,
+                          marginTop: 20
                         }}
                         multiCheckedIconStyle={{
                           paddingLeft: 35,
                           marginTop: 0,
                           marginBottom: 0,
-                          alignItems: "center",
+                          alignItems: "center"
                         }}
                         multiChange={(value, index) =>
                           this.selectChange(value, "heatmap_location")
@@ -1216,12 +1212,12 @@ export default class NetHeatmap extends Component {
                         radioStyle={{
                           paddingLeft: 35,
                           marginTop: 5,
-                          marginBottom: 25,
+                          marginBottom: 25
                         }}
                         labelNameStyle={{
                           display: "block",
                           width: 86,
-                          marginRight: 20,
+                          marginRight: 20
                         }}
                         radioChange={(value) =>
                           this.selectChange(value, "heatmap_coloronly")
@@ -1246,12 +1242,12 @@ export default class NetHeatmap extends Component {
                         radioStyle={{
                           paddingLeft: 35,
                           marginTop: 5,
-                          marginBottom: 25,
+                          marginBottom: 25
                         }}
                         labelNameStyle={{
                           display: "block",
                           width: 86,
-                          marginRight: 15,
+                          marginRight: 15
                         }}
                         radioChange={(value) =>
                           this.selectChange(value, "show_sig_thres")
@@ -1263,15 +1259,15 @@ export default class NetHeatmap extends Component {
                         inputAddonStyle={{
                           paddingLeft: 35,
                           marginTop: 25,
-                          marginBottom: 25,
+                          marginBottom: 25
                         }}
                         inputStyle={{
                           width: 210,
-                          marginLeft: 15,
+                          marginLeft: 15
                         }}
                         labelNameStyle={{
                           display: "block",
-                          width: 86,
+                          width: 86
                         }}
                         placeholder="取值范围[1-10]，默认值5"
                         onChange={(e) =>
@@ -1288,17 +1284,17 @@ export default class NetHeatmap extends Component {
                         customColorStyle={{
                           marginTop: 25,
                           paddingLeft: 35,
-                          marginBottom: 25,
+                          marginBottom: 25
                         }}
                         labelNameStyle={{
                           display: "block",
                           width: 86,
-                          marginRight: 0,
+                          marginRight: 0
                         }}
                         customTemplatStyle={{
                           width: 210,
                           marginLeft: 16,
-                          background: "#fff",
+                          background: "#fff"
                         }}
                       />
                     </Panel>
@@ -1319,11 +1315,11 @@ export default class NetHeatmap extends Component {
                         checked={showText[show_axis_label]}
                         labelNameStyle={{
                           marginRight: 55,
-                          paddingLeft: 35,
+                          paddingLeft: 35
                         }}
                         singleBoxStyle={{
                           marginTop: 10,
-                          marginBottom: 25,
+                          marginBottom: 25
                         }}
                         checkedChange={(e) =>
                           this.selectChange(e.target.checked, "show_axis_label")
@@ -1341,17 +1337,17 @@ export default class NetHeatmap extends Component {
                           customColorStyle={{
                             marginTop: 25,
                             paddingLeft: 5,
-                            marginBottom: 25,
+                            marginBottom: 25
                           }}
                           labelNameStyle={{
                             display: "block",
                             width: 99,
                             marginRight: 35,
-                            paddingLeft: 35,
+                            paddingLeft: 35
                           }}
                           customTemplatStyle={{
                             width: 210,
-                            background: "#fff",
+                            background: "#fff"
                           }}
                         />
                         <InputAddonComponent
@@ -1360,16 +1356,16 @@ export default class NetHeatmap extends Component {
                           inputAddonStyle={{
                             paddingLeft: 40,
                             marginTop: 25,
-                            marginBottom: 25,
+                            marginBottom: 25
                           }}
                           inputStyle={{
                             width: 210,
-                            marginLeft: 10,
+                            marginLeft: 10
                           }}
                           labelNameStyle={{
                             display: "block",
                             width: 86,
-                            marginRight: 3,
+                            marginRight: 3
                           }}
                           placeholder="取值范围[5-40]，默认值20"
                           onChange={(e) =>
@@ -1399,11 +1395,11 @@ export default class NetHeatmap extends Component {
                         labelNameStyle={{
                           marginRight: 25,
                           paddingLeft: 35,
-                          width: 110,
+                          width: 110
                         }}
                         singleBoxStyle={{
                           marginTop: 0,
-                          marginBottom: 25,
+                          marginBottom: 25
                         }}
                         checkedChange={(e) =>
                           this.selectChange(e.target.checked, "show_diag_label")
@@ -1421,17 +1417,17 @@ export default class NetHeatmap extends Component {
                           customColorStyle={{
                             marginTop: 25,
                             paddingLeft: 5,
-                            marginBottom: 25,
+                            marginBottom: 25
                           }}
                           labelNameStyle={{
                             display: "block",
                             width: 99,
                             marginRight: 35,
-                            paddingLeft: 35,
+                            paddingLeft: 35
                           }}
                           customTemplatStyle={{
                             width: 210,
-                            background: "#fff",
+                            background: "#fff"
                           }}
                         />
                         <InputAddonComponent
@@ -1440,16 +1436,16 @@ export default class NetHeatmap extends Component {
                           inputAddonStyle={{
                             paddingLeft: 40,
                             marginTop: 25,
-                            marginBottom: 25,
+                            marginBottom: 25
                           }}
                           inputStyle={{
                             width: 210,
-                            marginLeft: 10,
+                            marginLeft: 10
                           }}
                           labelNameStyle={{
                             display: "block",
                             width: 86,
-                            marginRight: 3,
+                            marginRight: 3
                           }}
                           placeholder="取值范围[5-40]，默认值20"
                           onChange={(e) =>
@@ -1465,16 +1461,16 @@ export default class NetHeatmap extends Component {
                           inputAddonStyle={{
                             paddingLeft: 40,
                             marginTop: 25,
-                            marginBottom: 25,
+                            marginBottom: 25
                           }}
                           inputStyle={{
                             width: 210,
-                            marginLeft: 10,
+                            marginLeft: 10
                           }}
                           labelNameStyle={{
                             display: "block",
                             width: 86,
-                            marginRight: 3,
+                            marginRight: 3
                           }}
                           placeholder="取值范围[-90-90]，默认值0"
                           onChange={(e) =>
@@ -1500,7 +1496,7 @@ export default class NetHeatmap extends Component {
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                   style={{
-                    paddingTop: 0,
+                    paddingTop: 0
                   }}
                 >
                   <SelectIconColumnStyle
@@ -1513,14 +1509,14 @@ export default class NetHeatmap extends Component {
                     selectBoxStyle={{
                       marginTop: 0,
                       paddingLeft: 5,
-                      marginBottom: 24,
+                      marginBottom: 24
                     }}
                     selectStyle={{
                       width: 210,
-                      marginLeft: 16,
+                      marginLeft: 16
                     }}
                     labelNameStyle={{
-                      marginRight: 15,
+                      marginRight: 15
                     }}
                   />
                   <div className="netheat-self-title">线条粗细</div>
@@ -1530,16 +1526,16 @@ export default class NetHeatmap extends Component {
                     inputAddonStyle={{
                       paddingLeft: 5,
                       marginTop: 25,
-                      marginBottom: 25,
+                      marginBottom: 25
                     }}
                     inputStyle={{
                       width: 210,
-                      marginLeft: 10,
+                      marginLeft: 10
                     }}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 5,
+                      marginRight: 5
                     }}
                     placeholder="取值范围[0.5-10]，默认值0.5"
                     onChange={(e) =>
@@ -1555,16 +1551,16 @@ export default class NetHeatmap extends Component {
                     inputAddonStyle={{
                       paddingLeft: 5,
                       marginTop: 25,
-                      marginBottom: 25,
+                      marginBottom: 25
                     }}
                     inputStyle={{
                       width: 210,
-                      marginLeft: 10,
+                      marginLeft: 10
                     }}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 5,
+                      marginRight: 5
                     }}
                     placeholder="取值范围[0.5-10]，默认值5"
                     onChange={(e) =>
@@ -1580,11 +1576,11 @@ export default class NetHeatmap extends Component {
                     checkedName="显示"
                     checked={showText[show_link_label]}
                     labelNameStyle={{
-                      marginRight: 20,
+                      marginRight: 20
                     }}
                     singleBoxStyle={{
                       marginTop: 20,
-                      marginBottom: 25,
+                      marginBottom: 25
                     }}
                     checkedChange={(e) =>
                       this.selectChange(e.target.checked, "show_link_label")
@@ -1600,16 +1596,16 @@ export default class NetHeatmap extends Component {
                       customColorStyle={{
                         marginTop: 25,
                         marginBottom: 25,
-                        paddingLeft: 5,
+                        paddingLeft: 5
                       }}
                       labelNameStyle={{
                         display: "block",
                         width: 99,
-                        marginRight: 3,
+                        marginRight: 3
                       }}
                       customTemplatStyle={{
                         width: 210,
-                        background: "#fff",
+                        background: "#fff"
                       }}
                     />
                     <InputAddonComponent
@@ -1618,16 +1614,16 @@ export default class NetHeatmap extends Component {
                       inputAddonStyle={{
                         paddingLeft: 5,
                         marginTop: 25,
-                        marginBottom: 25,
+                        marginBottom: 25
                       }}
                       inputStyle={{
                         width: 210,
-                        marginLeft: 10,
+                        marginLeft: 10
                       }}
                       labelNameStyle={{
                         display: "block",
                         width: 86,
-                        marginRight: 5,
+                        marginRight: 5
                       }}
                       placeholder="取值范围[5-40]，默认值20"
                       onChange={(e) =>
@@ -1648,7 +1644,7 @@ export default class NetHeatmap extends Component {
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                   style={{
-                    paddingTop: 0,
+                    paddingTop: 0
                   }}
                 >
                   <SingleCheckbox
@@ -1656,11 +1652,11 @@ export default class NetHeatmap extends Component {
                     checkedName="显示"
                     checked={showText[show_legend]}
                     labelNameStyle={{
-                      marginRight: 20,
+                      marginRight: 20
                     }}
                     singleBoxStyle={{
                       marginTop: 5,
-                      marginBottom: 25,
+                      marginBottom: 25
                     }}
                     checkedChange={(e) =>
                       this.selectChange(e.target.checked, "show_legend")
@@ -1676,14 +1672,14 @@ export default class NetHeatmap extends Component {
                       }
                       selectStyle={{
                         marginLeft: 15,
-                        width: 210,
+                        width: 210
                       }}
                       selectBox={{
                         paddingLeft: 5,
-                        marginBottom: 20,
+                        marginBottom: 20
                       }}
                       labelNameStyle={{
-                        marginRight: 30,
+                        marginRight: 30
                       }}
                     />
                     <div className="netheat-self-title">图例标题</div>
@@ -1693,15 +1689,15 @@ export default class NetHeatmap extends Component {
                       inputAddonStyle={{
                         paddingLeft: 5,
                         marginTop: 25,
-                        marginBottom: 25,
+                        marginBottom: 25
                       }}
                       inputStyle={{
                         width: 210,
-                        marginLeft: 15,
+                        marginLeft: 15
                       }}
                       labelNameStyle={{
                         display: "block",
-                        width: 86,
+                        width: 86
                       }}
                       placeholder="请输入热图图例名称"
                       onChange={(e) =>
@@ -1714,15 +1710,15 @@ export default class NetHeatmap extends Component {
                       inputAddonStyle={{
                         paddingLeft: 5,
                         marginTop: 25,
-                        marginBottom: 25,
+                        marginBottom: 25
                       }}
                       inputStyle={{
                         width: 210,
-                        marginLeft: 15,
+                        marginLeft: 15
                       }}
                       labelNameStyle={{
                         display: "block",
-                        width: 86,
+                        width: 86
                       }}
                       placeholder="请输入相关性图例名称"
                       onChange={(e) =>
@@ -1735,15 +1731,15 @@ export default class NetHeatmap extends Component {
                       inputAddonStyle={{
                         paddingLeft: 5,
                         marginTop: 25,
-                        marginBottom: 25,
+                        marginBottom: 25
                       }}
                       inputStyle={{
                         width: 210,
-                        marginLeft: 15,
+                        marginLeft: 15
                       }}
                       labelNameStyle={{
                         display: "block",
-                        width: 86,
+                        width: 86
                       }}
                       placeholder="请输入显著性图例名称"
                       onChange={(e) =>
@@ -1764,23 +1760,23 @@ export default class NetHeatmap extends Component {
                         this.selectChange(value, font, "netlegendSet");
                       }}
                       fontStyle={{
-                        paddingLeft: 10,
+                        paddingLeft: 10
                       }}
                       labelNameOtherStyle={{
                         paddingTop: 4,
                         display: "block",
                         width: 80,
                         marginRight: 10,
-                        marginLeft: -5,
+                        marginLeft: -5
                       }}
                       selectFontStyle={{
                         marginLeft: 10,
                         width: 135,
                         marginRight: 10,
-                        marginBottom: 20,
+                        marginBottom: 20
                       }}
                       selectSizeStyle={{
-                        width: 65,
+                        width: 65
                       }}
                     />
                     <div className="netheat-self-title">标签样式</div>
@@ -1799,23 +1795,23 @@ export default class NetHeatmap extends Component {
                       }}
                       fontStyle={{
                         paddingLeft: 10,
-                        marginTop: 20,
+                        marginTop: 20
                       }}
                       labelNameOtherStyle={{
                         paddingTop: 4,
                         display: "block",
                         width: 80,
                         marginRight: 10,
-                        marginLeft: -5,
+                        marginLeft: -5
                       }}
                       selectFontStyle={{
                         marginLeft: 10,
                         width: 135,
                         marginRight: 10,
-                        marginBottom: 20,
+                        marginBottom: 20
                       }}
                       selectSizeStyle={{
-                        width: 65,
+                        width: 65
                       }}
                     />
                   </div>
@@ -1848,13 +1844,13 @@ export default class NetHeatmap extends Component {
             fontSize: 12,
             color: "red",
             marginTop: 8,
-            marginBottom: 8,
+            marginBottom: 8
           }}
           labelNameStyle={{
-            marginRight: 20,
+            marginRight: 20
           }}
           inputStyle={{
-            width: 312,
+            width: 312
           }}
         ></RelationModal>
       </div>
