@@ -166,11 +166,10 @@ export default class Heatmap extends Component {
       `${cloudApi[location.pathname.split("/")[2]]}/${project_id}`
     ).then(res => {
       if (res.data.code === 2000) {
-        let params = {};
-        let param_data = res.data.result_list[2].para_list;
-        let resource = res.data.result_list[1];
-        let table = dataReorganization(resource.show_data);
-
+        let params = {},
+          param_data = res.data.result_list[2].para_list;
+        let resource = res.data.result_list[1],
+          table = dataReorganization(resource.show_data);
         param_data.forEach(item => {
           params[item.en_name] = item.value;
         });
@@ -300,7 +299,7 @@ export default class Heatmap extends Component {
   sampleFn = () => {
     handleFetchGet(cloudApi.HeatMap).then(res => {
       if (res.data.code === 2000) {
-        let data = columnsData(res.data);
+        var data = columnsData(res.data);
         this.setState({
           plot_file_path: res.data.sample_file_path,
           columns: data.columns,
@@ -635,7 +634,7 @@ export default class Heatmap extends Component {
       updateState: 1,
       updateTxt: "更新中..."
     });
-    const params = Object.assign(
+    var params = Object.assign(
       { project_path: this.state.project_path },
       this.paramsFn(),
       {
