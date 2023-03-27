@@ -115,7 +115,6 @@ export default {
   ActiveChordPlot: "plottool/ActiveChordPlot",
   InteHeatMap: "plottool/InteHeatMap",
   InteStripBarplot: "plottool/InteStripBarplot",
-
   ChrCircos: "plottool/ChrCircos",
   CirHeatmap: "plottool/CirHeatmap",
   GroupCirHeatmap: "plottool/GroupCirHeatmap",
@@ -126,17 +125,16 @@ export default {
   GSEA: "plottool/GSEA",
   DiffVenn: "plottool/DiffVenn",
   DiffStat: "plottool/DiffStat",
-
   UpSet: "plottool/UpSet",
   VariWidthBarplot: "plottool/VariWidthBarplot",
   GeneDensityPlot: "plottool/GeneDensityPlot",
   ManhattanPlot: "plottool/ManhattanPlot",
   HclustBarplot: "plottool/HclustBarplot",
-
   GOEnrichFactor: "plottool/GOEnrichFactor",
   DiffExp: "plottool/DiffExp",
   StaticVolcano: "plottool/StaticVolcano",
   PPIPlot: "plottool/PPIPlot",
   GOEnrichCirclePlot: "plottool/GOEnrichCirclePlot",
-  InterHeatmapBar: "plottool/InterHeatmapBar"
+  InterHeatmapBar: "plottool/InterHeatmapBar",
+  InterDensityPlot: "plottool/InterDensityPlot",
 };

@@ -1,6 +1,6 @@
 import React, { Component } from "react";
 import { saveAs } from "file-saver";
-import { Input, Icon, Select, Radio } from "antd";
+import { Input, Select, Radio, Checkbox, message } from "antd";
 import {
   columnsData,
   storageFn,
@@ -12,12 +12,6 @@ import DownloadComponent from "../common/plotCommon/DownloadComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
 import {
-  setItem,
-  getItem,
-  removeItem,
-  dataReorganization
-} from "../../utils/tableMethods";
-import {
   AdjustmentContainer,
   ItemListContainer
 } from "../common/plotCommon/AdjustmentContainer";
@@ -27,39 +21,35 @@ import {
   XaxisSet,
   YaxisSet
 } from "../common/plotCommon/SetComponent";
+import {
+  setItem,
+  getItem,
+  removeItem,
+  dataReorganization
+} from "../../utils/tableMethods";
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
-import { SelectIconColumnStyle } from "../common/analysisCommon/FormComponent";
+import { SelectIconStyleComponent } from "../common/analysisCommon/FormComponent";
 import {
   handleFetchPostJson,
   handleFetchGet,
   handleFetchPut
 } from "../../request/request";
 import cloudApi from "../../fetch/newCloudPlot";
-import { history } from "../../App";
-import $ from "jquery";
-import "../../style/boxplot";
 import Zmage from "react-zmage";
+import $ from "jquery";
 
 const { Option } = Select;
-const bpColor = {
-  first_color: "AAAS",
-  seventh_color: "NPG",
-  third_color: "NEJM",
-  fourth_color: "JAMA",
-  fifth_color: "report",
-  sixth_color: "DEF",
-  second_color: "Lancet",
-  eighth_color: "BrBG",
-  ninth_color: "PiYG",
-  tenth_color: "RdBu",
-  eleventh_color: "bl2rd",
-  twelfth_color: "gnbu",
-  thirteenth_color: "Gwr",
-  fourteenth_color: "matlablike",
-  fifteenth_color: "Bwr"
+const hpColor = {
+  first_color: "BrBG",
+  second_color: "PiYG",
+  third_color: "RdBu",
+  fourth_color: "bl2rd",
+  fifth_color: "gnbu",
+  sixth_color: "Gwr",
+  seventh_color: "matlablike",
+  eighth_color: "Bwr"
 };
-
-export default class Boxplot extends Component {
+export default class Heatmap extends Component {
   constructor(props) {
     super(props);
     this.state = {
@@ -68,43 +58,56 @@ export default class Boxplot extends Component {
       tab: 0, //图表切换0：图表数据，1：图表调整
       submitState: 0, //提交绘图0：提交，1：绘图中，2：禁止提交
       updateState: 0, //更新视图0：禁止更新，1：更新中,2：更新
-      chartState: 0, //图表类型
       graphState: false, //图表设置
       themeState: false, //主标题设置
       xaxisState: false, //X轴设置
       yaxisState: false, //Y轴设置
       columns: [], //表格头部
       data: [], //表格内容
+      project_path: "",
       plot_file_path: "", //文件路径
-      project_path: "", //图片路径
       updateTxt: "更新绘图",
-      bp_color1: "first_color", //图表默认brgb
-      bp_type: "boxplot", //图表类型默认boxplot
-      bp_fig_direction: "v", //图表类型方向默认v
-      bp_legend_pos: "right", //图注位置;默认right;
-      bp_maintitle_font: "serif", //主标题字体;默认arial
-      bp_maintitle_fontsize: "14", //主标题字体大小;默认12
-      outline: "FALSE", //异常值
+      hp_color1: "first_color", //图表默认brgb
+      hp_style: "0", //图表样式
+      hp_styleleft: false, //显示数值
+      hp_styleright: false, //添加网格线
+      hp_scale: "none", //归一化
+      hp_cluster: "both", //聚类方式
+      hp_legend_pos: "right", //图注位置;默认right;
+      hp_maintitle_font: "serif", //主标题字体;默认arial
+      hp_maintitle_fontsize: "14", //主标题字体大小;默认12
       x_axis_font: "serif", //X轴字体;默认arial
       x_axis_fontsize: "13", //X轴字体大小;默认12
       x_axis_rotate: "0", //X轴文字旋转角度;默认0
       y_axis_font: "serif", //Y轴字体;默认arial
       y_axis_fontsize: "13", //Y轴字体大小;默认12
       y_axis_transform: "raw", //Y轴数值转换;默认raw
-      bpType: [
-        ["boxplot", "v"],
-        ["dotboxplot", "v"],
-        ["violinplot", "v"],
-        ["boxplot", "h"],
-        ["dotboxplot", "h"],
-        ["violinplot", "h"]
-      ], //图表类型;默认boxplot图表类型方向;默认v
-      bpLegendPos: ["top", "bottom", "right", "left"], //图注位置;默认right;
-      bp_maintitle: "Boxplot", //主标题
-      bpMaintitleFont: ["serif", "sans", "mono"], //主标题字体;默认arial
-      bpMaintitleFontsize: ["12", "13", "14", "15", "16"], //主标题字体大小;默认12
-      bp_maintitle_color: "#666666", //支持hex、rgba
-      bp_maintitle_colorrgb: "RGB(102, 102, 102)",
+      hpColor: [
+        "Accent",
+        "BrBG",
+        "Dark2",
+        "Paired",
+        "Pastel1",
+        "Pastel2",
+        "PiYG",
+        "PRGn",
+        "PuOr",
+        "RdBu",
+        "RdGy",
+        "RdYlBu",
+        "RdYlGn",
+        "Set1",
+        "Set2",
+        "Set3",
+        "Spectral"
+      ], //图表颜色;默认brgb
+      hpScale: ["row", "column", "none"], //归一化列表，默认值row
+      hpCluster: ["row", "column", "both", "none"], //聚类方式，默认值是both
+      hp_maintitle: "heatmap", //主标题
+      hpMaintitleFont: ["serif", "sans", "mono"], //主标题字体;默认arial
+      hpMaintitleFontsize: ["12", "13", "14", "15", "16"], //主标题字体大小;默认12
+      hp_maintitle_color: "#666666", //支持hex、rgba
+      hp_maintitle_colorrgb: "RGB(102, 102, 102)",
       x_axis_title: "Sample", //X轴标题
       xaxisFont: ["serif", "sans", "mono"], //X轴字体;默认arial
       xaxisRotate: ["0", "45", "90"], //X轴文字旋转角度;默认0
@@ -117,22 +120,22 @@ export default class Boxplot extends Component {
         //下载类型
         {
           suffix: ".pdf",
-          name: "boxplot.pdf",
+          name: "heatmap.pdf",
           type: "application/pdf"
         },
         {
           suffix: ".png",
-          name: "boxplot.png",
+          name: "heatmap.png",
           type: "image/png"
         },
         {
           suffix: ".svg",
-          name: "boxplot.svg",
+          name: "heatmap.svg",
           type: "image/svg+xml"
         },
         {
           suffix: ".eps",
-          name: "boxplot.eps",
+          name: "heatmap.eps",
           type: "application/postscript"
         }
       ]
@@ -141,11 +144,11 @@ export default class Boxplot extends Component {
 
   componentDidMount() {
     // 刷新是调用调用原来的数据
-    if (getItem("BoxPlot")) {
+    if (getItem("HeatMap")) {
       this.setState({
         updateState: 2,
-        ...getItem("BoxPlot").submit,
-        ...getItem("BoxPlot").other
+        ...getItem("HeatMap").submit,
+        ...getItem("HeatMap").other
       });
     } else {
       if (this.props.location.state) {
@@ -154,8 +157,8 @@ export default class Boxplot extends Component {
       } else {
         this.sampleFn();
       }
-      this.colorSelectWrap();
     }
+    this.colorSelectWrap();
   }
 
   previewData = project_id => {
@@ -163,16 +166,18 @@ export default class Boxplot extends Component {
       `${cloudApi[location.pathname.split("/")[2]]}/${project_id}`
     ).then(res => {
       if (res.data.code === 2000) {
-        let params = {},
-          param_data = res.data.result_list[2].para_list;
-        let resource = res.data.result_list[1],
-          table = dataReorganization(resource.show_data);
+        let params = {};
+        let param_data = res.data.result_list[2].para_list;
+        let resource = res.data.result_list[1];
+        let table = dataReorganization(resource.show_data);
+
         param_data.forEach(item => {
           params[item.en_name] = item.value;
         });
-        for (let key in bpColor) {
-          if (bpColor[key] == params.bp_color) {
-            params.bp_color1 = key;
+
+        for (let key in hpColor) {
+          if (hpColor[key] == params.hp_color) {
+            params.hp_color1 = key;
           }
         }
         this.setState(
@@ -200,7 +205,7 @@ export default class Boxplot extends Component {
   };
 
   componentWillUnmount() {
-    removeItem("BoxPlot");
+    removeItem("HeatMap");
   }
 
   colorSelectWrap = () => {
@@ -211,11 +216,10 @@ export default class Boxplot extends Component {
     // Y轴颜色
     this.colorSelect(".yaxis-color", ".yaxis-color-colpick");
   };
-
   //每次选择后颜色固定
   fixColor = val => {
     if (val === ".theme-color") {
-      return colorPrefix(this.state.bp_maintitle_color);
+      return colorPrefix(this.state.hp_maintitle_color);
     } else if (val === ".xaxis-color") {
       return colorPrefix(this.state.x_axis_color);
     } else {
@@ -233,16 +237,23 @@ export default class Boxplot extends Component {
       onSubmit: (hsb, hex, rgb, el) => {
         // 更新颜色
         if (val === ".theme-color") {
-          this.setState({
-            bp_maintitle_color: "#" + hex,
-            bp_maintitle_colorrgb:
-              "RGB(" + rgb.r + ", " + rgb.g + ", " + rgb.b + ")"
-          });
+          this.setState(
+            {
+              hp_maintitle_color: "#" + hex,
+              hp_maintitle_colorrgb:
+                "RGB(" + rgb.r + ", " + rgb.g + ", " + rgb.b + ")"
+            },
+            () => {}
+          );
         } else if (val === ".xaxis-color") {
-          this.setState({
-            x_axis_color: "#" + hex,
-            x_axis_colorrgb: "RGB(" + rgb.r + ", " + rgb.g + ", " + rgb.b + ")"
-          });
+          this.setState(
+            {
+              x_axis_color: "#" + hex,
+              x_axis_colorrgb:
+                "RGB(" + rgb.r + ", " + rgb.g + ", " + rgb.b + ")"
+            },
+            () => {}
+          );
         } else {
           this.setState({
             y_axis_color: "#" + hex,
@@ -256,9 +267,15 @@ export default class Boxplot extends Component {
 
   // 显示隐藏下载下拉
   downloadFn = () => {
-    this.setState({
-      downloadState: !this.state.downloadState
-    });
+    if (this.state.downloadState) {
+      this.setState({
+        downloadState: false
+      });
+    } else {
+      this.setState({
+        downloadState: true
+      });
+    }
   };
 
   // 选择下载文件类型
@@ -268,7 +285,6 @@ export default class Boxplot extends Component {
       downloadState: false
     });
     if (index !== 4) {
-      // 保存
       saveAs(
         urlPrefix(this.state.project_path) +
           this.state.downloadArr[index].suffix,
@@ -276,16 +292,15 @@ export default class Boxplot extends Component {
         this.state.downloadArr[index].type
       );
     } else {
-      // 打印
       $(".plot-content-img-download").printArea();
     }
   };
 
   //示例文件
   sampleFn = () => {
-    handleFetchGet(cloudApi.BoxPlot).then(res => {
+    handleFetchGet(cloudApi.HeatMap).then(res => {
       if (res.data.code === 2000) {
-        var data = columnsData(res.data);
+        let data = columnsData(res.data);
         this.setState({
           plot_file_path: res.data.sample_file_path,
           columns: data.columns,
@@ -358,22 +373,77 @@ export default class Boxplot extends Component {
   //选择图表颜色
   chartColorFn = value => {
     this.setState({
-      bp_color1: value
+      hp_color1: value
     });
   };
   selectChartChange = (value, name) => {
-    if (value === "gradient_color" || value === "disperse_color") return;
     this.setState({
       [name]: value
     });
   };
 
-  // 切换图表类型
-  chartTypeFn = index => {
+  //图表样式转换
+  hpStyleState = () => {
+    if (this.state.hp_styleleft && this.state.hp_styleright) {
+      this.setState({
+        hp_style: "3"
+      });
+    } else if (!this.state.hp_styleleft && this.state.hp_styleright) {
+      this.setState({
+        hp_style: "2"
+      });
+    } else if (this.state.hp_styleleft && !this.state.hp_styleright) {
+      this.setState({
+        hp_style: "1"
+      });
+    } else {
+      this.setState({
+        hp_style: "0"
+      });
+    }
+  };
+
+  //图表样式
+  hpStyle = (e, index) => {
+    if (index === 1) {
+      this.setState(
+        {
+          hp_styleleft: e.target.checked
+        },
+        () => {
+          this.hpStyleState();
+        }
+      );
+    } else {
+      this.setState(
+        {
+          hp_styleright: e.target.checked
+        },
+        () => {
+          this.hpStyleState();
+        }
+      );
+    }
+  };
+
+  // 归一化
+  hpScaleFn = value => {
     this.setState({
-      chartState: index,
-      bp_type: this.state.bpType[index][0],
-      bp_fig_direction: this.state.bpType[index][1]
+      hp_scale: value
+    });
+  };
+
+  //聚类方式
+  hpClusterFn = value => {
+    this.setState({
+      hp_cluster: value
+    });
+  };
+
+  // 图注位置
+  hpLegendPos = e => {
+    this.setState({
+      hp_legend_pos: e.target.value
     });
   };
 
@@ -381,7 +451,7 @@ export default class Boxplot extends Component {
   themeFn = e => {
     if (e.target.value.length <= 12) {
       this.setState({
-        bp_maintitle: e.target.value
+        hp_maintitle: e.target.value
       });
     }
   };
@@ -389,21 +459,14 @@ export default class Boxplot extends Component {
   //选择主题字体family
   themeFontFn = value => {
     this.setState({
-      bp_maintitle_font: value
+      hp_maintitle_font: value
     });
   };
 
   //选择主题字体大小
   themeFontsizeFn = value => {
     this.setState({
-      bp_maintitle_fontsize: value
-    });
-  };
-
-  // 显示异常值
-  outlineFn = e => {
-    this.setState({
-      outline: e.target.value
+      hp_maintitle_fontsize: value
     });
   };
 
@@ -467,18 +530,19 @@ export default class Boxplot extends Component {
     });
   };
 
+  // 盒型图参数
   paramsFn = () => {
     var params = {
       plot_file_path: this.state.plot_file_path,
-      bp_color1: this.state.bp_color1,
-      bp_type: this.state.bp_type,
-      outline: this.state.outline,
-      bp_legend_pos: this.state.bp_legend_pos,
-      bp_fig_direction: this.state.bp_fig_direction,
-      bp_maintitle: this.state.bp_maintitle,
-      bp_maintitle_font: this.state.bp_maintitle_font,
-      bp_maintitle_fontsize: this.state.bp_maintitle_fontsize,
-      bp_maintitle_color: this.state.bp_maintitle_color,
+      hp_color1: this.state.hp_color1,
+      hp_style: this.state.hp_style,
+      hp_scale: this.state.hp_scale,
+      hp_cluster: this.state.hp_cluster,
+      hp_legend_pos: this.state.hp_legend_pos,
+      hp_maintitle: this.state.hp_maintitle,
+      hp_maintitle_font: this.state.hp_maintitle_font,
+      hp_maintitle_fontsize: this.state.hp_maintitle_fontsize,
+      hp_maintitle_color: this.state.hp_maintitle_color,
       x_axis_title: this.state.x_axis_title,
       x_axis_rotate: this.state.x_axis_rotate,
       x_axis_font: this.state.x_axis_font,
@@ -493,12 +557,11 @@ export default class Boxplot extends Component {
     return params;
   };
 
+  //保存参数
   saveArg = () => {
     var plotparams = {
       submit: this.paramsFn(),
       other: {
-        updateState: this.state.updateState,
-        updateTxt: this.state.updateTxt,
         tab: this.state.tab,
         data: this.state.data,
         columns: this.state.columns,
@@ -508,17 +571,17 @@ export default class Boxplot extends Component {
         xaxisState: this.state.xaxisState,
         yaxisState: this.state.yaxisState,
         submitState: this.state.submitState,
+        updateState: this.state.updateState,
+        updateTxt: this.state.updateTxt,
         project_path: this.state.project_path,
+        hp_styleleft: this.state.hp_styleleft,
+        hp_styleright: this.state.hp_styleright,
         x_axis_colorrgb: this.state.x_axis_colorrgb,
         y_axis_colorrgb: this.state.y_axis_colorrgb,
-        bp_maintitle_colorrgb: this.state.bp_maintitle_colorrgb
+        hp_maintitle_colorrgb: this.state.hp_maintitle_colorrgb
       }
     };
-    setItem("BoxPlot", plotparams);
-  };
-
-  linkBtn = () => {
-    history.push("/chart/HighBoxplot");
+    setItem("HeatMap", plotparams);
   };
 
   //提交绘图
@@ -526,31 +589,43 @@ export default class Boxplot extends Component {
     this.setState({
       submitState: 2
     });
-    handleFetchPostJson(cloudApi.BoxPlot, {
+    handleFetchPostJson(cloudApi.HeatMap, {
       ...this.paramsFn(),
-      bp_color: bpColor[this.state.bp_color1]
-    }).then(res => {
-      if (res.data.code !== 2000) {
-        this.setState({
-          submitState: 0,
-          updateState: 0
-        });
-      } else {
-        var d = new Date();
-        this.setState(
-          {
-            project_path:
-              res.data.output_filepath + "?random=" + d.toUTCString(),
-            tab: 1,
-            submitState: 1,
-            updateState: 2
-          },
-          () => {
-            this.saveArg();
+      hp_color: hpColor[this.state.hp_color1]
+    })
+      .then(res => {
+        if (res.data.code !== 2000) {
+          this.setState({
+            submitState: 0,
+            updateState: 0
+          });
+          if (res.data.code === 4011) {
+            message.warning(res.data.message);
+          } else {
+            message.error(res.data.message);
           }
-        );
-      }
-    });
+        } else {
+          this.setState(
+            {
+              project_path:
+                res.data.output_filepath +
+                "?random=" +
+                new Date().toUTCString(),
+              tab: 1,
+              submitState: 1,
+              updateState: 2
+            },
+            () => {
+              this.saveArg();
+            }
+          );
+        }
+      })
+      .catch(() => {
+        this.setState({
+          submitState: 0
+        });
+      });
   };
 
   // 更新视图
@@ -560,14 +635,15 @@ export default class Boxplot extends Component {
       updateState: 1,
       updateTxt: "更新中..."
     });
-    var params = Object.assign(
+    const params = Object.assign(
       { project_path: this.state.project_path },
       this.paramsFn(),
       {
-        bp_color: bpColor[this.state.bp_color1]
+        hp_color: hpColor[this.state.hp_color1]
       }
     );
-    handleFetchPut(cloudApi.BoxPlot, params).then(res => {
+
+    handleFetchPut(cloudApi.HeatMap, params).then(res => {
       if (res.data.code === 2000) {
         var d = new Date();
         this.setState(
@@ -575,7 +651,7 @@ export default class Boxplot extends Component {
             updateState: 2,
             updateTxt: "更新绘图",
             project_path:
-              res.data.output_filepath + "?random=" + d.toUTCString()
+              res.data.output_filepath + "?random=" + new Date().toUTCString()
           },
           () => {
             this.saveArg();
@@ -616,20 +692,25 @@ export default class Boxplot extends Component {
       columns,
       data,
       graphState,
-      bp_color1,
-      chartState,
-      outline,
+      hp_color1,
+      hp_styleleft,
+      hp_styleright,
+      hp_scale,
+      hpScale,
+      hp_cluster,
+      hpCluster,
       themeState,
-      bp_maintitle,
-      bp_maintitle_font,
-      bpMaintitleFont,
-      bpMaintitleFontsize,
-      bp_maintitle_fontsize,
-      bp_maintitle_color,
-      bp_maintitle_colorrgb,
+      hp_maintitle,
+      hp_maintitle_font,
+      hpMaintitleFont,
+      hp_maintitle_fontsize,
+      hpMaintitleFontsize,
+      hp_maintitle_color,
+      hp_maintitle_colorrgb,
       xaxisState,
       x_axis_title,
       x_axis_font,
+      xaxisFont,
       x_axis_fontsize,
       x_axis_rotate,
       xaxisRotate,
@@ -639,21 +720,16 @@ export default class Boxplot extends Component {
       y_axis_transform,
       y_axis_title,
       y_axis_font,
-      xaxisFont,
       y_axis_fontsize,
       y_axis_color,
       y_axis_colorrgb
     } = this.state;
     return (
-      <div className="plot box-plot">
+      <div className="plot">
         <div className="plot-content">
-          {/* 左侧内容  */}
+          {/* 左侧内容 */}
           <div className="plot-content-item1">
-            <CloudTitleComponent
-              helpBool={true}
-              linkStatus={true}
-              linkBtn={this.linkBtn}
-            />
+            <CloudTitleComponent helpBool={true} />
             <div className="plot-content-img-box">
               {/* 展示绘图 */}
               <div className="plot-content-img-download">
@@ -708,167 +784,56 @@ export default class Boxplot extends Component {
                 <ChartSet graphState={graphState} diagramFn={this.diagramFn} />
                 <ItemListContainer tips={graphState}>
                   {/* 图表颜色 */}
-                  <SelectIconColumnStyle
-                    value={bp_color1}
+                  <SelectIconStyleComponent
+                    value={hp_color1}
                     labelName="图表颜色"
-                    colorBool={true}
                     selectChartChange={value =>
-                      this.selectChartChange(value, "bp_color1")
+                      this.selectChartChange(value, "hp_color1")
                     }
                   />
-                  {/* 图表类型 */}
-                  <div className="chart-type">
-                    <div className="chart-type-item1">图表类型</div>
-                    <div className="chart-type-item2">
-                      <div className="chart-top">
-                        <div
-                          onClick={() => this.chartTypeFn(0)}
-                          className={`tooltip-wrap chart-type-one${
-                            !chartState ? " chart-active" : ""
-                          }`}
-                        >
-                          <div
-                            className={`boxplot-one-gray${
-                              !chartState ? " boxplot-one" : ""
-                            }`}
-                          >
-                            <div className="tooltip absolute-one">
-                              <div className="tooltip-item1 absolute-one-item1">
-                                垂直箱线图
-                              </div>
-                              <Icon
-                                type="caret-up"
-                                className="tooltip-item2 absolute-one-item2"
-                              />
-                            </div>
-                          </div>
-                        </div>
-                        <div
-                          onClick={() => this.chartTypeFn(1)}
-                          className={`tooltip-wrap chart-type-two${
-                            chartState === 1 ? " chart-active" : ""
-                          }`}
-                        >
-                          <div
-                            className={`boxplot-two-gray${
-                              chartState === 1 ? " boxplot-two" : ""
-                            }`}
-                          >
-                            <div className="tooltip absolute-two">
-                              <div className="tooltip-item1 absolute-two-item1">
-                                垂直带点箱线图
-                              </div>
-                              <Icon
-                                type="caret-up"
-                                className="tooltip-item2 absolute-two-item2"
-                              />
-                            </div>
-                          </div>
-                        </div>
-                        <div
-                          onClick={() => this.chartTypeFn(2)}
-                          className={`tooltip-wrap chart-type-three${
-                            chartState === 2 ? " chart-active" : ""
-                          }`}
-                        >
-                          <div
-                            className={` boxplot-three-gray${
-                              chartState === 2 ? " boxplot-three" : ""
-                            }`}
-                          >
-                            <div className="tooltip absolute-three">
-                              <div className="tooltip-item1 absolute-three-item1">
-                                垂直小提琴图
-                              </div>
-                              <Icon
-                                type="caret-up"
-                                className="tooltip-item2 absolute-three-item2"
-                              />
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="chart-bottom">
-                        <div
-                          onClick={() => this.chartTypeFn(3)}
-                          className={`tooltip-wrap chart-type-four${
-                            chartState === 3 ? " chart-active" : ""
-                          }`}
-                        >
-                          <div
-                            className={`boxplot-four-gray${
-                              chartState === 3 ? " boxplot-four" : ""
-                            }`}
-                          >
-                            <div className="tooltip absolute-four">
-                              <div className="tooltip-item1 absolute-four-item1">
-                                水平箱线图
-                              </div>
-                              <Icon
-                                type="caret-up"
-                                className="tooltip-item2 absolute-four-item2"
-                              />
-                            </div>
-                          </div>
-                        </div>
-                        <div
-                          onClick={() => this.chartTypeFn(4)}
-                          className={`tooltip-wrap chart-type-five${
-                            chartState === 4 ? " chart-active" : ""
-                          }`}
-                        >
-                          <div
-                            className={`boxplot-five-gray${
-                              chartState === 4 ? " boxplot-five" : ""
-                            }`}
-                          >
-                            <div className="tooltip absolute-five">
-                              <div className="tooltip-item1 absolute-five-item1">
-                                水平带点箱线图
-                              </div>
-                              <Icon
-                                type="caret-up"
-                                className="tooltip-item2 absolute-five-item2"
-                              />
-                            </div>
-                          </div>
-                        </div>
-                        <div
-                          onClick={() => this.chartTypeFn(5)}
-                          className={`tooltip-wrap chart-type-six${
-                            chartState === 5 ? " chart-active" : ""
-                          }`}
-                        >
-                          <div
-                            className={`boxplot-six-gray${
-                              chartState === 5 ? " boxplot-six" : ""
-                            }`}
-                          >
-                            <div className="tooltip absolute-six">
-                              <div className="tooltip-item1 absolute-six-item1">
-                                水平小提琴图
-                              </div>
-                              <Icon
-                                type="caret-up"
-                                className="tooltip-item2  absolute-six-item2"
-                              />
-                            </div>
-                          </div>
-                        </div>
-                      </div>
+                  {/* 图表样式 */}
+                  <div className="chart-style">
+                    <div className="chart-style-item1">图表样式</div>
+                    <div className="chart-style-item2">
+                      <Checkbox
+                        checked={hp_styleleft}
+                        onChange={e => this.hpStyle(e, 1)}
+                      >
+                        <span className="check-val">显示数值</span>
+                      </Checkbox>
+                      <Checkbox
+                        checked={hp_styleright}
+                        onChange={e => this.hpStyle(e, 2)}
+                      >
+                        <span className="check-val">添加网格线</span>
+                      </Checkbox>
                     </div>
                   </div>
-                  {/* 显示异常值 */}
-                  <div className="outlier">
-                    <div className="outlier-item1">显示异常值</div>
-                    <div className="outlier-item2">
-                      <Radio.Group onChange={this.outlineFn} value={outline}>
-                        <Radio value="TRUE">
-                          <span className="outlier-span">是</span>
-                        </Radio>
-                        <Radio value="FALSE">否</Radio>
-                      </Radio.Group>
-                    </div>
+                  {/* 归一化 */}
+                  <div className="normalize">
+                    <div className="normalize-item1">标准化</div>
+                    <Select
+                      value={hp_scale}
+                      onChange={this.hpScaleFn}
+                      className="family-item2"
+                    >
+                      {hpScale.map(val => (
+                        <Option key={val}>{val}</Option>
+                      ))}
+                    </Select>
+                  </div>
+                  {/* 聚类方式 */}
+                  <div className="cluster">
+                    <div className="cluster-item1">聚类方式</div>
+                    <Select
+                      value={hp_cluster}
+                      onChange={this.hpClusterFn}
+                      className="family-item2"
+                    >
+                      {hpCluster.map(val => (
+                        <Option key={val}>{val}</Option>
+                      ))}
+                    </Select>
                   </div>
                   {/* 图注位置 */}
                   <div className="legend">
@@ -884,17 +849,15 @@ export default class Boxplot extends Component {
                         <Radio disabled={true} value="left">
                           <span className="span-right">左</span>
                         </Radio>
-                        <Radio value="right" checked={true}>
-                          右
+                        <Radio checked={true} value="right">
+                          <span>右</span>
                         </Radio>
                       </Radio.Group>
                     </div>
                   </div>
                 </ItemListContainer>
 
-                {/* 
-                  主题设置与详情
-                */}
+                {/* 主标题设置 */}
                 <ThemeSet themeState={themeState} diagramFn={this.diagramFn} />
                 <ItemListContainer tips={themeState}>
                   <div className="third-title">文本样式</div>
@@ -902,7 +865,7 @@ export default class Boxplot extends Component {
                   <div className="caption">
                     <div className="caption-item1">标题</div>
                     <Input
-                      value={bp_maintitle}
+                      value={hp_maintitle}
                       onChange={this.themeFn}
                       placeholder="输入文字不超过12个字符"
                       className="caption-item2"
@@ -912,11 +875,11 @@ export default class Boxplot extends Component {
                     {/* 字体 */}
                     <div className="family-item1">字体</div>
                     <Select
-                      value={bp_maintitle_font}
+                      value={hp_maintitle_font}
                       onChange={this.themeFontFn}
                       className="family-item2"
                     >
-                      {bpMaintitleFont.map(val => (
+                      {hpMaintitleFont.map(val => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -925,11 +888,11 @@ export default class Boxplot extends Component {
                     {/* 字号 */}
                     <div className="size-item1">字号</div>
                     <Select
-                      value={bp_maintitle_fontsize}
+                      value={hp_maintitle_fontsize}
                       onChange={this.themeFontsizeFn}
                       className="size-item2"
                     >
-                      {bpMaintitleFontsize.map(val => (
+                      {hpMaintitleFontsize.map(val => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -940,11 +903,11 @@ export default class Boxplot extends Component {
                       <div className="color-template-item1">颜色</div>
                       <div className="color-template-item2">
                         <div
-                          style={{ background: bp_maintitle_color }}
+                          style={{ background: hp_maintitle_color }}
                           className="color-template-bg"
                         ></div>
                         <div className="color-template-val">
-                          {bp_maintitle_colorrgb}
+                          {hp_maintitle_colorrgb}
                         </div>
                         <div className="theme-color color-template-icon">
                           <img
@@ -957,9 +920,7 @@ export default class Boxplot extends Component {
                   </div>
                 </ItemListContainer>
 
-                {/* 
-                  X轴设置与详情
-                */}
+                {/* X轴设置 */}
                 <XaxisSet xaxisState={xaxisState} diagramFn={this.diagramFn} />
                 <ItemListContainer tips={xaxisState}>
                   <div className="third-title">文本样式</div>
@@ -994,13 +955,13 @@ export default class Boxplot extends Component {
                       onChange={this.xaxisFontsizeFn}
                       className="size-item2"
                     >
-                      {bpMaintitleFontsize.map(val => (
+                      {hpMaintitleFontsize.map(val => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
                   </div>
-                  {/* 文字旋转角度 */}
                   <div className="angle">
+                    {/* 文字旋转角度 */}
                     <div className="angle-item1">文字旋转角度</div>
                     <Select
                       value={x_axis_rotate}
@@ -1035,11 +996,10 @@ export default class Boxplot extends Component {
                   </div>
                 </ItemListContainer>
 
-                {/* 
-                  Y轴设置与详情
-                */}
+                {/* Y轴设置 */}
                 <YaxisSet yaxisState={yaxisState} diagramFn={this.diagramFn} />
                 <ItemListContainer tips={yaxisState}>
+                  {/* 数值转换 */}
                   <div className="number">
                     <div className="number-item1">数值转换</div>
                     <div className="number-item2">
@@ -1087,7 +1047,7 @@ export default class Boxplot extends Component {
                       onChange={this.yaxisFontsizeFn}
                       className="size-item2"
                     >
-                      {bpMaintitleFontsize.map(val => (
+                      {hpMaintitleFontsize.map(val => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -1111,7 +1071,7 @@ export default class Boxplot extends Component {
                         </div>
                       </div>
                     </div>
-                    <div className="colpick-move colpick-move-resize  yaxis-color-colpick"></div>
+                    <div className="colpick-move colpick-move-resize yaxis-color-colpick"></div>
                   </div>
                 </ItemListContainer>
               </ul>
