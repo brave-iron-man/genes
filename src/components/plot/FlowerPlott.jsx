@@ -576,7 +576,6 @@ export default class VariWidthBarplot extends Component {
       .attr("dy", 2);
 
     //  花瓣外  标签文字和文字动画
-    //
     entered
       .append("text")
       .attr("class", "g-textgroup-subflower")
@@ -1095,7 +1094,7 @@ export default class VariWidthBarplot extends Component {
         [name]: value
       },
       () => {
-        this.flowerUpdate();
+        // this.flowerUpdate();
       }
     );
   };

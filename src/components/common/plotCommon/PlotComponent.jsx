@@ -4781,7 +4781,6 @@ let HomeBannerCarousel = React.forwardRef((props, ref) => {
   const {
     bannerList = [],
 
-    routeChange,
     carouselChange
   } = props;
   return (
@@ -4807,12 +4806,7 @@ let HomeBannerCarousel = React.forwardRef((props, ref) => {
       >
         <div className="h-carousel-one carousel4">
           <Link to="/analysis/metagenome">
-            <div
-              className="h-carousel-one-child"
-              // onClick={() => {
-              //   routeChange("metagenome");
-              // }}
-            >
+            <div className="h-carousel-one-child">
               <div className="hc-one-left">
                 <div className="hc-one-left-item1">
                   <span>宏基因组</span>
@@ -4824,14 +4818,7 @@ let HomeBannerCarousel = React.forwardRef((props, ref) => {
                   <span className="hc-highlight-color">读长集</span>
                   <span>助力科研大展「宏」图</span>
                 </div>
-                <Button
-                  className="hc-one-left-item3"
-                  // onClick={() => {
-                  //   routeChange("metagenome");
-                  // }}
-                >
-                  立即使用
-                </Button>
+                <Button className="hc-one-left-item3">立即使用</Button>
               </div>
               <div className="hc-one-analyze hc-one-analyze-transcriptome">
                 <img
@@ -4866,8 +4853,11 @@ let HomeBannerCarousel = React.forwardRef((props, ref) => {
             </div>
           </Link>
         </div>
-        <div>111</div>
-        <div>222</div>
+        {bannerList.map((item) => (
+          <div key={item.id} onClick={() => routeChange(item.link)}>
+            <img src={item.banner_link} className="carousel-box-img" />
+          </div>
+        ))}
       </Carousel>
     </div>
   );

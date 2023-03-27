@@ -7,6 +7,8 @@ import {
   IconFont,
   IconFontSymbol
 } from "../components/common/IconFontComponent";
+import { handleFetchGet, handleFetchPut } from "../request/request";
+import bannerApi from "@api/common";
 import { storageFn } from "@util/utils";
 import $ from "jquery";
 import "../style/home";
@@ -326,6 +328,7 @@ class HomePage extends Component {
   carouselRef = React.createRef(null);
 
   componentDidMount() {
+    this.getImageList();
     this.mouseChange();
     this.analyseCarousel();
     window.addEventListener("scroll", this.scrollChange);
@@ -371,6 +374,17 @@ class HomePage extends Component {
       .on("mouseleave", () => {
         this.analyseCarousel();
       });
+  };
+
+  // 获取banner
+  getImageList = () => {
+    handleFetchGet(`${bannerApi.banner}?type=analysis`).then(({ data }) => {
+      if (data.code === 2000) {
+        this.setState({
+          bannerList: data.banner_list
+        });
+      }
+    });
   };
 
   // 云分析切换
@@ -440,8 +454,6 @@ class HomePage extends Component {
     }, 6);
   };
 
-  pausedCarousel = () => {};
-
   // 滚动 页面懒加载
   scrollChange = () => {
     // 在页面刷新和重新进入主页时 将滚动条位置还原为0
@@ -509,17 +521,14 @@ class HomePage extends Component {
   render() {
     const {
       productIndex,
-      productList,
       left,
-      leftLoopCarousel,
       right,
-      rightLoopCarousel,
       scrollIndex,
-      scrollTopDis,
       analysis,
       chart,
       cloudClassroom,
-      footerList
+      footerList,
+      bannerList
     } = this.state;
 
     return (
@@ -528,6 +537,7 @@ class HomePage extends Component {
         <header className="h-header-box"></header>
         <section className="h-section-part1">
           <HomeBannerCarousel
+            bannerList={bannerList}
             ref={this.carouselRef}
             carouselChange={this.carouselChange}
           />
