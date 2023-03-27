@@ -415,6 +415,7 @@ export default class InterDensityPlot extends Component {
 
   // 图表调整
   selectChange = (value, name) => {
+    console.log(name,value);
     this.setState({
       [name]:value
     },() => {
@@ -675,7 +676,6 @@ export default class InterDensityPlot extends Component {
     const groupData = d3.nest()
       .key(d => d.type)
       .entries(chartData);
-
     // 对x轴进行升序排序
     groupData.forEach((item)=>{
       item.values.sort((a,b) => a.xAxis - b.xAxis)
@@ -710,20 +710,18 @@ export default class InterDensityPlot extends Component {
       .domain([yDataMin, yDataMax])
       .range([innerHeight, 0])
     // 堆叠y轴比例尺
-    const dScale = d3
-      .scaleLinear()
-      .range([innerHeight, 0])
-    // 堆叠百分比比例尺
-    const percentScale = d3.scaleLinear()
-      .domain([0, 1])
-      .range([innerHeight,0])
+    // const dScale = d3
+    //   .scaleLinear()
+    //   .range([innerHeight, 0])
+    // // 堆叠百分比比例尺
+    // const percentScale = d3.scaleLinear()
+    //   .domain([0, 1])
+    //   .range([innerHeight,0])
     // 根据宽度获取x轴对应值
     const getXScale = d3.scaleLinear()
       .domain([0, innerWidth])
       .range([0, xDataMax])
-
-    const multipleArr = ["stack","fill"];
-    
+ 
     d3.select("#container").select("svg") && d3.select("#container").select("svg").remove("g")
 
     const svg = d3
@@ -736,94 +734,100 @@ export default class InterDensityPlot extends Component {
     const group = svg
       .append("g")
       .attr("transform", `translate(${margin.left},${margin.top})`);
- 
+      
     let mygroup = group.append("g").attr("id","myArea");
     // 不同图表数据处理
-    const handleData = (groupData, multiple) => {
-      if(multiple === "layer") return groupData;
-      if(multiple === "stack") {
-        const series = groupData.map(item => item.values);
-        for (let i = 0; i < series.length; i++) {
-          series[i] = series[i].map((item) => {
-            let idx, lastYAxis;
-            if (!i) {
-              lastYAxis = 0;
-            } else {
-              idx = series[i - 1].findIndex((d) => d.data.xAxis === item.xAxis);
-              idx === -1 ? (lastYAxis = 0) : (lastYAxis = series[i - 1][idx][1]);
-            }
-            let val = [lastYAxis, lastYAxis + item.yAxis];
-            val.data = item;
-            return val;
-          });
-          series[i].key = series[i][0].data.type;
-        }
-        const dScaleMax = d3.max(series, item => {
-          return d3.max(item, d => {
-            return d[1]
-          })
-        })
-        dScale.domain([0, dScaleMax]);
-        return series;
-      }
-      if(multiple === "fill") {
-        const series = groupData.map(item => item.values);
-        const sumArr = [];
-        for (let j = 0; j < series[0].length; j++) {
-          let sum = 0;
-          for (let i = 0; i < series.length; i++) {
-            sum += series[i][j].yAxis;
-          }
-          sumArr.push(sum);
-        }
-        for (let i = 0; i < series.length; i++) {
-          series[i] = series[i].map((item,index) => {
-            let idx, lastYAxis;
-            if (!i) {
-              lastYAxis = 0;
-            } else {
-              idx = series[i - 1].findIndex((d) => d.data.xAxis === item.xAxis);
-              idx === -1 ? (lastYAxis = 0) : (lastYAxis = series[i - 1][idx][1]);
-            }
-            let val = [lastYAxis, lastYAxis + item.yAxis/sumArr[index]];
-            val.data = item;
-            return val;
-          });
-          series[i].key = series[i][0].data.type;
-        }
-        return series;
-      }
-    }
+    // const handleData = (groupData, multiple) => {
+    //   if(multiple === "layer") return groupData;
+    //   if(multiple === "stack") {
+    //     const series = groupData.map(item => item.values);
+    //     for (let i = 0; i < series.length; i++) {
+    //       series[i] = series[i].map((item) => {
+    //         let idx, lastYAxis;
+    //         if (!i) {
+    //           lastYAxis = 0;
+    //         } else {
+    //           idx = series[i - 1].findIndex((d) => d.data.xAxis === item.xAxis);
+    //           idx === -1 ? (lastYAxis = 0) : (lastYAxis = series[i - 1][idx][1]);
+    //         }
+    //         let val = [lastYAxis, lastYAxis + item.yAxis];
+    //         val.data = item;
+    //         return val;
+    //       });
+    //       series[i].key = series[i][0].data.type;
+    //     }
+    //     const dScaleMax = d3.max(series, item => {
+    //       return d3.max(item, d => {
+    //         return d[1]
+    //       })
+    //     })
+    //     dScale.domain([0, dScaleMax]);
+    //     console.log(series);
+    //     return series;
+    //   }
+    //   if(multiple === "fill") {
+    //     const series = groupData.map(item => item.values);
+    //     const sumArr = [];
+    //     for (let j = 0; j < series[0].length; j++) {
+    //       let sum = 0;
+    //       for (let i = 0; i < series.length; i++) {
+    //         sum += series[i][j].yAxis;
+    //       }
+    //       sumArr.push(sum);
+    //     }
+    //     for (let i = 0; i < series.length; i++) {
+    //       series[i] = series[i].map((item,index) => {
+    //         let idx, lastYAxis;
+    //         if (!i) {
+    //           lastYAxis = 0;
+    //         } else {
+    //           idx = series[i - 1].findIndex((d) => d.data.xAxis === item.xAxis);
+    //           idx === -1 ? (lastYAxis = 0) : (lastYAxis = series[i - 1][idx][1]);
+    //         }
+    //         let val = [lastYAxis, lastYAxis + item.yAxis/sumArr[index]];
+    //         val.data = item;
+    //         return val;
+    //       });
+    //       series[i].key = series[i][0].data.type;
+    //     }
+    //     console.log(series);
+    //     return series;
+    //   }
+    // }
     // 画图
     const draw = (groupData, multiple) => {
       if(groupData.length === 0) return;
-      const chartData = handleData(groupData,multiple);
+      // const chartData = handleData(groupData,multiple);
+      const chartData = groupData;
       const area = d3
         .area()
         .curve(d3.curveCatmullRom.alpha(bw_adjust))
         .x((d) => {
-          if(multiple === "layer") {
-            return xScale(d.xAxis)
-          }
-          if(multipleArr.includes(multiple)) {
-            return xScale(d.data.xAxis)
-          }
+          // if(multiple === "layer") {
+          //   return xScale(d.xAxis)
+          // }
+          // if(multipleArr.includes(multiple)) {
+          //   return xScale(d.data.xAxis)
+          // }
+          return xScale(d.xAxis)
         })
         .y0((d) => {
-          if(multiple === "layer") {
-            return innerHeight;
-          }
-          if(multipleArr.includes(multiple)) {
-            return dScale(d[0])
-          }
+          return innerHeight;
+          // if(multiple === "layer") {
+          //   return innerHeight;
+          // }
+          // if(multipleArr.includes(multiple)) {
+          //   return dScale(d[0])
+          // }
         })
         .y1((d) => {
-          if(multiple === "layer") {
-            return yScale(d.yAxis)
-          }
-          if(multipleArr.includes(multiple)) {
-            return dScale(d[1])
-          }
+          // if(multiple === "layer") {
+          //   return yScale(d.yAxis)
+          // }
+          // if(multipleArr.includes(multiple)) {
+          //   return dScale(d[1])
+          // }
+          return yScale(d.yAxis)
         })
         
       // 面积
@@ -832,12 +836,13 @@ export default class InterDensityPlot extends Component {
         .data(chartData)
         .join("path")
         .attr("d", item => {
-          if(multiple === "layer") {
-            return area(item.values)
-          }
-          if(multipleArr.includes(multiple)) {
-            return area(item)
-          }
+           return area(item.values)
+          // if(multiple === "layer") {
+          //   return area(item.values)
+          // }
+          // if(multipleArr.includes(multiple)) {
+          //   return area(item)
+          // }
         })
         .attr("stroke", item => {
             return fillColor(item.key)
@@ -852,18 +857,17 @@ export default class InterDensityPlot extends Component {
     
     draw(groupData, multiple);
 
-    const yScaleType = {
-      layer: yScale,
-      stack: dScale,
-      fill: percentScale
-    }
+    // const yScaleType = {
+    //   layer: yScale,
+    //   stack: dScale,
+    //   fill: percentScale
+    // }
     // 获取tags
     const tags = groupData.map(item => item.key);
     // x坐标轴
     const xAxisData = d3.axisBottom(xScale).tickSize(5);
     // y坐标轴
-    const yAxisData = multiple !== "fill" ? d3.axisLeft(yScaleType[multiple]).tickSizeOuter(0) : d3.axisLeft(percentScale).ticks(10, "%");
-
+    const yAxisData = d3.axisLeft(yScale).tickSizeOuter(0);
     let keyNum = 0;
     // tags图例
     group
@@ -890,7 +894,10 @@ export default class InterDensityPlot extends Component {
         const result = groupData.filter((item) => item.key !== data);
         draw(result,multiple)
       })
-      .attr("x", xScale(d3.max(chartData, (d) => d.xAxis)+1))
+      .attr("x", (d)=>{
+        // console.log(d3.max(chartData, (d) => d.xAxis)+1);
+        return xScale(d3.max(chartData, (d) => d.xAxis)+1)
+      })
       .attr("y",() => {
         keyNum += 1;
         return keyNum*20;
