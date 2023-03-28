@@ -302,11 +302,6 @@ export default class InterDensityPlot extends Component {
               dataSource: dataObj.data,
               plot_data: data.input.show_data,
               plot_file_path: data.input.data_path,
-              submitStatus:
-                data.show_data.length &&
-                data.show_data[0].length !== 1
-                  ? true
-                  : false
             },
             () => {
               if(this.state.chartData.length > 0){
