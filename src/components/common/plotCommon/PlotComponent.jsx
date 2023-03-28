@@ -4908,7 +4908,7 @@ class HomeConsult extends Component {
                   4009-202-898
                 </div>
               </li>
-              <li>
+              {/* <li>
                 <div className="icon-phone-box">
                   <IconFont icon="icon-mailbox1" style={{ fontSize: 22 }} />
                 </div>
@@ -4917,7 +4917,7 @@ class HomeConsult extends Component {
                   <br />
                   gc_support@personalbio.cn
                 </div>
-              </li>
+              </li> */}
             </ul>
           }
         >
