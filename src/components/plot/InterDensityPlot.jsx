@@ -778,37 +778,49 @@ export default class InterDensityPlot extends Component {
     // tags图例
     if(tags.length > 1) {
       let keyNum = 0;
-      let flag = false;
+      let tagsArr = tags.map(item => {
+        return {
+          key:item,
+          show: true,
+          color: fillColor(item)
+        }
+      })
+      let showSet = new Set(tags);
       group
       .append("g")
       .selectAll("rect")
-      .data(tags)
+      .data(tagsArr)
       .join("rect")
       .attr("width", 25)
       .attr("height", 10)
-      .attr("fill", (item) => fillColor(item))
+      .attr("fill", (item) => item.color)
       .attr("opacity", alpha)
       .on("click", data => {
-        flag = !flag;
-        d3.select("#container")
-          .selectAll("rect")
-          .attr("fill",item => {
-            if(item === data && flag) {
-              return "#ddd"
-            }
-            return fillColor(item)
-          });
-        if(flag) {
+        data.show = !data.show;
+        if(!data.show) {
+          showSet.delete(data.key);
           // 重绘
           d3.select("#myArea").remove();
           mygroup = group.append("g").attr("id","myArea");
-          const result = groupData.filter((item) => item.key !== data);
+          const result = groupData.filter((item) => showSet.has(item.key));
           draw(result)
         } else {
+          showSet.add(data.key);
           d3.select("#myArea").remove();
           mygroup = group.append("g").attr("id","myArea");
-          draw(groupData)
+          const result = groupData.filter((item) => showSet.has(item.key));
+          draw(result)
         } 
+        d3.select("#container")
+        .selectAll("rect")
+        .attr("fill",item => {
+          if(!item.show) {
+            return "#ddd"
+          }
+          return item.color;
+        });
+        console.log(showSet);
+        console.log(tagsArr);
       })
       .attr("x", (d)=>{
         return xScale(d3.max(chartData, (d) => d.xAxis)+1)
@@ -818,21 +830,6 @@ export default class InterDensityPlot extends Component {
         return keyNum*20;
       })
     
-    const container = document.querySelector("#container");
-    container.addEventListener("click",(event) => {
-      const tagName =  event.target.tagName;
-      if(tagName !== "rect") {
-        flag = false;
-        d3.select("#myArea").remove();
-        mygroup = group.append("g").attr("id","myArea");
-    
-        draw(groupData);
-        d3.select("#container")
-          .selectAll("rect")
-          .attr("fill",item => fillColor(item));
-      }
-    })
-
     keyNum = 0
     // 图例文本
     group.append("g")
