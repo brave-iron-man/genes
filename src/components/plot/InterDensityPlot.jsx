@@ -1,7 +1,6 @@
 import React, { Component } from "react";
 import { Collapse, Icon, message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
-import { gradualColor, dispersedColor } from "../../utils/tableMethods";
 import * as d3 from "d3";
 import {
   handleFetchGet,
@@ -288,27 +287,24 @@ export default class InterDensityPlot extends Component {
   resultPreview = id => {
     handleFetchGet(`${cloudApi.InterDensityPlot}/${id}`)
       .then(({ data }) => {
+        console.log(data);
         if (data.code === 2000) {
-          const dataObj = columnsData(data.data_file);
+          const dataObj = columnsData(data.input);
           this.setState(
             {
               tab: 1,
               project_id: id,
               updateState: 2,
               submitState: 1,
-              downloadUrl: {
-                ...data.plot_data
-              },
+              chartData: data.plot_data,
               ...data.param_data,
               columns: dataObj.columns,
               dataSource: dataObj.data,
-              plot_data: data.data_file.show_data,
-              plot_file_path: data.data_file.path,
-              plotImg:
-                data.plot_data.png.preview + "?random=" + new Date().getTime(),
+              plot_data: data.input.show_data,
+              plot_file_path: data.input.data_path,
               submitStatus:
-                data.data_file.show_data.length &&
-                data.data_file.show_data[0].length !== 1
+                data.show_data.length &&
+                data.show_data[0].length !== 1
                   ? true
                   : false
             },
@@ -415,7 +411,6 @@ export default class InterDensityPlot extends Component {
 
   // 图表调整
   selectChange = (value, name) => {
-    console.log(name,value);
     this.setState({
       [name]:value
     },() => {
@@ -597,8 +592,7 @@ export default class InterDensityPlot extends Component {
       .then(res => {
         console.log(res);
         if (res.data.errMsg === "ok") {
-          console.log(res.data.file_url);
-          // window.open(res.data.file_url);
+          location.href = res.data.file_url;
         } else {
           message.error("下载失败！");
         }
@@ -709,15 +703,13 @@ export default class InterDensityPlot extends Component {
       .scaleLinear()
       .domain([yDataMin, yDataMax])
       .range([innerHeight, 0])
-    // 堆叠y轴比例尺
-    // const dScale = d3
-    //   .scaleLinear()
-    //   .range([innerHeight, 0])
-    // // 堆叠百分比比例尺
-    // const percentScale = d3.scaleLinear()
-    //   .domain([0, 1])
-    //   .range([innerHeight,0])
-    // 根据宽度获取x轴对应值
+      .nice()
+    // 百分比比例尺
+    const dScale = d3
+      .scaleLinear()
+      .domain([0, 1])
+      .range([innerHeight, 0])
+
     const getXScale = d3.scaleLinear()
       .domain([0, innerWidth])
       .range([0, xDataMax])
@@ -736,98 +728,28 @@ export default class InterDensityPlot extends Component {
       .attr("transform", `translate(${margin.left},${margin.top})`);
       
     let mygroup = group.append("g").attr("id","myArea");
-    // 不同图表数据处理
-    // const handleData = (groupData, multiple) => {
-    //   if(multiple === "layer") return groupData;
-    //   if(multiple === "stack") {
-    //     const series = groupData.map(item => item.values);
-    //     for (let i = 0; i < series.length; i++) {
-    //       series[i] = series[i].map((item) => {
-    //         let idx, lastYAxis;
-    //         if (!i) {
-    //           lastYAxis = 0;
-    //         } else {
-    //           idx = series[i - 1].findIndex((d) => d.data.xAxis === item.xAxis);
-    //           idx === -1 ? (lastYAxis = 0) : (lastYAxis = series[i - 1][idx][1]);
-    //         }
-    //         let val = [lastYAxis, lastYAxis + item.yAxis];
-    //         val.data = item;
-    //         return val;
-    //       });
-    //       series[i].key = series[i][0].data.type;
-    //     }
-    //     const dScaleMax = d3.max(series, item => {
-    //       return d3.max(item, d => {
-    //         return d[1]
-    //       })
-    //     })
-    //     dScale.domain([0, dScaleMax]);
-    //     console.log(series);
-    //     return series;
-    //   }
-    //   if(multiple === "fill") {
-    //     const series = groupData.map(item => item.values);
-    //     const sumArr = [];
-    //     for (let j = 0; j < series[0].length; j++) {
-    //       let sum = 0;
-    //       for (let i = 0; i < series.length; i++) {
-    //         sum += series[i][j].yAxis;
-    //       }
-    //       sumArr.push(sum);
-    //     }
-    //     for (let i = 0; i < series.length; i++) {
-    //       series[i] = series[i].map((item,index) => {
-    //         let idx, lastYAxis;
-    //         if (!i) {
-    //           lastYAxis = 0;
-    //         } else {
-    //           idx = series[i - 1].findIndex((d) => d.data.xAxis === item.xAxis);
-    //           idx === -1 ? (lastYAxis = 0) : (lastYAxis = series[i - 1][idx][1]);
-    //         }
-    //         let val = [lastYAxis, lastYAxis + item.yAxis/sumArr[index]];
-    //         val.data = item;
-    //         return val;
-    //       });
-    //       series[i].key = series[i][0].data.type;
-    //     }
-    //     console.log(series);
-    //     return series;
-    //   }
-    // }
+    
+    mygroup
+      .append("clipPath")
+      .attr("id","clip")
+      .append("rect")
+      .attr("width",innerWidth)
+      .attr("height",innerHeight)
+    
     // 画图
-    const draw = (groupData, multiple) => {
+    const draw = (groupData) => {
       if(groupData.length === 0) return;
-      // const chartData = handleData(groupData,multiple);
       const chartData = groupData;
       const area = d3
         .area()
         .curve(d3.curveCatmullRom.alpha(bw_adjust))
-        .x((d) => {
-          // if(multiple === "layer") {
-          //   return xScale(d.xAxis)
-          // }
-          // if(multipleArr.includes(multiple)) {
-          //   return xScale(d.data.xAxis)
-          // }
-          return xScale(d.xAxis)
-        })
-        .y0((d) => {
-          return innerHeight;
-          // if(multiple === "layer") {
-          //   return innerHeight;
-          // }
-          // if(multipleArr.includes(multiple)) {
-          //   return dScale(d[0])
-          // }
-        })
+        .x((d) => xScale(d.xAxis))
+        .y0(() => innerHeight)
         .y1((d) => {
-          // if(multiple === "layer") {
-          //   return yScale(d.yAxis)
-          // }
-          // if(multipleArr.includes(multiple)) {
-          //   return dScale(d[1])
-          // }
-          return yScale(d.yAxis)
+          if(multiple==="fill") {
+            return dScale(d.yAxis)
+          }
+          return  yScale(d.yAxis)
         })
         
       // 面积
@@ -835,42 +757,29 @@ export default class InterDensityPlot extends Component {
         .selectAll("path")
         .data(chartData)
         .join("path")
-        .attr("d", item => {
-           return area(item.values)
-          // if(multiple === "layer") {
-          //   return area(item.values)
-          // }
-          // if(multipleArr.includes(multiple)) {
-          //   return area(item)
-          // }
-        })
-        .attr("stroke", item => {
-            return fillColor(item.key)
-        })
+        .attr("d", item => area(item.values))
+        .attr("stroke", item => fillColor(item.key))
         .attr("stroke-width", linewidth)
         .attr("stroke-dasharray", strokeType[linestyle])
         .attr("fill", item => {
           return shade ? fillColor(item.key) : "none"
         })
-        .style("fill-opacity", alpha); 
+        .style("fill-opacity", alpha)
+        .attr("clip-path", "url(#clip)");
     };
     
-    draw(groupData, multiple);
-
-    // const yScaleType = {
-    //   layer: yScale,
-    //   stack: dScale,
-    //   fill: percentScale
-    // }
+    draw(groupData);
     // 获取tags
     const tags = groupData.map(item => item.key);
     // x坐标轴
     const xAxisData = d3.axisBottom(xScale).tickSize(5);
     // y坐标轴
-    const yAxisData = d3.axisLeft(yScale).tickSizeOuter(0);
-    let keyNum = 0;
+    const yAxisData = d3.axisLeft(multiple==="fill"?dScale:yScale);
     // tags图例
-    group
+    if(tags.length > 1) {
+      let keyNum = 0;
+      let flag = false;
+      group
       .append("g")
       .selectAll("rect")
       .data(tags)
@@ -880,22 +789,28 @@ export default class InterDensityPlot extends Component {
       .attr("fill", (item) => fillColor(item))
       .attr("opacity", alpha)
       .on("click", data => {
+        flag = !flag;
         d3.select("#container")
           .selectAll("rect")
           .attr("fill",item => {
-            if(item !== data){
-              return fillColor(item)
+            if(item === data && flag) {
+              return "#ddd"
             }
-            return "#ddd"
+            return fillColor(item)
           });
-        // 重绘
-        d3.select("#myArea").remove();
-        mygroup = group.append("g").attr("id","myArea");
-        const result = groupData.filter((item) => item.key !== data);
-        draw(result,multiple)
+        if(flag) {
+          // 重绘
+          d3.select("#myArea").remove();
+          mygroup = group.append("g").attr("id","myArea");
+          const result = groupData.filter((item) => item.key !== data);
+          draw(result)
+        } else {
+          d3.select("#myArea").remove();
+          mygroup = group.append("g").attr("id","myArea");
+          draw(groupData)
+        } 
       })
       .attr("x", (d)=>{
-        // console.log(d3.max(chartData, (d) => d.xAxis)+1);
         return xScale(d3.max(chartData, (d) => d.xAxis)+1)
       })
       .attr("y",() => {
@@ -907,10 +822,11 @@ export default class InterDensityPlot extends Component {
     container.addEventListener("click",(event) => {
       const tagName =  event.target.tagName;
       if(tagName !== "rect") {
+        flag = false;
         d3.select("#myArea").remove();
         mygroup = group.append("g").attr("id","myArea");
     
-        draw(groupData,multiple);
+        draw(groupData);
         d3.select("#container")
           .selectAll("rect")
           .attr("fill",item => fillColor(item));
@@ -918,7 +834,7 @@ export default class InterDensityPlot extends Component {
     })
 
     keyNum = 0
-    // tags 文本
+    // 图例文本
     group.append("g")
       .selectAll("text")
       .data(tags)
@@ -929,6 +845,7 @@ export default class InterDensityPlot extends Component {
         keyNum += 1;
         return keyNum*20 + 8;
       })
+    }
   
     // 上横线
     group
@@ -1306,7 +1223,7 @@ export default class InterDensityPlot extends Component {
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                 >
-                  <RadioWordwrap
+                  {/* <RadioWordwrap
                     value={log_scale}
                     labelName="数据处理"
                     radioArr={logScale}
@@ -1320,7 +1237,7 @@ export default class InterDensityPlot extends Component {
                       marginRight: 10
                     }}
                     radioChange={value => this.selectChange(value, "log_scale")}
-                  />
+                  /> */}
                   <InputAddonComponent
                     inputValue={gridsize}
                     labelName="统计点数"
