@@ -1244,14 +1244,19 @@ class VerticalGroupBarPlot extends Component {
   };
 
   downloadButton = value => {
-    const { width, height } = this.state;
+    const { width, margin } = this.state;
     const svg = document.querySelector("#VerticalGroupBarPlot");
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,
       prefix: "垂直分组柱状图",
       type: value,
-      size: [width, height]
+      size: [
+        width,
+        d3.select(".xAxis-container").node().getBoundingClientRect().height +
+          margin.bottom +
+          60
+      ]
     }).then(res => {
       window.location.href = res.data.file_url;
     });
