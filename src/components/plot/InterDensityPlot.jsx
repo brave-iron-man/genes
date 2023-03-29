@@ -253,7 +253,6 @@ export default class InterDensityPlot extends Component {
   sampleFn = type => {
     handleFetchGet(cloudApi.InterDensityPlot)
       .then(({ data }) => {
-        console.log("get",data);
         if (data.code === 2000) {
           let obj = {};
           if (type === "default" || type === "reset") {
@@ -278,7 +277,6 @@ export default class InterDensityPlot extends Component {
         }
       })
       .catch((err) => {
-        console.log(err);
         message.error("获取数据失败！");
       });
   };
@@ -287,7 +285,6 @@ export default class InterDensityPlot extends Component {
   resultPreview = id => {
     handleFetchGet(`${cloudApi.InterDensityPlot}/${id}`)
       .then(({ data }) => {
-        console.log(data);
         if (data.code === 2000) {
           const dataObj = columnsData(data.input);
           this.setState(
@@ -320,7 +317,7 @@ export default class InterDensityPlot extends Component {
   };
 
   // 提交绘图
-  submitImg = () => {
+  submitImg = (showMsg) => {
     const { loading, plot_data, plot_file_path } = this.state;
     if (loading) {
       return;
@@ -340,7 +337,6 @@ export default class InterDensityPlot extends Component {
     })
       .then(({ data }) => {
         let obj = {};
-        console.log("post更新",data);
         if (data.code === 2000) {
           history.replace(location.pathname);
           obj = {
@@ -351,7 +347,7 @@ export default class InterDensityPlot extends Component {
             submitStatus:
               plot_data.length && plot_data[0].length !== 1 ? true : false
           };
-          message.success("绘图成功！");
+          showMsg&&message.success("绘图成功！");
         } else {
           message.error(data.message);
         }
@@ -410,18 +406,17 @@ export default class InterDensityPlot extends Component {
       [name]:value
     },() => {
       const types = ["multiple","cumulative","log_scale"]
-      types.includes(name) ? this.submitImg() : this.updateFn();
+      types.includes(name) ? this.submitImg(false) : this.updateFn();
     });
   };
 
   // input切换
   inputBlur = (value, type) => {
-    console.log(value,type);
     if (this.state[type]) {
       this.setState({
         [type]: value
       },() => {
-        type === "gridsize" ? this.submitImg() : this.updateFn();
+        type === "gridsize" ? this.submitImg(false) : this.updateFn();
         this.drawChart();
       });
     }
@@ -476,7 +471,6 @@ export default class InterDensityPlot extends Component {
       }
     })
       .then(({ data }) => {
-        console.log("put更新",data);
         if (data.code === 2000) {
           history.replace(location.pathname);
         } else {
@@ -585,7 +579,6 @@ export default class InterDensityPlot extends Component {
       size: [width, height]
     })
       .then(res => {
-        console.log(res);
         if (res.data.errMsg === "ok") {
           location.href = res.data.file_url;
         } else {
@@ -814,8 +807,6 @@ export default class InterDensityPlot extends Component {
           }
           return item.color;
         });
-        console.log(showSet);
-        console.log(tagsArr);
       })
       .attr("x", (d)=>{
         return xScale(d3.max(chartData, (d) => d.xAxis)+1)
@@ -844,7 +835,7 @@ export default class InterDensityPlot extends Component {
       .append("g")
       .append("path")
       .attr("d",`M 0 0.5 L ${xScale(xDataMax)} 0.5`)
-      .attr("stroke","#555")
+      .attr("stroke","#000")
 
     // 下横线
     group
@@ -852,7 +843,7 @@ export default class InterDensityPlot extends Component {
       .attr("transform",`translate(${xScale(xDataMax)},0)`)
       .append("path")
       .attr("d",`M 0 0 L 0 ${yScale(0)}`)
-      .attr("stroke","#555")
+      .attr("stroke","#000")
 
     // 标题文本
     svg.append("g")
@@ -874,7 +865,7 @@ export default class InterDensityPlot extends Component {
     
     // y轴文本
     svg.append("g")
-    .attr("transform",`rotate(90,10,${innerHeight/2})`)
+    .attr("transform",`rotate(270,10,${innerHeight/2})`)
     .append("text")
     .text(y_title)
     .attr("fill",y_title_color)
@@ -882,8 +873,12 @@ export default class InterDensityPlot extends Component {
     .attr("font-family",y_title_font)
     .attr("transform",`translate(0,${yScale(d3.min(chartData,d=>d.yAxis))/2})`)
 
-    const xAxisGroup = group.append("g").call(xAxisData);
-    group.append("g").call(yAxisData);
+    const xAxisGroup = group.append("g").attr("id","x_axis").call(xAxisData);
+    group.append("g").attr("id","y_axis").call(yAxisData);
+    d3.select("#x_axis").selectAll(".tick").selectAll("text").attr("fill","#000");
+    d3.select("#x_axis").selectAll("path").attr("stroke","#000");
+    d3.select("#y_axis").selectAll(".tick").selectAll("text").attr("fill","#000");
+    d3.select("#y_axis").selectAll("path").attr("stroke","#000");
     xAxisGroup.attr("transform", `translate(${0},${innerHeight})`);
     
     // x轴指示线
@@ -984,7 +979,6 @@ export default class InterDensityPlot extends Component {
   };
 
   callBackFile = (obj, type) => {
-    console.log(obj,type);
     if (type == obj) {
       this.sampleFn("default");
     } else {
@@ -1048,7 +1042,7 @@ export default class InterDensityPlot extends Component {
               downloadButton={this.downloadButton}
             />
             {/* 绘图 */}
-            <div id="container" style={{position:"relative"}}>
+            <div id="container" style={{position:"relative",display:"flex",justifyContent:"center"}}>
               <div id="mytips" 
               style={{width:"120px",background:"#fff",borderRadius:"2px",
               boxShadow:"0px 2px 4px 0px rgba(0, 0, 0, 0.3)",position:"absolute",
@@ -1066,7 +1060,7 @@ export default class InterDensityPlot extends Component {
               columns={columns}
               data={dataSource}
               submitState={submitState}
-              submitImg={this.submitImg}
+              submitImg={() => this.submitImg(true)}
               args={this.props.args}
               isModalTable={true}
               onCancel={() => this.selectChange(true, "tableVisible")}
