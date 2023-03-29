@@ -781,6 +781,7 @@ export default class InterDensityPlot extends Component {
       .join("rect")
       .attr("width", 25)
       .attr("height", 10)
+      .style("cursor","pointer")
       .attr("fill", (item) => item.color)
       .attr("opacity", alpha)
       .on("click", data => {
