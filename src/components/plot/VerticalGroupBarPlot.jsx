@@ -105,7 +105,7 @@ class VerticalGroupBarPlot extends Component {
       margin: {
         top: 60,
         right: 200,
-        bottom: 100,
+        bottom: 40,
         left: 120
       },
       plot_data: [],
@@ -211,15 +211,15 @@ class VerticalGroupBarPlot extends Component {
           d3.max(chart_columns, d => {
             return d.length;
           }) *
-            8 +
-          20;
+            10 +
+          60;
 
         legend_max_length2 =
           d3.max(groupArr, d => {
             return d.group.length;
           }) *
-            8 +
-          20;
+            10 +
+          30;
 
         const groupDetail1 = getGroupMethod(
           chart_columns.length,
@@ -230,7 +230,7 @@ class VerticalGroupBarPlot extends Component {
 
         const groupDetail2 = getGroupMethod(
           groupArr.length,
-          20,
+          10,
           legend_max_length2,
           legend_max_length2
         );
@@ -332,17 +332,17 @@ class VerticalGroupBarPlot extends Component {
         });
         this.setState(
           {
-            width: clientWidth * 0.85 + margin.right,
+            width: clientWidth * 0.75 + margin.right,
             height:
-              chart_columns.length + groupArr.length < 20
-                ? clientHeight * 0.95
+              chart_columns.length + groupArr.length < 30
+                ? clientHeight * 0.9
                 : margin.top +
                   margin.bottom +
                   (chart_columns.length <= 20
                     ? chart_columns.length * 15
                     : 20 * 15) +
                   30 +
-                  (groupArr.length <= 20 ? groupArr.length * 15 : 20 * 15) +
+                  (groupArr.length <= 10 ? groupArr.length * 15 : 10 * 15) +
                   10,
             groupDetail1: groupDetail1,
             groupDetail2: groupDetail2,
@@ -439,6 +439,7 @@ class VerticalGroupBarPlot extends Component {
       },
       () => {
         this.resizeChange("render");
+        this.saveArg();
       }
     );
   };
@@ -465,8 +466,10 @@ class VerticalGroupBarPlot extends Component {
     if (type == "xaxisParam") {
       d3.selectAll(".xAxis-text")
         .attr("fill", xaxisParam.x_text_color)
-        .attr("font-size", xaxisParam.x_text_size)
         .attr("font-family", xaxisParam.x_text_font);
+      if (name == "x_text_size" || "x_text_rotate") {
+        this.resizeChange();
+      }
       if (name == "x_text_rotate") {
         const value = xaxisParam.x_text_rotate;
         const element_constiner = d3
@@ -693,7 +696,6 @@ class VerticalGroupBarPlot extends Component {
             project_id: res.data.project_id
           },
           () => {
-            this.saveArg();
             this.dataProcessing(plot_data);
           }
         );
@@ -1223,6 +1225,22 @@ class VerticalGroupBarPlot extends Component {
         });
       }
     }
+
+    d3.select("#VerticalGroupBarPlot").attr(
+      "height",
+      d3.select(".xAxis-container").node().getBoundingClientRect().height +
+        margin.bottom +
+        60
+    );
+
+    d3.select(".xAxis-title-container").attr(
+      "transform",
+      `translate(${(width - margin.right) / 2 + margin.left / 2},${
+        d3.select(".xAxis-container").node().getBoundingClientRect().height +
+        margin.bottom +
+        40
+      })`
+    );
   };
 
   downloadButton = value => {
