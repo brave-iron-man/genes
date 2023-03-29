@@ -347,7 +347,7 @@ export default class InterDensityPlot extends Component {
             submitStatus:
               plot_data.length && plot_data[0].length !== 1 ? true : false
           };
-          showMsg&&message.success("绘图成功！");
+          showMsg && message.success("绘图成功！");
         } else {
           message.error(data.message);
         }
@@ -809,8 +809,9 @@ export default class InterDensityPlot extends Component {
           return item.color;
         });
       })
-      .attr("x", (d)=>{
-        return xScale(d3.max(chartData, (d) => d.xAxis)+1)
+      .attr("x", () => {
+        const val = xScale(d3.max(chartData, (d) => d.xAxis))+18
+        return val;
       })
       .attr("y",() => {
         keyNum += 1;
@@ -1212,8 +1213,10 @@ export default class InterDensityPlot extends Component {
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                 >
-                  {/* <RadioWordwrap
+                  <RadioWordwrap
                     value={log_scale}
+                    title={"数据有小于等于0值时数据处理取log10不生效"}
+                    tooltipStatus={true}
                     labelName="数据处理"
                     radioArr={logScale}
                     radioStyle={{
@@ -1226,7 +1229,7 @@ export default class InterDensityPlot extends Component {
                       marginRight: 10
                     }}
                     radioChange={value => this.selectChange(value, "log_scale")}
-                  /> */}
+                  />
                   <InputAddonComponent
                     inputValue={gridsize}
                     labelName="统计点数"
