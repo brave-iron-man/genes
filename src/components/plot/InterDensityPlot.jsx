@@ -685,7 +685,7 @@ export default class InterDensityPlot extends Component {
     const xScale = d3
       .scaleLinear()
       .domain([xDataMin,xDataMax])
-      .range([0, innerWidth]);
+      .range([0, innerWidth])
     // 普通y轴比例尺
     const yScale = d3
       .scaleLinear()
@@ -840,7 +840,7 @@ export default class InterDensityPlot extends Component {
     // 下横线
     group
       .append("g")
-      .attr("transform",`translate(${xScale(xDataMax)},0)`)
+      .attr("transform",`translate(${xScale(xDataMax)+0.5},0)`)
       .append("path")
       .attr("d",`M 0 0 L 0 ${yScale(0)}`)
       .attr("stroke","#000")
