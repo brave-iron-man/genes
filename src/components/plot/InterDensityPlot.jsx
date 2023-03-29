@@ -876,9 +876,11 @@ export default class InterDensityPlot extends Component {
     const xAxisGroup = group.append("g").attr("id","x_axis").call(xAxisData);
     group.append("g").attr("id","y_axis").call(yAxisData);
     d3.select("#x_axis").selectAll(".tick").selectAll("text").attr("fill","#000");
+    d3.select("#x_axis").selectAll(".tick").selectAll("text").attr("font-weight","bold");
     d3.select("#x_axis").selectAll("path").attr("stroke","#000");
     d3.select("#y_axis").selectAll(".tick").selectAll("text").attr("fill","#000");
     d3.select("#y_axis").selectAll("path").attr("stroke","#000");
+    d3.select("#y_axis").selectAll(".tick").selectAll("text").attr("font-weight",600);
     xAxisGroup.attr("transform", `translate(${0},${innerHeight})`);
     
     // x轴指示线
