@@ -67,8 +67,8 @@ const chartCarouselBegin = 1916;
 const chattCarouselEnd = 3355;
 const analyseCarouselEnd = 1930;
 
-let leftLoopCarousel = [];
-let rightLoopCarousel = [];
+// let leftLoopCarousel = [];
+// let rightLoopCarousel = [];
 
 class HomePage extends Component {
   constructor(props) {
@@ -76,10 +76,10 @@ class HomePage extends Component {
     this.state = {
       visible: false,
       productIndex: 0,
-      left: 0,
-      right: 0,
-      leftLoopCarousel,
-      rightLoopCarousel,
+      // left: 0,
+      // right: 0,
+      // leftLoopCarousel,
+      // rightLoopCarousel,
       scrollState: true,
       scrollIndex: 0,
       preScrollTop: 0,
@@ -137,31 +137,31 @@ class HomePage extends Component {
   }
 
   componentWillUnmount() {
-    clearInterval(timer);
-    clearInterval(timer2);
+    // clearInterval(timer);
+    // clearInterval(timer2);
     clearInterval(timer3);
-    $(".h-section-part2-plots-top").off();
-    $(".h-section-part2-plots-bottom").off();
+    // $(".h-section-part2-plots-top").off();
+    // $(".h-section-part2-plots-bottom").off();
     $(".h-section-part2-analyse ul li").off();
     window.removeEventListener("scroll", this.scrollChange);
   }
 
   // 鼠标事件
   mouseChange = () => {
-    $(".h-section-part2-plots-top")
-      .on("mouseenter", () => {
-        clearInterval(timer);
-      })
-      .on("mouseleave", () => {
-        this.leftLoopCarousel();
-      });
-    $(".h-section-part2-plots-bottom")
-      .on("mouseenter", () => {
-        clearInterval(timer2);
-      })
-      .on("mouseleave", () => {
-        this.rightLoopCarousel();
-      });
+    // $(".h-section-part2-plots-top")
+    //   .on("mouseenter", () => {
+    //     clearInterval(timer);
+    //   })
+    //   .on("mouseleave", () => {
+    //     this.leftLoopCarousel();
+    //   });
+    // $(".h-section-part2-plots-bottom")
+    //   .on("mouseenter", () => {
+    //     clearInterval(timer2);
+    //   })
+    //   .on("mouseleave", () => {
+    //     this.rightLoopCarousel();
+    //   });
 
     $(".h-section-part2-analyse ul li")
       .on("mouseenter", (e) => {
@@ -193,12 +193,22 @@ class HomePage extends Component {
   getData = () => {
     handleFetchGet(`https://genescloud.cn/web/doc/home_page/home.json`).then(
       (res) => {
+        let { hotList, latestList, ...other } = res.data.chart;
+        let slicesHotList = hotList.slice(0, 4);
+        hotList = hotList.concat(slicesHotList);
+        let slicesLatestList = latestList.slice(0, 4);
+        latestList = latestList.concat(slicesLatestList);
+        console.log(latestList);
         this.setState({
           cloudClassroom: res.data.cloudClassroom,
           footerList: res.data.footerList,
           copyrightTime: res.data.copyrightTime,
           analysis: res.data.analysis,
-          chart: res.data.chart
+          chart: {
+            ...other,
+            hotList,
+            latestList
+          }
         });
       }
     );
@@ -234,46 +244,47 @@ class HomePage extends Component {
   };
 
   // 云图汇轮播
-  leftLoopCarousel = () => {
-    let { left, chart } = this.state;
-    clearInterval(timer);
-    timer = setInterval(() => {
-      left += 1;
-      if (left > 354) {
-        left = 0;
-        let first = chart.hotList.splice(0, 1);
-        chart.hotList.push(...first);
-      }
-      this.setState({
-        left,
-        chart
-      });
-    }, 6);
-  };
-  rightLoopCarousel = () => {
-    let { right, chart } = this.state;
-
-    clearInterval(timer2);
-    timer2 = setInterval(() => {
-      right += 1;
-      if (right > 354) {
-        right = 0;
-        let first = chart.latestList.splice(4, 1);
-        chart.latestList.unshift(...first);
-      }
-      this.setState({
-        right,
-        chart
-      });
-    }, 6);
-  };
+  // leftLoopCarousel = () => {
+  // let { left, chart } = this.state;
+  // clearInterval(timer);
+  // timer = setInterval(() => {
+  //   left += 1;
+  //   if (left > 354) {
+  //     left = 0;
+  //     let first = chart.hotList.splice(0, 1);
+  //     chart.hotList.push(...first);
+  //   }
+  //   this.setState({
+  //     left,
+  //     chart
+  //   });
+  // }, 6);
+  // };
+  // rightLoopCarousel = () => {
+  // let { right, chart } = this.state;
+  // clearInterval(timer2);
+  // timer2 = setInterval(() => {
+  //   right += 1;
+  //   if (right > 354) {
+  //     right = 0;
+  //     let first = chart.latestList.splice(4, 1);
+  //     chart.latestList.unshift(...first);
+  //   }
+  //   this.setState({
+  //     right,
+  //     chart
+  //   });
+  // }, 6);
+  // };
 
   // 云图汇跳转
   gochart = (imgUrl) => {
     if (!imgUrl) return;
+    console.log(imgUrl);
     let lastSlashIndex = imgUrl.lastIndexOf("/");
     let lastDotIndex = imgUrl.lastIndexOf(".");
     let toolName = imgUrl.slice(lastSlashIndex, lastDotIndex);
+    console.log(toolName);
     history.push(`chart${toolName}`);
   };
 
@@ -312,22 +323,22 @@ class HomePage extends Component {
       clearInterval(timer3);
     }
 
-    if (
-      scrollState &&
-      computeDis > chartCarouselBegin &&
-      computeDis < chattCarouselEnd
-    ) {
-      scrollState = false;
-      this.leftLoopCarousel();
-      this.rightLoopCarousel();
-    } else if (
-      !scrollState &&
-      (computeDis < chartCarouselBegin || computeDis > chattCarouselEnd)
-    ) {
-      scrollState = true;
-      clearInterval(timer);
-      clearInterval(timer2);
-    }
+    // if (
+    //   scrollState &&
+    //   computeDis > chartCarouselBegin &&
+    //   computeDis < chattCarouselEnd
+    // ) {
+    //   scrollState = false;
+    //   this.leftLoopCarousel();
+    //   this.rightLoopCarousel();
+    // } else if (
+    //   !scrollState &&
+    //   (computeDis < chartCarouselBegin || computeDis > chattCarouselEnd)
+    // ) {
+    //   scrollState = true;
+    //   clearInterval(timer);
+    //   clearInterval(timer2);
+    // }
 
     this.setState({
       analyseState,
@@ -463,32 +474,19 @@ class HomePage extends Component {
             <div className="h-section-part2-subtitle">{chart.subtitle}</div>
             <div className="h-section-part2-plots">
               <div className="h-section-part2-plots-top">
-                <ul style={{ position: "relative", left: -left }}>
-                  {chart.hotList.map((item) => (
-                    <li key={item.img} onClick={() => this.gochart(item.img)}>
-                      <img
-                        src={item.img}
-                        style={{ display: "block", width: 330, height: 240 }}
-                      />
+                <ul>
+                  {chart.hotList.map((item, index) => (
+                    <li key={index} onClick={() => this.gochart(item.img)}>
+                      <img src={item.img} style={{ width: "100%" }} />
                     </li>
                   ))}
                 </ul>
               </div>
               <div className="h-section-part2-plots-bottom">
-                <ul
-                  style={{
-                    display: "flex",
-                    justifyContent: "end",
-                    position: "relative",
-                    right: -right
-                  }}
-                >
-                  {chart.latestList.map((item) => (
-                    <li key={item.img} onClick={() => this.gochart(item.img)}>
-                      <img
-                        src={item.img}
-                        style={{ display: "block", width: 330, height: 240 }}
-                      />
+                <ul>
+                  {chart.latestList.map((item, index) => (
+                    <li key={index} onClick={() => this.gochart(item.img)}>
+                      <img src={item.img} style={{ width: "100%" }} />
                     </li>
                   ))}
                 </ul>
