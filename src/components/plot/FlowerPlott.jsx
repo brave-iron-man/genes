@@ -203,6 +203,7 @@ export default class VariWidthBarplot extends Component {
 
   componentDidMount() {
     this.drawFlower();
+    $(window).bind("resize", this.resizeFn);
     //   const { state } = this.props.location;
     //   let storageState = sessionStorage.getItem("VariWidthBarplot");
     //   if (state && state.project_id) {
@@ -223,10 +224,9 @@ export default class VariWidthBarplot extends Component {
     //   }
   }
 
-  //   componentWillUnmount() {
-  //     clearTimeout(this.timer);
-  //     sessionStorage.removeItem("VariWidthBarplot");
-  //   }
+  componentWillUnmount() {
+    $(window).unbind("resize", this.resizeFn);
+  }
 
   //   // 示例接口
   //   sampleFn = (type) => {
@@ -365,8 +365,8 @@ export default class VariWidthBarplot extends Component {
   //flower绘图
   drawFlower = () => {
     let {
-      width,
-      height,
+      // width,
+      // height,
       main_title,
       main_title_size,
       main_title_color,
@@ -391,6 +391,10 @@ export default class VariWidthBarplot extends Component {
       show_number_label,
       show_center_label
     } = this.state;
+
+    let box = document.querySelector("#flower-container");
+    let width = box.clientWidth;
+    let height = box.clientHeight;
 
     if (!flower_data.length) return;
     let svg = d3
@@ -427,7 +431,7 @@ export default class VariWidthBarplot extends Component {
       .attr("fill", center_color)
       .attr("fill-opacity", opacity)
       .attr("stroke", center_color)
-      //   .attr("visibility", labelSelect[2].checked ? "visible" : "hidden")
+      .attr("visibility", labelSelect[2].checked ? "visible" : "hidden")
       .attr("stroke-opacity", 0.8);
 
     d3.select(".circle")
@@ -439,7 +443,7 @@ export default class VariWidthBarplot extends Component {
       .attr("font-size", center_size)
       .attr("font-family", center_family)
       .attr("fill", center_color1)
-      //   .attr("visibility", labelSelect[2].checked ? "visible" : "hidden")
+      .attr("visibility", labelSelect[2].checked ? "visible" : "hidden")
       .attr("text-anchor", "middle")
       .attr("dominant-baseline", "middle")
       .attr("dy", 2);
@@ -448,9 +452,12 @@ export default class VariWidthBarplot extends Component {
   };
 
   flowerUpdate = () => {
+    let box = document.querySelector("#flower-container");
+    let width = box.clientWidth;
+    let height = box.clientHeight;
     let {
-      width,
-      height,
+      // width,
+      // height,
       main_title,
       main_title_size,
       main_title_color,
@@ -728,7 +735,7 @@ export default class VariWidthBarplot extends Component {
       .attr("visibility", show_center_label ? "visible" : "hidden")
       .attr("dy", 3);
 
-    // -------------------
+    // -------------------------------------------------------
     // d3.select(".g-flower").attr(
     //   "transform",
     //   `translate(${width / 2}, ${height / 2 + 20})`
@@ -981,11 +988,10 @@ export default class VariWidthBarplot extends Component {
     this.setState(
       {
         opacity: value
+      },
+      () => {
+        this.flowerUpdate();
       }
-      //   ,
-      //   () => {
-      //     if (flower_data.length) this.flowerUpdate();
-      //   }
     );
   };
   // 下载
@@ -1053,11 +1059,10 @@ export default class VariWidthBarplot extends Component {
         this.setState(
           {
             [name]: "#" + hex
+          },
+          () => {
+            this.flowerUpdate();
           }
-          //   ,
-          //   () => {
-          //     this.drawVariwide();
-          //   }
         );
         $(el).colpickHide();
       }
@@ -1077,11 +1082,10 @@ export default class VariWidthBarplot extends Component {
         checkedArr,
         add_grid: checkedArr[0].checked,
         numberVisible: checkedArr[1].checked
+      },
+      () => {
+        this.flowerUpdate();
       }
-      //   ,
-      //   () => {
-      //     this.drawVariwide();
-      //   }
     );
   };
 
@@ -1094,7 +1098,7 @@ export default class VariWidthBarplot extends Component {
         [name]: value
       },
       () => {
-        // this.flowerUpdate();
+        this.flowerUpdate();
       }
     );
   };
@@ -1109,7 +1113,24 @@ export default class VariWidthBarplot extends Component {
     this.timer = setTimeout(() => {
       clearTimeout(this.timer);
       if (this.state.update) {
-        // this.drawVariwide();
+        this.flowerUpdate();
+      }
+      this.setState({
+        update: false
+      });
+    }, 1000);
+  };
+
+  // 窗口变化
+  resizeFn = () => {
+    this.setState({
+      update: true
+    });
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => {
+      clearTimeout(this.timer);
+      if (this.state.update) {
+        this.flowerUpdate();
       }
       this.setState({
         update: false

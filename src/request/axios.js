@@ -25,7 +25,7 @@ if (process.env.NODE_ENV === "development") {
 
 const instance = axios.create({
   baseURL,
-  headers: REQUEST_HEADERS,
+  headers: REQUEST_HEADERS
 });
 const cacheMap = new Map();
 const wrapperAdapter = (adapter) => (config) => {
@@ -89,12 +89,12 @@ instance.interceptors.response.use(
         storageDel("plot");
 
         history.push({
-          pathname: "/login",
+          pathname: "/login"
         });
       } else if (error.response.status === 500) {
       } else if (error.response.status === 404) {
         history.push({
-          pathname: "/sportContainer",
+          pathname: "/sportContainer"
         });
       }
       // 返回 response 里的错误信息
@@ -120,5 +120,5 @@ export default {
     return instance.delete(...options);
   },
   loginRedirect,
-  bindRedirect,
+  bindRedirect
 };

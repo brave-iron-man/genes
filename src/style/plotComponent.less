@@ -2084,9 +2084,13 @@
 
 // home联系侧边栏
 .h-modules-consult {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
   position: fixed;
-  right: 30px;
-  top: 60%;
+  right: 10px;
+  top: 70%;
   transform: translateY(-50%);
   width: 48px;
   background: #FFFFFF;
@@ -2101,7 +2105,7 @@
     border-radius: 18px;
     text-align: center;
     line-height: 36px;
-    margin: 6px 6px 14px;
+    margin: 6px;
     cursor: pointer;
     color: rgb(100, 100, 100);
   }
@@ -2109,6 +2113,7 @@
   .icon-customer_service-top {
     position: fixed;
     top: 105%;
+    right: 0;
     text-align: center;
     line-height: 48px;
     font-weight: bold;

@@ -6,6 +6,7 @@ import api from "../../fetch/fetch";
 import apiCloud from "../../fetch/cloudClass";
 import HomeNav from "../../components/home/HomeNav";
 import LeftFloatBox from "./../common/LeftFloatBox";
+import { HomeConsult } from "../common/plotCommon/PlotComponent";
 import {
   IconFontSymbol,
   IconFont
@@ -42,7 +43,7 @@ const tabArr = [
     class: "clb-render-three"
   }
 ];
-const DocList = props => {
+const DocList = (props) => {
   return (
     <Fragment>
       <div className="clbt-doc-icon clbt-doc-icon-container">
@@ -242,13 +243,13 @@ class CloudClassroom extends Component {
           });
         }
       })
-      .catch(err => {});
+      .catch((err) => {});
   };
 
   // 云文档
   showList = () => {
     handleFetchGet(api.show_doc)
-      .then(res => {
+      .then((res) => {
         let docArr = [...this.state.docArr];
         docArr[0].arr = res.data.plot_list;
         docArr[1].arr = res.data.analysis_list;
@@ -281,7 +282,7 @@ class CloudClassroom extends Component {
           });
         });
       })
-      .catch(err => {});
+      .catch((err) => {});
   };
 
   // 单个视频列表
@@ -302,7 +303,7 @@ class CloudClassroom extends Component {
           this.subjectsFn();
         }
       })
-      .catch(err => {
+      .catch((err) => {
         this.setState({
           [videoType[type].stateName]: false
         });
@@ -332,7 +333,7 @@ class CloudClassroom extends Component {
           "hot"
         );
       })
-      .catch(err => {
+      .catch((err) => {
         this.setState({
           subjectBool: false
         });
@@ -340,12 +341,12 @@ class CloudClassroom extends Component {
   };
 
   // 累加专题点击量
-  clicksFn = name => {
+  clicksFn = (name) => {
     handleFetchPostJson(apiCloud.clicks, {
       special_name: name
     })
-      .then(res => {})
-      .catch(err => {});
+      .then((res) => {})
+      .catch((err) => {});
   };
 
   // 去云文档
@@ -376,7 +377,7 @@ class CloudClassroom extends Component {
   };
 
   // 热门视频筛选、专题视频筛选
-  videoScreenFn = route => {
+  videoScreenFn = (route) => {
     if (!localStorage.getItem("token")) {
       message.error("你还没有登录，请先登录！");
       return;
@@ -412,7 +413,7 @@ class CloudClassroom extends Component {
             <Carousel autoplay>
               {/* <div className="cc-top-img cc-top-img-first"></div>
               <div className="cc-top-img cc-top-img-second"></div> */}
-              {banner_list.map(item => (
+              {banner_list.map((item) => (
                 <div
                   key={item.id}
                   className="cc-top-img"
@@ -579,10 +580,11 @@ class CloudClassroom extends Component {
             </div>
           </div>
         </div>
-        <LeftFloatBox
+        {/* <LeftFloatBox
           backTopScroll={backTop}
           boxStyle={{ right: 10, bottom: 250 }}
-        />
+        /> */}
+        <HomeConsult />
       </div>
     );
   }

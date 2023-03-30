@@ -39,29 +39,6 @@ const modulesList = [
   }
 ];
 
-const distributionArr = [
-  {
-    title: "云分析作业量",
-    num: 200000,
-    img: require("../image/analytical_operation.png")
-  },
-  {
-    title: "云图汇作业量",
-    num: 200000,
-    img: require("../image/drawing_operation.png")
-  },
-  {
-    title: "云学院观看量",
-    num: 200000,
-    img: require("../image/video_viewing.png")
-  },
-  {
-    title: "云平台访问量",
-    num: 200000,
-    img: require("../image/cloud_user.png")
-  }
-];
-
 const bottomDistance = 150;
 const chartCarouselBegin = 1916;
 const chattCarouselEnd = 3355;
@@ -120,6 +97,7 @@ class HomePage extends Component {
         latestList: []
       },
       cloudClassroom: {},
+      distributionArr: [],
       footerList: [],
       copyrightTime: ""
     };
@@ -131,6 +109,7 @@ class HomePage extends Component {
   componentDidMount() {
     this.getImageList();
     this.getData();
+    this.getStatistics();
     this.mouseChange();
     this.analyseCarousel();
     window.addEventListener("scroll", this.scrollChange);
@@ -189,29 +168,45 @@ class HomePage extends Component {
     });
   };
 
+  // banner跳转
+  goModule = (value) => {
+    history.push({
+      pathname: value
+    });
+  };
+
   // 获取数据
   getData = () => {
-    handleFetchGet(`https://genescloud.cn/web/doc/home_page/home.json`).then(
-      (res) => {
-        let { hotList, latestList, ...other } = res.data.chart;
-        let slicesHotList = hotList.slice(0, 4);
-        hotList = hotList.concat(slicesHotList);
-        let slicesLatestList = latestList.slice(0, 4);
-        latestList = latestList.concat(slicesLatestList);
-        console.log(latestList);
-        this.setState({
-          cloudClassroom: res.data.cloudClassroom,
-          footerList: res.data.footerList,
-          copyrightTime: res.data.copyrightTime,
-          analysis: res.data.analysis,
-          chart: {
-            ...other,
-            hotList,
-            latestList
-          }
-        });
-      }
-    );
+    handleFetchGet(
+      `https://gcloud-public.oss-cn-shanghai.aliyuncs.com/HomePage/home.json`
+    ).then((res) => {
+      console.log(res);
+      let { hotList, latestList, ...other } = res.data.chart;
+      let slicesHotList = hotList.slice(0, 4);
+      hotList = hotList.concat(slicesHotList);
+      let slicesLatestList = latestList.slice(0, 4);
+      latestList = latestList.concat(slicesLatestList);
+      this.setState({
+        cloudClassroom: res.data.cloudClassroom,
+        footerList: res.data.footerList,
+        copyrightTime: res.data.copyrightTime,
+        analysis: res.data.analysis,
+        chart: {
+          ...other,
+          hotList,
+          latestList
+        }
+      });
+    });
+  };
+  // 获取统计数量数据
+  getStatistics = () => {
+    handleFetchGet(`common/site_info`).then((res) => {
+      console.log(res.data);
+      this.setState({
+        distributionArr: res.data
+      });
+    });
   };
 
   // 云分析切换
@@ -363,7 +358,8 @@ class HomePage extends Component {
       cloudClassroom,
       footerList,
       bannerList,
-      copyrightTime
+      copyrightTime,
+      distributionArr
     } = this.state;
 
     return (
@@ -375,6 +371,7 @@ class HomePage extends Component {
             bannerList={bannerList}
             ref={this.carouselRef}
             carouselChange={this.carouselChange}
+            routeChange={this.goModule}
           />
           <div className="h-modules-box">
             <ul className="h-modules">
@@ -541,7 +538,8 @@ class HomePage extends Component {
                     <div className="h-section-usedata-box">
                       <div className="h-section-usedata-txt">{item.title}</div>
                       <div className="h-section-usedata-data">
-                        <span>{item.num}</span>个
+                        <span>{item.num}</span>
+                        <span> {item.unit}</span>
                       </div>
                     </div>
                   </li>
@@ -553,11 +551,20 @@ class HomePage extends Component {
                 <div className="section-part3-login-txt">
                   基因云免费提供100+款专业小工具，快来开启您的绘图之旅！
                 </div>
-                <Link to="/chart/ChartOverview">
-                  <Button className="section-part3-login-button">
-                    立即使用
-                  </Button>
-                </Link>
+                <div className={`${storageFn("token") ? "" : "hide"}`}>
+                  <Link to="/chart/ChartOverview">
+                    <Button className="section-part3-login-button">
+                      立即使用
+                    </Button>
+                  </Link>
+                </div>
+                <div className={`${storageFn("token") ? "hide" : ""}`}>
+                  <Link to="/login">
+                    <Button className="section-part3-login-button">
+                      立即登录
+                    </Button>
+                  </Link>
+                </div>
               </div>
             </div>
           </section>
@@ -647,7 +654,7 @@ class HomePage extends Component {
         </div>
 
         {/* 联系我们侧边栏 */}
-        <HomeConsult />
+        <HomeConsult consultBox={{ right: 10 }} />
       </div>
     );
   }

@@ -11,6 +11,7 @@ import { showPlotTool } from "../redux/actions/ShowPlotTool";
 import { bindActionCreators } from "redux";
 import { storageFn } from "../utils/utils";
 import LeftFloatBox from "./../components/common/LeftFloatBox";
+import { HomeConsult } from "../components/common/plotCommon/PlotComponent";
 import { handleFetchGet } from "../request/request";
 import "../style/colpick.less";
 import "jquery-colpick";
@@ -127,7 +128,7 @@ class ChartOverviewContainer extends Component {
         style={{ background: "rgba(245, 245, 245, 1)" }}
         className="chart-overview-wrap"
       >
-        <LeftFloatBox
+        {/* <LeftFloatBox
           backTopScroll={backTop}
           qrcode={floatState}
           telphone={floatState}
@@ -146,7 +147,13 @@ class ChartOverviewContainer extends Component {
             zIndex: 11,
             bottom: floatState ? 120 : 150
           }}
+        /> */}
+        <HomeConsult
+          consultBox={{ right: 0, zIndex: 11, top: floatState ? "80%" : "70%" }}
+          qrcode={floatState}
+          telphone={floatState}
         />
+
         <BackendNav props={this.props} type="chart" isShow={true} />
         <div className="left-nav-box">
           {plotData.length ? (

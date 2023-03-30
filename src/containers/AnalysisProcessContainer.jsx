@@ -1,5 +1,6 @@
 import React, { Component } from "react";
 import LeftFloatBox from "./../components/common/LeftFloatBox";
+import { HomeConsult } from "../components/common/plotCommon/PlotComponent";
 import BackendNav from "../components/common/BackendNav";
 import LeftNavBack from "../components/common/LeftNavBack";
 import AnalysisProcessRouter from "../routers/AnalysisProcessRouter";
@@ -59,7 +60,7 @@ class AnalysisProcessContainer extends Component {
         >
           <AnalysisProcessRouter />
         </div>
-        <LeftFloatBox
+        {/* <LeftFloatBox
           qrcode={true}
           telphone={true}
           backTop={true}
@@ -72,19 +73,24 @@ class AnalysisProcessContainer extends Component {
           fdTooltipStyle={{
             right: 44
           }}
+        /> */}
+        <HomeConsult
+          consultBox={{ right: 0, zIndex: 11, top: true ? "85%" : "70%" }}
+          qrcode={true}
+          telphone={true}
         />
       </div>
     );
   }
 }
 
-const mapStateToProps = state => {
+const mapStateToProps = (state) => {
   return {
     visible: state.modifyData.modify_data
   };
 };
 
-const mapDispatchToProps = dispatch => {
+const mapDispatchToProps = (dispatch) => {
   return {
     modifyModalAction: bindActionCreators(modifyModal, dispatch)
   };

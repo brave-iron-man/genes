@@ -4891,24 +4891,35 @@ class HomeConsult extends Component {
   };
   render() {
     const { scrollTop } = this.state;
+    const {
+      consultBox,
+      telphone,
+      qrcode,
+      feedback,
+      feedbackStyle,
+      qrcodeStyle,
+      telphoneStyle,
+      serviceBox
+    } = this.props;
     return (
-      <div className="h-modules-consult">
-        <Popover
-          placement="left"
-          style={{ paddingLeft: 0 }}
-          content={
-            <ul className="home-modules-consult-phone">
-              <li>
-                <div className="icon-phone-box">
-                  <IconFont icon="icon-telephone" style={{ fontSize: 22 }} />
-                </div>
-                <div className="consult-phone-box">
-                  联系电话
-                  <br />
-                  4009-202-898
-                </div>
-              </li>
-              {/* <li>
+      <div className="h-modules-consult" style={consultBox}>
+        <div className={`${telphone ? "hide" : ""}`} style={telphoneStyle}>
+          <Popover
+            placement="left"
+            style={{ paddingLeft: 0 }}
+            content={
+              <ul className="home-modules-consult-phone">
+                <li>
+                  <div className="icon-phone-box">
+                    <IconFont icon="icon-telephone" style={{ fontSize: 22 }} />
+                  </div>
+                  <div className="consult-phone-box">
+                    联系电话
+                    <br />
+                    4009-202-898
+                  </div>
+                </li>
+                {/* <li>
                 <div className="icon-phone-box">
                   <IconFont icon="icon-mailbox1" style={{ fontSize: 22 }} />
                 </div>
@@ -4918,52 +4929,57 @@ class HomeConsult extends Component {
                   gc_support@personalbio.cn
                 </div>
               </li> */}
-            </ul>
-          }
-        >
-          <div className="icon-customer_service-box">
-            <IconFont icon="icon-telephone" style={{ fontSize: 22 }} />
-          </div>
-        </Popover>
-        <Popover
-          placement="left"
-          style={{ height: 234 }}
-          content={
-            <div>
-              <div style={{ textAlign: "center" }}>派森诺基因云</div>
-              <img
-                src={require("../../../image/派森诺基因云公众号.jpg")}
-                style={{
-                  width: 90,
-                  height: 90,
-                  border: "1px solid #e1e1e1",
-                  marginTop: 3,
-                  padding: 2
-                }}
-              />
+              </ul>
+            }
+          >
+            <div className="icon-customer_service-box" style={serviceBox}>
+              <IconFont icon="icon-telephone" style={{ fontSize: 22 }} />
             </div>
-          }
-        >
-          <div className="icon-customer_service-box">
-            <IconFont icon="icon-genes_code" style={{ fontSize: 22 }} />
-          </div>
-        </Popover>
-        <Popover
-          placement="left"
-          style={{ height: 234 }}
-          content="信息反馈与建议"
-        >
-          <Link to="/backend/mailWrap/feedbackList">
-            <div
-              className={`${
-                storageFn("token") ? "icon-customer_service-box" : "hide"
-              }`}
-            >
-              <IconFont icon="icon-feedback" style={{ fontSize: 22 }} />
+          </Popover>
+        </div>
+        <div className={`${qrcode ? "hide" : ""}`} style={qrcodeStyle}>
+          <Popover
+            placement="left"
+            style={{ height: 234 }}
+            content={
+              <div>
+                <div style={{ textAlign: "center" }}>派森诺基因云</div>
+                <img
+                  src={require("../../../image/派森诺基因云公众号.jpg")}
+                  style={{
+                    width: 90,
+                    height: 90,
+                    border: "1px solid #e1e1e1",
+                    marginTop: 3,
+                    padding: 2
+                  }}
+                />
+              </div>
+            }
+          >
+            <div className="icon-customer_service-box" style={serviceBox}>
+              <IconFont icon="icon-genes_code" style={{ fontSize: 22 }} />
             </div>
-          </Link>
-        </Popover>
-
+          </Popover>
+        </div>
+        <div className={`${feedback ? " hide" : ""}`}>
+          <Popover
+            placement="left"
+            style={{ height: 234 }}
+            content="信息反馈与建议"
+          >
+            <Link to="/backend/mailWrap/feedbackList">
+              <div
+                className={`${
+                  storageFn("token") ? "icon-customer_service-box" : "hide"
+                }`}
+                style={feedbackStyle}
+              >
+                <IconFont icon="icon-feedback" style={{ fontSize: 22 }} />
+              </div>
+            </Link>
+          </Popover>
+        </div>
         <div className={`${scrollTop > 700 ? "" : " hide"}`}>
           <a href="#top">
             <div className="icon-customer_service-top">
