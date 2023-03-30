@@ -25,7 +25,7 @@ import InviteFriendsContainer from "./containers/InviteFriends";
 import Questionnaire from "./components/personalCenter/yunbei/Questionnaire";
 import "./style/base";
 import "./style/appendixPage";
-import store from "./redux/config/Store";
+import store from "@/redux/store";
 import { Provider } from "react-redux";
 import { baiduTongji } from "./utils/baiduStatistics";
 
@@ -60,7 +60,7 @@ class App extends Component {
     toolList: []
   };
   componentDidMount() {
-    history.listen((location) => {
+    history.listen(location => {
       if (
         process.env.NODE_ENV === "production" &&
         window.location.origin === "https://www.genescloud.cn"

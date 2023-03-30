@@ -1,0 +1,186 @@
+import React, { useEffect, memo, useState, useCallback } from "react";
+import { Link, NavLink } from "react-router-dom";
+import { Dropdown } from "antd";
+
+import { IconFont, IconFontSymbol } from "@component/common/IconFontComponent";
+import { UserMenuComponent } from "@component/common/plotCommon/PlotComponent";
+import SigninModal from "@component/personalCenter/yunbei/SigninModal";
+
+import { handleFetchGet, handleFetchPostJson } from "@/request/request";
+import { getLocalStorage, setLocalStorage } from "@util/commonMethod";
+import {
+  headerRouteList,
+  loginRegisterList,
+  inviteIcon,
+  marginRight5,
+  fontSize24
+} from "@util/commonData";
+import api from "@api/fetch";
+
+import "@style/headerNavBar.less";
+
+// HACK 用户信息这块逻辑后期改动时可按照最新的修改
+const HeaderNavBar = memo(props => {
+  let [background, setBackgroud] = useState(props.background);
+  let [menuVisible, setMenuVisible] = useState(
+    props.menuVisible === undefined ? true : props.menuVisible
+  );
+
+  // 定义签到弹框显隐
+  let [signinVisible, setSigninVisible] = useState(false);
+
+  // 设置用户信息
+  let [userInfo, setUserInfo] = useState(
+    getLocalStorage("user_info", true) || {}
+  );
+
+  // 获取用户token
+  let [token, setToken] = useState(getLocalStorage("token"));
+
+  // 签到弹框显隐事件
+  const setSignin = useCallback(() => {
+    setSigninVisible(!signinVisible);
+  }, [signinVisible]);
+
+  // 滚动事件
+  const scrollChange = () => {
+    let scrollTop = document.documentElement.scrollTop;
+    if (props.type === "home") {
+      setMenuVisible(scrollTop >= 450);
+    }
+    setBackgroud(scrollTop > 0 ? "white" : props.background);
+  };
+
+  // 签到回调
+  const signinCallback = useCallback(
+    user_yunbei => {
+      setUserInfo({
+        ...userInfo,
+        user_yunbei
+      });
+    },
+    [userInfo]
+  );
+
+  // TODO 信息通知因目前状态管理不合理暂时去掉 后期重构时再添加上
+  // 获取用户信息接口
+  const getUserInfo = () => {
+    handleFetchGet(api.userindex).then(({ data }) => {
+      if (data.code === 2000) {
+        setUserInfo(data);
+        // HACK 这块逻辑后期重构时需要重写
+        setLocalStorage("user_info", data);
+        setLocalStorage("role", data.role);
+        setLocalStorage("admin", data.is_admin);
+        setLocalStorage("userName", data.username);
+      }
+    });
+  };
+
+  useEffect(() => {
+    if (getLocalStorage("token") && !getLocalStorage("user_info")) {
+      getUserInfo();
+    }
+
+    if (props.type === "home" || props.type === "school") {
+      window.addEventListener("scroll", scrollChange);
+    }
+
+    return () => {
+      window.removeEventListener("scroll", scrollChange);
+    };
+  }, []);
+
+  /**
+   * @params {string} background white/black/transparent/bluelinear/transparentblue  the default value is transparent
+   */
+  const { width = 1200 } = props;
+
+  return (
+    <div className={`header-nav-bar header-nav-bar--${background}`}>
+      <div className="nav-bar-block" style={{ width }}>
+        <div className="bar-block-left">
+          <Link to="/" className="block-left-link">
+            <IconFont icon="icon-logo_white" iconClass="block-left-white" />
+          </Link>
+          <div
+            className={`block-left-module ${
+              menuVisible ? " " : " block-left-module--hidden"
+            }`}
+          >
+            {headerRouteList.map(item => (
+              <Link
+                to={item.route}
+                key={item.route}
+                className="left-module-link"
+              >
+                {item.title}
+              </Link>
+            ))}
+          </div>
+        </div>
+        <div className="bar-block-right">
+          {/* <div className="block-right-invite">
+            <Link to="/invite" className="right-invite-link">
+              <img
+                alt="邀请有礼"
+                src={inviteIcon}
+                className="after-invite-img"
+              />
+              邀请有礼
+            </Link>
+          </div> */}
+
+          {token ? (
+            <div className="block-right-after">
+              <div className="right-after-sign" onClick={setSignin}>
+                <IconFontSymbol
+                  icon="icon-sign_in"
+                  style={{ ...marginRight5, ...fontSize24 }}
+                />
+                签到
+              </div>
+              <Link to="" className="right-after-project">
+                <IconFont icon="icon-project" iconClass="after-project-icon" />
+                项目中心
+              </Link>
+              <Dropdown
+                placement={
+                  background === "black" ? "bottomLeft" : "bottomCenter"
+                }
+                className="header-nav-bar-dropdown"
+                overlay={<UserMenuComponent userInfo={userInfo} />}
+              >
+                <img
+                  alt="头像"
+                  src={props.avatar || userInfo.user_avatar}
+                  className="right-after-avatar"
+                />
+              </Dropdown>
+            </div>
+          ) : (
+            <div className="block-right-before">
+              {loginRegisterList.map(item => (
+                <NavLink
+                  to={item.route}
+                  key={item.route}
+                  className="right-before-link"
+                  activeClassName="right-before-link--active"
+                >
+                  {item.title}
+                </NavLink>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+      <SigninModal
+        visible={signinVisible}
+        handleCancel={setSignin}
+        callback={signinCallback}
+      />
+    </div>
+  );
+});
+
+export default HeaderNavBar;

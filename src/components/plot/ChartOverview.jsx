@@ -37,29 +37,24 @@ const routePrefix = "/chart/";
 class ChartOverview extends Component {
   state = {
     carouselIndex: 0,
-    total: 0,
-    data: [],
     bannerList: couldBannerList,
-    recentUseArr: [],
 
     searchValue: "",
-    inputCarouselList: [
-      "曼哈顿图",
-      "基因密度图",
-      "可变宽柱状图",
-      "UpSet图",
-      "交互热图柱状图"
-    ],
+    inputCarouselList: [],
     inputfocus: false,
 
     productValue: "全部",
     funClassValue: "全部",
     hotRecentValue: "count",
 
-    toolTypeArr,
-    productArr,
-    hotRecentArr,
+    toolTypeArr: JSON.parse(JSON.stringify(toolTypeArr)),
+    productArr: JSON.parse(JSON.stringify(productArr)),
+    hotRecentArr: JSON.parse(JSON.stringify(hotRecentArr)),
 
+    recentUseArr: [],
+
+    data: [],
+    total: 0,
     page: 1,
     pageSize: 20,
     scrollState: true
@@ -74,7 +69,6 @@ class ChartOverview extends Component {
     if (storageFn("token")) {
       this.recentUseList();
     }
-    this.inputCarouselChange();
     window.addEventListener("scroll", this.scrollChange);
   }
 
@@ -85,20 +79,30 @@ class ChartOverview extends Component {
 
   // 获取小工具数据
   getChart = (params, type) => {
-    handleFetchGet(`${api.dashboard}?${params}`).then((res) => {
+    let { data } = this.state;
+    handleFetchGet(`${api.dashboard}?${params}`).then(res => {
       if (res.data.code == 2000) {
-        let data = [];
+        let inputCarouselList = [];
         if (type === "pagination") {
-          data = this.state.data;
           data.push(...res.data.res);
         } else {
           data = res.data.res;
         }
-        this.setState({
-          data,
-          scrollState: true,
-          total: res.data.allNum
+        res.data.new_plots.forEach(item => {
+          inputCarouselList.push(item.plot_name);
         });
+
+        this.setState(
+          {
+            data,
+            inputCarouselList,
+            scrollState: true,
+            total: res.data.allNum
+          },
+          () => {
+            this.inputCarouselChange();
+          }
+        );
       }
     });
   };
@@ -127,7 +131,7 @@ class ChartOverview extends Component {
   // 点赞
   thumbsUpFn = (params, search, item, index) => {
     let { data } = this.state;
-    handleFetchPut(`${api.thumbs_up}?${search}`, params).then((res) => {
+    handleFetchPut(`${api.thumbs_up}?${search}`, params).then(res => {
       if (res.data.code === 2000) {
         let favor_state = item.favor_state;
         let favor_count = favor_state
@@ -170,7 +174,7 @@ class ChartOverview extends Component {
   };
 
   // banner预加载
-  preloadBanner = (arr) => {
+  preloadBanner = arr => {
     let count = 0;
     for (let i = 0; i < arr.length; i++) {
       let img = new Image();
@@ -234,6 +238,7 @@ class ChartOverview extends Component {
   // 最热、最近
   hotRecentFn = (index, type) => {
     let { hotRecentArr, hotRecentValue } = this.state;
+    currentScrollTop = 0;
     hotRecentValue = type;
     hotRecentArr.forEach((item, i) => {
       hotRecentArr[i].checked = index === i;
@@ -251,7 +256,7 @@ class ChartOverview extends Component {
   };
 
   // 还原图表/产品类型初始状态
-  toolTypeState = (arr) => {
+  toolTypeState = arr => {
     arr.forEach((item, index) => {
       arr[index].checked = !index;
     });
@@ -259,7 +264,7 @@ class ChartOverview extends Component {
   };
 
   // 搜索防抖事件
-  searchDebounce = debounceOther((args) => {
+  searchDebounce = debounceOther(args => {
     let { toolTypeArr, productArr } = this.state;
 
     this.setState({
@@ -273,7 +278,7 @@ class ChartOverview extends Component {
   });
 
   // input搜索
-  searchChange = (e) => {
+  searchChange = e => {
     if (e.type === "blur") {
       this.inputCarouselChange();
     } else {
@@ -296,7 +301,7 @@ class ChartOverview extends Component {
   searchBtnFn = debounceOther(() => {
     clearInterval(timer);
     let { inputCarouselList, carouselIndex, searchValue } = this.state;
-    let value = searchValue || inputCarouselList[carouselIndex];
+    let value = searchValue || inputCarouselList[carouselIndex].plot_name;
     if (!searchValue) {
       this.setState({
         searchValue: value
@@ -306,14 +311,14 @@ class ChartOverview extends Component {
   });
 
   // 去图表
-  goChart = (value) => {
+  goChart = value => {
     history.push({
       pathname: routePrefix + value
     });
   };
 
   // banner手动切换轮播
-  carouselChange = (type) => {
+  carouselChange = type => {
     this.carouselRef.current[type]();
   };
 
@@ -328,6 +333,7 @@ class ChartOverview extends Component {
   // input 轮播
   inputCarouselChange = () => {
     let { inputCarouselList, carouselIndex } = this.state;
+    clearInterval(timer);
     timer = setInterval(() => {
       if (carouselIndex >= inputCarouselList.length - 1) {
         carouselIndex = 0;
@@ -342,28 +348,20 @@ class ChartOverview extends Component {
 
   render() {
     const {
+      bannerList,
       carouselIndex,
       data,
-      recentUseArr,
       searchValue,
+      recentUseArr,
       toolTypeArr,
       productArr,
       hotRecentArr,
       productValue,
       funClassValue,
       hotRecentValue,
-      bannerList,
       inputCarouselList
     } = this.state;
     const { showPopup } = this.props.args;
-    let new_count = 0,
-      new_arr = [];
-    data.forEach((item, index) => {
-      if (item.is_new) {
-        new_arr.push(index);
-      }
-    });
-    new_count = new_arr.length;
 
     return (
       <div className="chart-overview">
@@ -394,7 +392,7 @@ class ChartOverview extends Component {
             <SecondScreenComponent
               arr={hotRecentArr}
               fn={this.hotRecentFn}
-              new_count={new_count}
+              new_count={inputCarouselList.length}
               screenUlBoxStyle={marginTop5}
             />
             <Dropdown overlay={this.menuBox} disabled={!recentUseArr.length}>

@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import BackendNav from "../components/common/BackendNav";
+import HeaderNavBar from "@/components/common/HeaderNavBar";
 import LeftNavBack from "../components/common/LeftNavBack";
 import LeftFloatBox from "./../components/common/LeftFloatBox";
 import BsaAnalysisProcessRouter from "../routers/BsaAnalysisProcessRouter";
@@ -71,7 +71,7 @@ class BsaAnalysisProcessContainer extends Component {
       <div className="backend-container analysisProcess-container">
         {/* 头部导航栏 */}
         <div className="backend-nav-wrap">
-          <BackendNav isShow={true} />
+          <HeaderNavBar background="black" width="100%" />
         </div>
         {/* 左侧导航栏 */}
         <div className="left-nav-box">

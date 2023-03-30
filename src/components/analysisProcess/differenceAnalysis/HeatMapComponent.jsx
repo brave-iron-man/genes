@@ -10,7 +10,7 @@ import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import { IconFont, IconFontSymbol } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import { heatMapComponent_data } from "../../../utils/collapseData";
 import { handleFetchPostJson } from "../../../request/request";
 import {

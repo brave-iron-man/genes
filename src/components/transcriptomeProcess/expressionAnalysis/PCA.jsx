@@ -13,7 +13,7 @@ import * as d3 from "d3";
 import $ from "jquery";
 import PubSub from "pubsub-js";
 import { history } from "./../../../App";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import ColorModalComponent from "../../common/plotCommon/ColorModalComponent";
 import { customPanelStyle, widthSum } from "../../../utils/utils";
 import { IconFont, IconFontSymbol } from "../../common/IconFontComponent";

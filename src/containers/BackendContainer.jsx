@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import BackendNav from "../components/common/BackendNav";
+import HeaderNavBar from "@/components/common/HeaderNavBar";
 import LeftNavBack from "../components/common/LeftNavBack";
 import UploadAvator from "../components/common/UploadAvator";
 import OwnNotification from "../components/common/OwnNotification";
@@ -68,7 +68,10 @@ class BackendContainer extends Component {
           : val.sign_count,
       money: val.user_yunbei !== undefined ? val.user_yunbei : val.user_yb,
       level: val.user_level,
-      avatar: (val.user_avatar ? val.user_avatar : val.avatar) + "?random=" + new Date().toUTCString(),
+      avatar:
+        (val.user_avatar ? val.user_avatar : val.avatar) +
+        "?random=" +
+        new Date().toUTCString(),
       start: true
     });
   };
@@ -112,10 +115,10 @@ class BackendContainer extends Component {
       <div className="backend-container">
         {/* 头部导航栏 */}
         <div className="backend-nav-wrap">
-          <BackendNav
-            userInfo={{ ...this.state, type: 1 }}
-            setUser={this.setUser}
-            isShow={true}
+          <HeaderNavBar
+            width="100%"
+            background="black"
+            avatar={this.state.avatar}
           />
         </div>
         {/* 左侧导航栏 */}

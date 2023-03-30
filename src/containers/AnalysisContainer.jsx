@@ -1,6 +1,6 @@
 import React, { Component } from "react";
-import BackendNav from "../components/common/BackendNav";
 import LeftNavBack from "../components/common/LeftNavBack";
+import HeaderNavBar from "@component/common/HeaderNavBar";
 import AnalysisRouter from "../routers/AnalysisRouter";
 import { handleFetchGet } from "../request/request";
 import { AnalysisRoutes } from "../utils/routes-config.js";
@@ -41,7 +41,7 @@ class AnalysisContainer extends Component {
       <div className="backend-container">
         {/* 头部导航栏 */}
         <div className="backend-nav-wrap">
-          <BackendNav isShow={true} />
+          <HeaderNavBar background="black" width="100%" />
         </div>
         {/* 左侧导航栏 */}
         <div className="left-nav-box">

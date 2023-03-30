@@ -1,6 +1,6 @@
 import React, { Component } from "react";
 import { message, Spin } from "antd";
-import HomeNav from "../../components/home/HomeNav";
+import HeaderNavBar from "@component/common/HeaderNavBar";
 import LeftFloatBox from "./../common/LeftFloatBox";
 import {
   SingleVideo,
@@ -10,7 +10,7 @@ import {
   VideoSearchComponent
 } from "../common/VideosComponent";
 import api from "../../fetch/cloudClass";
-import {handleFetchGet,  handleFetchPostJson } from "../../request/request";
+import { handleFetchGet, handleFetchPostJson } from "../../request/request";
 import "../../style/videoScreen";
 
 // 筛选事件
@@ -78,7 +78,7 @@ export default class VideoScreen extends Component {
       {
         value: "真核有参转录组分析",
         checked: false
-      },
+      }
     ],
     courseTitle: "课程类型",
     courseArr: [
@@ -163,28 +163,26 @@ export default class VideoScreen extends Component {
     clearTimeout(this.timer);
   }
 
-   // 产品列表
-   productList = () => {
+  // 产品列表
+  productList = () => {
     handleFetchGet(api.product_list)
       .then(res => {
         let arr = [
           {
             value: "全部",
-            checked: true 
-           }
+            checked: true
+          }
         ];
         if (res.data.code === 2000) {
           res.data.product_list.forEach(item => {
-            arr.push(
-              {
-               value: item,
-               checked: false 
-              }
-            )
-          })
+            arr.push({
+              value: item,
+              checked: false
+            });
+          });
           this.setState({
             productArr: arr
-          })
+          });
         }
       })
       .catch(err => {});
@@ -253,13 +251,8 @@ export default class VideoScreen extends Component {
 
   // 二级筛选条件事件
   secondScreenFn = index => {
-    const {
-      secondScreenArr,
-      productArr,
-      courseArr,
-      chargeArr,
-      searchValue
-    } = this.state;
+    const { secondScreenArr, productArr, courseArr, chargeArr, searchValue } =
+      this.state;
     secondScreenArr.forEach((item, i) => {
       secondScreenArr[i].checked = false;
     });
@@ -282,13 +275,8 @@ export default class VideoScreen extends Component {
 
   // 分页
   paginationChange = (page, pageSize) => {
-    let {
-      searchValue,
-      secondScreenArr,
-      productArr,
-      courseArr,
-      chargeArr
-    } = this.state;
+    let { searchValue, secondScreenArr, productArr, courseArr, chargeArr } =
+      this.state;
     this.setState({
       page
     });
@@ -322,7 +310,7 @@ export default class VideoScreen extends Component {
     return (
       <div className="video-screen-container">
         {/* 导航栏 */}
-        <HomeNav class="class-home" isClassroom={true} isColor={true} />
+        <HeaderNavBar background="white" />
         {/* 内容区 */}
         <div className="vs-container-main">
           {/* 搜索 */}

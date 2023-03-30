@@ -1,7 +1,7 @@
 import React, { Component } from "react";
 import { Tabs, message, Tooltip } from "antd";
 import Zmage from "react-zmage";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import { IconFont } from "../../common/IconFontComponent";
 import { exonDEXSeq_data } from "../../../utils/collapseData";
 import TableComponent from "../../common/analysisCommon/TableComponent";

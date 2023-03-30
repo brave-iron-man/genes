@@ -5,7 +5,7 @@ import React, { Component } from "react";
 import { Tabs, Icon, Collapse, message, Dropdown, Menu, Input } from "antd";
 import ExportJsonExcel from "js-export-excel";
 import { history } from "./../../../App";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import { IconFont } from "../../common/IconFontComponent";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";

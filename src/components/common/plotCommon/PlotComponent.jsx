@@ -1,4 +1,12 @@
-import React, { Component, useState, useEffect, createRef, memo } from "react";
+import React, {
+  Component,
+  useState,
+  useEffect,
+  createRef,
+  memo,
+  useMemo,
+  useCallback
+} from "react";
 import {
   Menu,
   Icon,
@@ -21,7 +29,7 @@ import {
 } from "antd";
 import { Link } from "react-router-dom";
 import $ from "jquery";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import { handleFetchPostJson, handleFetchGet } from "../../../request/request";
 import {
   storageFn,
@@ -42,13 +50,16 @@ import {
   font_list,
   font_list_image,
   fontsize_list,
-  rotate_common_list
+  rotate_common_list,
+  userLevelImg,
+  personCenterList
 } from "../../../utils/commonData";
 import YunbeiCountContainer from "./YunbeiCountContainer";
+import { history } from "@/App";
+import { clearLocalStorage, removeLocalStorage } from "@util/commonMethod";
 import "../../../style/plotComponent";
 
 const { Option, OptGroup } = Select;
-const { TabPane } = Tabs;
 
 const CheckboxGroup = Checkbox.Group;
 
@@ -4728,7 +4739,6 @@ class ChartOverDropdown extends Component {
 }
 
 // 云图汇banner轮播
-
 let CloudBannerCarousel = React.forwardRef((props, ref) => {
   const {
     bannerList = [],
@@ -4771,6 +4781,75 @@ CloudBannerCarousel = memo(CloudBannerCarousel, (prevProps, nextProps) => {
   let nextValue = JSON.stringify(nextProps.bannerList);
   return preValue === nextValue;
 });
+
+// 用户信息下拉菜单
+const UserMenuComponent = memo(
+  props => {
+    const menuChange = (type, route) => {
+      history.push(route);
+      if (type === "login") {
+        removeLocalStorage("token");
+        removeLocalStorage("user_info");
+      }
+    };
+
+    const { userInfo = {} } = props;
+    // 判断是否是技术支持与管理员
+    const isMange = useMemo(
+      () => userInfo.role === "support" || userInfo.is_admin,
+      [userInfo]
+    );
+
+    return (
+      <Menu className="user-menu-component">
+        <Menu.Item className="menu-component-item">
+          <div className="component-item-info">
+            <span className="item-info-title">{userInfo.username}</span>
+            <span className="item-info-level">
+              <img
+                alt="用户等级"
+                src={userLevelImg}
+                className="info-level-img"
+              />
+              {userInfo.user_level}
+            </span>
+          </div>
+          <div className="component-item-property">
+            <span className="item-property-title">云贝：</span>
+            <span className="item-property-count">{userInfo.user_yunbei}</span>
+          </div>
+        </Menu.Item>
+        {personCenterList.map(item => (
+          <Menu.Item
+            key={item.title}
+            className="component-item-module"
+            onClick={() =>
+              menuChange(
+                item.type,
+                item.type === "video"
+                  ? isMange
+                    ? item.route
+                    : item.routeHistory
+                  : item.route
+              )
+            }
+          >
+            <span className="item-module-left">
+              <IconFont icon={item.icon} iconClass="item-module-icon" />
+              {item.title}
+            </span>
+            {/* TODO 后期重构加上反馈列表的新消息个数 */}
+          </Menu.Item>
+        ))}
+      </Menu>
+    );
+  },
+  (prevProps, nextProps) => {
+    let prevV = JSON.stringify(prevProps.userInfo);
+    let nextV = JSON.stringify(nextProps.userInfo);
+    return prevV === nextV;
+  }
+);
 
 export {
   MultiCheckedIconOtherComponent,
@@ -4831,5 +4910,6 @@ export {
   InputAddComponent,
   BlankComponent,
   ChartOverDropdown,
-  CloudBannerCarousel
+  CloudBannerCarousel,
+  UserMenuComponent
 };

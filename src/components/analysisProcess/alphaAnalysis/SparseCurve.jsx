@@ -26,7 +26,7 @@ import {
   getOldMethod,
   getCategoryMethod
 } from "../../../utils/tableMethods";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import { sparseCurve_data } from "../../../utils/collapseData";
 import { handleFetchPostJson } from "../../../request/request";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";

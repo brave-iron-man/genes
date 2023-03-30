@@ -10,7 +10,7 @@ import { customPanelStyle, recordMsgSuccess } from "../../../utils/utils";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import AnalysisSetComponent from "../../common/AnalysisSetComponent";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import Zmage from "react-zmage";
 import { UPGMA_data } from "../../../utils/collapseData";
 import {

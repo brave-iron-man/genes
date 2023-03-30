@@ -1,11 +1,9 @@
 import React, { Component, Fragment } from "react";
 import { Tabs, Icon, message, Carousel } from "antd";
-import $ from "jquery";
 import { history } from "../../App";
 import api from "../../fetch/fetch";
 import apiCloud from "../../fetch/cloudClass";
-import HomeNav from "../../components/home/HomeNav";
-import LeftFloatBox from "./../common/LeftFloatBox";
+import HeaderNavBar from "@component/common/HeaderNavBar";
 import {
   IconFontSymbol,
   IconFont
@@ -144,9 +142,7 @@ class CloudClassroom extends Component {
       recentBool: true,
       subjectBool: true,
       hotBool: true,
-      sortTab: 0,
-      isWhite: true,
-      backTop: false
+      sortTab: 0
     };
   }
 
@@ -197,25 +193,6 @@ class CloudClassroom extends Component {
   ];
   componentDidMount() {
     this.carmap();
-    let backTop = false;
-    let isWhite = true;
-    $(window).scroll(() => {
-      var scroH = $(document).scrollTop();
-      if (scroH > 393) {
-        isWhite = false;
-      } else {
-        isWhite = true;
-      }
-      if (scroH >= 650) {
-        backTop = true;
-      } else {
-        backTop = false;
-      }
-      this.setState({
-        isWhite,
-        backTop
-      });
-    });
     const { hash } = this.props.location;
     this.showList();
     this.videoListFn(
@@ -400,18 +377,14 @@ class CloudClassroom extends Component {
       subjectBool,
       hotBool,
       activeKey,
-      isWhite,
-      banner_list,
-      backTop
+      banner_list
     } = this.state;
     return (
       <div className="cloud-classroom-container">
-        <HomeNav class=" class-home" isClassroom={true} isWhite={isWhite} />
+        <HeaderNavBar type="school" background="transparent" width={1400} />
         <div className="cloud-classroom">
           <div className="cloud-classroom-top">
             <Carousel autoplay>
-              {/* <div className="cc-top-img cc-top-img-first"></div>
-              <div className="cc-top-img cc-top-img-second"></div> */}
               {banner_list.map(item => (
                 <div
                   key={item.id}
@@ -579,10 +552,6 @@ class CloudClassroom extends Component {
             </div>
           </div>
         </div>
-        <LeftFloatBox
-          backTopScroll={backTop}
-          boxStyle={{ right: 10, bottom: 250 }}
-        />
       </div>
     );
   }

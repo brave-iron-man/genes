@@ -24,7 +24,7 @@ import {
   recordMsgSuccess
 } from "../../../utils/utils";
 import { IconFont } from "../../common/IconFontComponent";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import {
   checkBoxChangeMethod,
   searchMethod,

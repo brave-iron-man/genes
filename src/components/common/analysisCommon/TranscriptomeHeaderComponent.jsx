@@ -1,7 +1,7 @@
 import React from "react";
 import { Button, message, Popover } from "antd";
 import { IconFont } from "../IconFontComponent";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import ListenTaskComponet from "../../common/ListenTaskComponent";
 import "../../../style/headerComponent";
 

@@ -12,6 +12,36 @@ import "../../../style/sourceMaterial";
 const { Option } = Select;
 const { confirm } = Modal;
 
+const selectList = [
+  {
+    type: "index",
+    title: "PC首页单图"
+  },
+  {
+    type: "mobile",
+    title: "小程序首页轮播"
+  },
+  {
+    type: "plot",
+    title: "云图汇轮播"
+  },
+  {
+    type: "college",
+    title: "云学院轮播"
+  },
+  {
+    type: "analysis",
+    title: "云分析轮播"
+  },
+  {
+    type: "PC_plot_hot",
+    title: "PC首页云图汇最热"
+  },
+  {
+    type: "PC_plot_new",
+    title: "PC首页云图汇最新"
+  }
+];
 class SourceMaterial extends React.Component {
   constructor(props) {
     super(props);
@@ -140,11 +170,11 @@ class SourceMaterial extends React.Component {
               style={{ width: 240 }}
               onChange={this.handleChange}
             >
-              <Option value="index">PC首页单图</Option>
-              <Option value="mobile">小程序首页轮播</Option>
-              <Option value="plot">云图汇轮播</Option>
-              <Option value="college">云学院轮播</Option>
-              <Option value="analysis">云分析轮播</Option>
+              {selectList.map(item => (
+                <Option key={item.type} value={item.type}>
+                  {item.title}
+                </Option>
+              ))}
             </Select>
           </div>
         </div>

@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import BackendNav from "../components/common/BackendNav";
+import HeaderNavBar from "@/components/common/HeaderNavBar";
 import LeftNavChart from "../components/common/LeftNavChart";
 import CloudFile from "../components/common/CloudFile";
 import Loginpopup from "../components/common/Loginpopup";
@@ -7,7 +7,7 @@ import { asyncComponent } from "../components/AsyncComponent";
 import ChartRouter from "../routers/ChartRouter";
 import { methodsContext } from "./methodsContext";
 import { connect } from "react-redux";
-import { showPlotTool } from "../redux/actions/ShowPlotTool";
+import { showPlotTool } from "@redux/actions";
 import { bindActionCreators } from "redux";
 import { storageFn } from "../utils/utils";
 import LeftFloatBox from "./../components/common/LeftFloatBox";
@@ -34,21 +34,23 @@ class ChartOverviewContainer extends Component {
   }
 
   componentDidMount() {
+    console.log(this);
+
     this.getAllChart();
-    this.props.history.listen((route) => {
+    this.props.history.listen(route => {
       this.floatReload(route.pathname);
     });
     this.floatReload(location.pathname);
   }
 
-  floatReload = (pathname) => {
+  floatReload = pathname => {
     this.setState({
       floatState: pathname === "/chart/ChartOverview" ? false : true
     });
   };
 
   getAllChart = () => {
-    handleFetchGet("/plottool/plottool_overview").then((res) => {
+    handleFetchGet("/plottool/plottool_overview").then(res => {
       if (res.data.code == 2000) {
         this.setState({
           plotData: res.data.plottools
@@ -61,7 +63,7 @@ class ChartOverviewContainer extends Component {
             )
           }
         ];
-        res.data.plottools.forEach((item) => {
+        res.data.plottools.forEach(item => {
           menuData.push({
             ...item,
             path: `/chart/${item.plot_en_name}`,
@@ -85,7 +87,7 @@ class ChartOverviewContainer extends Component {
   };
 
   // 显示隐藏弹出框
-  showPopupFn = (index) => {
+  showPopupFn = index => {
     this.setState({
       visibleState: index ? true : false
     });
@@ -147,7 +149,7 @@ class ChartOverviewContainer extends Component {
             bottom: floatState ? 120 : 150
           }}
         />
-        <BackendNav props={this.props} type="chart" isShow={true} />
+        <HeaderNavBar background="black" width="100%" />
         <div className="left-nav-box">
           {plotData.length ? (
             <LeftNavChart props={this.props} data={plotData} />
@@ -180,13 +182,13 @@ class ChartOverviewContainer extends Component {
   }
 }
 
-const mapStateToProps = (state) => {
+const mapStateToProps = state => {
   return {
     data: state.menuData.data || []
   };
 };
 
-const mapDispatchToProps = (dispatch) => {
+const mapDispatchToProps = dispatch => {
   return {
     showPlotToolAction: bindActionCreators(showPlotTool, dispatch)
   };

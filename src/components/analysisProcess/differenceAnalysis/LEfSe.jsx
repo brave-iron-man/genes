@@ -24,7 +24,7 @@ import {
   removeColPickMethod
 } from "../../../utils/tableMethods";
 import { SelectComponent } from "../../common/analysisCommon/FormComponent";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import Zmage from "react-zmage";
 import { LEfSe_data } from "../../../utils/collapseData";
 import { handleFetchPostJson } from "../../../request/request";

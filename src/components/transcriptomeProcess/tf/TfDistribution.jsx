@@ -4,7 +4,7 @@ import $ from "jquery";
 import Highcharts from "highcharts";
 import Highcharts3D from "highcharts/highcharts-3d";
 import Exporting from "highcharts/modules/exporting";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import { tfDistribution_data } from "../../../utils/collapseData";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle, downloadImg } from "../../../utils/utils";

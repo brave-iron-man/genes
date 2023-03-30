@@ -10,7 +10,7 @@ import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import AnalysisSetComponent from "../../common/AnalysisSetComponent";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import {
   customPanelStyle,
   downloadImg,

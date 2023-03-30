@@ -44,6 +44,7 @@ class SigninModal extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      taskChange: false,
       next_page: 1,
       yunbei_data: [
         { day: "一", count: "+5", type: "" },
@@ -80,50 +81,65 @@ class SigninModal extends Component {
     };
   }
 
-  componentWillReceiveProps(...props) {
-    if (props[0].visible) {
-      const yunbei_data = this.state.yunbei_data;
-      handleFetchGet("membership/signin/")
-        .then(res => {
-          if (res.data.message) {
-            message.error(res.data.message);
-          } else {
-            const sign_data = res.data;
-            const continue_days =
-              sign_data.continue_days % 7 != 0
-                ? sign_data.continue_days % 7
-                : 7;
-            if (sign_data.signed_today == false) {
-              message.success("签到成功");
-            }
-            yunbei_data.forEach((item, index) => {
-              if (index <= continue_days - 1) {
-                item.type = "old";
-              } else {
-                if (
-                  item.count == "+15" ||
-                  item.count == "+25" ||
-                  item.count == "+10"
-                ) {
-                  item.type = "red";
-                }
-              }
-            });
-
-            this.setState({
-              yunbei_data: yunbei_data,
-              sign_data: sign_data
-            });
-            this.getTasks(1);
-          }
-        })
-        .catch(err => {
-          message.error(err);
-        });
+  // TODO 后期重构项目的时候加个判断-token有效期内只能调用一次签到接口（目前本地用户信息管理比较乱）
+  shouldComponentUpdate(nextProps, nextState) {
+    let visible = nextProps.visible;
+    if (visible !== this.props.visible) {
+      // 打开与关于弹框
+      if (visible) {
+        this.signin();
+      }
+      return true;
+    } else if (visible && nextState.taskChange !== this.state.taskChange) {
+      return true;
     }
+    return false;
   }
 
-  getTasks = page => {
+  // 签到
+  signin = () => {
+    const yunbei_data = this.state.yunbei_data;
+    handleFetchGet("membership/signin/")
+      .then(res => {
+        if (res.data.message) {
+          message.error(res.data.message);
+        } else {
+          const sign_data = res.data;
+          const continue_days =
+            sign_data.continue_days % 7 != 0 ? sign_data.continue_days % 7 : 7;
+          if (sign_data.signed_today == false) {
+            message.success("签到成功");
+          }
+          yunbei_data.forEach((item, index) => {
+            if (index <= continue_days - 1) {
+              item.type = "old";
+            } else {
+              if (
+                item.count == "+15" ||
+                item.count == "+25" ||
+                item.count == "+10"
+              ) {
+                item.type = "red";
+              }
+            }
+          });
+
+          this.setState({
+            yunbei_data: yunbei_data,
+            sign_data: sign_data
+          });
+          this.getTasks(1, !this.state.taskChange);
+          if (!res.data.signed_today) {
+            this.props.callback(res.data.total);
+          }
+        }
+      })
+      .catch(err => {
+        message.error(err);
+      });
+  };
+
+  getTasks = (page, taskChange = false) => {
     handleFetchGet(`membership/quests/${page}`).then(res => {
       const tasks = res.data.tasks,
         next_page = res.data.next_page;
@@ -137,6 +153,7 @@ class SigninModal extends Component {
         });
       });
       this.setState({
+        taskChange,
         tasks: tasks,
         next_page: next_page
       });
@@ -144,7 +161,8 @@ class SigninModal extends Component {
   };
 
   getTask = () => {
-    this.getTasks(this.state.next_page);
+    let { next_page, taskChange } = this.state;
+    this.getTasks(next_page, !taskChange);
   };
 
   toTask = (value, finished) => {
@@ -153,6 +171,7 @@ class SigninModal extends Component {
     } else {
       this.props.handleCancel();
     }
+
     if (value !== "icon-invite") {
       if (value == "icon-questionnaire") {
         window.open(window.location.origin + "/questionnaire");

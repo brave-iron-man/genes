@@ -34,7 +34,7 @@ import {
   coloArr,
   SelectIconColumnComponent
 } from "../../common/analysisCommon/FormComponent";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import { correlation_data } from "../../../utils/collapseData";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import { handleFetchPostJson } from "../../../request/request";
@@ -2012,14 +2012,8 @@ class Correlation extends Component {
   };
 
   storageButton = () => {
-    const {
-      project_id,
-      recordValue,
-      height,
-      width,
-      toBottom,
-      toRight
-    } = this.state;
+    const { project_id, recordValue, height, width, toBottom, toRight } =
+      this.state;
     const svg = document.querySelector("#heatmap_chart");
     if (svg == null) {
       message.info("存入报告失败");

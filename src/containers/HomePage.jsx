@@ -6,6 +6,7 @@ import {
   IconFontSymbol
 } from "../components/common/IconFontComponent";
 import HomeNav from "../components/home/HomeNav";
+import HeaderNavBar from "@component/common/HeaderNavBar";
 import { homeScreen } from "../utils/utils";
 import $ from "jquery";
 import "../style/home";
@@ -155,17 +156,17 @@ class HomePage extends Component {
   }
 
   // 去图表总览
-  goChart = (value) => {
+  goChart = value => {
     history.push(routeObj[value]);
   };
 
   //按钮可以显示hover效果
-  afterChange = (index) => {
+  afterChange = index => {
     $(".carousel0, .carousel1,.carousel2").css("z-index", "1");
     $(".carousel" + index).css("z-index", "99");
   };
 
-  buttonClick = (route) => {
+  buttonClick = route => {
     history.push(route);
   };
 
@@ -173,7 +174,12 @@ class HomePage extends Component {
     return (
       <div className="home">
         {/* 头部导航栏 */}
-        <header className="h-header-box"></header>
+        <HeaderNavBar
+          type="home"
+          width={1400}
+          menuVisible={false}
+          background="transparentblue"
+        />
         <section className="h-section-part1">
           <div className="h-carousel-box">
             <Carousel autoplay effect="fade" className="h-carousel">
@@ -288,7 +294,7 @@ class HomePage extends Component {
           </div>
           <div className="h-section-part2-analyse">
             <ul>
-              {productList.map((item) => (
+              {productList.map(item => (
                 <li>{item}</li> //默认选中第一个 还没做
               ))}
             </ul>

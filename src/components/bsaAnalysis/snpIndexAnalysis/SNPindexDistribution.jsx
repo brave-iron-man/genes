@@ -21,7 +21,7 @@ import {
   deepcopy
 } from "../../../utils/tableMethods";
 import api from "../../../fetch/bsaAnalysisApi";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import SortContainerChecked from "../../common/analysisCommon/SortContainerChecked";
 import arrayMove from "array-move";
 import Zmage from "react-zmage";

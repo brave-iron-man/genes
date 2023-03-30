@@ -33,7 +33,7 @@ import {
 import { handleFetchPostJson } from "../../../request/request";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import {
   StorageReport,
   storageRequest

@@ -1,7 +1,7 @@
 import React, { Component } from "react";
 import { Link } from "react-router-dom";
 import { Tabs, Collapse, Icon, message } from "antd";
-import HomeNav from "../../components/home/HomeNav";
+import HeaderNavBar from "@component/common/HeaderNavBar";
 import { IconFont } from "../common/IconFontComponent";
 import { history } from "../../App";
 import api from "../../fetch/cloudClass";
@@ -230,7 +230,7 @@ class CourseDetails extends Component {
     } = this.state;
     return (
       <div className="course-details">
-        <HomeNav class="class-home" isClassroom={true} isColor={true} />
+        <HeaderNavBar background="white" />
         <div className="course-details-wrap">
           <div className="cd-wrap-header">
             <div className="cdw-header-properity">

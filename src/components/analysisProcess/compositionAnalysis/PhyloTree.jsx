@@ -10,7 +10,7 @@ import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import AnalysisSetComponent from "../../common/AnalysisSetComponent";
 import SelectedIcon from "../../common/analysisCommon/SelectedIconComponent";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import { history } from "../../../App";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle, recordMsgSuccess } from "../../../utils/utils";

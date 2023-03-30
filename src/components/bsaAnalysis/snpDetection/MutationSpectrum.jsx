@@ -22,7 +22,7 @@ import { SliderChartInputComponent } from "../../common/bsaComponent/BsaAnalysis
 import ColorModalComponent from "../../common/plotCommon/ColorModalComponent";
 import { longChapter } from "../../common/bsaComponent/BsaAnalysisComponent";
 import BsaRecordComponent from "../../common/bsaComponent/BsaRecordComponent";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import { handleFetchPostJson } from "../../../request/request";
 import {
   StorageReport,

@@ -29,7 +29,7 @@ import {
   InputAnalysisComponent,
   SelectIconColumnComponent
 } from "../../common/analysisCommon/FormComponent";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import { handleFetchPostJson } from "../../../request/request";
 import AnalysisSetComponentNotDiff from "../../common/AnalysisSetComponentNotDiff";
@@ -1777,14 +1777,8 @@ class Heatmap extends Component {
   };
 
   storageButton = () => {
-    const {
-      project_id,
-      recordValue,
-      height,
-      width,
-      toBottom,
-      toRight
-    } = this.state;
+    const { project_id, recordValue, height, width, toBottom, toRight } =
+      this.state;
     const svg = document.querySelector("#heatmap_chart");
     if (svg == null) {
       message.info("存入报告失败");

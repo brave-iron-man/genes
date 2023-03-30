@@ -3,7 +3,7 @@ import { Tabs, message, Table } from "antd";
 import TranscriptomeHeaderComponent from "../common/analysisCommon/TranscriptomeHeaderComponent";
 import { connect } from "react-redux";
 import { bindActionCreators } from "redux";
-import { storageTranscriptome } from "../../redux/actions/storageTranscriptome";
+import { storageTranscriptome } from "@redux/actions";
 import TableComponent from "../common/analysisCommon/TableComponent";
 import TableTitleComponent from "../common/analysisCommon/TableTitleComponent";
 import {
@@ -11,7 +11,7 @@ import {
   searchMethod,
   dataReorganization,
   formatDate,
-  debounce,
+  debounce
 } from "../../utils/tableMethods";
 import { columnsDataIndex } from "../../utils/utils";
 import { handleFetchPostJson } from "../../request/request";
@@ -23,7 +23,7 @@ const { TabPane } = Tabs;
 const apiType = {
   tec_transcriptome: manageApi.trans_inner,
   transcriptome: api.project_info,
-  com_transcriptome: manageApi.shared_trans,
+  com_transcriptome: manageApi.shared_trans
 };
 class TranscriptomeOverview extends Component {
   constructor(props) {
@@ -33,42 +33,42 @@ class TranscriptomeOverview extends Component {
       firstColumns: [
         {
           title: "name",
-          dataIndex: "name",
+          dataIndex: "name"
         },
         {
           title: "detail",
-          dataIndex: "detail",
-        },
+          dataIndex: "detail"
+        }
       ],
       first_data: [
         {
           name: "项目编号",
-          detail: "",
+          detail: ""
         },
         {
           name: "合同号",
-          detail: "",
+          detail: ""
         },
         {
           name: "开题单号",
-          detail: "",
+          detail: ""
         },
         {
           name: "项目名称",
-          detail: "",
+          detail: ""
         },
         {
           name: "项目类别",
-          detail: "",
+          detail: ""
         },
         {
           name: "项目类型",
-          detail: "",
+          detail: ""
         },
         {
           name: "完成日期",
-          detail: "",
-        },
+          detail: ""
+        }
       ],
       searchValue: "",
       plainOptions: [],
@@ -84,7 +84,7 @@ class TranscriptomeOverview extends Component {
       fourthColumns: [],
       fourth_data: [],
 
-      annotation_url: "",
+      annotation_url: ""
     };
   }
 
@@ -103,7 +103,7 @@ class TranscriptomeOverview extends Component {
   }
 
   // 获取数据
-  projectInfo = (param) => {
+  projectInfo = param => {
     const { first_data } = this.state;
     handleFetchPostJson(apiType[param.type], param)
       .then(({ data }) => {
@@ -124,8 +124,8 @@ class TranscriptomeOverview extends Component {
           let downloadOptions = [
             {
               down_format: "tsv",
-              down_url: data.sample_data.return_url,
-            },
+              down_url: data.sample_data.return_url
+            }
           ];
           let thirdTable = columnsDataIndex(data.para_info);
           let fourthTable = columnsDataIndex(data.genome_info);
@@ -141,35 +141,35 @@ class TranscriptomeOverview extends Component {
             third_data: thirdTable.dataSource,
             fourthColumns: fourthTable.columns,
             fourth_data: fourthTable.dataSource,
-            annotation_url: data.annotation_url,
+            annotation_url: data.annotation_url
           });
         } else {
           message.error(data.message);
         }
       })
-      .catch((err) => {});
+      .catch(err => {});
   };
 
-  searchChangeDebounce = debounce((value) => {
+  searchChangeDebounce = debounce(value => {
     this.searchChange(value);
   });
 
-  searchChange = (value) => {
+  searchChange = value => {
     let arr = [];
     searchMethod(this.state.originalData, this.state.secondColumns, value, arr);
     this.setState({
       searchValue: value,
-      second_data: arr,
+      second_data: arr
     });
   };
 
-  checkBoxChange = (value) => {
+  checkBoxChange = value => {
     const new_columns = [];
     const columns_backend = this.state.columns_backend;
     checkBoxChangeMethod(value, columns_backend, new_columns);
     this.setState(
       {
-        secondColumns: new_columns,
+        secondColumns: new_columns
       },
       () => {
         this.searchChange(this.state.searchValue);
@@ -198,7 +198,7 @@ class TranscriptomeOverview extends Component {
       thirdColumns,
       third_data,
       fourthColumns,
-      fourth_data,
+      fourth_data
     } = this.state;
     const { state } = this.props.location;
     return (
@@ -283,18 +283,18 @@ class TranscriptomeOverview extends Component {
   }
 }
 
-const mapStateToProps = (state) => {
+const mapStateToProps = state => {
   return {
-    transcriptome_data: state.transcriptome.transcriptome_data,
+    transcriptome_data: state.transcriptome.transcriptome_data
   };
 };
 
-const mapDispatchToProps = (dispatch) => {
+const mapDispatchToProps = dispatch => {
   return {
     storageTranscriptomeAction: bindActionCreators(
       storageTranscriptome,
       dispatch
-    ),
+    )
   };
 };
 

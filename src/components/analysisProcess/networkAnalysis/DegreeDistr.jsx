@@ -13,7 +13,7 @@ import {
   IconFoldComponent,
   RadioComponent
 } from "../../common/analysisCommon/FormComponent";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import { dominantSpecies_data } from "../../../utils/collapseData";
 import { handleFetchPostJson } from "../../../request/request";
 import {
@@ -326,8 +326,9 @@ class DegreeDistr extends Component {
   selectChange = (name, value) => {
     this.setState({
       [name]: value,
-      treat_detail: this.state.originRecord[this.state.recordArr.indexOf(value)]
-        .treat_detail
+      treat_detail:
+        this.state.originRecord[this.state.recordArr.indexOf(value)]
+          .treat_detail
     });
   };
 

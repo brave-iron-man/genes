@@ -279,7 +279,82 @@ const heightCalc268 = {
 const marginTop5 = {
   marginTop: 5
 };
+
+const marginRight5 = {
+  marginRight: 5
+};
+
+const fontSize24 = {
+  fontSize: 24
+};
+
 // ======================== style end ==========================
+
+// ======================== img start ==========================
+
+// 邀请有礼icon
+const inviteIcon = require("@img/invitation_gift.gif");
+
+// 用户等级图片
+const userLevelImg = require("@img/grade.png");
+// ======================== img end   ==========================
+
+// 头部导航栏路由
+const headerRouteList = [
+  {
+    title: "云图汇",
+    route: "/chart/ChartOverview"
+  },
+  {
+    title: "云分析",
+    route: "/analysis/overView"
+  },
+  {
+    title: "云学院",
+    route: "/cloudClassroom"
+  }
+];
+
+// 登录与注册路由
+const loginRegisterList = [
+  {
+    title: "登录",
+    route: "/login"
+  },
+  {
+    title: "注册",
+    route: "/register"
+  }
+];
+
+// 个人中心
+const personCenterList = [
+  {
+    type: "person",
+    title: "个人中心",
+    route: "/backend/overviewInfo",
+    icon: "icon-personal_center"
+  },
+  {
+    type: "message",
+    title: "消息中心",
+    route: "/backend/mailWrap/mail",
+    icon: "icon-message_linear1"
+  },
+  {
+    type: "video",
+    title: "视频中心",
+    route: "/video/manage",
+    routeHistory: "/video/history",
+    icon: "icon-g_management"
+  },
+  {
+    type: "login",
+    title: "退出登录",
+    icon: "icon-quit",
+    route: "/login"
+  }
+];
 
 export {
   font_list,
@@ -299,5 +374,12 @@ export {
   couldBannerList,
   marginBottom0,
   heightCalc268,
-  marginTop5
+  marginTop5,
+  headerRouteList,
+  loginRegisterList,
+  marginRight5,
+  fontSize24,
+  inviteIcon,
+  userLevelImg,
+  personCenterList
 };

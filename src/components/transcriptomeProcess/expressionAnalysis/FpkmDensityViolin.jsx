@@ -17,7 +17,7 @@ import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import TranscriptomeHeaderComponent from "../../common/analysisCommon/TranscriptomeHeaderComponent";
 import { handleFetchPostJson } from "../../../request/request";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import SelectedIcon from "../../common/analysisCommon/SelectedIconComponent";
 import $ from "jquery";
 import "../../../utils/d3.v3.min.js";
@@ -211,14 +211,8 @@ class FpkmDensityViolin extends Component {
   };
 
   createfpkmDensityViolinChart = () => {
-    const {
-      chartSet,
-      themeSet,
-      xAxisSet,
-      yAxisSet,
-      margin,
-      chartData
-    } = this.state;
+    const { chartSet, themeSet, xAxisSet, yAxisSet, margin, chartData } =
+      this.state;
     chartData.forEach(function (d) {
       d.value = +d.value;
     });
