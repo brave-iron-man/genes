@@ -416,7 +416,8 @@ export default class InterDensityPlot extends Component {
       this.setState({
         [type]: value
       },() => {
-        type === "gridsize" ? this.submitImg(false) : this.updateFn();
+        const typeArr = ["bw_adjust","gridsize"];
+        typeArr.includes(type) ? this.submitImg(false) : this.updateFn();
         this.drawChart();
       });
     }
@@ -730,7 +731,6 @@ export default class InterDensityPlot extends Component {
       const chartData = groupData;
       const area = d3
         .area()
-        .curve(d3.curveCatmullRom.alpha(bw_adjust))
         .x((d) => xScale(d.xAxis))
         .y0(() => innerHeight)
         .y1((d) => {
