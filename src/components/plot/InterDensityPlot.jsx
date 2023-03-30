@@ -43,14 +43,14 @@ const linewidthRe = /^(([0-2](\.|(\.\d{0,1})?))|3)?$/;
 const densityImg = require("./../../image/density_data.svg");
 
 const ColorMap = {
-  first_color: ["#FF0000", "#0000FF","#2E8B57"],
-  second_color: ["#2E8B57","#A0522D","#FFB6C1"],
-  third_color: ["#B2182B", "#2166AC","#F8EFE9"],
-  fourth_color: ["#0000FF", "#0CE2F2", "#FF0000"],
-  fifth_color: ["#084081", "#6AC1C8", "#F7FCF0"],
-  sixth_color: ["#0000FF", "#ffffff", "#FF0000"],
-  seventh_color: ["#0000AA", "#A1FFDB", "#AA0000"],
-  eighth_color: ["#3399CC", "#ffffff", "#FF6666"]
+  first_color: d3.schemeSet1,
+  second_color: d3.schemeSet2,
+  third_color: d3.schemeCategory10,
+  fourth_color: d3.schemeDark2,
+  fifth_color: d3.schemePaired,
+  sixth_color: d3.schemePastel1,
+  seventh_color: d3.schemeAccent,
+  eighth_color: d3.schemePastel2,
 };
 
 const ColorMapArr = [
@@ -169,9 +169,6 @@ export default class InterDensityPlot extends Component {
     columns: [],
     dataSource: [],
     plot_data: [],
-    plotImg: "",
-    // 下载地址
-    downloadUrl: {},
     submitStatus: false,
     // 画布宽度
     width: 0,
@@ -188,7 +185,7 @@ export default class InterDensityPlot extends Component {
     // 数据处理
     log_scale: false,
     // 线条平滑度
-    bw_adjust: 0.5,
+    bw_adjust: 1,
     // 是否填充
     shade: true,
     // 累计分布
@@ -378,7 +375,7 @@ export default class InterDensityPlot extends Component {
 
   condition = () => {
     let { bw_adjust, linewidth, gridsize, alpha } = this.state;
-    if (bw_adjust < 0 || bw_adjust > 1.5) {
+    if (bw_adjust < 0 || bw_adjust > 5) {
       message.warning("请输入正确的平滑度！");
       return true;
     } else if (linewidth < 1) {
@@ -624,7 +621,6 @@ export default class InterDensityPlot extends Component {
       chartBg,
       shade,
       alpha,
-      bw_adjust,
       title, 
       title_font,
       title_fontsize,
@@ -671,9 +667,8 @@ export default class InterDensityPlot extends Component {
       }
     );
     // 填充颜色比例尺
-    const fillColor = d3.scaleOrdinal()
-      .domain(groupData.map(item => item.key))
-      .range(ColorMap[chartBg]);
+    // const fillColor = d3.scaleOrdinal().domain(groupData.map(item=>item.key)).range(ColorMap[chartBg])
+    const fillColor = d3.scaleOrdinal(ColorMap[chartBg])
     // x轴最小值
     const xDataMin = d3.min(chartData,item => item.xAxis);
     // x轴最大值
@@ -968,17 +963,52 @@ export default class InterDensityPlot extends Component {
   // 提交绘图参数处理
   saveArg = () => {
     const {
+      chartBg,
+      linewidth,
+      linestyle,
+      shade,
+      alpha,
+      title,
+      title_font,
+      title_fontsize,
+      title_color,
+      x_title,
+      x_title_color,
+      x_title_font,
+      x_title_size,
+      y_title,
+      y_title_color,
+      y_title_font,
+      y_title_size,
       multiple,
       gridsize,
       log_scale,
-      cumulative
+      cumulative,
+      bw_adjust,
     } = this.state;
-
     return {
-      multiple:multiple,
-      gridsize: Number(gridsize),
-      log_scale: log_scale,
-      cumulative:cumulative
+      chartBg,
+      linewidth,
+      linestyle,
+      shade,
+      alpha,
+      title,
+      title_font,
+      title_fontsize,
+      title_color,
+      x_title,
+      x_title_color,
+      x_title_font,
+      x_title_size,
+      y_title,
+      y_title_color,
+      y_title_font,
+      y_title_size,
+      multiple,
+      log_scale,
+      cumulative,
+      bw_adjust:Number(bw_adjust),
+      gridsize: Number(gridsize),    
     };
   };
 
@@ -1215,7 +1245,7 @@ export default class InterDensityPlot extends Component {
                 >
                   <RadioWordwrap
                     value={log_scale}
-                    title={"数据有小于等于0值时数据处理取log10不生效"}
+                    title={"数据有小于等于0值时取log10不生效"}
                     tooltipStatus={true}
                     labelName="数据处理"
                     radioArr={logScale}
@@ -1248,6 +1278,27 @@ export default class InterDensityPlot extends Component {
                     onBlur={e => this.inputBlur(e.target.value, "gridsize")}
                     onChange={e => this.inputChange(e.target.value, "gridsize")}
                     placeholder="默认值为200，最小值为3"
+                  />
+                  <InputAddonComponent
+                    inputValue={bw_adjust}
+                    labelName="平滑度"
+                    labelNameStyle={{
+                      display: "inline-block",
+                      width: 86,
+                      paddingLeft: 25,
+                      marginRight: 25
+                    }}
+                    inputStyle={{
+                      width: 210
+                    }}
+                    inputAddonStyle={{
+                      marginTop: 25
+                    }}
+                    onBlur={e => this.inputBlur(e.target.value, "bw_adjust")}
+                    onChange={e =>
+                      this.inputChange(e.target.value, "bw_adjust")
+                    }
+                    placeholder="默认值为1，区间为[0.5-5]"
                   />
                   <SingleCheckbox
                     labelName="累计分布"
@@ -1311,27 +1362,6 @@ export default class InterDensityPlot extends Component {
                       this.inputChange(e.target.value, "linewidth")
                     }
                     placeholder="默认值为1，区间为[1-3]"
-                  />
-                  <InputAddonComponent
-                    inputValue={bw_adjust}
-                    labelName="平滑度"
-                    labelNameStyle={{
-                      display: "inline-block",
-                      width: 86,
-                      paddingLeft: 25,
-                      marginRight: 25
-                    }}
-                    inputStyle={{
-                      width: 210
-                    }}
-                    inputAddonStyle={{
-                      marginTop: 25
-                    }}
-                    onBlur={e => this.inputBlur(e.target.value, "bw_adjust")}
-                    onChange={e =>
-                      this.inputChange(e.target.value, "bw_adjust")
-                    }
-                    placeholder="默认值为0.5，区间为[0-1.5]"
                   />
                 </Panel>
 
