@@ -2,6 +2,7 @@ import React, { Component, Fragment } from "react";
 import { history } from "../../App";
 import api from "../../fetch/fetch";
 import { handleFetchGet } from "../../request/request";
+// import { getToolIconUrl } from "@"
 import "../../style/overviewInfo";
 
 const routeObj = {
@@ -9,7 +10,7 @@ const routeObj = {
   真核有参转录组分析: "/analysis/transcriptome"
 };
 // 绘图推荐、记录
-const PlotRecommend = (props) => {
+const PlotRecommend = props => {
   return (
     <Fragment>
       <div className="batch-title">{props.title}</div>
@@ -53,7 +54,7 @@ const PlotRecommend = (props) => {
   );
 };
 // 云分析推荐、记录
-const AnalysisRecommend = (props) => {
+const AnalysisRecommend = props => {
   return (
     <Fragment>
       <div className="batch-title">{props.title}</div>
@@ -109,7 +110,7 @@ const AnalysisRecommend = (props) => {
   );
 };
 // 状态转换
-const stateTranform = (state) => {
+const stateTranform = state => {
   let status;
   if (state === "待运行") {
     status = "waiting";
@@ -210,7 +211,7 @@ const judgeProcess = (type, state) => {
 };
 
 // 转为技术状态
-const supportState = (state) => {
+const supportState = state => {
   let obj = {};
   if (state === "待运行") {
     obj.status = "待拷贝";
@@ -225,7 +226,7 @@ const supportState = (state) => {
 };
 
 // 项目进展
-const Process = (props) => {
+const Process = props => {
   return (
     <Fragment>
       <div className="plot-project-more">
@@ -234,7 +235,7 @@ const Process = (props) => {
       </div>
       <ul className="plot-project clear">
         {props.arr.length &&
-          props.arr.map((val) => {
+          props.arr.map(val => {
             let state = val.plot_project_state
               ? val.plot_project_state
               : val.analysis_project_state;
@@ -370,26 +371,26 @@ export default class OverviewInfo extends Component {
   // 存储空间
   storageSpace = () => {
     handleFetchGet(api.storage)
-      .then((res) => {
+      .then(res => {
         if (res.data.code === 2000) {
           this.setState({
             storage: res.data
           });
         }
       })
-      .catch((err) => {});
+      .catch(err => {});
   };
 
   // 推荐、记录、进展tab
-  tabTitle = (index) => {
+  tabTitle = index => {
     this.setState({
       tab: index
     });
   };
 
   //最新推荐
-  plotrecommonFn = (obj) => {
-    handleFetchGet(obj.api).then((res) => {
+  plotrecommonFn = obj => {
+    handleFetchGet(obj.api).then(res => {
       if (res.data.code === 2000) {
         if (
           obj.name === "analysisProcess" &&
@@ -397,7 +398,7 @@ export default class OverviewInfo extends Component {
         ) {
           this.setState({
             [obj.name]: res.data.data_list.filter(
-              (item) => item.datasource !== "未知"
+              item => item.datasource !== "未知"
             )
           });
         } else {
@@ -410,7 +411,7 @@ export default class OverviewInfo extends Component {
   };
 
   //跳转到对应的图形案例
-  plotFn = (val) => {
+  plotFn = val => {
     history.push({
       pathname: "/chart/" + val
     });
@@ -452,12 +453,12 @@ export default class OverviewInfo extends Component {
   };
 
   // 前往绘图/分析
-  forward = (route) => {
+  forward = route => {
     history.push(route);
   };
 
   // 项目进展查看更多
-  more = (route) => {
+  more = route => {
     history.push(routeObj[route]);
     // history.push(route);
   };
