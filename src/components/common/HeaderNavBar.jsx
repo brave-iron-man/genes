@@ -18,7 +18,6 @@ import {
 import api from "@api/fetch";
 
 import "@style/headerNavBar.less";
-import { path } from "d3";
 
 const activeRoute = ["/login", "/retrievepassword"];
 

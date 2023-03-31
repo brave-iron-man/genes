@@ -2,7 +2,7 @@ import React, { Component, Fragment } from "react";
 import { history } from "../../App";
 import api from "../../fetch/fetch";
 import { handleFetchGet } from "../../request/request";
-// import { getToolIconUrl } from "@"
+import { getToolIconUrl, getLocalStorage } from "@util/commonMethod";
 import "../../style/overviewInfo";
 
 const routeObj = {
@@ -24,7 +24,15 @@ const PlotRecommend = props => {
             >
               <div className="pr-li-block">
                 <div className="prl-block-img">
-                  <div className={"prlb-img-item " + val.icon_tag}></div>
+                  <div
+                    className="prlb-img-item"
+                    style={{
+                      background: `url(${getToolIconUrl(
+                        val.icon_tag
+                      )}) no-repeat center`,
+                      backgroundSize: "cover"
+                    }}
+                  ></div>
                 </div>
                 <div className="prlb-content">
                   <div className="prlb-content-title">
@@ -357,11 +365,16 @@ export default class OverviewInfo extends Component {
       plotProcess: [], //进展
       analysisCommend: [], //推荐
       analysisApply: [], //应用
-      analysisProcess: [] //进展
+      analysisProcess: [], //进展
+      userInfo: {}
     };
   }
 
   componentDidMount() {
+    let userInfo = getLocalStorage("user_info", true);
+    this.setState({
+      userInfo
+    });
     this.storageSpace();
     plotAnalysis.forEach((item, index) => {
       this.plotrecommonFn(item);
@@ -463,6 +476,7 @@ export default class OverviewInfo extends Component {
     // history.push(route);
   };
   render() {
+    let { userInfo } = this.state;
     return (
       <div className="overview">
         <div className="title">信息总览</div>
@@ -472,16 +486,10 @@ export default class OverviewInfo extends Component {
           <div className="user">
             {/* 头像 */}
             <div className="user-item1">
-              <img
-                alt=""
-                src={this.props.args.avatar}
-                className={`avatar${
-                  this.props.args.avatar ? " inline-show" : " hide"
-                }`}
-              />
+              <img alt="avatar" src={userInfo.user_avatar} className="avatar" />
             </div>
             <div className="user-item2">
-              <div className="name">{this.props.args.username}</div>
+              <div className="name">{userInfo.username}</div>
               {/* <div
                 className={`unsign${
                   this.props.args.start
