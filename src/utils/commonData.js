@@ -316,13 +316,14 @@ const userLevelImg = require("@img/grade.png");
 // 头部导航栏路由
 const headerRouteList = [
   {
-    title: "云图汇",
-    route: "/chart/ChartOverview"
-  },
-  {
     title: "云分析",
     route: "/analysis/overView"
   },
+  {
+    title: "云图汇",
+    route: "/chart/ChartOverview"
+  },
+
   {
     title: "云学院",
     route: "/cloudClassroom"

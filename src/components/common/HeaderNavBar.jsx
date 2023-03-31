@@ -18,6 +18,9 @@ import {
 import api from "@api/fetch";
 
 import "@style/headerNavBar.less";
+import { path } from "d3";
+
+const activeRoute = ["/login", "/retrievepassword"];
 
 // HACK 用户信息这块逻辑后期改动时可按照最新的修改
 const HeaderNavBar = memo(props => {
@@ -61,6 +64,16 @@ const HeaderNavBar = memo(props => {
     },
     [userInfo]
   );
+
+  const getActiveClass = route => {
+    let pathname = window.location.pathname;
+    if (route === "/login" && activeRoute.indexOf(pathname) !== -1) {
+      return "right-before-link--active";
+    } else if (route === "/register" && pathname === "/register") {
+      return "right-before-link--active";
+    }
+    return "";
+  };
 
   // TODO 信息通知因目前状态管理不合理暂时去掉 后期重构时再添加上
   // 获取用户信息接口
@@ -164,14 +177,13 @@ const HeaderNavBar = memo(props => {
           ) : (
             <div className="block-right-before">
               {loginRegisterList.map(item => (
-                <NavLink
+                <Link
                   to={item.route}
                   key={item.route}
-                  className="right-before-link"
-                  activeClassName="right-before-link--active"
+                  className={`right-before-link ${getActiveClass(item.route)}`}
                 >
                   {item.title}
-                </NavLink>
+                </Link>
               ))}
             </div>
           )}
