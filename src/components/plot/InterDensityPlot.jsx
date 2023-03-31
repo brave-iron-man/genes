@@ -864,16 +864,17 @@ export default class InterDensityPlot extends Component {
       .attr("text-anchor","middle")
       .attr("transform",`translate(${xScale(xDataMax)/2+60},${height-15})`)
     
+    const yOffset = (yScale(d3.min(chartData,d=>d.yAxis))/2) + 20;
     // y轴文本
     svg.append("g")
-    .attr("transform",`rotate(270,10,${innerHeight/2})`)
+    .attr("transform",`rotate(270,10,${yOffset})`)
     .append("text")
     .text(y_title)
     .attr("fill",y_title_color)
     .attr("font-size",y_title_size)
     .attr("font-family",y_title_font)
     .attr("text-anchor","middle")
-    .attr("transform",`translate(0,${yScale(d3.min(chartData,d=>d.yAxis))/2})`)
+    .attr("transform",`translate(-10,${yOffset})`)
 
     const xAxisGroup = group.append("g").attr("id","x_axis").call(xAxisData);
     group.append("g").attr("id","y_axis").call(yAxisData);
