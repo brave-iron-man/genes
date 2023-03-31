@@ -291,6 +291,10 @@ const fontSize24 = {
   fontSize: 24
 };
 
+const fontSize22 = {
+  fontSize: 22
+};
+
 const widthPercent60 = {
   width: "60%"
 };
@@ -394,6 +398,7 @@ export {
   loginRegisterList,
   marginRight5,
   fontSize24,
+  fontSize22,
   inviteIcon,
   userLevelImg,
   personCenterList,

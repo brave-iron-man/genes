@@ -13,7 +13,7 @@ import {
   loginRegisterList,
   inviteIcon,
   marginRight5,
-  fontSize24
+  fontSize22
 } from "@util/commonData";
 import api from "@api/fetch";
 
@@ -149,7 +149,7 @@ const HeaderNavBar = memo(props => {
               <div className="right-after-sign" onClick={setSignin}>
                 <IconFontSymbol
                   icon="icon-sign_in"
-                  style={{ ...marginRight5, ...fontSize24 }}
+                  style={{ ...marginRight5, ...fontSize22 }}
                 />
                 签到
               </div>
