@@ -37,7 +37,7 @@ import { customPanelStyle } from "../../../utils/utils";
 import { alphaIndex_data } from "../../../utils/collapseData";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import AnalysisSetComponent from "../../common/AnalysisSetComponent";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import { history } from "../../../App";
 import { handleFetchPostJson } from "../../../request/request";
 import {
@@ -779,14 +779,8 @@ class AlphaIndex extends Component {
   };
 
   updateChart = () => {
-    const {
-      chartSet,
-      themeSet,
-      xAxisSet,
-      yAxisSet,
-      legendSet,
-      recordValue
-    } = this.state;
+    const { chartSet, themeSet, xAxisSet, yAxisSet, legendSet, recordValue } =
+      this.state;
     this.setState({
       drawing: true
     });

@@ -26,7 +26,7 @@ import {
   SelectAnalysisComponent,
   IconFoldComponent
 } from "../../common/analysisCommon/FormComponent";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import { metabolicPathwayAnalysis_data } from "../../../utils/collapseData";
 import { handleFetchPostJson } from "../../../request/request";
 import $ from "jquery";
@@ -405,9 +405,9 @@ class MetabolicPathwayAnalysis extends Component {
     this.setState(
       {
         [name]: value,
-        treat_detail: this.state.originRecord[
-          this.state.recordArr.indexOf(value)
-        ].treat_detail
+        treat_detail:
+          this.state.originRecord[this.state.recordArr.indexOf(value)]
+            .treat_detail
       },
       () => {
         if (value == "origin") {

@@ -19,7 +19,7 @@ import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import SelectedIcon from "../../common/analysisCommon/SelectedIconComponent";
 import { IconFont } from "../../common/IconFontComponent";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import {
   customPanelStyle,

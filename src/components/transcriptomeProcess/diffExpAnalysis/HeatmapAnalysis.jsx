@@ -32,7 +32,7 @@ import {
   SelectIconComponent,
   InputAnalysisComponent
 } from "../../common/analysisCommon/FormComponent";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import { handleFetchPostJson, handleFetchPut } from "../../../request/request";
 import AnalysisSetComponentNotDiff from "../../common/AnalysisSetComponentNotDiff";

@@ -29,7 +29,7 @@ import {
 import ColorModalComponent from "../../common/plotCommon/ColorModalComponent";
 import BsaRecordComponent from "../../common/bsaComponent/BsaRecordComponent";
 import { longChapter } from "../../common/bsaComponent/BsaAnalysisComponent";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import { handleFetchPostJson } from "../../../request/request";
 import {
   StorageReport,

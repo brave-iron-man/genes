@@ -2,7 +2,7 @@ import React, { Component } from "react";
 import { Tabs, Icon, Collapse, message, Menu, Dropdown, Tooltip } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import { IconFont } from "../../common/IconFontComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";

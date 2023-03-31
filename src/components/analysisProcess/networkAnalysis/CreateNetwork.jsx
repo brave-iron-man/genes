@@ -15,7 +15,7 @@ import {
 } from "../../common/analysisCommon/FormComponent";
 import { removeColPickMethod } from "../../../utils/tableMethods";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import { createNetwork_data } from "../../../utils/collapseData";
 import { handleFetchPostJson } from "../../../request/request";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";

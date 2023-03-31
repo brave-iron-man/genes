@@ -11,7 +11,7 @@ import {
 } from "antd";
 import $ from "jquery";
 import PubSub from "pubsub-js";
-import store from "../../redux/config/Store";
+import store from "@/redux/store";
 import { history } from "./../../App";
 import api from "./../../fetch/transcriptome";
 import { intelligentChapter } from "./../../utils/utils";

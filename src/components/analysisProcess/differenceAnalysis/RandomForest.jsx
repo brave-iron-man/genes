@@ -44,7 +44,7 @@ import {
 } from "../../common/analysisCommon/FormComponent";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import AnalysisSetComponent from "../../common/AnalysisSetComponent";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import $ from "jquery";
 import { stochasticAnalysis_data } from "../../../utils/collapseData";
@@ -264,14 +264,8 @@ class RandomForest extends Component {
   resizeChange = name => {
     const resize_node = document.getElementById("left-process-content");
     if (resize_node) {
-      const {
-        margin,
-        yLines,
-        xLines,
-        chartSet,
-        category_color,
-        old_obj
-      } = this.state;
+      const { margin, yLines, xLines, chartSet, category_color, old_obj } =
+        this.state;
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth !== null && clientHeight !== null) {
         if (!this.state.message_tip) {

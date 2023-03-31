@@ -4,7 +4,7 @@ import ReactMarkdown from "react-markdown";
 import marked from "marked";
 import $ from "jquery";
 import { history } from "../../App";
-import HomeNav from "../../components/home/HomeNav";
+import HeaderNavBar from "@component/common/HeaderNavBar";
 import { handleFetchGet } from "../../request/request";
 import api from "../../fetch/fetch";
 import "../../style/cloudDoc";
@@ -230,7 +230,7 @@ export default class CloudDoc extends PureComponent {
       this.state;
     return (
       <div className="cloud-doc">
-        <HomeNav isClassroom={true} isColor={true} />
+        <HeaderNavBar background="white" width="85%" />
         <div className="cloud-doc-shade"></div>
         <div className="cloud-doc-main">
           <div className="cd-main-left">

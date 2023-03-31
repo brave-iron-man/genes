@@ -15,7 +15,7 @@ import {
   renderOptionMethod,
   dataReorganization
 } from "../../../utils/tableMethods";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import { handleFetchPostJson } from "../../../request/request";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import AnalysisSetComponent from "../../common/AnalysisSetComponent";

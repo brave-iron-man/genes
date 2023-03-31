@@ -1,7 +1,7 @@
 import React, { Component } from "react";
 import { message, Select } from "antd";
 import { IconFontSymbol, IconFont } from "../IconFontComponent";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import api from "../../../fetch/fetch";
 import { handleFetchGet, handleFetchPatch } from "../../../request/request";
 

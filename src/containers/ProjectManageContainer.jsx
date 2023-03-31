@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import BackendNav from "../components/common/BackendNav";
+import HeaderNavBar from "@/components/common/HeaderNavBar";
 import LeftNavBack from "../components/common/LeftNavBack";
 import ProjectManageRouter from "../routers/ProjectManageRouter";
 import {
@@ -26,7 +26,7 @@ export default class ProjectManageContainer extends Component {
       <div className="backend-container">
         {/* 头部导航栏 */}
         <div className="backend-nav-wrap">
-          <BackendNav isShow={true} userNameFn={this.userNameFn} />
+          <HeaderNavBar background="black" width="100%" />
         </div>
         {/* 左侧导航栏 */}
         <div className="left-nav-box">

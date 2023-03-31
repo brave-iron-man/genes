@@ -3,7 +3,7 @@ import Zmage from "react-zmage";
 import PubSub from "pubsub-js";
 import { Tabs, Icon, message } from "antd";
 import { history } from "./../../../App";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import { genomeCircos_data } from "../../../utils/collapseData";
 import { IconFont } from "../../common/IconFontComponent";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";

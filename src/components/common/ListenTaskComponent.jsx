@@ -10,9 +10,9 @@ import {
 } from "../../utils/chapterName";
 import { connect } from "react-redux";
 import { bindActionCreators } from "redux";
-import { storageParam } from "../../redux/actions/storageParams";
+import { storageParam } from "@redux/actions";
 import { history } from "../../App";
-import store from "../../redux/config/Store";
+import store from "@/redux/store";
 import { handleFetchPostJson } from "../../request/request";
 import processApi from "../../fetch/processApi";
 import fetchApi from "../../fetch/fetch";

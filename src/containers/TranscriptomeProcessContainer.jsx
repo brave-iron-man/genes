@@ -1,7 +1,8 @@
 import React, { Component } from "react";
-import BackendNav from "../components/common/BackendNav";
+import HeaderNavBar from "@/components/common/HeaderNavBar";
 import LeftNavBack from "../components/common/LeftNavBack";
 import LeftFloatBox from "./../components/common/LeftFloatBox";
+import { HomeConsult } from "../components/common/plotCommon/PlotComponent";
 import TranscriptomeProcessRouter from "../routers/TranscriptomeProcessRouter";
 import { TranscriptomeProcessRoutes } from "../utils/routes-config.js";
 import { GlobalIntelligentAnalysis } from "./../components/common/containerComponents/StateComponent";
@@ -40,7 +41,7 @@ class TranscriptomeProcessContainer extends Component {
       <div className="backend-container transcriptome-process-container">
         {/* 头部导航栏 */}
         <div className="backend-nav-wrap">
-          <BackendNav isShow={true} />
+          <HeaderNavBar background="black" width="100%" />
         </div>
         {/* 左侧导航栏 */}
         <div className="left-nav-box">
@@ -62,7 +63,7 @@ class TranscriptomeProcessContainer extends Component {
             this.props.location.state && this.props.location.state.project_id
           }
         />
-        <LeftFloatBox
+        {/* <LeftFloatBox
           qrcode={true}
           telphone={true}
           backTop={true}
@@ -75,6 +76,11 @@ class TranscriptomeProcessContainer extends Component {
           fdTooltipStyle={{
             right: 44
           }}
+        /> */}
+        <HomeConsult
+          consultBox={{ right: 0, zIndex: 11, top: true ? "85%" : "70%" }}
+          qrcode={true}
+          telphone={true}
         />
       </div>
     );

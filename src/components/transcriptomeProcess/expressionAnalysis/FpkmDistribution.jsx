@@ -4,7 +4,7 @@ import { Tabs, Icon, Collapse, message } from "antd";
 import Highcharts from "highcharts";
 import Highcharts3D from "highcharts/highcharts-3d";
 import Exporting from "highcharts/modules/exporting";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import { fpkmDistribution_data } from "../../../utils/collapseData";
 import { IconFont } from "../../common/IconFontComponent";
 import SampleListSelect from "../../common/SampleListSelect";

@@ -13,7 +13,7 @@ import {
   debounce
 } from "../../../utils/tableMethods";
 import { SelectAnalysisComponent } from "../../common/analysisCommon/FormComponent";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import { adonisAnalysis_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";

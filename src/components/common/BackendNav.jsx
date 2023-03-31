@@ -6,7 +6,7 @@ import { history } from "../../App";
 import InviteRewardComponent from "./InviteRewardComponent";
 import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
 import SigninModal from "../personalCenter/yunbei/SigninModal";
-import store from "../../redux/config/Store";
+import store from "@/redux/store";
 import LoginInfo from "./LoginInfo";
 import $ from "jquery";
 import "../../style/backendNav";
@@ -57,7 +57,7 @@ class BackendNav extends Component {
   };
 
   //登录
-  goLR = (query) => {
+  goLR = query => {
     history.push({
       pathname: query,
       state: {
@@ -75,7 +75,7 @@ class BackendNav extends Component {
     this.props.userNameFn && this.props.userNameFn(name);
   };
 
-  topNav = (value) => {
+  topNav = value => {
     if (value !== "") {
       history.push(value);
     }
@@ -91,7 +91,7 @@ class BackendNav extends Component {
     history.push("/invite");
   };
 
-  modalClick = (value) => {
+  modalClick = value => {
     this.setState({ visible: value });
   };
 

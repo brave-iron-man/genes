@@ -29,7 +29,7 @@ import {
   SelectComponent,
   valueArr
 } from "../../common/analysisCommon/FormComponent";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import { handleFetchPostJson } from "../../../request/request";
 import AnalysisSetComponentNotDiff from "../../common/AnalysisSetComponentNotDiff";
@@ -334,14 +334,8 @@ class Trend extends Component {
   };
 
   drawTrend = () => {
-    const {
-      chartSet,
-      themeSet,
-      xAxisSet,
-      yAxisSet,
-      categories,
-      series
-    } = this.state;
+    const { chartSet, themeSet, xAxisSet, yAxisSet, categories, series } =
+      this.state;
     this.diffStatsCharts = Highcharts.chart("highcharts-trend", {
       chart: {
         type: "line"

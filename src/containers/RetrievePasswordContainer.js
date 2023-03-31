@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import LogResNav from "../components/loginRegister/LogResNav";
+import HeaderNavBar from "@/components/common/HeaderNavBar";
 import RetrievePassword from "../components/loginRegister/RetrievePassword";
 import UpdateSuccess from "../components/loginRegister/UpdateSuccess";
 import "../style/retrievePasswordContainer";
@@ -20,9 +20,7 @@ export default class RetrievePasswordContainer extends Component {
   render() {
     return (
       <div className="retrieve-password-box">
-        <div>
-          <LogResNav login="register" props={this.props} />
-        </div>
+        <HeaderNavBar background="bluelinear" width="80%" menuVisible={false} />
         <div className="retrieve-password-bg"></div>
         <div className="retrieve-password-img"></div>
         <div className="retrieve-password-module">

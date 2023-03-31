@@ -1,6 +1,6 @@
 import React, { Component } from "react";
 import { Tabs, message } from "antd";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import { IconFont } from "../../common/IconFontComponent";
 import { transcript_data } from "../../../utils/collapseData";
 import TableComponent from "../../common/analysisCommon/TableComponent";
