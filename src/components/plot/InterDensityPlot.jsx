@@ -26,12 +26,11 @@ import {
 } from "../common/plotCommon/PlotComponent";
 import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
 import {
-  valueArr,
-  coloArr,
   RadioWordwrap,
   InputAddonComponent,
   SelectIconColumnStyle
 } from "../common/analysisCommon/FormComponent";
+import { dispersedColorList, dispersedIconList } from "@/configs/colorMap"
 import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
 import cloudApi from "../../fetch/newCloudPlot";
 import $ from "jquery";
@@ -44,59 +43,7 @@ const bwJustRe = /^(([0-4](\.|(\.\d{0,1})?))|5)?$/;
 const linewidthRe = /^(([0-2](\.|(\.\d{0,1})?))|3)?$/;
 const densityImg = require("./../../image/density_data.svg");
 
-// const ColorMap = {
-//   first_color: d3.schemeSet1,
-//   second_color: d3.schemeSet2,
-//   third_color: d3.schemeCategory10,
-//   fourth_color: d3.schemeDark2,
-//   fifth_color: d3.schemePaired,
-//   sixth_color: d3.schemePastel1,
-//   seventh_color: d3.schemeAccent,
-//   eighth_color: d3.schemePastel2,
-// };
 
-// const ColorMapArr = [
-//   {
-//     name: "Set1",
-//     value: "first_color",
-//     icon: "icon-Set1"
-//   },
-//   {
-//     name: "Set2",
-//     value: "second_color",
-//     icon: "icon-set2"
-//   },
-//   {
-//     name: "tab10",
-//     value: "third_color",
-//     icon: "icon-tab10"
-//   },
-//   {
-//     name: "tab20",
-//     value: "fourth_color",
-//     icon: "icon-tab20"
-//   },
-//   {
-//     name: "gnbu",
-//     value: "fifth_color",
-//     icon: "icon-gnbu"
-//   },
-//   {
-//     name: "Gwr",
-//     value: "sixth_color",
-//     icon: "icon-gwr"
-//   },
-//   {
-//     name: "matlablike",
-//     value: "seventh_color",
-//     icon: "icon-matlablike"
-//   },
-//   {
-//     name: "Bwr",
-//     value: "eighth_color",
-//     icon: "icon-bwr"
-//   }
-// ];
 
 const multipleArr = [
   {
@@ -179,7 +126,7 @@ export default class InterDensityPlot extends Component {
     // 图表数据
     chartData: [],
     // 图表颜色
-    chartBg: "first_color",
+    chartBg: "Summer",
     // 线条宽度
     linewidth: 1,
     // 线条设置
@@ -669,7 +616,7 @@ export default class InterDensityPlot extends Component {
       }
     );
     // 填充颜色比例尺
-    const fillColor = d3.scaleOrdinal().domain(groupData.map(item=>item.key)).range(valueArr[chartBg])
+    const fillColor = d3.scaleOrdinal().domain(groupData.map(item=>item.key)).range(dispersedColorList[chartBg])
     // const fillColor = d3.scaleOrdinal(ColorMap[chartBg])
     // x轴最小值
     const xDataMin = d3.min(chartData,item => item.xAxis);
@@ -1135,7 +1082,7 @@ export default class InterDensityPlot extends Component {
                   disabled={storageFn("token") && updateState ? false : true}
                 >
                   <SelectIconColumnStyle
-                    colorsArr={coloArr}
+                    colorsArr={dispersedIconList}
                     value={chartBg}
                     labelName="图表颜色"
                     selectChartChange={value =>

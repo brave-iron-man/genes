@@ -22,10 +22,20 @@ class ReconstructionUploadComponent extends Component {
       cloudFile: false,
       downdloadUrl: "",
       isFontweight: false,
-      tableVisible: false
+      tableVisible: false,
     };
   }
-
+  // 点击空白隐藏
+  clickBlank = () => {
+    document.addEventListener("click",(event) => {
+      const currentName = event.target.className;
+      if(this.state.select && currentName!=="upload-btn") {
+        this.setState({
+          select: false,
+        })
+      }
+    },true)
+  }
   componentDidUpdate() {
     if (this.state.cloudFile && this.props.args.path) {
       this.setState(
@@ -51,6 +61,7 @@ class ReconstructionUploadComponent extends Component {
   }
 
   componentDidMount() {
+    this.clickBlank();
     handleFetchGet(
       `plottool/down_file/${location.pathname.split("/")[2]}`
     ).then(res => {
