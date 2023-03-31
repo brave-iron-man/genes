@@ -2,7 +2,6 @@ import React, { Component } from "react";
 import { history } from "../App";
 import { Button, Tabs, Icon } from "antd";
 import { Link } from "react-router-dom";
-
 import { IconFont } from "../components/common/IconFontComponent";
 import HeaderNavBar from "@/components/common/HeaderNavBar";
 import { handleFetchGet } from "../request/request";
@@ -15,38 +14,31 @@ import {
   HomeConsult
 } from "../components/common/plotCommon//PlotComponent";
 
-let timer = null;
-let timer2 = null;
 let timer3 = null;
 
 const modulesList = [
   {
     title: "云分析",
-    synopsis: "更简单的数据分析，让数据信息精彩呈现",
+    synopsis: "个性化的数据分析",
     img: require("../image/cloud_analysis.svg"),
     path: "/analysis/overView"
   },
   {
     title: "云图汇",
-    synopsis: "多样化的绘图服务，让科研成果惊艳世界",
+    synopsis: "智能化的绘图服务",
     img: require("../image/cloud_atlas.svg"),
     path: "/chart/ChartOverview"
   },
   {
     title: "云学院",
-    synopsis: "多样化的在线知识，让学识技能更加精进",
+    synopsis: "多样化的专业知识",
     img: require("../image/cloud_college.svg"),
     path: "/cloudClassroom"
   }
 ];
 
 const bottomDistance = 150;
-const chartCarouselBegin = 1916;
-const chattCarouselEnd = 3355;
 const analyseCarouselEnd = 1930;
-
-// let leftLoopCarousel = [];
-// let rightLoopCarousel = [];
 
 class HomePage extends Component {
   constructor(props) {
@@ -54,10 +46,6 @@ class HomePage extends Component {
     this.state = {
       visible: false,
       productIndex: 0,
-      // left: 0,
-      // right: 0,
-      // leftLoopCarousel,
-      // rightLoopCarousel,
       scrollState: true,
       scrollIndex: 0,
       preScrollTop: 0,
@@ -117,34 +105,15 @@ class HomePage extends Component {
   }
 
   componentWillUnmount() {
-    // clearInterval(timer);
-    // clearInterval(timer2);
     clearInterval(timer3);
-    // $(".h-section-part2-plots-top").off();
-    // $(".h-section-part2-plots-bottom").off();
     $(".h-section-part2-analyse ul li").off();
     window.removeEventListener("scroll", this.scrollChange);
   }
 
   // 鼠标事件
   mouseChange = () => {
-    // $(".h-section-part2-plots-top")
-    //   .on("mouseenter", () => {
-    //     clearInterval(timer);
-    //   })
-    //   .on("mouseleave", () => {
-    //     this.leftLoopCarousel();
-    //   });
-    // $(".h-section-part2-plots-bottom")
-    //   .on("mouseenter", () => {
-    //     clearInterval(timer2);
-    //   })
-    //   .on("mouseleave", () => {
-    //     this.rightLoopCarousel();
-    //   });
-
     $(".h-section-part2-analyse ul li")
-      .on("mouseenter", e => {
+      .on("mouseenter", (e) => {
         clearInterval(timer3);
         let productIndex = $(e.currentTarget).index();
 
@@ -170,7 +139,7 @@ class HomePage extends Component {
   };
 
   // banner跳转
-  goModule = value => {
+  goModule = (value) => {
     history.push({
       pathname: value
     });
@@ -180,7 +149,7 @@ class HomePage extends Component {
   getData = () => {
     handleFetchGet(
       `https://gcloud-public.oss-cn-shanghai.aliyuncs.com/HomePage/home.json`
-    ).then(res => {
+    ).then((res) => {
       console.log(res);
       let { hotList, latestList, ...other } = res.data.chart;
       let slicesHotList = hotList.slice(0, 4);
@@ -202,7 +171,7 @@ class HomePage extends Component {
   };
   // 获取统计数量数据
   getStatistics = () => {
-    handleFetchGet(`common/site_info`).then(res => {
+    handleFetchGet(`common/site_info`).then((res) => {
       console.log(res.data);
       this.setState({
         distributionArr: res.data
@@ -211,7 +180,7 @@ class HomePage extends Component {
   };
 
   // 云分析切换
-  clickList = index => {
+  clickList = (index) => {
     let { analysis } = this.state;
     analysis.productList.forEach((item, i) => {
       item.checked = i === index;
@@ -239,42 +208,8 @@ class HomePage extends Component {
     }, 3000);
   };
 
-  // 云图汇轮播
-  // leftLoopCarousel = () => {
-  // let { left, chart } = this.state;
-  // clearInterval(timer);
-  // timer = setInterval(() => {
-  //   left += 1;
-  //   if (left > 354) {
-  //     left = 0;
-  //     let first = chart.hotList.splice(0, 1);
-  //     chart.hotList.push(...first);
-  //   }
-  //   this.setState({
-  //     left,
-  //     chart
-  //   });
-  // }, 6);
-  // };
-  // rightLoopCarousel = () => {
-  // let { right, chart } = this.state;
-  // clearInterval(timer2);
-  // timer2 = setInterval(() => {
-  //   right += 1;
-  //   if (right > 354) {
-  //     right = 0;
-  //     let first = chart.latestList.splice(4, 1);
-  //     chart.latestList.unshift(...first);
-  //   }
-  //   this.setState({
-  //     right,
-  //     chart
-  //   });
-  // }, 6);
-  // };
-
   // 云图汇跳转
-  gochart = imgUrl => {
+  gochart = (imgUrl) => {
     if (!imgUrl) return;
     console.log(imgUrl);
     let lastSlashIndex = imgUrl.lastIndexOf("/");
@@ -319,23 +254,6 @@ class HomePage extends Component {
       clearInterval(timer3);
     }
 
-    // if (
-    //   scrollState &&
-    //   computeDis > chartCarouselBegin &&
-    //   computeDis < chattCarouselEnd
-    // ) {
-    //   scrollState = false;
-    //   this.leftLoopCarousel();
-    //   this.rightLoopCarousel();
-    // } else if (
-    //   !scrollState &&
-    //   (computeDis < chartCarouselBegin || computeDis > chattCarouselEnd)
-    // ) {
-    //   scrollState = true;
-    //   clearInterval(timer);
-    //   clearInterval(timer2);
-    // }
-
     this.setState({
       analyseState,
       scrollState,
@@ -344,15 +262,13 @@ class HomePage extends Component {
   };
 
   // 手动切换轮播
-  carouselChange = type => {
+  carouselChange = (type) => {
     this.carouselRef.current[type]();
   };
 
   render() {
     const {
       productIndex,
-      left,
-      right,
       scrollIndex,
       analysis,
       chart,
@@ -381,7 +297,7 @@ class HomePage extends Component {
           />
           <div className="h-modules-box">
             <ul className="h-modules">
-              {modulesList.map(item => (
+              {modulesList.map((item) => (
                 <li className="h-modules-item2" key={item.title}>
                   <Link to={item.path}>
                     <div>
@@ -441,7 +357,7 @@ class HomePage extends Component {
                   </div>
                   <ul>
                     {analysis.productList[productIndex].advantage.details.map(
-                      value => (
+                      (value) => (
                         <li key={value}>{value}</li>
                       )
                     )}
@@ -538,7 +454,7 @@ class HomePage extends Component {
           <section className="h-section-part3">
             <div className="h-section-part3-usedata">
               <ul>
-                {distributionArr.map(item => (
+                {distributionArr.map((item) => (
                   <li key={item.title}>
                     <img src={item.img} />
                     <div className="h-section-usedata-box">
@@ -584,7 +500,7 @@ class HomePage extends Component {
                   <div key={index}>
                     <div className="h-footer-title">{item.title}</div>
                     <ul>
-                      {item.list.map(item => (
+                      {item.list.map((item) => (
                         <li
                           key={item.title}
                           className={`${
@@ -606,7 +522,7 @@ class HomePage extends Component {
               <div className="h-footer-content">
                 <div className="h-footer-title">联系我们</div>
                 <ul>
-                  <li>联系电话:4009-202-898</li>
+                  <li>联系电话: 021-80118168</li>
                   {/* <li>联系邮箱:gc_support@personalbio.cn</li> */}
                 </ul>
                 <div className="h-footer-contact">
