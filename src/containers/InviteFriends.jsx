@@ -5,7 +5,7 @@ import QRCode from "qrcode.react";
 import { CopyToClipboard } from "react-copy-to-clipboard";
 
 import { history } from "../App";
-import HomeNav from "../components/home/HomeNav";
+import HeaderNavBar from "@component/common/HeaderNavBar";
 
 import { IconFontSymbol } from "../components/common/IconFontComponent";
 import { InviteBorderComponent } from "./../components/common/plotCommon/PlotComponent";
@@ -202,12 +202,7 @@ export default class InviteFriends extends Component {
       <div className="invite-friend-container">
         {/* header nav 头部导航栏 */}
         <div className="if-container-nav">
-          <HomeNav
-            class="class-home"
-            isClassroom={true}
-            isColor={true}
-            isLoginClass={true}
-          />
+          <HeaderNavBar background="white" />
         </div>
 
         {/* content 内容 */}

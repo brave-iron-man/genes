@@ -5,7 +5,7 @@ import $ from "jquery";
 import { history } from "../../App";
 import { handleFetchPostJson, handleFetchGet } from "../../request/request";
 import { IconFont } from "../common/IconFontComponent";
-import HomeNav from "../../components/home/HomeNav";
+import HeaderNavBar from "@component/common/HeaderNavBar";
 import LeftFloatBox from "./../common/LeftFloatBox";
 import { HomeConsult } from "../common/plotCommon/PlotComponent";
 import api from "../../fetch/cloudClass";
@@ -416,7 +416,7 @@ export default class VideoPlay extends Component {
     const { params } = this.props.match;
     return (
       <div className="video-play">
-        <HomeNav class="class-home" isClassroom={true} isColor={true} />
+        <HeaderNavBar background="white" width="86%" />
         <div className="video-play-empty"></div>
         <div className="video-play-area">
           <div className={`vp-area-left${show ? "" : " vp-area-left-center"}`}>

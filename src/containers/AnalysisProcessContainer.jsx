@@ -1,13 +1,12 @@
 import React, { Component } from "react";
-import LeftFloatBox from "./../components/common/LeftFloatBox";
+import HeaderNavBar from "@/components/common/HeaderNavBar";
 import { HomeConsult } from "../components/common/plotCommon/PlotComponent";
-import BackendNav from "../components/common/BackendNav";
 import LeftNavBack from "../components/common/LeftNavBack";
 import AnalysisProcessRouter from "../routers/AnalysisProcessRouter";
 import { AnalysisProcessRoutes } from "../utils/routes-config.js";
 import { connect } from "react-redux";
 import { bindActionCreators } from "redux";
-import { modifyModal } from "../redux/actions/modifyModal";
+import { modifyModal } from "@redux/actions";
 import "../style/colpick.less";
 import "jquery-colpick";
 import "../style/analysisCommon";
@@ -42,7 +41,7 @@ class AnalysisProcessContainer extends Component {
       <div className="backend-container analysisProcess-container">
         {/* 头部导航栏 */}
         <div className="backend-nav-wrap">
-          <BackendNav isShow={true} />
+          <HeaderNavBar background="black" width="100%" />
         </div>
         {/* 左侧导航栏 */}
         <div className="left-nav-box">
@@ -60,20 +59,6 @@ class AnalysisProcessContainer extends Component {
         >
           <AnalysisProcessRouter />
         </div>
-        {/* <LeftFloatBox
-          qrcode={true}
-          telphone={true}
-          backTop={true}
-          boxStyle={{ right: 20, bottom: 50 }}
-          feedbackStyle={{
-            width: 40,
-            height: 40
-          }}
-          subFeedbackStyle={{ fontSize: 24 }}
-          fdTooltipStyle={{
-            right: 44
-          }}
-        /> */}
         <HomeConsult
           consultBox={{ right: 0, zIndex: 11, top: true ? "85%" : "70%" }}
           qrcode={true}
@@ -84,13 +69,13 @@ class AnalysisProcessContainer extends Component {
   }
 }
 
-const mapStateToProps = (state) => {
+const mapStateToProps = state => {
   return {
     visible: state.modifyData.modify_data
   };
 };
 
-const mapDispatchToProps = (dispatch) => {
+const mapDispatchToProps = dispatch => {
   return {
     modifyModalAction: bindActionCreators(modifyModal, dispatch)
   };

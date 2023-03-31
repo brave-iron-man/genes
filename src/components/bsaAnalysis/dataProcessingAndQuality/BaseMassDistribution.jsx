@@ -17,7 +17,7 @@ import { baseMassDistribution_data } from "../../../utils/collapseData";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import BsaHeaderComponent from "../../common/analysisCommon/BsaHeaderComponent";
 import { handleFetchPostJson } from "../../../request/request";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import {
   StorageReport,
   storageRequest

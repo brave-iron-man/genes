@@ -16,7 +16,7 @@ import {
   IconFoldComponent,
   Transparency
 } from "../../common/analysisCommon/FormComponent";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import { zipiPage_data } from "../../../utils/collapseData";
 import { handleFetchPostJson } from "../../../request/request";
 import {

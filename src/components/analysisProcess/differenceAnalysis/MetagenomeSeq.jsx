@@ -27,7 +27,7 @@ import {
   SelectIconColumnComponent,
   IconFoldComponent
 } from "../../common/analysisCommon/FormComponent";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import Zmage from "react-zmage";
 import { history } from "../../../App";
 import { MetagenomeSeq_data } from "../../../utils/collapseData";
@@ -435,15 +435,8 @@ class MetagenomeSeq extends Component {
     const { chartSet, themeSet, xAxisSet, yAxisSet, runBool } = this.state;
     if (runBool) return;
     let smap = [];
-    let {
-      calculation,
-      abund_aft,
-      grp_up,
-      grp_down,
-      thres,
-      treat,
-      resultArr
-    } = this.state;
+    let { calculation, abund_aft, grp_up, grp_down, thres, treat, resultArr } =
+      this.state;
     let arr = [...JSON.parse(JSON.stringify(resultArr))];
     let jmap = {
       treat: treat,

@@ -8,7 +8,7 @@ import ColorModalComponent from "../../common/plotCommon/ColorModalComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import { IconFont, IconFontSymbol } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import {
   removeColPickMethod,
   renderOptionMethod,

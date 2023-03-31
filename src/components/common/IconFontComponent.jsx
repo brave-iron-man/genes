@@ -23,10 +23,7 @@ const IconFontSymbol = ({ icon, style, onClick, iconClass }) => {
 };
 const IconFont = ({ icon, style, iconClass }) => {
   return (
-    <i
-      style={style}
-      className={`iconfont ${icon} ${iconClass ? iconClass : ""}`}
-    ></i>
+    <i style={style} className={`iconfont ${icon} ${iconClass || ""}`}></i>
   );
 };
 

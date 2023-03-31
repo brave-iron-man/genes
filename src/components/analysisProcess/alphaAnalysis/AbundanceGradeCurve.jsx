@@ -27,7 +27,7 @@ import {
   getOldMethod,
   getCategoryMethod
 } from "../../../utils/tableMethods";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import { abundanceGradeCurve_data } from "../../../utils/collapseData";
 import { handleFetchPostJson } from "../../../request/request";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
@@ -189,13 +189,8 @@ class AbundanceGradeCurve extends Component {
 
   resizeChange = name => {
     const resize_node = document.getElementById("left-process-content");
-    const {
-      chartSet,
-      category_color,
-      colorGroupArr,
-      samplesArr,
-      old_obj
-    } = this.state;
+    const { chartSet, category_color, colorGroupArr, samplesArr, old_obj } =
+      this.state;
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {

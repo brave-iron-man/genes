@@ -463,10 +463,7 @@ export default class VariWidthBarplot extends Component {
       main_title_color,
       main_title_font,
       flowerWidth,
-      flowerLength,
-      color_name1,
       number_size,
-      number_family,
       number_color,
       labelSelect,
       class_size,
@@ -481,7 +478,9 @@ export default class VariWidthBarplot extends Component {
       flower_center,
       show_node_label,
       show_number_label,
-      show_center_label
+      show_center_label,
+      color_name1,
+      number_family
     } = this.state;
     if (!flower_data.length) return;
 
@@ -983,7 +982,7 @@ export default class VariWidthBarplot extends Component {
 
   mouseFn = () => {};
 
-  sliderChange = (value) => {
+  sliderChange = value => {
     let { flower_data } = this.state;
     this.setState(
       {
@@ -995,7 +994,7 @@ export default class VariWidthBarplot extends Component {
     );
   };
   // 下载
-  downloadButton = (value) => {
+  downloadButton = value => {
     const svg = document.querySelector("#plot-variwide svg");
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
@@ -1003,13 +1002,13 @@ export default class VariWidthBarplot extends Component {
       prefix: "VariWidthBarplot",
       type: value,
       size: [svg.clientWidth, svg.clientHeight]
-    }).then((res) => {
+    }).then(res => {
       window.location.href = res.data.file_url;
     });
   };
 
   // 右侧图表数据、图表调整
-  tabFn = (index) => {
+  tabFn = index => {
     this.setState({
       tab: index
     });
@@ -1030,12 +1029,12 @@ export default class VariWidthBarplot extends Component {
   };
 
   // 图表展开折叠
-  collapseChange = (key) => {
+  collapseChange = key => {
     this.setState({
       activeKey: key
     });
 
-    collapseChangeArr.forEach((item) => {
+    collapseChangeArr.forEach(item => {
       if (key.includes(item.type)) {
         this.setState({}, () => {
           this.bindColpickMethods(item.id, item.type, item.classColor);
@@ -1236,7 +1235,7 @@ export default class VariWidthBarplot extends Component {
                 expandIcon={({ isActive }) => (
                   <Icon type="caret-right" rotate={isActive ? 90 : 0} />
                 )}
-                onChange={(key) => this.collapseChange(key)}
+                onChange={key => this.collapseChange(key)}
                 activeKey={activeKey}
               >
                 <Panel
@@ -1255,7 +1254,7 @@ export default class VariWidthBarplot extends Component {
                     value={color_name1}
                     labelName="图表颜色"
                     colorsArr={discreateColorIconSpecies}
-                    selectChartChange={(value) =>
+                    selectChartChange={value =>
                       this.selectChange(value, "color_name1")
                     }
                     selectBoxStyle={{
@@ -1275,7 +1274,7 @@ export default class VariWidthBarplot extends Component {
                     labelName="花瓣宽度"
                     selectArr={flowerPetalArr}
                     value={flowerWidth}
-                    selectChange={(value) =>
+                    selectChange={value =>
                       this.selectChange(value, "flowerWidth")
                     }
                   />
@@ -1356,7 +1355,7 @@ export default class VariWidthBarplot extends Component {
                       width: 86
                     }}
                     placeholder="请输入标题"
-                    onChange={(e) =>
+                    onChange={e =>
                       this.inputChange(e.target.value, "main_title")
                     }
                   />
@@ -1438,7 +1437,7 @@ export default class VariWidthBarplot extends Component {
                       marginTop: 10,
                       marginBottom: 15
                     }}
-                    checkedChange={(e) =>
+                    checkedChange={e =>
                       this.selectChange(e.target.checked, "show_node_label")
                     }
                   />
@@ -1516,7 +1515,7 @@ export default class VariWidthBarplot extends Component {
                       marginTop: 20,
                       marginBottom: 15
                     }}
-                    checkedChange={(e) =>
+                    checkedChange={e =>
                       this.selectChange(e.target.checked, "show_number_label")
                     }
                   />
@@ -1592,7 +1591,7 @@ export default class VariWidthBarplot extends Component {
                       marginTop: 20,
                       marginBottom: 15
                     }}
-                    checkedChange={(e) =>
+                    checkedChange={e =>
                       this.selectChange(e.target.checked, "show_center_label")
                     }
                   />

@@ -17,7 +17,7 @@ import {
   storageRequest
 } from "../../common/analysisCommon/StorageReport";
 import api from "../../../fetch/bsaAnalysisApi";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import { handleFetchPostJson, handleFetchGet } from "../../../request/request";
 
 const { TabPane } = Tabs;

@@ -5,7 +5,7 @@ import {
   handleFetchGet,
   handleFetchPostJson
 } from "./../../../request/request";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import { history } from "./../../../App";
 import { IconFont, IconFontSymbol } from "./../IconFontComponent";
 import { CorrespondGroup } from "./../AnalysisSetCommonComponent";

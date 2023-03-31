@@ -3,10 +3,10 @@ import { Button, message, Popover } from "antd";
 import { connect } from "react-redux";
 import { bindActionCreators } from "redux";
 import { IconFont } from "../IconFontComponent";
-import { modifyModal } from "../../../redux/actions/modifyModal";
+import { modifyModal } from "@redux/actions";
 import ListenTaskComponet from "../../common/ListenTaskComponent";
 import "../../../style/headerComponent";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 
 class HeaderComponent extends React.Component {
   presentationClick = () => {

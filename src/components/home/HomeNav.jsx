@@ -7,7 +7,7 @@ import InviteRewardComponent from "./../common/InviteRewardComponent";
 import { history } from "../../App";
 import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
 import SigninModal from "../personalCenter/yunbei/SigninModal";
-import store from "../../redux/config/Store";
+import store from "@/redux/store";
 import $ from "jquery";
 import "../../style/homeNav";
 
@@ -49,7 +49,7 @@ class HomeNav extends React.Component {
   };
 
   //登录
-  goLR = (query) => {
+  goLR = query => {
     history.push({
       pathname: query,
       state: {
@@ -67,7 +67,7 @@ class HomeNav extends React.Component {
     this.props.getImg && this.props.getImg(img, name);
   };
 
-  goBack = (value) => {
+  goBack = value => {
     history.push({
       pathname:
         value == "chart"
@@ -84,7 +84,7 @@ class HomeNav extends React.Component {
     });
   };
 
-  modalClick = (value) => {
+  modalClick = value => {
     this.setState({ visible: value });
   };
 

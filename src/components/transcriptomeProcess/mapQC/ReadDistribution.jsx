@@ -15,7 +15,7 @@ import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TranscriptomeHeaderComponent from "../../common/analysisCommon/TranscriptomeHeaderComponent";
 import { handleFetchPostJson } from "../../../request/request";
 import AnalysisRecordComponentNot from "../../common/AnalysisRecordComponentNot";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import {
   StorageReport,
   storageRequest
@@ -200,14 +200,8 @@ class ReadDistribution extends Component {
   };
 
   drawDiffStats = () => {
-    const {
-      chartSet,
-      themeSet,
-      xAxisSet,
-      yAxisSet,
-      series,
-      series_other
-    } = this.state;
+    const { chartSet, themeSet, xAxisSet, yAxisSet, series, series_other } =
+      this.state;
     this.diffStatsCharts = Highcharts.chart("highcharts-diffStats", {
       chart: {
         type: "column",

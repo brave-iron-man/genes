@@ -4,6 +4,7 @@ import { Button, Tabs, Icon } from "antd";
 import { Link } from "react-router-dom";
 
 import { IconFont } from "../components/common/IconFontComponent";
+import HeaderNavBar from "@/components/common/HeaderNavBar";
 import { handleFetchGet } from "../request/request";
 import bannerApi from "@api/common";
 import { storageFn } from "@util/utils";
@@ -143,7 +144,7 @@ class HomePage extends Component {
     //   });
 
     $(".h-section-part2-analyse ul li")
-      .on("mouseenter", (e) => {
+      .on("mouseenter", e => {
         clearInterval(timer3);
         let productIndex = $(e.currentTarget).index();
 
@@ -169,7 +170,7 @@ class HomePage extends Component {
   };
 
   // banner跳转
-  goModule = (value) => {
+  goModule = value => {
     history.push({
       pathname: value
     });
@@ -179,7 +180,7 @@ class HomePage extends Component {
   getData = () => {
     handleFetchGet(
       `https://gcloud-public.oss-cn-shanghai.aliyuncs.com/HomePage/home.json`
-    ).then((res) => {
+    ).then(res => {
       console.log(res);
       let { hotList, latestList, ...other } = res.data.chart;
       let slicesHotList = hotList.slice(0, 4);
@@ -201,7 +202,7 @@ class HomePage extends Component {
   };
   // 获取统计数量数据
   getStatistics = () => {
-    handleFetchGet(`common/site_info`).then((res) => {
+    handleFetchGet(`common/site_info`).then(res => {
       console.log(res.data);
       this.setState({
         distributionArr: res.data
@@ -210,7 +211,7 @@ class HomePage extends Component {
   };
 
   // 云分析切换
-  clickList = (index) => {
+  clickList = index => {
     let { analysis } = this.state;
     analysis.productList.forEach((item, i) => {
       item.checked = i === index;
@@ -273,7 +274,7 @@ class HomePage extends Component {
   // };
 
   // 云图汇跳转
-  gochart = (imgUrl) => {
+  gochart = imgUrl => {
     if (!imgUrl) return;
     console.log(imgUrl);
     let lastSlashIndex = imgUrl.lastIndexOf("/");
@@ -343,7 +344,7 @@ class HomePage extends Component {
   };
 
   // 手动切换轮播
-  carouselChange = (type) => {
+  carouselChange = type => {
     this.carouselRef.current[type]();
   };
 
@@ -365,7 +366,12 @@ class HomePage extends Component {
     return (
       <div className="home">
         {/* 头部导航栏 */}
-        <header className="h-header-box"></header>
+        <HeaderNavBar
+          type="home"
+          width={1400}
+          menuVisible={false}
+          background="transparentblue"
+        />
         <section className="h-section-part1">
           <HomeBannerCarousel
             bannerList={bannerList}
@@ -375,7 +381,7 @@ class HomePage extends Component {
           />
           <div className="h-modules-box">
             <ul className="h-modules">
-              {modulesList.map((item) => (
+              {modulesList.map(item => (
                 <li className="h-modules-item2" key={item.title}>
                   <Link to={item.path}>
                     <div>
@@ -435,7 +441,7 @@ class HomePage extends Component {
                   </div>
                   <ul>
                     {analysis.productList[productIndex].advantage.details.map(
-                      (value) => (
+                      value => (
                         <li key={value}>{value}</li>
                       )
                     )}
@@ -532,7 +538,7 @@ class HomePage extends Component {
           <section className="h-section-part3">
             <div className="h-section-part3-usedata">
               <ul>
-                {distributionArr.map((item) => (
+                {distributionArr.map(item => (
                   <li key={item.title}>
                     <img src={item.img} />
                     <div className="h-section-usedata-box">
@@ -578,7 +584,7 @@ class HomePage extends Component {
                   <div key={index}>
                     <div className="h-footer-title">{item.title}</div>
                     <ul>
-                      {item.list.map((item) => (
+                      {item.list.map(item => (
                         <li
                           key={item.title}
                           className={`${

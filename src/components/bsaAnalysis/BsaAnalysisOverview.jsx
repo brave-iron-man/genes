@@ -3,7 +3,7 @@ import { Tabs, message, Table } from "antd";
 import BsaHeaderComponent from "../common/analysisCommon/BsaHeaderComponent";
 import { connect } from "react-redux";
 import { bindActionCreators } from "redux";
-import { storageBsa } from "../../redux/actions/storageBsa";
+import { storageBsa } from "@redux/actions";
 import TableComponent from "../common/analysisCommon/TableComponent";
 import TableTitleComponent from "../common/analysisCommon/TableTitleComponent";
 import {

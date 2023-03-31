@@ -7,7 +7,7 @@ import { connect } from "react-redux";
 import { bindActionCreators } from "redux";
 import api from "../../fetch/fetch";
 import { IconFont } from "../common/IconFontComponent";
-import { storageCount } from "../../redux/actions/storageCount";
+import { storageCount } from "@redux/actions";
 import { storageDel, storageFn } from "../../utils/utils";
 import { GETSERIALIZE, handleFetchPostJson } from "../../request/request";
 import "../../style/loginInfo";
@@ -304,5 +304,3 @@ const mapDispatchToProps = dispatch => {
 };
 
 export default connect(mapStateToProps, mapDispatchToProps)(LoginInfo);
-
-// export default LoginInfo;

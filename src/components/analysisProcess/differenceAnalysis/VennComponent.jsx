@@ -29,7 +29,7 @@ import {
   InputAddonComponent
 } from "../../common/analysisCommon/FormComponent";
 import { customPanelStyle, recordMsgSuccess } from "../../../utils/utils";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import { veenComponent_data } from "../../../utils/collapseData";
 import {
   checkBoxChangeMethod,

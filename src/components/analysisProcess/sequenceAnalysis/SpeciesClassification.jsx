@@ -11,7 +11,7 @@ import TableComponent from "../../common/analysisCommon/TableComponent";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import AnalysisSetComponent from "../../common/AnalysisSetComponent";
 import { IconFont, IconFontSymbol } from "../../common/IconFontComponent";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import {
   customPanelStyle,
   downloadImg,

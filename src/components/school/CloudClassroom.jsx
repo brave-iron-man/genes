@@ -1,11 +1,9 @@
 import React, { Component, Fragment } from "react";
 import { Tabs, Icon, message, Carousel } from "antd";
-import $ from "jquery";
 import { history } from "../../App";
 import api from "../../fetch/fetch";
 import apiCloud from "../../fetch/cloudClass";
-import HomeNav from "../../components/home/HomeNav";
-import LeftFloatBox from "./../common/LeftFloatBox";
+import HeaderNavBar from "@component/common/HeaderNavBar";
 import { HomeConsult } from "../common/plotCommon/PlotComponent";
 import {
   IconFontSymbol,
@@ -43,7 +41,7 @@ const tabArr = [
     class: "clb-render-three"
   }
 ];
-const DocList = (props) => {
+const DocList = props => {
   return (
     <Fragment>
       <div className="clbt-doc-icon clbt-doc-icon-container">
@@ -145,9 +143,7 @@ class CloudClassroom extends Component {
       recentBool: true,
       subjectBool: true,
       hotBool: true,
-      sortTab: 0,
-      isWhite: true,
-      backTop: false
+      sortTab: 0
     };
   }
 
@@ -198,25 +194,6 @@ class CloudClassroom extends Component {
   ];
   componentDidMount() {
     this.carmap();
-    let backTop = false;
-    let isWhite = true;
-    $(window).scroll(() => {
-      var scroH = $(document).scrollTop();
-      if (scroH > 393) {
-        isWhite = false;
-      } else {
-        isWhite = true;
-      }
-      if (scroH >= 650) {
-        backTop = true;
-      } else {
-        backTop = false;
-      }
-      this.setState({
-        isWhite,
-        backTop
-      });
-    });
     const { hash } = this.props.location;
     this.showList();
     this.videoListFn(
@@ -243,13 +220,13 @@ class CloudClassroom extends Component {
           });
         }
       })
-      .catch((err) => {});
+      .catch(err => {});
   };
 
   // 云文档
   showList = () => {
     handleFetchGet(api.show_doc)
-      .then((res) => {
+      .then(res => {
         let docArr = [...this.state.docArr];
         docArr[0].arr = res.data.plot_list;
         docArr[1].arr = res.data.analysis_list;
@@ -282,7 +259,7 @@ class CloudClassroom extends Component {
           });
         });
       })
-      .catch((err) => {});
+      .catch(err => {});
   };
 
   // 单个视频列表
@@ -303,7 +280,7 @@ class CloudClassroom extends Component {
           this.subjectsFn();
         }
       })
-      .catch((err) => {
+      .catch(err => {
         this.setState({
           [videoType[type].stateName]: false
         });
@@ -333,7 +310,7 @@ class CloudClassroom extends Component {
           "hot"
         );
       })
-      .catch((err) => {
+      .catch(err => {
         this.setState({
           subjectBool: false
         });
@@ -341,12 +318,12 @@ class CloudClassroom extends Component {
   };
 
   // 累加专题点击量
-  clicksFn = (name) => {
+  clicksFn = name => {
     handleFetchPostJson(apiCloud.clicks, {
       special_name: name
     })
-      .then((res) => {})
-      .catch((err) => {});
+      .then(res => {})
+      .catch(err => {});
   };
 
   // 去云文档
@@ -377,7 +354,7 @@ class CloudClassroom extends Component {
   };
 
   // 热门视频筛选、专题视频筛选
-  videoScreenFn = (route) => {
+  videoScreenFn = route => {
     if (!localStorage.getItem("token")) {
       message.error("你还没有登录，请先登录！");
       return;
@@ -401,19 +378,17 @@ class CloudClassroom extends Component {
       subjectBool,
       hotBool,
       activeKey,
-      isWhite,
-      banner_list,
-      backTop
+      banner_list
     } = this.state;
     return (
       <div className="cloud-classroom-container">
-        <HomeNav class=" class-home" isClassroom={true} isWhite={isWhite} />
+        <HeaderNavBar type="school" background="transparent" width={1400} />
         <div className="cloud-classroom">
           <div className="cloud-classroom-top">
             <Carousel autoplay>
               {/* <div className="cc-top-img cc-top-img-first"></div>
               <div className="cc-top-img cc-top-img-second"></div> */}
-              {banner_list.map((item) => (
+              {banner_list.map(item => (
                 <div
                   key={item.id}
                   className="cc-top-img"
@@ -580,10 +555,6 @@ class CloudClassroom extends Component {
             </div>
           </div>
         </div>
-        {/* <LeftFloatBox
-          backTopScroll={backTop}
-          boxStyle={{ right: 10, bottom: 250 }}
-        /> */}
         <HomeConsult />
       </div>
     );

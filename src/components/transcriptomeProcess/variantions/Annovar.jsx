@@ -4,7 +4,7 @@ import { Tabs, Icon, Collapse, message } from "antd";
 import Highcharts from "highcharts";
 import Exporting from "highcharts/modules/exporting";
 import Highcharts3D from "highcharts/highcharts-3d";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import { annovar_data } from "../../../utils/collapseData";
 import { IconFont, IconFontSymbol } from "../../common/IconFontComponent";
 import ColorModalComponent from "../../common/plotCommon/ColorModalComponent";

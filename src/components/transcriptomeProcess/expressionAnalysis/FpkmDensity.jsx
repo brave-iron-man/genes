@@ -24,7 +24,7 @@ import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import TranscriptomeHeaderComponent from "../../common/analysisCommon/TranscriptomeHeaderComponent";
 import { handleFetchPostJson } from "../../../request/request";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import {
   StorageReport,
   storageRequest

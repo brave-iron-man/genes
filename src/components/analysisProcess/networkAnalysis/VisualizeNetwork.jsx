@@ -16,7 +16,7 @@ import {
 } from "../../common/analysisCommon/FormComponent";
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import { removeColPickMethod } from "../../../utils/tableMethods";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import Zmage from "react-zmage";
 import { constructionNetwork_data } from "../../../utils/collapseData";
 import { handleFetchPostJson } from "../../../request/request";
@@ -217,8 +217,9 @@ class VisualizeNetwork extends Component {
       [name]: value,
       nodeCount: listRecord[index].json_data.nodeCount,
       topn: topn,
-      treat_detail: this.state.originRecord[this.state.recordArr.indexOf(value)]
-        .treat_detail
+      treat_detail:
+        this.state.originRecord[this.state.recordArr.indexOf(value)]
+          .treat_detail
     });
   };
 
@@ -346,7 +347,7 @@ class VisualizeNetwork extends Component {
       chartSet_backup.top_tax = chartSet.top_tax;
     }
     if (this.state.topn < 20) {
-      message.warning('丰度数目不能小于20！');
+      message.warning("丰度数目不能小于20！");
       return;
     }
     const plot_data = Object.assign({}, themeSet, legendSet, chartSet_backup);

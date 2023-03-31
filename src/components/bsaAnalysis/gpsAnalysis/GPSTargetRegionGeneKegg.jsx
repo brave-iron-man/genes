@@ -44,7 +44,7 @@ import ColorModalComponent from "../../common/plotCommon/ColorModalComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import api from "../../../fetch/bsaAnalysisApi";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import $ from "jquery";
 import "../../../style/goEnrichmentPlot";
 import { handleFetchPostJson, handleFetchGet } from "../../../request/request";

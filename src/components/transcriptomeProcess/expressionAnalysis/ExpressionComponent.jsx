@@ -4,7 +4,7 @@ import PubSub from "pubsub-js";
 import React, { Component } from "react";
 import { Tabs, Icon, Collapse, Button, message } from "antd";
 import { history } from "./../../../App";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import { IconFont } from "../../common/IconFontComponent";
 import { expression_data } from "../../../utils/collapseData";
 import { customPanelStyle } from "../../../utils/utils";

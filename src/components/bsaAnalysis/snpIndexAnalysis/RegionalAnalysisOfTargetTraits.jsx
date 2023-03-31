@@ -31,7 +31,7 @@ import TableComponent from "../../common/analysisCommon/TableComponent";
 import SortContainerChecked from "../../common/analysisCommon/SortContainerChecked";
 import arrayMove from "array-move";
 import api from "../../../fetch/bsaAnalysisApi";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import Zmage from "react-zmage";
 import { handleFetchPostJson, handleFetchGet } from "../../../request/request";
 
