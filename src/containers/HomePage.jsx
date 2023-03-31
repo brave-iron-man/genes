@@ -16,27 +16,6 @@ import {
 
 let timer3 = null;
 
-const modulesList = [
-  {
-    title: "云分析",
-    synopsis: "个性化的数据分析",
-    img: require("../image/cloud_analysis.svg"),
-    path: "/analysis/overView"
-  },
-  {
-    title: "云图汇",
-    synopsis: "智能化的绘图服务",
-    img: require("../image/cloud_atlas.svg"),
-    path: "/chart/ChartOverview"
-  },
-  {
-    title: "云学院",
-    synopsis: "多样化的专业知识",
-    img: require("../image/cloud_college.svg"),
-    path: "/cloudClassroom"
-  }
-];
-
 const bottomDistance = 150;
 const analyseCarouselEnd = 1930;
 
@@ -52,6 +31,7 @@ class HomePage extends Component {
       scrollTopDis: 0,
       analyseState: false,
 
+      modulesList: [],
       analysis: {
         productList: [
           {
@@ -157,6 +137,7 @@ class HomePage extends Component {
       let slicesLatestList = latestList.slice(0, 4);
       latestList = latestList.concat(slicesLatestList);
       this.setState({
+        modulesList: res.data.modulesList,
         cloudClassroom: res.data.cloudClassroom,
         footerList: res.data.footerList,
         copyrightTime: res.data.copyrightTime,
@@ -270,6 +251,7 @@ class HomePage extends Component {
     const {
       productIndex,
       scrollIndex,
+      modulesList,
       analysis,
       chart,
       cloudClassroom,
