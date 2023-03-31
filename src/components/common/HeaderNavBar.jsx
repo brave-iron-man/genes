@@ -140,7 +140,10 @@ const HeaderNavBar = memo(props => {
                 />
                 签到
               </div>
-              <Link to="" className="right-after-project">
+              <Link
+                to="/project/projectList/listAnalysis"
+                className="right-after-project"
+              >
                 <IconFont icon="icon-project" iconClass="after-project-icon" />
                 项目中心
               </Link>
