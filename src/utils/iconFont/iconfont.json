@@ -6,6 +6,118 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "34578167",
+      "name": "g_report_download ",
+      "font_class": "g_report_download",
+      "unicode": "e9bc",
+      "unicode_decimal": 59836
+    },
+    {
+      "icon_id": "34573761",
+      "name": "g_file_download ",
+      "font_class": "g_file_download",
+      "unicode": "e9ba",
+      "unicode_decimal": 59834
+    },
+    {
+      "icon_id": "34573762",
+      "name": "report_download",
+      "font_class": "report_download",
+      "unicode": "e9bb",
+      "unicode_decimal": 59835
+    },
+    {
+      "icon_id": "34573764",
+      "name": "file_download",
+      "font_class": "file_download",
+      "unicode": "e9bd",
+      "unicode_decimal": 59837
+    },
+    {
+      "icon_id": "34573766",
+      "name": "generate_download",
+      "font_class": "generate_download",
+      "unicode": "e9bf",
+      "unicode_decimal": 59839
+    },
+    {
+      "icon_id": "34520461",
+      "name": "mailbox",
+      "font_class": "mailbox1",
+      "unicode": "e9b8",
+      "unicode_decimal": 59832
+    },
+    {
+      "icon_id": "34519048",
+      "name": "microorganism",
+      "font_class": "microorganism",
+      "unicode": "e9b5",
+      "unicode_decimal": 59829
+    },
+    {
+      "icon_id": "34517711",
+      "name": "genes_code",
+      "font_class": "genes_code",
+      "unicode": "e9ae",
+      "unicode_decimal": 59822
+    },
+    {
+      "icon_id": "34517712",
+      "name": "back_top",
+      "font_class": "back_top",
+      "unicode": "e9af",
+      "unicode_decimal": 59823
+    },
+    {
+      "icon_id": "34517713",
+      "name": "BSA",
+      "font_class": "BSA1",
+      "unicode": "e9b0",
+      "unicode_decimal": 59824
+    },
+    {
+      "icon_id": "34517714",
+      "name": "more_products",
+      "font_class": "more_products",
+      "unicode": "e9b1",
+      "unicode_decimal": 59825
+    },
+    {
+      "icon_id": "34517715",
+      "name": "telephone",
+      "font_class": "telephone",
+      "unicode": "e9b2",
+      "unicode_decimal": 59826
+    },
+    {
+      "icon_id": "34517716",
+      "name": "metagenome",
+      "font_class": "metagenome1",
+      "unicode": "e9b3",
+      "unicode_decimal": 59827
+    },
+    {
+      "icon_id": "34517717",
+      "name": "unicellular",
+      "font_class": "unicellular1",
+      "unicode": "e9b4",
+      "unicode_decimal": 59828
+    },
+    {
+      "icon_id": "34517719",
+      "name": "feedback",
+      "font_class": "feedback",
+      "unicode": "e9b6",
+      "unicode_decimal": 59830
+    },
+    {
+      "icon_id": "34517720",
+      "name": "transcription",
+      "font_class": "transcription2",
+      "unicode": "e9b7",
+      "unicode_decimal": 59831
+    },
+    {
       "icon_id": "34159253",
       "name": "hint",
       "font_class": "hint",

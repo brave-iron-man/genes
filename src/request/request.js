@@ -9,7 +9,7 @@ function handleFetchGet(url, dataParams) {
   return new Promise((resolve, reject) => {
     axios
       .get(url, dataParams)
-      .then(response => {
+      .then((response) => {
         if (response) {
           if (response.status === 200) {
             resolve(response);
@@ -19,7 +19,7 @@ function handleFetchGet(url, dataParams) {
           }
         }
       })
-      .catch(error => {
+      .catch((error) => {
         reject(error);
       });
   });
@@ -29,7 +29,7 @@ function handleFetchPut(url, dataParams) {
   return new Promise((resolve, reject) => {
     axios
       .put(url, dataParams)
-      .then(response => {
+      .then((response) => {
         if (response) {
           if (response.status === 200) {
             resolve(response);
@@ -39,7 +39,7 @@ function handleFetchPut(url, dataParams) {
           }
         }
       })
-      .catch(error => {
+      .catch((error) => {
         reject(error);
       });
   });
@@ -49,7 +49,7 @@ function handleFetchPatch(url, dataParams) {
   return new Promise((resolve, reject) => {
     axios
       .patch(url, dataParams)
-      .then(response => {
+      .then((response) => {
         if (response) {
           if (response.status === 200) {
             resolve(response);
@@ -59,7 +59,7 @@ function handleFetchPatch(url, dataParams) {
           }
         }
       })
-      .catch(error => {
+      .catch((error) => {
         reject(error);
       });
   });
@@ -75,10 +75,10 @@ function handleFetchPost(url, dataParams) {
     axios
       .post(url, dataParams, {
         headers: {
-          "Content-Type": "application/x-www-form-urlencoded"
-        }
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
       })
-      .then(response => {
+      .then((response) => {
         if (response) {
           if (response.status === 200) {
             resolve(response);
@@ -88,7 +88,7 @@ function handleFetchPost(url, dataParams) {
           }
         }
       })
-      .catch(err => {
+      .catch((err) => {
         reject(err);
       });
   });
@@ -104,10 +104,10 @@ function handleFetchPostJson(url, dataParams) {
     axios
       .post(url, dataParams, {
         headers: {
-          "Content-Type": "application/json; charset=UTF-8"
-        }
+          "Content-Type": "application/json; charset=UTF-8",
+        },
       })
-      .then(response => {
+      .then((response) => {
         if (response) {
           if (response.status === 200) {
             resolve(response);
@@ -117,7 +117,7 @@ function handleFetchPostJson(url, dataParams) {
           }
         }
       })
-      .catch(err => {
+      .catch((err) => {
         reject(err);
       });
   });
@@ -132,7 +132,7 @@ function handleFetchDelete(url, dataParams) {
   return new Promise((resolve, reject) => {
     axios
       .delete(url, dataParams)
-      .then(response => {
+      .then((response) => {
         if (response) {
           if (response.status === 200) {
             resolve(response);
@@ -142,7 +142,7 @@ function handleFetchDelete(url, dataParams) {
           }
         }
       })
-      .catch(err => {
+      .catch((err) => {
         reject(err);
       });
   });
@@ -152,7 +152,7 @@ function GETSERIALIZE(url, param) {
   return new Promise((resolve, reject) => {
     axios
       .get(url + (param ? param : ""))
-      .then(response => {
+      .then((response) => {
         if (response) {
           if (response.status === 200) {
             resolve(response);
@@ -162,7 +162,7 @@ function GETSERIALIZE(url, param) {
           }
         }
       })
-      .catch(err => {
+      .catch((err) => {
         reject(err);
       });
   });
@@ -175,5 +175,5 @@ export {
   handleFetchPost,
   handleFetchPostJson,
   handleFetchDelete,
-  GETSERIALIZE
+  GETSERIALIZE,
 };

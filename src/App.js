@@ -16,9 +16,6 @@ import TranscriptomeProcessContainer from "./containers/TranscriptomeProcessCont
 import BsaAnalysisProcessContainer from "./containers/BsaAnalysisProcessContainer";
 import CloudClassromContainer from "./containers/CloudClassromContainer";
 import RetrievePasswordContainer from "./containers/RetrievePasswordContainer";
-import PrintPreview from "./components/analysisProcess/PrintPreview";
-import TransPrintPreview from "./components/transcriptomeProcess/TransPrintPreview";
-import BsaPrintPreview from "./components/bsaAnalysis/BsaPrintPreview";
 import ProjectManageContainer from "./containers/ProjectManageContainer";
 import VideoContainer from "./containers/VideoContainer";
 import InviteFriendsContainer from "./containers/InviteFriends";
@@ -81,9 +78,6 @@ class App extends Component {
             <Route path="/dummy/web/wxlogin" component={WxLogin} />
             <Route path="/dummy/web/wxbind" component={WxBind} />
             <Route path="/cloudClassroom" component={CloudClassromContainer} />
-            <Route path="/printPreview" component={PrintPreview} />
-            <Route path="/transPrintPreview" component={TransPrintPreview} />
-            <Route path="/bsaPrintPreview" component={BsaPrintPreview} />
             <Route
               path="/analysisProcess"
               component={AnalysisProcessContainer}

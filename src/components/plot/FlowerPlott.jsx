@@ -6,7 +6,7 @@ import { Collapse, Icon, message } from "antd";
 import {
   handleFetchGet,
   handleFetchPut,
-  handleFetchPostJson,
+  handleFetchPostJson
 } from "../../request/request";
 import cloudApi from "../../fetch/newCloudPlot";
 
@@ -14,7 +14,7 @@ import { storageFn, columnsData, fontSizeStaticArr } from "../../utils/utils";
 import {
   discreteColors_first,
   discreateColorIconSpecies,
-  discreateColorSpecies,
+  discreateColorSpecies
 } from "../../utils/colorsSet";
 import { font_list } from "../../utils/commonData";
 import "./../../style/diffVenn.less";
@@ -32,46 +32,46 @@ import {
   discreteColorsCollection,
   SelectComponent,
   SelectBgComponent,
-  SingleCheckbox,
+  SingleCheckbox
 } from "../common/plotCommon/PlotComponent";
 import {
   InputAddonComponent,
   MultiCheckboxComponent,
-  SelectIconColumnStyle,
+  SelectIconColumnStyle
 } from "../common/analysisCommon/FormComponent";
 
 import { history } from "../../App";
 
 const { Panel } = Collapse;
 
-const flowerPetalArr = ["5", "10", "15", "20", "30", "40", "50", "60", "70"];
+const flowerPetalArr = ["5", "10", "15", "20", "30", "40", "50", "60"];
 
 const collapseChangeArr = [
   {
     type: "chartSet",
     id: "#chartSet-flower-center-color",
-    classColor: "center_color",
+    classColor: "center_color"
   },
   {
     type: "subtitleSet",
     id: "#chartSet-main-title-color",
-    classColor: "main_title_color",
+    classColor: "main_title_color"
   },
   {
     type: "labelSet",
     id: "#chartSet-labelSet-class-color",
-    classColor: "class_color",
+    classColor: "class_color"
   },
   {
     type: "labelSet",
     id: "#chartSet-label-number-color",
-    classColor: "number_color",
+    classColor: "number_color"
   },
   {
     type: "labelSet",
     id: "#chartSet-label-center-color1",
-    classColor: "center_color1",
-  },
+    classColor: "center_color1"
+  }
 ];
 
 const axisDis = 5;
@@ -84,7 +84,7 @@ const padding = {
   top: 10,
   bottom: 20,
   left: 20,
-  right: 20,
+  right: 20
 };
 export default class VariWidthBarplot extends Component {
   state = {
@@ -104,23 +104,52 @@ export default class VariWidthBarplot extends Component {
     flower_data: [
       {
         sample: "B_vs_C",
-        value: 560,
+        value: 560
       },
       {
         sample: "A_vs_B",
-        value: 96,
+        value: 96
       },
       {
         sample: "A_vs_C",
-        value: 800,
+        value: 800
       },
+      {
+        sample: "A_vs_D",
+        value: 90
+      },
+      {
+        sample: "B_vs_D",
+        value: 55
+      },
+      {
+        sample: "C_vs_D",
+        value: 77
+      },
+      {
+        sample: "A_vs_E",
+        value: 66
+      },
+      {
+        sample: "B_vs_E",
+        value: 86
+      },
+      {
+        sample: "C_vs_E",
+        value: 81
+      },
+      {
+        sample: "D_vs_E",
+        value: 78
+      }
     ],
     flower_center: 36,
 
-    color_name1: "Classic", //图表颜色
-    flowerWidth: "10", //花瓣宽度
-    center_color: "rgb(241, 43, 11)", //中心颜色
-    opacity: 0.5, //透明度填充
+    color_name1: "Classic",
+    flowerWidth: 10,
+    flowerLength: 60,
+    center_color: "rgb(241, 43, 11)",
+    opacity: 0.5,
 
     color_name2: "NPG",
 
@@ -135,14 +164,14 @@ export default class VariWidthBarplot extends Component {
     center_color1: "#FFFFFF",
     labelSelect: [
       {
-        checked: true,
+        checked: true
       },
       {
-        checked: true,
+        checked: true
       },
       {
-        checked: true,
-      },
+        checked: true
+      }
     ],
 
     main_title: "123",
@@ -169,11 +198,12 @@ export default class VariWidthBarplot extends Component {
 
     show_node_label: true,
     show_number_label: true,
-    show_center_label: true,
+    show_center_label: true
   };
 
   componentDidMount() {
     this.drawFlower();
+    $(window).bind("resize", this.resizeFn);
     //   const { state } = this.props.location;
     //   let storageState = sessionStorage.getItem("VariWidthBarplot");
     //   if (state && state.project_id) {
@@ -194,10 +224,9 @@ export default class VariWidthBarplot extends Component {
     //   }
   }
 
-  //   componentWillUnmount() {
-  //     clearTimeout(this.timer);
-  //     sessionStorage.removeItem("VariWidthBarplot");
-  //   }
+  componentWillUnmount() {
+    $(window).unbind("resize", this.resizeFn);
+  }
 
   //   // 示例接口
   //   sampleFn = (type) => {
@@ -336,78 +365,8 @@ export default class VariWidthBarplot extends Component {
   //flower绘图
   drawFlower = () => {
     let {
-      width,
-      height,
-      center_color,
-      opacity,
-      labelSelect,
-      center_size,
-      center_family,
-      center_color1,
-      // chartSet,
-      // labelSet,
-      flower_data,
-      flower_center,
-    } = this.state;
-    console.log(width, height);
-
-    if (!flower_data.length) return;
-    let svg = d3
-      .select("#flower-container")
-      .append("svg")
-      .attr("id", "svg")
-      .attr("width", "100%")
-      .attr("height", "100%");
-
-    svg
-      .append("g")
-      .attr("class", "t-title-flower")
-      .append("text")
-      .attr("text-anchor", "middle");
-
-    let g = svg
-      .append("g")
-      .attr("class", "g-flower")
-      .attr("transform", `translate(${width / 2}, ${height / 2 + 20})`); //g-flower位置
-
-    this.flowerUpdate();
-
-    svg
-      .append("g")
-      .attr("class", "circle")
-      .attr("transform", `translate(${width / 2}, ${height / 2 + 20})`)
-      .append("circle")
-      .transition()
-      .duration(1000)
-      .ease(d3.easeLinear)
-      .attr("r", Math.ceil(width / 38)) //小圆半径
-      .attr("fill", center_color)
-      .attr("fill-opacity", opacity)
-      .attr("stroke", center_color)
-      //   .attr("visibility", labelSelect[2].checked ? "visible" : "hidden")
-      .attr("stroke-opacity", 0.8);
-
-    d3.select(".circle")
-      .append("text")
-      .text(flower_center)
-      .transition()
-      .duration(1000)
-      .ease(d3.easeLinear)
-      .attr("font-size", center_size)
-      .attr("font-family", center_family)
-      .attr("fill", center_color1)
-      //   .attr("visibility", labelSelect[2].checked ? "visible" : "hidden")
-      .attr("text-anchor", "middle")
-      .attr("dominant-baseline", "middle")
-      .attr("dy", 2);
-
-    this.mouseFn();
-  };
-
-  flowerUpdate = () => {
-    let {
-      width,
-      height,
+      // width,
+      // height,
       main_title,
       main_title_size,
       main_title_color,
@@ -430,7 +389,98 @@ export default class VariWidthBarplot extends Component {
       flower_center,
       show_node_label,
       show_number_label,
+      show_center_label
+    } = this.state;
+
+    let box = document.querySelector("#flower-container");
+    let width = box.clientWidth;
+    let height = box.clientHeight;
+
+    if (!flower_data.length) return;
+    let svg = d3
+      .select("#flower-container")
+      .append("svg")
+      .attr("id", "svg")
+      .attr("width", "100%")
+      .attr("height", "100%");
+
+    svg
+      .append("g")
+      .attr("class", "t-title-flower")
+      .append("text")
+      .attr("text-anchor", "middle");
+
+    let g = svg
+      .append("g")
+      .attr("class", "g-flower")
+      .attr("transform", `translate(${width / 2}, ${height / 2 + 20})`); //g-flower位置
+
+    this.flowerUpdate();
+
+    //
+    // 圆心和圆心文字
+    svg
+      .append("g")
+      .attr("class", "circle")
+      .attr("transform", `translate(${width / 2}, ${height / 2 + 20})`)
+      .append("circle")
+      .transition()
+      .duration(1000)
+      .ease(d3.easeLinear)
+      .attr("r", Math.ceil(width / 38)) //小圆半径
+      .attr("fill", center_color)
+      .attr("fill-opacity", opacity)
+      .attr("stroke", center_color)
+      .attr("visibility", labelSelect[2].checked ? "visible" : "hidden")
+      .attr("stroke-opacity", 0.8);
+
+    d3.select(".circle")
+      .append("text")
+      .text(flower_center)
+      .transition()
+      .duration(1000)
+      .ease(d3.easeLinear)
+      .attr("font-size", center_size)
+      .attr("font-family", center_family)
+      .attr("fill", center_color1)
+      .attr("visibility", labelSelect[2].checked ? "visible" : "hidden")
+      .attr("text-anchor", "middle")
+      .attr("dominant-baseline", "middle")
+      .attr("dy", 2);
+
+    // this.mouseFn();
+  };
+
+  flowerUpdate = () => {
+    let box = document.querySelector("#flower-container");
+    let width = box.clientWidth;
+    let height = box.clientHeight;
+    let {
+      // width,
+      // height,
+      main_title,
+      main_title_size,
+      main_title_color,
+      main_title_font,
+      flowerWidth,
+      number_size,
+      number_color,
+      labelSelect,
+      class_size,
+      class_family,
+      class_color,
+      center_color,
+      opacity,
+      center_color1,
+      center_size,
+      center_family,
+      flower_data,
+      flower_center,
+      show_node_label,
+      show_number_label,
       show_center_label,
+      color_name1,
+      number_family
     } = this.state;
     if (!flower_data.length) return;
 
@@ -451,6 +501,7 @@ export default class VariWidthBarplot extends Component {
       .attr("fill", main_title_color)
       .attr("font-family", main_title_font);
 
+    // 花瓣   g-subflower花瓣以及标签的容器
     let update = d3
       .select(".g-flower")
       .selectAll(".g-subflower")
@@ -464,40 +515,502 @@ export default class VariWidthBarplot extends Component {
 
     let enter = update.enter();
     let exit = update.exit();
+
+    // 花瓣位置角度分配
+    let entered = enter
+      .append("g")
+      .attr("class", "g-subflower")
+      .attr("transform", (d, i) => {
+        return `rotate(${(360 * i) / flower_data.length}) translate(${parseInt(
+          width / 13.5
+        )}, 0)`;
+      })
+      .attr("index", (d, i) => i);
+
+    //   g-ellipse-subflower 花瓣
+    entered
+      .append("ellipse")
+      .attr("class", "g-ellipse-subflower")
+      .transition()
+      .duration(1000)
+      .ease(d3.easeLinear)
+      .attr("rx", parseInt(width / 10))
+      //   .attr("rx", flowerLength)
+      .attr("ry", flowerWidth)
+      .attr("fill", (d, i) => {
+        return discreateColorSpecies[color_name1][
+          i % discreateColorSpecies[color_name1].length
+        ];
+      })
+      .attr("fill-opacity", 0.5)
+      .attr("stroke", (d, i) => {
+        return discreateColorSpecies[color_name1][
+          i % discreateColorSpecies[color_name1].length
+        ];
+      })
+      .attr("stroke-opacity", 0.4);
+
+    //  花瓣里面 文字和文字动画
+    entered
+      .append("text")
+      .attr("class", "g-textsample-subflower")
+      .text((d, i) => {
+        return flower_data[i].value;
+      })
+      .attr("font-size", number_size)
+      .attr("font-family", number_family)
+      .attr("fill", number_color)
+      .attr("text-anchor", (d, i) => {
+        let deg = (360 * i) / flower_data.length;
+        return deg > 90 && deg <= 270 ? "start" : "end";
+      })
+      .attr("dominant-baseline", "middle")
+      .attr("transform", (d, i) => {
+        let deg = (360 * i) / flower_data.length;
+        return `rotate(${deg > 90 && deg <= 270 ? 180 : 0})`;
+      })
+      .transition()
+      .duration(1000)
+      .ease(d3.easeLinear)
+      .attr("dx", (d, i) => {
+        let deg = (360 * i) / flower_data.length;
+        return deg > 90 && deg <= 270
+          ? -parseInt(width / 12)
+          : parseInt(width / 12);
+      })
+      .attr("visibility", show_number_label ? "visible" : "hidden")
+      .attr("dy", 2);
+
+    //  花瓣外  标签文字和文字动画
+    entered
+      .append("text")
+      .attr("class", "g-textgroup-subflower")
+      .text((d, i) => {
+        return flower_data[i].sample;
+      })
+      .attr("font-size", class_size)
+      .attr("font-family", class_family)
+      .attr("fill", class_color)
+      .attr("text-anchor", "middle")
+      .attr("dominant-baseline", "middle")
+      .attr("transform", (d, i) => {
+        let deg = (360 * i) / flower_data.length;
+        return `rotate(${deg > 90 && deg <= 270 ? 180 : 0})`;
+      })
+      .attr("dy", 2)
+      .transition()
+      .duration(1000)
+      .ease(d3.easeLinear)
+      .attr("dx", (d, i) => {
+        let deg = (360 * i) / flower_data.length;
+        return deg > 90 && deg <= 270
+          ? -parseInt(width / 9)
+          : parseInt(width / 9);
+      })
+      .attr("visibility", show_node_label ? "visible" : "hidden")
+      .attr("text-anchor", (d, i) => {
+        let deg = (360 * i) / flower_data.length;
+        return deg > 90 && deg <= 270 ? "end" : "start";
+      });
+
+    // 更新
+    update
+      .selectAll(".g-ellipse-subflower")
+      .transition()
+      .duration(1000)
+      .ease(d3.easeLinear)
+      .attr("rx", parseInt(width / 10))
+      //   .attr("rx", flowerLength)
+      .attr("ry", flowerWidth)
+      .attr("fill", function (d, i) {
+        let index = d3.select(this.parentNode).attr("index");
+        return discreateColorSpecies[
+          color_name1
+        ][index % discreateColorSpecies[color_name1].length];
+      })
+      .attr("fill-opacity", 0.5)
+      .attr("stroke", function (d, i) {
+        let index = d3.select(this.parentNode).attr("index");
+        return discreateColorSpecies[
+          color_name1
+        ][index % discreateColorSpecies[color_name1].length];
+      })
+      .attr("stroke-opacity", 0.4);
+
+    update
+      .selectAll(".g-textsample-subflower")
+      .text(function (d, i) {
+        let index = d3.select(this.parentNode).attr("index");
+        return flower_data[index].value;
+      })
+      .attr("font-size", number_size)
+      .attr("font-family", number_family)
+      .attr("fill", number_color)
+      .attr("text-anchor", function (d, i) {
+        let index = d3.select(this.parentNode).attr("index");
+        let deg = (360 * index) / flower_data.length;
+        return deg > 90 && deg <= 270 ? "start" : "end";
+      })
+      .attr("dominant-baseline", "middle")
+      .attr("transform", function (d, i) {
+        let index = d3.select(this.parentNode).attr("index");
+        let deg = (360 * index) / flower_data.length;
+        return `rotate(${deg > 90 && deg <= 270 ? 180 : 0})`;
+      })
+      .transition()
+      .duration(1000)
+      .ease(d3.easeLinear)
+      .attr("dx", function (d, i) {
+        let index = d3.select(this.parentNode).attr("index");
+        let deg = (360 * index) / flower_data.length;
+        return deg > 90 && deg <= 270
+          ? -parseInt(width / 12)
+          : parseInt(width / 12);
+      })
+      .attr("visibility", show_number_label ? "visible" : "hidden")
+      .attr("dy", 2);
+
+    update
+      .selectAll(".g-textgroup-subflower")
+      .text(function (d, i) {
+        let index = d3.select(this.parentNode).attr("index");
+        return flower_data[index].sample;
+      })
+      .attr("font-size", class_size)
+      .attr("font-family", class_family)
+      .attr("fill", class_color)
+      .attr("text-anchor", "middle")
+      .attr("dominant-baseline", "middle")
+      .attr("transform", function (d, i) {
+        let index = d3.select(this.parentNode).attr("index");
+        let deg = (360 * index) / flower_data.length;
+        return `rotate(${deg > 90 && deg <= 270 ? 180 : 0})`;
+      })
+      .attr("dy", 2)
+      .transition()
+      .duration(1000)
+      .ease(d3.easeLinear)
+      .attr("dx", function (d, i) {
+        let index = d3.select(this.parentNode).attr("index");
+        let deg = (360 * index) / flower_data.length;
+        return deg > 90 && deg <= 270
+          ? -parseInt(width / 9)
+          : parseInt(width / 9);
+      })
+      .attr("visibility", show_node_label ? "visible" : "hidden")
+      .attr("text-anchor", function (d, i) {
+        let index = d3.select(this.parentNode).attr("index");
+        let deg = (360 * index) / flower_data.length;
+        return deg > 90 && deg <= 270 ? "end" : "start";
+      });
+
+    exit.remove();
+
+    d3.select(".circle").attr(
+      "transform",
+      `translate(${width / 2}, ${height / 2 + 20})`
+    );
+    d3.select(".circle circle")
+      .transition()
+      .duration(1000)
+      .ease(d3.easeLinear)
+      .attr("r", Math.ceil(width / 38))
+      .attr("fill", center_color)
+      .attr("fill-opacity", opacity)
+      .attr("stroke", center_color)
+      .attr("visibility", show_center_label ? "visible" : "hidden")
+      .attr("stroke-opacity", 0.8);
+
+    d3.select(".circle text")
+      .text(flower_center)
+      .transition()
+      .duration(300)
+      .ease(d3.easeLinear)
+      .attr("font-size", center_size)
+      .attr("font-family", center_family)
+      .attr("fill", center_color1)
+      .attr("text-anchor", "middle")
+      .attr("dominant-baseline", "middle")
+      .attr("visibility", show_center_label ? "visible" : "hidden")
+      .attr("dy", 3);
+
+    // -------------------------------------------------------
+    // d3.select(".g-flower").attr(
+    //   "transform",
+    //   `translate(${width / 2}, ${height / 2 + 20})`
+    // );
+
+    // d3.select(".t-title-flower text")
+    //   .text(main_title)
+    //   .attr(
+    //     "transform",
+    //     `translate(${width / 2}, ${
+    //       parseInt(width / 9) - 60 > 20 ? parseInt(width / 9) - 60 : 20
+    //     })`
+    //   )
+    //   .attr("font-size", main_title_size)
+    //   .attr("fill", main_title_color)
+    //   .attr("font-family", main_title_font);
+
+    // let update = d3
+    //   .select(".g-flower")
+    //   .selectAll(".g-subflower")
+    //   .data(flower_data)
+    //   .attr("transform", (d, i) => {
+    //     return `rotate(${(360 * i) / flower_data.length}) translate(${parseInt(
+    //       width / 13.5
+    //     )}, 0)`;
+    //   })
+    //   .attr("index", (d, i) => i);
+
+    // let enter = update.enter();
+    // let exit = update.exit();
+
+    // update
+    //   .selectAll(".g-ellipse-subflower")
+    //   .transition()
+    //   .duration(1000)
+    //   .ease(d3.easeLinear)
+    //   .attr("rx", parseInt(width / 10))
+    //   .attr("ry", flowerWidth)
+    //   .attr("fill", function (d, i) {
+    //     let index = d3.select(this.parentNode).attr("index");
+    //     return discreateColorSpecies[
+    //       color_name1
+    //     ][index % discreateColorSpecies[color_name1].length];
+    //   })
+    //   .attr("fill-opacity", 0.5)
+    //   .attr("stroke", function (d, i) {
+    //     let index = d3.select(this.parentNode).attr("index");
+    //     return discreateColorSpecies[
+    //       color_name1
+    //     ][index % discreateColorSpecies[color_name1].length];
+    //   })
+    //   .attr("stroke-opacity", 0.4);
+
+    // update
+    //   .selectAll(".g-textsample-subflower")
+    //   .text(function (d, i) {
+    //     let index = d3.select(this.parentNode).attr("index");
+    //     return flower_data[index].value;
+    //   })
+    //   .attr("font-size", number_size)
+    //   .attr("font-family", number_family)
+    //   .attr("fill", number_color)
+    //   .attr("text-anchor", function (d, i) {
+    //     let index = d3.select(this.parentNode).attr("index");
+    //     let deg = (360 * index) / flower_data.length;
+    //     return deg > 90 && deg <= 270 ? "start" : "end";
+    //   })
+    //   .attr("dominant-baseline", "middle")
+    //   .attr("transform", function (d, i) {
+    //     let index = d3.select(this.parentNode).attr("index");
+    //     let deg = (360 * index) / flower_data.length;
+    //     return `rotate(${deg > 90 && deg <= 270 ? 180 : 0})`;
+    //   })
+    //   .transition()
+    //   .duration(1000)
+    //   .ease(d3.easeLinear)
+    //   .attr("dx", function (d, i) {
+    //     let index = d3.select(this.parentNode).attr("index");
+    //     let deg = (360 * index) / flower_data.length;
+    //     return deg > 90 && deg <= 270
+    //       ? -parseInt(width / 12)
+    //       : parseInt(width / 12);
+    //   })
+    //   .attr("visibility", show_number_label ? "visible" : "hidden")
+    //   .attr("dy", 2);
+
+    // update
+    //   .selectAll(".g-textgroup-subflower")
+    //   .text(function (d, i) {
+    //     let index = d3.select(this.parentNode).attr("index");
+    //     return flower_data[index].sample;
+    //   })
+    //   .attr("font-size", class_size)
+    //   .attr("font-family", class_family)
+    //   .attr("fill", class_color)
+    //   .attr("text-anchor", "middle")
+    //   .attr("dominant-baseline", "middle")
+    //   .attr("transform", function (d, i) {
+    //     let index = d3.select(this.parentNode).attr("index");
+    //     let deg = (360 * index) / flower_data.length;
+    //     return `rotate(${deg > 90 && deg <= 270 ? 180 : 0})`;
+    //   })
+    //   .attr("dy", 2)
+    //   .transition()
+    //   .duration(1000)
+    //   .ease(d3.easeLinear)
+    //   .attr("dx", function (d, i) {
+    //     let index = d3.select(this.parentNode).attr("index");
+    //     let deg = (360 * index) / flower_data.length;
+    //     return deg > 90 && deg <= 270
+    //       ? -parseInt(width / 9)
+    //       : parseInt(width / 9);
+    //   })
+    //   .attr("visibility", show_node_label ? "visible" : "hidden")
+    //   .attr("text-anchor", function (d, i) {
+    //     let index = d3.select(this.parentNode).attr("index");
+    //     let deg = (360 * index) / flower_data.length;
+    //     return deg > 90 && deg <= 270 ? "end" : "start";
+    //   });
+
+    // let entered = enter
+    //   .append("g")
+    //   .attr("class", "g-subflower")
+    //   .attr("transform", (d, i) => {
+    //     return `rotate(${(360 * i) / flower_data.length}) translate(${parseInt(
+    //       width / 13.5
+    //     )}, 0)`;
+    //   })
+    //   .attr("index", (d, i) => i);
+
+    // entered
+    //   .append("ellipse")
+    //   .attr("class", "g-ellipse-subflower")
+    //   .transition()
+    //   .duration(1000)
+    //   .ease(d3.easeLinear)
+    //   .attr("rx", parseInt(width / 10))
+    //   .attr("ry", flowerWidth)
+    //   .attr("fill", (d, i) => {
+    //     return discreateColorSpecies[color_name1][
+    //       i % discreateColorSpecies[color_name1].length
+    //     ];
+    //   })
+    //   .attr("fill-opacity", 0.5)
+    //   .attr("stroke", (d, i) => {
+    //     return discreateColorSpecies[color_name1][
+    //       i % discreateColorSpecies[color_name1].length
+    //     ];
+    //   })
+    //   .attr("stroke-opacity", 0.4);
+
+    // entered
+    //   .append("text")
+    //   .attr("class", "g-textsample-subflower")
+    //   .text((d, i) => {
+    //     return flower_data[i].value;
+    //   })
+    //   .attr("font-size", number_size)
+    //   .attr("font-family", number_family)
+    //   .attr("fill", number_color)
+    //   .attr("text-anchor", (d, i) => {
+    //     let deg = (360 * i) / flower_data.length;
+    //     return deg > 90 && deg <= 270 ? "start" : "end";
+    //   })
+    //   .attr("dominant-baseline", "middle")
+    //   .attr("transform", (d, i) => {
+    //     let deg = (360 * i) / flower_data.length;
+    //     return `rotate(${deg > 90 && deg <= 270 ? 180 : 0})`;
+    //   })
+    //   .transition()
+    //   .duration(1000)
+    //   .ease(d3.easeLinear)
+    //   .attr("dx", (d, i) => {
+    //     let deg = (360 * i) / flower_data.length;
+    //     return deg > 90 && deg <= 270
+    //       ? -parseInt(width / 12)
+    //       : parseInt(width / 12);
+    //   })
+    //   .attr("visibility", show_number_label ? "visible" : "hidden")
+    //   .attr("dy", 2);
+    // entered
+    //   .append("text")
+    //   .attr("class", "g-textgroup-subflower")
+    //   .text((d, i) => {
+    //     return flower_data[i].sample;
+    //   })
+    //   .attr("font-size", class_size)
+    //   .attr("font-family", class_family)
+    //   .attr("fill", class_color)
+    //   .attr("text-anchor", "middle")
+    //   .attr("dominant-baseline", "middle")
+    //   .attr("transform", (d, i) => {
+    //     let deg = (360 * i) / flower_data.length;
+    //     return `rotate(${deg > 90 && deg <= 270 ? 180 : 0})`;
+    //   })
+    //   .attr("dy", 2)
+    //   .transition()
+    //   .duration(1000)
+    //   .ease(d3.easeLinear)
+    //   .attr("dx", (d, i) => {
+    //     let deg = (360 * i) / flower_data.length;
+    //     return deg > 90 && deg <= 270
+    //       ? -parseInt(width / 9)
+    //       : parseInt(width / 9);
+    //   })
+    //   .attr("visibility", show_node_label ? "visible" : "hidden")
+    //   .attr("text-anchor", (d, i) => {
+    //     let deg = (360 * i) / flower_data.length;
+    //     return deg > 90 && deg <= 270 ? "end" : "start";
+    //   });
+
+    // exit.remove();
+
+    // d3.select(".circle").attr(
+    //   "transform",
+    //   `translate(${width / 2}, ${height / 2 + 20})`
+    // );
+    // d3.select(".circle circle")
+    //   .transition()
+    //   .duration(1000)
+    //   .ease(d3.easeLinear)
+    //   .attr("r", Math.ceil(width / 38))
+    //   .attr("fill", center_color)
+    //   .attr("fill-opacity", opacity)
+    //   .attr("stroke", center_color)
+    //   .attr("visibility", show_center_label ? "visible" : "hidden")
+    //   .attr("stroke-opacity", 0.8);
+
+    // d3.select(".circle text")
+    //   .text(flower_center)
+    //   .transition()
+    //   .duration(300)
+    //   .ease(d3.easeLinear)
+    //   .attr("font-size", center_size)
+    //   .attr("font-family", center_family)
+    //   .attr("fill", center_color1)
+    //   .attr("text-anchor", "middle")
+    //   .attr("dominant-baseline", "middle")
+    //   .attr("visibility", show_center_label ? "visible" : "hidden")
+    //   .attr("dy", 3);
+    // this.mouseFn();
+
+    // this.updateFn();
   };
 
   mouseFn = () => {};
 
-  sliderChange = (value) => {
+  sliderChange = value => {
     let { flower_data } = this.state;
     this.setState(
       {
-        opacity: value,
+        opacity: value
+      },
+      () => {
+        this.flowerUpdate();
       }
-      //   ,
-      //   () => {
-      //     if (flower_data.length) this.flowerUpdate();
-      //   }
     );
   };
   // 下载
-  downloadButton = (value) => {
+  downloadButton = value => {
     const svg = document.querySelector("#plot-variwide svg");
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,
       prefix: "VariWidthBarplot",
       type: value,
-      size: [svg.clientWidth, svg.clientHeight],
-    }).then((res) => {
+      size: [svg.clientWidth, svg.clientHeight]
+    }).then(res => {
       window.location.href = res.data.file_url;
     });
   };
 
   // 右侧图表数据、图表调整
-  tabFn = (index) => {
+  tabFn = index => {
     this.setState({
-      tab: index,
+      tab: index
     });
   };
 
@@ -510,18 +1023,18 @@ export default class VariWidthBarplot extends Component {
         submitState: 0,
         dataSource: obj.data,
         columns: obj.columns,
-        plot_file_path: obj.file_save_path,
+        plot_file_path: obj.file_save_path
       });
     }
   };
 
   // 图表展开折叠
-  collapseChange = (key) => {
+  collapseChange = key => {
     this.setState({
-      activeKey: key,
+      activeKey: key
     });
 
-    collapseChangeArr.forEach((item) => {
+    collapseChangeArr.forEach(item => {
       if (key.includes(item.type)) {
         this.setState({}, () => {
           this.bindColpickMethods(item.id, item.type, item.classColor);
@@ -544,15 +1057,14 @@ export default class VariWidthBarplot extends Component {
 
         this.setState(
           {
-            [name]: "#" + hex,
+            [name]: "#" + hex
+          },
+          () => {
+            this.flowerUpdate();
           }
-          //   ,
-          //   () => {
-          //     this.drawVariwide();
-          //   }
         );
         $(el).colpickHide();
-      },
+      }
     });
   };
 
@@ -568,12 +1080,11 @@ export default class VariWidthBarplot extends Component {
       {
         checkedArr,
         add_grid: checkedArr[0].checked,
-        numberVisible: checkedArr[1].checked,
+        numberVisible: checkedArr[1].checked
+      },
+      () => {
+        this.flowerUpdate();
       }
-      //   ,
-      //   () => {
-      //     this.drawVariwide();
-      //   }
     );
   };
 
@@ -583,11 +1094,11 @@ export default class VariWidthBarplot extends Component {
     }
     this.setState(
       {
-        [name]: value,
+        [name]: value
+      },
+      () => {
+        this.flowerUpdate();
       }
-      //   ,() => {
-      //     this.drawVariwide();
-      //   }
     );
   };
 
@@ -595,16 +1106,33 @@ export default class VariWidthBarplot extends Component {
   inputChange = (value, name) => {
     this.setState({
       [name]: value,
-      update: true,
+      update: true
     });
     clearTimeout(this.timer);
     this.timer = setTimeout(() => {
       clearTimeout(this.timer);
       if (this.state.update) {
-        // this.drawVariwide();
+        this.flowerUpdate();
       }
       this.setState({
-        update: false,
+        update: false
+      });
+    }, 1000);
+  };
+
+  // 窗口变化
+  resizeFn = () => {
+    this.setState({
+      update: true
+    });
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => {
+      clearTimeout(this.timer);
+      if (this.state.update) {
+        this.flowerUpdate();
+      }
+      this.setState({
+        update: false
       });
     }, 1000);
   };
@@ -664,7 +1192,7 @@ export default class VariWidthBarplot extends Component {
 
       show_node_label,
       show_number_label,
-      show_center_label,
+      show_center_label
     } = this.state;
     return (
       <div className="plot">
@@ -682,7 +1210,7 @@ export default class VariWidthBarplot extends Component {
               style={{
                 position: "relative",
                 height: "calc(100% - 118px)",
-                margin: 30,
+                margin: 30
               }}
             ></div>
           </div>
@@ -707,7 +1235,7 @@ export default class VariWidthBarplot extends Component {
                 expandIcon={({ isActive }) => (
                   <Icon type="caret-right" rotate={isActive ? 90 : 0} />
                 )}
-                onChange={(key) => this.collapseChange(key)}
+                onChange={key => this.collapseChange(key)}
                 activeKey={activeKey}
               >
                 <Panel
@@ -719,34 +1247,34 @@ export default class VariWidthBarplot extends Component {
                   }
                   //   disabled={storageFn("token") && updateState ? false : true}
                   style={{
-                    paddingTop: 0,
+                    paddingTop: 0
                   }}
                 >
                   <SelectIconColumnStyle
                     value={color_name1}
                     labelName="图表颜色"
                     colorsArr={discreateColorIconSpecies}
-                    selectChartChange={(value) =>
+                    selectChartChange={value =>
                       this.selectChange(value, "color_name1")
                     }
                     selectBoxStyle={{
                       marginTop: 0,
                       paddingLeft: 6,
-                      marginBottom: 25,
+                      marginBottom: 25
                     }}
                     selectStyle={{
                       width: 210,
-                      marginLeft: 16,
+                      marginLeft: 16
                     }}
                     labelNameStyle={{
-                      marginRight: 20,
+                      marginRight: 20
                     }}
                   />
                   <SelectBgComponent
                     labelName="花瓣宽度"
                     selectArr={flowerPetalArr}
                     value={flowerWidth}
-                    selectChange={(value) =>
+                    selectChange={value =>
                       this.selectChange(value, "flowerWidth")
                     }
                   />
@@ -757,17 +1285,17 @@ export default class VariWidthBarplot extends Component {
                     customColorStyle={{
                       marginTop: 25,
                       paddingLeft: 6,
-                      marginBottom: 25,
+                      marginBottom: 25
                     }}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 0,
+                      marginRight: 0
                     }}
                     customTemplatStyle={{
                       width: 210,
                       marginLeft: 6,
-                      background: "#fff",
+                      background: "#fff"
                     }}
                   />
                   <SliderIconComponent
@@ -778,10 +1306,10 @@ export default class VariWidthBarplot extends Component {
                     step={0.01}
                     onChange={this.sliderChange}
                     labelNameStyle={{
-                      paddingLeft: 6,
+                      paddingLeft: 6
                     }}
                     sliderboxStyle={{
-                      marginBottom: 10,
+                      marginBottom: 10
                     }}
                   />
                 </Panel>
@@ -797,7 +1325,7 @@ export default class VariWidthBarplot extends Component {
                   }
                   //   disabled={storageFn("token") && updateState ? false : true}
                   style={{
-                    paddingTop: 0,
+                    paddingTop: 0
                   }}
                 >
                   <div
@@ -805,7 +1333,7 @@ export default class VariWidthBarplot extends Component {
                       fontWeight: 700,
                       color: "rgba(0, 0, 0, 0.6)",
                       marginBottom: 18,
-                      marginLeft: 5,
+                      marginLeft: 5
                     }}
                   >
                     文本样式
@@ -816,18 +1344,18 @@ export default class VariWidthBarplot extends Component {
                     inputAddonStyle={{
                       paddingLeft: 5,
                       marginTop: 5,
-                      marginBottom: 24,
+                      marginBottom: 24
                     }}
                     inputStyle={{
                       width: 210,
-                      marginLeft: 5,
+                      marginLeft: 5
                     }}
                     labelNameStyle={{
                       display: "block",
-                      width: 86,
+                      width: 86
                     }}
                     placeholder="请输入标题"
-                    onChange={(e) =>
+                    onChange={e =>
                       this.inputChange(e.target.value, "main_title")
                     }
                   />
@@ -845,7 +1373,7 @@ export default class VariWidthBarplot extends Component {
                     }}
                     fontStyle={{
                       paddingLeft: 0,
-                      marginTop: 20,
+                      marginTop: 20
                     }}
                     labelNameOtherStyle={{
                       paddingLeft: 10,
@@ -853,16 +1381,16 @@ export default class VariWidthBarplot extends Component {
                       display: "block",
                       width: 70,
                       marginRight: 10,
-                      marginLeft: -5,
+                      marginLeft: -5
                     }}
                     selectFontStyle={{
                       marginLeft: 20,
                       width: 135,
                       marginRight: 10,
-                      marginBottom: 0,
+                      marginBottom: 0
                     }}
                     selectSizeStyle={{
-                      width: 65,
+                      width: 65
                     }}
                   />
                   <CustomColorComponent
@@ -872,17 +1400,17 @@ export default class VariWidthBarplot extends Component {
                     customColorStyle={{
                       marginTop: 20,
                       paddingLeft: 5,
-                      marginBottom: 5,
+                      marginBottom: 5
                     }}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 0,
+                      marginRight: 0
                     }}
                     customTemplatStyle={{
                       width: 210,
                       marginLeft: 6,
-                      background: "#fff",
+                      background: "#fff"
                     }}
                   />
                 </Panel>
@@ -895,7 +1423,7 @@ export default class VariWidthBarplot extends Component {
                   }
                   //   disabled={storageFn("token") && updateState ? false : true}
                   style={{
-                    paddingTop: 0,
+                    paddingTop: 0
                   }}
                 >
                   <SingleCheckbox
@@ -903,19 +1431,19 @@ export default class VariWidthBarplot extends Component {
                     checkedName="显示"
                     checked={show_node_label}
                     labelNameStyle={{
-                      marginRight: 20,
+                      marginRight: 20
                     }}
                     singleBoxStyle={{
                       marginTop: 10,
-                      marginBottom: 15,
+                      marginBottom: 15
                     }}
-                    checkedChange={(e) =>
+                    checkedChange={e =>
                       this.selectChange(e.target.checked, "show_node_label")
                     }
                   />
                   <div
                     style={{
-                      borderBottom: "1px solid rgba(0,0,0,0.1)",
+                      borderBottom: "1px solid rgba(0,0,0,0.1)"
                     }}
                     className={`${
                       show_node_label ? "duffvenn-label-border" : " hide"
@@ -934,7 +1462,7 @@ export default class VariWidthBarplot extends Component {
                       }}
                       fontStyle={{
                         paddingLeft: 0,
-                        marginTop: 20,
+                        marginTop: 20
                       }}
                       labelNameOtherStyle={{
                         paddingLeft: 10,
@@ -942,16 +1470,16 @@ export default class VariWidthBarplot extends Component {
                         display: "block",
                         width: 70,
                         marginRight: 10,
-                        marginLeft: -5,
+                        marginLeft: -5
                       }}
                       selectFontStyle={{
                         marginLeft: 20,
                         width: 135,
                         marginRight: 10,
-                        marginBottom: 0,
+                        marginBottom: 0
                       }}
                       selectSizeStyle={{
-                        width: 65,
+                        width: 65
                       }}
                     />
                     <CustomColorComponent
@@ -961,18 +1489,18 @@ export default class VariWidthBarplot extends Component {
                       customColorStyle={{
                         marginTop: 20,
                         paddingLeft: 0,
-                        marginBottom: 20,
+                        marginBottom: 20
                       }}
                       labelNameStyle={{
                         display: "block",
                         width: 86,
                         marginRight: 5,
-                        padding: 5,
+                        padding: 5
                       }}
                       customTemplatStyle={{
                         width: 210,
                         marginLeft: 6,
-                        background: "#fff",
+                        background: "#fff"
                       }}
                     />
                   </div>
@@ -981,19 +1509,19 @@ export default class VariWidthBarplot extends Component {
                     checkedName="显示"
                     checked={show_number_label}
                     labelNameStyle={{
-                      marginRight: 20,
+                      marginRight: 20
                     }}
                     singleBoxStyle={{
                       marginTop: 20,
-                      marginBottom: 15,
+                      marginBottom: 15
                     }}
-                    checkedChange={(e) =>
+                    checkedChange={e =>
                       this.selectChange(e.target.checked, "show_number_label")
                     }
                   />
                   <div
                     style={{
-                      borderBottom: "1px solid rgba(0,0,0,0.1)",
+                      borderBottom: "1px solid rgba(0,0,0,0.1)"
                     }}
                     className={`${show_number_label ? "" : " hide"}`}
                   >
@@ -1010,7 +1538,7 @@ export default class VariWidthBarplot extends Component {
                       }}
                       fontStyle={{
                         paddingLeft: 0,
-                        marginTop: 20,
+                        marginTop: 20
                       }}
                       labelNameOtherStyle={{
                         paddingLeft: 10,
@@ -1018,16 +1546,16 @@ export default class VariWidthBarplot extends Component {
                         display: "block",
                         width: 70,
                         marginRight: 10,
-                        marginLeft: -5,
+                        marginLeft: -5
                       }}
                       selectFontStyle={{
                         marginLeft: 20,
                         width: 135,
                         marginRight: 10,
-                        marginBottom: 0,
+                        marginBottom: 0
                       }}
                       selectSizeStyle={{
-                        width: 65,
+                        width: 65
                       }}
                     />
                     <CustomColorComponent
@@ -1037,18 +1565,18 @@ export default class VariWidthBarplot extends Component {
                       customColorStyle={{
                         marginTop: 20,
                         paddingLeft: 0,
-                        marginBottom: 20,
+                        marginBottom: 20
                       }}
                       labelNameStyle={{
                         display: "block",
                         width: 86,
                         marginRight: 5,
-                        padding: 5,
+                        padding: 5
                       }}
                       customTemplatStyle={{
                         width: 210,
                         marginLeft: 6,
-                        background: "#fff",
+                        background: "#fff"
                       }}
                     />
                   </div>
@@ -1057,13 +1585,13 @@ export default class VariWidthBarplot extends Component {
                     checkedName="显示"
                     checked={show_center_label}
                     labelNameStyle={{
-                      marginRight: 20,
+                      marginRight: 20
                     }}
                     singleBoxStyle={{
                       marginTop: 20,
-                      marginBottom: 15,
+                      marginBottom: 15
                     }}
-                    checkedChange={(e) =>
+                    checkedChange={e =>
                       this.selectChange(e.target.checked, "show_center_label")
                     }
                   />
@@ -1081,7 +1609,7 @@ export default class VariWidthBarplot extends Component {
                       }}
                       fontStyle={{
                         paddingLeft: 0,
-                        marginTop: 20,
+                        marginTop: 20
                       }}
                       labelNameOtherStyle={{
                         paddingLeft: 10,
@@ -1089,16 +1617,16 @@ export default class VariWidthBarplot extends Component {
                         display: "block",
                         width: 70,
                         marginRight: 10,
-                        marginLeft: -5,
+                        marginLeft: -5
                       }}
                       selectFontStyle={{
                         marginLeft: 20,
                         width: 135,
                         marginRight: 10,
-                        marginBottom: 0,
+                        marginBottom: 0
                       }}
                       selectSizeStyle={{
-                        width: 65,
+                        width: 65
                       }}
                     />
                     <CustomColorComponent
@@ -1108,18 +1636,18 @@ export default class VariWidthBarplot extends Component {
                       customColorStyle={{
                         marginTop: 20,
                         paddingLeft: 0,
-                        marginBottom: 20,
+                        marginBottom: 20
                       }}
                       labelNameStyle={{
                         display: "block",
                         width: 86,
                         marginRight: 5,
-                        padding: 5,
+                        padding: 5
                       }}
                       customTemplatStyle={{
                         width: 210,
                         marginLeft: 6,
-                        background: "#fff",
+                        background: "#fff"
                       }}
                     />
                   </div>

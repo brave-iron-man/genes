@@ -8,7 +8,7 @@ class BsaHeaderComponent extends React.Component {
   presentationClick = () => {
     sessionStorage.setItem("template_store", JSON.stringify(store.getState()));
     window.open(
-      `/bsaPrintPreview?project_id=${
+      `/report/BsReport?project_id=${
         store.getState().bsaAnalysis.bsaAnalysis_data &&
         store.getState().bsaAnalysis.bsaAnalysis_data.project_id
       }&type=${

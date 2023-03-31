@@ -9,6 +9,7 @@ import {
 } from "antd";
 import { Link } from "react-router-dom";
 import zhCN from "antd/es/locale/zh_CN";
+import { getToolIconUrl } from "@util/commonMethod";
 import { unitConversion, storageFn } from "../../utils/utils";
 import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
 const yunbeiImg = require("../../image/not_signed.png");
@@ -410,7 +411,10 @@ const ChartListComponent = props => {
             ) : null}
             <div className="left">
               <div
-                className={`left-item ${val.plot_en_name || val.icon_tag}`}
+                className="left-item"
+                style={{
+                  backgroundImage: `url(${getToolIconUrl(val.plot_en_name)})`
+                }}
               ></div>
             </div>
             <div className="right">

@@ -263,7 +263,7 @@ class InterHeatmapBar extends Component {
     });
   };
 
-  resizeChange = name => {
+  resizeChange = tip => {
     const resize_node = document.getElementById("plot-content-img-box");
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
@@ -280,8 +280,7 @@ class InterHeatmapBar extends Component {
         let xLines_length = plot_data.matrix[0].length - 1,
           yLines_length = plot_data.matrix.length - 1,
           group = plot_data.group;
-
-        if (category_color.length == 0 || name == "color_name") {
+        if (tip == undefined) {
           let backup_data = [...heatMapColor[chartParam.color_name]];
           const category_color_arr = getCategoryMethod({}, backup_data, true);
           const old_data = getOldMethod(
@@ -302,10 +301,8 @@ class InterHeatmapBar extends Component {
               });
             }
           );
-        }
-        if (chartParam.isGroup) {
-          if (plot_data.group.length !== 0) {
-            if (category_color_group.length == 0 || name == "group_color") {
+          if (chartParam.isGroup) {
+            if (plot_data.group.length !== 0) {
               let group_arr = [],
                 new_group = [];
               group.forEach(item => {
@@ -414,7 +411,7 @@ class InterHeatmapBar extends Component {
     if (param == "chartParam") {
       chartParam[name] = value;
       if (key_arr.indexOf(name) !== -1) {
-        this.resizeChange(name);
+        this.resizeChange();
       }
       if (name == "latin_italics") {
         d3.select(".yLabels-container")
@@ -656,6 +653,7 @@ class InterHeatmapBar extends Component {
     handleFetchPostJson(cloudApi.InterHeatmapBar, this.paramsFn()).then(res => {
       if (res.data.code === 2000) {
         const { plot_data, project_id } = res.data;
+
         this.setState(
           {
             submitState: 1,
@@ -1359,7 +1357,7 @@ class InterHeatmapBar extends Component {
         old_obj: old_obj
       },
       () => {
-        this.resizeChange();
+        this.resizeChange("modify");
       }
     );
   };
@@ -1387,7 +1385,7 @@ class InterHeatmapBar extends Component {
         old_obj2: old_obj
       },
       () => {
-        this.resizeChange();
+        this.resizeChange("modify");
       }
     );
   };

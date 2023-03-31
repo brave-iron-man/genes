@@ -4,6 +4,7 @@ import { history } from "../../App";
 import api from "../../fetch/fetch";
 import apiCloud from "../../fetch/cloudClass";
 import HeaderNavBar from "@component/common/HeaderNavBar";
+import { HomeConsult } from "../common/plotCommon/PlotComponent";
 import {
   IconFontSymbol,
   IconFont
@@ -385,6 +386,8 @@ class CloudClassroom extends Component {
         <div className="cloud-classroom">
           <div className="cloud-classroom-top">
             <Carousel autoplay>
+              {/* <div className="cc-top-img cc-top-img-first"></div>
+              <div className="cc-top-img cc-top-img-second"></div> */}
               {banner_list.map(item => (
                 <div
                   key={item.id}
@@ -552,6 +555,7 @@ class CloudClassroom extends Component {
             </div>
           </div>
         </div>
+        <HomeConsult />
       </div>
     );
   }

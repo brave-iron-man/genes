@@ -436,13 +436,8 @@ export default class HclustBarplot extends Component {
 
       if (index == 0) {
         states = {
-          //   dataSource: obj.data,
-          //   columns: obj.columns
           dataSource: obj.data,
-          columns: obj.columns,
-          groupDataSource: [],
-          groupColumns: [],
-          plot_file_path1: ""
+          columns: obj.columns
         };
       }
       if (index == 1) {
@@ -458,16 +453,6 @@ export default class HclustBarplot extends Component {
         [`plot_file_path${number}`]: obj.file_save_path
       });
     }
-  };
-
-  // 清空分组文件
-  clearFile = (value) => {
-    this.state[`plot_file_path${value > 0 && value}`] = "";
-    if (value > 0) {
-      this.state.groupColumns = [];
-      this.state.groupDataSource = [];
-    }
-    this.forceUpdate();
   };
 
   // 图表展开折叠
@@ -702,19 +687,17 @@ export default class HclustBarplot extends Component {
 
             <ReconstructionMultipleUploadComponent
               tab={tab}
-              plot_file_path={plot_file_path}
-              callBackFile={this.callBackFile}
+              submitState={submitState}
               uploadFileTile={["数据文件", "分组文件"]}
+              args={this.props.args}
+              submitImg={this.submitImg}
+              callBackFile={this.callBackFile}
+              plot_file_path={plot_file_path}
               columns={columns}
               data={dataSource}
               plot_file_path2={plot_file_path1}
               columns2={groupColumns}
               data2={groupDataSource}
-              submitState={submitState}
-              submitImg={this.submitImg}
-              args={this.props.args}
-              isDelete={[1]}
-              clearFile={this.clearFile}
             />
 
             <AdjustmentContainer tab={tab}>
@@ -733,7 +716,7 @@ export default class HclustBarplot extends Component {
                   header={
                     <TooltipComponent content="图表设置" status={updateState} />
                   }
-                  //   disabled={storageFn("token") && updateState ? false : true}
+                  disabled={storageFn("token") && updateState ? false : true}
                   style={{
                     paddingTop: 0
                   }}
@@ -893,29 +876,29 @@ export default class HclustBarplot extends Component {
                         display: "block",
                         color: "rgba(0, 0, 0, 0.6)",
                         width: 86,
-                        marginRight: 30
+                        marginRight: 35
                       }}
                       radioChange={(value) =>
                         this.selectChange(value, "taxa_italic")
                       }
                     />
-                    <SingleCheckbox
-                      labelName="去除未注释"
-                      checkedName="去除"
-                      checked={delUnanno}
-                      labelNameStyle={{
-                        marginRight: 30,
-                        paddingLeft: 0
-                      }}
-                      singleBoxStyle={{
-                        marginTop: 10,
-                        marginBottom: 15
-                      }}
-                      checkedChange={(e) =>
-                        this.selectChange(e.target.checked, "delUnanno")
-                      }
-                    />
                   </div>
+                  <SingleCheckbox
+                    labelName="去除未注释"
+                    checkedName="去除"
+                    checked={delUnanno}
+                    labelNameStyle={{
+                      marginRight: 35,
+                      paddingLeft: 0
+                    }}
+                    singleBoxStyle={{
+                      marginTop: 10,
+                      marginBottom: 15
+                    }}
+                    checkedChange={(e) =>
+                      this.selectChange(e.target.checked, "delUnanno")
+                    }
+                  />
                 </Panel>
                 <Panel
                   className="header-new-location-set"
@@ -927,7 +910,7 @@ export default class HclustBarplot extends Component {
                       status={updateState}
                     />
                   }
-                  //   disabled={storageFn("token") && updateState ? false : true}
+                  disabled={storageFn("token") && updateState ? false : true}
                   style={{
                     paddingTop: 0
                   }}
@@ -1049,27 +1032,29 @@ export default class HclustBarplot extends Component {
                       this.inputChange(e.target.value, "subtitle1")
                     }
                   />
-                  <InputAddonComponent
-                    labelName="条形图标题"
-                    value={subtitle2}
-                    inputAddonStyle={{
-                      paddingLeft: 5,
-                      marginTop: 10,
-                      marginBottom: 24
-                    }}
-                    inputStyle={{
-                      width: 210,
-                      marginLeft: 2
-                    }}
-                    labelNameStyle={{
-                      marginRight: 15,
-                      display: "block",
-                      width: 86
-                    }}
-                    onChange={(e) =>
-                      this.inputChange(e.target.value, "subtitle2")
-                    }
-                  />
+                  <div className={`isShow ${bar === false ? "hide" : ""}`}>
+                    <InputAddonComponent
+                      labelName="条形图标题"
+                      value={subtitle2}
+                      inputAddonStyle={{
+                        paddingLeft: 5,
+                        marginTop: 10,
+                        marginBottom: 24
+                      }}
+                      inputStyle={{
+                        width: 210,
+                        marginLeft: 2
+                      }}
+                      labelNameStyle={{
+                        marginRight: 15,
+                        display: "block",
+                        width: 86
+                      }}
+                      onChange={(e) =>
+                        this.inputChange(e.target.value, "subtitle2")
+                      }
+                    />
+                  </div>
                   <FontSizeComponent
                     labeltitle="样式"
                     sizeValue={subtitle_size}
@@ -1149,7 +1134,7 @@ export default class HclustBarplot extends Component {
                   header={
                     <TooltipComponent content="X轴设置" status={updateState} />
                   }
-                  //   disabled={storageFn("token") && updateState ? false : true}
+                  disabled={storageFn("token") && updateState ? false : true}
                   style={{
                     paddingTop: 0
                   }}
@@ -1224,7 +1209,7 @@ export default class HclustBarplot extends Component {
                   header={
                     <TooltipComponent content="Y轴设置" status={updateState} />
                   }
-                  //   disabled={storageFn("token") && updateState ? false : true}
+                  disabled={storageFn("token") && updateState ? false : true}
                   style={{
                     paddingTop: 0
                   }}
@@ -1299,7 +1284,7 @@ export default class HclustBarplot extends Component {
                   header={
                     <TooltipComponent content="图例设置" status={updateState} />
                   }
-                  //   disabled={storageFn("token") && updateState ? false : true}
+                  disabled={storageFn("token") && updateState ? false : true}
                   style={{
                     paddingTop: 0
                   }}
@@ -1314,156 +1299,6 @@ export default class HclustBarplot extends Component {
                     }}
                   >
                     聚类树图例
-                  </div>
-                  <InputAddonComponent
-                    labelName="标题"
-                    value={legend_title}
-                    inputAddonStyle={{
-                      paddingLeft: 5,
-                      marginTop: 10,
-                      marginBottom: 24
-                    }}
-                    inputStyle={{
-                      width: 210,
-                      marginLeft: 2
-                    }}
-                    labelNameStyle={{
-                      marginRight: 15,
-                      display: "block",
-                      width: 86
-                    }}
-                    onChange={(e) =>
-                      this.inputChange(e.target.value, "legend_title")
-                    }
-                  />
-                  <FontSizeComponent
-                    labeltitle="字体"
-                    sizeValue={legend_title_size}
-                    familyValue={legend_title_font}
-                    familyArr={font_list_image}
-                    sizeArr={fontRange_list}
-                    selectChange={(value, type) => {
-                      let font =
-                        type === "size"
-                          ? "legend_title_size"
-                          : "legend_title_font";
-                      this.selectChange(value, font, "legendSet");
-                    }}
-                    fontStyle={{
-                      paddingLeft: 5
-                    }}
-                    labelNameOtherStyle={{
-                      paddingTop: 4,
-                      display: "block",
-                      width: 80,
-                      marginRight: 22,
-                      marginLeft: 0
-                    }}
-                    selectFontStyle={{
-                      marginLeft: 0,
-                      width: 130,
-                      marginRight: 10,
-                      marginBottom: 20
-                    }}
-                    selectSizeStyle={{
-                      width: 65
-                    }}
-                  />
-                  <CustomColorComponent
-                    colorBg={legend_title_color}
-                    labelName="颜色"
-                    colorClass="hclust-legend_title_color-color"
-                    customColorStyle={{
-                      marginTop: 0,
-                      paddingLeft: 5,
-                      marginBottom: 25
-                    }}
-                    labelNameStyle={{
-                      display: "block",
-                      width: 86,
-                      marginRight: 15
-                    }}
-                    customTemplatStyle={{
-                      width: 210,
-                      marginLeft: 0,
-                      background: "#fff"
-                    }}
-                  />
-                  <div
-                    style={{
-                      fontWeight: "bold",
-                      color: "rgba(0, 0, 0, 0.6)",
-                      marginBottom: 18,
-                      marginLeft: 5,
-                      marginTop: 5
-                    }}
-                  >
-                    标签样式
-                  </div>
-                  <FontSizeComponent
-                    labeltitle="字体"
-                    sizeValue={legend_text_size}
-                    familyValue={legend_text_font}
-                    familyArr={font_list_image}
-                    sizeArr={fontRange_list}
-                    selectChange={(value, type) => {
-                      let font =
-                        type === "size"
-                          ? "legend_text_size"
-                          : "legend_text_font";
-                      this.selectChange(value, font, "legendSet");
-                    }}
-                    fontStyle={{
-                      paddingLeft: 5
-                    }}
-                    labelNameOtherStyle={{
-                      paddingTop: 4,
-                      display: "block",
-                      width: 80,
-                      marginRight: 22,
-                      marginLeft: 0
-                    }}
-                    selectFontStyle={{
-                      marginLeft: 0,
-                      width: 130,
-                      marginRight: 10,
-                      marginBottom: 20
-                    }}
-                    selectSizeStyle={{
-                      width: 65
-                    }}
-                  />
-                  <CustomColorComponent
-                    colorBg={legend_text_color}
-                    labelName="颜色"
-                    colorClass="hclust-legend_text_color-color"
-                    customColorStyle={{
-                      marginTop: 0,
-                      paddingLeft: 5,
-                      marginBottom: 25
-                    }}
-                    labelNameStyle={{
-                      display: "block",
-                      width: 86,
-                      marginRight: 15
-                    }}
-                    customTemplatStyle={{
-                      width: 210,
-                      marginLeft: 0,
-                      background: "#fff"
-                    }}
-                  />
-
-                  <div
-                    style={{
-                      fontWeight: "bold",
-                      color: "rgba(0, 0, 0, 0.6)",
-                      marginBottom: 18,
-                      marginLeft: 5,
-                      marginTop: 5
-                    }}
-                  >
-                    条形图图例
                   </div>
                   <InputAddonComponent
                     labelName="标题"
@@ -1603,6 +1438,158 @@ export default class HclustBarplot extends Component {
                       background: "#fff"
                     }}
                   />
+
+                  <div className={`isShow ${bar === false ? "hide" : ""}`}>
+                    <div
+                      style={{
+                        fontWeight: "bold",
+                        color: "rgba(0, 0, 0, 0.6)",
+                        marginBottom: 18,
+                        marginLeft: 5,
+                        marginTop: 5
+                      }}
+                    >
+                      条形图图例
+                    </div>
+                    <InputAddonComponent
+                      labelName="标题"
+                      value={legend_title}
+                      inputAddonStyle={{
+                        paddingLeft: 5,
+                        marginTop: 10,
+                        marginBottom: 24
+                      }}
+                      inputStyle={{
+                        width: 210,
+                        marginLeft: 2
+                      }}
+                      labelNameStyle={{
+                        marginRight: 15,
+                        display: "block",
+                        width: 86
+                      }}
+                      onChange={(e) =>
+                        this.inputChange(e.target.value, "legend_title")
+                      }
+                    />
+                    <FontSizeComponent
+                      labeltitle="字体"
+                      sizeValue={legend_title_size}
+                      familyValue={legend_title_font}
+                      familyArr={font_list_image}
+                      sizeArr={fontRange_list}
+                      selectChange={(value, type) => {
+                        let font =
+                          type === "size"
+                            ? "legend_title_size"
+                            : "legend_title_font";
+                        this.selectChange(value, font, "legendSet");
+                      }}
+                      fontStyle={{
+                        paddingLeft: 5
+                      }}
+                      labelNameOtherStyle={{
+                        paddingTop: 4,
+                        display: "block",
+                        width: 80,
+                        marginRight: 22,
+                        marginLeft: 0
+                      }}
+                      selectFontStyle={{
+                        marginLeft: 0,
+                        width: 130,
+                        marginRight: 10,
+                        marginBottom: 20
+                      }}
+                      selectSizeStyle={{
+                        width: 65
+                      }}
+                    />
+                    <CustomColorComponent
+                      colorBg={legend_title_color}
+                      labelName="颜色"
+                      colorClass="hclust-legend_title_color-color"
+                      customColorStyle={{
+                        marginTop: 0,
+                        paddingLeft: 5,
+                        marginBottom: 25
+                      }}
+                      labelNameStyle={{
+                        display: "block",
+                        width: 86,
+                        marginRight: 15
+                      }}
+                      customTemplatStyle={{
+                        width: 210,
+                        marginLeft: 0,
+                        background: "#fff"
+                      }}
+                    />
+                    <div
+                      style={{
+                        fontWeight: "bold",
+                        color: "rgba(0, 0, 0, 0.6)",
+                        marginBottom: 18,
+                        marginLeft: 5,
+                        marginTop: 5
+                      }}
+                    >
+                      标签样式
+                    </div>
+                    <FontSizeComponent
+                      labeltitle="字体"
+                      sizeValue={legend_text_size}
+                      familyValue={legend_text_font}
+                      familyArr={font_list_image}
+                      sizeArr={fontRange_list}
+                      selectChange={(value, type) => {
+                        let font =
+                          type === "size"
+                            ? "legend_text_size"
+                            : "legend_text_font";
+                        this.selectChange(value, font, "legendSet");
+                      }}
+                      fontStyle={{
+                        paddingLeft: 5
+                      }}
+                      labelNameOtherStyle={{
+                        paddingTop: 4,
+                        display: "block",
+                        width: 80,
+                        marginRight: 22,
+                        marginLeft: 0
+                      }}
+                      selectFontStyle={{
+                        marginLeft: 0,
+                        width: 130,
+                        marginRight: 10,
+                        marginBottom: 20
+                      }}
+                      selectSizeStyle={{
+                        width: 65
+                      }}
+                    />
+                    <CustomColorComponent
+                      colorBg={legend_text_color}
+                      labelName="颜色"
+                      colorClass="hclust-legend_text_color-color"
+                      customColorStyle={{
+                        marginTop: 0,
+                        paddingLeft: 5,
+                        marginBottom: 25
+                      }}
+                      labelNameStyle={{
+                        display: "block",
+                        width: 86,
+                        marginRight: 15
+                      }}
+                      customTemplatStyle={{
+                        width: 210,
+                        marginLeft: 0,
+                        background: "#fff"
+                      }}
+                    />
+                  </div>
                 </Panel>
               </Collapse>
             </AdjustmentContainer>

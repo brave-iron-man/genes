@@ -20,6 +20,7 @@ import bsaApi from "../../fetch/bsaAnalysisApi";
 import { handleFetchGet, handleFetchPostJson } from "../../request/request";
 import { IconFont } from "../../components/common/IconFontComponent";
 import { folder, fileType, forbidFile } from "../../utils/utils";
+import { getToolIconUrl } from "@/utils/commonMethod";
 import { direct_obj } from "../analysis/OverView";
 import "../../style/projectDetail";
 
@@ -1248,8 +1249,11 @@ class EditableTable extends Component {
         <div className="center">
           <div
             className={`center-item1 ${
-              state && state.en_name ? state.en_name + " show" : " hide"
+              state && state.en_name ? " show" : " hide"
             }`}
+            style={{
+              backgroundImage: `url(${getToolIconUrl(state && state.en_name)})`
+            }}
           ></div>
           {state && state.type == "plot" ? (
             <img

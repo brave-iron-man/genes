@@ -11,7 +11,8 @@ import {
   InputOtherComponent,
   RadioComponent,
   SelectIconColumnComponent,
-  IconFoldComponent
+  IconFoldComponent,
+  CheckboxComponent
 } from "../../common/analysisCommon/FormComponent";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
@@ -317,6 +318,14 @@ class LEfSe extends Component {
     if (obj_name === "chartSet_second") {
       chartSet_second[name] = value;
     }
+  };
+
+  checkboxChartChange = (value, obj_name, name) => {
+    const { chartSet_second } = this.state;
+    chartSet_second[name] = value;
+    this.setState({
+      chartSet_second: chartSet_second
+    });
   };
 
   inputChartChangeFirst = (value, obj_name, name) => {
@@ -1858,6 +1867,19 @@ class LEfSe extends Component {
                                   "color_name"
                                 )
                               }
+                            />
+
+                            <CheckboxComponent
+                              labelName="图表样式"
+                              checkboxName="添加网络线"
+                              checked={chartSet_second.add_grid}
+                              checkboxChartChange={value => {
+                                this.checkboxChartChange(
+                                  value,
+                                  "chartSet_second",
+                                  "add_grid"
+                                );
+                              }}
                             />
 
                             <SelectComponent

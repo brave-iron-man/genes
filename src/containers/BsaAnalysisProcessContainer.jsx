@@ -2,6 +2,7 @@ import React, { Component } from "react";
 import HeaderNavBar from "@/components/common/HeaderNavBar";
 import LeftNavBack from "../components/common/LeftNavBack";
 import LeftFloatBox from "./../components/common/LeftFloatBox";
+import { HomeConsult } from "../components/common/plotCommon/PlotComponent";
 import BsaAnalysisProcessRouter from "../routers/BsaAnalysisProcessRouter";
 import { BsaAnalysisProcessRouters } from "../utils/routes-config.js";
 import { storageFn } from "../utils/utils";
@@ -56,7 +57,7 @@ class BsaAnalysisProcessContainer extends Component {
     );
     const onVisibilityChange = () => {
       if (!document[hiddenProperty]) {
-        localStorage.setItem("documentHiddenBsa", false);
+        localStorage.setItem("documentHidden", false);
       }
     };
     document.addEventListener(visibilityChangeEvent, onVisibilityChange);
@@ -89,7 +90,7 @@ class BsaAnalysisProcessContainer extends Component {
         >
           <BsaAnalysisProcessRouter webSocket={this.webSocket} />
         </div>
-        <LeftFloatBox
+        {/* <LeftFloatBox
           qrcode={true}
           telphone={true}
           backTop={true}
@@ -102,6 +103,11 @@ class BsaAnalysisProcessContainer extends Component {
           fdTooltipStyle={{
             right: 44
           }}
+        /> */}
+        <HomeConsult
+          consultBox={{ right: 0, zIndex: 11, top: true ? "85%" : "70%" }}
+          qrcode={true}
+          telphone={true}
         />
       </div>
     );

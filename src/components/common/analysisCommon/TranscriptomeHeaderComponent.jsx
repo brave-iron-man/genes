@@ -9,7 +9,7 @@ class TranscriptomeHeaderComponent extends React.Component {
   presentationClick = () => {
     sessionStorage.setItem("template_store", JSON.stringify(store.getState()));
     window.open(
-      `/transPrintPreview?project_id=${
+      `/report/TrReport?project_id=${
         store.getState().transcriptome.transcriptome_data &&
         store.getState().transcriptome.transcriptome_data.project_id
       }&type=${

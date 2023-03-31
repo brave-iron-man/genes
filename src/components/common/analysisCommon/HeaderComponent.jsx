@@ -12,7 +12,7 @@ class HeaderComponent extends React.Component {
   presentationClick = () => {
     sessionStorage.setItem("template_store", JSON.stringify(store.getState()));
     window.open(
-      `/printPreview?project_id=${
+      `/report/MdReport?project_id=${
         store.getState().paramData.param_data &&
         store.getState().paramData.param_data.project_id
       }&type=${

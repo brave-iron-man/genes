@@ -25,7 +25,8 @@ import {
   InputNumber,
   Button,
   Tabs,
-  Carousel
+  Carousel,
+  Popover
 } from "antd";
 import { Link } from "react-router-dom";
 import $ from "jquery";
@@ -4850,6 +4851,222 @@ const UserMenuComponent = memo(
     return prevV === nextV;
   }
 );
+// home首页轮播
+
+let HomeBannerCarousel = React.forwardRef((props, ref) => {
+  const {
+    bannerList = [],
+
+    carouselChange
+  } = props;
+  return (
+    <div className="h-carousel-box">
+      <div
+        className="banner-carousel-left"
+        onClick={() => carouselChange("prev")}
+      >
+        <Icon type="left" className="carousel-left-icon" />
+      </div>
+      <div
+        className="banner-carousel-right"
+        onClick={() => carouselChange("next")}
+      >
+        <Icon type="right" className="carousel-right-icon" />
+      </div>
+      <Carousel
+        dots={false}
+        autoplay
+        ref={ref}
+        pauseOnDotsHover={true}
+        className="h-carousel"
+      >
+        <div className="h-carousel-one carousel4">
+          <Link to="/analysis/metagenome">
+            <div className="h-carousel-one-child">
+              <div className="hc-one-left">
+                <div className="hc-one-left-item1">
+                  <span>宏基因组</span>
+                  <span>分析可视化系统</span>
+                </div>
+                <div className="hc-one-left-item2">
+                  <span>自定义创建</span>
+                  <span className="hc-highlight-color">基因集</span>与
+                  <span className="hc-highlight-color">读长集</span>
+                  <span>助力科研大展「宏」图</span>
+                </div>
+                <Button className="hc-one-left-item3">立即使用</Button>
+              </div>
+              <div className="hc-one-analyze hc-one-analyze-transcriptome">
+                <img
+                  src={require("../../../image/metagenome_rocket.gif")}
+                  alt="metagenome_rocket.gif"
+                  className="hco-analyze-transcriptome-three"
+                  style={{
+                    width: 150,
+                    right: 160,
+                    zIndex: 1,
+                    marginTop: -55
+                  }}
+                />
+                <img
+                  src={require("../../../image/metagenome_smoke.png")}
+                  alt="metagenome_smoke.png"
+                  className="hco-analyze-transcriptome-three"
+                  style={{
+                    width: 95,
+                    right: 184,
+                    zIndex: 1,
+                    marginTop: 34
+                  }}
+                />
+                <img
+                  src={require("../../../image/metagenome_bg.png")}
+                  alt="metagenome_bg.png"
+                  className="hco-analyze-transcriptome-three"
+                  style={{ width: 500, marginTop: 30 }}
+                />
+              </div>
+            </div>
+          </Link>
+        </div>
+        {bannerList.map(item => (
+          <div key={item.id} onClick={() => routeChange(item.link)}>
+            <img src={item.banner_link} className="carousel-box-img" />
+          </div>
+        ))}
+      </Carousel>
+    </div>
+  );
+});
+
+HomeBannerCarousel = memo(HomeBannerCarousel, (prevProps, nextProps) => {
+  let preValue = JSON.stringify(prevProps.bannerList);
+  let nextValue = JSON.stringify(nextProps.bannerList);
+  return preValue === nextValue;
+});
+
+// home页右侧联系我们侧边栏
+class HomeConsult extends Component {
+  constructor(props) {
+    super(props);
+    this.state = {
+      scrollTop: 0
+    };
+  }
+  componentDidMount() {
+    window.addEventListener("scroll", this.scrollChange);
+  }
+  componentWillUnmount() {
+    window.removeEventListener("scroll", this.scrollChange);
+  }
+  scrollChange = () => {
+    let scrollTop = document.documentElement.scrollTop;
+    this.setState({
+      scrollTop
+    });
+  };
+  render() {
+    const { scrollTop } = this.state;
+    const {
+      consultBox,
+      telphone,
+      qrcode,
+      feedback,
+      feedbackStyle,
+      qrcodeStyle,
+      telphoneStyle,
+      serviceBox
+    } = this.props;
+    return (
+      <div className="h-modules-consult" style={consultBox}>
+        <div className={`${telphone ? "hide" : ""}`} style={telphoneStyle}>
+          <Popover
+            placement="left"
+            style={{ paddingLeft: 0 }}
+            content={
+              <ul className="home-modules-consult-phone">
+                <li>
+                  <div className="icon-phone-box">
+                    <IconFont icon="icon-telephone" style={{ fontSize: 22 }} />
+                  </div>
+                  <div className="consult-phone-box">
+                    联系电话
+                    <br />
+                    4009-202-898
+                  </div>
+                </li>
+                {/* <li>
+                <div className="icon-phone-box">
+                  <IconFont icon="icon-mailbox1" style={{ fontSize: 22 }} />
+                </div>
+                <div className="consult-phone-box">
+                  联系邮箱
+                  <br />
+                  gc_support@personalbio.cn
+                </div>
+              </li> */}
+              </ul>
+            }
+          >
+            <div className="icon-customer_service-box" style={serviceBox}>
+              <IconFont icon="icon-telephone" style={{ fontSize: 22 }} />
+            </div>
+          </Popover>
+        </div>
+        <div className={`${qrcode ? "hide" : ""}`} style={qrcodeStyle}>
+          <Popover
+            placement="left"
+            style={{ height: 234 }}
+            content={
+              <div>
+                <div style={{ textAlign: "center" }}>派森诺基因云</div>
+                <img
+                  src={require("../../../image/派森诺基因云公众号.jpg")}
+                  style={{
+                    width: 90,
+                    height: 90,
+                    border: "1px solid #e1e1e1",
+                    marginTop: 3,
+                    padding: 2
+                  }}
+                />
+              </div>
+            }
+          >
+            <div className="icon-customer_service-box" style={serviceBox}>
+              <IconFont icon="icon-genes_code" style={{ fontSize: 22 }} />
+            </div>
+          </Popover>
+        </div>
+        <div className={`${feedback ? " hide" : ""}`}>
+          <Popover
+            placement="left"
+            style={{ height: 234 }}
+            content="信息反馈与建议"
+          >
+            <Link to="/backend/mailWrap/feedbackList">
+              <div
+                className={`${
+                  storageFn("token") ? "icon-customer_service-box" : "hide"
+                }`}
+                style={feedbackStyle}
+              >
+                <IconFont icon="icon-feedback" style={{ fontSize: 22 }} />
+              </div>
+            </Link>
+          </Popover>
+        </div>
+        <div className={`${scrollTop > 700 ? "" : " hide"}`}>
+          <a href="#top">
+            <div className="icon-customer_service-top">
+              <IconFont icon="icon-back_top" style={{ fontSize: 24 }} />
+            </div>
+          </a>
+        </div>
+      </div>
+    );
+  }
+}
 
 export {
   MultiCheckedIconOtherComponent,
@@ -4911,5 +5128,7 @@ export {
   BlankComponent,
   ChartOverDropdown,
   CloudBannerCarousel,
-  UserMenuComponent
+  UserMenuComponent,
+  HomeBannerCarousel,
+  HomeConsult
 };
