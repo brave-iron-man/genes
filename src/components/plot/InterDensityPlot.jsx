@@ -26,6 +26,8 @@ import {
 } from "../common/plotCommon/PlotComponent";
 import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
 import {
+  valueArr,
+  coloArr,
   RadioWordwrap,
   InputAddonComponent,
   SelectIconColumnStyle
@@ -42,59 +44,59 @@ const bwJustRe = /^(([0-4](\.|(\.\d{0,1})?))|5)?$/;
 const linewidthRe = /^(([0-2](\.|(\.\d{0,1})?))|3)?$/;
 const densityImg = require("./../../image/density_data.svg");
 
-const ColorMap = {
-  first_color: d3.schemeSet1,
-  second_color: d3.schemeSet2,
-  third_color: d3.schemeCategory10,
-  fourth_color: d3.schemeDark2,
-  fifth_color: d3.schemePaired,
-  sixth_color: d3.schemePastel1,
-  seventh_color: d3.schemeAccent,
-  eighth_color: d3.schemePastel2,
-};
+// const ColorMap = {
+//   first_color: d3.schemeSet1,
+//   second_color: d3.schemeSet2,
+//   third_color: d3.schemeCategory10,
+//   fourth_color: d3.schemeDark2,
+//   fifth_color: d3.schemePaired,
+//   sixth_color: d3.schemePastel1,
+//   seventh_color: d3.schemeAccent,
+//   eighth_color: d3.schemePastel2,
+// };
 
-const ColorMapArr = [
-  {
-    name: "Set1",
-    value: "first_color",
-    icon: "icon-Set1"
-  },
-  {
-    name: "Set2",
-    value: "second_color",
-    icon: "icon-set2"
-  },
-  {
-    name: "tab10",
-    value: "third_color",
-    icon: "icon-tab10"
-  },
-  {
-    name: "tab20",
-    value: "fourth_color",
-    icon: "icon-tab20"
-  },
-  {
-    name: "gnbu",
-    value: "fifth_color",
-    icon: "icon-gnbu"
-  },
-  {
-    name: "Gwr",
-    value: "sixth_color",
-    icon: "icon-gwr"
-  },
-  {
-    name: "matlablike",
-    value: "seventh_color",
-    icon: "icon-matlablike"
-  },
-  {
-    name: "Bwr",
-    value: "eighth_color",
-    icon: "icon-bwr"
-  }
-];
+// const ColorMapArr = [
+//   {
+//     name: "Set1",
+//     value: "first_color",
+//     icon: "icon-Set1"
+//   },
+//   {
+//     name: "Set2",
+//     value: "second_color",
+//     icon: "icon-set2"
+//   },
+//   {
+//     name: "tab10",
+//     value: "third_color",
+//     icon: "icon-tab10"
+//   },
+//   {
+//     name: "tab20",
+//     value: "fourth_color",
+//     icon: "icon-tab20"
+//   },
+//   {
+//     name: "gnbu",
+//     value: "fifth_color",
+//     icon: "icon-gnbu"
+//   },
+//   {
+//     name: "Gwr",
+//     value: "sixth_color",
+//     icon: "icon-gwr"
+//   },
+//   {
+//     name: "matlablike",
+//     value: "seventh_color",
+//     icon: "icon-matlablike"
+//   },
+//   {
+//     name: "Bwr",
+//     value: "eighth_color",
+//     icon: "icon-bwr"
+//   }
+// ];
 
 const multipleArr = [
   {
@@ -474,11 +476,11 @@ export default class InterDensityPlot extends Component {
         } else {
           message.error(data.message);
         }
-        if (data.code === 2000) {
-          sessionStorage.setItem("InterDensityPlot", JSON.stringify(this.state));
-        }
         if(this.state.chartData.length > 0) {
           this.drawChart();
+        }
+        if (data.code === 2000) {
+          sessionStorage.setItem("InterDensityPlot", JSON.stringify(this.state));
         }
       })
       .catch(err => {
@@ -667,8 +669,8 @@ export default class InterDensityPlot extends Component {
       }
     );
     // 填充颜色比例尺
-    // const fillColor = d3.scaleOrdinal().domain(groupData.map(item=>item.key)).range(ColorMap[chartBg])
-    const fillColor = d3.scaleOrdinal(ColorMap[chartBg])
+    const fillColor = d3.scaleOrdinal().domain(groupData.map(item=>item.key)).range(valueArr[chartBg])
+    // const fillColor = d3.scaleOrdinal(ColorMap[chartBg])
     // x轴最小值
     const xDataMin = d3.min(chartData,item => item.xAxis);
     // x轴最大值
@@ -849,7 +851,8 @@ export default class InterDensityPlot extends Component {
       .attr("fill",title_color)
       .attr("font-size",title_fontsize)
       .attr("font-family",title_font)
-      .attr("transform",`translate(${xScale(xDataMax)/2},${margin.top-20})`)
+      .attr("text-anchor","middle")
+      .attr("transform",`translate(${xScale(xDataMax)/2+60},${margin.top-20})`)
     
     // x轴文本
     svg.append("g")
@@ -858,7 +861,8 @@ export default class InterDensityPlot extends Component {
       .attr("fill",x_title_color)
       .attr("font-size",x_title_size)
       .attr("font-family",x_title_font)
-      .attr("transform",`translate(${xScale(xDataMax)/2},${height-15})`)
+      .attr("text-anchor","middle")
+      .attr("transform",`translate(${xScale(xDataMax)/2+60},${height-15})`)
     
     // y轴文本
     svg.append("g")
@@ -868,6 +872,7 @@ export default class InterDensityPlot extends Component {
     .attr("fill",y_title_color)
     .attr("font-size",y_title_size)
     .attr("font-family",y_title_font)
+    .attr("text-anchor","middle")
     .attr("transform",`translate(0,${yScale(d3.min(chartData,d=>d.yAxis))/2})`)
 
     const xAxisGroup = group.append("g").attr("id","x_axis").call(xAxisData);
@@ -1129,7 +1134,7 @@ export default class InterDensityPlot extends Component {
                   disabled={storageFn("token") && updateState ? false : true}
                 >
                   <SelectIconColumnStyle
-                    colorsArr={ColorMapArr}
+                    colorsArr={coloArr}
                     value={chartBg}
                     labelName="图表颜色"
                     selectChartChange={value =>
