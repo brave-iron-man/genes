@@ -14,7 +14,7 @@ import { perBaseQuality_data } from "../../../utils/collapseData";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TranscriptomeHeaderComponent from "../../common/analysisCommon/TranscriptomeHeaderComponent";
 import { handleFetchPostJson } from "../../../request/request";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import AnalysisRecordComponentNot from "../../common/AnalysisRecordComponentNot";
 import {
   StorageReport,

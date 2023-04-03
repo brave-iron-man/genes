@@ -14,7 +14,7 @@ import {
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import { handleFetchPostJson } from "../../../request/request";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;

@@ -12,7 +12,7 @@ import {
 import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
 import { customPanelStyle, plotColor } from "../../../utils/utils";
 import { IconFont } from "../../common/IconFontComponent";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import {
   checkBoxChangeMethod,
   searchMethod,

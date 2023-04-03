@@ -3,7 +3,7 @@ import { Tabs, Icon, Collapse, message } from "antd";
 import PubSub from "pubsub-js";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import { customPanelStyle, recordMsgSuccess } from "../../../utils/utils";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import { handleFetchPostJson } from "../../../request/request";
 import { history } from "../../../App";

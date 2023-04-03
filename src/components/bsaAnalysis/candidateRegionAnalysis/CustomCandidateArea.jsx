@@ -25,7 +25,7 @@ import {
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import api from "../../../fetch/bsaAnalysisApi";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import { handleFetchPostJson, handleFetchGet } from "../../../request/request";
 
 const { TabPane } = Tabs;

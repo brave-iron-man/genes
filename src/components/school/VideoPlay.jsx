@@ -5,8 +5,9 @@ import $ from "jquery";
 import { history } from "../../App";
 import { handleFetchPostJson, handleFetchGet } from "../../request/request";
 import { IconFont } from "../common/IconFontComponent";
-import HomeNav from "../../components/home/HomeNav";
+import HeaderNavBar from "@component/common/HeaderNavBar";
 import LeftFloatBox from "./../common/LeftFloatBox";
+import { HomeConsult } from "../common/plotCommon/PlotComponent";
 import api from "../../fetch/cloudClass";
 import "../../style/videoPlay";
 const { Panel } = Collapse;
@@ -31,7 +32,7 @@ const config = {
 };
 
 // 收藏人数转换
-const collectCountFn = num => {
+const collectCountFn = (num) => {
   if (!num) return 0;
   if (num < 1000) {
     return num;
@@ -98,7 +99,7 @@ export default class VideoPlay extends Component {
       history.push("/sportContainer");
     }
 
-    $(document).bind("click", e => {
+    $(document).bind("click", (e) => {
       if (
         !JSON.parse(sessionStorage.getItem("status")) &&
         ($(e.target).hasClass("outter") ||
@@ -153,7 +154,7 @@ export default class VideoPlay extends Component {
   };
 
   // 获取视频信息
-  videoInfo = id => {
+  videoInfo = (id) => {
     const { params } = this.props.match;
     handleFetchPostJson(api.video_info, {
       video_id: id
@@ -176,7 +177,7 @@ export default class VideoPlay extends Component {
           history.push("/sportContainer");
         }
       })
-      .catch(err => {
+      .catch((err) => {
         history.push("/sportContainer");
       });
   };
@@ -192,11 +193,11 @@ export default class VideoPlay extends Component {
           });
         }
       })
-      .catch(err => {});
+      .catch((err) => {});
   };
 
   // 专题详情
-  subDetailFn = name => {
+  subDetailFn = (name) => {
     handleFetchPostJson(api.sub_detail, {
       subject_name: name
     })
@@ -325,16 +326,16 @@ export default class VideoPlay extends Component {
           });
         }
       })
-      .catch(err => {});
+      .catch((err) => {});
   };
 
   // 记录播放次数
-  timesFn = id => {
+  timesFn = (id) => {
     handleFetchPostJson(api.times, {
       video_id: id
     })
-      .then(res => {})
-      .catch(err => {});
+      .then((res) => {})
+      .catch((err) => {});
   };
 
   // 更新播放历史
@@ -343,12 +344,12 @@ export default class VideoPlay extends Component {
     handleFetchPostJson(api.history, {
       video_id
     })
-      .then(res => {})
-      .catch(err => {});
+      .then((res) => {})
+      .catch((err) => {});
   };
 
   // 收藏状态
-  colStatus = id => {
+  colStatus = (id) => {
     handleFetchPostJson(api.col_status, {
       video_id: id
     })
@@ -365,11 +366,11 @@ export default class VideoPlay extends Component {
           sessionStorage.setItem("collect_tag", data.collect_tag);
         }
       })
-      .catch(err => {});
+      .catch((err) => {});
   };
 
   // 收藏、取消
-  collectionsFn = type => {
+  collectionsFn = (type) => {
     const { params } = this.props.match;
     let { collect_tag, video_id, upBool } = this.state;
     if (type === "click") {
@@ -380,7 +381,7 @@ export default class VideoPlay extends Component {
       video_id: video_id || params.id,
       tag: collect_tag
     })
-      .then(res => {
+      .then((res) => {
         if (res.data.code === 2000) {
           this.setState({
             collect_title: collect_tag ? "收藏" : "取消收藏",
@@ -393,7 +394,7 @@ export default class VideoPlay extends Component {
           message.error(`${collect_tag ? "取消收藏失败！" : "收藏失败！"}`);
         }
       })
-      .catch(err => {});
+      .catch((err) => {});
   };
 
   render() {
@@ -415,7 +416,7 @@ export default class VideoPlay extends Component {
     const { params } = this.props.match;
     return (
       <div className="video-play">
-        <HomeNav class="class-home" isClassroom={true} isColor={true} />
+        <HeaderNavBar background="white" width="86%" />
         <div className="video-play-empty"></div>
         <div className="video-play-area">
           <div className={`vp-area-left${show ? "" : " vp-area-left-center"}`}>
@@ -431,7 +432,7 @@ export default class VideoPlay extends Component {
                     //   ? JSON.parse(sessionStorage.getItem("videoData")).play_url
                     //   : state.play_url
                   }}
-                  onGetInstance={instance => {
+                  onGetInstance={(instance) => {
                     this.setState({ instance });
                   }}
                 />
@@ -670,7 +671,7 @@ export default class VideoPlay extends Component {
         </div>
         <p className="video-play-introduce">内容简介：{introduce}</p>
 
-        <LeftFloatBox
+        {/* <LeftFloatBox
           boxStyle={{ bottom: 120, right: 27 }}
           qrcodeStyle={{
             background: "#303030",
@@ -686,6 +687,28 @@ export default class VideoPlay extends Component {
             background: "#303030",
             borderColor: "#6A6A6A",
             color: "#fff"
+          }}
+        /> */}
+        <HomeConsult
+          consultBox={{
+            right: 25,
+            background: "#303030",
+            borderColor: "#303030",
+            color: "#FFFFFF"
+          }}
+          qrcodeStyle={{
+            background: "none"
+          }}
+          telphoneStyle={{
+            background: "none"
+          }}
+          feedbackStyle={{
+            background: "#3A3A3A",
+            color: "#FFFFFF"
+          }}
+          serviceBox={{
+            background: "#3A3A3A",
+            color: "#FFFFFF"
           }}
         />
       </div>

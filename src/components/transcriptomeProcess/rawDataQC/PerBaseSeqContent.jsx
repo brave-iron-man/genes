@@ -20,7 +20,7 @@ import {
   coloArr,
   SelectIconColumnComponent
 } from "../../common/analysisCommon/FormComponent";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import AnalysisRecordComponentNot from "../../common/AnalysisRecordComponentNot";
 import { handleFetchPostJson } from "../../../request/request";
 import {

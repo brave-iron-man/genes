@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 
 class YunbeiCountContainer extends Component {
   constructor(props) {
@@ -7,7 +7,7 @@ class YunbeiCountContainer extends Component {
     this.state = {
       yunbei_count: 0,
       activity_name: "",
-      discounted: 0,
+      discounted: 0
     };
     this.timeOut = null;
   }
@@ -18,7 +18,7 @@ class YunbeiCountContainer extends Component {
       let yunbei_count = 0,
         activity_name,
         discounted;
-      plot_list.forEach((item) => {
+      plot_list.forEach(item => {
         if (item.plot_en_name === plot_type) {
           yunbei_count = item.yunbei;
           activity_name =
@@ -29,7 +29,7 @@ class YunbeiCountContainer extends Component {
       this.setState({
         yunbei_count: yunbei_count,
         activity_name: activity_name,
-        discounted: discounted,
+        discounted: discounted
       });
     }, 150);
   }
@@ -46,7 +46,7 @@ class YunbeiCountContainer extends Component {
                 padding: "5px 8px",
                 background: "#FFF2ED",
                 color: "#FA6400",
-                borderRadius: "5px",
+                borderRadius: "5px"
               }}
             >
               {activity_name}

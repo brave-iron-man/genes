@@ -17,7 +17,7 @@ import {
   downloadImg,
   recordMsgSuccess
 } from "../../../utils/utils";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import { speciesAccumulationCurve_data } from "../../../utils/collapseData";
 import {
   checkBoxChangeMethod,

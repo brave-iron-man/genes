@@ -7,7 +7,7 @@ import ColorModalComponent from "../../common/plotCommon/ColorModalComponent";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import { IconFont, IconFontSymbol } from "../../common/IconFontComponent";
 import { customPanelStyle } from "../../../utils/utils";
 import {

@@ -1988,3 +1988,259 @@
     }
   }
 }
+
+//home轮播
+.h-carousel-box {
+  width: 1200px;
+  height: calc(~"100% - 90px");
+  margin: 0 auto;
+
+  .ant-carousel {
+    .slick-dots-bottom {
+      width: 174px;
+      position: absolute;
+      top: 328px;
+
+      li > button {
+        width: 48px;
+        height: 4px;
+        background-color: #1d6af2;
+        margin-right: 6px;
+      }
+    }
+  }
+
+  .carousel-box-img {
+    width: 100%;
+    cursor: pointer;
+  }
+
+  .banner-carousel-left,
+  .banner-carousel-right {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    top: 50%;
+    transform: translate(0, -50%);
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    cursor: pointer;
+    z-index: 9;
+    background: rgba(0, 0, 0, 0.2);
+
+    &:hover {
+      display: flex;
+      background: rgba(0, 0, 0, 0.4);
+    }
+  }
+
+  .banner-carousel-left {
+    left: 115px;
+  }
+
+  .banner-carousel-right {
+    right: 115px;
+  }
+
+  .carousel-left-icon,
+  .carousel-right-icon {
+    font-size: 16px;
+    color: #fff;
+  }
+
+  .hc-one-left-item2 {
+    line-height: 36px;
+    margin-top: 15px;
+    margin-bottom: 30px;
+    font-size: 24px;
+    // font-weight: bold;
+    color: rgba(0, 0, 0, 0.6);
+
+    .hc-highlight-color {
+      color: rgba(250, 100, 0, 1);
+    }
+  }
+
+  .hc-one-left-item3 {
+    width: 140px;
+    height: 48px;
+    line-height: 48px;
+    text-align: center;
+    font-size: 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    color: #ffffff;
+    background: #1d6af2;
+  }
+}
+
+// home联系侧边栏
+.h-modules-consult {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  position: fixed;
+  right: 10px;
+  top: 70%;
+  transform: translateY(-50%);
+  width: 48px;
+  background: #ffffff;
+  box-shadow: 0px 0px 6px -2px rgba(26, 130, 222, 0.3);
+  border-radius: 44px;
+  border: 1px solid #edf3ff;
+
+  .icon-customer_service-box {
+    width: 36px;
+    height: 36px;
+    background: #efefef;
+    border-radius: 18px;
+    text-align: center;
+    line-height: 36px;
+    margin: 6px;
+    cursor: pointer;
+    color: rgb(100, 100, 100);
+  }
+
+  .icon-customer_service-top {
+    position: fixed;
+    top: 105%;
+    right: 0;
+    text-align: center;
+    line-height: 48px;
+    font-weight: bold;
+    width: 48px;
+    height: 48px;
+    background: #ffffff;
+    box-shadow: 0px 0px 6px -2px rgba(26, 130, 222, 0.3);
+    border-radius: 44px;
+    border: 1px solid #edf3ff;
+    cursor: pointer;
+  }
+}
+
+.home-modules-consult-phone {
+  .ant-popover-inner-content {
+    padding: 10px;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    width: 242px;
+    height: 54px;
+    border-radius: 2px;
+    padding-left: 6px;
+
+    .icon-phone-box {
+      width: 36px;
+      height: 36px;
+      background: #efefef;
+      border-radius: 18px;
+      text-align: center;
+      line-height: 36px;
+    }
+
+    .consult-phone-box {
+      margin-left: 8px;
+    }
+  }
+
+  li:hover {
+    background: #f6f8fa;
+    color: rgba(29, 106, 242, 1);
+
+    .icon-phone-box {
+      background: #ffffff;
+    }
+  }
+}
+
+// 用户信息下拉
+.user-menu-component {
+  width: 220px;
+  margin-top: 10px;
+  border-radius: 6px;
+  border-right: none !important;
+  padding: 15px 15px 0px 15px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15) !important;
+
+  .menu-component-item {
+    height: auto !important;
+    line-height: initial !important;
+    overflow: inherit !important;
+    cursor: initial;
+    margin: 0px !important;
+    padding: 0px !important;
+  }
+  .component-item-info,
+  .component-item-property {
+    display: flex;
+    align-items: center;
+    font-size: 14px;
+  }
+
+  .component-item-property {
+    padding: 20px 0;
+  }
+
+  .item-info-title,
+  .item-property-count {
+    display: inline-block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    margin-right: 10px;
+  }
+
+  .item-info-title {
+    max-width: 112px;
+    color: #666;
+  }
+
+  .item-info-level {
+    color: #53a9ff;
+  }
+
+  .item-info-level,
+  .item-module-left {
+    display: flex;
+    align-items: center;
+  }
+
+  .item-property-title {
+    color: #838486;
+  }
+
+  .item-property-count {
+    max-width: 70px;
+    vertical-align: -5px;
+    color: #53a9ff;
+  }
+
+  .component-item-module {
+    display: flex;
+    align-items: center;
+    height: 60px !important;
+    line-height: 60px !important;
+    border-top: 1px solid #eee;
+    margin: 0px !important;
+    padding: 0px !important;
+    font-size: 14px;
+    color: #666;
+    &:hover {
+      color: #1d6af2;
+    }
+  }
+
+  .item-module-icon {
+    margin-right: 15px;
+    color: #999;
+  }
+
+  .ant-menu-item-selected {
+    background: #fff !important;
+  }
+}

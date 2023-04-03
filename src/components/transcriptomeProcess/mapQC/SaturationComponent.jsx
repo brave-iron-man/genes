@@ -6,7 +6,7 @@ import { saturation_data } from "../../../utils/collapseData";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TranscriptomeHeaderComponent from "../../common/analysisCommon/TranscriptomeHeaderComponent";
 import AnalysisRecordComponentNot from "../../common/AnalysisRecordComponentNot";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import { handleFetchPostJson } from "../../../request/request";
 import {
   StorageReport,

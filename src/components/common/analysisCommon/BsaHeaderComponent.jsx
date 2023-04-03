@@ -2,9 +2,8 @@ import React from "react";
 import { Button, message, Popover } from "antd";
 import { IconFont } from "../IconFontComponent";
 import "../../../style/headerComponent";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import BsaListenTaskComponet from "../../common/bsaComponent/BsaListenTaskComponent";
-
 class BsaHeaderComponent extends React.Component {
   presentationClick = () => {
     sessionStorage.setItem("template_store", JSON.stringify(store.getState()));

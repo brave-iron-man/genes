@@ -13,7 +13,7 @@ import {
 } from "../../../utils/tableMethods";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import api from "../../../fetch/bsaAnalysisApi";
 import { handleFetchPostJson } from "../../../request/request";
 

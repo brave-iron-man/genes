@@ -3,7 +3,7 @@ import HeaderComponent from "../common/analysisCommon/HeaderComponent";
 import { Tabs, Table, message } from "antd";
 import { connect } from "react-redux";
 import { bindActionCreators } from "redux";
-import { storageParam } from "../../redux/actions/storageParams";
+import { storageParam } from "@redux/actions";
 import TableComponent from "../common/analysisCommon/TableComponent";
 import TableTitleComponent from "../common/analysisCommon/TableTitleComponent";
 import {
@@ -14,7 +14,7 @@ import {
   debounce
 } from "../../utils/tableMethods";
 import { columnsDataIndex } from "../../utils/utils";
-import store from "../../redux/config/Store";
+import store from "@/redux/store";
 import processApi from "../../fetch/processApi";
 import api from "../../fetch/manageApi";
 import { handleFetchPostJson } from "../../request/request";

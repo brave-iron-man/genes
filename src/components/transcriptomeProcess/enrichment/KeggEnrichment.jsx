@@ -47,7 +47,7 @@ import TranscriptomeHeaderComponent from "../../common/analysisCommon/Transcript
 import { handleFetchPostJson } from "../../../request/request";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import {
   StorageReport,
   storageRequest

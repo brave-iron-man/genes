@@ -14,7 +14,7 @@ import {
   debounce
 } from "../../../utils/tableMethods";
 import { SelectAnalysisComponent } from "../../common/analysisCommon/FormComponent";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import { topologicalIndex_data } from "../../../utils/collapseData";
 import { handleFetchPostJson } from "../../../request/request";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
@@ -179,8 +179,9 @@ class TopologicalIndex extends Component {
   selectChange = (name, value) => {
     this.setState({
       [name]: value,
-      treat_detail: this.state.originRecord[this.state.recordArr.indexOf(value)]
-        .treat_detail
+      treat_detail:
+        this.state.originRecord[this.state.recordArr.indexOf(value)]
+          .treat_detail
     });
   };
 

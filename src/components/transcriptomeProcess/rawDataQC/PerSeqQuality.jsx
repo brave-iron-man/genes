@@ -15,7 +15,7 @@ import {
   valueArr
 } from "../../common/analysisCommon/FormComponent";
 import AnalysisRecordComponentNot from "../../common/AnalysisRecordComponentNot";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import { handleFetchPostJson } from "../../../request/request";
 import {
   StorageReport,

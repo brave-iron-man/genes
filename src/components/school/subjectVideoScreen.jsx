@@ -1,7 +1,6 @@
 import React, { Component } from "react";
-import { Link } from "react-router-dom";
 import { message, Spin } from "antd";
-import HomeNav from "../home/HomeNav";
+import HeaderNavBar from "@component/common/HeaderNavBar";
 import LeftFloatBox from "./../common/LeftFloatBox";
 import {
   SubjectVideo,
@@ -68,7 +67,7 @@ export default class VideoScreen extends Component {
       {
         value: "真核有参转录组分析",
         checked: false
-      },
+      }
     ],
     chargeTitle: "付费类型",
     chargeArr: [
@@ -134,21 +133,19 @@ export default class VideoScreen extends Component {
         let arr = [
           {
             value: "全部",
-            checked: true 
-           }
+            checked: true
+          }
         ];
         if (res.data.code === 2000) {
           res.data.product_list.forEach(item => {
-            arr.push(
-              {
-               value: item,
-               checked: false 
-              }
-            )
-          })
+            arr.push({
+              value: item,
+              checked: false
+            });
+          });
           this.setState({
             productArr: arr
-          })
+          });
         }
       })
       .catch(err => {});
@@ -258,7 +255,7 @@ export default class VideoScreen extends Component {
     return (
       <div className="video-screen-container">
         {/* 导航栏 */}
-        <HomeNav class="class-home" isClassroom={true} isColor={true} />
+        <HeaderNavBar background="white" />
         {/* 内容区 */}
         <div className="vs-container-main">
           {/* 搜索 */}

@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import LogResNav from "../components/loginRegister/LogResNav";
+import HeaderNavBar from "@/components/common/HeaderNavBar";
 import Register from "../components/loginRegister/Register";
 import RegSuccess from "../components/loginRegister/RegSuccess";
 import "../style/loginRegister";
@@ -37,7 +37,7 @@ class LoginRegister extends Component {
     return (
       <div className="register-container">
         <div className="register-img"></div>
-        <LogResNav login="login" props={this.props} />
+        <HeaderNavBar background="bluelinear" width="80%" menuVisible={false} />
         <div className="register-show">
           <Register data={this.registerFn} props={this.props} />
         </div>

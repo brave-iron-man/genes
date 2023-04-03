@@ -1,6 +1,6 @@
 import React, { Component } from "react";
 import { history } from "../App";
-import HomeNav from "../components/home/HomeNav";
+import HeaderNavBar from "@component/common/HeaderNavBar";
 import LeftNavVideo from "../components/common/LeftNavVideo";
 import VideoRouter from "../routers/VideoRouter";
 import { videoRoutes } from "../utils/routes-config.js";
@@ -33,12 +33,7 @@ class VideoContainer extends Component {
       <div className="video-container">
         {/* 头部导航栏 */}
         <div className="video-nav-wrap">
-          <HomeNav
-            class="class-home"
-            isClassroom={true}
-            isColor={true}
-            getImg={this.getImg}
-          />
+          <HeaderNavBar background="white" />
         </div>
         {/* 中间内容 */}
         <div className="video-center">

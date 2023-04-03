@@ -7,7 +7,7 @@ import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import AnalysisSetComponent from "../../common/AnalysisSetComponent";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import { IconFont } from "../../common/IconFontComponent";
 import { customPanelStyle, recordMsgSuccess } from "../../../utils/utils";
 import Zmage from "react-zmage";

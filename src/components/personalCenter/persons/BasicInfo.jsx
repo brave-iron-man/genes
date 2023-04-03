@@ -4,6 +4,7 @@ import api from "../../../fetch/fetch";
 import { GETSERIALIZE } from "../../../request/request";
 import UploadCover from "./../../common/UploadCover";
 import UploadButton from "./../../common/UploadButton";
+import { getLocalStorage, setLocalStorage } from "@/utils/commonMethod";
 import "../../../style/basicInfo";
 
 export default class BasicInfo extends Component {
@@ -68,6 +69,10 @@ export default class BasicInfo extends Component {
 
   replaceCover = img => {
     this.props.args.setAvatar(img);
+    let userInfo = getLocalStorage("user_info", true);
+    userInfo.user_avatar = img;
+    setLocalStorage("user_info", userInfo);
+
     this.setState({
       avatar: img + `?random=${new Date().getTime()}`
     });

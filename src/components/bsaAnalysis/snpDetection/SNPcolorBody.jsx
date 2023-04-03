@@ -7,7 +7,7 @@ import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import BsaHeaderComponent from "../../common/analysisCommon/BsaHeaderComponent";
 import { IconFoldComponent } from "../../common/analysisCommon/FormComponent";
 import BsaRecordComponent from "../../common/bsaComponent/BsaRecordComponent";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import { handleFetchPostJson } from "../../../request/request";
 import api from "../../../fetch/bsaAnalysisApi";
 import Zmage from "react-zmage";

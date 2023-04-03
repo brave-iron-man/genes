@@ -3,7 +3,7 @@ import { Tabs, Icon, Collapse, Table, message } from "antd";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import { customPanelStyle } from "../../../utils/utils";
-import store from "../../../redux/config/Store";
+import store from "@/redux/store";
 import { IconFont } from "../../common/IconFontComponent";
 import processApi from "../../../fetch/processApi";
 import { constructionTrees_data } from "../../../utils/collapseData";
