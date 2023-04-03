@@ -114,7 +114,7 @@ const HeaderNavBar = memo(props => {
   }, []);
 
   /**
-   * @params {string} background white/black/transparent/bluelinear/transparentblue  the default value is transparent
+   * @params {string} background white/black/transparent/bluelinear/transparentblue
    */
   const { width = 1200 } = props;
 
