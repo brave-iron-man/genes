@@ -110,7 +110,6 @@ class HomePage extends Component {
   getImageList = () => {
     handleFetchGet(`${bannerApi.banner}?type=analysis`).then(({ data }) => {
       if (data.code === 2000) {
-        console.log(data);
         this.setState({
           bannerList: data.banner_list
         });
@@ -130,7 +129,6 @@ class HomePage extends Component {
     handleFetchGet(
       `https://gcloud-public.oss-cn-shanghai.aliyuncs.com/HomePage/home.json`
     ).then((res) => {
-      console.log(res);
       let { hotList, latestList, ...other } = res.data.chart;
       let slicesHotList = hotList.slice(0, 4);
       hotList = hotList.concat(slicesHotList);
@@ -153,7 +151,6 @@ class HomePage extends Component {
   // 获取统计数量数据
   getStatistics = () => {
     handleFetchGet(`common/site_info`).then((res) => {
-      console.log(res.data);
       this.setState({
         distributionArr: res.data
       });
@@ -192,11 +189,9 @@ class HomePage extends Component {
   // 云图汇跳转
   gochart = (imgUrl) => {
     if (!imgUrl) return;
-    console.log(imgUrl);
     let lastSlashIndex = imgUrl.lastIndexOf("/");
     let lastDotIndex = imgUrl.lastIndexOf(".");
     let toolName = imgUrl.slice(lastSlashIndex, lastDotIndex);
-    console.log(toolName);
     history.push(`chart${toolName}`);
   };
 

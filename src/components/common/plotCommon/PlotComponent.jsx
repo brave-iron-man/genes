@@ -4856,12 +4856,7 @@ const UserMenuComponent = memo(
 // home首页轮播
 
 let HomeBannerCarousel = React.forwardRef((props, ref) => {
-  const {
-    bannerList = [],
-
-    carouselChange
-  } = props;
-  console.log(bannerList);
+  const { bannerList = [], carouselChange } = props;
   return (
     <div className="h-carousel-box">
       <div className={`${bannerList.length > 0 ? "" : " hide"}`}>
