@@ -163,6 +163,7 @@ const HeaderNavBar = memo(props => {
                 签到
               </div>
               <Link
+                target="_blank"
                 to="/project/projectList/listAnalysis"
                 className="right-after-project"
               >
