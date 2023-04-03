@@ -18,6 +18,7 @@ import {
   storageFn,
   storageDel
 } from "../../utils/utils";
+import { clearLocalStorage } from "@util/commonMethod";
 import "../../style/login";
 import $ from "jquery";
 
@@ -61,7 +62,8 @@ class Login extends Component {
         checked: false
       });
     }
-    storageDel("token");
+    // clearLocalStorage();
+    // storageDel("token");
     this.qrcodeCreate();
     document.addEventListener("keypress", this.loginEnterKey);
     this.getSliderCode();

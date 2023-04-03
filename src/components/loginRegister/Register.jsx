@@ -22,6 +22,7 @@ import {
   handleFetchPostJson
 } from "../../request/request";
 import api from "../../fetch/fetch";
+import { clearLocalStorage } from "@util/commonMethod";
 import "../../style/registerRetrieve";
 
 class ModalComponent extends Component {
@@ -410,7 +411,8 @@ class Register extends Component {
   }
 
   componentDidMount() {
-    storageDel("token");
+    // storageDel("token");
+    // clearLocalStorage();
     const { inviteCode } = this.props.props.match.params;
     document.addEventListener("keypress", this.registerEnterKey);
     if (inviteCode) {
