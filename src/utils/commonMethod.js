@@ -1,6 +1,7 @@
 const setLocalStorage = (key, value) => {
   if (!key) return;
-  window.localStorage.setItem(key, JSON.stringify(value));
+  value = typeof value === "object" ? JSON.stringify(value) : value;
+  window.localStorage.setItem(key, value);
 };
 
 const getLocalStorage = (key, isParse = false) => {
@@ -19,7 +20,8 @@ const clearLocalStorage = () => {
 
 const setSessionStorage = (key, value) => {
   if (!key) return;
-  window.sessionStorage.setItem(key, JSON.stringify(value));
+  value = typeof value === "object" ? JSON.stringify(value) : value;
+  window.sessionStorage.setItem(key, value);
 };
 
 const getSessionStorage = (key, isParse = false) => {

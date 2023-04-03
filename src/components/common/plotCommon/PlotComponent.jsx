@@ -4790,10 +4790,10 @@ const UserMenuComponent = memo(
   (props) => {
     const menuChange = (type, route) => {
       history.push(route);
-      if (type === "login") {
-        removeLocalStorage("token");
-        removeLocalStorage("user_info");
-      }
+      // if (type === "login") {
+      //   removeLocalStorage("token");
+      //   removeLocalStorage("user_info");
+      // }
     };
 
     const { userInfo = {} } = props;

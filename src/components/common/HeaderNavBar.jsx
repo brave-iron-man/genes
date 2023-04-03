@@ -7,7 +7,11 @@ import { UserMenuComponent } from "@component/common/plotCommon/PlotComponent";
 import SigninModal from "@component/personalCenter/yunbei/SigninModal";
 
 import { handleFetchGet, handleFetchPostJson } from "@/request/request";
-import { getLocalStorage, setLocalStorage } from "@util/commonMethod";
+import {
+  clearLocalStorage,
+  getLocalStorage,
+  setLocalStorage
+} from "@util/commonMethod";
 import {
   headerRouteList,
   loginRegisterList,
@@ -18,9 +22,9 @@ import {
 import api from "@api/fetch";
 
 import "@style/headerNavBar.less";
-import { path } from "d3";
 
 const activeRoute = ["/login", "/retrievepassword"];
+const quitRoute = ["/login", "/register"];
 
 // HACK 用户信息这块逻辑后期改动时可按照最新的修改
 const HeaderNavBar = memo(props => {
@@ -38,7 +42,7 @@ const HeaderNavBar = memo(props => {
   );
 
   // 获取用户token
-  let [token, setToken] = useState(getLocalStorage("token"));
+  let [isToken, setisToken] = useState(!!getLocalStorage("token"));
 
   // 签到弹框显隐事件
   const setSignin = useCallback(() => {
@@ -91,6 +95,11 @@ const HeaderNavBar = memo(props => {
   };
 
   useEffect(() => {
+    if (quitRoute.indexOf(window.location.pathname) !== -1) {
+      clearLocalStorage();
+      setisToken(false);
+      setBackgroud("transparent");
+    }
     if (getLocalStorage("token") && !getLocalStorage("user_info")) {
       getUserInfo();
     }
@@ -144,7 +153,7 @@ const HeaderNavBar = memo(props => {
             </Link>
           </div> */}
 
-          {token ? (
+          {isToken ? (
             <div className="block-right-after">
               <div className="right-after-sign" onClick={setSignin}>
                 <IconFontSymbol
