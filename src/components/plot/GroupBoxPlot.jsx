@@ -304,8 +304,15 @@ export default class GroupBoxPlot extends Component {
   selectChange = (value, name) => {
     let obj = {};
     if (name === "color_name") {
+      let categoryArr = this.state.categoryArr;
+      let colorsArr = discreteColorsCollection[value];
+      categoryArr.forEach((item, i) => {
+        item.color = colorsArr[i % colorsArr.length];
+      });
+
       obj = {
-        colorsArr: discreteColorsCollection[value]
+        colorsArr,
+        categoryArr
       };
     }
     this.setState(
@@ -688,6 +695,7 @@ export default class GroupBoxPlot extends Component {
       legend_label_color,
       modalVisible
     } = this.state;
+    console.log(categoryArr);
     return (
       <div className="plot">
         <div className="plot-content">
