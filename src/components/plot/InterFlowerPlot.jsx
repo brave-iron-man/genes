@@ -357,9 +357,9 @@ export default class InterFlowerPlot extends Component {
       .attr("r", Math.ceil(width / 38)) //小圆半径
       .attr("fill", center_color)
       .attr("fill-opacity", opacity)
-      .attr("stroke", center_color)
-      .attr("visibility", labelSelect[2].checked ? "visible" : "hidden")
-      .attr("stroke-opacity", 0.8);
+      // .attr("stroke", center_color)
+      .attr("visibility", labelSelect[2].checked ? "visible" : "hidden");
+    // .attr("stroke-opacity", 0.8);
 
     d3.select(".circle")
       .append("text")
@@ -465,11 +465,11 @@ export default class InterFlowerPlot extends Component {
       .attr("fill", (d, i) => {
         return flower_colors[i % flower_colors.length];
       })
-      .attr("fill-opacity", 0.5)
-      .attr("stroke", (d, i) => {
-        return flower_colors[i % flower_colors.length];
-      })
-      .attr("stroke-opacity", 0.4);
+      .attr("fill-opacity", 0.5);
+    // .attr("stroke", (d, i) => {
+    //   return flower_colors[i % flower_colors.length];
+    // })
+    // .attr("stroke-opacity", 0.4);
 
     //  花瓣里面 文字和文字动画
     entered
@@ -546,12 +546,12 @@ export default class InterFlowerPlot extends Component {
         let index = d3.select(this.parentNode).attr("index");
         return flower_colors[index % flower_colors.length];
       })
-      .attr("fill-opacity", 0.5)
-      .attr("stroke", function (d, i) {
-        let index = d3.select(this.parentNode).attr("index");
-        return flower_colors[index % flower_colors.length];
-      })
-      .attr("stroke-opacity", 0.4);
+      .attr("fill-opacity", 0.5);
+    // .attr("stroke", function (d, i) {
+    //   let index = d3.select(this.parentNode).attr("index");
+    //   return flower_colors[index % flower_colors.length];
+    // })
+    // .attr("stroke-opacity", 0.4);
 
     update
       .selectAll(".g-textsample-subflower")
@@ -632,10 +632,10 @@ export default class InterFlowerPlot extends Component {
       .ease(d3.easeLinear)
       .attr("r", Math.ceil(width / 38))
       .attr("fill", center_color)
-      .attr("fill-opacity", opacity)
-      .attr("stroke", center_color)
-      // .attr("visibility", show_center_label ? "visible" : "hidden")
-      .attr("stroke-opacity", 0.8);
+      .attr("fill-opacity", opacity);
+    // .attr("stroke", center_color)
+    // .attr("visibility", show_center_label ? "visible" : "hidden")
+    // .attr("stroke-opacity", 0.8);
 
     d3.select(".circle text")
       .text(flower_center)
