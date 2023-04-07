@@ -95,8 +95,8 @@ export default class InterFlowerPlot extends Component {
     flower_data: [],
     flower_center: 0,
 
-    color_name1: "Classic",
-    flowerWidth: 15,
+    color_name1: "Summer",
+    flowerWidth: 50,
     flowerLength: 60,
     center_color: "rgb(241, 43, 11)",
     opacity: 0.5,
@@ -109,7 +109,7 @@ export default class InterFlowerPlot extends Component {
     number_size: "12",
     number_color: "#000000",
     center_family: "Arial",
-    center_size: "12",
+    center_size: "18",
     center_color1: "#FFFFFF",
     labelSelect: [
       {
