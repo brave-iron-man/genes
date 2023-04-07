@@ -130,11 +130,12 @@ export default {
   GeneDensityPlot: "plottool/GeneDensityPlot",
   ManhattanPlot: "plottool/ManhattanPlot",
   HclustBarplot: "plottool/HclustBarplot",
+  InterFlowerPlot: "plottool/InterFlowerPlot",
   GOEnrichFactor: "plottool/GOEnrichFactor",
   DiffExp: "plottool/DiffExp",
   StaticVolcano: "plottool/StaticVolcano",
   PPIPlot: "plottool/PPIPlot",
   GOEnrichCirclePlot: "plottool/GOEnrichCirclePlot",
   InterHeatmapBar: "plottool/InterHeatmapBar",
-  InterDensityPlot: "plottool/InterDensityPlot",
+  InterDensityPlot: "plottool/InterDensityPlot"
 };
