@@ -323,7 +323,7 @@ export default class InterDensityPlot extends Component {
   };
 
   condition = () => {
-    let { bw_adjust, linewidth, gridsize, alpha } = this.state;
+    let { bw_adjust, linewidth, gridsize } = this.state;
     if (bw_adjust < 0 || bw_adjust > 5) {
       message.warning("请输入正确的平滑度！");
       return true;
@@ -333,10 +333,7 @@ export default class InterDensityPlot extends Component {
     } else if (gridsize < 3) {
       message.warning("请输入正确的统计点数！");
       return true;
-    } else if (!alpha) {
-      message.warning("请输入透明度！");
-      return true;
-    }
+    } 
   };
 
   // 右侧图表数据、图表调整
@@ -348,6 +345,7 @@ export default class InterDensityPlot extends Component {
 
   // 图表调整
   selectChange = (value, name) => {
+    console.log(name,value);
     this.setState({
       [name]:value
     },() => {
@@ -364,7 +362,6 @@ export default class InterDensityPlot extends Component {
       },() => {
         const typeArr = ["bw_adjust","gridsize"];
         typeArr.includes(type) ? this.submitImg(false) : this.updateFn();
-        this.drawChart();
       });
     }
   };
@@ -727,7 +724,8 @@ export default class InterDensityPlot extends Component {
       .attr("height", 10)
       .style("cursor","pointer")
       .attr("fill", (item) => item.color)
-      .attr("opacity", alpha)
+      .attr("stroke",(item) => item.color)
+      .attr("fill-opacity", alpha)
       .on("click", data => {
         data.show = !data.show;
         if(!data.show) {
@@ -1110,14 +1108,14 @@ export default class InterDensityPlot extends Component {
                     labelName="透明度"
                     sliderValue={Number(alpha)}
                     sliderChange={value =>
-                      this.selectChange(value, "alpha", "slider")
+                      this.selectChange(value, "alpha")
                     }
-                    inputValue={alpha.toString()}
+                    inputValue={alpha}
                     inputBlur={e => {
                       this.inputBlur(e.target.value, "alpha");
                     }}
                     inputChange={e =>
-                      this.inputChange(e.target.value, "alpha", "input")
+                      this.inputChange(e.target.value, "alpha")
                     }
                     radioStyle={{
                       display: "none"
