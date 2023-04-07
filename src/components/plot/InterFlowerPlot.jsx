@@ -92,14 +92,11 @@ export default class InterFlowerPlot extends Component {
     category: [],
     linearArr: [],
 
-    // width: 600,
-    // height: 500,
-
     flower_data: [],
     flower_center: 0,
 
     color_name1: "Classic",
-    flowerWidth: 10,
+    flowerWidth: 15,
     flowerLength: 60,
     center_color: "rgb(241, 43, 11)",
     opacity: 0.5,
@@ -224,7 +221,9 @@ export default class InterFlowerPlot extends Component {
             updateState: 2,
             submitState: 1,
             tab: 1,
-            project_id: data.project_id
+            project_id: data.project_id,
+            flower_data: data.plot_data.flower_data,
+            flower_center: data.plot_data.flower_center
           };
           this.setState(obj);
         } else {
@@ -635,7 +634,7 @@ export default class InterFlowerPlot extends Component {
       .attr("fill", center_color)
       .attr("fill-opacity", opacity)
       .attr("stroke", center_color)
-      .attr("visibility", show_center_label ? "visible" : "hidden")
+      // .attr("visibility", show_center_label ? "visible" : "hidden")
       .attr("stroke-opacity", 0.8);
 
     d3.select(".circle text")
@@ -675,7 +674,6 @@ export default class InterFlowerPlot extends Component {
   };
 
   sliderChange = (value, name) => {
-    console.log(value, name);
     let { flower_data } = this.state;
     this.setState(
       {
@@ -900,6 +898,7 @@ export default class InterFlowerPlot extends Component {
       plot_data,
       barData,
       lineGroup,
+      flower_data,
 
       ...other
     } = this.state;
@@ -961,7 +960,7 @@ export default class InterFlowerPlot extends Component {
             {/* 绘图标题 */}
             <CloudTitleComponent
               helpBool={true}
-              resultBool={false}
+              resultBool={true}
               downloadState={true}
               downloadButton={this.downloadButton}
             />
@@ -1005,7 +1004,7 @@ export default class InterFlowerPlot extends Component {
                   header={
                     <TooltipComponent content="图表设置" status={updateState} />
                   }
-                  //   disabled={storageFn("token") && updateState ? false : true}
+                  disabled={storageFn("token") && updateState ? false : true}
                   style={{
                     paddingTop: 0
                   }}
@@ -1046,7 +1045,7 @@ export default class InterFlowerPlot extends Component {
                     sliderChange={(value) =>
                       this.sliderChange(value, "flowerWidth")
                     }
-                    inputValue={flowerWidth.toString()}
+                    inputValue={flowerWidth}
                     inputChange={(e) =>
                       this.selectChange(e.target.value, "flowerWidth", "input")
                     }
@@ -1095,13 +1094,10 @@ export default class InterFlowerPlot extends Component {
                     sliderMin={0}
                     sliderMax={1}
                     endMax={1}
+                    inputValue={opacity}
                     sliderValue={Number(opacity)}
                     sliderChange={(value) =>
                       this.sliderChange(value, "opacity")
-                    }
-                    inputValue={opacity.toString()}
-                    inputChange={(e) =>
-                      this.selectChange(e.target.value, "opacity", "input")
                     }
                     iconStyle={{
                       display: "none"
@@ -1130,7 +1126,7 @@ export default class InterFlowerPlot extends Component {
                       status={updateState}
                     />
                   }
-                  //   disabled={storageFn("token") && updateState ? false : true}
+                  disabled={storageFn("token") && updateState ? false : true}
                   style={{
                     paddingTop: 0
                   }}
@@ -1228,7 +1224,7 @@ export default class InterFlowerPlot extends Component {
                   header={
                     <TooltipComponent content="标签设置" status={updateState} />
                   }
-                  //   disabled={storageFn("token") && updateState ? false : true}
+                  disabled={storageFn("token") && updateState ? false : true}
                   style={{
                     paddingTop: 0
                   }}
