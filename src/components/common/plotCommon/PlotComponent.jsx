@@ -5,13 +5,11 @@ import React, {
   createRef,
   memo,
   useMemo,
-  useCallback
 } from "react";
 import {
   Menu,
   Icon,
   Modal,
-  Input,
   Table,
   Radio,
   Select,
@@ -57,6 +55,7 @@ import {
 } from "../../../utils/commonData";
 import YunbeiCountContainer from "./YunbeiCountContainer";
 import { history } from "@/App";
+import { Input } from "../uiComponents";
 import { clearLocalStorage, removeLocalStorage } from "@util/commonMethod";
 import "../../../style/plotComponent";
 

@@ -3,7 +3,6 @@ import {
   Select,
   Checkbox,
   Radio,
-  Input,
   Icon,
   Popover,
   Slider,
@@ -18,6 +17,7 @@ import { renderOptionMethod, colorRgb } from "../../../utils/tableMethods";
 import { storageFn } from "../../../utils/utils";
 import { font_list, fontsize_list } from "../../../utils/tableMethods";
 import { IconFontSymbol, IconFont } from "../IconFontComponent";
+import { Input } from "../uiComponents";
 import $ from "jquery";
 import "./../../../style/formComponent.less";
 

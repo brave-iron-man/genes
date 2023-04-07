@@ -114,7 +114,7 @@ const HeaderNavBar = memo(props => {
   }, []);
 
   /**
-   * @params {string} background white/black/transparent/bluelinear/transparentblue  the default value is transparent
+   * @params {string} background white/black/transparent/bluelinear/transparentblue
    */
   const { width = 1200 } = props;
 
@@ -163,6 +163,7 @@ const HeaderNavBar = memo(props => {
                 签到
               </div>
               <Link
+                target="_blank"
                 to="/project/projectList/listAnalysis"
                 className="right-after-project"
               >
