@@ -282,8 +282,8 @@
     text-overflow: ellipsis;
   }
 
-  .ant-table-bordered .ant-table-thead > tr > th,
-  .ant-table-bordered .ant-table-tbody > tr > td {
+  .ant-table-bordered .ant-table-thead>tr>th,
+  .ant-table-bordered .ant-table-tbody>tr>td {
     .thtd;
     width: 100px;
     height: 51px;
@@ -302,24 +302,27 @@
   }
 
   .fuc-style-table-one {
-    .ant-table-bordered .ant-table-thead > tr > th,
-    .ant-table-bordered .ant-table-tbody > tr > td {
+
+    .ant-table-bordered .ant-table-thead>tr>th,
+    .ant-table-bordered .ant-table-tbody>tr>td {
       .thtd;
       width: 384px;
     }
   }
 
   .fuc-style-table-two {
-    .ant-table-bordered .ant-table-thead > tr > th,
-    .ant-table-bordered .ant-table-tbody > tr > td {
+
+    .ant-table-bordered .ant-table-thead>tr>th,
+    .ant-table-bordered .ant-table-tbody>tr>td {
       .thtd;
       width: 192px;
     }
   }
 
   .fuc-style-table-three {
-    .ant-table-bordered .ant-table-thead > tr > th,
-    .ant-table-bordered .ant-table-tbody > tr > td {
+
+    .ant-table-bordered .ant-table-thead>tr>th,
+    .ant-table-bordered .ant-table-tbody>tr>td {
       .thtd;
       width: 128px;
     }
@@ -1982,6 +1985,7 @@
   }
 
   &:hover {
+
     .banner-carousel-left,
     .banner-carousel-right {
       display: flex;
@@ -1991,17 +1995,28 @@
 
 //home轮播
 .h-carousel-box {
-  width: 1200px;
-  height: calc(~"100% - 90px");
+  // width: 1200px;
+  // height: calc(~"100% - 90px");
+  height: 100%;
   margin: 0 auto;
 
   .ant-carousel {
+    .h-carousel-one {
+      width: 1200px !important;
+      margin: 0 auto !important;
+      display: block !important;
+    }
+
+    .h-carousel-other {
+      cursor: pointer;
+    }
+
     .slick-dots-bottom {
       width: 174px;
       position: absolute;
       top: 328px;
 
-      li > button {
+      li>button {
         width: 48px;
         height: 4px;
         background-color: #1d6af2;
@@ -2012,6 +2027,7 @@
 
   .carousel-box-img {
     width: 100%;
+    height: 100%;
     cursor: pointer;
   }
 
@@ -2175,6 +2191,7 @@
     margin: 0px !important;
     padding: 0px !important;
   }
+
   .component-item-info,
   .component-item-property {
     display: flex;
@@ -2230,6 +2247,7 @@
     padding: 0px !important;
     font-size: 14px;
     color: #666;
+
     &:hover {
       color: #1d6af2;
     }
