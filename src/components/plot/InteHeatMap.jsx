@@ -1,6 +1,6 @@
 import React, { Component } from "react";
 import * as d3 from "d3";
-import { Checkbox, message, Spin } from "antd";
+import { Checkbox, message, Spin, Select } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
 import ReconstructionMultipleUploadComponent from "../common/plotCommon/ReconstructionMultipleUploadComponent";
@@ -49,12 +49,16 @@ import $ from "jquery";
 import "../../style/InteStripBarplot";
 
 const CheckboxGroup = Checkbox.Group;
+const { Option } = Select;
+
 const plot_arr = [
   { name: "rectangle", value: "rectangle", icon: "icon-Square" },
   { name: "color", value: "color", icon: "icon-heatmap1" },
   { name: "ellipse", value: "ellipse", icon: "icon-oval" },
   { name: "number", value: "number", icon: "icon-number" },
 ];
+const rotateArr = [0, 45, -90];
+
 class HeatMapPlot extends Component {
   constructor(...props) {
     super(...props);
@@ -96,7 +100,8 @@ class HeatMapPlot extends Component {
         x_title_color: "#000000",
         x_text_font: "Arial",
         x_text_size: 12,
-        x_text_color: "#000000"
+        x_text_color: "#000000",
+        x_text_rotate: -90
       },
       yaxisParam: {
         y_title: "",
@@ -827,16 +832,17 @@ class HeatMapPlot extends Component {
           }
         }
       }
-    } else if (param == "themeParam") {
+    } else if (param === "themeParam") {
       themeParam[name] = value;
       this.updateMethod(param);
-    } else if (param == "xaxisParam") {
+    } else if (param === "xaxisParam") {
       xaxisParam[name] = value;
       this.updateMethod(param);
-      if (types == "tag") {
+      this.drawChart();
+      if (types === "tag") {
         this.updateMethodTag(param);
       }
-    } else if (param == "yaxisParam") {
+    } else if (param === "yaxisParam") {
       yaxisParam[name] = value;
       this.updateMethod(param);
       if (types == "tag") {
@@ -858,7 +864,7 @@ class HeatMapPlot extends Component {
       } else {
         legendParam[name] = value;
         this.updateMethod(param, "group");
-        if (types == "tag") {
+        if (types === "tag") {
           this.updateMethodTag(param, "group");
         }
       }
@@ -1209,7 +1215,11 @@ class HeatMapPlot extends Component {
       obj.new = item;
       newXlinesArr.push(obj);
     });
-
+    const textOffset = {
+      "45": 20,
+      "0": 15,
+      "-90": 6
+    }; 
     svg
       .append("g")
       .attr("class", "xLabels-container")
@@ -1227,7 +1237,7 @@ class HeatMapPlot extends Component {
       .attr("transform", (d, i) => {
         return `translate(${
           i * gridSizeWidth + 5 + gridSizeWidth / 2 + toRight
-        },${yLines.length * gridSizeHeight + 6 + toBottom})rotate(-90)`;
+        },${yLines.length * gridSizeHeight + toBottom+textOffset[xaxisParam.x_text_rotate]}) rotate(${xaxisParam.x_text_rotate})`;
       })
       .attr("text-anchor", "end")
       .attr("fill", xaxisParam.x_text_color)
@@ -1711,7 +1721,7 @@ class HeatMapPlot extends Component {
         "transform",
         `translate(${
           (width - margin.left - margin.right) / 2 + margin.left + toRight
-        } ${height + toBottom})`
+        } ${height + toBottom -2})`
       )
       .attr("text-anchor", "middle")
       .text(xaxisParam.x_title)
@@ -1726,7 +1736,7 @@ class HeatMapPlot extends Component {
       .attr("class", "yaxis-title")
       .attr(
         "transform",
-        `translate(${10} ${
+        `translate(${20} ${
           (height - margin.top - margin.bottom) / 2 + margin.top + toBottom
         }) rotate(-90)`
       )
@@ -2675,6 +2685,26 @@ class HeatMapPlot extends Component {
                         color_key: "x_title_color"
                       }}
                     />
+                   <div style={{marginTop: "30px"}}>
+                    <span style={{display: "inline-block",width: "92px"}}>
+                      角度
+                    </span>
+                    <Select 
+                      defaultValue={90} 
+                      style={{width:230}} 
+                      onChange={(val) => {this.formValueChange(val,"x_text_rotate","xaxisParam")}}
+                    >
+                        {rotateArr.map((item,index) => {
+                          return (
+                          <Option 
+                            value={item} 
+                            key={index}
+                          >
+                            {Math.abs(item)}
+                          </Option>)
+                        })}
+                      </Select>
+                   </div>
                     <TagStyleComponent
                       {...{
                         param: xaxisParam,
@@ -2687,6 +2717,7 @@ class HeatMapPlot extends Component {
                         isTag: true
                       }}
                     />
+
                   </PanelList>
                 )}
 
