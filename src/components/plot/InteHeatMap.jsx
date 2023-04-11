@@ -2685,26 +2685,6 @@ class HeatMapPlot extends Component {
                         color_key: "x_title_color"
                       }}
                     />
-                   <div style={{marginTop: "30px"}}>
-                    <span style={{display: "inline-block",width: "92px"}}>
-                      角度
-                    </span>
-                    <Select 
-                      defaultValue={90} 
-                      style={{width:230}} 
-                      onChange={(val) => {this.formValueChange(val,"x_text_rotate","xaxisParam")}}
-                    >
-                        {rotateArr.map((item,index) => {
-                          return (
-                          <Option 
-                            value={item} 
-                            key={index}
-                          >
-                            {Math.abs(item)}
-                          </Option>)
-                        })}
-                      </Select>
-                   </div>
                     <TagStyleComponent
                       {...{
                         param: xaxisParam,
@@ -2717,7 +2697,26 @@ class HeatMapPlot extends Component {
                         isTag: true
                       }}
                     />
-
+                    <div style={{marginTop: "30px"}}>
+                      <span style={{display: "inline-block",width: "92px"}}>
+                        角度
+                      </span>
+                      <Select 
+                        defaultValue={90} 
+                        style={{width:230}} 
+                        onChange={(val) => {this.formValueChange(val,"x_text_rotate","xaxisParam")}}
+                      >
+                        {rotateArr.map((item,index) => {
+                          return (
+                          <Option 
+                            value={item} 
+                            key={index}
+                          >
+                            {Math.abs(item)}
+                          </Option>)
+                        })}
+                        </Select>
+                   </div>
                   </PanelList>
                 )}
 
