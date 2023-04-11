@@ -2754,7 +2754,7 @@ class HeatMapPlot extends Component {
                 )}
 
                 {PanelContainer(
-                  "图例设置",
+                  "热图图例",
                   "legendParam",
                   panelState,
                   chartOpen,
@@ -2783,6 +2783,14 @@ class HeatMapPlot extends Component {
                         isTag: true
                       }}
                     />
+                  </PanelList>          
+                )}
+              {chartParam.show_group === "1" && PanelContainer(
+                  "分组图例",
+                  "groupParam",
+                  panelState,
+                  chartOpen,
+                  <PanelList>
                     <TextStyleComponent
                       {...{
                         param: legendParam,
@@ -2808,6 +2816,7 @@ class HeatMapPlot extends Component {
                       }}
                     />
                   </PanelList>
+                  
                 )}
               </CollapseContainer>
             </AdjustmentContainer>
