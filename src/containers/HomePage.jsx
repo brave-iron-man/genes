@@ -31,6 +31,7 @@ class HomePage extends Component {
       scrollTopDis: 0,
       analyseState: false,
 
+      bannerList: [],
       modulesList: [],
       analysis: {
         productList: [
@@ -76,7 +77,7 @@ class HomePage extends Component {
   carouselRef = React.createRef(null);
 
   componentDidMount() {
-    this.getImageList();
+    // this.getImageList();
     this.getData();
     this.getStatistics();
     this.mouseChange();
@@ -107,15 +108,15 @@ class HomePage extends Component {
   };
 
   // 获取banner
-  getImageList = () => {
-    handleFetchGet(`${bannerApi.banner}?type=analysis`).then(({ data }) => {
-      if (data.code === 2000) {
-        this.setState({
-          bannerList: data.banner_list
-        });
-      }
-    });
-  };
+  // getImageList = () => {
+  //   handleFetchGet(`${bannerApi.banner}?type=analysis`).then(({ data }) => {
+  //     if (data.code === 2000) {
+  //       this.setState({
+  //         bannerList: data.banner_list
+  //       });
+  //     }
+  //   });
+  // };
 
   // banner跳转
   goModule = (value) => {
@@ -135,6 +136,7 @@ class HomePage extends Component {
       let slicesLatestList = latestList.slice(0, 4);
       latestList = latestList.concat(slicesLatestList);
       this.setState({
+        bannerList: res.data.bannerList,
         modulesList: res.data.modulesList,
         cloudClassroom: res.data.cloudClassroom,
         footerList: res.data.footerList,
