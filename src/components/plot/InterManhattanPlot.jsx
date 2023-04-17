@@ -397,10 +397,12 @@ export default class InterManhattanPlot extends Component {
     } else {
       this.sampleFn();
     }
+    window.addEventListener("resize", this.resize);
   }
 
   componentWillUnmount() {
     clearTimeout(timerInput);
+    window.removeEventListener("resize", this.draw);
     sessionStorage.removeItem("InterManhattanPlot");
   }
 
@@ -469,6 +471,7 @@ export default class InterManhattanPlot extends Component {
         let states = {};
         if (data.code === 2000) {
           states = {
+            tab: 1,
             plot_data: data.plot_data,
             project_id: data.project_id
           };
@@ -642,6 +645,14 @@ export default class InterManhattanPlot extends Component {
     sessionStorage.setItem("InterManhattanPlot", JSON.stringify(this.state));
   };
 
+  resize = () => {
+    clearTimeout(timerInput);
+    timerInput = setTimeout(() => {
+      this.draw("save");
+      clearTimeout(timerInput);
+    }, 500);
+  };
+
   // 下载
   downloadButton = type => {};
 
@@ -717,10 +728,7 @@ export default class InterManhattanPlot extends Component {
         key === "x_title" ||
         key === "y_title"
       ) {
-        clearTimeout(timerInput);
-        timerInput = setTimeout(() => {
-          this.draw("save");
-        }, 500);
+        this.resize();
       } else {
         this.draw("save");
       }
@@ -908,7 +916,7 @@ export default class InterManhattanPlot extends Component {
                       status={submitState === 1}
                     />
                   }
-                  // disabled={getLocalStorage("token") && submitState !== 1}
+                  disabled={getLocalStorage("token") && submitState !== 1}
                   style={{
                     paddingTop: 0
                   }}
@@ -1070,7 +1078,7 @@ export default class InterManhattanPlot extends Component {
                       status={submitState === 1}
                     />
                   }
-                  // disabled={getLocalStorage("token") && submitState !== 1}
+                  disabled={getLocalStorage("token") && submitState !== 1}
                   style={{
                     paddingTop: 0
                   }}
@@ -1469,7 +1477,7 @@ export default class InterManhattanPlot extends Component {
                       status={submitState === 1}
                     />
                   }
-                  // disabled={getLocalStorage("token") && submitState !== 1}
+                  disabled={getLocalStorage("token") && submitState !== 1}
                   style={{
                     paddingTop: 0
                   }}
@@ -1534,7 +1542,7 @@ export default class InterManhattanPlot extends Component {
                       status={submitState === 1}
                     />
                   }
-                  // disabled={getLocalStorage("token") && submitState !== 1}
+                  disabled={getLocalStorage("token") && submitState !== 1}
                   style={{
                     paddingTop: 0
                   }}
@@ -1647,7 +1655,7 @@ export default class InterManhattanPlot extends Component {
                       status={submitState === 1}
                     />
                   }
-                  // disabled={getLocalStorage("token") && submitState !== 1}
+                  disabled={getLocalStorage("token") && submitState !== 1}
                   style={{
                     paddingTop: 0
                   }}
@@ -1750,7 +1758,7 @@ export default class InterManhattanPlot extends Component {
                       status={submitState === 1}
                     />
                   }
-                  // disabled={getLocalStorage("token") && submitState !== 1}
+                  disabled={getLocalStorage("token") && submitState !== 1}
                   style={{
                     paddingTop: 0
                   }}

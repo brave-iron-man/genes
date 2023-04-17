@@ -13,7 +13,7 @@ function manhattanRender(options = {}, callback = () => {}) {
     height: 800,
     left: 30,
     right: 30,
-    top: 20,
+    top: 30,
     bottom: 20,
     plot_type: "density",
     colors: ["blue", "pink", "yellow"],
@@ -719,8 +719,7 @@ function manhattanRender(options = {}, callback = () => {}) {
     const legRectWdith = 15;
     const legRectHeight = 20;
     const legLabelRectSpace = 5;
-    const legRightTmpSpace = maxR + 15;
-    const legRightSpace = legRightTmpSpace;
+    const legRightSpace = maxR + 15;
 
     const legLabelStyleList = [];
     const legLabelList = [];
@@ -963,7 +962,9 @@ function manhattanRender(options = {}, callback = () => {}) {
         options.windowSizeMin
       );
 
-      let windowSizeDivide = Math.ceil(options.chrXMax / options.window_size);
+      let windowSizeDivide = Math.ceil(
+        (options.chrXMax - options.chrXMin) / options.window_size
+      );
       let highlighFont =
         options.highlight_label_size + "px " + options.highlight_label_font;
       options.data.forEach((item, i) => {
@@ -1313,9 +1314,8 @@ function manhattanRender(options = {}, callback = () => {}) {
     const yLabelDivide = 4;
     const yLabelList = [];
     const pValueYMaxCeil = Math.ceil(options.pValueYMax);
-    const pValueYMinFloor = options.pValueYMin
-      ? Math.floor(options.pValueYMin)
-      : 0;
+    const pValueYMinFloor =
+      options.pValueYMin > 0 ? 0 : Math.floor(options.pValueYMin);
 
     const yLabelStep = (pValueYMaxCeil - pValueYMinFloor) / (yLabelDivide - 1);
 
@@ -1330,7 +1330,7 @@ function manhattanRender(options = {}, callback = () => {}) {
     const legRectWdith = 15;
     const legRectHeight = 20;
     const legLabelRectSpace = 5;
-    const legRightSpace = 35;
+    const legRightSpace = 25;
     const legLabelStyleList = [];
     const legLabelList = [];
     const legDivide = 4;
@@ -1364,13 +1364,19 @@ function manhattanRender(options = {}, callback = () => {}) {
 
     const w = options.width - options.left - options.right - legWidth;
     const h = options.height - options.top - options.bottom - tHeight;
-
     const width = w > h ? h : w;
+    // const top = (options.height - width) / 2;
+    // const left = (options.width - width) / 2;
     const top = (options.height - width - tHeight) / 2;
     const left = (options.width - width - legWidth) / 2;
+    console.log(w, h);
+
+    console.log(top, left);
 
     const polarWidth =
       width - xLabelHeight - xLabelSpace - (w > h ? tHeight : legWidth);
+
+    // console.log(options.width, options.height, w, h, width, polarWidth);
 
     const densityOuterR = polarWidth / 2;
     const innerR = densityOuterR * 0.13;
@@ -1418,6 +1424,8 @@ function manhattanRender(options = {}, callback = () => {}) {
         densityOuterR -
         (legRectHeight * legLabelList.length) / 2;
 
+      console.log(x, left, legWidth);
+
       ctx.save();
       const gradient = ctx.createLinearGradient(
         x,
@@ -1425,6 +1433,7 @@ function manhattanRender(options = {}, callback = () => {}) {
         x,
         y + legRectHeight * legLabelList.length
       );
+
       options.densityColors.forEach((item, i) => {
         gradient.addColorStop(i / (options.densityColors.length - 1), item);
       });
@@ -1472,7 +1481,9 @@ function manhattanRender(options = {}, callback = () => {}) {
       ctx.save();
       let stepAngle = 0;
       let xLabelAngle = 0;
-      let windowSizeDivide = Math.ceil(options.chrXMax / options.window_size);
+      let windowSizeDivide = Math.ceil(
+        (options.chrXMax - options.chrXMin) / options.window_size
+      );
 
       options.data.forEach((item, i) => {
         let currentSpnAngle = (spnAngleTotal * item.length) / bubbleTotal;
@@ -1639,13 +1650,14 @@ function manhattanRender(options = {}, callback = () => {}) {
     const xLabelDivide = 10;
     const xTitleLabelSpace = 10;
     const xLabelMax = Math.ceil(options.chrXMax);
-    const xLabelStep = (xLabelMax - options.chrXMin) / (xLabelDivide - 1);
+    const xLabelMin = options.chrXMin > 0 ? 0 : Math.floor(options.chrXMin);
+    const xLabelStep = (xLabelMax - xLabelMin) / (xLabelDivide - 1);
 
     const xLabelList = [];
     const xLabelStyleList = [];
     const xLabelFont = options.x_label_size + "px " + options.x_label_font;
     for (let i = 0; i < xLabelDivide; i++) {
-      let value = options.chrXMin + xLabelStep * i;
+      let value = xLabelMin + xLabelStep * i;
       if (parseInt(value) !== value) {
         value = value.toFixed(1);
       }
@@ -1684,7 +1696,7 @@ function manhattanRender(options = {}, callback = () => {}) {
     const legRectWdith = 15;
     const legRectHeight = 20;
     const legLabelRectSpace = 5;
-    const legRightSpace = 30;
+    const legRightSpace = 25;
     const legLabelStyleList = [];
     const legLabelList = [];
 
@@ -1822,7 +1834,9 @@ function manhattanRender(options = {}, callback = () => {}) {
         height / options.densityChrLabel.length - perSpnSpace
       );
 
-      const windowSizeDivide = Math.ceil(options.chrXMax / options.window_size);
+      const windowSizeDivide = Math.ceil(
+        (options.chrXMax - options.chrXMin) / options.window_size
+      );
 
       options.densityChrLabel.forEach((item, i) => {
         let lineY = y + (spnHeight + perSpnSpace) * i + perSpnSpace;
@@ -1842,8 +1856,11 @@ function manhattanRender(options = {}, callback = () => {}) {
             (width * (j + 1)) / windowSizeDivide;
           ctx.save();
           ctx.beginPath();
+          ctx.lineWidth = options.window_size;
           ctx.moveTo(lineX, lineY);
           ctx.lineTo(lineX, lineY + spnHeight);
+          // ctx.moveTo(lineX - options.window_size / 2, lineY);
+          // ctx.lineTo(lineX - options.window_size / 2, lineY + spnHeight);
           ctx.strokeStyle = linearColors(value);
           ctx.stroke();
           ctx.restore();
