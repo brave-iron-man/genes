@@ -130,6 +130,7 @@ export default {
   GeneDensityPlot: "plottool/GeneDensityPlot",
   ManhattanPlot: "plottool/ManhattanPlot",
   HclustBarplot: "plottool/HclustBarplot",
+  InterFlowerPlot: "plottool/InterFlowerPlot",
   GOEnrichFactor: "plottool/GOEnrichFactor",
   DiffExp: "plottool/DiffExp",
   StaticVolcano: "plottool/StaticVolcano",

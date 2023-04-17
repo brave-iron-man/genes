@@ -788,10 +788,6 @@ export default class NetHeatmap extends Component {
       this.sampleFn("default");
     } else {
       let states = {};
-      // this.setState({
-      //   submitState: 0,
-      //   [`plot_file_path${number}`]: obj.file_save_path,
-      // });
 
       let specSelect = [
         {
@@ -818,20 +814,12 @@ export default class NetHeatmap extends Component {
           dataSource: obj.data,
           columns: obj.columns
         };
-        // this.setState({
-        //   dataSource: obj.data,
-        //   columns: obj.columns,
-        // });
       }
       if (index == 1) {
         states = {
           groupDataSource: obj.data,
           groupColumns: obj.columns
         };
-        // this.setState({
-        //   groupDataSource: obj.data,
-        //   groupColumns: obj.columns,
-        // });
       }
 
       this.setState({

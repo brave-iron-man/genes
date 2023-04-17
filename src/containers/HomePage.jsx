@@ -31,34 +31,35 @@ class HomePage extends Component {
       scrollTopDis: 0,
       analyseState: false,
 
+      bannerList: [],
       modulesList: [],
       analysis: {
         productList: [
-          {
-            advantage: {
-              details: []
-            }
-          },
-          {
-            advantage: {
-              details: []
-            }
-          },
-          {
-            advantage: {
-              details: []
-            }
-          },
-          {
-            advantage: {
-              details: []
-            }
-          },
-          {
-            advantage: {
-              details: []
-            }
-          }
+          // {
+          //   advantage: {
+          //     details: []
+          //   }
+          // },
+          // {
+          //   advantage: {
+          //     details: []
+          //   }
+          // },
+          // {
+          //   advantage: {
+          //     details: []
+          //   }
+          // },
+          // {
+          //   advantage: {
+          //     details: []
+          //   }
+          // },
+          // {
+          //   advantage: {
+          //     details: []
+          //   }
+          // }
         ]
       },
       chart: {
@@ -76,7 +77,7 @@ class HomePage extends Component {
   carouselRef = React.createRef(null);
 
   componentDidMount() {
-    this.getImageList();
+    // this.getImageList();
     this.getData();
     this.getStatistics();
     this.mouseChange();
@@ -107,15 +108,15 @@ class HomePage extends Component {
   };
 
   // 获取banner
-  getImageList = () => {
-    handleFetchGet(`${bannerApi.banner}?type=analysis`).then(({ data }) => {
-      if (data.code === 2000) {
-        this.setState({
-          bannerList: data.banner_list
-        });
-      }
-    });
-  };
+  // getImageList = () => {
+  //   handleFetchGet(`${bannerApi.banner}?type=analysis`).then(({ data }) => {
+  //     if (data.code === 2000) {
+  //       this.setState({
+  //         bannerList: data.banner_list
+  //       });
+  //     }
+  //   });
+  // };
 
   // banner跳转
   goModule = (value) => {
@@ -135,6 +136,7 @@ class HomePage extends Component {
       let slicesLatestList = latestList.slice(0, 4);
       latestList = latestList.concat(slicesLatestList);
       this.setState({
+        bannerList: res.data.bannerList,
         modulesList: res.data.modulesList,
         cloudClassroom: res.data.cloudClassroom,
         footerList: res.data.footerList,
@@ -292,62 +294,77 @@ class HomePage extends Component {
         </section>
         <section className="h-section-part2">
           <div className={`${scrollIndex >= 0 ? "" : " hide"}`}>
-            <div className="h-section-part2-title">{analysis.mainTitle}</div>
-            <div className="h-section-part2-subtitle">{analysis.subtitle}</div>
-            <div className="h-section-part2-analyse">
-              <div className="h-section-part2-analyse-list">
-                <ul>
-                  {analysis.productList.map((item, index) => (
-                    <li
-                      key={index}
-                      icon={item.icon}
-                      className={productIndex === index ? "checkedActive" : ""}
+            {analysis.productList.length ? (
+              <React.Fragment>
+                <div className="h-section-part2-title">
+                  {analysis.mainTitle}
+                </div>
+                <div className="h-section-part2-subtitle">
+                  {analysis.subtitle}
+                </div>
+
+                <div className="h-section-part2-analyse">
+                  <div className="h-section-part2-analyse-list">
+                    <ul>
+                      {analysis.productList.map((item, index) => (
+                        <li
+                          key={index}
+                          icon={item.icon}
+                          className={
+                            productIndex === index ? "checkedActive" : ""
+                          }
+                        >
+                          <span className="part2-icon-style">
+                            <IconFont
+                              icon={item.icon}
+                              style={{ fontSize: 20, fontWeight: "normal" }}
+                            />
+                          </span>
+                          {item.title}
+                        </li>
+                      ))}
+                    </ul>
+                    <Link
+                      to="/analysis/overView"
+                      className="part2-analyse-list-more"
                     >
                       <span className="part2-icon-style">
                         <IconFont
-                          icon={item.icon}
+                          icon="icon-more_products"
                           style={{ fontSize: 20, fontWeight: "normal" }}
                         />
                       </span>
-                      {item.title}
-                    </li>
-                  ))}
-                </ul>
-                <Link
-                  to="/analysis/overView"
-                  className="part2-analyse-list-more"
-                >
-                  <span className="part2-icon-style">
-                    <IconFont
-                      icon="icon-more_products"
-                      style={{ fontSize: 20, fontWeight: "normal" }}
-                    />
-                  </span>
-                  {analysis.moreProduct}
-                </Link>
-              </div>
-
-              <div className="section-part2-analyse-details">
-                <div className="analyse-details-left">
-                  <div className="section-part2-analyse-advantage">
-                    {analysis.productList[productIndex].advantage.title}
+                      {analysis.moreProduct}
+                    </Link>
                   </div>
-                  <ul>
-                    {analysis.productList[productIndex].advantage.details.map(
-                      (value) => (
-                        <li key={value}>{value}</li>
-                      )
-                    )}
-                  </ul>
-                  <Link to={analysis.productList[productIndex].path || ""}>
-                    <div key="btn" className="analyse-advantage-button">
-                      {analysis.productList[productIndex].button}
+                  <div className="section-part2-analyse-details">
+                    <div className="analyse-details-left">
+                      <div className="section-part2-analyse-advantage">
+                        {analysis.productList[productIndex].advantage.title}
+                      </div>
+                      <ul>
+                        {analysis.productList[
+                          productIndex
+                        ].advantage.details.map((value) => (
+                          <li key={value}>{value}</li>
+                        ))}
+                      </ul>
+                      <Link to={analysis.productList[productIndex].path || ""}>
+                        <div key="btn" className="analyse-advantage-button">
+                          {analysis.productList[productIndex].button}
+                        </div>
+                      </Link>
                     </div>
-                  </Link>
+                    <img
+                      key="img"
+                      src={analysis.productList[productIndex].img}
+                    />
+                  </div>
                 </div>
-                <img key="img" src={analysis.productList[productIndex].img} />
-              </div>
-            </div>
+              </React.Fragment>
+            ) : (
+              <div className="h-analyse-emptyStates"></div>
+            )}
           </div>
 
           <div className={`${scrollIndex >= 1 ? "" : " hide"}`}>

@@ -2751,7 +2751,7 @@ class CustomColorComponent extends Component {
 // 节点大小(带输入框)
 class NodeSizeInput extends Component {
   render() {
-    const {
+    let {
       labelName,
       title,
       placement,
@@ -2816,6 +2816,7 @@ class NodeSizeInput extends Component {
       : {
           value: inputValue
         };
+
     return (
       <div className="node-size-input-style" style={{ ...nodeSizeStyle }}>
         <div
@@ -4854,7 +4855,7 @@ const UserMenuComponent = memo(
 // home首页轮播
 
 let HomeBannerCarousel = React.forwardRef((props, ref) => {
-  const { bannerList = [], carouselChange } = props;
+  const { bannerList = [], carouselChange, routeChange } = props;
   return (
     <div className="h-carousel-box">
       <div className={`${bannerList.length > 0 ? "" : " hide"}`}>
@@ -4878,7 +4879,7 @@ let HomeBannerCarousel = React.forwardRef((props, ref) => {
         pauseOnDotsHover={true}
         className="h-carousel"
       >
-        <div className="h-carousel-one carousel4">
+        <div className="h-carousel-one">
           <Link to="/analysis/metagenome">
             <div className="h-carousel-one-child">
               <div className="hc-one-left">
@@ -4928,8 +4929,20 @@ let HomeBannerCarousel = React.forwardRef((props, ref) => {
           </Link>
         </div>
         {bannerList.map(item => (
-          <div key={item.id} onClick={() => routeChange(item.link)}>
-            <img src={item.banner_link} className="carousel-box-img" />
+          <div
+            key={item.img}
+            onClick={() => routeChange(item.path)}
+            className="h-carousel-other"
+          >
+            <div
+              style={{
+                width: "100%",
+                height: "536px",
+                background: `url(${item.img}) center no-repeat`,
+                backgroundSize: "cover"
+              }}
+            ></div>
+            {/* <img src={item.img} className="carousel-box-img" /> */}
           </div>
         ))}
       </Carousel>

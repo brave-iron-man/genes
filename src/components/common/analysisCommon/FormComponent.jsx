@@ -3,7 +3,6 @@ import {
   Select,
   Checkbox,
   Radio,
-  Input,
   Icon,
   Popover,
   Slider,
@@ -18,6 +17,7 @@ import { renderOptionMethod, colorRgb } from "../../../utils/tableMethods";
 import { storageFn } from "../../../utils/utils";
 import { font_list, fontsize_list } from "../../../utils/tableMethods";
 import { IconFontSymbol, IconFont } from "../IconFontComponent";
+import { Input } from "../uiComponents";
 import $ from "jquery";
 import "./../../../style/formComponent.less";
 
@@ -3196,15 +3196,21 @@ class TagStyleComponent extends Component {
 
 class ChartColorSelect extends Component {
   render() {
+    const {
+      boxStyle,
+      selectStyle,
+      selectClass = "new-right-element"
+    } = this.props;
+
     return (
       <div>
-        <div className="chart-color chart-common-plot">
+        <div className="chart-color chart-common-plot" style={boxStyle}>
           <div className="chart-color-item1 new-chart-title">
             {this.props.element_name ? this.props.element_name : "图表颜色"}
           </div>
           <Select
             value={this.props.param[this.props.name]}
-            className="chart-color-select new-right-element"
+            className={`chart-color-select ${selectClass}`}
             onChange={(value) =>
               this.props.formValueChange(
                 value,
@@ -3213,6 +3219,7 @@ class ChartColorSelect extends Component {
               )
             }
             disabled={this.props.disabled}
+            style={selectStyle}
           >
             {this.props.selectList.map((item, index) => {
               return (
