@@ -1365,16 +1365,26 @@ function manhattanRender(options = {}, callback = () => {}) {
     const w = options.width - options.left - options.right - legWidth;
     const h = options.height - options.top - options.bottom - tHeight;
     const width = w > h ? h : w;
-    // const top = (options.height - width) / 2;
-    // const left = (options.width - width) / 2;
-    const top = (options.height - width - tHeight) / 2;
-    const left = (options.width - width - legWidth) / 2;
-    console.log(w, h);
+    const top =
+      (options.height - width - tHeight) *
+      (options.top / (options.top + options.bottom));
+    const bottom =
+      (options.height - width - tHeight) *
+      (options.bottom / (options.top + options.bottom));
+    const left =
+      (options.width - width - legWidth) *
+      (options.left / (options.left + options.right));
+    const right =
+      (options.width - width - legWidth) *
+      (options.right / (options.left + options.right));
+    // const top = (options.height - width - tHeight) / 2;
+    // const left = (options.width - width - legWidth) / 2;
+    console.log(w, h, legWidth);
 
-    console.log(top, left);
+    console.log(top, bottom, left, right);
 
-    const polarWidth =
-      width - xLabelHeight - xLabelSpace - (w > h ? tHeight : legWidth);
+    const polarWidth = width - xLabelHeight * 2 - xLabelSpace * 2;
+    // width - xLabelHeight * 2 - xLabelSpace * 2 - (w > h ? tHeight : legWidth);
 
     // console.log(options.width, options.height, w, h, width, polarWidth);
 
@@ -1412,15 +1422,18 @@ function manhattanRender(options = {}, callback = () => {}) {
       if (!options.is_density) return;
       const x =
         options.width -
-        left -
+        right -
         legRectWdith -
         legLabelWidth -
-        legLabelRectSpace -
-        legRightSpace;
+        legLabelRectSpace;
+      //   -
+      // legRightSpace;
 
       const y =
         top +
         tHeight +
+        xLabelHeight +
+        xLabelSpace +
         densityOuterR -
         (legRectHeight * legLabelList.length) / 2;
 
