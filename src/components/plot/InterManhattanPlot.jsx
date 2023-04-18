@@ -96,7 +96,7 @@ const plotType = [
 ];
 
 const scatterSizeList = [5, 6, 7, 8, 9, 10];
-const rotateArr = [0, 30, 45, 60, 90, 270];
+const rotateArr = [0, 30, 45, 60, 90];
 const fontSizeList = [
   5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20
 ];
@@ -208,12 +208,15 @@ const TitleComponent = memo(({ title }) => {
 
 const CustomTextarea = memo(props => {
   return (
-    <Input.TextArea
-      value={props.textareaValue}
-      onChange={props.textareaChange}
-      style={{ height: 120, width: 215, marginLeft: 106 }}
-      placeholder={`一行一个ID,如下：\nScatter1\nScatter2\nScatter3`}
-    />
+    <div style={{ display: "flex" }}>
+      <span style={{ marginLeft: 5 }}>添加</span>
+      <Input.TextArea
+        value={props.textareaValue}
+        onChange={props.textareaChange}
+        style={{ height: 120, width: 210, marginLeft: 73 }}
+        placeholder={`一行一个ID,如下：\nScatter1\nScatter2\nScatter3`}
+      />
+    </div>
   );
 });
 
@@ -341,7 +344,7 @@ const xAxisSet = {
   x_label_font: "sans",
   x_label_size: 12,
   x_label_color: "#000000",
-  x_label_rotation: 0
+  x_label_rotate: 0
 };
 
 const yAxisSet = {
@@ -414,6 +417,7 @@ export default class InterManhattanPlot extends Component {
           const tableObj = columnsData(data.input);
           this.setState(
             {
+              submitState: 0,
               columns: tableObj.columns,
               dataSource: tableObj.data,
               plot_data: data.plot_data,
@@ -434,7 +438,7 @@ export default class InterManhattanPlot extends Component {
 
   // 提交分析
   submitImg = () => {
-    const {
+    let {
       submitState,
       plot_file_path,
       window_size,
@@ -696,7 +700,9 @@ export default class InterManhattanPlot extends Component {
       color: state[name][key],
       onSubmit: (hsb, hex, rgb, el) => {
         state[name][key] = "#" + hex;
-        this.setState({ ...state });
+        this.setState({ ...state }, () => {
+          this.draw("save");
+        });
         $(el).colpickHide();
       }
     });
@@ -709,7 +715,8 @@ export default class InterManhattanPlot extends Component {
     let state = this.state;
     state[key] = value;
     this.setState({
-      ...state
+      ...state,
+      submitState: 0
     });
   };
 
@@ -720,6 +727,13 @@ export default class InterManhattanPlot extends Component {
     }
     let state = this.state;
     state[name][key] = value;
+    if (key === "highlight_textarea") {
+      let arr = value.split("\n");
+      arr = arr.filter(item => !!item);
+      state[name].highlightList = arr;
+      console.log(state[name]);
+    }
+
     this.setState({ ...state }, () => {
       if (key === "threshold") return;
       if (
@@ -743,6 +757,8 @@ export default class InterManhattanPlot extends Component {
       value <= windowSizeMax
     )
       return;
+
+    console.log(value, key);
 
     this.setState({
       [key]: blurDefaultValue[key]
@@ -794,7 +810,7 @@ export default class InterManhattanPlot extends Component {
   };
 
   render() {
-    const {
+    let {
       tab,
       plot_file_path,
       submitState,
@@ -831,6 +847,7 @@ export default class InterManhattanPlot extends Component {
                 className={chartSet.plot_type === "normal" ? " " : "hide"}
               ></canvas>
               <canvas
+                style={{ border: "1px solid blue" }}
                 id="manhattan-circular"
                 className={chartSet.plot_type === "circular" ? " " : "hide"}
               ></canvas>
@@ -855,9 +872,20 @@ export default class InterManhattanPlot extends Component {
               submitImg={this.submitImg}
               args={this.props.args}
             >
-              <InputAddonComponent
+              <div
+                style={{ display: "flex", alignItems: "center", marginTop: 25 }}
+              >
+                <span style={{ marginRight: 50, fontSize: 14 }}>窗口大小</span>
+                <Input
+                  style={{ width: 210 }}
+                  value={window_size}
+                  onChange={e => this.dataChange(e.target.value, "window_size")}
+                  onBlur={e => this.blurChange(e.target.value, "window_size")}
+                />
+              </div>
+              {/* <InputAddonComponent
                 labelName="窗口大小"
-                value={window_size}
+                inputValue={window_size}
                 inputAddonStyle={{
                   marginTop: 30,
                   marginBottom: 20
@@ -875,7 +903,7 @@ export default class InterManhattanPlot extends Component {
                 placeholder={windowSizePlaceholder}
                 onChange={e => this.dataChange(e.target.value, "window_size")}
                 onBlur={e => this.blurChange(e.target.value, "window_size")}
-              />
+              /> */}
               <RadioWordwrap
                 labelName="数据处理"
                 title={logTitle}
@@ -1281,7 +1309,7 @@ export default class InterManhattanPlot extends Component {
                     }}
                   />
                   <TitleComponent title="高亮点" />
-                  <RadioWordwrap
+                  {/* <RadioWordwrap
                     labelName="添加方式"
                     radioArr={highlightModeList}
                     value={assistSet.highlight_mode}
@@ -1302,25 +1330,25 @@ export default class InterManhattanPlot extends Component {
                       this.selectChange(value, "highlight_mode", "assistSet")
                     }
                   />
-                  {assistSet.highlight_mode === "textarea" ? (
-                    <CustomTextarea
-                      textareaValue={assistSet.highlight_textarea}
-                      textareaChange={e =>
-                        this.selectChange(
-                          e.target.value,
-                          "highlight_textarea",
-                          "assistSet"
-                        )
-                      }
-                    />
-                  ) : (
+                  {assistSet.highlight_mode === "textarea" ? ( */}
+                  <CustomTextarea
+                    textareaValue={assistSet.highlight_textarea}
+                    textareaChange={e =>
+                      this.selectChange(
+                        e.target.value,
+                        "highlight_textarea",
+                        "assistSet"
+                      )
+                    }
+                  />
+                  {/* ) : (
                     <UploadFile
                       name="assistSet"
                       field="highlight_path"
                       uploadChange={this.selectChange}
                       highlight_path={assistSet.highlight_path}
                     />
-                  )}
+                  )} */}
 
                   {/* <MultiSelectComponent
                     labelName="散点样式"
@@ -1562,8 +1590,6 @@ export default class InterManhattanPlot extends Component {
                       this.selectChange(value, font, "xAxisSet");
                     }}
                     themeBox={{
-                      display:
-                        chartSet.plot_type === "normal" ? "block" : "none",
                       paddingLeft: 10
                     }}
                     titleStyle={{
@@ -1601,7 +1627,7 @@ export default class InterManhattanPlot extends Component {
                     colorBg={xAxisSet.x_label_color}
                     sizeValue={xAxisSet.x_label_size}
                     familyValue={xAxisSet.x_label_font}
-                    rotateValue={xAxisSet.x_label_rotation}
+                    rotateValue={xAxisSet.x_label_rotate}
                     rotateHide={chartSet.plot_type === "circular"}
                     colorClass="xAxisSet-label-color"
                     selectChange={(value, type) => {
@@ -1610,7 +1636,7 @@ export default class InterManhattanPlot extends Component {
                           ? "x_label_size"
                           : type === "family"
                           ? "x_label_font"
-                          : "x_label_rotation";
+                          : "x_label_rotate";
                       this.selectChange(value, font, "xAxisSet");
                     }}
                     fontStyle={{
@@ -1675,8 +1701,6 @@ export default class InterManhattanPlot extends Component {
                       this.selectChange(value, font, "yAxisSet");
                     }}
                     themeBox={{
-                      display:
-                        chartSet.plot_type === "normal" ? "block" : "none",
                       paddingLeft: 10
                     }}
                     titleStyle={{
