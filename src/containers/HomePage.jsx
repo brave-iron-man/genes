@@ -81,7 +81,7 @@ class HomePage extends Component {
     this.getData();
     this.getStatistics();
     this.mouseChange();
-    this.analyseCarousel();
+    // this.analyseCarousel();
     window.addEventListener("scroll", this.scrollChange);
   }
 
@@ -135,19 +135,24 @@ class HomePage extends Component {
       hotList = hotList.concat(slicesHotList);
       let slicesLatestList = latestList.slice(0, 4);
       latestList = latestList.concat(slicesLatestList);
-      this.setState({
-        bannerList: res.data.bannerList,
-        modulesList: res.data.modulesList,
-        cloudClassroom: res.data.cloudClassroom,
-        footerList: res.data.footerList,
-        copyrightTime: res.data.copyrightTime,
-        analysis: res.data.analysis,
-        chart: {
-          ...other,
-          hotList,
-          latestList
+      this.setState(
+        {
+          bannerList: res.data.bannerList,
+          modulesList: res.data.modulesList,
+          cloudClassroom: res.data.cloudClassroom,
+          footerList: res.data.footerList,
+          copyrightTime: res.data.copyrightTime,
+          analysis: res.data.analysis,
+          chart: {
+            ...other,
+            hotList,
+            latestList
+          }
+        },
+        () => {
+          this.analyseCarousel();
         }
-      });
+      );
     });
   };
   // 获取统计数量数据
@@ -174,6 +179,7 @@ class HomePage extends Component {
 
   // 云分析轮播
   analyseCarousel = () => {
+    console.log(123);
     let { productIndex, analysis } = this.state;
     clearInterval(timer3);
     timer3 = setInterval(() => {
