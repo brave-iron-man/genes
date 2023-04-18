@@ -137,5 +137,6 @@ export default {
   PPIPlot: "plottool/PPIPlot",
   GOEnrichCirclePlot: "plottool/GOEnrichCirclePlot",
   InterHeatmapBar: "plottool/InterHeatmapBar",
-  InterDensityPlot: "plottool/InterDensityPlot"
+  InterDensityPlot: "plottool/InterDensityPlot",
+  InterManhattanPlot: "/plottool/InterManhattanPlot"
 };

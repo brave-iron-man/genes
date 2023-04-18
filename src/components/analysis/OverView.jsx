@@ -5,6 +5,7 @@ import TR_api from "../../fetch/transcriptome";
 import BSA_api from "../../fetch/bsaAnalysisApi";
 import api from "../../fetch/fetch";
 import { history } from "../../App";
+import { getLocalStorage } from "@util/commonMethod";
 import "../../style/overView";
 
 const list_name = ["微生物", "转录组", "BSA", "单细胞", "宏基因"];
@@ -55,6 +56,10 @@ class OverView extends Component {
   };
 
   toDirect = value => {
+    if (!getLocalStorage("token")) {
+      message.warning("请先登录！");
+      return;
+    }
     let type = "";
     list_name.forEach((item, index) => {
       if (value.includes(item)) {

@@ -13,7 +13,7 @@ const gradientColor_first = [
   { name: "BrBG", icon: "icon-BrBG", value: "BrBG" },
   { name: "coolwarm", icon: "icon-coolwarm", value: "coolwarm" },
   { name: "PiYG", icon: "icon-PiYG", value: "PiYG" },
-  { name: "Spectral", icon: "icon-spectral", value: "Spectral" },
+  { name: "Spectral", icon: "icon-spectral", value: "Spectral" }
 ];
 
 // 离散色
@@ -21,38 +21,38 @@ const discreteColors_first = [
   {
     name: "Science",
     value: "AAAS",
-    icon: "icon-aaas",
+    icon: "icon-aaas"
   },
   {
     name: "NPG",
     value: "NPG",
-    icon: "icon-npg",
+    icon: "icon-npg"
   },
   {
     name: "Lancet",
     value: "Lancet",
-    icon: "icon-lancet",
+    icon: "icon-lancet"
   },
   {
     name: "NEJM",
     value: "NEJM",
-    icon: "icon-nejm",
+    icon: "icon-nejm"
   },
   {
     name: "JAMA",
     value: "JAMA",
-    icon: "icon-jama",
+    icon: "icon-jama"
   },
   {
     name: "Report1",
     value: "report",
-    icon: "icon-report",
+    icon: "icon-report"
   },
   {
     name: "Report2",
     value: "DEF",
-    icon: "icon-def-",
-  },
+    icon: "icon-def-"
+  }
 ];
 
 const discreteColors_second = [
@@ -68,7 +68,7 @@ const discreteColors_second = [
   { name: "jet_r", icon: "icon-jet", value: "jet_r" },
   { name: "rainbow", icon: "icon-rainbow1", value: "rainbow" },
   { name: "terrain", icon: "icon-terrain", value: "terrain" },
-  { name: "turbo", icon: "icon-turbo1", value: "turbo" },
+  { name: "turbo", icon: "icon-turbo1", value: "turbo" }
 ];
 
 const mapColors = {
@@ -80,7 +80,7 @@ const mapColors = {
     "#CF268F",
     "#A81183",
     "#810277",
-    "#60006F",
+    "#60006F"
   ],
   Naturals: [
     "#FBD1BB",
@@ -90,7 +90,7 @@ const mapColors = {
     "#F37E21",
     "#D28019",
     "#C06815",
-    "#A1510D",
+    "#A1510D"
   ],
   Red_orange: [
     "#ffd998",
@@ -100,7 +100,7 @@ const mapColors = {
     "#e83222",
     "#d41717",
     "#b40f0f",
-    "#950707",
+    "#950707"
   ],
   Life_green: [
     "#ffac20",
@@ -110,7 +110,7 @@ const mapColors = {
     "#e1f0d2",
     "#a6de93",
     "#50c343",
-    "#20ac5b",
+    "#20ac5b"
   ],
   Yellow_gre: [
     "#dddf00",
@@ -120,7 +120,7 @@ const mapColors = {
     "#80B918",
     "#55a630",
     "#2b9348",
-    "#007F5F",
+    "#007F5F"
   ],
   Vitality_bl: [
     "#C1E8FF",
@@ -130,7 +130,7 @@ const mapColors = {
     "#007CFF",
     "#005EFF",
     "#003CFF",
-    "#001AFB",
+    "#001AFB"
   ],
   Cyan: [
     "#72efdd",
@@ -140,89 +140,89 @@ const mapColors = {
     "#5390d9",
     "#5e60ce",
     "#6930c3",
-    "#7400B8",
-  ],
+    "#7400B8"
+  ]
 };
 
 const mapColorsIcon = [
   {
     name: "Pink_purple",
     value: "Pink_purple",
-    icon: "icon-Pink_purple",
+    icon: "icon-Pink_purple"
   },
   {
     name: "Naturals",
     value: "Naturals",
-    icon: "icon-Naturals",
+    icon: "icon-Naturals"
   },
   {
     name: "Red_orange",
     value: "Red_orange",
-    icon: "icon-Red_orange",
+    icon: "icon-Red_orange"
   },
   {
     name: "Life_green",
     value: "Life_green",
-    icon: "icon-Life_green",
+    icon: "icon-Life_green"
   },
   {
     name: "Yellow_gre",
     value: "Yellow_gre",
-    icon: "icon-yellow_green",
+    icon: "icon-yellow_green"
   },
   {
     name: "Vitality_bl",
     value: "Vitality_bl",
-    icon: "icon-Vitality_blue",
+    icon: "icon-Vitality_blue"
   },
   {
     name: "Cyan",
     value: "Cyan",
-    icon: "icon-Cyan",
-  },
+    icon: "icon-Cyan"
+  }
 ];
 
 const discreateColorIconSpecies = [
   {
     name: "Classic",
     value: "Classic",
-    icon: "icon-Classic",
+    icon: "icon-Classic"
   },
   {
     name: "Mystery",
     value: "Mystery",
-    icon: "icon-Mystery",
+    icon: "icon-Mystery"
   },
   {
     name: "Nature",
     value: "Nature",
-    icon: "icon-Nature",
+    icon: "icon-Nature"
   },
   {
     name: "Red_green",
     value: "Red_green",
-    icon: "icon-Red_green",
+    icon: "icon-Red_green"
   },
   {
     name: "Summer",
     value: "Summer",
-    icon: "icon-Summer",
+    icon: "icon-Summer"
   },
   {
     name: "Vitality",
     value: "Vitality",
-    icon: "icon-Vitality",
+    icon: "icon-Vitality"
   },
   {
     name: "Refresh",
     value: "Refresh",
-    icon: "icon-Refresh",
+    icon: "icon-Refresh"
   },
   {
     name: "Funny",
     value: "Funny",
-    icon: "icon-Funny",
-  },
+    icon: "icon-Funny"
+  }
 ];
 const discreateColorSpecies = {
   Classic: [
@@ -237,7 +237,7 @@ const discreateColorSpecies = {
     "#FF6262",
     "#815293",
     "#FFCA80",
-    "#FF9933",
+    "#FF9933"
   ],
   Mystery: [
     "#3369FF",
@@ -251,7 +251,7 @@ const discreateColorSpecies = {
     "#52CC8F",
     "#6675FF",
     "#CC516E",
-    "#5CA9E6",
+    "#5CA9E6"
   ],
   Nature: [
     "#0F8299",
@@ -265,7 +265,7 @@ const discreateColorSpecies = {
     "#84C2B7",
     "#278C78",
     "#35CF80",
-    "#99B3CC",
+    "#99B3CC"
   ],
   Red_green: [
     "#187679",
@@ -279,7 +279,7 @@ const discreateColorSpecies = {
     "#44BBA4",
     "#A7A09F",
     "#5C9966",
-    "#86BF8B",
+    "#86BF8B"
   ],
   Summer: [
     "#FF735A",
@@ -293,7 +293,7 @@ const discreateColorSpecies = {
     "#5C9966",
     "#A0C896",
     "#EB8D8E",
-    "#CEAFAF",
+    "#CEAFAF"
   ],
   Vitality: [
     "#2E8AE6",
@@ -307,7 +307,7 @@ const discreateColorSpecies = {
     "#FA7D64",
     "#e7688f",
     "#b45fbb",
-    "#717cdc",
+    "#717cdc"
   ],
   Refresh: [
     "#F3C625",
@@ -321,7 +321,7 @@ const discreateColorSpecies = {
     "#8F6DD0",
     "#C24664",
     "#CF8395",
-    "#A69374",
+    "#A69374"
   ],
   Funny: [
     "#7C54FF",
@@ -335,51 +335,51 @@ const discreateColorSpecies = {
     "#5490DE",
     "#C574D5",
     "#FF5C5C",
-    "#8FC5CC",
-  ],
+    "#8FC5CC"
+  ]
 };
 
 const gradientColor_second = [
   {
     name: "BrBG",
     value: "BrBG",
-    icon: "icon-brbg",
+    icon: "icon-brbg"
   },
   {
     name: "PiYG",
     value: "PiYG",
-    icon: "icon-piyg",
+    icon: "icon-piyg"
   },
   {
     name: "RdBu",
     value: "RdBu",
-    icon: "icon-rdbu",
+    icon: "icon-rdbu"
   },
   {
     name: "bl2rd",
     value: "bl2rd",
-    icon: "icon-blrd",
+    icon: "icon-blrd"
   },
   {
     name: "gnbu",
     value: "gnbu",
-    icon: "icon-gnbu",
+    icon: "icon-gnbu"
   },
   {
     name: "Gwr",
     value: "Gwr",
-    icon: "icon-gwr",
+    icon: "icon-gwr"
   },
   {
     name: "matlablike",
     value: "matlablike",
-    icon: "icon-matlablike",
+    icon: "icon-matlablike"
   },
   {
     name: "Bwr",
     value: "Bwr",
-    icon: "icon-bwr",
-  },
+    icon: "icon-bwr"
+  }
 ];
 
 const vennDiscreteColorSet = {
@@ -389,7 +389,7 @@ const vennDiscreteColorSet = {
     "rgba(0, 139, 69, 1)",
     "rgba(99, 24, 121, 1)",
     "rgba(0, 130, 128, 1)",
-    "rgba(187, 0, 33, 1)",
+    "rgba(187, 0, 33, 1)"
   ],
   Lancet: [
     "rgba(0, 70, 139, 1)",
@@ -397,7 +397,7 @@ const vennDiscreteColorSet = {
     "rgba(66, 181, 64, 1)",
     "rgba(0, 153, 180, 1)",
     "rgba(146, 94, 159, 1)",
-    "rgba(253, 175, 145, 1)",
+    "rgba(253, 175, 145, 1)"
   ],
   NEJM: [
     "rgba(188, 60, 41, 1)",
@@ -405,7 +405,7 @@ const vennDiscreteColorSet = {
     "rgba(225, 135, 39, 1)",
     "rgba(32, 133, 78, 1)",
     "rgba(120, 118, 177, 1)",
-    "rgba(111, 153, 173, 1)",
+    "rgba(111, 153, 173, 1)"
   ],
   JAMA: [
     "rgba(55, 78, 85, 1)",
@@ -413,7 +413,7 @@ const vennDiscreteColorSet = {
     "rgba(0, 161, 213, 1)",
     "rgba(178, 71, 69, 1)",
     "rgba(121, 175, 151, 1)",
-    "rgba(106, 101, 153, 1)",
+    "rgba(106, 101, 153, 1)"
   ],
   report: [
     "rgba(191, 91, 23, 1)",
@@ -421,7 +421,7 @@ const vennDiscreteColorSet = {
     "rgba(56, 108, 176, 1)",
     "rgba(253, 192, 134, 1)",
     "rgba(190, 174, 212, 1)",
-    "rgba(127, 201, 127, 1)",
+    "rgba(127, 201, 127, 1)"
   ],
   DEF: [
     "rgba(255, 102, 0, 1)",
@@ -429,7 +429,7 @@ const vennDiscreteColorSet = {
     "rgba(0, 153, 102, 1)",
     "rgba(255, 102, 102, 1)",
     "rgba(102, 102, 0, 1)",
-    "rgba(204, 255, 204, 1)",
+    "rgba(204, 255, 204, 1)"
   ],
   NPG: [
     "rgba(230, 75, 53, 1)",
@@ -437,8 +437,18 @@ const vennDiscreteColorSet = {
     "rgba(0, 160, 135, 1)",
     "rgba(60, 84, 136, 1)",
     "rgba(243, 155, 127, 1)",
-    "rgba(132, 145, 180, 1)",
-  ],
+    "rgba(132, 145, 180, 1)"
+  ]
+};
+const heatMapGradientColors = {
+  BrBG: ["#8C510A", "#F5F1E7", "#01665E"],
+  PiYG: ["#C51B7D", "#F8F0F4", "#4D9221"],
+  RdBu: ["#B2182B", "#F8EFE9", "#2166AC"],
+  bl2rd: ["#0000FF", "#0CE2F2", "#FF0000"],
+  gnbu: ["#084081", "#6AC1C8", "#F7FCF0"],
+  Gwr: ["#0000FF", "#ffffff", "#FF0000"],
+  matlablike: ["#0000AA", "#A1FFDB", "#AA0000"],
+  Bwr: ["#3399CC", "#ffffff", "#FF6666"]
 };
 
 export {
@@ -451,4 +461,5 @@ export {
   mapColors,
   mapColorsIcon,
   vennDiscreteColorSet,
+  heatMapGradientColors
 };
