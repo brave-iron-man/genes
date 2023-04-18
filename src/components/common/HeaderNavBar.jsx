@@ -40,6 +40,7 @@ const HeaderNavBar = memo(props => {
   let [userInfo, setUserInfo] = useState(
     getLocalStorage("user_info", true) || {}
   );
+  console.log(userInfo);
 
   // 获取用户token
   let [isToken, setisToken] = useState(!!getLocalStorage("token"));

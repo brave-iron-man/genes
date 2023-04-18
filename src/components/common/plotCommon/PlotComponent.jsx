@@ -644,7 +644,7 @@ class FileUploadComponent extends Component {
   };
 
   componentDidMount() {
-    $(document).mouseup((e) => {
+    $(document).mouseup(e => {
       let popSelect = $(".fuc-style-upload-way");
       let popBtn = $(".fucs-upload-block-btn");
       if (
@@ -662,7 +662,7 @@ class FileUploadComponent extends Component {
 
   // 显示隐藏上传文件弹框
   showHideAlert = () => {
-    this.setState((preState) => ({
+    this.setState(preState => ({
       select: !preState.select
     }));
   };
@@ -692,7 +692,7 @@ class FileUploadComponent extends Component {
             );
           }
         })
-        .catch((err) => {});
+        .catch(err => {});
     }
   };
 
@@ -728,7 +728,7 @@ class FileUploadComponent extends Component {
     const uploadProps = {
       showUploadList: false,
       accept: (acceptTypeArr || defaultAcceptType).join(","),
-      beforeUpload: (file) => {
+      beforeUpload: file => {
         const arr =
           (acceptTypeArr && acceptTypeArr.length && acceptTypeArr) ||
           defaultAcceptType;
@@ -751,7 +751,7 @@ class FileUploadComponent extends Component {
       },
       customRequest: ({ file, onError }) => {
         handleFetchGet(api.storage)
-          .then((res) => {
+          .then(res => {
             if (res.data.code === 2000) {
               let storage =
                 res.data.storage.indexOf("M") !== -1
@@ -777,7 +777,7 @@ class FileUploadComponent extends Component {
               }
             }
           })
-          .catch((err) => {
+          .catch(err => {
             message.error(err);
           });
       }
@@ -1159,7 +1159,7 @@ class PureFileUploadComponent extends Component {
   };
 
   componentDidMount() {
-    $(document).mouseup((e) => {
+    $(document).mouseup(e => {
       let popSelect = $(".fuc-style-upload-way");
       let popBtn = $(".fucs-upload-block-btn");
       if (
@@ -1177,7 +1177,7 @@ class PureFileUploadComponent extends Component {
 
   // 显示隐藏上传文件弹框
   showHideAlert = () => {
-    this.setState((preState) => ({
+    this.setState(preState => ({
       select: !preState.select
     }));
   };
@@ -1207,7 +1207,7 @@ class PureFileUploadComponent extends Component {
             );
           }
         })
-        .catch((err) => {});
+        .catch(err => {});
     }
   };
   render() {
@@ -1236,7 +1236,7 @@ class PureFileUploadComponent extends Component {
     const uploadProps = {
       showUploadList: false,
       accept: (acceptTypeArr || defaultAcceptType).join(","),
-      beforeUpload: (file) => {
+      beforeUpload: file => {
         const arr =
           (acceptTypeArr && acceptTypeArr.length && acceptTypeArr) ||
           defaultAcceptType;
@@ -1259,7 +1259,7 @@ class PureFileUploadComponent extends Component {
       },
       customRequest: ({ file, onError }) => {
         handleFetchGet(api.storage)
-          .then((res) => {
+          .then(res => {
             if (res.data.code === 2000) {
               let storage =
                 res.data.storage.indexOf("M") !== -1
@@ -1282,7 +1282,7 @@ class PureFileUploadComponent extends Component {
               }
             }
           })
-          .catch((err) => {
+          .catch(err => {
             message.error(err);
           });
       }
@@ -1450,7 +1450,7 @@ class PureFileUploadComponent extends Component {
 }
 
 // 云图汇标题
-const CloudTitleComponent = (props) => {
+const CloudTitleComponent = props => {
   const {
     type,
     zoomIn,
@@ -1486,7 +1486,7 @@ const CloudTitleComponent = (props) => {
     setTimeout(() => {
       let allChart = store.getState().menuData.data,
         pathname = location.pathname.split("/")[2];
-      allChart.forEach((item) => {
+      allChart.forEach(item => {
         if (item.plot_en_name == pathname) {
           setTitle(item.plot_name);
         }
@@ -1496,7 +1496,7 @@ const CloudTitleComponent = (props) => {
 
   const downMenu = (
     <Menu>
-      {(downloadArr || downloadDefault).map((item) => (
+      {(downloadArr || downloadDefault).map(item => (
         <Menu.Item key={item.type}>
           <a onClick={() => downloadButton(item.type)}>{item.txt}</a>
         </Menu.Item>
@@ -1580,7 +1580,7 @@ const CloudTitleComponent = (props) => {
 };
 
 // 云图汇提示
-const TooltipComponent = (props) => {
+const TooltipComponent = props => {
   const { title, content, status } = props;
 
   let titleTxt = storageFn("token")
@@ -1603,7 +1603,7 @@ const TooltipComponent = (props) => {
 };
 
 // 云图汇更新按钮
-const CloudUpdateComponent = (props) => {
+const CloudUpdateComponent = props => {
   const updateClass = {
     0: " hide",
     1: " linear-gradient-btn",
@@ -1626,7 +1626,7 @@ const CloudUpdateComponent = (props) => {
 };
 
 // 云图汇下载按钮组件
-const DownloadMenuComponent = (props) => {
+const DownloadMenuComponent = props => {
   const { downloadArr, downloadClass, downloadStyle, downloadButton } = props;
   const downMenu = (
     <Menu>
@@ -1800,7 +1800,7 @@ class ThemeSetComponent extends Component {
               disabled={selectDisabled}
               style={{ ...selectFontStyle }}
               className="tscs-select-wrap-first"
-              onChange={(value) => selectChange(value, "family")}
+              onChange={value => selectChange(value, "family")}
             >
               {(familyArr || fontFamilyArr).map((item, index) => (
                 <Select.Option
@@ -1816,7 +1816,7 @@ class ThemeSetComponent extends Component {
               disabled={selectDisabled}
               style={{ ...selectSizeStyle }}
               className="tscs-select-wrap-second"
-              onChange={(value) => selectChange(value, "size")}
+              onChange={value => selectChange(value, "size")}
             >
               {(sizeArr || fontSizeArr).map((item, index) => (
                 <Select.Option
@@ -1973,7 +1973,7 @@ class ThemeSetRotateComponent extends Component {
               {...familyValueObj}
               style={{ ...selectFontStyle }}
               className="tscs-select-wrap-first"
-              onChange={(value) => selectChange(value, "family")}
+              onChange={value => selectChange(value, "family")}
             >
               {(familyArr || fontFamilyArr).map((item, index) => (
                 <Select.Option
@@ -1989,7 +1989,7 @@ class ThemeSetRotateComponent extends Component {
               {...sizeValueObj}
               style={{ ...selectSizeStyle }}
               className="tscs-select-wrap-second"
-              onChange={(value) => selectChange(value, "size")}
+              onChange={value => selectChange(value, "size")}
             >
               {(sizeArr || fontSizeArr).map((item, index) => (
                 <Select.Option
@@ -2068,7 +2068,7 @@ class ThemeSetRotateComponent extends Component {
               {...rotateValueObj}
               style={{ ...selectRotateStyle }}
               className="tsc-style-rotate-select"
-              onChange={(value) => selectChange(value, "rotate")}
+              onChange={value => selectChange(value, "rotate")}
             >
               {rotateArr.map((item, index) => (
                 <Select.Option
@@ -2591,8 +2591,8 @@ class DecimalDigitsComponent extends Component {
               {...other}
               {...nodeObj}
               className="ddcs-wrap-node-input"
-              onChange={(value) => inputChange(value, "node")}
-              formatter={formatter && ((value) => formatter(value, "node"))}
+              onChange={value => inputChange(value, "node")}
+              formatter={formatter && (value => formatter(value, "node"))}
             />
           </div>
           <div className="ddc-style-wrap-link">
@@ -2603,8 +2603,8 @@ class DecimalDigitsComponent extends Component {
               {...other}
               {...linkObj}
               className="ddcs-wrap-link-input"
-              onChange={(value) => inputChange(value, "link")}
-              formatter={formatter && ((value) => formatter(value, "node"))}
+              onChange={value => inputChange(value, "link")}
+              formatter={formatter && (value => formatter(value, "node"))}
             />
           </div>
         </div>
@@ -2976,7 +2976,7 @@ class WidthHeightComponent extends Component {
               {...leftObj}
               style={{ ...widthStyle }}
               className="wdcs-wrap-left-input"
-              onChange={(value) => inputChange(value, "left")}
+              onChange={value => inputChange(value, "left")}
             />
           </div>
           <div className="wdc-style-wrap-right">
@@ -2985,7 +2985,7 @@ class WidthHeightComponent extends Component {
               {...rightObj}
               style={{ ...heightStyle }}
               className="wdcs-wrap-right-input"
-              onChange={(value) => inputChange(value, "right")}
+              onChange={value => inputChange(value, "right")}
             />
           </div>
         </div>
@@ -3358,7 +3358,7 @@ class InviteBorderComponent extends Component {
 }
 
 // 标题
-const TitleTooltipFnComponent = React.memo((props) => {
+const TitleTooltipFnComponent = React.memo(props => {
   return (
     <div
       className="title-tooltip-fn-component"
@@ -3405,7 +3405,7 @@ class MultiEmailComponent extends Component {
     clearTimeout(this.state.timer);
   }
 
-  pasteResult = (value) => {
+  pasteResult = value => {
     let index = 0;
     this.setState(
       {
@@ -3434,7 +3434,7 @@ class MultiEmailComponent extends Component {
     );
   };
 
-  inputWidthChange = (value) => {
+  inputWidthChange = value => {
     this.state.timer = setTimeout(() => {
       let inputWidth = 0;
       if (value) {
@@ -3463,7 +3463,7 @@ class MultiEmailComponent extends Component {
     });
   };
 
-  inputResult = (value) => {
+  inputResult = value => {
     if (!value) return;
     if (value && !emailRe.test(value)) {
       this.setState({
@@ -3491,7 +3491,7 @@ class MultiEmailComponent extends Component {
     }
   };
 
-  inputChange = (e) => {
+  inputChange = e => {
     let obj = {};
     let { inputValueList } = this.state;
     let value = this.pasteStatus
@@ -3516,7 +3516,7 @@ class MultiEmailComponent extends Component {
     );
   };
 
-  keydownChange = (e) => {
+  keydownChange = e => {
     if (e.keyCode === 32 || e.keyCode === 13) {
       this.spaceEnter = true;
       this.inputResult(e.target.value);
@@ -3540,7 +3540,7 @@ class MultiEmailComponent extends Component {
     }
   };
 
-  delEmail = (index) => {
+  delEmail = index => {
     let inputValueList = [...this.state.inputValueList];
     inputValueList.splice(index, 1);
     this.setState(
@@ -3617,9 +3617,9 @@ class MultiEmailComponent extends Component {
               }}
               onChange={this.inputChange}
               onKeyDown={this.keydownChange}
-              onBlur={(e) => this.pasteChange(e, "blur")}
-              onFocus={(e) => this.pasteChange(e, "focus")}
-              onPaste={(e) => this.pasteChange(e, "paste")}
+              onBlur={e => this.pasteChange(e, "blur")}
+              onFocus={e => this.pasteChange(e, "focus")}
+              onPaste={e => this.pasteChange(e, "paste")}
             />
           </div>
         </label>
@@ -3668,7 +3668,7 @@ class EditEmailComponent extends Component {
     return null;
   }
 
-  inputChange = (e) => {
+  inputChange = e => {
     let inputValueErr = "";
     let value = e.target.value;
     if (this.props.type === "email") {
@@ -3736,7 +3736,7 @@ class EditEmailComponent extends Component {
 class SelectNode extends Component {
   delBtnStatus = () => {
     let { relationList } = this.props;
-    let index = (relationList || []).findIndex((item) => item.checked === true);
+    let index = (relationList || []).findIndex(item => item.checked === true);
     return index === -1 ? false : true;
   };
 
@@ -3800,7 +3800,7 @@ class SelectNode extends Component {
                 overlayClassName="node-content-dropdown"
                 overlay={
                   <ul className="net-heatmap-dropdown">
-                    {item.children.map((val) => (
+                    {item.children.map(val => (
                       <li
                         key={val.label}
                         className={`heatmap-dropdown-li ${
@@ -3847,14 +3847,14 @@ class RelationModal extends Component {
   getInputValue = debounceOther(() => {
     let { specSelect } = this.props;
     let index = specSelect.findIndex(
-      (item) => item.group === this.state.inputValue
+      item => item.group === this.state.inputValue
     );
     this.setState({
       inputErr: index === -1 ? "" : "节点名称不允许重复"
     });
   }, 500);
 
-  inputChange = (e) => {
+  inputChange = e => {
     this.setState(
       {
         inputValue: e.target.value
@@ -3865,13 +3865,13 @@ class RelationModal extends Component {
     );
   };
 
-  handleOkCancel = (type) => {
+  handleOkCancel = type => {
     let { inputValue } = this.state;
     let { clickChange, modalType, specSelectList, specSelect } = this.props;
 
     if (type === "ok") {
-      let arr = specSelectList.filter((item) => item.checked === true);
-      let nodeIndex = specSelect.findIndex((item) => item.group === inputValue);
+      let arr = specSelectList.filter(item => item.checked === true);
+      let nodeIndex = specSelect.findIndex(item => item.group === inputValue);
       if (!inputValue) {
         message.warning("请输入节点名称！");
         return;
@@ -4053,7 +4053,7 @@ class FontSizeComponent extends Component {
               {...familyValueObj}
               style={{ ...selectFontStyle }}
               className="tscs-select-wrap-first"
-              onChange={(value) => selectChange(value, "family")}
+              onChange={value => selectChange(value, "family")}
             >
               {(familyArr || fontFamilyArr).map((item, index) => (
                 <Select.Option
@@ -4068,7 +4068,7 @@ class FontSizeComponent extends Component {
               {...sizeValueObj}
               style={{ ...selectSizeStyle }}
               className="tscs-select-wrap-second"
-              onChange={(value) => selectChange(value, "size")}
+              onChange={value => selectChange(value, "size")}
             >
               {(sizeArr || fontSizeArr).map((item, index) => (
                 <Select.Option
@@ -4342,7 +4342,7 @@ class SelectAndColorComponent extends Component {
   }
 }
 
-const renderOptionMethod = (tableOptions) => {
+const renderOptionMethod = tableOptions => {
   return tableOptions.map((item, index) => {
     return (
       <Select.Option
@@ -4361,7 +4361,7 @@ const renderOptionMethod = (tableOptions) => {
   });
 };
 class TitleModalComponent extends Component {
-  onChangeInput = (e) => {
+  onChangeInput = e => {
     this.props.chartElementChange(e.target.value, this.props.key_title);
   };
 
@@ -4421,7 +4421,7 @@ class TitleModalComponent extends Component {
           <div className="font">字体</div>
           <div className="select1">
             <Select
-              onChange={(value) => this.onChangeSelect(value, key_title_font)}
+              onChange={value => this.onChangeSelect(value, key_title_font)}
               value={title_font}
             >
               {renderOptionMethod(isImg ? font_list_image : font_list)}
@@ -4429,7 +4429,7 @@ class TitleModalComponent extends Component {
           </div>
           <div className="select2">
             <Select
-              onChange={(value) => this.onChangeSelect(value, key_title_size)}
+              onChange={value => this.onChangeSelect(value, key_title_size)}
               value={title_size}
             >
               {renderOptionMethod(fontsize_list)}
@@ -4518,7 +4518,7 @@ class TagModalComponent extends Component {
             <div className="font">字体</div>
             <div className="select1">
               <Select
-                onChange={(value) => this.onChangeSelect(value, key_text_font)}
+                onChange={value => this.onChangeSelect(value, key_text_font)}
                 value={text_font}
               >
                 {renderOptionMethod(isImg ? font_list_image : font_list)}
@@ -4526,7 +4526,7 @@ class TagModalComponent extends Component {
             </div>
             <div className="select2">
               <Select
-                onChange={(value) => this.onChangeSelect(value, key_text_size)}
+                onChange={value => this.onChangeSelect(value, key_text_size)}
                 value={text_size}
               >
                 {renderOptionMethod(fontsize_list)}
@@ -4563,9 +4563,7 @@ class TagModalComponent extends Component {
             <div className="rotate-title">角度</div>
             <div className="select-container">
               <Select
-                onChange={(value) =>
-                  this.onChangeSelect(value, key_text_rotate)
-                }
+                onChange={value => this.onChangeSelect(value, key_text_rotate)}
                 value={text_rotate}
               >
                 {renderOptionMethod(
@@ -4727,7 +4725,7 @@ class ChartOverDropdown extends Component {
       <div className="dropdown-component-box">
         <div className="chartOverview-menu-title">最近使用图表</div>
         <div className="chartOverview-menu-list-box">
-          {menuArr.map((item) => (
+          {menuArr.map(item => (
             <div
               className="chartOverview-menu-list"
               key={item.icon_tag}
@@ -4770,7 +4768,7 @@ let CloudBannerCarousel = React.forwardRef((props, ref) => {
         pauseOnDotsHover={true}
         className="banner-carousel-box"
       >
-        {bannerList.map((item) => (
+        {bannerList.map(item => (
           <div key={item.id} onClick={() => routeChange(item.link)}>
             <img src={item.banner_link} className="carousel-box-img" />
           </div>
@@ -4788,7 +4786,7 @@ CloudBannerCarousel = memo(CloudBannerCarousel, (prevProps, nextProps) => {
 
 // 用户信息下拉菜单
 const UserMenuComponent = memo(
-  (props) => {
+  props => {
     const menuChange = (type, route) => {
       history.push(route);
       // if (type === "login") {
@@ -4823,7 +4821,7 @@ const UserMenuComponent = memo(
             <span className="item-property-count">{userInfo.user_yunbei}</span>
           </div>
         </Menu.Item>
-        {personCenterList.map((item) => (
+        {personCenterList.map(item => (
           <Menu.Item
             key={item.title}
             className="component-item-module"
@@ -4930,7 +4928,7 @@ let HomeBannerCarousel = React.forwardRef((props, ref) => {
             </div>
           </Link>
         </div>
-        {bannerList.map((item) => (
+        {bannerList.map(item => (
           <div
             key={item.img}
             onClick={() => routeChange(item.path)}

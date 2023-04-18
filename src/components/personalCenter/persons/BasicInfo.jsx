@@ -68,13 +68,14 @@ export default class BasicInfo extends Component {
   };
 
   replaceCover = img => {
-    this.props.args.setAvatar(img);
+    let avatar = img + `?random=${new Date().getTime()}`;
+    this.props.args.setAvatar(avatar);
     let userInfo = getLocalStorage("user_info", true);
-    userInfo.user_avatar = img;
+    userInfo.user_avatar = avatar;
     setLocalStorage("user_info", userInfo);
 
     this.setState({
-      avatar: img + `?random=${new Date().getTime()}`
+      avatar
     });
   };
 
