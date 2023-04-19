@@ -625,13 +625,13 @@ function manhattanRender(options = {}, callback = () => {}) {
     const ctx = canvas.getContext("2d");
     ctx.clearRect(0, 0, options.width, options.height);
     const highlightList = [];
-    const thresholdList = [];
-    options.thresholdList.forEach(item => {
-      if (options.isLog10) {
-        item = -Math.log10(item);
-      }
-      thresholdList.push(item);
-    });
+    const thresholdList = options.thresholdList;
+    // options.thresholdList.forEach(item => {
+    //   if (options.isLog10) {
+    //     item = -Math.log10(item);
+    //   }
+    //   thresholdList.push(item);
+    // });
 
     if (thresholdList.length) {
       thresholdList.sort((a, b) => {
@@ -1270,13 +1270,13 @@ function manhattanRender(options = {}, callback = () => {}) {
     canvas.height = options.height;
     const ctx = canvas.getContext("2d");
     ctx.clearRect(0, 0, options.width, options.height);
-    const thresholdList = [];
-    options.thresholdList.forEach(item => {
-      if (options.isLog10) {
-        item = -Math.log10(item);
-      }
-      thresholdList.push(item);
-    });
+    const thresholdList = options.thresholdList;
+    // options.thresholdList.forEach(item => {
+    //   if (options.isLog10) {
+    //     item = -Math.log10(item);
+    //   }
+    //   thresholdList.push(item);
+    // });
 
     if (thresholdList.length) {
       thresholdList.sort((a, b) => {

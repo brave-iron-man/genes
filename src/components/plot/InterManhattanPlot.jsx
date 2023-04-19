@@ -54,8 +54,8 @@ const { Panel } = Collapse;
 let timerInput = null;
 
 const windowSizeRe = /^(\d+)?$/;
-const thresholdLineWidthRe = /^([1-9]|10)?$/;
-const thresholdRe = /^(0|[1-9]*)+(\.\d{0,10})?$/;
+const thresholdRe = /^(-?(\d+\.?(\d+)?)?)?$/;
+// const thresholdRe = /^(0|[1-9]*)+(\.\d{0,10})?$/;
 
 const chartColorsArr = [...discreteColors_first, ...discreateColorIconSpecies];
 const chartColors = {
@@ -184,6 +184,8 @@ const highlightModeList = [
   { name: "文件", value: "file" }
 ];
 
+const debounceKeys = ["highlight_textarea", "main_title", "x_title", "y_title"];
+
 const windowSizeMin = 50000;
 const windowSizeMax = 10000000;
 const blurDefaultValue = {
@@ -300,7 +302,7 @@ const chartSet = {
   plot_type: "normal",
   color_name: "NPG",
   density_color: "BrBG",
-  scatter_type: "circle",
+  // scatter_type: "circle",
   scatter_size: 5,
   is_density: true
 };
@@ -313,15 +315,15 @@ const assistSet = {
   threshold_line_width: 1,
 
   is_signal: true,
-  signal_scatter_type: "circle",
+  // signal_scatter_type: "circle",
   signal_scatter_size: 5,
   signal_scatter_color: "#03A9F4",
 
   highlightList: [],
-  highlight_mode: "textarea",
+  // highlight_mode: "textarea",
   highlight_textarea: "",
-  highlight_path: "",
-  highlight_scatter_type: "circle",
+  // highlight_path: "",
+  // highlight_scatter_type: "circle",
   highlight_scatter_size: 5,
   highlight_scatter_color: "#ff0000",
   is_highlight_label: true,
@@ -649,6 +651,14 @@ export default class InterManhattanPlot extends Component {
     sessionStorage.setItem("InterManhattanPlot", JSON.stringify(this.state));
   };
 
+  debounce = callback => {
+    clearTimeout(timerInput);
+    timerInput = setTimeout(() => {
+      callback && callback();
+      clearTimeout(timerInput);
+    }, 500);
+  };
+
   resize = () => {
     clearTimeout(timerInput);
     timerInput = setTimeout(() => {
@@ -728,20 +738,13 @@ export default class InterManhattanPlot extends Component {
     let state = this.state;
     state[name][key] = value;
     if (key === "highlight_textarea") {
-      let arr = value.split("\n");
-      arr = arr.filter(item => !!item);
+      let arr = value.split("\n").filter(item => item);
       state[name].highlightList = arr;
-      console.log(state[name]);
     }
 
     this.setState({ ...state }, () => {
       if (key === "threshold") return;
-      if (
-        key === "highlight_textarea" ||
-        key === "main_title" ||
-        key === "x_title" ||
-        key === "y_title"
-      ) {
+      if (debounceKeys.indexOf(key) !== -1) {
         this.resize();
       } else {
         this.draw("save");
@@ -758,8 +761,6 @@ export default class InterManhattanPlot extends Component {
     )
       return;
 
-    console.log(value, key);
-
     this.setState({
       [key]: blurDefaultValue[key]
     });
@@ -768,6 +769,7 @@ export default class InterManhattanPlot extends Component {
   // 添加阈值
   addThreshold = () => {
     let { assistSet } = this.state;
+    if (assistSet.threshold === "-") return;
     if (
       assistSet.threshold &&
       assistSet.thresholdList.length < 5 &&
@@ -847,7 +849,6 @@ export default class InterManhattanPlot extends Component {
                 className={chartSet.plot_type === "normal" ? " " : "hide"}
               ></canvas>
               <canvas
-                style={{ border: "1px solid blue" }}
                 id="manhattan-circular"
                 className={chartSet.plot_type === "circular" ? " " : "hide"}
               ></canvas>
@@ -877,8 +878,9 @@ export default class InterManhattanPlot extends Component {
               >
                 <span style={{ marginRight: 50, fontSize: 14 }}>窗口大小</span>
                 <Input
-                  style={{ width: 210 }}
                   value={window_size}
+                  style={{ width: 210 }}
+                  placeholder={windowSizePlaceholder}
                   onChange={e => this.dataChange(e.target.value, "window_size")}
                   onBlur={e => this.blurChange(e.target.value, "window_size")}
                 />
