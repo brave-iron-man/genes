@@ -673,10 +673,6 @@ function manhattanRender(options = {}, callback = () => {}) {
       xLabelStyleList.map(item => item.width)
     );
     const xLabelHeight = xLabelStyleList[0].height;
-    // const xLabelHeight = Math.max.apply(
-    //   null,
-    //   xLabelStyleList.map(item => item.height)
-    // );
 
     const xLabelRotateHeight =
       Math.sin((Math.PI * options.x_label_rotate) / 180) * xLabelWidth +
@@ -1307,10 +1303,6 @@ function manhattanRender(options = {}, callback = () => {}) {
       xLabelStyleList.push(getCanvasFontArr(item, xLabelFont));
     });
 
-    // const xLabelHeight = Math.max.apply(
-    //   null,
-    //   xLabelStyleList.map(item => item.height)
-    // );
     const xLabelHeight = xLabelStyleList[0].height;
 
     const yTick = 6;

@@ -7,6 +7,7 @@ const {
   disableEsLint,
   addWebpackModuleRule,
   addWebpackAlias,
+  addWebpackExternals
 } = require("customize-cra");
 
 process.env.GENERATE_SOURCEMAP = "false";
@@ -15,13 +16,13 @@ module.exports = override(
   fixBabelImports("import", {
     libraryName: "antd",
     libraryDirectory: "es",
-    style: true,
+    style: true
   }),
   addLessLoader({
-    javascriptEnabled: true,
+    javascriptEnabled: true
   }),
   addWebpackResolve({
-    extensions: [".js", ".jsx", ".json", ".less", ".css", ".scss"],
+    extensions: [".js", ".jsx", ".json", ".less", ".css", ".scss"]
   }),
   addWebpackModuleRule({
     test: /\.(gif|png|jpg)$/,
@@ -30,10 +31,10 @@ module.exports = override(
         loader: "url-loader",
         options: {
           limit: 0,
-          name: "static/media/[name].[hash:16].[ext]",
-        },
-      },
-    ],
+          name: "static/media/[name].[hash:16].[ext]"
+        }
+      }
+    ]
   }),
   disableEsLint(),
   addWebpackAlias({
@@ -44,6 +45,12 @@ module.exports = override(
     "@redux": path.resolve(__dirname, "src/redux"),
     "@style": path.resolve(__dirname, "src/style"),
     "@router": path.resolve(__dirname, "src/router"),
-    "@component": path.resolve(__dirname, "src/components"),
+    "@component": path.resolve(__dirname, "src/components")
+  }),
+  addWebpackExternals({
+    canvg: "canvg",
+    html2canvas: "html2canvas",
+    dompurify: "dompurify",
+    worker_threads: "worker_threads"
   })
 );

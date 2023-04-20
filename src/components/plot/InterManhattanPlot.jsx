@@ -47,8 +47,9 @@ import { history } from "../../App";
 import manhattanRender from "@/libs/custom/manhattan";
 import { getLocalStorage } from "@util/commonMethod";
 import cloudApi from "../../fetch/newCloudPlot";
-import api from "../../fetch/fetch";
 import "../../style/manhattanPlot.less";
+
+const jspdf = require("./../../utils/jspdf.min.js");
 
 const { Panel } = Collapse;
 let timerInput = null;
@@ -221,82 +222,6 @@ const CustomTextarea = memo(props => {
     </div>
   );
 });
-
-class UploadFile extends Component {
-  uploadProps = {
-    showUploadList: false,
-    accept: ".txt, .csv, .tsv",
-    beforeUpload: file => {
-      var arr = [".txt", ".tsv", ".csv"];
-      var name = file.name.substr(file.name.length - 4);
-      if (arr.indexOf(name) === -1) {
-        message.warning("文件格式不正确！");
-        return false;
-      } else if (file.size / 1024 / 1024 > 50) {
-        message.warning("文件最大不超过50M！");
-        return false;
-      }
-    },
-    onError() {
-      message.error("文件上传失败");
-    },
-    customRequest: ({ file, onError }) => {
-      handleFetchGet(api.storage)
-        .then(({ data }) => {
-          if (data.code === 2000) {
-            let storage =
-              data.storage.indexOf("M") !== -1
-                ? data.storage.replace(/M/, "") / 1024
-                : Number(data.storage.replace(/G/, ""));
-            let storageAll = Number(data.total_storage.replace(/G/, ""));
-            if (storage + 0.2 + file.size / 1024 / 1024 / 1024 <= storageAll) {
-              const formData = new FormData();
-              formData.append("localfile", file);
-              handleFetchPostJson("plot/uploadlocal/", formData)
-                .then(res => {
-                  console.log(res);
-                  if (res.data.code === 2000) {
-                    this.props.uploadChange(
-                      res.data.file_save_path,
-                      this.props.field,
-                      this.props.name
-                    );
-                    message.success("文件上传成功");
-                  } else {
-                    message.error(
-                      (res && res.data && res.data.message) ||
-                        "文件格式有问题，请重新上传！"
-                    );
-                  }
-                })
-                .catch(onError);
-            } else {
-              message.error("存储空间已达上限！");
-            }
-          }
-        })
-        .catch(err => {
-          message.error(err);
-        });
-    }
-  };
-  render() {
-    return (
-      <div style={{ marginLeft: 106 }}>
-        <Upload {...this.uploadProps}>
-          <Button>
-            <Icon type="upload" /> 上传文件
-          </Button>
-        </Upload>
-        <Input
-          readOnly
-          value={this.props.highlight_path}
-          style={{ width: 210, marginTop: 15 }}
-        />
-      </div>
-    );
-  }
-}
 
 const chartSet = {
   plot_type: "normal",
@@ -668,7 +593,54 @@ export default class InterManhattanPlot extends Component {
   };
 
   // 下载
-  downloadButton = type => {};
+  downloadButton = (type, filename = "InterManhattanPlot") => {
+    const plotType = this.state.chartSet.plot_type;
+    const canvas = document.querySelector(
+      `#${
+        plotType === "normal"
+          ? "manhattan-normal"
+          : plotType === "circular"
+          ? "manhattan-circular"
+          : "manhattan-density"
+      }`
+    );
+    let cv = document.createElement("canvas");
+    cv.width = canvas.width;
+    cv.height = canvas.height;
+    let ctx = cv.getContext("2d");
+    let img = new Image();
+    img.onload = function () {
+      ctx.drawImage(img, 1, 1);
+      if (type === "png") {
+        let a = document.createElement("a");
+        let url = cv.toDataURL();
+        a.href = url;
+        a.download = `${filename}.png`;
+        a.click();
+        a.remove();
+      } else if (type === "pdf") {
+        let pdf = new jspdf.jsPDF(cv.width > cv.height ? "i" : "p", "pt", [
+          cv.width,
+          cv.height
+        ]);
+        pdf.addImage(
+          cv.toDataURL(),
+          "png",
+          0,
+          0,
+          cv.width,
+          cv.height,
+          filename,
+          "NONE"
+        );
+        pdf.save(`${filename}.pdf`);
+      } else {
+        message.warning(`暂不支持${type}格式！`);
+      }
+      cv.remove();
+    };
+    img.src = canvas.toDataURL();
+  };
 
   // 右侧图表数据、图表调整
   tabFn = index => {
@@ -732,6 +704,11 @@ export default class InterManhattanPlot extends Component {
 
   // 图表调整事件
   selectChange = (value, key, name) => {
+    // if (key === 'plot_type') {
+    //   if (value === 'density' || this.state[name][key] === 'density') {
+    //     this.state
+    //   }
+    // } else
     if (key === "threshold") {
       if (!thresholdRe.test(value)) return;
     }
@@ -1343,14 +1320,6 @@ export default class InterManhattanPlot extends Component {
                       )
                     }
                   />
-                  {/* ) : (
-                    <UploadFile
-                      name="assistSet"
-                      field="highlight_path"
-                      uploadChange={this.selectChange}
-                      highlight_path={assistSet.highlight_path}
-                    />
-                  )} */}
 
                   {/* <MultiSelectComponent
                     labelName="散点样式"
@@ -1592,6 +1561,8 @@ export default class InterManhattanPlot extends Component {
                       this.selectChange(value, font, "xAxisSet");
                     }}
                     themeBox={{
+                      display:
+                        chartSet.plot_type === "circular" ? "none" : "block",
                       paddingLeft: 10
                     }}
                     titleStyle={{
@@ -1703,6 +1674,8 @@ export default class InterManhattanPlot extends Component {
                       this.selectChange(value, font, "yAxisSet");
                     }}
                     themeBox={{
+                      display:
+                        chartSet.plot_type === "circular" ? "none" : "block",
                       paddingLeft: 10
                     }}
                     titleStyle={{
