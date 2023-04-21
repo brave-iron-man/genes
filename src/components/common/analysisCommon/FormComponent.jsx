@@ -24,7 +24,7 @@ import "./../../../style/formComponent.less";
 const { Option } = Select;
 
 class SelectComponent extends Component {
-  selectChange = (value) => {
+  selectChange = value => {
     this.props.selectChartChange(value);
   };
 
@@ -126,7 +126,7 @@ const heatMapcoloArr = [
 ];
 
 class SelectIconComponent extends Component {
-  selectChange = (value) => {
+  selectChange = value => {
     this.props.selectChartChange(value);
   };
 
@@ -169,7 +169,7 @@ class SelectIconComponent extends Component {
   }
 }
 class SelectIconStyleComponent extends Component {
-  selectChange = (value) => {
+  selectChange = value => {
     this.props.selectChartChange(value);
   };
 
@@ -752,7 +752,7 @@ const coloArr = [
 ];
 
 class SelectIconColumnComponent extends Component {
-  selectChange = (value) => {
+  selectChange = value => {
     this.props.selectChartChange(value);
   };
 
@@ -872,7 +872,7 @@ const colorAllArr = [
 
 const unsupportValue = ["渐变型", "离散型"];
 class SelectIconColumnStyle extends Component {
-  selectChange = (value) => {
+  selectChange = value => {
     if (unsupportValue.indexOf(value) !== -1) return;
     this.props.selectChartChange(value);
   };
@@ -990,7 +990,7 @@ class MultiCheckboxComponent extends Component {
           <span style={{ ...checkedItemStyle }}>
             {checkedArr.map((item, index) => (
               <Checkbox
-                onChange={(e) => checkboxChartChange(e.target.checked, index)}
+                onChange={e => checkboxChartChange(e.target.checked, index)}
                 checked={item.checked}
                 key={item.txt + index}
                 disabled={item.disabled}
@@ -1017,7 +1017,7 @@ class MultiCheckboxComponent extends Component {
 }
 
 class CheckboxComponent extends Component {
-  onChange = (e) => {
+  onChange = e => {
     this.props.checkboxChartChange(e.target.checked);
   };
 
@@ -1042,7 +1042,7 @@ class CheckboxComponent extends Component {
 }
 
 class RadioComponent extends Component {
-  onChange = (e) => {
+  onChange = e => {
     this.props.radioChartChange(e.target.value);
   };
 
@@ -1083,7 +1083,7 @@ class RadioComponent extends Component {
 }
 
 class RadioWordwrap extends Component {
-  onChange = (e) => {
+  onChange = e => {
     this.props.radioChange(
       this.props.type
         ? {
@@ -1192,13 +1192,13 @@ class RadioWordwrap extends Component {
 }
 
 class InputComponent extends Component {
-  onChange = (e) => {
+  onChange = e => {
     this.props.inputChartChange(e.target.value, this.props.title);
   };
 
   render() {
     const { labelName, placeholder, addonBefore } = this.props;
-    const tipsElement = (text) => {
+    const tipsElement = text => {
       return <span>{text}</span>;
     };
     return (
@@ -1233,13 +1233,13 @@ class InputComponent extends Component {
 }
 
 class InputOtherComponent extends Component {
-  onChange = (e) => {
+  onChange = e => {
     this.props.inputChartChange(e.target.value, this.props.title);
   };
 
   render() {
     const { labelName, placeholder, value, addonBefore } = this.props;
-    const tipsElement = (text) => {
+    const tipsElement = text => {
       return <span>{text}</span>;
     };
     return (
@@ -1328,7 +1328,7 @@ class SelectOtherComponent extends Component {
         <div className="form-element">
           <Select
             defaultValue={fontValue}
-            onChange={(value) =>
+            onChange={value =>
               this.selectChange(
                 value,
                 "font",
@@ -1341,7 +1341,7 @@ class SelectOtherComponent extends Component {
           </Select>
           <Select
             defaultValue={fontsizeValue}
-            onChange={(value) =>
+            onChange={value =>
               this.selectChange(
                 value,
                 "fontSize",
@@ -1503,7 +1503,7 @@ class SelectColpickComponent extends Component {
 }
 
 class SelectAnalysisComponent extends Component {
-  selectChange = (value) => {
+  selectChange = value => {
     this.props.selectChange(value);
   };
   render() {
@@ -1563,7 +1563,7 @@ class SelectAnalysisComponent extends Component {
 }
 
 class RadioAnalysisComponent extends Component {
-  radioChange = (e) => {
+  radioChange = e => {
     this.props.radioChange(e.target.value);
   };
 
@@ -1623,12 +1623,12 @@ class RadioAnalysisComponent extends Component {
   }
 }
 
-const tipsElement = (text) => {
+const tipsElement = text => {
   return <span>{text}</span>;
 };
 
 class InputAddonAnalysisComponent extends Component {
-  onChange = (e) => {
+  onChange = e => {
     this.props.inputAnalysisChange(e.target.value);
   };
 
@@ -1668,7 +1668,7 @@ class InputAddonAnalysisComponent extends Component {
 }
 
 class InputAnalysisComponent extends Component {
-  onChange = (e) => {
+  onChange = e => {
     this.props.inputAnalysisChange(e.target.value);
   };
 
@@ -1892,6 +1892,7 @@ class InputAddonComponent extends Component {
     let value = defaulBool
       ? { defaultValue: inputValue }
       : { value: inputValue };
+
     return (
       <div
         style={{ display: "flex", alignItems: "center", ...inputAddonStyle }}
@@ -2098,7 +2099,7 @@ class CheckedAlternativeScheme extends Component {
                   key={typeof item === "object" ? item.value : item}
                 >
                   <Checkbox
-                    onChange={(e) => checkboxChange(e.target.checked, index)}
+                    onChange={e => checkboxChange(e.target.checked, index)}
                     checked={item.checked}
                   >
                     {typeof item === "object" ? item.value : item}
@@ -2570,7 +2571,7 @@ class CheckedGroup extends Component {
                   style={{ fontWeight: "normal" }}
                   checked={item.checked}
                   disabled={item.disabled}
-                  onChange={(e) => checkedChange(e, item.name, index)}
+                  onChange={e => checkedChange(e, item.name, index)}
                 >
                   <span
                     style={{
@@ -2712,7 +2713,7 @@ class UpdownLinkage extends Component {
             {!!upArr.length &&
               upArr.map((item, index) => (
                 <Checkbox
-                  onChange={(e) => upChange(e, index)}
+                  onChange={e => upChange(e, index)}
                   checked={typeof item === "object" ? item.checked : item}
                   key={index}
                   style={{ color: "rgba(0, 0, 0, 0.4)" }}
@@ -2732,7 +2733,7 @@ class UpdownLinkage extends Component {
             {!!downArr.length &&
               downArr.map((item, index) => (
                 <Checkbox
-                  onChange={(e) => downChange(e, index)}
+                  onChange={e => downChange(e, index)}
                   checked={typeof item === "object" ? item.checked : item}
                   key={index}
                   disabled={typeof item === "object" ? item.disabled : false}
@@ -2749,7 +2750,7 @@ class UpdownLinkage extends Component {
 }
 
 /* 删除分组 */
-const DelGroupModal = (props) => {
+const DelGroupModal = props => {
   const { groupVisible, delGroup } = props;
   return (
     <Fragment>
@@ -2790,7 +2791,7 @@ class SelectDelIconComponent extends Component {
             onChange={selectChange}
             dropdownMatchSelectWidth={dropdownMatchSelectWidth}
           >
-            {selectArr.map((item) => (
+            {selectArr.map(item => (
               <Option
                 className="sdca-select-option"
                 key={typeof item === "object" ? item.value : item}
@@ -2810,7 +2811,7 @@ class SelectDelIconComponent extends Component {
                       type="delete"
                       className="sdcaso-icon-del"
                       style={{ marginLeft: 10 }}
-                      onClick={(e) => {
+                      onClick={e => {
                         e.stopPropagation();
                         selectDel &&
                           selectDel(
@@ -2977,7 +2978,7 @@ const WordCloudColorArr = [
 class SelectPlotType extends Component {
   render() {
     const imageTypeArr = this.props.imageTypeArr;
-    imageTypeArr.forEach((item) => {
+    imageTypeArr.forEach(item => {
       if (item.value == this.props.value) {
         item.select = true;
       } else {
@@ -2986,7 +2987,7 @@ class SelectPlotType extends Component {
     });
     return (
       <div className="select-icon-new-container">
-        {imageTypeArr.map((item) => {
+        {imageTypeArr.map(item => {
           return (
             <Popover
               content={
@@ -3061,7 +3062,7 @@ class TextStyleComponent extends Component {
           <div className="caption-item1 new-chart-title">标题</div>
           <Input
             value={this.props.param[this.props.title]}
-            onChange={(e) =>
+            onChange={e =>
               this.props.formValueChange(
                 e.target.value,
                 this.props.title,
@@ -3075,7 +3076,7 @@ class TextStyleComponent extends Component {
           <div className="family-item1 new-chart-title">字体</div>
           <Select
             value={this.props.param[this.props.title_font]}
-            onChange={(value) =>
+            onChange={value =>
               this.props.formValueChange(
                 value,
                 this.props.title_font,
@@ -3084,7 +3085,7 @@ class TextStyleComponent extends Component {
             }
             className="family-item2 new-family-item2"
           >
-            {f_list.map((item) => (
+            {f_list.map(item => (
               <Option key={item.value} value={item.value}>
                 {item.name}
               </Option>
@@ -3093,7 +3094,7 @@ class TextStyleComponent extends Component {
 
           <Select
             value={this.props.param[this.props.title_size]}
-            onChange={(value) =>
+            onChange={value =>
               this.props.formValueChange(
                 value,
                 this.props.title_size,
@@ -3102,7 +3103,7 @@ class TextStyleComponent extends Component {
             }
             className="size-item2 new-size-item2"
           >
-            {size_list.map((val) => (
+            {size_list.map(val => (
               <Option key={val} value={val}>
                 {val}
               </Option>
@@ -3135,7 +3136,7 @@ class TagStyleComponent extends Component {
           <div className="family-item1 new-chart-title">字体</div>
           <Select
             value={this.props.param[this.props.text_font]}
-            onChange={(value) =>
+            onChange={value =>
               this.props.isTag
                 ? this.props.formValueChange(
                     value,
@@ -3151,7 +3152,7 @@ class TagStyleComponent extends Component {
             }
             className="family-item2 new-family-item2"
           >
-            {f_list.map((item) => (
+            {f_list.map(item => (
               <Option key={item.value} value={item.value}>
                 {item.name}
               </Option>
@@ -3160,7 +3161,7 @@ class TagStyleComponent extends Component {
 
           <Select
             value={this.props.param[this.props.text_size]}
-            onChange={(value) =>
+            onChange={value =>
               this.props.isTag
                 ? this.props.formValueChange(
                     value,
@@ -3176,7 +3177,7 @@ class TagStyleComponent extends Component {
             }
             className="size-item2 new-size-item2"
           >
-            {size_list.map((val) => (
+            {size_list.map(val => (
               <Option key={val} value={val}>
                 {val}
               </Option>
@@ -3211,7 +3212,7 @@ class ChartColorSelect extends Component {
           <Select
             value={this.props.param[this.props.name]}
             className={`chart-color-select ${selectClass}`}
-            onChange={(value) =>
+            onChange={value =>
               this.props.formValueChange(
                 value,
                 this.props.name,
@@ -3261,7 +3262,7 @@ class ChartSelectPlotType extends Component {
         </div>
         <SelectPlotType
           imageTypeArr={this.props.imageTypeArr}
-          selectIconMethod={(value) =>
+          selectIconMethod={value =>
             this.props.formValueChange(
               value,
               this.props.name,
@@ -3291,7 +3292,7 @@ class ChartRadioComponent extends Component {
         </div>
         <div className="chart-style-item2">
           <Radio.Group
-            onChange={(e) =>
+            onChange={e =>
               this.props.formValueChange(
                 e.target.value,
                 this.props.name,
@@ -3347,7 +3348,7 @@ class ChartOpacity extends Component {
             max={this.props.max}
             step={this.props.step}
             value={Number(this.props.param[this.props.name])}
-            onChange={(value) =>
+            onChange={value =>
               this.props.formValueChange(
                 value,
                 this.props.name,
@@ -3395,7 +3396,7 @@ class ChartCheckComponent extends Component {
         <div className="chart-style-item2">
           <Checkbox
             checked={this.props.param[this.props.name]}
-            onChange={(e) =>
+            onChange={e =>
               this.props.formValueChange(
                 e.target.checked,
                 this.props.name,
@@ -3429,7 +3430,7 @@ class ChartSelectPlot extends Component {
               ? "chart-color-select"
               : "chart-color-select new-right-element"
           }
-          onChange={(value) =>
+          onChange={value =>
             this.props.formValueChange(
               value,
               this.props.name,
@@ -3464,7 +3465,7 @@ class ChartSelectIconPlot extends Component {
         <Select
           value={this.props.param[this.props.name]}
           className="chart-color-select new-right-element"
-          onChange={(value) =>
+          onChange={value =>
             this.props.formValueChange(
               value,
               this.props.name,
@@ -3501,7 +3502,7 @@ class ChartInputPlot extends Component {
         </div>
         <Input
           value={this.props.param[this.props.name]}
-          onChange={(e) =>
+          onChange={e =>
             this.props.formValueChange(
               e.target.value,
               this.props.name,
@@ -3533,7 +3534,7 @@ class ChartInputNumberPlot extends Component {
             min={this.props.min}
             max={this.props.max}
             step={this.props.step}
-            onChange={(e) =>
+            onChange={e =>
               this.props.formValueChange(
                 e,
                 this.props.name,
@@ -3561,7 +3562,7 @@ class ChartSwitchPlot extends Component {
         <div className="chart-style-item2">
           <Switch
             checked={this.props.param[this.props.name]}
-            onChange={(e) =>
+            onChange={e =>
               this.props.formValueChange(
                 e,
                 this.props.name,
@@ -3604,7 +3605,7 @@ class ChartSliderInputPlot extends Component {
               max={this.props.max}
               step={this.props.step}
               value={Number(this.props.param[this.props.name])}
-              onChange={(value) =>
+              onChange={value =>
                 this.props.formValueChange(
                   value,
                   this.props.name,
@@ -3704,7 +3705,7 @@ class ChartCheckBoxPlot extends Component {
                     ? true
                     : false
                 }
-                onChange={(e) =>
+                onChange={e =>
                   this.props.formValueChange(
                     e.target.checked,
                     item.name,

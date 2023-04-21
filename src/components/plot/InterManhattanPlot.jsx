@@ -47,15 +47,16 @@ import { history } from "../../App";
 import manhattanRender from "@/libs/custom/manhattan";
 import { getLocalStorage } from "@util/commonMethod";
 import cloudApi from "../../fetch/newCloudPlot";
-import api from "../../fetch/fetch";
 import "../../style/manhattanPlot.less";
+
+const jspdf = require("./../../utils/jspdf.min.js");
 
 const { Panel } = Collapse;
 let timerInput = null;
 
 const windowSizeRe = /^(\d+)?$/;
-const thresholdLineWidthRe = /^([1-9]|10)?$/;
-const thresholdRe = /^(0|[1-9]*)+(\.\d{0,10})?$/;
+const thresholdRe = /^(-?(\d+\.?(\d+)?)?)?$/;
+// const thresholdRe = /^(0|[1-9]*)+(\.\d{0,10})?$/;
 
 const chartColorsArr = [...discreteColors_first, ...discreateColorIconSpecies];
 const chartColors = {
@@ -96,7 +97,7 @@ const plotType = [
 ];
 
 const scatterSizeList = [5, 6, 7, 8, 9, 10];
-const rotateArr = [0, 30, 45, 60, 90, 270];
+const rotateArr = [0, 30, 45, 60, 90];
 const fontSizeList = [
   5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20
 ];
@@ -184,6 +185,8 @@ const highlightModeList = [
   { name: "文件", value: "file" }
 ];
 
+const debounceKeys = ["highlight_textarea", "main_title", "x_title", "y_title"];
+
 const windowSizeMin = 50000;
 const windowSizeMax = 10000000;
 const blurDefaultValue = {
@@ -208,96 +211,23 @@ const TitleComponent = memo(({ title }) => {
 
 const CustomTextarea = memo(props => {
   return (
-    <Input.TextArea
-      value={props.textareaValue}
-      onChange={props.textareaChange}
-      style={{ height: 120, width: 215, marginLeft: 106 }}
-      placeholder={`一行一个ID,如下：\nScatter1\nScatter2\nScatter3`}
-    />
+    <div style={{ display: "flex" }}>
+      <span style={{ marginLeft: 5 }}>添加</span>
+      <Input.TextArea
+        value={props.textareaValue}
+        onChange={props.textareaChange}
+        style={{ height: 120, width: 210, marginLeft: 73 }}
+        placeholder={`一行一个ID,如下：\nScatter1\nScatter2\nScatter3`}
+      />
+    </div>
   );
 });
-
-class UploadFile extends Component {
-  uploadProps = {
-    showUploadList: false,
-    accept: ".txt, .csv, .tsv",
-    beforeUpload: file => {
-      var arr = [".txt", ".tsv", ".csv"];
-      var name = file.name.substr(file.name.length - 4);
-      if (arr.indexOf(name) === -1) {
-        message.warning("文件格式不正确！");
-        return false;
-      } else if (file.size / 1024 / 1024 > 50) {
-        message.warning("文件最大不超过50M！");
-        return false;
-      }
-    },
-    onError() {
-      message.error("文件上传失败");
-    },
-    customRequest: ({ file, onError }) => {
-      handleFetchGet(api.storage)
-        .then(({ data }) => {
-          if (data.code === 2000) {
-            let storage =
-              data.storage.indexOf("M") !== -1
-                ? data.storage.replace(/M/, "") / 1024
-                : Number(data.storage.replace(/G/, ""));
-            let storageAll = Number(data.total_storage.replace(/G/, ""));
-            if (storage + 0.2 + file.size / 1024 / 1024 / 1024 <= storageAll) {
-              const formData = new FormData();
-              formData.append("localfile", file);
-              handleFetchPostJson("plot/uploadlocal/", formData)
-                .then(res => {
-                  console.log(res);
-                  if (res.data.code === 2000) {
-                    this.props.uploadChange(
-                      res.data.file_save_path,
-                      this.props.field,
-                      this.props.name
-                    );
-                    message.success("文件上传成功");
-                  } else {
-                    message.error(
-                      (res && res.data && res.data.message) ||
-                        "文件格式有问题，请重新上传！"
-                    );
-                  }
-                })
-                .catch(onError);
-            } else {
-              message.error("存储空间已达上限！");
-            }
-          }
-        })
-        .catch(err => {
-          message.error(err);
-        });
-    }
-  };
-  render() {
-    return (
-      <div style={{ marginLeft: 106 }}>
-        <Upload {...this.uploadProps}>
-          <Button>
-            <Icon type="upload" /> 上传文件
-          </Button>
-        </Upload>
-        <Input
-          readOnly
-          value={this.props.highlight_path}
-          style={{ width: 210, marginTop: 15 }}
-        />
-      </div>
-    );
-  }
-}
 
 const chartSet = {
   plot_type: "normal",
   color_name: "NPG",
   density_color: "BrBG",
-  scatter_type: "circle",
+  // scatter_type: "circle",
   scatter_size: 5,
   is_density: true
 };
@@ -310,15 +240,15 @@ const assistSet = {
   threshold_line_width: 1,
 
   is_signal: true,
-  signal_scatter_type: "circle",
+  // signal_scatter_type: "circle",
   signal_scatter_size: 5,
   signal_scatter_color: "#03A9F4",
 
   highlightList: [],
-  highlight_mode: "textarea",
+  // highlight_mode: "textarea",
   highlight_textarea: "",
-  highlight_path: "",
-  highlight_scatter_type: "circle",
+  // highlight_path: "",
+  // highlight_scatter_type: "circle",
   highlight_scatter_size: 5,
   highlight_scatter_color: "#ff0000",
   is_highlight_label: true,
@@ -341,7 +271,7 @@ const xAxisSet = {
   x_label_font: "sans",
   x_label_size: 12,
   x_label_color: "#000000",
-  x_label_rotation: 0
+  x_label_rotate: 0
 };
 
 const yAxisSet = {
@@ -414,6 +344,7 @@ export default class InterManhattanPlot extends Component {
           const tableObj = columnsData(data.input);
           this.setState(
             {
+              submitState: 0,
               columns: tableObj.columns,
               dataSource: tableObj.data,
               plot_data: data.plot_data,
@@ -434,7 +365,7 @@ export default class InterManhattanPlot extends Component {
 
   // 提交分析
   submitImg = () => {
-    const {
+    let {
       submitState,
       plot_file_path,
       window_size,
@@ -645,6 +576,14 @@ export default class InterManhattanPlot extends Component {
     sessionStorage.setItem("InterManhattanPlot", JSON.stringify(this.state));
   };
 
+  debounce = callback => {
+    clearTimeout(timerInput);
+    timerInput = setTimeout(() => {
+      callback && callback();
+      clearTimeout(timerInput);
+    }, 500);
+  };
+
   resize = () => {
     clearTimeout(timerInput);
     timerInput = setTimeout(() => {
@@ -654,7 +593,54 @@ export default class InterManhattanPlot extends Component {
   };
 
   // 下载
-  downloadButton = type => {};
+  downloadButton = (type, filename = "InterManhattanPlot") => {
+    const plotType = this.state.chartSet.plot_type;
+    const canvas = document.querySelector(
+      `#${
+        plotType === "normal"
+          ? "manhattan-normal"
+          : plotType === "circular"
+          ? "manhattan-circular"
+          : "manhattan-density"
+      }`
+    );
+    let cv = document.createElement("canvas");
+    cv.width = canvas.width;
+    cv.height = canvas.height;
+    let ctx = cv.getContext("2d");
+    let img = new Image();
+    img.onload = function () {
+      ctx.drawImage(img, 1, 1);
+      if (type === "png") {
+        let a = document.createElement("a");
+        let url = cv.toDataURL();
+        a.href = url;
+        a.download = `${filename}.png`;
+        a.click();
+        a.remove();
+      } else if (type === "pdf") {
+        let pdf = new jspdf.jsPDF(cv.width > cv.height ? "i" : "p", "pt", [
+          cv.width,
+          cv.height
+        ]);
+        pdf.addImage(
+          cv.toDataURL(),
+          "png",
+          0,
+          0,
+          cv.width,
+          cv.height,
+          filename,
+          "NONE"
+        );
+        pdf.save(`${filename}.pdf`);
+      } else {
+        message.warning(`暂不支持${type}格式！`);
+      }
+      cv.remove();
+    };
+    img.src = canvas.toDataURL();
+  };
 
   // 右侧图表数据、图表调整
   tabFn = index => {
@@ -696,7 +682,9 @@ export default class InterManhattanPlot extends Component {
       color: state[name][key],
       onSubmit: (hsb, hex, rgb, el) => {
         state[name][key] = "#" + hex;
-        this.setState({ ...state });
+        this.setState({ ...state }, () => {
+          this.draw("save");
+        });
         $(el).colpickHide();
       }
     });
@@ -709,25 +697,31 @@ export default class InterManhattanPlot extends Component {
     let state = this.state;
     state[key] = value;
     this.setState({
-      ...state
+      ...state,
+      submitState: 0
     });
   };
 
   // 图表调整事件
   selectChange = (value, key, name) => {
+    // if (key === 'plot_type') {
+    //   if (value === 'density' || this.state[name][key] === 'density') {
+    //     this.state
+    //   }
+    // } else
     if (key === "threshold") {
       if (!thresholdRe.test(value)) return;
     }
     let state = this.state;
     state[name][key] = value;
+    if (key === "highlight_textarea") {
+      let arr = value.split("\n").filter(item => item);
+      state[name].highlightList = arr;
+    }
+
     this.setState({ ...state }, () => {
       if (key === "threshold") return;
-      if (
-        key === "highlight_textarea" ||
-        key === "main_title" ||
-        key === "x_title" ||
-        key === "y_title"
-      ) {
+      if (debounceKeys.indexOf(key) !== -1) {
         this.resize();
       } else {
         this.draw("save");
@@ -752,6 +746,7 @@ export default class InterManhattanPlot extends Component {
   // 添加阈值
   addThreshold = () => {
     let { assistSet } = this.state;
+    if (assistSet.threshold === "-") return;
     if (
       assistSet.threshold &&
       assistSet.thresholdList.length < 5 &&
@@ -794,7 +789,7 @@ export default class InterManhattanPlot extends Component {
   };
 
   render() {
-    const {
+    let {
       tab,
       plot_file_path,
       submitState,
@@ -855,9 +850,21 @@ export default class InterManhattanPlot extends Component {
               submitImg={this.submitImg}
               args={this.props.args}
             >
-              <InputAddonComponent
+              <div
+                style={{ display: "flex", alignItems: "center", marginTop: 25 }}
+              >
+                <span style={{ marginRight: 50, fontSize: 14 }}>窗口大小</span>
+                <Input
+                  value={window_size}
+                  style={{ width: 210 }}
+                  placeholder={windowSizePlaceholder}
+                  onChange={e => this.dataChange(e.target.value, "window_size")}
+                  onBlur={e => this.blurChange(e.target.value, "window_size")}
+                />
+              </div>
+              {/* <InputAddonComponent
                 labelName="窗口大小"
-                value={window_size}
+                inputValue={window_size}
                 inputAddonStyle={{
                   marginTop: 30,
                   marginBottom: 20
@@ -875,7 +882,7 @@ export default class InterManhattanPlot extends Component {
                 placeholder={windowSizePlaceholder}
                 onChange={e => this.dataChange(e.target.value, "window_size")}
                 onBlur={e => this.blurChange(e.target.value, "window_size")}
-              />
+              /> */}
               <RadioWordwrap
                 labelName="数据处理"
                 title={logTitle}
@@ -1281,7 +1288,7 @@ export default class InterManhattanPlot extends Component {
                     }}
                   />
                   <TitleComponent title="高亮点" />
-                  <RadioWordwrap
+                  {/* <RadioWordwrap
                     labelName="添加方式"
                     radioArr={highlightModeList}
                     value={assistSet.highlight_mode}
@@ -1302,25 +1309,17 @@ export default class InterManhattanPlot extends Component {
                       this.selectChange(value, "highlight_mode", "assistSet")
                     }
                   />
-                  {assistSet.highlight_mode === "textarea" ? (
-                    <CustomTextarea
-                      textareaValue={assistSet.highlight_textarea}
-                      textareaChange={e =>
-                        this.selectChange(
-                          e.target.value,
-                          "highlight_textarea",
-                          "assistSet"
-                        )
-                      }
-                    />
-                  ) : (
-                    <UploadFile
-                      name="assistSet"
-                      field="highlight_path"
-                      uploadChange={this.selectChange}
-                      highlight_path={assistSet.highlight_path}
-                    />
-                  )}
+                  {assistSet.highlight_mode === "textarea" ? ( */}
+                  <CustomTextarea
+                    textareaValue={assistSet.highlight_textarea}
+                    textareaChange={e =>
+                      this.selectChange(
+                        e.target.value,
+                        "highlight_textarea",
+                        "assistSet"
+                      )
+                    }
+                  />
 
                   {/* <MultiSelectComponent
                     labelName="散点样式"
@@ -1563,7 +1562,7 @@ export default class InterManhattanPlot extends Component {
                     }}
                     themeBox={{
                       display:
-                        chartSet.plot_type === "normal" ? "block" : "none",
+                        chartSet.plot_type === "circular" ? "none" : "block",
                       paddingLeft: 10
                     }}
                     titleStyle={{
@@ -1601,7 +1600,7 @@ export default class InterManhattanPlot extends Component {
                     colorBg={xAxisSet.x_label_color}
                     sizeValue={xAxisSet.x_label_size}
                     familyValue={xAxisSet.x_label_font}
-                    rotateValue={xAxisSet.x_label_rotation}
+                    rotateValue={xAxisSet.x_label_rotate}
                     rotateHide={chartSet.plot_type === "circular"}
                     colorClass="xAxisSet-label-color"
                     selectChange={(value, type) => {
@@ -1610,7 +1609,7 @@ export default class InterManhattanPlot extends Component {
                           ? "x_label_size"
                           : type === "family"
                           ? "x_label_font"
-                          : "x_label_rotation";
+                          : "x_label_rotate";
                       this.selectChange(value, font, "xAxisSet");
                     }}
                     fontStyle={{
@@ -1676,7 +1675,7 @@ export default class InterManhattanPlot extends Component {
                     }}
                     themeBox={{
                       display:
-                        chartSet.plot_type === "normal" ? "block" : "none",
+                        chartSet.plot_type === "circular" ? "none" : "block",
                       paddingLeft: 10
                     }}
                     titleStyle={{

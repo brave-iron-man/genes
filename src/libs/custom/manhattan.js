@@ -625,13 +625,13 @@ function manhattanRender(options = {}, callback = () => {}) {
     const ctx = canvas.getContext("2d");
     ctx.clearRect(0, 0, options.width, options.height);
     const highlightList = [];
-    const thresholdList = [];
-    options.thresholdList.forEach(item => {
-      if (options.isLog10) {
-        item = -Math.log10(item);
-      }
-      thresholdList.push(item);
-    });
+    const thresholdList = options.thresholdList;
+    // options.thresholdList.forEach(item => {
+    //   if (options.isLog10) {
+    //     item = -Math.log10(item);
+    //   }
+    //   thresholdList.push(item);
+    // });
 
     if (thresholdList.length) {
       thresholdList.sort((a, b) => {
@@ -673,10 +673,6 @@ function manhattanRender(options = {}, callback = () => {}) {
       xLabelStyleList.map(item => item.width)
     );
     const xLabelHeight = xLabelStyleList[0].height;
-    // const xLabelHeight = Math.max.apply(
-    //   null,
-    //   xLabelStyleList.map(item => item.height)
-    // );
 
     const xLabelRotateHeight =
       Math.sin((Math.PI * options.x_label_rotate) / 180) * xLabelWidth +
@@ -812,6 +808,7 @@ function manhattanRender(options = {}, callback = () => {}) {
       ctx.save();
       ctx.font = titleFont;
       ctx.textAlign = "center";
+      ctx.fillStyle = options.main_title_color;
       ctx.fillText(options.main_title, x, y);
       ctx.restore();
     }
@@ -825,6 +822,7 @@ function manhattanRender(options = {}, callback = () => {}) {
         ctx.rotate(-Math.PI / 2);
         ctx.textAlign = "center";
         ctx.font = yTitleFont;
+        ctx.fillStyle = options.y_title_color;
         ctx.fillText(options.y_title, -titleX, titleY);
         ctx.restore();
       }
@@ -857,6 +855,7 @@ function manhattanRender(options = {}, callback = () => {}) {
 
         ctx.font = yLabelFont;
         ctx.textBaseline = "middle";
+        ctx.fillStyle = options.y_label_color;
         ctx.fillText(
           yLabelList[i],
           labelX + yLabelWidth - yLabelStyleList[i].width,
@@ -890,7 +889,7 @@ function manhattanRender(options = {}, callback = () => {}) {
       ctx.stroke();
       let tickX = 0;
       let xLabelX = options.x_label_rotate
-        ? -(xLabelHeight + options.x_label_size) / 2.5
+        ? -(xLabelHeight + Number(options.x_label_size)) / 2.5
         : 0;
 
       options.densityChrLabel.forEach((item, i) => {
@@ -927,6 +926,7 @@ function manhattanRender(options = {}, callback = () => {}) {
           ctx.textAlign = "center";
         }
         ctx.font = xLabelFont;
+        ctx.fillStyle = options.x_label_color;
         ctx.fillText(item, xLabelX, 0);
         ctx.restore();
       });
@@ -934,6 +934,7 @@ function manhattanRender(options = {}, callback = () => {}) {
       if (options.x_title) {
         ctx.font = xTitleFont;
         ctx.textAlign = "center";
+        ctx.fillStyle = options.x_title_color;
         ctx.fillText(
           options.x_title,
           xAxisLineX + bubbleWidth / 2,
@@ -986,7 +987,6 @@ function manhattanRender(options = {}, callback = () => {}) {
           ctx.beginPath();
           let scatterColor = color;
           let scatterSize = options.scatter_size;
-
           if (options.highlightList.indexOf(subItem.label) !== -1) {
             scatterSize = options.highlight_scatter_size;
             scatterColor = options.highlight_scatter_color;
@@ -1266,13 +1266,13 @@ function manhattanRender(options = {}, callback = () => {}) {
     canvas.height = options.height;
     const ctx = canvas.getContext("2d");
     ctx.clearRect(0, 0, options.width, options.height);
-    const thresholdList = [];
-    options.thresholdList.forEach(item => {
-      if (options.isLog10) {
-        item = -Math.log10(item);
-      }
-      thresholdList.push(item);
-    });
+    const thresholdList = options.thresholdList;
+    // options.thresholdList.forEach(item => {
+    //   if (options.isLog10) {
+    //     item = -Math.log10(item);
+    //   }
+    //   thresholdList.push(item);
+    // });
 
     if (thresholdList.length) {
       thresholdList.sort((a, b) => {
@@ -1297,16 +1297,12 @@ function manhattanRender(options = {}, callback = () => {}) {
 
     const xLabelSpace = 10;
     const xLabelStyleList = [];
-    const xLabelFont = options.x_label_size + "px" + options.x_label_font;
+    const xLabelFont = options.x_label_size + "px " + options.x_label_font;
 
     options.densityChrLabel.forEach(item => {
       xLabelStyleList.push(getCanvasFontArr(item, xLabelFont));
     });
 
-    // const xLabelHeight = Math.max.apply(
-    //   null,
-    //   xLabelStyleList.map(item => item.height)
-    // );
     const xLabelHeight = xLabelStyleList[0].height;
 
     const yTick = 6;
@@ -1379,14 +1375,9 @@ function manhattanRender(options = {}, callback = () => {}) {
       (options.right / (options.left + options.right));
     // const top = (options.height - width - tHeight) / 2;
     // const left = (options.width - width - legWidth) / 2;
-    console.log(w, h, legWidth);
-
-    console.log(top, bottom, left, right);
 
     const polarWidth = width - xLabelHeight * 2 - xLabelSpace * 2;
     // width - xLabelHeight * 2 - xLabelSpace * 2 - (w > h ? tHeight : legWidth);
-
-    // console.log(options.width, options.height, w, h, width, polarWidth);
 
     const densityOuterR = polarWidth / 2;
     const innerR = densityOuterR * 0.13;
@@ -1414,6 +1405,7 @@ function manhattanRender(options = {}, callback = () => {}) {
       ctx.save();
       ctx.font = titleFont;
       ctx.textAlign = "center";
+      ctx.fillStyle = options.main_title_color;
       ctx.fillText(options.main_title, width / 2 + left, top + titleHeight);
       ctx.restore();
     }
@@ -1437,8 +1429,6 @@ function manhattanRender(options = {}, callback = () => {}) {
         densityOuterR -
         (legRectHeight * legLabelList.length) / 2;
 
-      console.log(x, left, legWidth);
-
       ctx.save();
       const gradient = ctx.createLinearGradient(
         x,
@@ -1456,8 +1446,8 @@ function manhattanRender(options = {}, callback = () => {}) {
 
       legLabelList.forEach((item, i) => {
         ctx.font = legLabelFont;
-        ctx.fillStyle = options.legend_label_color;
         ctx.textBaseline = "middle";
+        ctx.fillStyle = options.legend_label_color;
         ctx.fillText(
           item,
           x + legRectWdith + legLabelRectSpace,
@@ -1571,8 +1561,9 @@ function manhattanRender(options = {}, callback = () => {}) {
         ctx.save();
         ctx.rotate(xLabelAngle + currentSpnAngle / 2);
         ctx.beginPath();
-        ctx.textAlign = "center";
         ctx.font = xLabelFont;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
         ctx.fillStyle = options.x_label_color;
         ctx.fillText(
           options.densityChrLabel[i],
@@ -1603,6 +1594,7 @@ function manhattanRender(options = {}, callback = () => {}) {
         ctx.textAlign = "end";
         ctx.textBaseline = "middle";
         ctx.globalCompositeOperation = "multiply";
+        ctx.fillStyle = options.y_label_color;
         ctx.font = options.y_label_size + "px " + options.y_label_font;
         ctx.fillText(
           yLabelList[i],
