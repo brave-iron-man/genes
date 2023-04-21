@@ -80,7 +80,7 @@ class HomePage extends Component {
     // this.getImageList();
     this.getData();
     this.getStatistics();
-    this.mouseChange();
+    // this.mouseChange();
     // this.analyseCarousel();
     window.addEventListener("scroll", this.scrollChange);
   }
@@ -151,6 +151,7 @@ class HomePage extends Component {
         },
         () => {
           this.analyseCarousel();
+          this.mouseChange();
         }
       );
     });
