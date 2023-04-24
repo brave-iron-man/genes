@@ -180,11 +180,6 @@ const logList = [
   { name: "无处理", value: false }
 ];
 
-const highlightModeList = [
-  { name: "粘贴", value: "textarea" },
-  { name: "文件", value: "file" }
-];
-
 const debounceKeys = ["highlight_textarea", "main_title", "x_title", "y_title"];
 
 const windowSizeMin = 50000;
@@ -245,6 +240,7 @@ const assistSet = {
   signal_scatter_color: "#03A9F4",
 
   highlightList: [],
+  // highlightList: ["ASGA0047610", "INRA0048453"],
   // highlight_mode: "textarea",
   highlight_textarea: "",
   // highlight_path: "",
@@ -406,7 +402,6 @@ export default class InterManhattanPlot extends Component {
             plot_data: data.plot_data,
             project_id: data.project_id
           };
-          this.storageSetItem();
           message.success("绘图成功！");
         } else {
           message.error(data.message);
@@ -431,7 +426,7 @@ export default class InterManhattanPlot extends Component {
       });
   };
 
-  // 更新;
+  // 更新
   updateFn = () => {
     const {
       LOG10,
@@ -496,7 +491,6 @@ export default class InterManhattanPlot extends Component {
             }
           }
 
-          console.log(states);
           this.setState(
             {
               ...states,
@@ -558,13 +552,12 @@ export default class InterManhattanPlot extends Component {
       this.saveData
     );
 
-    if (type) {
-      this.updateFn();
-    }
+    // if (type) {
+    //   this.updateFn();
+    // }
   };
 
   saveData = (data = []) => {
-    console.log(data);
     let { plot_data } = this.state;
     plot_data.data = data;
     this.setState({
@@ -596,10 +589,9 @@ export default class InterManhattanPlot extends Component {
   downloadButton = (type, filename = "InterManhattanPlot") => {
     const plotType = this.state.chartSet.plot_type;
     const canvas = document.querySelector(
-      `#${
-        plotType === "normal"
-          ? "manhattan-normal"
-          : plotType === "circular"
+      `#${plotType === "normal"
+        ? "manhattan-normal"
+        : plotType === "circular"
           ? "manhattan-circular"
           : "manhattan-density"
       }`
@@ -625,7 +617,7 @@ export default class InterManhattanPlot extends Component {
         ]);
         pdf.addImage(
           cv.toDataURL(),
-          "png",
+          "PNG",
           0,
           0,
           cv.width,
@@ -758,8 +750,8 @@ export default class InterManhattanPlot extends Component {
         assistSet.thresholdList.length >= 5
           ? "该阈值最多不能超过5个！"
           : assistSet.threshold
-          ? "该阈值线已存在！"
-          : "阈值不能为空！"
+            ? "该阈值线已存在！"
+            : "阈值不能为空！"
       );
       return;
     }
@@ -820,7 +812,7 @@ export default class InterManhattanPlot extends Component {
             />
 
             {/* 表格数据 */}
-            <div className="pc-item1-img" style={{ overflow: "inherit" }}>
+            <div className="pc-item1-img" style={{ overflow: "inherit", minHeight: 400 }}>
               <canvas
                 id="manhattan-normal"
                 className={chartSet.plot_type === "normal" ? " " : "hide"}
@@ -1045,7 +1037,7 @@ export default class InterManhattanPlot extends Component {
                   <div
                     className={
                       chartSet.plot_type === "density" ||
-                      (chartSet.plot_type !== "density" && chartSet.is_density)
+                        (chartSet.plot_type !== "density" && chartSet.is_density)
                         ? ""
                         : " hide"
                     }
@@ -1076,9 +1068,8 @@ export default class InterManhattanPlot extends Component {
                 <Panel
                   key="assistSet"
                   forceRender={true}
-                  className={`header-new-location-set ${
-                    chartSet.plot_type === "density" ? "hide" : ""
-                  }`}
+                  className={`header-new-location-set ${chartSet.plot_type === "density" ? "hide" : ""
+                    }`}
                   header={
                     <TooltipComponent
                       content="辅助设置"
@@ -1288,28 +1279,6 @@ export default class InterManhattanPlot extends Component {
                     }}
                   />
                   <TitleComponent title="高亮点" />
-                  {/* <RadioWordwrap
-                    labelName="添加方式"
-                    radioArr={highlightModeList}
-                    value={assistSet.highlight_mode}
-                    radioStyle={{
-                      paddingLeft: 5,
-                      marginTop: 0,
-                      marginBottom: 15
-                    }}
-                    radioGroupSubStyle={{
-                      marginBottom: 10
-                    }}
-                    labelNameStyle={{
-                      display: "block",
-                      width: 86,
-                      marginRight: 15
-                    }}
-                    radioChange={value =>
-                      this.selectChange(value, "highlight_mode", "assistSet")
-                    }
-                  />
-                  {assistSet.highlight_mode === "textarea" ? ( */}
                   <CustomTextarea
                     textareaValue={assistSet.highlight_textarea}
                     textareaChange={e =>
@@ -1321,37 +1290,6 @@ export default class InterManhattanPlot extends Component {
                     }
                   />
 
-                  {/* <MultiSelectComponent
-                    labelName="散点样式"
-                    selectLeftArr={markersArr}
-                    selectRightArr={scatterSizeList}
-                    selectLeftValue={assistSet.highlight_scatter_type}
-                    selectRightValue={assistSet.highlight_scatter_size}
-                    selectLeftChange={value =>
-                      this.selectChange(
-                        value,
-                        "",
-                        "highlight_scatter_type",
-                        "assistSet"
-                      )
-                    }
-                    selectRightChange={value =>
-                      this.selectChange(
-                        value,
-                        "",
-                        "highlight_scatter_size",
-                        "assistSet"
-                      )
-                    }
-                    selectContainer={{
-                      paddingLeft: 5,
-                      marginTop: 24,
-                      marginBottom: 24
-                    }}
-                    labelNameStyle={{
-                      marginRight: 10
-                    }}
-                  /> */}
                   <SelectComponent
                     labelName="散点大小"
                     selectArr={scatterSizeList}
@@ -1467,9 +1405,8 @@ export default class InterManhattanPlot extends Component {
                 <Panel
                   key="themeSet"
                   forceRender={true}
-                  className={`header-new-location-set ${
-                    chartSet.plot_type === "density" ? " hide" : ""
-                  }`}
+                  className={`header-new-location-set ${chartSet.plot_type === "density" ? " hide" : ""
+                    }`}
                   header={
                     <TooltipComponent
                       content="主标题设置"
@@ -1608,8 +1545,8 @@ export default class InterManhattanPlot extends Component {
                         type === "size"
                           ? "x_label_size"
                           : type === "family"
-                          ? "x_label_font"
-                          : "x_label_rotate";
+                            ? "x_label_font"
+                            : "x_label_rotate";
                       this.selectChange(value, font, "xAxisSet");
                     }}
                     fontStyle={{
