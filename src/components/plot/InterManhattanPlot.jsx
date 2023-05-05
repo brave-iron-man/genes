@@ -1,6 +1,6 @@
 import React, { Component, memo } from "react";
 import { Collapse, Icon, message, Spin, Input, Upload, Button } from "antd";
-import $ from "jquery";
+import $, { event } from "jquery";
 
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
 import ProjectSelectComponent from "../common/plotCommon/ProjectSelectComponent";
@@ -218,7 +218,7 @@ const CustomTextarea = memo(props => {
   );
 });
 
-const chartSet = {
+let chartSet = {
   plot_type: "normal",
   color_name: "NPG",
   density_color: "BrBG",
@@ -227,7 +227,7 @@ const chartSet = {
   is_density: true
 };
 
-const assistSet = {
+let assistSet = {
   threshold: "",
   thresholdList: [],
   threshold_line_color: "#000000",
@@ -252,14 +252,14 @@ const assistSet = {
   highlight_label_color: "#000000"
 };
 
-const themeSet = {
+let themeSet = {
   main_title: "",
   main_title_font: "sans",
   main_title_size: 14,
   main_title_color: "#000000"
 };
 
-const xAxisSet = {
+let xAxisSet = {
   x_title: "Chr",
   x_title_font: "sans",
   x_title_size: 14,
@@ -270,7 +270,7 @@ const xAxisSet = {
   x_label_rotate: 0
 };
 
-const yAxisSet = {
+let yAxisSet = {
   y_title: "-log10(Pvalue)",
   y_title_font: "sans",
   y_title_size: 14,
@@ -280,7 +280,7 @@ const yAxisSet = {
   y_label_color: "#000000"
 };
 
-const legendSet = {
+let legendSet = {
   legend_label_size: 12,
   legend_label_font: "sans",
   legend_label_color: "#000000"
@@ -308,28 +308,28 @@ export default class InterManhattanPlot extends Component {
   };
 
   componentDidMount() {
-    const { state } = this.props.location;
-    let storageState = sessionStorage.getItem("InterManhattanPlot");
+    // const { state } = this.props.location;
 
-    if (state && state.project_id) {
-      this.resultPreview(state.project_id);
-      this.setState({
-        project_id: state.project_id
-      });
-    } else if (storageState) {
-      this.setState(JSON.parse(storageState), () => {
-        this.draw();
-      });
-    } else {
-      this.sampleFn();
-    }
+    // if (state && state.project_id) {
+    //   this.resultPreview(state.project_id);
+    //   this.setState({
+    //     project_id: state.project_id
+    //   });
+    // } else if (storageState) {
+    //   this.setState(JSON.parse(storageState), () => {
+    //     this.draw();
+    //   });
+    // } else {
+    //   this.sampleFn();
+    // }
+    this.useIndexDB();
     window.addEventListener("resize", this.resize);
   }
 
   componentWillUnmount() {
     clearTimeout(timerInput);
     window.removeEventListener("resize", this.draw);
-    sessionStorage.removeItem("InterManhattanPlot");
+    this.db.transaction(["InterManhattanPlot"], "readwrite").objectStore("InterManhattanPlot").delete("InterManhattanPlot");
   }
 
   // 示例接口
@@ -456,7 +456,7 @@ export default class InterManhattanPlot extends Component {
     })
       .then(({ data }) => {
         if (data.code === 2000) {
-          this.storageSetItem();
+          this.saveIndexDB();
         } else {
           message.error(data.message);
         }
@@ -530,6 +530,7 @@ export default class InterManhattanPlot extends Component {
       yAxisSet,
       legendSet
     } = this.state;
+    if (!plot_data.data || !plot_data.data.length) return;
     const box = document.querySelector(".pc-item1-img");
     manhattanRender(
       {
@@ -552,9 +553,9 @@ export default class InterManhattanPlot extends Component {
       this.saveData
     );
 
-    // if (type) {
-    //   this.updateFn();
-    // }
+    if (type) {
+      this.updateFn();
+    }
   };
 
   saveData = (data = []) => {
@@ -565,9 +566,7 @@ export default class InterManhattanPlot extends Component {
     });
   };
 
-  storageSetItem = () => {
-    sessionStorage.setItem("InterManhattanPlot", JSON.stringify(this.state));
-  };
+
 
   debounce = callback => {
     clearTimeout(timerInput);
@@ -779,6 +778,59 @@ export default class InterManhattanPlot extends Component {
       }
     );
   };
+
+  useIndexDB = () => {
+    const request = indexedDB.open("cloudAtlas");
+    request.onerror = function (e) {
+      console.log(e);
+    };
+
+    request.onupgradeneeded = (e) => {
+      this.db = e.target.result;
+      this.db.createObjectStore("InterManhattanPlot", { keyPath: "InterManhattanPlot" });
+    };
+    request.onsuccess = (e) => {
+      this.db = e.target.result;
+      const { state } = this.props.location;
+      const objectStore = this.db.transaction(["InterManhattanPlot"], "readwrite").objectStore("InterManhattanPlot");
+      const getRequest = objectStore.get('InterManhattanPlot');
+      getRequest.onsuccess = event => {
+        if (state && state.project_id) {
+          this.resultPreview(state.project_id);
+        } else if (event.target.result) {
+          this.setState(event.target.result, () => {
+            this.draw();
+          })
+        } else {
+          this.sampleFn();
+        }
+      }
+    };
+
+  }
+
+  saveIndexDB = () => {
+    const objectStore = this.db.transaction(["InterManhattanPlot"], "readwrite").objectStore("InterManhattanPlot");
+    const getRequest = objectStore.get("InterManhattanPlot");
+    getRequest.onsuccess = e => {
+      if (e.target.result) {
+        objectStore.put(
+          {
+            ...this.state,
+            "InterManhattanPlot": "InterManhattanPlot"
+          },
+          "InterManhattanPlot"
+        )
+      } else {
+        objectStore.add(
+          {
+            ...this.state,
+            "InterManhattanPlot": "InterManhattanPlot"
+          }
+        )
+      }
+    }
+  }
 
   render() {
     let {

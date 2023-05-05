@@ -153,6 +153,7 @@ class FpkmDensity extends Component {
         backup_chartData.forEach(item => {
           renameArr.push(item.name);
         });
+
         this.setState(
           {
             chartData: chartData,
@@ -194,6 +195,7 @@ class FpkmDensity extends Component {
             color_arr,
             chartSet.color_name
           );
+
           this.setState(
             {
               category_color: category_color_arr,
@@ -359,24 +361,24 @@ class FpkmDensity extends Component {
       legend:
         chartData.length <= 20
           ? {
-              layout: "vertical",
-              align: "right",
-              verticalAlign: "top",
-              x: -40,
-              y: 50,
-              symbolHeight: 10,
-              symbolRadius: 0,
-              itemMarginBottom: 3,
-              enabled: true
-            }
+            layout: "vertical",
+            align: "right",
+            verticalAlign: "top",
+            x: -40,
+            y: 50,
+            symbolHeight: 10,
+            symbolRadius: 0,
+            itemMarginBottom: 3,
+            enabled: true
+          }
           : {
-              align: "center",
-              verticalAlign: "bottom",
-              symbolHeight: 10,
-              symbolRadius: 0,
-              itemMarginBottom: 3,
-              enabled: true
-            },
+            align: "center",
+            verticalAlign: "bottom",
+            symbolHeight: 10,
+            symbolRadius: 0,
+            itemMarginBottom: 3,
+            enabled: true
+          },
       series: chartData
     });
   };
