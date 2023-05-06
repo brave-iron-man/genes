@@ -111,7 +111,7 @@ class ZipiPage extends Component {
       yScale_min: 0,
       max_size: 0,
       max_r: 5,
-      line: [0.7, 2.5],
+      line: [0.62, 2.5],
       words: ["Module hubs", "Networks hubs", "Peripherals", "Connectors"],
       chartData: [],
       recordArr: [],
@@ -532,7 +532,7 @@ class ZipiPage extends Component {
     const xScale = d3
       .scaleLinear()
       .range([margin.left, width - margin.right])
-      .domain([-0.02, xScale_max > line[0] ? xScale_max * 1.4 : line[0] * 1.4]);
+      .domain([-0.05, xScale_max >= 0.7 ? xScale_max * 1.1 : 0.7]);
 
     const yScale = d3
       .scaleLinear()
