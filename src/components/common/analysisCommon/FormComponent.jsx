@@ -186,11 +186,11 @@ class SelectIconStyleComponent extends Component {
     } = this.props;
     const defaultValue = defaultBool
       ? {
-          defaultValue: value
-        }
+        defaultValue: value
+      }
       : {
-          value: value
-        };
+        value: value
+      };
     return (
       <div
         style={{
@@ -893,16 +893,16 @@ class SelectIconColumnStyle extends Component {
     const colors = colorBool
       ? colorAllArr
       : colorsArr && colorsArr.length
-      ? colorsArr
-      : coloArr;
+        ? colorsArr
+        : coloArr;
 
     let valueObj = defaultBool
       ? {
-          defaultValue: value
-        }
+        defaultValue: value
+      }
       : {
-          value: value
-        };
+        value: value
+      };
     return (
       <div
         style={{
@@ -922,7 +922,13 @@ class SelectIconColumnStyle extends Component {
         >
           {labelName}
         </span>
-        <div style={{ position: "relative", ...selectWrapStyle }}>
+        <div
+          style={{
+            position: "relative",
+            overflow: "hidden",
+            ...selectWrapStyle
+          }}
+        >
           <Select
             {...valueObj}
             onChange={this.selectChange}
@@ -1087,9 +1093,9 @@ class RadioWordwrap extends Component {
     this.props.radioChange(
       this.props.type
         ? {
-            type: this.props.type,
-            value: e.target.value
-          }
+          type: this.props.type,
+          value: e.target.value
+        }
         : e.target.value
     );
   };
@@ -1145,9 +1151,9 @@ class RadioWordwrap extends Component {
                   style={
                     radioGroupSubArrStyle && radioGroupSubArrStyle.length
                       ? {
-                          ...radioGroupSubArrStyle[index],
-                          ...radioGroupSubStyle
-                        }
+                        ...radioGroupSubArrStyle[index],
+                        ...radioGroupSubStyle
+                      }
                       : { ...radioGroupSubStyle }
                   }
                   key={typeof item === "object" ? item.value : item}
@@ -1155,11 +1161,11 @@ class RadioWordwrap extends Component {
                   <span
                     style={
                       radioGroupSubSpanArrStyle &&
-                      radioGroupSubSpanArrStyle.length
+                        radioGroupSubSpanArrStyle.length
                         ? {
-                            ...radioGroupSubSpanArrStyle[index],
-                            ...radioGroupSubSpanStyle
-                          }
+                          ...radioGroupSubSpanArrStyle[index],
+                          ...radioGroupSubSpanStyle
+                        }
                         : { ...radioGroupSubSpanStyle }
                     }
                   >
@@ -1421,11 +1427,11 @@ class SelectColpickComponent extends Component {
     } = this.props;
     const value = defaulBool
       ? {
-          defaultValue: selectValue
-        }
+        defaultValue: selectValue
+      }
       : {
-          value: selectValue
-        };
+        value: selectValue
+      };
     return (
       <div
         style={{ display: "flex", alignItems: "center", ...selectColpickStyle }}
@@ -1991,11 +1997,11 @@ class LabelSwitchComponent extends Component {
     } = this.props;
     let checkedValue = defaulBool
       ? {
-          defaultChecked: checked
-        }
+        defaultChecked: checked
+      }
       : {
-          checked: checked
-        };
+        checked: checked
+      };
     return (
       <div style={{ display: "flex", labelStyle }}>
         <span style={{ ...labelNameStyle }}>{labelName}</span>
@@ -2433,8 +2439,8 @@ class ShowGroupName extends Component {
     } = this.props;
     let placeholderObj = placeholder
       ? {
-          placeholder: placeholder
-        }
+        placeholder: placeholder
+      }
       : {};
     let topVal = topDefaultBool
       ? { defaultValue: topValue }
@@ -3139,16 +3145,16 @@ class TagStyleComponent extends Component {
             onChange={value =>
               this.props.isTag
                 ? this.props.formValueChange(
-                    value,
-                    this.props.text_font,
-                    this.props.param_name,
-                    "tag"
-                  )
+                  value,
+                  this.props.text_font,
+                  this.props.param_name,
+                  "tag"
+                )
                 : this.props.formValueChange(
-                    value,
-                    this.props.text_font,
-                    this.props.param_name
-                  )
+                  value,
+                  this.props.text_font,
+                  this.props.param_name
+                )
             }
             className="family-item2 new-family-item2"
           >
@@ -3164,16 +3170,16 @@ class TagStyleComponent extends Component {
             onChange={value =>
               this.props.isTag
                 ? this.props.formValueChange(
-                    value,
-                    this.props.text_size,
-                    this.props.param_name,
-                    "tag"
-                  )
+                  value,
+                  this.props.text_size,
+                  this.props.param_name,
+                  "tag"
+                )
                 : this.props.formValueChange(
-                    value,
-                    this.props.text_size,
-                    this.props.param_name
-                  )
+                  value,
+                  this.props.text_size,
+                  this.props.param_name
+                )
             }
             className="size-item2 new-size-item2"
           >
@@ -3359,12 +3365,12 @@ class ChartOpacity extends Component {
               this.props.isOther
                 ? { width: 230, position: "relative", top: 2 }
                 : {
-                    width: 144,
-                    marginLeft: 20,
-                    marginRight: 20,
-                    position: "relative",
-                    top: 2
-                  }
+                  width: 144,
+                  marginLeft: 20,
+                  marginRight: 20,
+                  position: "relative",
+                  top: 2
+                }
             }
           />
           {this.props.isOther ? null : (
@@ -3615,19 +3621,19 @@ class ChartSliderInputPlot extends Component {
               style={
                 this.props.prevIcon
                   ? {
-                      width: 180,
-                      marginLeft: 10,
-                      marginRight: 10,
-                      position: "relative",
-                      top: "-1px"
-                    }
+                    width: 180,
+                    marginLeft: 10,
+                    marginRight: 10,
+                    position: "relative",
+                    top: "-1px"
+                  }
                   : {
-                      width: 220,
-                      marginLeft: 0,
-                      marginRight: 0,
-                      position: "relative",
-                      top: 0
-                    }
+                    width: 220,
+                    marginLeft: 0,
+                    marginRight: 0,
+                    position: "relative",
+                    top: 0
+                  }
               }
             />
             {this.props.nextIcon ? (
@@ -3660,17 +3666,17 @@ class ChartSliderInputPlot extends Component {
               style={
                 this.props.prevIcon
                   ? {
-                      width: "52px",
-                      marginLeft: "55px",
-                      marginRight: "55px",
-                      textAlign: "center"
-                    }
+                    width: "52px",
+                    marginLeft: "55px",
+                    marginRight: "55px",
+                    textAlign: "center"
+                  }
                   : {
-                      width: "52px",
-                      marginLeft: "80px",
-                      marginRight: "70px",
-                      textAlign: "center"
-                    }
+                    width: "52px",
+                    marginLeft: "80px",
+                    marginRight: "70px",
+                    textAlign: "center"
+                  }
               }
               disabled={true}
               value={this.props.param[this.props.name]}
@@ -3702,8 +3708,8 @@ class ChartCheckBoxPlot extends Component {
                   !this.props.isOther
                     ? this.props.param[item.name]
                     : this.props.param[item.name] === "1"
-                    ? true
-                    : false
+                      ? true
+                      : false
                 }
                 onChange={e =>
                   this.props.formValueChange(

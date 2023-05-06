@@ -138,5 +138,5 @@ export default {
   GOEnrichCirclePlot: "plottool/GOEnrichCirclePlot",
   InterHeatmapBar: "plottool/InterHeatmapBar",
   InterDensityPlot: "plottool/InterDensityPlot",
-  InterManhattanPlot: "/plottool/InterManhattanPlot"
+  InterManhattanPlot: "plottool/InterManhattanPlot"
 };

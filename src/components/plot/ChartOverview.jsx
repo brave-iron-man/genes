@@ -397,7 +397,6 @@ class ChartOverview extends Component {
               fn={this.hotRecentFn}
               new_count={inputCarouselList.length}
               screenUlBoxStyle={marginTop5}
-              new_count={inputCarouselList.length}
             />
             <Dropdown overlay={this.menuBox} disabled={!recentUseArr.length}>
               <div className="title-right">

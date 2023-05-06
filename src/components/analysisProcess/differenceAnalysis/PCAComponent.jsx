@@ -59,6 +59,8 @@ import { handleFetchPostJson } from "../../../request/request";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
+
+
 let rangeRe = /^[1-9]\d*$/;
 const xyArr = ["PC1", "PC2", "PC3"];
 const exportArr = [
@@ -437,8 +439,8 @@ class PcoaAnalysis extends Component {
         requestParams =
           data.state === "successful"
             ? {
-                record: data.name
-              }
+              record: data.name
+            }
             : {};
         recordParams = data.state === "successful" ? data.name : "origin";
       }
@@ -619,10 +621,9 @@ class PcoaAnalysis extends Component {
     // X、Y title
     d3.select(".x-title-pca text")
       .text(
-        `${
-          xyArr.indexOf(xAxisSet.x_title) !== -1
-            ? chartSet.xValue
-            : xAxisSet.x_title
+        `${xyArr.indexOf(xAxisSet.x_title) !== -1
+          ? chartSet.xValue
+          : xAxisSet.x_title
         } [${title[startIndex]}%]`
       )
       .attr("x", (width - padding.left - padding.right) / 2 + padding.left)
@@ -634,10 +635,9 @@ class PcoaAnalysis extends Component {
 
     d3.select(".y-title-pca text")
       .text(
-        `${
-          xyArr.indexOf(yAxisSet.y_title) !== -1
-            ? chartSet.yValue
-            : yAxisSet.y_title
+        `${xyArr.indexOf(yAxisSet.y_title) !== -1
+          ? chartSet.yValue
+          : yAxisSet.y_title
         } [${title[endIndex]}%]`
       )
       // .attr("x", "10")
@@ -733,7 +733,7 @@ class PcoaAnalysis extends Component {
         old_obj.checkAll = false;
         old_obj.color_name = chartSet.color_name;
         old_obj.column_color = column_color;
-
+        console.log(category_color1)
         this.setState(
           {
             chartSet,
@@ -1415,6 +1415,7 @@ class PcoaAnalysis extends Component {
       .duration(1000)
       .ease(d3.easeLinear)
       .attr("points", (d, i) => {
+        console.log(d);
         return this.ellipseTrans(d.line[axisType].ellipse).join(" ");
       })
       .attr("class", (d, i) => {
@@ -1725,16 +1726,15 @@ class PcoaAnalysis extends Component {
     d3.selectAll(".legend-pca-g").attr(
       "transform",
       (d, i) =>
-        `translate(${widthSum(sArr, Math.floor(i / sNumber))}, ${
-          (i % sNumber) * (lHeight + 2)
+        `translate(${widthSum(sArr, Math.floor(i / sNumber))}, ${(i % sNumber) * (lHeight + 2)
         })`
     );
     let svgWidth =
       d3.select(".legend-pca").node().getBBox().width > 120
         ? (100 *
-            (width - 120 + d3.select(".legend-pca").node().getBBox().width)) /
-            width +
-          "%"
+          (width - 120 + d3.select(".legend-pca").node().getBBox().width)) /
+        width +
+        "%"
         : "100%";
     d3.select(".svg-pca").attr("width", svgWidth);
   };
@@ -1914,10 +1914,9 @@ class PcoaAnalysis extends Component {
     d3.selectAll(`.icon-pca${i}`)
       .attr(
         "fill",
-        `${
-          bool
-            ? "#ccc"
-            : category_color[i % valueArr[chartSet.color_name].length].color
+        `${bool
+          ? "#ccc"
+          : category_color[i % valueArr[chartSet.color_name].length].color
         }`
       )
       .attr("click", bool);
@@ -1932,14 +1931,13 @@ class PcoaAnalysis extends Component {
 
     d3.selectAll(`.subline-pca${i}`).attr(
       "visibility",
-      `${
-        line
-          ? bool
-            ? "hidden"
-            : checkedArr[1].checked
+      `${line
+        ? bool
+          ? "hidden"
+          : checkedArr[1].checked
             ? "visible"
             : "hidden"
-          : "hidden"
+        : "hidden"
       }`
     );
     d3.selectAll(`.subsymbol-pca${i}`).attr(
@@ -2001,8 +1999,7 @@ class PcoaAnalysis extends Component {
       .attr("stroke-width", 1)
       .attr(
         "visibility",
-        `${
-          checkedArr[0].checked || checkedArr[2].checked ? "hidden" : "hidden"
+        `${checkedArr[0].checked || checkedArr[2].checked ? "hidden" : "hidden"
         }`
       );
 
@@ -2016,8 +2013,7 @@ class PcoaAnalysis extends Component {
       .attr("stroke-width", 1)
       .attr(
         "visibility",
-        `${
-          checkedArr[0].checked || checkedArr[2].checked ? "hidden" : "hidden"
+        `${checkedArr[0].checked || checkedArr[2].checked ? "hidden" : "hidden"
         }`
       );
   };
@@ -2135,8 +2131,7 @@ class PcoaAnalysis extends Component {
         d3.select(this).attr("d", d3.symbol().size(hoverR[chartSet.dotSize]));
         d3.select(".svgtooltip")
           .html(
-            `<div>X轴：${d.data[startIndex + 1]}</div><div>Y轴：${
-              d.data[endIndex + 1]
+            `<div>X轴：${d.data[startIndex + 1]}</div><div>Y轴：${d.data[endIndex + 1]
             }</div><div>
              group: ${d.group}</div><div>sample: ${d.data[0]}</div>`
           )
@@ -2375,10 +2370,10 @@ class PcoaAnalysis extends Component {
       .attr(
         "transform",
         "translate(" +
-          (scatterPadding.left + 20) +
-          ", " +
-          (height - scatterPadding.top) +
-          ")"
+        (scatterPadding.left + 20) +
+        ", " +
+        (height - scatterPadding.top) +
+        ")"
       )
       .call(sxAxis);
 
@@ -2387,10 +2382,10 @@ class PcoaAnalysis extends Component {
       .attr(
         "transform",
         "translate(" +
-          (scatterPadding.left + 20) +
-          ", " +
-          scatterPadding.top +
-          ")"
+        (scatterPadding.left + 20) +
+        ", " +
+        scatterPadding.top +
+        ")"
       )
       .call(syAxis);
   };
@@ -2540,8 +2535,7 @@ class PcoaAnalysis extends Component {
         d3.select(this).attr("d", d3.symbol().size(100));
         d3.select(".svgtooltip")
           .html(
-            `<div>X轴：${d[startIndex + 1]}</div><div>Y轴：${
-              d[endIndex + 1]
+            `<div>X轴：${d[startIndex + 1]}</div><div>Y轴：${d[endIndex + 1]
             }</div><div>taxon: ${d[0]}</div>`
           )
           .style("left", `${d3.event.pageX + 15}px`)
@@ -2585,7 +2579,7 @@ class PcoaAnalysis extends Component {
       .attr(
         "x",
         (width - scatterPadding.left - scatterPadding.right) / 2 +
-          scatterPadding.left
+        scatterPadding.left
       )
       .attr("y", 40)
       .attr("text-anchor", "middle")
@@ -2602,7 +2596,7 @@ class PcoaAnalysis extends Component {
       .attr(
         "x",
         (width - scatterPadding.left - scatterPadding.right) / 2 +
-          scatterPadding.left
+        scatterPadding.left
       )
       .attr("y", `${height - 5}`)
       .attr("text-anchor", "middle")
@@ -3042,61 +3036,53 @@ class PcoaAnalysis extends Component {
           d3.selectAll(`.polygon-pca${index}`)
             .attr(
               "fill",
-              `${
-                category_color[index % valueArr[chartSet.color_name].length]
-                  .color
+              `${category_color[index % valueArr[chartSet.color_name].length]
+                .color
               }`
             )
             .attr(
               "stroke",
-              `${
-                category_color[index % valueArr[chartSet.color_name].length]
-                  .color
+              `${category_color[index % valueArr[chartSet.color_name].length]
+                .color
               }`
             );
           d3.selectAll(`.subhull-pca${index}`)
             .attr(
               "fill",
-              `${
-                category_color[index % valueArr[chartSet.color_name].length]
-                  .color
+              `${category_color[index % valueArr[chartSet.color_name].length]
+                .color
               }`
             )
             .attr(
               "stroke",
-              `${
-                category_color[index % valueArr[chartSet.color_name].length]
-                  .color
+              `${category_color[index % valueArr[chartSet.color_name].length]
+                .color
               }`
             );
 
           d3.selectAll(`.subline-pca${index}`).attr(
             "stroke",
-            `${
-              category_color[index % valueArr[chartSet.color_name].length].color
+            `${category_color[index % valueArr[chartSet.color_name].length].color
             }`
           );
 
           d3.selectAll(`.subsymbol-pca${index}`)
             .attr(
               "fill",
-              `${
-                category_color[index % valueArr[chartSet.color_name].length]
-                  .color
+              `${category_color[index % valueArr[chartSet.color_name].length]
+                .color
               }`
             )
             .attr(
               "color",
-              `${
-                category_color[index % valueArr[chartSet.color_name].length]
-                  .color
+              `${category_color[index % valueArr[chartSet.color_name].length]
+                .color
               }`
             );
 
           d3.selectAll(`.icon-pca${index}`).attr(
             "fill",
-            `${
-              category_color[index % valueArr[chartSet.color_name].length].color
+            `${category_color[index % valueArr[chartSet.color_name].length].color
             }`
           );
         });
@@ -3620,8 +3606,8 @@ class PcoaAnalysis extends Component {
                                 chartSet.selectValue === "scatter"
                                   ? true
                                   : chartType !== "one"
-                                  ? false
-                                  : true
+                                    ? false
+                                    : true
                               }
                               selectChartChange={value =>
                                 this.selectChartChange(
@@ -3659,8 +3645,8 @@ class PcoaAnalysis extends Component {
                                 chartSet.selectValue === "scatter"
                                   ? false
                                   : chartType !== "one"
-                                  ? false
-                                  : true,
+                                    ? false
+                                    : true,
                               onChange: this.transparencyChange,
                               iconStyle: {
                                 marginLeft: 20
