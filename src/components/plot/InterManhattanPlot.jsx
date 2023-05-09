@@ -96,7 +96,7 @@ const plotType = [
   }
 ];
 
-const scatterSizeList = [5, 6, 7, 8, 9, 10];
+const scatterSizeList = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 const rotateArr = [0, 30, 45, 60, 90];
 const fontSizeList = [
   5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20
@@ -223,7 +223,7 @@ let chartSet = {
   color_name: "NPG",
   density_color: "BrBG",
   // scatter_type: "circle",
-  scatter_size: 5,
+  scatter_size: 2,
   is_density: true
 };
 
@@ -236,7 +236,7 @@ let assistSet = {
 
   is_signal: true,
   // signal_scatter_type: "circle",
-  signal_scatter_size: 5,
+  signal_scatter_size: 2,
   signal_scatter_color: "#03A9F4",
 
   highlightList: [],
@@ -245,7 +245,7 @@ let assistSet = {
   highlight_textarea: "",
   // highlight_path: "",
   // highlight_scatter_type: "circle",
-  highlight_scatter_size: 5,
+  highlight_scatter_size: 2,
   highlight_scatter_color: "#ff0000",
   is_highlight_label: true,
   highlight_label_size: 12,
@@ -292,7 +292,6 @@ export default class InterManhattanPlot extends Component {
     project_id: "",
     submitState: 0,
     plot_file_path: "",
-    updateTxt: "更新绘图",
     columns: [],
     dataSource: [],
     plot_data: {},
@@ -308,28 +307,15 @@ export default class InterManhattanPlot extends Component {
   };
 
   componentDidMount() {
-    // const { state } = this.props.location;
-
-    // if (state && state.project_id) {
-    //   this.resultPreview(state.project_id);
-    //   this.setState({
-    //     project_id: state.project_id
-    //   });
-    // } else if (storageState) {
-    //   this.setState(JSON.parse(storageState), () => {
-    //     this.draw();
-    //   });
-    // } else {
-    //   this.sampleFn();
-    // }
     this.useIndexDB();
     window.addEventListener("resize", this.resize);
   }
 
   componentWillUnmount() {
+    this.deleteIndexDB();
     clearTimeout(timerInput);
     window.removeEventListener("resize", this.draw);
-    this.db.transaction(["InterManhattanPlot"], "readwrite").objectStore("InterManhattanPlot").delete("InterManhattanPlot");
+
   }
 
   // 示例接口
@@ -566,8 +552,6 @@ export default class InterManhattanPlot extends Component {
     });
   };
 
-
-
   debounce = callback => {
     clearTimeout(timerInput);
     timerInput = setTimeout(() => {
@@ -579,9 +563,24 @@ export default class InterManhattanPlot extends Component {
   resize = () => {
     clearTimeout(timerInput);
     timerInput = setTimeout(() => {
-      this.draw("save");
+      this.draw();
       clearTimeout(timerInput);
     }, 500);
+  };
+
+  // 项目id回调
+  projectCallBack = (value, type) => {
+    if (type == "change") {
+      if (value == "") {
+        this.getIndexDB();
+      } else {
+        this.resultPreview(value);
+      }
+    } else if (value) {
+      this.stateChange({
+        project_id: ""
+      });
+    }
   };
 
   // 下载
@@ -810,16 +809,16 @@ export default class InterManhattanPlot extends Component {
   }
 
   saveIndexDB = () => {
-    const objectStore = this.db.transaction(["InterManhattanPlot"], "readwrite").objectStore("InterManhattanPlot");
-    const getRequest = objectStore.get("InterManhattanPlot");
+    let objectStore = this.db.transaction(["InterManhattanPlot"], "readwrite").objectStore("InterManhattanPlot");
+    let getRequest = objectStore.get("InterManhattanPlot");
     getRequest.onsuccess = e => {
       if (e.target.result) {
         objectStore.put(
           {
             ...this.state,
             "InterManhattanPlot": "InterManhattanPlot"
-          },
-          "InterManhattanPlot"
+          }
+          // "InterManhattanPlot"
         )
       } else {
         objectStore.add(
@@ -830,7 +829,23 @@ export default class InterManhattanPlot extends Component {
         )
       }
     }
+  };
+
+  getIndexDB = (project_id = "") => {
+    const objectStore = this.db.transaction(["InterManhattanPlot"], "readwrite").objectStore("InterManhattanPlot");
+    const getRequest = objectStore.get('InterManhattanPlot');
+    getRequest.onsuccess = event => {
+      this.setState({
+        ...event.target.result,
+        project_id,
+        submitState: 0,
+      })
+    }
   }
+
+  deleteIndexDB = () => {
+    this.db.transaction(["InterManhattanPlot"], "readwrite").objectStore("InterManhattanPlot").delete("InterManhattanPlot");
+  };
 
   render() {
     let {
@@ -839,6 +854,7 @@ export default class InterManhattanPlot extends Component {
       submitState,
       dataSource,
       columns,
+      project_id,
 
       window_size,
       LOG10,
@@ -847,7 +863,7 @@ export default class InterManhattanPlot extends Component {
       themeSet,
       xAxisSet,
       yAxisSet,
-      legendSet
+      legendSet,
     } = this.state;
 
     return (
@@ -862,9 +878,15 @@ export default class InterManhattanPlot extends Component {
               downloadArr={downloadArr}
               downloadButton={this.downloadButton}
             />
+            <ProjectSelectComponent
+              {...{
+                project_id,
+                projectCallBack: this.projectCallBack
+              }}
+            />
 
             {/* 表格数据 */}
-            <div className="pc-item1-img" style={{ overflow: "inherit", minHeight: 400 }}>
+            <div className="pc-item1-img" style={{ overflow: "inherit", minHeight: 400, height: "calc(100% - 111px)" }}>
               <canvas
                 id="manhattan-normal"
                 className={chartSet.plot_type === "normal" ? " " : "hide"}
