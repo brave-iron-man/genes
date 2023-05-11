@@ -68,6 +68,10 @@ class TranscriptomeOverview extends Component {
         {
           name: "完成日期",
           detail: ""
+        },
+        {
+          name: "售后邮箱",
+          detail: ""
         }
       ],
       searchValue: "",
@@ -108,15 +112,16 @@ class TranscriptomeOverview extends Component {
     handleFetchPostJson(apiType[param.type], param)
       .then(({ data }) => {
         if (data.code === 2000) {
-          first_data[0]["detail"] = data.project_info.project_id;
-          first_data[1]["detail"] = data.project_info.contract_id;
-          first_data[2]["detail"] = data.project_info.iproject_id;
-          first_data[3]["detail"] = data.project_info.project_name;
-          first_data[4]["detail"] = data.project_info.project_class;
-          first_data[5]["detail"] = data.project_info.project_type;
-          first_data[6]["detail"] = data.project_info.project_endtime
+          first_data[0].detail = data.project_info.project_id;
+          first_data[1].detail = data.project_info.contract_id;
+          first_data[2].detail = data.project_info.iproject_id;
+          first_data[3].detail = data.project_info.project_name;
+          first_data[4].detail = data.project_info.project_class;
+          first_data[5].detail = data.project_info.project_type;
+          first_data[6].detail = data.project_info.project_endtime
             ? formatDate(new Date(data.project_info.project_endtime))
             : "--";
+          first_data[7].detail = data.project_info.support_email;
 
           let table = dataReorganization(
             data.sample_data.sample_file_content || []
