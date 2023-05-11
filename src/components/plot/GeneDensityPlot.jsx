@@ -6,7 +6,7 @@ import $ from "jquery";
 import {
   handleFetchGet,
   handleFetchPut,
-  handleFetchPostJson,
+  handleFetchPostJson
 } from "../../request/request";
 import cloudApi from "../../fetch/newCloudPlot";
 
@@ -20,12 +20,12 @@ import ReconstructionMultipleUploadComponent from "../common/plotCommon/Reconstr
 import {
   TooltipComponent,
   CloudTitleComponent,
-  CustomColorComponent,
+  CustomColorComponent
 } from "../common/plotCommon/PlotComponent";
 import {
   RadioWordwrap,
   InputAddonComponent,
-  SelectIconColumnStyle,
+  SelectIconColumnStyle
 } from "../common/analysisCommon/FormComponent";
 import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
 
@@ -43,33 +43,33 @@ const collapseChangeArr = [
   {
     type: "chartSet",
     id: "#geneDensity-area-fill-color",
-    classColor: "area_fill",
+    classColor: "area_fill"
   },
   {
     type: "chartSet",
     id: "#geneDensity-area-border-color",
-    classColor: "area_color",
+    classColor: "area_color"
   },
   {
     type: "chromosomeSet",
     id: "#geneDensity-chrname-color",
-    classColor: "chr_color",
+    classColor: "chr_color"
   },
   {
     type: "legendSet",
     id: "#geneDensity-legend-title-color",
-    classColor: "legend_title_color",
+    classColor: "legend_title_color"
   },
   {
     type: "legendSet",
     id: "#geneDensity-legend-text-color",
-    classColor: "legend_labels_color",
-  },
+    classColor: "legend_labels_color"
+  }
 ];
 
 const countbyArr = [
   { name: "百分比", value: "percent" },
-  { name: "绝对数", value: "number" },
+  { name: "绝对数", value: "number" }
 ];
 
 const blurValueObj = {
@@ -81,7 +81,7 @@ const blurValueObj = {
   axis_label_fontsize: 15,
   legend_title_fontsize: 15,
   legend_labels_fontsize: 13,
-  legend_height: 50,
+  legend_height: 50
 };
 
 export default class GeneDensityPlot extends Component {
@@ -118,7 +118,7 @@ export default class GeneDensityPlot extends Component {
     legend_title_fontsize: 15,
     legend_labels_color: "#000000",
     legend_labels_fontsize: 13,
-    legend_height: 50,
+    legend_height: 50
   };
 
   componentDidMount() {
@@ -128,13 +128,13 @@ export default class GeneDensityPlot extends Component {
       this.sampleFn("preview");
       this.resultPreview(state.project_id);
       this.setState({
-        project_id: state.project_id,
+        project_id: state.project_id
       });
     } else if (storageState) {
       this.setState(
         {
           loading: false,
-          ...JSON.parse(storageState),
+          ...JSON.parse(storageState)
         },
         () => {
           this.collapseChange(this.state.activeKey);
@@ -161,7 +161,7 @@ export default class GeneDensityPlot extends Component {
             const tableObj2 = columnsData(data.gene_data);
             obj = {
               downloadUrl: {
-                ...data.sample_data,
+                ...data.sample_data
               },
               columns: tableObj1.columns,
               dataSource: tableObj1.data,
@@ -170,9 +170,7 @@ export default class GeneDensityPlot extends Component {
               plot_file_path: data.chr_data.data_path,
               plot_file_path1: data.gene_data.data_path,
               plotImg:
-                data.sample_data.png.preview +
-                "?random=" +
-                new Date().getTime(),
+                data.sample_data.png.preview + "?random=" + new Date().getTime()
             };
           }
           obj.submitState = 0;
@@ -199,26 +197,26 @@ export default class GeneDensityPlot extends Component {
     let params = this.saveArg();
 
     this.setState({
-      submitState: 2,
+      submitState: 2
     });
     handleFetchPostJson(cloudApi.GeneDensityPlot, {
       chr_data: plot_file_path,
       gene_data: plot_file_path1,
-      plot_param: params,
+      plot_param: params
     })
       .then(({ data }) => {
         if (data.code === 2000) {
           history.replace(location.pathname);
           cloudPlotMsgSuccess(data.project_id);
           this.setState({
-            submitState: 1,
+            submitState: 1
           });
         } else {
           message.error(data.message);
         }
         this.setState(
           {
-            loading: false,
+            loading: false
           },
           () => {
             if (data.code === 2000) {
@@ -231,7 +229,7 @@ export default class GeneDensityPlot extends Component {
         message.error("提交失败！");
         this.setState({
           submitState: 0,
-          loading: false,
+          loading: false
         });
       });
   };
@@ -244,11 +242,11 @@ export default class GeneDensityPlot extends Component {
 
     this.setState({
       updateState: 1,
-      updateTxt: "更新中...",
+      updateTxt: "更新中..."
     });
     handleFetchPut(cloudApi.GeneDensityPlot, {
       project_id: project_id,
-      plot_param: params,
+      plot_param: params
     })
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -261,7 +259,7 @@ export default class GeneDensityPlot extends Component {
           {
             loading: false,
             updateState: 2,
-            updateTxt: "更新绘图",
+            updateTxt: "更新绘图"
           },
           () => {
             if (data.code === 2000) {
@@ -274,7 +272,7 @@ export default class GeneDensityPlot extends Component {
         this.setState({
           updateState: 2,
           loading: false,
-          updateTxt: "更新绘图",
+          updateTxt: "更新绘图"
         });
         message.error("更新失败！");
       });
@@ -296,7 +294,7 @@ export default class GeneDensityPlot extends Component {
               updateState: 2,
               submitState: 1,
               downloadUrl: {
-                ...data.plot_data,
+                ...data.plot_data
               },
 
               ...data.param_data,
@@ -307,7 +305,7 @@ export default class GeneDensityPlot extends Component {
               plot_file_path: data.chr_data.path,
               plot_file_path1: data.gene_data.path,
               plotImg:
-                data.plot_data.png.preview + "?random=" + new Date().getTime(),
+                data.plot_data.png.preview + "?random=" + new Date().getTime()
             },
             () => {
               this.storageSetItem();
@@ -338,7 +336,7 @@ export default class GeneDensityPlot extends Component {
     history.replace(location.pathname);
     if (type == "change") {
       this.setState({
-        project_id: value,
+        project_id: value
       });
       if (value == "") {
         this.stateChange();
@@ -348,7 +346,7 @@ export default class GeneDensityPlot extends Component {
     } else {
       if (value) {
         this.setState({
-          project_id: "",
+          project_id: ""
         });
         this.stateChange();
       }
@@ -357,7 +355,7 @@ export default class GeneDensityPlot extends Component {
   stateChange = () => {
     this.setState({
       updateState: 0,
-      activeKey: [],
+      activeKey: []
     });
     this.sampleFn("default");
   };
@@ -365,7 +363,7 @@ export default class GeneDensityPlot extends Component {
   // 右侧图表数据、图表调整
   tabFn = (index) => {
     this.setState({
-      tab: index,
+      tab: index
     });
   };
 
@@ -380,20 +378,20 @@ export default class GeneDensityPlot extends Component {
       if (index == 0) {
         states = {
           dataSource: obj.data,
-          columns: obj.columns,
+          columns: obj.columns
         };
       }
       if (index == 1) {
         states = {
           groupDataSource: obj.data,
-          groupColumns: obj.columns,
+          groupColumns: obj.columns
         };
       }
 
       this.setState({
         ...states,
         submitState: 0,
-        [`plot_file_path${number}`]: obj.file_save_path,
+        [`plot_file_path${number}`]: obj.file_save_path
       });
     }
   };
@@ -401,7 +399,7 @@ export default class GeneDensityPlot extends Component {
   // 图表展开折叠
   collapseChange = (key) => {
     this.setState({
-      activeKey: key,
+      activeKey: key
     });
 
     collapseChangeArr.forEach((item) => {
@@ -425,10 +423,10 @@ export default class GeneDensityPlot extends Component {
           return;
         }
         this.setState({
-          [name]: "#" + hex,
+          [name]: "#" + hex
         });
         $(el).colpickHide();
-      },
+      }
     });
   };
 
@@ -455,12 +453,12 @@ export default class GeneDensityPlot extends Component {
     }
 
     this.setState({
-      [name]: value,
+      [name]: value
     });
   };
   onChange = (e) => {
     this.setState({
-      value: e.target.value,
+      value: e.target.value
     });
   };
 
@@ -468,7 +466,7 @@ export default class GeneDensityPlot extends Component {
   blurChange = (value, key) => {
     if (key === "window_size") {
       if (
-        !(value && allIntRe.test(value) && value <= 10000000 && value >= 50000)
+        !(value && allIntRe.test(value) && value <= 10000000 && value >= 5000)
       ) {
         value = blurValueObj[key];
       }
@@ -496,14 +494,14 @@ export default class GeneDensityPlot extends Component {
       }
     }
     this.setState({
-      [key]: value,
+      [key]: value
     });
   };
 
   // 选择类
   selectChange = (value, name, type) => {
     this.setState({
-      [name]: value,
+      [name]: value
     });
   };
 
@@ -541,7 +539,7 @@ export default class GeneDensityPlot extends Component {
       "axis_label_fontsize",
       "legend_title_fontsize",
       "legend_labels_fontsize",
-      "legend_height",
+      "legend_height"
     ];
     keys.forEach((item) => {
       obj[item] = Number(other[item]);
@@ -549,7 +547,7 @@ export default class GeneDensityPlot extends Component {
 
     return {
       ...other,
-      ...obj,
+      ...obj
     };
   };
 
@@ -588,7 +586,7 @@ export default class GeneDensityPlot extends Component {
       legend_labels_fontsize,
       legend_height,
       project_id,
-      activeKey,
+      activeKey
     } = this.state;
     return (
       <div className="plot">
@@ -605,7 +603,7 @@ export default class GeneDensityPlot extends Component {
             <ProjectSelectComponent
               {...{
                 project_id: project_id,
-                projectCallBack: this.projectCallBack,
+                projectCallBack: this.projectCallBack
               }}
             />
             {/* 表格数据 */}
@@ -618,7 +616,7 @@ export default class GeneDensityPlot extends Component {
                   width: "100%",
                   textAlign: "center",
                   height: "calc(100% - 44px)",
-                  overflow: "hidden",
+                  overflow: "hidden"
                 }}
               >
                 <div
@@ -627,14 +625,14 @@ export default class GeneDensityPlot extends Component {
                     display: "grid",
                     placeItems: "center",
                     height: "100%",
-                    overflow: "auto",
+                    overflow: "auto"
                   }}
                 >
                   <Spin tip="正在加载中..." spinning={loading}>
                     <Zmage
                       src={plotImg}
                       style={{
-                        width: "50%",
+                        width: "50%"
                       }}
                       className="pcii-diagram-zmage"
                     />
@@ -681,7 +679,7 @@ export default class GeneDensityPlot extends Component {
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                   style={{
-                    paddingTop: 0,
+                    paddingTop: 0
                   }}
                 >
                   <InputAddonComponent
@@ -690,18 +688,18 @@ export default class GeneDensityPlot extends Component {
                     inputAddonStyle={{
                       paddingLeft: 5,
                       marginTop: 10,
-                      marginBottom: 25,
+                      marginBottom: 25
                     }}
                     inputStyle={{
                       width: 210,
-                      marginLeft: 2,
+                      marginLeft: 2
                     }}
                     labelNameStyle={{
                       marginRight: 15,
                       display: "block",
-                      width: 86,
+                      width: 86
                     }}
-                    placeholder="取值范围[50000-10000000],默认值1000000"
+                    placeholder="取值范围[5000-10000000],默认值1000000"
                     onChange={(e) =>
                       this.inputChange(e.target.value, "window_size")
                     }
@@ -716,15 +714,15 @@ export default class GeneDensityPlot extends Component {
                     radioStyle={{
                       paddingLeft: 5,
                       marginTop: 15,
-                      marginBottom: 10,
+                      marginBottom: 10
                     }}
                     radioGroupSubStyle={{
-                      marginBottom: 10,
+                      marginBottom: 10
                     }}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 20,
+                      marginRight: 20
                     }}
                     radioChange={(value) =>
                       this.selectChange(value, "count_by")
@@ -736,7 +734,7 @@ export default class GeneDensityPlot extends Component {
                       color: "rgba(0, 0, 0, 0.6)",
                       marginBottom: 18,
                       marginLeft: 5,
-                      marginTop: 12,
+                      marginTop: 12
                     }}
                   >
                     颜色设置
@@ -751,14 +749,14 @@ export default class GeneDensityPlot extends Component {
                     selectBoxStyle={{
                       marginTop: 0,
                       paddingLeft: 5,
-                      marginBottom: 24,
+                      marginBottom: 24
                     }}
                     selectStyle={{
                       width: 210,
-                      marginLeft: 16,
+                      marginLeft: 16
                     }}
                     labelNameStyle={{
-                      marginRight: 30,
+                      marginRight: 30
                     }}
                   />
                   <CustomColorComponent
@@ -768,17 +766,17 @@ export default class GeneDensityPlot extends Component {
                     customColorStyle={{
                       marginTop: 0,
                       paddingLeft: 5,
-                      marginBottom: 25,
+                      marginBottom: 25
                     }}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 15,
+                      marginRight: 15
                     }}
                     customTemplatStyle={{
                       width: 210,
                       marginLeft: 0,
-                      background: "#fff",
+                      background: "#fff"
                     }}
                   />
                   <CustomColorComponent
@@ -788,17 +786,17 @@ export default class GeneDensityPlot extends Component {
                     customColorStyle={{
                       marginTop: 0,
                       paddingLeft: 5,
-                      marginBottom: 10,
+                      marginBottom: 10
                     }}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 15,
+                      marginRight: 15
                     }}
                     customTemplatStyle={{
                       width: 210,
                       marginLeft: 0,
-                      background: "#fff",
+                      background: "#fff"
                     }}
                   />
                 </Panel>
@@ -814,7 +812,7 @@ export default class GeneDensityPlot extends Component {
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                   style={{
-                    paddingTop: 0,
+                    paddingTop: 0
                   }}
                 >
                   <InputAddonComponent
@@ -823,16 +821,16 @@ export default class GeneDensityPlot extends Component {
                     inputAddonStyle={{
                       paddingLeft: 5,
                       marginTop: 10,
-                      marginBottom: 25,
+                      marginBottom: 25
                     }}
                     inputStyle={{
                       width: 210,
-                      marginLeft: 2,
+                      marginLeft: 2
                     }}
                     labelNameStyle={{
                       marginRight: 15,
                       display: "block",
-                      width: 86,
+                      width: 86
                     }}
                     placeholder="取值范围[0-30],默认值5"
                     onChange={(e) =>
@@ -847,17 +845,17 @@ export default class GeneDensityPlot extends Component {
                     customColorStyle={{
                       marginTop: 0,
                       paddingLeft: 5,
-                      marginBottom: 25,
+                      marginBottom: 25
                     }}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 15,
+                      marginRight: 15
                     }}
                     customTemplatStyle={{
                       width: 210,
                       marginLeft: 0,
-                      background: "#fff",
+                      background: "#fff"
                     }}
                   />
                   <InputAddonComponent
@@ -866,16 +864,16 @@ export default class GeneDensityPlot extends Component {
                     inputAddonStyle={{
                       paddingLeft: 5,
                       marginTop: 10,
-                      marginBottom: 10,
+                      marginBottom: 10
                     }}
                     inputStyle={{
                       width: 210,
-                      marginLeft: 2,
+                      marginLeft: 2
                     }}
                     labelNameStyle={{
                       marginRight: 15,
                       display: "block",
-                      width: 86,
+                      width: 86
                     }}
                     placeholder="取值范围[5-40],默认值15"
                     onChange={(e) =>
@@ -898,7 +896,7 @@ export default class GeneDensityPlot extends Component {
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                   style={{
-                    paddingTop: 0,
+                    paddingTop: 0
                   }}
                 >
                   <div
@@ -907,7 +905,7 @@ export default class GeneDensityPlot extends Component {
                       color: "rgba(0, 0, 0, 0.6)",
                       marginBottom: 18,
                       marginLeft: 5,
-                      marginTop: 5,
+                      marginTop: 5
                     }}
                   >
                     文本样式
@@ -918,16 +916,16 @@ export default class GeneDensityPlot extends Component {
                     inputAddonStyle={{
                       paddingLeft: 5,
                       marginTop: 10,
-                      marginBottom: 24,
+                      marginBottom: 24
                     }}
                     inputStyle={{
                       width: 210,
-                      marginLeft: 2,
+                      marginLeft: 2
                     }}
                     labelNameStyle={{
                       marginRight: 15,
                       display: "block",
-                      width: 86,
+                      width: 86
                     }}
                     placeholder="请输入图表的主标题"
                     onChange={(e) =>
@@ -940,16 +938,16 @@ export default class GeneDensityPlot extends Component {
                     inputAddonStyle={{
                       paddingLeft: 5,
                       marginTop: 10,
-                      marginBottom: 10,
+                      marginBottom: 10
                     }}
                     inputStyle={{
                       width: 210,
-                      marginLeft: 2,
+                      marginLeft: 2
                     }}
                     labelNameStyle={{
                       marginRight: 15,
                       display: "block",
-                      width: 86,
+                      width: 86
                     }}
                     placeholder="取值范围[5-40],默认值25"
                     onChange={(e) =>
@@ -969,7 +967,7 @@ export default class GeneDensityPlot extends Component {
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                   style={{
-                    paddingTop: 0,
+                    paddingTop: 0
                   }}
                 >
                   <InputAddonComponent
@@ -978,16 +976,16 @@ export default class GeneDensityPlot extends Component {
                     inputAddonStyle={{
                       paddingLeft: 5,
                       marginTop: 10,
-                      marginBottom: 24,
+                      marginBottom: 24
                     }}
                     inputStyle={{
                       width: 210,
-                      marginLeft: 2,
+                      marginLeft: 2
                     }}
                     labelNameStyle={{
                       marginRight: 15,
                       display: "block",
-                      width: 86,
+                      width: 86
                     }}
                     placeholder="请输入X轴标题"
                     onChange={(e) =>
@@ -1000,16 +998,16 @@ export default class GeneDensityPlot extends Component {
                     inputAddonStyle={{
                       paddingLeft: 5,
                       marginTop: 10,
-                      marginBottom: 24,
+                      marginBottom: 24
                     }}
                     inputStyle={{
                       width: 210,
-                      marginLeft: 2,
+                      marginLeft: 2
                     }}
                     labelNameStyle={{
                       marginRight: 15,
                       display: "block",
-                      width: 86,
+                      width: 86
                     }}
                     placeholder="取值范围[5-40],默认值20"
                     onChange={(e) =>
@@ -1025,16 +1023,16 @@ export default class GeneDensityPlot extends Component {
                     inputAddonStyle={{
                       paddingLeft: 5,
                       marginTop: 10,
-                      marginBottom: 10,
+                      marginBottom: 10
                     }}
                     inputStyle={{
                       width: 210,
-                      marginLeft: 2,
+                      marginLeft: 2
                     }}
                     labelNameStyle={{
                       marginRight: 15,
                       display: "block",
-                      width: 86,
+                      width: 86
                     }}
                     placeholder="取值范围[5-40],默认值15"
                     onChange={(e) =>
@@ -1054,7 +1052,7 @@ export default class GeneDensityPlot extends Component {
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                   style={{
-                    paddingTop: 0,
+                    paddingTop: 0
                   }}
                 >
                   <InputAddonComponent
@@ -1063,16 +1061,16 @@ export default class GeneDensityPlot extends Component {
                     inputAddonStyle={{
                       paddingLeft: 5,
                       marginTop: 10,
-                      marginBottom: 24,
+                      marginBottom: 24
                     }}
                     inputStyle={{
                       width: 210,
-                      marginLeft: 2,
+                      marginLeft: 2
                     }}
                     labelNameStyle={{
                       marginRight: 15,
                       display: "block",
-                      width: 86,
+                      width: 86
                     }}
                     placeholder="取值范围[30-80],默认值50"
                     onChange={(e) =>
@@ -1088,7 +1086,7 @@ export default class GeneDensityPlot extends Component {
                       color: "rgba(0, 0, 0, 0.6)",
                       marginBottom: 18,
                       marginLeft: 5,
-                      marginTop: 5,
+                      marginTop: 5
                     }}
                   >
                     图例标题
@@ -1099,16 +1097,16 @@ export default class GeneDensityPlot extends Component {
                     inputAddonStyle={{
                       paddingLeft: 5,
                       marginTop: 10,
-                      marginBottom: 24,
+                      marginBottom: 24
                     }}
                     inputStyle={{
                       width: 210,
-                      marginLeft: 2,
+                      marginLeft: 2
                     }}
                     labelNameStyle={{
                       marginRight: 15,
                       display: "block",
-                      width: 86,
+                      width: 86
                     }}
                     placeholder="请输入图例标题"
                     onChange={(e) =>
@@ -1121,16 +1119,16 @@ export default class GeneDensityPlot extends Component {
                     inputAddonStyle={{
                       paddingLeft: 5,
                       marginTop: 10,
-                      marginBottom: 24,
+                      marginBottom: 24
                     }}
                     inputStyle={{
                       width: 210,
-                      marginLeft: 2,
+                      marginLeft: 2
                     }}
                     labelNameStyle={{
                       marginRight: 15,
                       display: "block",
-                      width: 86,
+                      width: 86
                     }}
                     placeholder="取值范围[5-40],默认值15"
                     onChange={(e) =>
@@ -1147,17 +1145,17 @@ export default class GeneDensityPlot extends Component {
                     customColorStyle={{
                       marginTop: 0,
                       paddingLeft: 5,
-                      marginBottom: 25,
+                      marginBottom: 25
                     }}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 15,
+                      marginRight: 15
                     }}
                     customTemplatStyle={{
                       width: 210,
                       marginLeft: 0,
-                      background: "#fff",
+                      background: "#fff"
                     }}
                   />
                   <div
@@ -1166,7 +1164,7 @@ export default class GeneDensityPlot extends Component {
                       color: "rgba(0, 0, 0, 0.6)",
                       marginBottom: 18,
                       marginLeft: 5,
-                      marginTop: 5,
+                      marginTop: 5
                     }}
                   >
                     标签样式
@@ -1177,16 +1175,16 @@ export default class GeneDensityPlot extends Component {
                     inputAddonStyle={{
                       paddingLeft: 5,
                       marginTop: 10,
-                      marginBottom: 24,
+                      marginBottom: 24
                     }}
                     inputStyle={{
                       width: 210,
-                      marginLeft: 2,
+                      marginLeft: 2
                     }}
                     labelNameStyle={{
                       marginRight: 15,
                       display: "block",
-                      width: 86,
+                      width: 86
                     }}
                     placeholder="取值范围[5-30],默认值13"
                     onChange={(e) =>
@@ -1203,17 +1201,17 @@ export default class GeneDensityPlot extends Component {
                     customColorStyle={{
                       marginTop: 0,
                       paddingLeft: 5,
-                      marginBottom: 25,
+                      marginBottom: 25
                     }}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 15,
+                      marginRight: 15
                     }}
                     customTemplatStyle={{
                       width: 210,
                       marginLeft: 0,
-                      background: "#fff",
+                      background: "#fff"
                     }}
                   />
                 </Panel>
