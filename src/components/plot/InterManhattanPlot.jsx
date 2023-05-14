@@ -49,9 +49,16 @@ import { getLocalStorage } from "@util/commonMethod";
 import cloudApi from "../../fetch/newCloudPlot";
 import "../../style/manhattanPlot.less";
 
-const jspdf = require("./../../utils/jspdf.min.js");
-
 const { Panel } = Collapse;
+
+let jspdf;
+try {
+  jspdf = require("./../../utils/jspdf.min.js");
+} catch (err) { }
+
+const databaseName = "cloudAtlas";
+const tableName = "states";
+const primaryKey = "InterManhattanPlot";
 let timerInput = null;
 
 const windowSizeRe = /^(\d+)?$/;
@@ -188,6 +195,16 @@ const blurDefaultValue = {
   window_size: 1000000
 };
 
+const getThreshold = (min, max) => {
+  const value = Math.abs(max * 0.05);
+  const thresholdMin = min >= 0 ? 0 : Math.floor(min);
+  const thresholdMax = max + value > 0 ? Math.ceil(max + value) : Math.ceil(value);
+  return {
+    thresholdMin,
+    thresholdMax
+  }
+}
+
 const TitleComponent = memo(({ title }) => {
   return (
     <div
@@ -312,7 +329,7 @@ export default class InterManhattanPlot extends Component {
   }
 
   componentWillUnmount() {
-    this.deleteIndexDB();
+    this.deleteIndexDBData();
     clearTimeout(timerInput);
     window.removeEventListener("resize", this.draw);
 
@@ -395,7 +412,8 @@ export default class InterManhattanPlot extends Component {
         this.setState(
           {
             ...states,
-            submitState: 1
+            submitState: 1,
+            ...getThreshold(data.plot_data.pValueYMin, data.plot_data.pValueYMax)
           },
           () => {
             if (data.code === 2000) {
@@ -442,7 +460,7 @@ export default class InterManhattanPlot extends Component {
     })
       .then(({ data }) => {
         if (data.code === 2000) {
-          this.saveIndexDB();
+          this.saveIndexDBData();
         } else {
           message.error(data.message);
         }
@@ -481,6 +499,7 @@ export default class InterManhattanPlot extends Component {
             {
               ...states,
               ...data.plot_data,
+              ...getThreshold(data.plot_data.pValueYMin, data.plot_data.pValueYMax),
 
               tab: 1,
               submitState: 1,
@@ -539,7 +558,7 @@ export default class InterManhattanPlot extends Component {
       this.saveData
     );
 
-    if (type) {
+    if (type === "save") {
       this.updateFn();
     }
   };
@@ -560,10 +579,10 @@ export default class InterManhattanPlot extends Component {
     }, 500);
   };
 
-  resize = () => {
+  resize = (type) => {
     clearTimeout(timerInput);
     timerInput = setTimeout(() => {
-      this.draw();
+      this.draw(type);
       clearTimeout(timerInput);
     }, 500);
   };
@@ -572,7 +591,7 @@ export default class InterManhattanPlot extends Component {
   projectCallBack = (value, type) => {
     if (type == "change") {
       if (value == "") {
-        this.getIndexDB();
+        this.getIndexDBData();
       } else {
         this.resultPreview(value);
       }
@@ -585,6 +604,10 @@ export default class InterManhattanPlot extends Component {
 
   // 下载
   downloadButton = (type, filename = "InterManhattanPlot") => {
+    if (!jspdf) {
+      message.warning("下载失败，请刷新页面重试！")
+      return;
+    }
     const plotType = this.state.chartSet.plot_type;
     const canvas = document.querySelector(
       `#${plotType === "normal"
@@ -686,6 +709,9 @@ export default class InterManhattanPlot extends Component {
     }
     let state = this.state;
     state[key] = value;
+    if (key === 'LOG10') {
+      state.yAxisSet.y_title = value ? "-log10(Pvalue)" : "Pvalue"
+    }
     this.setState({
       ...state,
       submitState: 0
@@ -694,25 +720,18 @@ export default class InterManhattanPlot extends Component {
 
   // 图表调整事件
   selectChange = (value, key, name) => {
-    // if (key === 'plot_type') {
-    //   if (value === 'density' || this.state[name][key] === 'density') {
-    //     this.state
-    //   }
-    // } else
-    if (key === "threshold") {
-      if (!thresholdRe.test(value)) return;
-    }
     let state = this.state;
-    state[name][key] = value;
-    if (key === "highlight_textarea") {
+    if (key === "threshold") {
+      if (value && (!thresholdRe.test(value) || !(value > state.thresholdMin && value < state.thresholdMax))) return;
+    } else if (key === "highlight_textarea") {
       let arr = value.split("\n").filter(item => item);
       state[name].highlightList = arr;
     }
-
+    state[name][key] = value;
     this.setState({ ...state }, () => {
       if (key === "threshold") return;
       if (debounceKeys.indexOf(key) !== -1) {
-        this.resize();
+        this.resize('save');
       } else {
         this.draw("save");
       }
@@ -778,22 +797,23 @@ export default class InterManhattanPlot extends Component {
     );
   };
 
+  // 使用indexDB
   useIndexDB = () => {
-    const request = indexedDB.open("cloudAtlas");
+    const request = indexedDB.open(databaseName);
     request.onerror = function (e) {
       console.log(e);
     };
 
     request.onupgradeneeded = (e) => {
       this.db = e.target.result;
-      this.db.createObjectStore("InterManhattanPlot", { keyPath: "InterManhattanPlot" });
+      this.db.createObjectStore(tableName, { keyPath: primaryKey });
+      // console.log(this.db.objectStoreNames.contains(table))
     };
     request.onsuccess = (e) => {
       this.db = e.target.result;
       const { state } = this.props.location;
-      const objectStore = this.db.transaction(["InterManhattanPlot"], "readwrite").objectStore("InterManhattanPlot");
-      const getRequest = objectStore.get('InterManhattanPlot');
-      getRequest.onsuccess = event => {
+      const request = this.db.transaction([tableName], "readwrite").objectStore(tableName).get(primaryKey);
+      request.onsuccess = event => {
         if (state && state.project_id) {
           this.resultPreview(state.project_id);
         } else if (event.target.result) {
@@ -808,33 +828,37 @@ export default class InterManhattanPlot extends Component {
 
   }
 
-  saveIndexDB = () => {
-    let objectStore = this.db.transaction(["InterManhattanPlot"], "readwrite").objectStore("InterManhattanPlot");
-    let getRequest = objectStore.get("InterManhattanPlot");
-    getRequest.onsuccess = e => {
+  // 更新数据
+  saveIndexDBData = () => {
+    let objectStore = this.db.transaction([tableName], "readwrite").objectStore(tableName)
+    let request = objectStore.get(primaryKey);
+    request.onsuccess = e => {
+      let keyPath = {
+        [primaryKey]: primaryKey
+      }
       if (e.target.result) {
         objectStore.put(
           {
+            ...keyPath,
             ...this.state,
-            "InterManhattanPlot": "InterManhattanPlot"
           }
           // "InterManhattanPlot"
         )
       } else {
         objectStore.add(
           {
+            ...keyPath,
             ...this.state,
-            "InterManhattanPlot": "InterManhattanPlot"
           }
         )
       }
     }
   };
 
-  getIndexDB = (project_id = "") => {
-    const objectStore = this.db.transaction(["InterManhattanPlot"], "readwrite").objectStore("InterManhattanPlot");
-    const getRequest = objectStore.get('InterManhattanPlot');
-    getRequest.onsuccess = event => {
+  // 获取数据
+  getIndexDBData = (project_id = "") => {
+    const request = this.db.transaction([tableName], "readwrite").objectStore(tableName).get(primaryKey);
+    request.onsuccess = event => {
       this.setState({
         ...event.target.result,
         project_id,
@@ -843,8 +867,10 @@ export default class InterManhattanPlot extends Component {
     }
   }
 
-  deleteIndexDB = () => {
-    this.db.transaction(["InterManhattanPlot"], "readwrite").objectStore("InterManhattanPlot").delete("InterManhattanPlot");
+  // 删除数据
+  deleteIndexDBData = () => {
+    this.db.transaction([tableName], "readwrite").objectStore(tableName).delete(primaryKey);
+    this.db.close();
   };
 
   render() {
@@ -855,6 +881,8 @@ export default class InterManhattanPlot extends Component {
       dataSource,
       columns,
       project_id,
+      thresholdMin,
+      thresholdMax,
 
       window_size,
       LOG10,
@@ -1161,6 +1189,7 @@ export default class InterManhattanPlot extends Component {
                     tooltipHintStatus={true}
                     title="最多支持添加5条阈值线"
                     value={assistSet.threshold}
+                    placeholder={`取值范围为${thresholdMin}~${thresholdMax}`}
                     plusStatus={true}
                     inputAddonStyle={{
                       paddingLeft: 5,
@@ -1407,72 +1436,74 @@ export default class InterManhattanPlot extends Component {
                       background: "#fff"
                     }}
                   />
-                  <SingleCheckbox
-                    checkedName="显示"
-                    labelName="名称显示"
-                    checked={assistSet.is_highlight_label}
-                    labelNameStyle={{
-                      marginRight: 18,
-                      paddingLeft: 0
-                    }}
-                    singleBoxStyle={{
-                      marginTop: 10,
-                      marginBottom: 20
-                    }}
-                    checkedChange={e =>
-                      this.selectChange(
-                        e.target.checked,
-                        "is_highlight_label",
-                        "assistSet"
-                      )
-                    }
-                  />
-                  <div
-                    className={` ${assistSet.is_highlight_label ? "" : "hide"}`}
-                  >
-                    <SelectComponent
-                      labelName="名称字号"
-                      selectArr={fontSizeList}
-                      value={assistSet.highlight_label_size}
-                      selectChange={value =>
+                  <div className={`${chartSet.plot_type === "circular" ? ' hide' : ''}`}>
+                    <SingleCheckbox
+                      checkedName="显示"
+                      labelName="名称显示"
+                      checked={assistSet.is_highlight_label}
+                      labelNameStyle={{
+                        marginRight: 18,
+                        paddingLeft: 0
+                      }}
+                      singleBoxStyle={{
+                        marginTop: 10,
+                        marginBottom: 20
+                      }}
+                      checkedChange={e =>
                         this.selectChange(
-                          value,
-                          "highlight_label_size",
+                          e.target.checked,
+                          "is_highlight_label",
                           "assistSet"
                         )
                       }
-                      selectStyle={{
-                        width: 210
-                      }}
-                      selectBox={{
-                        paddingLeft: 5,
-                        marginBottom: 25
-                      }}
-                      labelNameStyle={{
-                        marginRight: 46
-                      }}
                     />
+                    <div
+                      className={` ${assistSet.is_highlight_label ? "" : "hide"}`}
+                    >
+                      <SelectComponent
+                        labelName="名称字号"
+                        selectArr={fontSizeList}
+                        value={assistSet.highlight_label_size}
+                        selectChange={value =>
+                          this.selectChange(
+                            value,
+                            "highlight_label_size",
+                            "assistSet"
+                          )
+                        }
+                        selectStyle={{
+                          width: 210
+                        }}
+                        selectBox={{
+                          paddingLeft: 5,
+                          marginBottom: 25
+                        }}
+                        labelNameStyle={{
+                          marginRight: 46
+                        }}
+                      />
 
-                    <CustomColorComponent
-                      labelName="名称颜色"
-                      colorBg={assistSet.highlight_label_color}
-                      colorClass="manhattan-highlight-label-color"
-                      customColorStyle={{
-                        marginTop: 25,
-                        paddingLeft: 5,
-                        marginBottom: 20
-                      }}
-                      labelNameStyle={{
-                        display: "block",
-                        width: 86,
-                        marginRight: 15
-                      }}
-                      customTemplatStyle={{
-                        width: 210,
-                        marginLeft: 0,
-                        background: "#fff"
-                      }}
-                    />
+                      <CustomColorComponent
+                        labelName="名称颜色"
+                        colorBg={assistSet.highlight_label_color}
+                        colorClass="manhattan-highlight-label-color"
+                        customColorStyle={{
+                          marginTop: 25,
+                          paddingLeft: 5,
+                          marginBottom: 20
+                        }}
+                        labelNameStyle={{
+                          display: "block",
+                          width: 86,
+                          marginRight: 15
+                        }}
+                        customTemplatStyle={{
+                          width: 210,
+                          marginLeft: 0,
+                          background: "#fff"
+                        }}
+                      />
+                    </div>
                   </div>
                 </Panel>
 
