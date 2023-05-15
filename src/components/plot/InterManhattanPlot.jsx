@@ -623,7 +623,7 @@ export default class InterManhattanPlot extends Component {
     let ctx = cv.getContext("2d");
     let img = new Image();
     img.onload = function () {
-      ctx.drawImage(img, 1, 1);
+      ctx.drawImage(img, 0, 0);
       if (type === "png") {
         let a = document.createElement("a");
         let url = cv.toDataURL();
