@@ -8,14 +8,15 @@ import { history } from "../../App";
 import { getLocalStorage } from "@util/commonMethod";
 import "../../style/overView";
 
-const list_name = ["微生物", "转录组", "BSA", "单细胞", "宏基因"];
-const list_key = ["MD", "TR", "BS", "SC", "MG"];
+const list_name = ["微生物", "转录组", "BSA", "单细胞", "宏基因", "非靶向代谢"];
+const list_key = ["MD", "TR", "BS", "SC", "MG", "MI"];
 const api_obj = {
   MD: api.analysis_demo,
   TR: TR_api.trans_demo,
   BS: BSA_api.bsa_demo,
   SC: api.scb,
-  MG: "index/metagenome/mg_demo/"
+  MG: "index/metagenome/mg_demo/",
+  MI: "index/untargeted/untargeted_demo"
 };
 export const direct_obj = {
   MD: { url: "/analysisProcess/projectOverview", type: "inner" },
@@ -25,10 +26,11 @@ export const direct_obj = {
   },
   BS: { url: "/bsaAnalysisProcess/bsaAnalysisOverview", type: "bsaAnalysis" },
   SC: { url: "/scbrowser" },
-  MG: { url: "/metagenomeProcess/overview", type: "metagenome" }
+  MG: { url: "/metagenomeProcess/overview", type: "metagenome" },
+  MI: { url: "/untargeted/overview", type: "untargeted" }
 };
 
-const direct_arr = ["MD", "TR", "BS"];
+const direct_arr = ["MD", "TR", "BS", "MI"];
 
 class OverView extends Component {
   constructor(props) {
@@ -44,7 +46,7 @@ class OverView extends Component {
   }
 
   getSample = () => {
-    handleFetchGet("common/analysis/app_index/all").then(res => {
+    handleFetchGet("common/analysis/app_index/all").then((res) => {
       if (res.data.code === 2000) {
         this.setState({
           list_data: res.data.apps_list
@@ -55,7 +57,7 @@ class OverView extends Component {
     });
   };
 
-  toDirect = value => {
+  toDirect = (value) => {
     if (!getLocalStorage("token")) {
       message.warning("请先登录！");
       return;
@@ -70,7 +72,8 @@ class OverView extends Component {
       visible: true
     });
     handleFetchGet(api_obj[type])
-      .then(res => {
+      .then((res) => {
+        console.log(123);
         if (res.data.code === 2000) {
           if (direct_arr.indexOf(type) !== -1) {
             history.push({
