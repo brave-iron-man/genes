@@ -89,14 +89,27 @@ class OverView extends Component {
                 visible: false
               },
               () => {
-                window.open(
-                  `${direct_obj[type].url}?project_id=${res.data.project_id}${
-                    direct_obj[type].type !== undefined
-                      ? `&type=${direct_obj[type].type}`
-                      : ""
-                  }`,
-                  "_blank"
-                );
+                if (type == "MI") {
+                  window.open(
+                    `${
+                      direct_obj[type].url
+                    }?project_id=${"MI202304071752ABCDE"}${
+                      direct_obj[type].type !== undefined
+                        ? `&type=${direct_obj[type].type}`
+                        : ""
+                    }`,
+                    "_blank"
+                  );
+                } else {
+                  window.open(
+                    `${direct_obj[type].url}?project_id=${res.data.project_id}${
+                      direct_obj[type].type !== undefined
+                        ? `&type=${direct_obj[type].type}`
+                        : ""
+                    }`,
+                    "_blank"
+                  );
+                }
               }
             );
           }

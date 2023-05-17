@@ -113,7 +113,9 @@ class Untargeted extends Component {
             visible: false
           });
           window.open(
-            `${direct_obj.MI.url}?project_id=${res.data.project_id}&type=${direct_obj.MI.type}`,
+            `${direct_obj.MI.url}?project_id=${"MI202304071752ABCDE"}&type=${
+              direct_obj.MI.type
+            }`,
             "_blank"
           );
         } else {
