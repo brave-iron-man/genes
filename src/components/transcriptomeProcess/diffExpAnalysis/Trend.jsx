@@ -882,6 +882,15 @@ class Trend extends Component {
     });
   };
 
+  objectOrder(obj) {
+    var newkey = Object.keys(obj).sort();
+    var newObj = {};
+    for (var i = 0; i < newkey.length; i++) {
+      newObj[newkey[i]] = obj[newkey[i]];
+    }
+    return newObj;
+  }
+
   sequence = params => {
     this.setState({
       loading: true,
@@ -896,12 +905,13 @@ class Trend extends Component {
         let categories_other = [],
           series_arr = [],
           series_name_arr = [];
-        for (let key in plot_data) {
+
+        for (let key in this.objectOrder(plot_data)) {
           let obj = {};
           obj.name = key;
           obj.data = [];
           series_name_arr.push(key);
-          for (let keys in plot_data[key]) {
+          for (let keys in this.objectOrder(plot_data[key])) {
             categories_other.push(keys);
             obj.data.push(plot_data[key][keys]);
           }
