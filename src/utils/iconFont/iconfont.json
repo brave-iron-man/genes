@@ -6,6 +6,237 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "35532852",
+      "name": "non_target-copy",
+      "font_class": "non_target",
+      "unicode": "ec21",
+      "unicode_decimal": 60449
+    },
+    {
+      "icon_id": "35415743",
+      "name": "Nature-copy",
+      "font_class": "new-spring-copy",
+      "unicode": "ec20",
+      "unicode_decimal": 60448
+    },
+    {
+      "icon_id": "35406563",
+      "name": "alter",
+      "font_class": "alter",
+      "unicode": "e9d7",
+      "unicode_decimal": 59863
+    },
+    {
+      "icon_id": "35406569",
+      "name": "chuizhi_zhuzi",
+      "font_class": "chuizhi_zhuzi",
+      "unicode": "e9d8",
+      "unicode_decimal": 59864
+    },
+    {
+      "icon_id": "35406570",
+      "name": "G_chuizhi_zhuzi",
+      "font_class": "G_chuizhi_zhuzi",
+      "unicode": "e9d9",
+      "unicode_decimal": 59865
+    },
+    {
+      "icon_id": "35406571",
+      "name": "shuiping_zhuzi",
+      "font_class": "shuiping_zhuzi",
+      "unicode": "e9da",
+      "unicode_decimal": 59866
+    },
+    {
+      "icon_id": "35406572",
+      "name": "G_shuiping_zhuzi",
+      "font_class": "G_shuiping_zhuzi",
+      "unicode": "e9db",
+      "unicode_decimal": 59867
+    },
+    {
+      "icon_id": "35406687",
+      "name": "fold",
+      "font_class": "fold",
+      "unicode": "e9dc",
+      "unicode_decimal": 59868
+    },
+    {
+      "icon_id": "35339177",
+      "name": "chayi",
+      "font_class": "chayi",
+      "unicode": "e9d6",
+      "unicode_decimal": 59862
+    },
+    {
+      "icon_id": "35339041",
+      "name": "ciyun",
+      "font_class": "ciyun",
+      "unicode": "e9ca",
+      "unicode_decimal": 59850
+    },
+    {
+      "icon_id": "35339042",
+      "name": "circos",
+      "font_class": "circos1",
+      "unicode": "e9cb",
+      "unicode_decimal": 59851
+    },
+    {
+      "icon_id": "35339043",
+      "name": "midu",
+      "font_class": "midu",
+      "unicode": "e9cc",
+      "unicode_decimal": 59852
+    },
+    {
+      "icon_id": "35339044",
+      "name": "mianji",
+      "font_class": "mianji",
+      "unicode": "e9cd",
+      "unicode_decimal": 59853
+    },
+    {
+      "icon_id": "35339045",
+      "name": "fuji",
+      "font_class": "fuji",
+      "unicode": "e9ce",
+      "unicode_decimal": 59854
+    },
+    {
+      "icon_id": "35339046",
+      "name": "sangji",
+      "font_class": "sangji",
+      "unicode": "e9cf",
+      "unicode_decimal": 59855
+    },
+    {
+      "icon_id": "35339047",
+      "name": "shuzhuang",
+      "font_class": "shuzhuang",
+      "unicode": "e9d0",
+      "unicode_decimal": 59856
+    },
+    {
+      "icon_id": "35339048",
+      "name": "sandian",
+      "font_class": "sandian",
+      "unicode": "e9d1",
+      "unicode_decimal": 59857
+    },
+    {
+      "icon_id": "35339049",
+      "name": "zhexian",
+      "font_class": "zhexian",
+      "unicode": "e9d2",
+      "unicode_decimal": 59858
+    },
+    {
+      "icon_id": "35339050",
+      "name": "zhushi",
+      "font_class": "zhushi",
+      "unicode": "e9d3",
+      "unicode_decimal": 59859
+    },
+    {
+      "icon_id": "35339051",
+      "name": "zhuzhuang",
+      "font_class": "zhuzhuang",
+      "unicode": "e9d4",
+      "unicode_decimal": 59860
+    },
+    {
+      "icon_id": "35339052",
+      "name": "zonglan",
+      "font_class": "zonglan",
+      "unicode": "e9d5",
+      "unicode_decimal": 59861
+    },
+    {
+      "icon_id": "35295148",
+      "name": "weientu",
+      "font_class": "weientu",
+      "unicode": "e9c9",
+      "unicode_decimal": 59849
+    },
+    {
+      "icon_id": "35294865",
+      "name": "bingzhuangtu",
+      "font_class": "bingzhuangtu",
+      "unicode": "e9c4",
+      "unicode_decimal": 59844
+    },
+    {
+      "icon_id": "35294866",
+      "name": "heatmap",
+      "font_class": "heatmap3",
+      "unicode": "e9c5",
+      "unicode_decimal": 59845
+    },
+    {
+      "icon_id": "35294867",
+      "name": "guanxitu",
+      "font_class": "guanxitu",
+      "unicode": "e9c6",
+      "unicode_decimal": 59846
+    },
+    {
+      "icon_id": "35294868",
+      "name": "jiangwei",
+      "font_class": "jiangwei",
+      "unicode": "e9c7",
+      "unicode_decimal": 59847
+    },
+    {
+      "icon_id": "35294869",
+      "name": "xiangxiantu",
+      "font_class": "xiangxiantu",
+      "unicode": "e9c8",
+      "unicode_decimal": 59848
+    },
+    {
+      "icon_id": "35290257",
+      "name": "example_upload",
+      "font_class": "example_upload",
+      "unicode": "e9c2",
+      "unicode_decimal": 59842
+    },
+    {
+      "icon_id": "35290258",
+      "name": "Local",
+      "font_class": "Local",
+      "unicode": "e9c3",
+      "unicode_decimal": 59843
+    },
+    {
+      "icon_id": "35290254",
+      "name": "view_help",
+      "font_class": "view_help1",
+      "unicode": "e9be",
+      "unicode_decimal": 59838
+    },
+    {
+      "icon_id": "35290255",
+      "name": "download",
+      "font_class": "download2",
+      "unicode": "e9c0",
+      "unicode_decimal": 59840
+    },
+    {
+      "icon_id": "35290256",
+      "name": "cloud_upload",
+      "font_class": "cloud_upload1",
+      "unicode": "e9c1",
+      "unicode_decimal": 59841
+    },
+    {
+      "icon_id": "35012470",
+      "name": "message",
+      "font_class": "message",
+      "unicode": "e9b9",
+      "unicode_decimal": 59833
+    },
+    {
       "icon_id": "34578167",
       "name": "g_report_download ",
       "font_class": "g_report_download",

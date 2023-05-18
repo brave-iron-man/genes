@@ -80,520 +80,523 @@ function manhattanRender(options = {}, callback = () => {}) {
     chrDataMin: 0,
     chrDataMax: 4,
     snpColor: "#e5e5e5",
+    data: [],
+    chrData: [],
+    densityChrLabel: []
 
-    data: [
-      [
-        {
-          x: 0,
-          y: 0.478489927,
-          window_density: 1,
-          label: "MARC0062973"
-        },
-        {
-          x: 1,
-          y: 0.418831439,
-          window_density: 0,
-          label: "MARC0085290"
-        },
-        {
-          x: 0.17531540404350154,
-          y: 0.39582686,
-          window_density: 2,
-          label: "MARC0085404"
-        }
-      ],
-      [
-        {
-          x: 0,
-          y: 0.917604899,
-          window_density: 2,
-          label: "ASGA0047610"
-        },
-        {
-          x: 0.9126520967233093,
-          y: 0.337612247,
-          window_density: 1,
-          label: "ASGA0047620"
-        },
-        {
-          x: 1,
-          y: 0.741864948,
-          window_density: 3,
-          label: "ASGA0047625"
-        }
-      ],
-      [
-        {
-          x: 0,
-          y: 0.810830484,
-          window_density: 1,
-          label: "ALGJ0062468"
-        },
-        {
-          x: 0.6869434301595841,
-          y: 0.952940486,
-          window_density: 3,
-          label: "ALGL0064149"
-        },
-        {
-          x: 1,
-          y: 0.942396567,
-          window_density: 4,
-          label: "ALGL0102004"
-        }
-      ],
-      [
-        {
-          x: 1,
-          y: 0.204757366,
-          window_density: 3,
-          label: "MARC0046077"
-        },
-        {
-          x: 0,
-          y: 0.611935512,
-          window_density: 2,
-          label: "MARC0046612"
-        },
-        {
-          x: 0.19346632378787182,
-          y: 0.771049756,
-          window_density: 1,
-          label: "MARC0048336"
-        }
-      ],
-      [
-        {
-          x: 0,
-          y: 0.544825345,
-          window_density: 4,
-          label: "ALGD0067341"
-        },
-        {
-          x: 0.10358813050383195,
-          y: 0.716621218,
-          window_density: 1,
-          label: "ALGD0067348"
-        },
-        {
-          x: 1,
-          y: 0.28152858,
-          window_density: 2,
-          label: "ALGD0067468"
-        }
-      ],
-      [
-        {
-          x: 0,
-          y: 0.989092561,
-          window_density: 3,
-          label: "INRA0048453"
-        },
-        {
-          x: 0.07606015801622563,
-          y: 0.915283848,
-          window_density: 2,
-          label: "INRA0048454"
-        },
-        {
-          x: 1,
-          y: 0.153902692,
-          window_density: 1,
-          label: "INRA0048518"
-        }
-      ],
-      [
-        {
-          x: 0,
-          y: 0.751012562,
-          window_density: 1,
-          label: "ALGA0088352"
-        },
-        {
-          x: 1,
-          y: 0.751924616,
-          window_density: 2,
-          label: "ALGL0106798"
-        },
-        {
-          x: 0.34209320366640716,
-          y: 0.541300166,
-          window_density: 3,
-          label: "ALGL0107031"
-        }
-      ],
-      [
-        {
-          x: 0,
-          y: 0.403118389,
-          window_density: 2,
-          label: "ALGK0091441"
-        },
-        {
-          x: 0.6900488875840853,
-          y: 0.776577567,
-          window_density: 1,
-          label: "ALGK0091448"
-        },
-        {
-          x: 1,
-          y: 0.857893353,
-          window_density: 3,
-          label: "ALGK0091453"
-        }
-      ],
-      [
-        {
-          x: 0,
-          y: 0.528853377,
-          window_density: 2,
-          label: "ALGE0094902"
-        },
-        {
-          x: 0.9420254141451189,
-          y: 0.256035042,
-          window_density: 3,
-          label: "ALGE0094916"
-        },
-        {
-          x: 1,
-          y: 0.280296961,
-          window_density: 1,
-          label: "ALGE0094920"
-        }
-      ],
-      [
-        {
-          x: 0,
-          y: 0.042056724,
-          window_density: 3,
-          label: "ALGE0097188"
-        },
-        {
-          x: 0.9816309594209165,
-          y: 0.951087453,
-          window_density: 1,
-          label: "ALGE0097680"
-        },
-        {
-          x: 1,
-          y: 0.747699387,
-          window_density: 2,
-          label: "ALGE0097687"
-        }
-      ],
-      [
-        {
-          x: 1,
-          y: 0.811050027,
-          window_density: 3,
-          label: "ALGA0111707"
-        },
-        {
-          x: 0.26654745411815955,
-          y: 0.500259633,
-          window_density: 2,
-          label: "ALGE0120895"
-        },
-        {
-          x: 0,
-          y: 0.436004409,
-          window_density: 1,
-          label: "MARC0028061"
-        }
-      ],
-      [
-        {
-          x: 1,
-          y: 0.849952803,
-          window_density: 4,
-          label: "MARC0042755"
-        },
-        {
-          x: 0,
-          y: 0.814023503,
-          window_density: 3,
-          label: "MARC0051705"
-        },
-        {
-          x: 0.655700320758448,
-          y: 0.680299175,
-          window_density: 2,
-          label: "MARC0053267"
-        }
-      ],
-      [
-        {
-          x: 0,
-          y: 0.336217456,
-          window_density: 4,
-          label: "ALGD0026402"
-        },
-        {
-          x: 0.01962713384799213,
-          y: 0.566386878,
-          window_density: 2,
-          label: "ALGD0026433"
-        },
-        {
-          x: 1,
-          y: 0.333408494,
-          window_density: 1,
-          label: "ALGD0027408"
-        }
-      ],
-      [
-        {
-          x: 0,
-          y: 0.136471819,
-          window_density: 4,
-          label: "ALGK0030689"
-        },
-        {
-          x: 0.06724417899141097,
-          y: 0.40788871,
-          window_density: 1,
-          label: "ALGK0030722"
-        },
-        {
-          x: 1,
-          y: 0.074448475,
-          window_density: 2,
-          label: "ALGK0031314"
-        }
-      ],
-      [
-        {
-          x: 0,
-          y: 0.908530166,
-          window_density: 4,
-          label: "ALGF0036452"
-        },
-        {
-          x: 1,
-          y: 0.948128829,
-          window_density: 1,
-          label: "ALGI0113744"
-        },
-        {
-          x: 0.1549280118307415,
-          y: 0.909302688,
-          window_density: 3,
-          label: "ALGM0037838"
-        }
-      ],
-      [
-        {
-          x: 0,
-          y: 0.443523157,
-          window_density: 1,
-          label: "ALGM0041077"
-        },
-        {
-          x: 0.06282124306657445,
-          y: 0.239317587,
-          window_density: 2,
-          label: "ALGM0041087"
-        },
-        {
-          x: 1,
-          y: 0.725042514,
-          window_density: 3,
-          label: "ALGM0041195"
-        }
-      ],
-      [
-        {
-          x: 0,
-          y: 0.309567607,
-          window_density: 1,
-          label: "ALGD0048711"
-        },
-        {
-          x: 0.33210511048469776,
-          y: 0.642991427,
-          window_density: 3,
-          label: "ALGD0048717"
-        },
-        {
-          x: 1,
-          y: 0.767942973,
-          window_density: 2,
-          label: "ALGD0048720"
-        }
-      ],
-      [
-        {
-          x: 1,
-          y: 0.496016368,
-          window_density: 2,
-          label: "ALGE0054650"
-        },
-        {
-          x: 0,
-          y: 0.603411186,
-          window_density: 1,
-          label: "ALGE0120617"
-        },
-        {
-          x: 0.4079678320439746,
-          y: 0.936400758,
-          window_density: 3,
-          label: "MARC0052480"
-        }
-      ],
-      [
-        {
-          x: 0,
-          y: 0.895233093,
-          window_density: 2,
-          label: "ALGF0100193"
-        },
-        {
-          x: 0.9921399305524038,
-          y: 0.76763015,
-          window_density: 3,
-          label: "ALGF0100242"
-        },
-        {
-          x: 1,
-          y: 0.935531363,
-          window_density: 1,
-          label: "ALGF0100245"
-        }
-      ],
-      [
-        {
-          x: 0,
-          y: 0.48895214,
-          window_density: 1,
-          label: "CAHM0000185"
-        }
-      ]
-    ],
-    chrData: [
-      [
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
-      ],
-      [
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
-        0
-      ],
-      [
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0
-      ],
-      [0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-      [2, 0],
-      [
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        0, 2
-      ],
-      [
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
-      ],
-      [
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
-      ],
-      [
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1
-      ],
-      [0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0],
-      [
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0,
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
-      ],
-      [
-        0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        1, 0, 0, 0, 0, 0, 0, 0, 0, 0
-      ],
-      [
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0
-      ],
-      [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0],
-      [
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0,
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0
-      ],
-      [
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        2
-      ],
-      [
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2
-      ],
-      [
-        0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
-      ],
-      [
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0
-      ],
-      [1]
-    ],
-    densityChrLabel: [
-      "1",
-      "2",
-      "3",
-      "4",
-      "5",
-      "6",
-      "7",
-      "8",
-      "9",
-      "10",
-      "11",
-      "12",
-      "13",
-      "14",
-      "15",
-      "16",
-      "17",
-      "18",
-      "X",
-      "Y"
-    ]
+    // data: [
+    //   [
+    //     {
+    //       x: 0,
+    //       y: 0.478489927,
+    //       window_density: 1,
+    //       label: "MARC0062973"
+    //     },
+    //     {
+    //       x: 1,
+    //       y: 0.418831439,
+    //       window_density: 0,
+    //       label: "MARC0085290"
+    //     },
+    //     {
+    //       x: 0.17531540404350154,
+    //       y: 0.39582686,
+    //       window_density: 2,
+    //       label: "MARC0085404"
+    //     }
+    //   ],
+    //   [
+    //     {
+    //       x: 0,
+    //       y: 0.917604899,
+    //       window_density: 2,
+    //       label: "ASGA0047610"
+    //     },
+    //     {
+    //       x: 0.9126520967233093,
+    //       y: 0.337612247,
+    //       window_density: 1,
+    //       label: "ASGA0047620"
+    //     },
+    //     {
+    //       x: 1,
+    //       y: 0.741864948,
+    //       window_density: 3,
+    //       label: "ASGA0047625"
+    //     }
+    //   ],
+    //   [
+    //     {
+    //       x: 0,
+    //       y: 0.810830484,
+    //       window_density: 1,
+    //       label: "ALGJ0062468"
+    //     },
+    //     {
+    //       x: 0.6869434301595841,
+    //       y: 0.952940486,
+    //       window_density: 3,
+    //       label: "ALGL0064149"
+    //     },
+    //     {
+    //       x: 1,
+    //       y: 0.942396567,
+    //       window_density: 4,
+    //       label: "ALGL0102004"
+    //     }
+    //   ],
+    //   [
+    //     {
+    //       x: 1,
+    //       y: 0.204757366,
+    //       window_density: 3,
+    //       label: "MARC0046077"
+    //     },
+    //     {
+    //       x: 0,
+    //       y: 0.611935512,
+    //       window_density: 2,
+    //       label: "MARC0046612"
+    //     },
+    //     {
+    //       x: 0.19346632378787182,
+    //       y: 0.771049756,
+    //       window_density: 1,
+    //       label: "MARC0048336"
+    //     }
+    //   ],
+    //   [
+    //     {
+    //       x: 0,
+    //       y: 0.544825345,
+    //       window_density: 4,
+    //       label: "ALGD0067341"
+    //     },
+    //     {
+    //       x: 0.10358813050383195,
+    //       y: 0.716621218,
+    //       window_density: 1,
+    //       label: "ALGD0067348"
+    //     },
+    //     {
+    //       x: 1,
+    //       y: 0.28152858,
+    //       window_density: 2,
+    //       label: "ALGD0067468"
+    //     }
+    //   ],
+    //   [
+    //     {
+    //       x: 0,
+    //       y: 0.989092561,
+    //       window_density: 3,
+    //       label: "INRA0048453"
+    //     },
+    //     {
+    //       x: 0.07606015801622563,
+    //       y: 0.915283848,
+    //       window_density: 2,
+    //       label: "INRA0048454"
+    //     },
+    //     {
+    //       x: 1,
+    //       y: 0.153902692,
+    //       window_density: 1,
+    //       label: "INRA0048518"
+    //     }
+    //   ],
+    //   [
+    //     {
+    //       x: 0,
+    //       y: 0.751012562,
+    //       window_density: 1,
+    //       label: "ALGA0088352"
+    //     },
+    //     {
+    //       x: 1,
+    //       y: 0.751924616,
+    //       window_density: 2,
+    //       label: "ALGL0106798"
+    //     },
+    //     {
+    //       x: 0.34209320366640716,
+    //       y: 0.541300166,
+    //       window_density: 3,
+    //       label: "ALGL0107031"
+    //     }
+    //   ],
+    //   [
+    //     {
+    //       x: 0,
+    //       y: 0.403118389,
+    //       window_density: 2,
+    //       label: "ALGK0091441"
+    //     },
+    //     {
+    //       x: 0.6900488875840853,
+    //       y: 0.776577567,
+    //       window_density: 1,
+    //       label: "ALGK0091448"
+    //     },
+    //     {
+    //       x: 1,
+    //       y: 0.857893353,
+    //       window_density: 3,
+    //       label: "ALGK0091453"
+    //     }
+    //   ],
+    //   [
+    //     {
+    //       x: 0,
+    //       y: 0.528853377,
+    //       window_density: 2,
+    //       label: "ALGE0094902"
+    //     },
+    //     {
+    //       x: 0.9420254141451189,
+    //       y: 0.256035042,
+    //       window_density: 3,
+    //       label: "ALGE0094916"
+    //     },
+    //     {
+    //       x: 1,
+    //       y: 0.280296961,
+    //       window_density: 1,
+    //       label: "ALGE0094920"
+    //     }
+    //   ],
+    //   [
+    //     {
+    //       x: 0,
+    //       y: 0.042056724,
+    //       window_density: 3,
+    //       label: "ALGE0097188"
+    //     },
+    //     {
+    //       x: 0.9816309594209165,
+    //       y: 0.951087453,
+    //       window_density: 1,
+    //       label: "ALGE0097680"
+    //     },
+    //     {
+    //       x: 1,
+    //       y: 0.747699387,
+    //       window_density: 2,
+    //       label: "ALGE0097687"
+    //     }
+    //   ],
+    //   [
+    //     {
+    //       x: 1,
+    //       y: 0.811050027,
+    //       window_density: 3,
+    //       label: "ALGA0111707"
+    //     },
+    //     {
+    //       x: 0.26654745411815955,
+    //       y: 0.500259633,
+    //       window_density: 2,
+    //       label: "ALGE0120895"
+    //     },
+    //     {
+    //       x: 0,
+    //       y: 0.436004409,
+    //       window_density: 1,
+    //       label: "MARC0028061"
+    //     }
+    //   ],
+    //   [
+    //     {
+    //       x: 1,
+    //       y: 0.849952803,
+    //       window_density: 4,
+    //       label: "MARC0042755"
+    //     },
+    //     {
+    //       x: 0,
+    //       y: 0.814023503,
+    //       window_density: 3,
+    //       label: "MARC0051705"
+    //     },
+    //     {
+    //       x: 0.655700320758448,
+    //       y: 0.680299175,
+    //       window_density: 2,
+    //       label: "MARC0053267"
+    //     }
+    //   ],
+    //   [
+    //     {
+    //       x: 0,
+    //       y: 0.336217456,
+    //       window_density: 4,
+    //       label: "ALGD0026402"
+    //     },
+    //     {
+    //       x: 0.01962713384799213,
+    //       y: 0.566386878,
+    //       window_density: 2,
+    //       label: "ALGD0026433"
+    //     },
+    //     {
+    //       x: 1,
+    //       y: 0.333408494,
+    //       window_density: 1,
+    //       label: "ALGD0027408"
+    //     }
+    //   ],
+    //   [
+    //     {
+    //       x: 0,
+    //       y: 0.136471819,
+    //       window_density: 4,
+    //       label: "ALGK0030689"
+    //     },
+    //     {
+    //       x: 0.06724417899141097,
+    //       y: 0.40788871,
+    //       window_density: 1,
+    //       label: "ALGK0030722"
+    //     },
+    //     {
+    //       x: 1,
+    //       y: 0.074448475,
+    //       window_density: 2,
+    //       label: "ALGK0031314"
+    //     }
+    //   ],
+    //   [
+    //     {
+    //       x: 0,
+    //       y: 0.908530166,
+    //       window_density: 4,
+    //       label: "ALGF0036452"
+    //     },
+    //     {
+    //       x: 1,
+    //       y: 0.948128829,
+    //       window_density: 1,
+    //       label: "ALGI0113744"
+    //     },
+    //     {
+    //       x: 0.1549280118307415,
+    //       y: 0.909302688,
+    //       window_density: 3,
+    //       label: "ALGM0037838"
+    //     }
+    //   ],
+    //   [
+    //     {
+    //       x: 0,
+    //       y: 0.443523157,
+    //       window_density: 1,
+    //       label: "ALGM0041077"
+    //     },
+    //     {
+    //       x: 0.06282124306657445,
+    //       y: 0.239317587,
+    //       window_density: 2,
+    //       label: "ALGM0041087"
+    //     },
+    //     {
+    //       x: 1,
+    //       y: 0.725042514,
+    //       window_density: 3,
+    //       label: "ALGM0041195"
+    //     }
+    //   ],
+    //   [
+    //     {
+    //       x: 0,
+    //       y: 0.309567607,
+    //       window_density: 1,
+    //       label: "ALGD0048711"
+    //     },
+    //     {
+    //       x: 0.33210511048469776,
+    //       y: 0.642991427,
+    //       window_density: 3,
+    //       label: "ALGD0048717"
+    //     },
+    //     {
+    //       x: 1,
+    //       y: 0.767942973,
+    //       window_density: 2,
+    //       label: "ALGD0048720"
+    //     }
+    //   ],
+    //   [
+    //     {
+    //       x: 1,
+    //       y: 0.496016368,
+    //       window_density: 2,
+    //       label: "ALGE0054650"
+    //     },
+    //     {
+    //       x: 0,
+    //       y: 0.603411186,
+    //       window_density: 1,
+    //       label: "ALGE0120617"
+    //     },
+    //     {
+    //       x: 0.4079678320439746,
+    //       y: 0.936400758,
+    //       window_density: 3,
+    //       label: "MARC0052480"
+    //     }
+    //   ],
+    //   [
+    //     {
+    //       x: 0,
+    //       y: 0.895233093,
+    //       window_density: 2,
+    //       label: "ALGF0100193"
+    //     },
+    //     {
+    //       x: 0.9921399305524038,
+    //       y: 0.76763015,
+    //       window_density: 3,
+    //       label: "ALGF0100242"
+    //     },
+    //     {
+    //       x: 1,
+    //       y: 0.935531363,
+    //       window_density: 1,
+    //       label: "ALGF0100245"
+    //     }
+    //   ],
+    //   [
+    //     {
+    //       x: 0,
+    //       y: 0.48895214,
+    //       window_density: 1,
+    //       label: "CAHM0000185"
+    //     }
+    //   ]
+    // ],
+    // chrData: [
+    //   [
+    //     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    //     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    //     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    //     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    //     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    //     0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    //     0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    //     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    //     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    //     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    //   ],
+    //   [
+    //     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
+    //     0
+    //   ],
+    //   [
+    //     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    //     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0,
+    //     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0
+    //   ],
+    //   [0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    //   [2, 0],
+    //   [
+    //     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    //     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    //     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    //     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    //     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    //     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    //     0, 2
+    //   ],
+    //   [
+    //     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    //     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    //     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    //     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
+    //     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
+    //     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    //     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    //   ],
+    //   [
+    //     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    //     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    //   ],
+    //   [
+    //     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    //     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1
+    //   ],
+    //   [0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0],
+    //   [
+    //     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    //     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0,
+    //     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
+    //     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    //     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    //     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    //   ],
+    //   [
+    //     0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    //     1, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    //   ],
+    //   [
+    //     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    //     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    //     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    //     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    //     0, 0, 0
+    //   ],
+    //   [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0],
+    //   [
+    //     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    //     0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0,
+    //     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    //     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    //     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    //     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    //     0, 0, 0, 0, 0
+    //   ],
+    //   [
+    //     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    //     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    //     2
+    //   ],
+    //   [
+    //     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    //     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2
+    //   ],
+    //   [
+    //     0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    //     0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    //     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    //   ],
+    //   [
+    //     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    //     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    //     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0
+    //   ],
+    //   [1]
+    // ],
+    // densityChrLabel: [
+    //   "1",
+    //   "2",
+    //   "3",
+    //   "4",
+    //   "5",
+    //   "6",
+    //   "7",
+    //   "8",
+    //   "9",
+    //   "10",
+    //   "11",
+    //   "12",
+    //   "13",
+    //   "14",
+    //   "15",
+    //   "16",
+    //   "17",
+    //   "18",
+    //   "X",
+    //   "Y"
+    // ]
   };
   options = {
     ...defaultOptions,
@@ -741,22 +744,22 @@ function manhattanRender(options = {}, callback = () => {}) {
     let highlightList = [];
     let thresholdList = options.thresholdList;
 
-    let tmpThresholdValue = 0;
-    const tmpPValueYMax = Math.ceil(options.pValueYMax * 1.1);
-    if (thresholdList.length) {
-      thresholdList.sort((a, b) => {
-        return a - b;
-      });
-      tmpThresholdValue = thresholdList[thresholdList.length - 1];
-      if (tmpThresholdValue > tmpPValueYMax) {
-        // if (thresholdList[thresholdList.length - 1] > options.pValueYMax) {
-        options.pValueYMax = Number(tmpThresholdValue);
-      }
+    // let tmpThresholdValue = 0;
+    // const tmpPValueYMax = Math.ceil(options.pValueYMax * 1.1);
+    // if (thresholdList.length) {
+    //   thresholdList.sort((a, b) => {
+    //     return a - b;
+    //   });
+    //   // tmpThresholdValue = thresholdList[thresholdList.length - 1];
+    //   // if (tmpThresholdValue > tmpPValueYMax) {
+    //   if (thresholdList[thresholdList.length - 1] > options.pValueYMax) {
+    //     options.pValueYMax = Number(tmpThresholdValue);
+    //   }
 
-      if (thresholdList[0] < options.pValueYMin) {
-        options.pValueYMin = Number(thresholdList[0]);
-      }
-    }
+    //   if (thresholdList[0] < options.pValueYMin) {
+    //     options.pValueYMin = Number(thresholdList[0]);
+    //   }
+    // }
 
     const maxR = 10;
     const snpHeight = 28;
@@ -802,12 +805,18 @@ function manhattanRender(options = {}, callback = () => {}) {
     const yLabelList = [];
     const yLabelStyleList = [];
     const yLabelDivide = 4;
+    // const pValueYMaxCeil =
+    //   tmpPValueYMax > tmpThresholdValue
+    //     ? tmpPValueYMax
+    //     : Math.ceil(tmpThresholdValue);
+    const pValueYMax = Number(options.pValueYMax);
+    const pValueYMin = Number(options.pValueYMin);
+    const tmpPValue = Math.abs(pValueYMax * 0.05);
     const pValueYMaxCeil =
-      tmpPValueYMax > tmpThresholdValue
-        ? tmpPValueYMax
-        : Math.ceil(tmpThresholdValue);
-    const pValueYMinFloor =
-      options.pValueYMin > 0 ? 0 : Math.floor(options.pValueYMin);
+      pValueYMax + tmpPValue > 0
+        ? Math.ceil(pValueYMax + tmpPValue)
+        : Math.ceil(tmpPValue);
+    const pValueYMinFloor = pValueYMin >= 0 ? 0 : Math.floor(pValueYMin);
 
     const yLabelStep = (pValueYMaxCeil - pValueYMinFloor) / (yLabelDivide - 1);
 
@@ -1275,7 +1284,6 @@ function manhattanRender(options = {}, callback = () => {}) {
         if (options.is_highlight_label) {
           ctx.beginPath();
           ctx.strokeStyle = "#000";
-          // ctx.globalCompositeOperation = "source-over";
           ctx.moveTo(item.circleX, item.circleY);
           ctx.lineTo(item.x * options.width, item.y * options.height);
           ctx.stroke();
@@ -1380,8 +1388,10 @@ function manhattanRender(options = {}, callback = () => {}) {
               defaultX +
                 bubbleWidth -
                 (Math.ceil(currentLabel.labelW / 2) - currentLabel.dx) ||
-            e.offsetY <= defaultY + currentLabel.labelH ||
-            e.offsetY >= defaultY + bubbleHeight
+            e.offsetY <= defaultY + currentLabel.labelH - currentLabel.dy ||
+            e.offsetY >= defaultY + bubbleHeight - currentLabel.dy
+            // e.offsetY <= defaultY + currentLabel.labelH  ||
+            // e.offsetY >= defaultY + bubbleHeight
           )
             return;
 
@@ -1430,14 +1440,6 @@ function manhattanRender(options = {}, callback = () => {}) {
           options.data[currentLabel.index][currentLabel.subIndex].highlightList[
             dragElIndex
           ].y2 = currentLabel.y;
-          // options.data[currentLabel.index][currentLabel.subIndex].snpX =
-          //   locationObj.snpX;
-          // options.data[currentLabel.index][currentLabel.subIndex].snpIndex =
-          //   locationObj.snpIndex;
-          // options.data[currentLabel.index][currentLabel.subIndex].snpTime =
-          //   locationObj.snpTime;
-          // options.data[currentLabel.index][currentLabel.subIndex].y2 =
-          //   currentLabel.y;
 
           ctx.clearRect(
             defaultX,
@@ -1488,6 +1490,7 @@ function manhattanRender(options = {}, callback = () => {}) {
               .reduce((pre, next) => pre + next, 0);
           let x = defaultX + currentLabel.snpTime * perSnpSpace + snpTotalWidth;
           currentLabel.dx = e.offsetX - x;
+          currentLabel.dy = options.height * currentLabel.y - e.offsetY;
         }
       };
 
@@ -1520,22 +1523,22 @@ function manhattanRender(options = {}, callback = () => {}) {
     ctx.clearRect(0, 0, options.width, options.height);
     const thresholdList = options.thresholdList;
 
-    let tmpThresholdValue = 0;
-    const tmpPValueYMax = Math.ceil(options.pValueYMax * 1.1);
-    if (thresholdList.length) {
-      thresholdList.sort((a, b) => {
-        return a - b;
-      });
+    // let tmpThresholdValue = 0;
+    // const tmpPValueYMax = Math.ceil(options.pValueYMax * 1.1);
+    // if (thresholdList.length) {
+    //   thresholdList.sort((a, b) => {
+    //     return a - b;
+    //   });
 
-      tmpThresholdValue = thresholdList[thresholdList.length - 1];
-      if (tmpThresholdValue > tmpPValueYMax) {
-        options.pValueYMax = Number(tmpThresholdValue);
-      }
+    //   tmpThresholdValue = thresholdList[thresholdList.length - 1];
+    //   if (tmpThresholdValue > tmpPValueYMax) {
+    //     options.pValueYMax = Number(tmpThresholdValue);
+    //   }
 
-      if (thresholdList[0] < options.pValueYMin) {
-        options.pValueYMin = Number(thresholdList[0]);
-      }
-    }
+    //   if (thresholdList[0] < options.pValueYMin) {
+    //     options.pValueYMin = Number(thresholdList[0]);
+    //   }
+    // }
 
     const maxR = 10;
     const angle = 2 * Math.PI;
@@ -1558,12 +1561,21 @@ function manhattanRender(options = {}, callback = () => {}) {
     const yLabelSpace = 5;
     const yLabelDivide = 4;
     const yLabelList = [];
+    // const pValueYMaxCeil =
+    //   tmpPValueYMax > tmpThresholdValue
+    //     ? tmpPValueYMax
+    //     : Math.ceil(tmpThresholdValue);
+    // const pValueYMinFloor =
+    //   options.pValueYMin > 0 ? 0 : Math.floor(options.pValueYMin);
+    const pValueYMax = Number(options.pValueYMax);
+    const pValueYMin = Number(options.pValueYMin);
+    const tmpPValue = Math.abs(pValueYMax * 0.05);
     const pValueYMaxCeil =
-      tmpPValueYMax > tmpThresholdValue
-        ? tmpPValueYMax
-        : Math.ceil(tmpThresholdValue);
-    const pValueYMinFloor =
-      options.pValueYMin > 0 ? 0 : Math.floor(options.pValueYMin);
+      pValueYMax + tmpPValue > 0
+        ? Math.ceil(pValueYMax + tmpPValue)
+        : Math.ceil(tmpPValue);
+
+    const pValueYMinFloor = pValueYMin >= 0 ? 0 : Math.floor(pValueYMin);
 
     const yLabelStep = (pValueYMaxCeil - pValueYMinFloor) / (yLabelDivide - 1);
 

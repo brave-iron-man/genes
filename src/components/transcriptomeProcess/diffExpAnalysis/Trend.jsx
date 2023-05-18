@@ -882,6 +882,15 @@ class Trend extends Component {
     });
   };
 
+  objectOrder(obj) {
+    var newkey = Object.keys(obj).sort();
+    var newObj = {};
+    for (var i = 0; i < newkey.length; i++) {
+      newObj[newkey[i]] = obj[newkey[i]];
+    }
+    return newObj;
+  }
+
   sequence = params => {
     this.setState({
       loading: true,
@@ -893,21 +902,20 @@ class Trend extends Component {
         const table_data = res.data.res.cluster_file.show_data || [];
         const originalResponse = dataReorganization(table_data);
         const plot_data = res.data.res.json_data.broken_line;
-        let categories_other = [],
-          series_arr = [],
+        let series_arr = [],
           series_name_arr = [];
-        for (let key in plot_data) {
+
+        for (let key in this.objectOrder(plot_data)) {
           let obj = {};
           obj.name = key;
           obj.data = [];
           series_name_arr.push(key);
-          for (let keys in plot_data[key]) {
-            categories_other.push(keys);
+          for (let keys in this.objectOrder(plot_data[key])) {
             obj.data.push(plot_data[key][keys]);
           }
           series_arr.push(obj);
         }
-        let categories = [...new Set([...categories_other])];
+        let categories = res.data.res.smap;
         let themeSet = this.state.themeSet;
         themeSet.main_title = series_name_arr[0];
         let renameArr = [];
