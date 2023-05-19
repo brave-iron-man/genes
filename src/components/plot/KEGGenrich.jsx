@@ -1981,7 +1981,7 @@ class KeggEnrichmentPlot extends Component {
               columns={columns_other}
               dataSource={dataSource_modal}
               pagination={{
-                total: total,
+                total: total * pageSize,
                 current: current,
                 pageSize: pageSize,
                 size: "small",
