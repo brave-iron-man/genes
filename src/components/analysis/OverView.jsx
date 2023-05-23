@@ -30,7 +30,7 @@ export const direct_obj = {
   MI: { url: "/untargetedProcess/overview", type: "untargeted" }
 };
 
-const direct_arr = ["MD", "TR", "BS", "MI"];
+const direct_arr = ["MD", "TR", "BS"];
 
 class OverView extends Component {
   constructor(props) {
@@ -73,7 +73,6 @@ class OverView extends Component {
     });
     handleFetchGet(api_obj[type])
       .then(res => {
-        console.log(123);
         if (res.data.code === 2000) {
           if (direct_arr.indexOf(type) !== -1) {
             history.push({
