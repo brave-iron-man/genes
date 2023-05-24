@@ -1,6 +1,6 @@
 import React, { Component, memo } from "react";
 import { Collapse, Icon, message, Spin, Input, Upload, Button } from "antd";
-import $, { event } from "jquery";
+import $ from "jquery";
 
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
 import ProjectSelectComponent from "../common/plotCommon/ProjectSelectComponent";
@@ -51,10 +51,7 @@ import "../../style/manhattanPlot.less";
 
 const { Panel } = Collapse;
 
-let jspdf;
-try {
-  jspdf = require("./../../utils/jspdf.min.js");
-} catch (err) { }
+const jspdf = require("./../../utils/jspdf.min.js");
 
 const databaseName = "cloudAtlas";
 const tableName = "states";
@@ -571,14 +568,6 @@ export default class InterManhattanPlot extends Component {
     });
   };
 
-  debounce = callback => {
-    clearTimeout(timerInput);
-    timerInput = setTimeout(() => {
-      callback && callback();
-      clearTimeout(timerInput);
-    }, 500);
-  };
-
   resize = (type) => {
     clearTimeout(timerInput);
     timerInput = setTimeout(() => {
@@ -596,7 +585,7 @@ export default class InterManhattanPlot extends Component {
         this.resultPreview(value);
       }
     } else if (value) {
-      this.stateChange({
+      this.setState({
         project_id: ""
       });
     }
@@ -623,6 +612,7 @@ export default class InterManhattanPlot extends Component {
     let ctx = cv.getContext("2d");
     let img = new Image();
     img.onload = function () {
+      ctx.drawImage(img, 0, 0);
       ctx.drawImage(img, 0, 0);
       if (type === "png") {
         let a = document.createElement("a");
