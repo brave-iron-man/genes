@@ -8,14 +8,15 @@ import { history } from "../../App";
 import { getLocalStorage } from "@util/commonMethod";
 import "../../style/overView";
 
-const list_name = ["微生物", "转录组", "BSA", "单细胞", "宏基因"];
-const list_key = ["MD", "TR", "BS", "SC", "MG"];
+const list_name = ["微生物", "转录组", "BSA", "单细胞", "宏基因", "非靶向代谢"];
+const list_key = ["MD", "TR", "BS", "SC", "MG", "MI"];
 const api_obj = {
   MD: api.analysis_demo,
   TR: TR_api.trans_demo,
   BS: BSA_api.bsa_demo,
   SC: api.scb,
-  MG: "index/metagenome/mg_demo/"
+  MG: "index/metagenome/mg_demo/",
+  MI: "index/untargeted/untargeted_demo"
 };
 export const direct_obj = {
   MD: { url: "/analysisProcess/projectOverview", type: "inner" },
@@ -25,7 +26,8 @@ export const direct_obj = {
   },
   BS: { url: "/bsaAnalysisProcess/bsaAnalysisOverview", type: "bsaAnalysis" },
   SC: { url: "/scbrowser" },
-  MG: { url: "/metagenomeProcess/overview", type: "metagenome" }
+  MG: { url: "/metagenomeProcess/overview", type: "metagenome" },
+  MI: { url: "/untargetedProcess/overview", type: "untargeted" }
 };
 
 const direct_arr = ["MD", "TR", "BS"];
@@ -86,14 +88,27 @@ class OverView extends Component {
                 visible: false
               },
               () => {
-                window.open(
-                  `${direct_obj[type].url}?project_id=${res.data.project_id}${
-                    direct_obj[type].type !== undefined
-                      ? `&type=${direct_obj[type].type}`
-                      : ""
-                  }`,
-                  "_blank"
-                );
+                if (type == "MI") {
+                  window.open(
+                    `${
+                      direct_obj[type].url
+                    }?project_id=${"MI202304071752ABCDE"}${
+                      direct_obj[type].type !== undefined
+                        ? `&type=${direct_obj[type].type}`
+                        : ""
+                    }`,
+                    "_blank"
+                  );
+                } else {
+                  window.open(
+                    `${direct_obj[type].url}?project_id=${res.data.project_id}${
+                      direct_obj[type].type !== undefined
+                        ? `&type=${direct_obj[type].type}`
+                        : ""
+                    }`,
+                    "_blank"
+                  );
+                }
               }
             );
           }
