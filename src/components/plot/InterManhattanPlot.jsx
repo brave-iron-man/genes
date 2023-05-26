@@ -201,7 +201,7 @@ const getThreshold = (min, max) => {
   const maxValueZoomOut = 0.2 * maxValue;
   const minValue = Number(min);
   const minValueZoomIn = 1.2 * minValue;
-  const thresholdMin =
+  const thresholdMax =
     max >= 0
       ? max === 0
         ? 0.1
@@ -211,7 +211,7 @@ const getThreshold = (min, max) => {
       : maxValueZoomOut < 0.1
         ? 0.1
         : Number(Math.abs(maxValueZoomOut).toFixed(2));
-  const thresholdMax =
+  const thresholdMin =
     min >= 0 ? 0 : Math.abs(minValueZoomIn) < 0.1 ? -0.1 : Number(minValueZoomIn.toFixed(2));
   return {
     thresholdMin,
@@ -729,6 +729,9 @@ export default class InterManhattanPlot extends Component {
   selectChange = (value, key, name) => {
     let state = this.state;
     if (key === "threshold") {
+      console.log(thresholdRe.test(value))
+      console.log(state.thresholdMin)
+      console.log(state.thresholdMax)
       if (value && (!thresholdRe.test(value) || !(value > state.thresholdMin && value < state.thresholdMax))) return;
     } else if (key === "highlight_textarea") {
       let arr = value.split("\n").filter(item => item);
@@ -876,8 +879,12 @@ export default class InterManhattanPlot extends Component {
 
   // 删除数据
   deleteIndexDBData = () => {
-    this.db.transaction([tableName], "readwrite").objectStore(tableName).delete(primaryKey);
-    this.db.close();
+    try {
+      this.db.transaction([tableName], "readwrite").objectStore(tableName).delete(primaryKey);
+      this.db.close();
+    } catch (err) {
+      console.log(err)
+    }
   };
 
   render() {
