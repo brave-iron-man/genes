@@ -806,7 +806,7 @@ export default class InterManhattanPlot extends Component {
 
   // 使用indexDB
   useIndexDB = () => {
-    const request = indexedDB.open(databaseName);
+    const request = window.indexedDB.open(databaseName);
     request.onerror = function (e) {
       console.log(e);
     };
@@ -876,11 +876,10 @@ export default class InterManhattanPlot extends Component {
 
   // 删除数据
   deleteIndexDBData = () => {
-    try {
+    if (this.db) {
       this.db.transaction([tableName], "readwrite").objectStore(tableName).delete(primaryKey);
       this.db.close();
-    } catch (err) {
-      console.log(err)
+      this.db = null;
     }
   };
 
