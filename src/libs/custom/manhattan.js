@@ -809,17 +809,40 @@ function manhattanRender(options = {}, callback = () => {}) {
     //   tmpPValueYMax > tmpThresholdValue
     //     ? tmpPValueYMax
     //     : Math.ceil(tmpThresholdValue);
+    // const pValueYMax = Number(options.pValueYMax);
+    // const pValueYMin = Number(options.pValueYMin);
+    // const tmpPValue = Math.abs(pValueYMax * 0.05);
+
+    // const pValueYMaxCeil =
+    //   pValueYMax + tmpPValue > 0
+    //     ? Math.ceil(pValueYMax + tmpPValue)
+    //     : Math.ceil(tmpPValue);
+    // const pValueYMinFloor = pValueYMin >= 0 ? 0 : Math.floor(pValueYMin);
+
     const pValueYMax = Number(options.pValueYMax);
+    const pValueYMaxZoomIn = 1.2 * pValueYMax;
+    const pValueYMaxZoomOut = 0.2 * pValueYMax;
     const pValueYMin = Number(options.pValueYMin);
-    const tmpPValue = Math.abs(pValueYMax * 0.05);
+    const pValueYMinZoomIn = 1.2 * pValueYMin;
     const pValueYMaxCeil =
-      pValueYMax + tmpPValue > 0
-        ? Math.ceil(pValueYMax + tmpPValue)
-        : Math.ceil(tmpPValue);
-    const pValueYMinFloor = pValueYMin >= 0 ? 0 : Math.floor(pValueYMin);
+      pValueYMax >= 0
+        ? pValueYMax === 0
+          ? 0.1
+          : pValueYMaxZoomIn < 0.1
+          ? 0.1
+          : Number(pValueYMaxZoomIn.toFixed(2))
+        : pValueYMaxZoomOut < 0.1
+        ? 0.1
+        : Number(Math.abs(pValueYMaxZoomOut).toFixed(2));
+
+    const pValueYMinFloor =
+      pValueYMin >= 0
+        ? 0
+        : Math.abs(pValueYMinZoomIn) < 0.1
+        ? -0.1
+        : Number(pValueYMinZoomIn.toFixed(2));
 
     const yLabelStep = (pValueYMaxCeil - pValueYMinFloor) / (yLabelDivide - 1);
-
     const yLabelFont = options.y_label_size + "px " + options.y_label_font;
     for (let i = 0; i < yLabelDivide; i++) {
       let value = pValueYMinFloor + i * yLabelStep;
@@ -1567,15 +1590,36 @@ function manhattanRender(options = {}, callback = () => {}) {
     //     : Math.ceil(tmpThresholdValue);
     // const pValueYMinFloor =
     //   options.pValueYMin > 0 ? 0 : Math.floor(options.pValueYMin);
-    const pValueYMax = Number(options.pValueYMax);
-    const pValueYMin = Number(options.pValueYMin);
-    const tmpPValue = Math.abs(pValueYMax * 0.05);
-    const pValueYMaxCeil =
-      pValueYMax + tmpPValue > 0
-        ? Math.ceil(pValueYMax + tmpPValue)
-        : Math.ceil(tmpPValue);
+    // const pValueYMax = Number(options.pValueYMax);
+    // const pValueYMin = Number(options.pValueYMin);
+    // const tmpPValue = Math.abs(pValueYMax * 0.05);
+    // const pValueYMaxCeil =
+    //   pValueYMax + tmpPValue > 0
+    //     ? Math.ceil(pValueYMax + tmpPValue)
+    //     : Math.ceil(tmpPValue);
 
-    const pValueYMinFloor = pValueYMin >= 0 ? 0 : Math.floor(pValueYMin);
+    // const pValueYMinFloor = pValueYMin >= 0 ? 0 : Math.floor(pValueYMin);
+    const pValueYMax = Number(options.pValueYMax);
+    const pValueYMaxZoomIn = 1.2 * pValueYMax;
+    const pValueYMaxZoomOut = 0.2 * pValueYMax;
+    const pValueYMin = Number(options.pValueYMin);
+    const pValueYMinZoomIn = 1.2 * pValueYMin;
+    const pValueYMaxCeil =
+      pValueYMax >= 0
+        ? pValueYMax === 0
+          ? 0.1
+          : pValueYMaxZoomIn < 0.1
+          ? 0.1
+          : Number(pValueYMaxZoomIn.toFixed(2))
+        : pValueYMaxZoomOut < 0.1
+        ? 0.1
+        : Number(Math.abs(pValueYMaxZoomOut).toFixed(2));
+    const pValueYMinFloor =
+      pValueYMin >= 0
+        ? 0
+        : Math.abs(pValueYMinZoomIn) < 0.1
+        ? -0.1
+        : Number(pValueYMinZoomIn.toFixed(2));
 
     const yLabelStep = (pValueYMaxCeil - pValueYMinFloor) / (yLabelDivide - 1);
 

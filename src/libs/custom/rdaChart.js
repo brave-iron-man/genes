@@ -1314,7 +1314,7 @@ const rdaChart = (options = {}) => {
     factor_text_font = "Arial",
     factor_text_size = 12,
     factor_text_color = "#6969f1",
-    factorList = [
+    factors = [
       {
         label: "E4E6",
         checked: true,
@@ -1346,8 +1346,6 @@ const rdaChart = (options = {}) => {
         y: 30
       }
     ],
-    factorCheckedAll = true,
-    factorIndeterminate = false,
 
     main_title = "aaaaa",
     main_title_color = "#000",
@@ -2141,7 +2139,7 @@ const rdaChart = (options = {}) => {
     .append("g")
     .attr("class", "svg-factor-line")
     .selectAll("line")
-    .data(factorList)
+    .data(factors)
     .enter()
     .append("line")
     .attr("x1", xScale(0))
@@ -2150,15 +2148,13 @@ const rdaChart = (options = {}) => {
     .attr("y2", d => yScale(d.y))
     .attr("stroke", factor_text_color)
     .attr("marker-end", "url(#factorRow)")
-    .attr("visibility", (d, i) =>
-      factorList[i].checked ? "visible" : "hidden"
-    );
+    .attr("visibility", (d, i) => (factors[i].checked ? "visible" : "hidden"));
 
   factor
     .append("g")
     .attr("class", "svg-factor-label")
     .selectAll("text")
-    .data(factorList)
+    .data(factors)
     .enter()
     .append("text")
     .text(d => d.label)
@@ -2172,9 +2168,7 @@ const rdaChart = (options = {}) => {
     .on("mouseover", function (d, i) {
       d3.select(this).attr("cursor", "move");
     })
-    .attr("visibility", (d, i) =>
-      factorList[i].checked ? "visible" : "hidden"
-    )
+    .attr("visibility", (d, i) => (factors[i].checked ? "visible" : "hidden"))
     .on("mouseout", function (d, i) {
       d3.select(this).attr("cursor", "default");
     })

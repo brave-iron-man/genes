@@ -295,7 +295,7 @@ export default class InterRDAPlot extends Component {
       factor_text_font: "Arial",
       factor_text_size: 12,
       factor_text_color: "#6969f1",
-      factorList: [
+      factors: [
         {
           label: 'E4E6',
           checked: true,
@@ -777,12 +777,12 @@ export default class InterRDAPlot extends Component {
     } else if (key === 'factorCheckedAll') {
       state[name][key] = value;
       state.paramSet.factorIndeterminate = false;
-      state.paramSet.factorList.forEach(item => {
+      state.paramSet.factors.forEach(item => {
         item.checked = value;
       });
-    } else if (key === 'factorList') {
+    } else if (key === 'factors') {
       state[name][key][index].checked = value;
-      let currentIndex = state.paramSet.factorList.findIndex(item => item.checked);
+      let currentIndex = state.paramSet.factors.findIndex(item => item.checked);
       state.paramSet.factorCheckedAll = currentIndex === 0 ? true : false;
       state.paramSet.factorIndeterminate = currentIndex === -1 ? false : currentIndex ? true : false;
     } else {
@@ -1279,13 +1279,13 @@ export default class InterRDAPlot extends Component {
                   />
                   <CheckedGroup
                     labelName="显示因子"
-                    checkedArr={paramSet.factorList}
+                    checkedArr={paramSet.factors}
                     checkedAll={paramSet.factorCheckedAll}
                     indeterminate={paramSet.factorIndeterminate}
                     checkedWrapStyle={{ marginLeft: 40 }}
                     checkedGroupStyle={{ marginTop: 30, marginLeft: 15 }}
                     checkedAllChange={e => this.selectChange(e.target.checked, 'factorCheckedAll', 'paramSet')}
-                    checkedChange={(e, label, index) => this.selectChange(e.target.checked, 'factorList', 'paramSet', index)}
+                    checkedChange={(e, label, index) => this.selectChange(e.target.checked, 'factors', 'paramSet', index)}
                   />
                 </Panel>
                 <Panel
