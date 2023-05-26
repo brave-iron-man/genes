@@ -512,7 +512,7 @@ export default class InterManhattanPlot extends Component {
           this.setState(
             {
               ...states,
-              ...data.plot_data,
+              plot_data: data.plot_data,
               ...getThreshold(data.plot_data.pValueYMin, data.plot_data.pValueYMax),
 
               tab: 1,
@@ -729,9 +729,6 @@ export default class InterManhattanPlot extends Component {
   selectChange = (value, key, name) => {
     let state = this.state;
     if (key === "threshold") {
-      console.log(thresholdRe.test(value))
-      console.log(state.thresholdMin)
-      console.log(state.thresholdMax)
       if (value && (!thresholdRe.test(value) || !(value > state.thresholdMin && value < state.thresholdMax))) return;
     } else if (key === "highlight_textarea") {
       let arr = value.split("\n").filter(item => item);
