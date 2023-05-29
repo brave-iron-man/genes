@@ -330,6 +330,8 @@ export default class ProjectOverview extends Component {
             ? "bsaAnalysis"
             : tips === "MG"
             ? "metagenome"
+            : tips === "MI"
+            ? "untargeted"
             : type,
         project_id: type === "plot" ? val.project_id : val.analysis_project_id,
         project_state:
