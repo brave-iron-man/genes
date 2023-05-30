@@ -611,7 +611,7 @@ export default class InterRDAPlot extends Component {
       legendSet
     } = this.state;
     let grid_enabled = chartSet.chartStyleList[0].checked;
-    let center_line_enabled = chartSet.chartStyleList[1].disabled ? false : chartSet.chartStyleList[1].checked;
+    let center_line_enabled = !chartSet.chartStyleList[1].disabled;
     rdaChart({
       container: ".pc-item1-img",
       grid_enabled,

@@ -82,8 +82,85 @@ function manhattanRender(options = {}, callback = () => {}) {
     snpColor: "#e5e5e5",
     data: [],
     chrData: [],
-    densityChrLabel: []
-
+    densityChrLabel: [],
+    chrProportion: [
+      {
+        chr: "1",
+        proportion: 1
+      },
+      {
+        chr: "10",
+        proportion: 0.25758575451649873
+      },
+      {
+        chr: "11",
+        proportion: 0.2585953025026007
+      },
+      {
+        chr: "12",
+        proportion: 0.2167469068111649
+      },
+      {
+        chr: "13",
+        proportion: 0.7292614365560351
+      },
+      {
+        chr: "14",
+        proportion: 0.4582841925761573
+      },
+      {
+        chr: "15",
+        proportion: 0.5655118538824034
+      },
+      {
+        chr: "16",
+        proportion: 0.2822758269456862
+      },
+      {
+        chr: "17",
+        proportion: 0.19195340152566473
+      },
+      {
+        chr: "18",
+        proportion: 0.1835464351302723
+      },
+      {
+        chr: "2",
+        proportion: 0.5161868664471102
+      },
+      {
+        chr: "3",
+        proportion: 0.4739707444513686
+      },
+      {
+        chr: "4",
+        proportion: 0.47266374833755453
+      },
+      {
+        chr: "5",
+        proportion: 0.3499563264322539
+      },
+      {
+        chr: "6",
+        proportion: 0.5641712361692052
+      },
+      {
+        chr: "7",
+        proportion: 0.43745873978098093
+      },
+      {
+        chr: "8",
+        proportion: 0.5006976794843762
+      },
+      {
+        chr: "9",
+        proportion: 0.5068014292911712
+      },
+      {
+        chr: "X",
+        proportion: 0.42719566621136584
+      }
+    ]
     // data: [
     //   [
     //     {
@@ -778,8 +855,8 @@ function manhattanRender(options = {}, callback = () => {}) {
     const xLabelStyleList = [];
     const xLabelFont = options.x_label_size + "px " + options.x_label_font;
 
-    options.densityChrLabel.forEach(item => {
-      xLabelStyleList.push(getCanvasFontArr(item, xLabelFont));
+    options.chrProportion.forEach(item => {
+      xLabelStyleList.push(getCanvasFontArr(item.chr, xLabelFont));
     });
 
     const xLabelWidth = Math.max.apply(
@@ -805,6 +882,8 @@ function manhattanRender(options = {}, callback = () => {}) {
     const yLabelList = [];
     const yLabelStyleList = [];
     const yLabelDivide = 4;
+    let pValueYMaxCeil = 0;
+    let pValueYMinFloor = 0;
     // const pValueYMaxCeil =
     //   tmpPValueYMax > tmpThresholdValue
     //     ? tmpPValueYMax
@@ -824,23 +903,31 @@ function manhattanRender(options = {}, callback = () => {}) {
     const pValueYMaxZoomOut = 0.2 * pValueYMax;
     const pValueYMin = Number(options.pValueYMin);
     const pValueYMinZoomIn = 1.2 * pValueYMin;
-    const pValueYMaxCeil =
-      pValueYMax >= 0
-        ? pValueYMax === 0
+    if (options.isLog10) {
+      pValueYMinFloor = pValueYMin >= 0 ? 0 : Math.floor(pValueYMin);
+      pValueYMaxCeil =
+        pValueYMax * 1.05 > 0
+          ? Math.ceil(pValueYMax * 1.05)
+          : Math.ceil(pValueYMax * 0.05);
+    } else {
+      pValueYMaxCeil =
+        pValueYMax >= 0
+          ? pValueYMax === 0
+            ? 0.1
+            : pValueYMaxZoomIn < 0.1
+            ? 0.1
+            : Number(pValueYMaxZoomIn.toFixed(2))
+          : pValueYMaxZoomOut < 0.1
           ? 0.1
-          : pValueYMaxZoomIn < 0.1
-          ? 0.1
-          : Number(pValueYMaxZoomIn.toFixed(2))
-        : pValueYMaxZoomOut < 0.1
-        ? 0.1
-        : Number(Math.abs(pValueYMaxZoomOut).toFixed(2));
+          : Number(Math.abs(pValueYMaxZoomOut).toFixed(2));
 
-    const pValueYMinFloor =
-      pValueYMin >= 0
-        ? 0
-        : Math.abs(pValueYMinZoomIn) < 0.1
-        ? -0.1
-        : Number(pValueYMinZoomIn.toFixed(2));
+      pValueYMinFloor =
+        pValueYMin >= 0
+          ? 0
+          : Math.abs(pValueYMinZoomIn) < 0.1
+          ? -0.1
+          : Number(pValueYMinZoomIn.toFixed(2));
+    }
 
     const yLabelStep = (pValueYMaxCeil - pValueYMinFloor) / (yLabelDivide - 1);
     const yLabelFont = options.y_label_size + "px " + options.y_label_font;
@@ -923,16 +1010,25 @@ function manhattanRender(options = {}, callback = () => {}) {
       xTitleTotalHeight;
 
     const perSnpWidthList = [];
-    const bubbleTotal = options.data.reduce((total, item) => {
-      return total + item.length;
-    }, 0);
-
     const snpSpaceTotal = perSnpSpace * options.data.length;
     const realBubbleWidth = bubbleWidth - snpSpaceTotal;
-    options.data.forEach(item => {
-      let snpWidth = realBubbleWidth * (item.length / bubbleTotal);
+    const proportionTotal = options.chrProportion.reduce((total, item) => {
+      return total + item.proportion;
+    }, 0);
+    options.chrProportion.forEach(item => {
+      let snpWidth = (realBubbleWidth * item.proportion) / proportionTotal;
       perSnpWidthList.push(snpWidth);
     });
+    // const bubbleTotal = options.data.reduce((total, item) => {
+    //   return total + item.length;
+    // }, 0);
+
+    // const snpSpaceTotal = perSnpSpace * options.data.length;
+    // const realBubbleWidth = bubbleWidth - snpSpaceTotal;
+    // options.data.forEach(item => {
+    //   let snpWidth = realBubbleWidth * (item.length / bubbleTotal);
+    //   perSnpWidthList.push(snpWidth);
+    // });
 
     function titleDraw() {
       if (!options.main_title) return;
@@ -1032,7 +1128,7 @@ function manhattanRender(options = {}, callback = () => {}) {
         ? -(xLabelHeight + Number(options.x_label_size)) / 2.5
         : 0;
 
-      options.densityChrLabel.forEach((item, i) => {
+      options.chrProportion.forEach((item, i) => {
         tickX += perSnpSpace;
         if (i) {
           tickX += perSnpWidthList[i - 1] / 2 + perSnpWidthList[i] / 2;
@@ -1066,7 +1162,7 @@ function manhattanRender(options = {}, callback = () => {}) {
         }
         ctx.font = xLabelFont;
         ctx.fillStyle = options.x_label_color;
-        ctx.fillText(item, xLabelX, 0);
+        ctx.fillText(item.chr, xLabelX, 0);
         ctx.restore();
       });
 
@@ -1108,7 +1204,7 @@ function manhattanRender(options = {}, callback = () => {}) {
 
       ctx.save();
       options.data.forEach((item, i) => {
-        item.sort((a, b) => a.y - b.y);
+        // item.sort((a, b) => a.y - b.y);
         let color = options.colors[i % options.colors.length];
         snpStep += i ? perSnpWidthList[i - 1] : 0;
 
@@ -1119,7 +1215,8 @@ function manhattanRender(options = {}, callback = () => {}) {
           ctx.fillRect(
             lineX,
             lineY,
-            perSnpWidthList[i] * xMaxPositionList[i],
+            perSnpWidthList[i],
+            // perSnpWidthList[i] * xMaxPositionList[i],
             snpHeight
           );
           ctx.fill();
@@ -1146,11 +1243,11 @@ function manhattanRender(options = {}, callback = () => {}) {
               tmpHighlightList.push(value);
             }
           });
-
+          let minThreshold = Math.min(...thresholdList);
           if (
             options.is_signal &&
             thresholdList.length &&
-            subItem.y >= thresholdList[0]
+            subItem.y >= minThreshold
           ) {
             tmpThresholdList.push({
               x: circleX,
@@ -1219,7 +1316,7 @@ function manhattanRender(options = {}, callback = () => {}) {
                     ? "alphabetic"
                     : "top";
                 locationObj = getLabelLocation(
-                  options.densityChrLabel,
+                  options.chrProportion,
                   perSnpWidthList,
                   perSnpSpace,
                   x2 - x
@@ -1438,7 +1535,7 @@ function manhattanRender(options = {}, callback = () => {}) {
             tmpLX;
 
           let locationObj = getLabelLocation(
-            options.densityChrLabel,
+            options.chrProportion,
             perSnpWidthList,
             perSnpSpace,
             x - defaultX
@@ -1574,8 +1671,8 @@ function manhattanRender(options = {}, callback = () => {}) {
     const xLabelStyleList = [];
     const xLabelFont = options.x_label_size + "px " + options.x_label_font;
 
-    options.densityChrLabel.forEach(item => {
-      xLabelStyleList.push(getCanvasFontArr(item, xLabelFont));
+    options.chrProportion.forEach(item => {
+      xLabelStyleList.push(getCanvasFontArr(item.chr, xLabelFont));
     });
 
     const xLabelHeight = xLabelStyleList[0].height;
@@ -1604,22 +1701,49 @@ function manhattanRender(options = {}, callback = () => {}) {
     const pValueYMaxZoomOut = 0.2 * pValueYMax;
     const pValueYMin = Number(options.pValueYMin);
     const pValueYMinZoomIn = 1.2 * pValueYMin;
-    const pValueYMaxCeil =
-      pValueYMax >= 0
-        ? pValueYMax === 0
+    let pValueYMaxCeil = 0;
+    let pValueYMinFloor = 0;
+    if (options.isLog10) {
+      pValueYMinFloor = pValueYMin >= 0 ? 0 : Math.floor(pValueYMin);
+      pValueYMaxCeil =
+        pValueYMax * 1.05 > 0
+          ? Math.ceil(pValueYMax * 1.05)
+          : Math.ceil(pValueYMax * 0.05);
+    } else {
+      pValueYMaxCeil =
+        pValueYMax >= 0
+          ? pValueYMax === 0
+            ? 0.1
+            : pValueYMaxZoomIn < 0.1
+            ? 0.1
+            : Number(pValueYMaxZoomIn.toFixed(2))
+          : pValueYMaxZoomOut < 0.1
           ? 0.1
-          : pValueYMaxZoomIn < 0.1
-          ? 0.1
-          : Number(pValueYMaxZoomIn.toFixed(2))
-        : pValueYMaxZoomOut < 0.1
-        ? 0.1
-        : Number(Math.abs(pValueYMaxZoomOut).toFixed(2));
-    const pValueYMinFloor =
-      pValueYMin >= 0
-        ? 0
-        : Math.abs(pValueYMinZoomIn) < 0.1
-        ? -0.1
-        : Number(pValueYMinZoomIn.toFixed(2));
+          : Number(Math.abs(pValueYMaxZoomOut).toFixed(2));
+
+      pValueYMinFloor =
+        pValueYMin >= 0
+          ? 0
+          : Math.abs(pValueYMinZoomIn) < 0.1
+          ? -0.1
+          : Number(pValueYMinZoomIn.toFixed(2));
+    }
+    // const pValueYMaxCeil =
+    //   pValueYMax >= 0
+    //     ? pValueYMax === 0
+    //       ? 0.1
+    //       : pValueYMaxZoomIn < 0.1
+    //       ? 0.1
+    //       : Number(pValueYMaxZoomIn.toFixed(2))
+    //     : pValueYMaxZoomOut < 0.1
+    //     ? 0.1
+    //     : Number(Math.abs(pValueYMaxZoomOut).toFixed(2));
+    // const pValueYMinFloor =
+    //   pValueYMin >= 0
+    //     ? 0
+    //     : Math.abs(pValueYMinZoomIn) < 0.1
+    //     ? -0.1
+    //     : Number(pValueYMinZoomIn.toFixed(2));
 
     const yLabelStep = (pValueYMaxCeil - pValueYMinFloor) / (yLabelDivide - 1);
 
@@ -1685,10 +1809,13 @@ function manhattanRender(options = {}, callback = () => {}) {
 
     const snpAngleSpace = Math.PI / 36;
     const snpAngleTotal =
-      2 * Math.PI - (Math.PI * options.densityChrLabel.length) / 36;
+      2 * Math.PI - (Math.PI * options.chrProportion.length) / 36;
 
-    const bubbleTotal = options.data.reduce((total, item) => {
-      return total + item.length;
+    // const bubbleTotal = options.data.reduce((total, item) => {
+    //   return total + item.length;
+    // }, 0);
+    const proportionTotal = options.chrProportion.reduce((total, item) => {
+      return total + item.proportion;
     }, 0);
 
     let linearColors = getLinearColors(
@@ -1775,11 +1902,19 @@ function manhattanRender(options = {}, callback = () => {}) {
       let xLabelAngle = 0;
       const tmpHighlightList = [];
       const tmpThresholdList = [];
+
       options.data.forEach((item, i) => {
-        let currentSnpAngle = (snpAngleTotal * item.length) / bubbleTotal;
+        let currentSnpAngle =
+          (snpAngleTotal * options.chrProportion[i].proportion) /
+          proportionTotal;
         let preSnpAngle = i
-          ? (snpAngleTotal * options.data[i - 1].length) / bubbleTotal
+          ? (snpAngleTotal * options.chrProportion[i - 1].proportion) /
+            proportionTotal
           : 0;
+        // let currentSnpAngle = (snpAngleTotal * item.length) / bubbleTotal;
+        // let preSnpAngle = i
+        //   ? (snpAngleTotal * options.data[i - 1].length) / bubbleTotal
+        //   : 0;
         stepAngle +=
           snpAngleSpace / 2 + (i ? snpAngleSpace / 2 : 0) + preSnpAngle;
 
@@ -1797,7 +1932,8 @@ function manhattanRender(options = {}, callback = () => {}) {
             0,
             densityInnerR + 1 + (densityWidth - 1) / 2,
             0,
-            currentSnpAngle * xMaxPositionList[i]
+            currentSnpAngle
+            // currentSnpAngle * xMaxPositionList[i]
           );
           ctx.stroke();
           ctx.restore();
@@ -1834,6 +1970,8 @@ function manhattanRender(options = {}, callback = () => {}) {
             }
           });
 
+          let minThreshold = Math.min(...thresholdList);
+
           if (highlightList.length) {
             // scatterSize = options.highlight_scatter_size;
             // scatterColor = options.highlight_scatter_color;
@@ -1845,7 +1983,7 @@ function manhattanRender(options = {}, callback = () => {}) {
           } else if (
             options.is_signal &&
             thresholdList.length &&
-            subItem.y >= thresholdList[0]
+            subItem.y >= minThreshold
           ) {
             // scatterSize = options.signal_scatter_size;
             // scatterColor = options.signal_scatter_color;
@@ -1884,7 +2022,7 @@ function manhattanRender(options = {}, callback = () => {}) {
         ctx.textBaseline = "top";
         ctx.fillStyle = options.x_label_color;
         ctx.fillText(
-          options.densityChrLabel[i],
+          options.chrProportion[i].chr,
           0,
           -densityOuterR - xLabelSpace - xLabelHeight
         );
@@ -2033,8 +2171,8 @@ function manhattanRender(options = {}, callback = () => {}) {
     const yLabelStyleList = [];
 
     const yLabelFont = options.y_label_size + "px " + options.y_label_font;
-    options.densityChrLabel.forEach(item => {
-      yLabelStyleList.push(getCanvasFontArr(item, yLabelFont));
+    options.chrProportion.forEach(item => {
+      yLabelStyleList.push(getCanvasFontArr(item.chr, yLabelFont));
     });
 
     const yLabelWidth = Math.max.apply(
@@ -2176,17 +2314,18 @@ function manhattanRender(options = {}, callback = () => {}) {
         xSnpSpace;
 
       const snpHeight = Math.floor(
-        height / options.densityChrLabel.length - perSnpSpace
+        height / options.chrProportion.length - perSnpSpace
       );
 
-      options.densityChrLabel.forEach((item, i) => {
+      options.chrProportion.forEach((item, i) => {
         let lineY = y + (snpHeight + perSnpSpace) * i + perSnpSpace;
+        let currentWidth = width * options.chrProportion[i].proportion;
         ctx.save();
         ctx.font = yLabelFont;
         ctx.textAlign = "right";
         ctx.textBaseline = "middle";
         ctx.fillStyle = options.y_label_color;
-        ctx.fillText(item, x + yLabelWidth, lineY + snpHeight / 2);
+        ctx.fillText(item.chr, x + yLabelWidth, lineY + snpHeight / 2);
         ctx.restore();
 
         ctx.save();
@@ -2194,14 +2333,15 @@ function manhattanRender(options = {}, callback = () => {}) {
         ctx.fillRect(
           x + yLabelWidth + yLabelSpace,
           lineY,
-          xMaxPositionList[i] * width,
+          currentWidth,
+          // xMaxPositionList[i] * width,
           snpHeight
         );
         ctx.fill();
         ctx.restore();
 
         options.data[i].forEach((subItem, j) => {
-          let lineX = x + yLabelWidth + yLabelSpace + subItem.x * width;
+          let lineX = x + yLabelWidth + yLabelSpace + subItem.x * currentWidth;
           ctx.save();
           ctx.beginPath();
           ctx.moveTo(lineX, lineY);

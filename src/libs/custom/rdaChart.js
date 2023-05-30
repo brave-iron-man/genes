@@ -1694,15 +1694,15 @@ const rdaChart = (options = {}) => {
           (legendLabelH + legendBottomSpace) * (i % legendStep)
         })`;
       })
-      .on("mouseover", function (e, d) {
+      .on("mouseover", function (d, i) {
         let index = d3.select(this).attr("index");
         legendMouse("mouseover", index, data.groups);
       })
-      .on("mouseout", function (e, d) {
+      .on("mouseout", function (d, i) {
         let index = d3.select(this).attr("index");
         legendMouse("mouseout", index, data.groups);
       })
-      .on("click", function (e, d) {
+      .on("click", function (d, i) {
         let index = d3.select(this).attr("index");
         legendClick(index, colors[index]);
       });
@@ -1738,15 +1738,15 @@ const rdaChart = (options = {}) => {
           (legendLabelH + legendBottomSpace) * (i % legendStep)
         })`;
       })
-      .on("mouseover", function (e, d) {
+      .on("mouseover", function (d, i) {
         let index = d3.select(this).attr("index");
         legendMouse("mouseover", index, data.groups);
       })
-      .on("mouseout", function (e, d) {
+      .on("mouseout", function (d, i) {
         let index = d3.select(this).attr("index");
         legendMouse("mouseout", index, data.groups);
       })
-      .on("click", function (e, d) {
+      .on("click", function (d, i) {
         let index = d3.select(this).attr("index");
         legendClick(index, colors[index]);
       });
@@ -1949,7 +1949,7 @@ const rdaChart = (options = {}) => {
         return symbol();
       })
       .attr("transform", (d, i) => `translate(${xScale(d.x)}, ${yScale(d.y)})`)
-      .on("mouseover", function (e, d) {
+      .on("mouseover", function (d, i) {
         let index = d3.select(this.parentElement).attr("index");
         let group = data.groups[index].group;
         let type = groupSymbolSet[group];
@@ -1963,18 +1963,18 @@ const rdaChart = (options = {}) => {
           .attr("class", "scatter-tooltip")
           .html(
             `<div>
-        group: ${data.groups[index].group}
-      </div>
-      <div>
-        sample: ${d.label}
-      </div>
-      <div>
-        X轴：${d.x}
-      </div>
-      <div>
-        Y轴：${d.y}
-      </div>
-      `
+              group: ${data.groups[index].group}
+              </div>
+              <div>
+                sample: ${d.label}
+              </div>
+              <div>
+                X轴：${d.x}
+              </div>
+              <div>
+                Y轴：${d.y}
+              </div>
+              `
           )
           .style("position", "fixed")
           .style("left", `${d3.event.x + 15}px`)

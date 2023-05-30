@@ -36,7 +36,6 @@ import {
   heatMapGradientColors,
   discreateColorSpecies
 } from "../../utils/colorsSet";
-import { markersArr } from "../../utils/commonData";
 import { cloudPlotMsgSuccess, columnsData } from "../../utils/utils";
 import {
   handleFetchGet,
@@ -60,7 +59,6 @@ let timerInput = null;
 
 const windowSizeRe = /^(\d+)?$/;
 const thresholdRe = /^(-?(\d+\.?(\d+)?)?)?$/;
-// const thresholdRe = /^(0|[1-9]*)+(\.\d{0,10})?$/;
 
 const chartColorsArr = [...discreteColors_first, ...discreateColorIconSpecies];
 const chartColors = {
@@ -192,7 +190,7 @@ const blurDefaultValue = {
   window_size: 1000000
 };
 
-const getThreshold = (min, max) => {
+const getThreshold = (min, max, isLog10) => {
   // const value = Math.abs(max * 0.05);
   // const thresholdMin = min >= 0 ? 0 : Math.floor(min);
   // const thresholdMax = max + value > 0 ? Math.ceil(max + value) : Math.ceil(value);
@@ -201,18 +199,25 @@ const getThreshold = (min, max) => {
   const maxValueZoomOut = 0.2 * maxValue;
   const minValue = Number(min);
   const minValueZoomIn = 1.2 * minValue;
-  const thresholdMax =
-    max >= 0
-      ? max === 0
-        ? 0.1
-        : maxValueZoomIn < 0.1
+  let thresholdMax = 0;
+  let thresholdMin = 0;
+  if (isLog10) {
+    thresholdMin = minValue >= 0 ? 0 : Math.floor(minValue);
+    thresholdMax = maxValue * 1.05 > 0 ? Math.ceil(maxValue * 1.05) : Math.ceil(maxValue * 0.05);
+  } else {
+    thresholdMax =
+      max >= 0
+        ? max === 0
           ? 0.1
-          : Number(maxValueZoomIn.toFixed(2))
-      : maxValueZoomOut < 0.1
-        ? 0.1
-        : Number(Math.abs(maxValueZoomOut).toFixed(2));
-  const thresholdMin =
-    min >= 0 ? 0 : Math.abs(minValueZoomIn) < 0.1 ? -0.1 : Number(minValueZoomIn.toFixed(2));
+          : maxValueZoomIn < 0.1
+            ? 0.1
+            : Number(maxValueZoomIn.toFixed(2))
+        : maxValueZoomOut < 0.1
+          ? 0.1
+          : Number(Math.abs(maxValueZoomOut).toFixed(2));
+    thresholdMin =
+      min >= 0 ? 0 : Math.abs(minValueZoomIn) < 0.1 ? -0.1 : Number(minValueZoomIn.toFixed(2));
+  }
   return {
     thresholdMin,
     thresholdMax
@@ -427,7 +432,7 @@ export default class InterManhattanPlot extends Component {
           {
             ...states,
             submitState: 1,
-            ...getThreshold(data.plot_data.pValueYMin, data.plot_data.pValueYMax)
+            ...getThreshold(data.plot_data.pValueYMin, data.plot_data.pValueYMax, LOG10)
           },
           () => {
             if (data.code === 2000) {
@@ -513,7 +518,7 @@ export default class InterManhattanPlot extends Component {
             {
               ...states,
               plot_data: data.plot_data,
-              ...getThreshold(data.plot_data.pValueYMin, data.plot_data.pValueYMax),
+              ...getThreshold(data.plot_data.pValueYMin, data.plot_data.pValueYMax, data.param_data.LOG10),
 
               tab: 1,
               submitState: 1,
@@ -729,12 +734,14 @@ export default class InterManhattanPlot extends Component {
   selectChange = (value, key, name) => {
     let state = this.state;
     if (key === "threshold") {
-      if (value && (!thresholdRe.test(value) || !(value > state.thresholdMin && value < state.thresholdMax))) return;
+      if (value && !thresholdRe.test(value)) return;
+      // if (value && (!thresholdRe.test(value) || !(value > state.thresholdMin && value < state.thresholdMax))) return;
     } else if (key === "highlight_textarea") {
       let arr = value.split("\n").filter(item => item);
       state[name].highlightList = arr;
     }
     state[name][key] = value;
+    console.log(state);
     this.setState({ ...state }, () => {
       if (key === "threshold") return;
       if (debounceKeys.indexOf(key) !== -1) {
@@ -849,7 +856,6 @@ export default class InterManhattanPlot extends Component {
             ...keyPath,
             ...this.state,
           }
-          // "InterManhattanPlot"
         )
       } else {
         objectStore.add(
@@ -1199,7 +1205,7 @@ export default class InterManhattanPlot extends Component {
                     tooltipHintStatus={true}
                     title="最多支持添加5条阈值线"
                     value={assistSet.threshold}
-                    placeholder={`取值范围为${thresholdMin}~${thresholdMax}`}
+                    // placeholder={`取值范围为${thresholdMin}~${thresholdMax}`}
                     plusStatus={true}
                     inputAddonStyle={{
                       paddingLeft: 5,
