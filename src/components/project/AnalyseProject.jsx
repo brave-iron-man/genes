@@ -35,7 +35,8 @@ const contractId = [
   "MbDEMO20200",
   "BSDEMO20220",
   "SCBDEMO20220",
-  "MGDEMO20220"
+  "MGDEMO20220",
+  "MIDEMO20220"
 ];
 
 const shareColor = {
@@ -435,6 +436,8 @@ export default class AnalyseProject extends Component {
                 ? "scAnalysis"
                 : analysis_apply_name === "微生物宏基因组分析"
                 ? "metagenome"
+                : analysis_apply_name === "非靶向代谢组分析"
+                ? "untargeted"
                 : "inner"
             }/${val.analysis_project_id}`}
             className="plot-project-id"
@@ -836,6 +839,8 @@ export default class AnalyseProject extends Component {
                 ? "com_scAnalysis"
                 : analysis_apply_name === "微生物宏基因组分析"
                 ? "com_metagenome"
+                : analysis_apply_name === "非靶向代谢组分析"
+                ? "com_untargeted"
                 : "com_transcriptome"
             }/${item.analysis_project_id}`}
             className="plot-project-id"
