@@ -296,6 +296,8 @@ let themeSet = {
 };
 
 let xAxisSet = {
+  x_title_density: "",
+  x_title_normal: "Chr",
   x_title: "Chr",
   x_title_font: "sans",
   x_title_size: 14,
@@ -307,6 +309,8 @@ let xAxisSet = {
 };
 
 let yAxisSet = {
+  y_title_density: "",
+  y_title_normal: "-log10(Pvalue)",
   y_title: "-log10(Pvalue)",
   y_title_font: "sans",
   y_title_size: 14,
@@ -733,15 +737,31 @@ export default class InterManhattanPlot extends Component {
   // 图表调整事件
   selectChange = (value, key, name) => {
     let state = this.state;
-    if (key === "threshold") {
+    if (value === "normal") {
+      state.xAxisSet.x_title = state.xAxisSet.x_title_normal;
+      state.yAxisSet.y_title = state.yAxisSet.y_title_normal;
+    } else if (value === "density") {
+      state.xAxisSet.x_title = state.xAxisSet.x_title_density;
+      state.yAxisSet.y_title = state.yAxisSet.y_title_density;
+    } else if (key === 'x_title') {
+      if (state.chartSet.plot_type === 'normal') {
+        state.xAxisSet.x_title_normal = value;
+      } else {
+        state.xAxisSet.x_title_density = value;
+      }
+    } else if (key === 'y_title') {
+      if (state.chartSet.plot_type === 'normal') {
+        state.yAxisSet.y_title_normal = value;
+      } else {
+        state.yAxisSet.y_title_density = value;
+      }
+    } else if (key === "threshold") {
       if (value && !thresholdRe.test(value)) return;
-      // if (value && (!thresholdRe.test(value) || !(value > state.thresholdMin && value < state.thresholdMax))) return;
     } else if (key === "highlight_textarea") {
       let arr = value.split("\n").filter(item => item);
       state[name].highlightList = arr;
     }
     state[name][key] = value;
-    console.log(state);
     this.setState({ ...state }, () => {
       if (key === "threshold") return;
       if (debounceKeys.indexOf(key) !== -1) {
