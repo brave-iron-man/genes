@@ -61,7 +61,7 @@ class Untargeted extends Component {
   }
 
   transIndex = () => {
-    handleFetchGet("index/untargeted/untargeted_index").then((res) => {
+    handleFetchGet("index/untargeted/untargeted_index").then(res => {
       if (res.data.code === 2000) {
         this.setState({
           analysis: {
@@ -107,15 +107,13 @@ class Untargeted extends Component {
       visible: true
     });
     handleFetchGet("index/untargeted/untargeted_demo")
-      .then((res) => {
+      .then(res => {
         if (res.data.code === 2000 && this.state.visible) {
           this.setState({
             visible: false
           });
           window.open(
-            `${direct_obj.MI.url}?project_id=${"MI202304071752ABCDE"}&type=${
-              direct_obj.MI.type
-            }`,
+            `${direct_obj.MI.url}?project_id=${res.data.project_id}&type=${direct_obj.MI.type}`,
             "_blank"
           );
         } else {
@@ -135,7 +133,7 @@ class Untargeted extends Component {
   };
 
   // 结果示例选中当前图片
-  onSelect = (params) => {
+  onSelect = params => {
     let { key } = params;
     this.setState({
       title: result[key].title,
