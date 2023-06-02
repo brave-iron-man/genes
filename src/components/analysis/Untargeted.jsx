@@ -207,7 +207,7 @@ class Untargeted extends Component {
               }
               key="1"
             >
-              <div className="da-footer-feature">
+              {/* <div className="da-footer-feature">
                 {featureArr.map((item, index) => (
                   <ul className="daf-feature-ul" key={item.title}>
                     <li className="daf-feature-ul-title">
@@ -220,7 +220,7 @@ class Untargeted extends Component {
                     ))}
                   </ul>
                 ))}
-              </div>
+              </div> */}
             </TabPane>
             <TabPane
               tab={
@@ -231,7 +231,7 @@ class Untargeted extends Component {
               }
               key="2"
             >
-              <div className="da-footer-process">
+              {/* <div className="da-footer-process">
                 <p className="daf-process-title"></p>
                 <div className="daf-process-img">
                   <img
@@ -239,7 +239,7 @@ class Untargeted extends Component {
                     style={{ width: "60%" }}
                   />
                 </div>
-              </div>
+              </div> */}
             </TabPane>
             <TabPane
               tab={
@@ -250,7 +250,7 @@ class Untargeted extends Component {
               }
               key="3"
             >
-              <div className="da-footer-example">
+              {/* <div className="da-footer-example">
                 <Menu
                   onSelect={this.onSelect}
                   defaultSelectedKeys={["0"]}
@@ -267,7 +267,7 @@ class Untargeted extends Component {
                   <div className="daf-example-item1">{this.state.title}</div>
                   <img src={this.state.img} className="daf-example-item2" />
                 </div>
-              </div>
+              </div> */}
             </TabPane>
             <TabPane
               tab={
@@ -278,7 +278,7 @@ class Untargeted extends Component {
               }
               key="4"
             >
-              <div className="da-footer-record">
+              {/* <div className="da-footer-record">
                 <div className="daf-record-item1">
                   版本{this.state.analysis && this.state.analysis.app_version}
                 </div>
@@ -292,7 +292,7 @@ class Untargeted extends Component {
                   <span>更新说明：</span>
                   <span>暂无</span>
                 </div>
-              </div>
+              </div> */}
             </TabPane>
           </Tabs>
         </footer>
