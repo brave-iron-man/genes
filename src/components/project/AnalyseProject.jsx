@@ -36,7 +36,7 @@ const contractId = [
   "BSDEMO20220",
   "SCBDEMO20220",
   "MGDEMO20220",
-  "MIDEMO20220"
+  "MIDEMO20230"
 ];
 
 const shareColor = {
