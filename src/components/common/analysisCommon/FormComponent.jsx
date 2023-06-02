@@ -998,7 +998,7 @@ class MultiCheckboxComponent extends Component {
               <Checkbox
                 onChange={e => checkboxChartChange(e.target.checked, index)}
                 checked={item.checked}
-                key={item.txt + index}
+                key={item.txt || item.label}
                 disabled={item.disabled}
                 style={{ marginLeft: 0, ...checkboxStyle }}
               >
@@ -1011,7 +1011,7 @@ class MultiCheckboxComponent extends Component {
                     checkedTxtStyle
                   }}
                 >
-                  {item.txt}
+                  {item.txt || item.label}
                 </span>
               </Checkbox>
             ))}
@@ -2568,16 +2568,16 @@ class CheckedGroup extends Component {
           >
             {checkedArr.map((item, index) => (
               <li
-                key={item.name}
+                key={item.name || item.label}
                 style={{
                   margin: "10px 0"
                 }}
               >
                 <Checkbox
-                  style={{ fontWeight: "normal" }}
                   checked={item.checked}
                   disabled={item.disabled}
-                  onChange={e => checkedChange(e, item.name, index)}
+                  style={{ fontWeight: "normal" }}
+                  onChange={e => checkedChange(e, item.name || item.label, index)}
                 >
                   <span
                     style={{
@@ -2591,7 +2591,7 @@ class CheckedGroup extends Component {
                       ...checkboxSpanStyle
                     }}
                   >
-                    {item.name}
+                    {item.name || item.label}
                   </span>
                 </Checkbox>
               </li>

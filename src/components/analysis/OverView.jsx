@@ -27,10 +27,10 @@ export const direct_obj = {
   BS: { url: "/bsaAnalysisProcess/bsaAnalysisOverview", type: "bsaAnalysis" },
   SC: { url: "/scbrowser" },
   MG: { url: "/metagenomeProcess/overview", type: "metagenome" },
-  MI: { url: "/untargeted/overview", type: "untargeted" }
+  MI: { url: "/untargetedProcess/overview", type: "untargeted" }
 };
 
-const direct_arr = ["MD", "TR", "BS", "MI"];
+const direct_arr = ["MD", "TR", "BS"];
 
 class OverView extends Component {
   constructor(props) {
@@ -46,7 +46,7 @@ class OverView extends Component {
   }
 
   getSample = () => {
-    handleFetchGet("common/analysis/app_index/all").then((res) => {
+    handleFetchGet("common/analysis/app_index/all").then(res => {
       if (res.data.code === 2000) {
         this.setState({
           list_data: res.data.apps_list
@@ -57,7 +57,7 @@ class OverView extends Component {
     });
   };
 
-  toDirect = (value) => {
+  toDirect = value => {
     if (!getLocalStorage("token")) {
       message.warning("请先登录！");
       return;
@@ -72,8 +72,7 @@ class OverView extends Component {
       visible: true
     });
     handleFetchGet(api_obj[type])
-      .then((res) => {
-        console.log(123);
+      .then(res => {
         if (res.data.code === 2000) {
           if (direct_arr.indexOf(type) !== -1) {
             history.push({
@@ -89,27 +88,14 @@ class OverView extends Component {
                 visible: false
               },
               () => {
-                if (type == "MI") {
-                  window.open(
-                    `${
-                      direct_obj[type].url
-                    }?project_id=${"MI202304071752ABCDE"}${
-                      direct_obj[type].type !== undefined
-                        ? `&type=${direct_obj[type].type}`
-                        : ""
-                    }`,
-                    "_blank"
-                  );
-                } else {
-                  window.open(
-                    `${direct_obj[type].url}?project_id=${res.data.project_id}${
-                      direct_obj[type].type !== undefined
-                        ? `&type=${direct_obj[type].type}`
-                        : ""
-                    }`,
-                    "_blank"
-                  );
-                }
+                window.open(
+                  `${direct_obj[type].url}?project_id=${res.data.project_id}${
+                    direct_obj[type].type !== undefined
+                      ? `&type=${direct_obj[type].type}`
+                      : ""
+                  }`,
+                  "_blank"
+                );
               }
             );
           }

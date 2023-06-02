@@ -40,7 +40,6 @@ const HeaderNavBar = memo(props => {
   let [userInfo, setUserInfo] = useState(
     getLocalStorage("user_info", true) || {}
   );
-  console.log(userInfo);
 
   // 获取用户token
   let [isToken, setisToken] = useState(!!getLocalStorage("token"));
@@ -127,9 +126,8 @@ const HeaderNavBar = memo(props => {
             <IconFont icon="icon-logo_white" iconClass="block-left-white" />
           </Link>
           <div
-            className={`block-left-module ${
-              menuVisible ? " " : " block-left-module--hidden"
-            }`}
+            className={`block-left-module ${menuVisible ? " " : " block-left-module--hidden"
+              }`}
           >
             {headerRouteList.map(item => (
               <Link
