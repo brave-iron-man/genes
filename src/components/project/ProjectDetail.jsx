@@ -66,7 +66,7 @@ const image_list = {
   BS: "bsa_img",
   SC: "sc_img",
   MG: "mg_img",
-  MI: "tr_img"
+  MI: "mi_img"
 };
 
 // 满足新建文件夹条件
