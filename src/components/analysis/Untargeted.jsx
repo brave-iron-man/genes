@@ -109,13 +109,25 @@ class Untargeted extends Component {
     handleFetchGet("index/untargeted/untargeted_demo")
       .then(res => {
         if (res.data.code === 2000 && this.state.visible) {
-          this.setState({
-            visible: false
-          });
-          window.open(
-            `${direct_obj.MI.url}?project_id=${res.data.project_id}&type=${direct_obj.MI.type}`,
-            "_blank"
-          );
+          if (res.data.get_demo) {
+            this.setState({
+              visible: false
+            });
+            window.open(
+              `${direct_obj.MI.url}?project_id=${res.data.project_id}&type=${direct_obj.MI.type}`,
+              "_blank"
+            );
+          } else {
+            this.timeOut = setTimeout(() => {
+              this.setState({
+                visible: false
+              });
+              window.open(
+                `${direct_obj.MI.url}?project_id=${res.data.project_id}&type=${direct_obj.MI.type}`,
+                "_blank"
+              );
+            }, 20000);
+          }
         } else {
           message.error(res.data.message);
         }
@@ -140,6 +152,10 @@ class Untargeted extends Component {
       img: result[key].img
     });
   };
+
+  componentWillUnmount() {
+    clearTimeout(this.timeOut);
+  }
 
   render() {
     return (
