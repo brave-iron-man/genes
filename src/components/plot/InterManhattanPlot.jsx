@@ -1,6 +1,6 @@
 import React, { Component, memo } from "react";
 import { Collapse, Icon, message, Spin, Input, Upload, Button } from "antd";
-import $, { event } from "jquery";
+import $ from "jquery";
 
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
 import ProjectSelectComponent from "../common/plotCommon/ProjectSelectComponent";
@@ -36,7 +36,6 @@ import {
   heatMapGradientColors,
   discreateColorSpecies
 } from "../../utils/colorsSet";
-import { markersArr } from "../../utils/commonData";
 import { cloudPlotMsgSuccess, columnsData } from "../../utils/utils";
 import {
   handleFetchGet,
@@ -51,10 +50,7 @@ import "../../style/manhattanPlot.less";
 
 const { Panel } = Collapse;
 
-let jspdf;
-try {
-  jspdf = require("./../../utils/jspdf.min.js");
-} catch (err) { }
+const jspdf = require("./../../utils/jspdf.min.js");
 
 const databaseName = "cloudAtlas";
 const tableName = "states";
@@ -63,7 +59,6 @@ let timerInput = null;
 
 const windowSizeRe = /^(\d+)?$/;
 const thresholdRe = /^(-?(\d+\.?(\d+)?)?)?$/;
-// const thresholdRe = /^(0|[1-9]*)+(\.\d{0,10})?$/;
 
 const chartColorsArr = [...discreteColors_first, ...discreateColorIconSpecies];
 const chartColors = {
@@ -195,10 +190,34 @@ const blurDefaultValue = {
   window_size: 1000000
 };
 
-const getThreshold = (min, max) => {
-  const value = Math.abs(max * 0.05);
-  const thresholdMin = min >= 0 ? 0 : Math.floor(min);
-  const thresholdMax = max + value > 0 ? Math.ceil(max + value) : Math.ceil(value);
+const getThreshold = (min, max, isLog10) => {
+  // const value = Math.abs(max * 0.05);
+  // const thresholdMin = min >= 0 ? 0 : Math.floor(min);
+  // const thresholdMax = max + value > 0 ? Math.ceil(max + value) : Math.ceil(value);
+  const maxValue = Number(max);
+  const maxValueZoomIn = 1.2 * maxValue;
+  const maxValueZoomOut = 0.2 * maxValue;
+  const minValue = Number(min);
+  const minValueZoomIn = 1.2 * minValue;
+  let thresholdMax = 0;
+  let thresholdMin = 0;
+  if (isLog10) {
+    thresholdMin = minValue >= 0 ? 0 : Math.floor(minValue);
+    thresholdMax = maxValue * 1.05 > 0 ? Math.ceil(maxValue * 1.05) : Math.ceil(maxValue * 0.05);
+  } else {
+    thresholdMax =
+      max >= 0
+        ? max === 0
+          ? 0.1
+          : maxValueZoomIn < 0.1
+            ? 0.1
+            : Number(maxValueZoomIn.toFixed(2))
+        : maxValueZoomOut < 0.1
+          ? 0.1
+          : Number(Math.abs(maxValueZoomOut).toFixed(2));
+    thresholdMin =
+      min >= 0 ? 0 : Math.abs(minValueZoomIn) < 0.1 ? -0.1 : Number(minValueZoomIn.toFixed(2));
+  }
   return {
     thresholdMin,
     thresholdMax
@@ -277,6 +296,8 @@ let themeSet = {
 };
 
 let xAxisSet = {
+  x_title_density: "",
+  x_title_normal: "Chr",
   x_title: "Chr",
   x_title_font: "sans",
   x_title_size: 14,
@@ -288,6 +309,8 @@ let xAxisSet = {
 };
 
 let yAxisSet = {
+  y_title_density: "",
+  y_title_normal: "-log10(Pvalue)",
   y_title: "-log10(Pvalue)",
   y_title_font: "sans",
   y_title_size: 14,
@@ -413,7 +436,7 @@ export default class InterManhattanPlot extends Component {
           {
             ...states,
             submitState: 1,
-            ...getThreshold(data.plot_data.pValueYMin, data.plot_data.pValueYMax)
+            ...getThreshold(data.plot_data.pValueYMin, data.plot_data.pValueYMax, LOG10)
           },
           () => {
             if (data.code === 2000) {
@@ -498,8 +521,8 @@ export default class InterManhattanPlot extends Component {
           this.setState(
             {
               ...states,
-              ...data.plot_data,
-              ...getThreshold(data.plot_data.pValueYMin, data.plot_data.pValueYMax),
+              plot_data: data.plot_data,
+              ...getThreshold(data.plot_data.pValueYMin, data.plot_data.pValueYMax, data.param_data.LOG10),
 
               tab: 1,
               submitState: 1,
@@ -571,14 +594,6 @@ export default class InterManhattanPlot extends Component {
     });
   };
 
-  debounce = callback => {
-    clearTimeout(timerInput);
-    timerInput = setTimeout(() => {
-      callback && callback();
-      clearTimeout(timerInput);
-    }, 500);
-  };
-
   resize = (type) => {
     clearTimeout(timerInput);
     timerInput = setTimeout(() => {
@@ -596,7 +611,7 @@ export default class InterManhattanPlot extends Component {
         this.resultPreview(value);
       }
     } else if (value) {
-      this.stateChange({
+      this.setState({
         project_id: ""
       });
     }
@@ -623,6 +638,7 @@ export default class InterManhattanPlot extends Component {
     let ctx = cv.getContext("2d");
     let img = new Image();
     img.onload = function () {
+      ctx.drawImage(img, 0, 0);
       ctx.drawImage(img, 0, 0);
       if (type === "png") {
         let a = document.createElement("a");
@@ -721,8 +737,26 @@ export default class InterManhattanPlot extends Component {
   // 图表调整事件
   selectChange = (value, key, name) => {
     let state = this.state;
-    if (key === "threshold") {
-      if (value && (!thresholdRe.test(value) || !(value > state.thresholdMin && value < state.thresholdMax))) return;
+    if (value === "normal") {
+      state.xAxisSet.x_title = state.xAxisSet.x_title_normal;
+      state.yAxisSet.y_title = state.yAxisSet.y_title_normal;
+    } else if (value === "density") {
+      state.xAxisSet.x_title = state.xAxisSet.x_title_density;
+      state.yAxisSet.y_title = state.yAxisSet.y_title_density;
+    } else if (key === 'x_title') {
+      if (state.chartSet.plot_type === 'normal') {
+        state.xAxisSet.x_title_normal = value;
+      } else {
+        state.xAxisSet.x_title_density = value;
+      }
+    } else if (key === 'y_title') {
+      if (state.chartSet.plot_type === 'normal') {
+        state.yAxisSet.y_title_normal = value;
+      } else {
+        state.yAxisSet.y_title_density = value;
+      }
+    } else if (key === "threshold") {
+      if (value && !thresholdRe.test(value)) return;
     } else if (key === "highlight_textarea") {
       let arr = value.split("\n").filter(item => item);
       state[name].highlightList = arr;
@@ -799,7 +833,7 @@ export default class InterManhattanPlot extends Component {
 
   // 使用indexDB
   useIndexDB = () => {
-    const request = indexedDB.open(databaseName);
+    const request = window.indexedDB.open(databaseName);
     request.onerror = function (e) {
       console.log(e);
     };
@@ -842,7 +876,6 @@ export default class InterManhattanPlot extends Component {
             ...keyPath,
             ...this.state,
           }
-          // "InterManhattanPlot"
         )
       } else {
         objectStore.add(
@@ -869,8 +902,11 @@ export default class InterManhattanPlot extends Component {
 
   // 删除数据
   deleteIndexDBData = () => {
-    this.db.transaction([tableName], "readwrite").objectStore(tableName).delete(primaryKey);
-    this.db.close();
+    if (this.db) {
+      this.db.transaction([tableName], "readwrite").objectStore(tableName).delete(primaryKey);
+      this.db.close();
+      this.db = null;
+    }
   };
 
   render() {
@@ -1189,7 +1225,7 @@ export default class InterManhattanPlot extends Component {
                     tooltipHintStatus={true}
                     title="最多支持添加5条阈值线"
                     value={assistSet.threshold}
-                    placeholder={`取值范围为${thresholdMin}~${thresholdMax}`}
+                    // placeholder={`取值范围为${thresholdMin}~${thresholdMax}`}
                     plusStatus={true}
                     inputAddonStyle={{
                       paddingLeft: 5,

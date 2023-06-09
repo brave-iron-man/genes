@@ -33,12 +33,14 @@ const transcriptomeType = [
 const bsaType = ["bsaAnalysis", "com_bsaAnalysis", "tec_bsaAnalysis"];
 const scType = ["scAnalysis", "com_scAnalysis", "tec_scAnalysis"];
 const metagenomeType = ["metagenome", "com_metagenome", "tec_metagenome"];
+const untargetedType = ["untargeted", "com_untargeted", "tec_untargeted"];
 const allType = [
   ...analysisType,
   ...transcriptomeType,
   ...bsaType,
   ...scType,
-  ...metagenomeType
+  ...metagenomeType,
+  ...untargetedType
 ];
 
 //项目信息的接口
@@ -48,12 +50,14 @@ const typeApi = {
   BS: bsaApi.project_info,
   SC: "其他 暂时没有接口",
   MG: "index/metagenome/analysis/project_info/",
+  MI: "index/untargeted/project_info/",
 
   MD_share: processApi.shared_project,
   TR_share: manageApi.shared_trans,
   BS_share: bsaApi.share_project,
   SC_share: "其他 暂时无接口",
-  MG_share: "index/metagenome/analysis/share_project/"
+  MG_share: "index/metagenome/analysis/share_project/",
+  MI_share: "index/untargeted/shared_project/"
 };
 
 const image_list = {
@@ -61,7 +65,8 @@ const image_list = {
   TR: "tr_img",
   BS: "bsa_img",
   SC: "sc_img",
-  MG: "mg_img"
+  MG: "mg_img",
+  MI: "mi_img"
 };
 
 // 满足新建文件夹条件
@@ -70,7 +75,8 @@ const newFolder = [
   "tec_transcriptome",
   "tec_bsaAnalysis",
   "tec_scAnalysis",
-  "tec_metagenome"
+  "tec_metagenome",
+  "tec_untargeted"
 ];
 
 // 面包屑内容
@@ -549,6 +555,11 @@ class EditableTable extends Component {
     ) {
       return;
     } else if (
+      (state && state.project_id.substr(0, 2) == "MI") ||
+      (this.blankProjectId && this.blankProjectId.substr(0, 2) == "MI")
+    ) {
+      return;
+    } else if (
       (state && state.project_id.substr(0, 2) == "MG") ||
       (this.blankProjectId && this.blankProjectId.substr(0, 2) == "MG")
     ) {
@@ -600,14 +611,14 @@ class EditableTable extends Component {
                   detail: ""
                 }
               ];
-              para_data[0]["detail"] =
+              para_data[0].detail =
                 para_info.forward_primer !== ""
                   ? `F:${para_info.forward_primer} R:${para_info.reverse_primer}`
                   : "";
-              para_data[1]["detail"] = para_info.sequencing_region;
-              para_data[2]["detail"] = para_info.database;
-              para_data[3]["detail"] = para_info.primary_methods;
-              para_data[4]["detail"] = para_info.app_version;
+              para_data[1].detail = para_info.sequencing_region;
+              para_data[2].detail = para_info.database;
+              para_data[3].detail = para_info.primary_methods;
+              para_data[4].detail = para_info.app_version;
             }
           }
           this.setState({
@@ -933,6 +944,16 @@ class EditableTable extends Component {
               "_blank"
             );
           } else if (
+            untargetedType.indexOf((state && state.type) || this.blankType) !==
+            -1
+          ) {
+            window.open(
+              `${direct_obj.MI.url}?project_id=${
+                this.blankProjectId || (state && state.project_id)
+              }&type=${this.blankType || (state && state.type)}`,
+              "_blank"
+            );
+          } else if (
             metagenomeType.indexOf((state && state.type) || this.blankType) !==
             -1
           ) {
@@ -989,6 +1010,15 @@ class EditableTable extends Component {
     ) {
       window.open(
         `${direct_obj.MG.url}?project_id=${
+          this.blankProjectId || (state && state.project_id)
+        }&type=${this.blankType || (state && state.type)}`,
+        "_blank"
+      );
+    } else if (
+      untargetedType.indexOf((state && state.type) || this.blankType) !== -1
+    ) {
+      window.open(
+        `${direct_obj.MI.url}?project_id=${
           this.blankProjectId || (state && state.project_id)
         }&type=${this.blankType || (state && state.type)}`,
         "_blank"

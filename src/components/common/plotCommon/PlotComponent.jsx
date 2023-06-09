@@ -954,8 +954,8 @@ class FileUploadComponent extends Component {
           <div className="fu-component-style-table">
             <Table
               className={`${!columns.length || columns.length > 3
-                  ? ""
-                  : this.columnsClass[columns.length]
+                ? ""
+                : this.columnsClass[columns.length]
                 }`}
               pagination={false}
               scroll={{ x: 384, y: 197 }}
@@ -1100,8 +1100,8 @@ class TableSubmitComponent extends Component {
           <div className="fu-component-style-table">
             <Table
               className={`${!columns.length || columns.length > 3
-                  ? ""
-                  : this.columnsClass[columns.length]
+                ? ""
+                : this.columnsClass[columns.length]
                 }`}
               pagination={false}
               scroll={{ x: 384, y: 197 }}

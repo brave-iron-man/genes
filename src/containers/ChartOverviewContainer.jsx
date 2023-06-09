@@ -35,8 +35,6 @@ class ChartOverviewContainer extends Component {
   }
 
   componentDidMount() {
-    console.log(this);
-
     this.getAllChart();
     this.props.history.listen(route => {
       this.floatReload(route.pathname);
@@ -64,7 +62,17 @@ class ChartOverviewContainer extends Component {
             )
           }
         ];
-        res.data.plottools.forEach(item => {
+        let data = [
+          {
+            activity_name: "限时免费",
+            plot_en_name: "InterRDAPlot",
+            plot_name: "交互冗余分析",
+            tool_type: "降维分析",
+            yunbei: 0,
+          },
+          ...res.data.plottools
+        ]
+        data.forEach(item => {
           menuData.push({
             ...item,
             path: `/chart/${item.plot_en_name}`,

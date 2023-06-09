@@ -13,39 +13,61 @@ const { TabPane } = Tabs;
 // 结果示例
 const result = [
   {
-    title: "QC样本的质谱峰图比对",
-    img: require("./../../image/TaxFuncCircos.png")
+    title: "火山图",
+    img: require("./../../image/univariate.png")
   },
   {
-    title: "总体样本PCA统计分析",
-    img: require("./../../image/taxFuncDiffStat.png")
+    title: "PCA分析",
+    img: require("./../../image/PCA.png")
   },
   {
-    title: "总体代谢产物层次聚类树",
-    img: require("./../../image/taxRF.png")
+    title: "PLS-DA分析",
+    img: require("./../../image/PLSDA.png")
   },
   {
-    title: "单变量统计分析",
-    img: require("./../../image/visualizeNet.jpg")
+    title: "OPLS-DA分析",
+    img: require("./../../image/OPLSDA.png")
   },
   {
-    title: "同表达量分析的相关性分析",
-    img: require("./../../image/taxContribution.png")
+    title: "差异代谢物相关性热图",
+    img: require("./../../image/cor_pearson_DEM.png")
+  },
+  {
+    title: "富集分析因子图",
+    img: require("./../../image/keggEnrichment.png")
+  },
+  {
+    title: "差异物质ROC分析",
+    img: require("./../../image/ROC.png")
+  },
+  {
+    title: "差异物质机器学习分析",
+    img: require("./../../image/ML.png")
   }
 ];
 
 const featureArr = [
   {
-    title: "分析流程全面完整",
-    children: ["111"]
+    title: "分组方案 任意调整",
+    children: [
+      "本可视化系统可根据大家需要，随心创建分组方案，自由选择分组样品，灵活设置分析参数。"
+    ]
   },
   {
-    title: "数据展示形式多样",
-    children: ["222"]
+    title: "图表丰富 交互炫酷",
+    children: [
+      "单变量统计分析、多元统计分析随心切换。多种分析结果可呈现沉浸式交互体验，乐在其中！"
+    ]
   },
   {
-    title: "分析调整自由灵活",
-    children: ["hhh"]
+    title: "补充分析 无需等待",
+    children: [
+      "推出多种分析参数和图表调整功能，即时点击、即刻响应。所想所得，无需等待！"
+    ]
+  },
+  {
+    title: "高级分析 自由掌握",
+    children: ["本平台分析系统新增ROC分析、机器学习分析等高级分析内容。"]
   }
 ];
 class Untargeted extends Component {
@@ -109,15 +131,25 @@ class Untargeted extends Component {
     handleFetchGet("index/untargeted/untargeted_demo")
       .then((res) => {
         if (res.data.code === 2000 && this.state.visible) {
-          this.setState({
-            visible: false
-          });
-          window.open(
-            `${direct_obj.MI.url}?project_id=${"MI202304071752ABCDE"}&type=${
-              direct_obj.MI.type
-            }`,
-            "_blank"
-          );
+          if (res.data.get_demo) {
+            this.setState({
+              visible: false
+            });
+            window.open(
+              `${direct_obj.MI.url}?project_id=${res.data.project_id}&type=${direct_obj.MI.type}`,
+              "_blank"
+            );
+          } else {
+            this.timeOut = setTimeout(() => {
+              this.setState({
+                visible: false
+              });
+              window.open(
+                `${direct_obj.MI.url}?project_id=${res.data.project_id}&type=${direct_obj.MI.type}`,
+                "_blank"
+              );
+            }, 20000);
+          }
         } else {
           message.error(res.data.message);
         }
@@ -142,6 +174,10 @@ class Untargeted extends Component {
       img: result[key].img
     });
   };
+
+  componentWillUnmount() {
+    clearTimeout(this.timeOut);
+  }
 
   render() {
     return (
@@ -232,10 +268,14 @@ class Untargeted extends Component {
               key="2"
             >
               <div className="da-footer-process">
-                <p className="daf-process-title"></p>
+                <p className="daf-process-title" style={{ marginBottom: 15 }}>
+                  本项目是高分辨非靶向代谢组学分析项目，采用超高效液相色谱-串联飞行时间质谱联用
+                  仪或者串联
+                  Orbitrap质谱联用仪进行检测样本中的代谢物,通过与本地数据库中代谢物的保留时间、分子质量、二级碎裂谱图、碰撞能等信息进行匹配，对生物样本中的代谢物进行结构鉴定，并对鉴定结果进行严格的人工二次核对、确认。分析流程图如下：
+                </p>
                 <div className="daf-process-img">
                   <img
-                    src={require("../../image/metageonme-process.png")}
+                    src={require("../../image/analysis_flow.png")}
                     style={{ width: "60%" }}
                   />
                 </div>

@@ -30,7 +30,7 @@ export const direct_obj = {
   MI: { url: "/untargetedProcess/overview", type: "untargeted" }
 };
 
-const direct_arr = ["MD", "TR", "BS", "MI"];
+const direct_arr = ["MD", "TR", "BS"];
 
 class OverView extends Component {
   constructor(props) {
@@ -57,6 +57,20 @@ class OverView extends Component {
     });
   };
 
+  toUntargeted = (type, project_id) => {
+    this.setState({
+      visible: false
+    });
+    window.open(
+      `${direct_obj[type].url}?project_id=${project_id}${
+        direct_obj[type].type !== undefined
+          ? `&type=${direct_obj[type].type}`
+          : ""
+      }`,
+      "_blank"
+    );
+  };
+
   toDirect = value => {
     if (!getLocalStorage("token")) {
       message.warning("请先登录！");
@@ -73,34 +87,30 @@ class OverView extends Component {
     });
     handleFetchGet(api_obj[type])
       .then(res => {
-        console.log(123);
         if (res.data.code === 2000) {
-          if (direct_arr.indexOf(type) !== -1) {
-            history.push({
-              pathname: direct_obj[type].url,
-              state: {
-                type: direct_obj[type].type,
-                project_id: res.data.project_id
-              }
-            });
+          if (type == "MI") {
+            if (res.data.get_demo) {
+              this.toUntargeted(type, res.data.project_id);
+            } else {
+              this.timeOut = setTimeout(() => {
+                this.toUntargeted(type, res.data.project_id);
+              }, 20000);
+            }
           } else {
-            this.setState(
-              {
-                visible: false
-              },
-              () => {
-                if (type == "MI") {
-                  window.open(
-                    `${
-                      direct_obj[type].url
-                    }?project_id=${"MI202304071752ABCDE"}${
-                      direct_obj[type].type !== undefined
-                        ? `&type=${direct_obj[type].type}`
-                        : ""
-                    }`,
-                    "_blank"
-                  );
-                } else {
+            if (direct_arr.indexOf(type) !== -1) {
+              history.push({
+                pathname: direct_obj[type].url,
+                state: {
+                  type: direct_obj[type].type,
+                  project_id: res.data.project_id
+                }
+              });
+            } else {
+              this.setState(
+                {
+                  visible: false
+                },
+                () => {
                   window.open(
                     `${direct_obj[type].url}?project_id=${res.data.project_id}${
                       direct_obj[type].type !== undefined
@@ -110,8 +120,8 @@ class OverView extends Component {
                     "_blank"
                   );
                 }
-              }
-            );
+              );
+            }
           }
         } else {
           message.error(res.data.message);
@@ -127,6 +137,10 @@ class OverView extends Component {
       visible: false
     });
   };
+
+  componentWillUnmount() {
+    clearTimeout(this.timeOut);
+  }
 
   render() {
     return (

@@ -126,9 +126,8 @@ const HeaderNavBar = memo(props => {
             <IconFont icon="icon-logo_white" iconClass="block-left-white" />
           </Link>
           <div
-            className={`block-left-module ${
-              menuVisible ? " " : " block-left-module--hidden"
-            }`}
+            className={`block-left-module ${menuVisible ? " " : " block-left-module--hidden"
+              }`}
           >
             {headerRouteList.map(item => (
               <Link

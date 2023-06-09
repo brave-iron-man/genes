@@ -651,13 +651,22 @@ export default class ManhattanPlot extends Component {
   };
 
   deleteClick = (index) => {
-    let { highlight, threshold } = this.state;
-    // highlight.splice(index, 1);
-    Array.from(highlight).splice(index, 1);
+    let { threshold } = this.state;
+
     threshold.splice(index, 1);
     this.setState({
-      highlight,
       threshold
+    });
+  };
+
+  highDeleteClick = (index) => {
+    console.log(123);
+    let { highlight } = this.state;
+    console.log(highlight);
+    highlight.splice(index, 1);
+
+    this.setState({
+      highlight
     });
   };
   // 选择类
@@ -1458,7 +1467,7 @@ export default class ManhattanPlot extends Component {
                                   <div className="highlight-list">{item}</div>
                                   <div
                                     onClick={() => {
-                                      this.deleteClick(index);
+                                      this.highDeleteClick(index);
                                     }}
                                   >
                                     <IconFont icon="icon-delete" />
