@@ -947,7 +947,7 @@ class EditableTable extends Component {
             untargetedType.indexOf((state && state.type) || this.blankType) !==
             -1
           ) {
-            sessionStorage.removeItem("record_list");
+            sessionStorage.removeItem("untargeted");
             window.open(
               `${direct_obj.MI.url}?project_id=${
                 this.blankProjectId || (state && state.project_id)
