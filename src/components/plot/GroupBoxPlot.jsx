@@ -1,6 +1,7 @@
 import React, { Component } from "react";
 import { Collapse, Icon, message } from "antd";
 import * as echarts from "echarts";
+import * as d3 from "d3";
 import "echarts/extension/dataTool";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import ColorModalOtherComponent from "../common/plotCommon/ColorModalOtherComponent";
@@ -529,6 +530,22 @@ export default class GroupBoxPlot extends Component {
       legend_label_size,
       legend_label_color
     } = this.state;
+    let newArr = [],
+      num = 1;
+    categoryArr.forEach(item => {
+      newArr.push(item.name.length);
+    });
+    if (categoryArr.length <= 21) {
+      num = 1;
+    } else {
+      if (categoryArr.length % 21 == 0) {
+        num = categoryArr.length / 21;
+      } else {
+        num = parseInt(categoryArr.length / 21) + 1;
+      }
+    }
+    let max_width = (45 + Math.max(...newArr) * 10) * num;
+
     if (!plot_data.length) return;
     let series = [];
     plot_data.forEach((item, index) => {
@@ -587,6 +604,7 @@ export default class GroupBoxPlot extends Component {
     let container = document.querySelector("#pci-img-surface");
     this.myEcharts = echarts.init(container, null, { renderer: "svg" });
     this.myEcharts.clear();
+
     let options = {
       color: colorsArr,
       backgroundColor: "#fff",
@@ -608,6 +626,8 @@ export default class GroupBoxPlot extends Component {
       },
       legend: {
         top: "center",
+        width: "50%",
+        height: 500,
         right: 10,
         orient: "vertical",
         textStyle: {
@@ -619,7 +639,7 @@ export default class GroupBoxPlot extends Component {
       },
       grid: {
         left: !dataZoom ? "7%" : layout === "vertical" ? "5%" : "11%",
-        right: "13.5%",
+        right: max_width,
         bottom: !dataZoom ? "10%" : layout === "vertical" ? "16%" : "10%"
       },
       xAxis: {
@@ -695,7 +715,6 @@ export default class GroupBoxPlot extends Component {
       legend_label_color,
       modalVisible
     } = this.state;
-    console.log(categoryArr);
     return (
       <div className="plot">
         <div className="plot-content">

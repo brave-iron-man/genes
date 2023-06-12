@@ -121,6 +121,7 @@ class Metagenome extends Component {
           this.setState({
             visible: false
           });
+          sessionStorage.removeItem("record_list");
           window.open(
             `${direct_obj.MG.url}?project_id=${res.data.project_id}&type=${direct_obj.MG.type}`,
             "_blank"
