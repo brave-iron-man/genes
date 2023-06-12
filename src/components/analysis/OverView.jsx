@@ -88,6 +88,8 @@ class OverView extends Component {
     handleFetchGet(api_obj[type])
       .then(res => {
         if (res.data.code === 2000) {
+          sessionStorage.removeItem("record_list");
+          sessionStorage.removeItem("untargeted");
           if (type == "MI") {
             if (res.data.get_demo) {
               this.toUntargeted(type, res.data.project_id);

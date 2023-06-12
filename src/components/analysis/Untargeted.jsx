@@ -83,7 +83,7 @@ class Untargeted extends Component {
   }
 
   transIndex = () => {
-    handleFetchGet("index/untargeted/untargeted_index").then((res) => {
+    handleFetchGet("index/untargeted/untargeted_index").then(res => {
       if (res.data.code === 2000) {
         this.setState({
           analysis: {
@@ -129,8 +129,9 @@ class Untargeted extends Component {
       visible: true
     });
     handleFetchGet("index/untargeted/untargeted_demo")
-      .then((res) => {
+      .then(res => {
         if (res.data.code === 2000 && this.state.visible) {
+          sessionStorage.removeItem("untargeted");
           if (res.data.get_demo) {
             this.setState({
               visible: false
@@ -167,7 +168,7 @@ class Untargeted extends Component {
   };
 
   // 结果示例选中当前图片
-  onSelect = (params) => {
+  onSelect = params => {
     let { key } = params;
     this.setState({
       title: result[key].title,

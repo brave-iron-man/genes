@@ -180,6 +180,8 @@ export default class DrawProject extends Component {
     handleFetchPatch(api.delplotproject, params).then(res => {
       if (res.data.code === 2000) {
         this.plotprojectFn();
+        sessionStorage.removeItem("record_list");
+        sessionStorage.removeItem("untargeted");
       } else {
         message.error("删除失败");
       }
