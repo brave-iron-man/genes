@@ -34,33 +34,7 @@ class HomePage extends Component {
       bannerList: [],
       modulesList: [],
       analysis: {
-        productList: [
-          // {
-          //   advantage: {
-          //     details: []
-          //   }
-          // },
-          // {
-          //   advantage: {
-          //     details: []
-          //   }
-          // },
-          // {
-          //   advantage: {
-          //     details: []
-          //   }
-          // },
-          // {
-          //   advantage: {
-          //     details: []
-          //   }
-          // },
-          // {
-          //   advantage: {
-          //     details: []
-          //   }
-          // }
-        ]
+        productList: []
       },
       chart: {
         hotList: [],
