@@ -131,7 +131,7 @@ class Untargeted extends Component {
     handleFetchGet("index/untargeted/untargeted_demo")
       .then(res => {
         if (res.data.code === 2000 && this.state.visible) {
-          sessionStorage.removeItem("record_list");
+          sessionStorage.removeItem("untargeted");
           if (res.data.get_demo) {
             this.setState({
               visible: false
