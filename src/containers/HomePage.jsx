@@ -154,7 +154,6 @@ class HomePage extends Component {
 
   // 云分析轮播
   analyseCarousel = () => {
-    console.log(123);
     let { productIndex, analysis } = this.state;
     clearInterval(timer3);
     timer3 = setInterval(() => {
