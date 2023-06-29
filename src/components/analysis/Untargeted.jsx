@@ -149,7 +149,7 @@ class Untargeted extends Component {
                 `${direct_obj.MI.url}?project_id=${res.data.project_id}&type=${direct_obj.MI.type}`,
                 "_blank"
               );
-            }, 20000);
+            }, 15000);
           }
         } else {
           message.error(res.data.message);
