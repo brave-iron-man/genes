@@ -552,6 +552,9 @@ export default class InterManhattanPlot extends Component {
     if (type == "change") {
       if (value == "") {
         this.sampleFn();
+        this.setState({
+            project_id: "",
+        })
       } else {
         this.resultPreview(value);
       }
