@@ -565,7 +565,7 @@ export default class InterManhattanPlot extends Component {
   projectCallBack = (value, type) => {
     if (type == "change") {
       if (value == "") {
-        this.getIndexDBData();
+        this.sampleFn();
       } else {
         this.resultPreview(value);
       }
