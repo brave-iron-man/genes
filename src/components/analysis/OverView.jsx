@@ -96,7 +96,7 @@ class OverView extends Component {
             } else {
               this.timeOut = setTimeout(() => {
                 this.toUntargeted(type, res.data.project_id);
-              }, 20000);
+              }, 15000);
             }
           } else {
             if (direct_arr.indexOf(type) !== -1) {
