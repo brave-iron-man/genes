@@ -382,28 +382,14 @@ export default class InterManhattanPlot extends Component {
       }
     })
       .then(({ data }) => {
-        let states = {};
         if (data.code === 2000) {
-          states = {
-            tab: 1,
-            plot_data: data.plot_data,
-            project_id: data.project_id
-          };
-          message.success("绘图成功！");
+          this.setState({
+            submitState: 1,
+          })
+          cloudPlotMsgSuccess(data.project_id);
         } else {
           message.error(data.message);
         }
-        this.setState(
-          {
-            ...states,
-            submitState: 1,
-          },
-          () => {
-            if (data.code === 2000) {
-              this.draw("save");
-            }
-          }
-        );
       })
       .catch(err => {
         this.setState({
@@ -527,7 +513,7 @@ export default class InterManhattanPlot extends Component {
         width: box.offsetWidth,
         height: box.offsetHeight,
         colors: chartColors[chartSet.color_name],
-        // densityColors: heatMapGradientColors[chartSet.density_color],
+        densityColors: heatMapGradientColors[chartSet.density_color],
         isLog10: LOG10,
         ...plot_data,
         ...chartSet,
