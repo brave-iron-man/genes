@@ -190,39 +190,6 @@ const blurDefaultValue = {
   window_size: 1000000
 };
 
-const getThreshold = (min, max, isLog10) => {
-  // const value = Math.abs(max * 0.05);
-  // const thresholdMin = min >= 0 ? 0 : Math.floor(min);
-  // const thresholdMax = max + value > 0 ? Math.ceil(max + value) : Math.ceil(value);
-  const maxValue = Number(max);
-  const maxValueZoomIn = 1.2 * maxValue;
-  const maxValueZoomOut = 0.2 * maxValue;
-  const minValue = Number(min);
-  const minValueZoomIn = 1.2 * minValue;
-  let thresholdMax = 0;
-  let thresholdMin = 0;
-  if (isLog10) {
-    thresholdMin = minValue >= 0 ? 0 : Math.floor(minValue);
-    thresholdMax = maxValue * 1.05 > 0 ? Math.ceil(maxValue * 1.05) : Math.ceil(maxValue * 0.05);
-  } else {
-    thresholdMax =
-      max >= 0
-        ? max === 0
-          ? 0.1
-          : maxValueZoomIn < 0.1
-            ? 0.1
-            : Number(maxValueZoomIn.toFixed(2))
-        : maxValueZoomOut < 0.1
-          ? 0.1
-          : Number(Math.abs(maxValueZoomOut).toFixed(2));
-    thresholdMin =
-      min >= 0 ? 0 : Math.abs(minValueZoomIn) < 0.1 ? -0.1 : Number(minValueZoomIn.toFixed(2));
-  }
-  return {
-    thresholdMin,
-    thresholdMax
-  }
-}
 
 const TitleComponent = memo(({ title }) => {
   return (
@@ -258,7 +225,6 @@ let chartSet = {
   plot_type: "normal",
   color_name: "NPG",
   density_color: "BrBG",
-  // scatter_type: "circle",
   scatter_size: 2,
   is_density: true
 };
@@ -271,16 +237,11 @@ let assistSet = {
   threshold_line_width: 1,
 
   is_signal: true,
-  // signal_scatter_type: "circle",
   signal_scatter_size: 2,
   signal_scatter_color: "#03A9F4",
 
   highlightList: [],
-  // highlightList: ["ASGA0047610", "INRA0048453"],
-  // highlight_mode: "textarea",
   highlight_textarea: "",
-  // highlight_path: "",
-  // highlight_scatter_type: "circle",
   highlight_scatter_size: 2,
   highlight_scatter_color: "#ff0000",
   is_highlight_label: true,
@@ -436,7 +397,6 @@ export default class InterManhattanPlot extends Component {
           {
             ...states,
             submitState: 1,
-            ...getThreshold(data.plot_data.pValueYMin, data.plot_data.pValueYMax, LOG10)
           },
           () => {
             if (data.code === 2000) {
@@ -522,7 +482,6 @@ export default class InterManhattanPlot extends Component {
             {
               ...states,
               plot_data: data.plot_data,
-              ...getThreshold(data.plot_data.pValueYMin, data.plot_data.pValueYMax, data.param_data.LOG10),
 
               tab: 1,
               submitState: 1,
@@ -568,7 +527,7 @@ export default class InterManhattanPlot extends Component {
         width: box.offsetWidth,
         height: box.offsetHeight,
         colors: chartColors[chartSet.color_name],
-        densityColors: heatMapGradientColors[chartSet.density_color],
+        // densityColors: heatMapGradientColors[chartSet.density_color],
         isLog10: LOG10,
         ...plot_data,
         ...chartSet,
@@ -679,10 +638,13 @@ export default class InterManhattanPlot extends Component {
   };
 
   // 上传文件回调
-  callBackFile = (complex, type) => {
+  callBackFile = (complex, type, data) => {
     if (type === complex) {
       this.sampleFn();
     } else {
+      complex.columns.forEach(item => {
+        delete item.sorter
+      });
       this.setState({
         submitState: 0,
         dataSource: complex.data,
@@ -917,8 +879,6 @@ export default class InterManhattanPlot extends Component {
       dataSource,
       columns,
       project_id,
-      thresholdMin,
-      thresholdMax,
 
       window_size,
       LOG10,
@@ -1225,7 +1185,6 @@ export default class InterManhattanPlot extends Component {
                     tooltipHintStatus={true}
                     title="最多支持添加5条阈值线"
                     value={assistSet.threshold}
-                    // placeholder={`取值范围为${thresholdMin}~${thresholdMax}`}
                     plusStatus={true}
                     inputAddonStyle={{
                       paddingLeft: 5,
