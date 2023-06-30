@@ -4,6 +4,7 @@ import { asyncComponent } from '../components/AsyncComponent';
 import store from '@redux/store';
 const plots = require.context('@/components/plot', false, /^(.*\.jsx)$/);
 const routeNames = plots.keys();
+console.log(routeNames);
 const routeComponents = [];
 routeNames.forEach((item) => {
   let pathName = item.replace(/\.\/|\.jsx/g, '');
