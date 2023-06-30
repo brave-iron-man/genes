@@ -54,34 +54,34 @@ class ChartOverviewContainer extends Component {
         this.setState({
           plotData: res.data.plottools
         });
-        let menuData = [
-          {
-            path: `/chart/ChartOverview`,
-            component: asyncComponent(() =>
-              import(`../components/plot/ChartOverview`)
-            )
-          }
-        ];
-        let data = [
-          {
-            activity_name: "限时免费",
-            plot_en_name: "InterRDAPlot",
-            plot_name: "交互冗余分析",
-            tool_type: "降维分析",
-            yunbei: 0,
-          },
-          ...res.data.plottools
-        ]
-        data.forEach(item => {
-          menuData.push({
-            ...item,
-            path: `/chart/${item.plot_en_name}`,
-            component: asyncComponent(() =>
-              import(`../components/plot/${item.plot_en_name}`)
-            )
-          });
-        });
-        this.props.showPlotToolAction(menuData);
+        // let menuData = [
+        //   {
+        //     path: `/chart/ChartOverview`,
+        //     component: asyncComponent(() =>
+        //       import(`../components/plot/ChartOverview`)
+        //     )
+        //   }
+        // ];
+        // let data = [
+        //   {
+        //     activity_name: "限时免费",
+        //     plot_en_name: "InterRDAPlot",
+        //     plot_name: "交互冗余分析",
+        //     tool_type: "降维分析",
+        //     yunbei: 0,
+        //   },
+        //   ...res.data.plottools
+        // ]
+        // data.forEach(item => {
+        //   menuData.push({
+        //     ...item,
+        //     path: `/chart/${item.plot_en_name}`,
+        //     component: asyncComponent(() =>
+        //       import(`../components/plot/${item.plot_en_name}`)
+        //     )
+        //   });
+        // });
+        // this.props.showPlotToolAction(menuData);
       }
     });
   };
