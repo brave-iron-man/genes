@@ -24,14 +24,6 @@ class ChartRouter extends React.Component {
             component={item.component}
           />
         ))}
-        {/* {store.getState().menuData.data.map((item) => (
-          <Route
-            exact
-            key={item.path}
-            path={item.path}
-            component={item.component}
-          />
-        ))} */}
       </Switch>
     );
   }
