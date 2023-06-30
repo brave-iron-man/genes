@@ -49,6 +49,8 @@ class ChartOverviewContainer extends Component {
   };
 
   getAllChart = () => {
+    const plots = require.context("@/components/plot", true, /^(.*\.jsx)$/);
+    console.log(plots.keys())
     handleFetchGet("/plottool/plottool_overview").then(res => {
       if (res.data.code == 2000) {
         this.setState({
