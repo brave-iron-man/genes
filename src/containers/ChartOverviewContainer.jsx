@@ -54,14 +54,7 @@ class ChartOverviewContainer extends Component {
         this.setState({
           plotData: res.data.plottools
         });
-        // let menuData = [
-        //   {
-        //     path: `/chart/ChartOverview`,
-        //     component: asyncComponent(() =>
-        //       import(`../components/plot/ChartOverview`)
-        //     )
-        //   }
-        // ];
+    
         let data = [
           {
             activity_name: "限时免费",
@@ -72,15 +65,6 @@ class ChartOverviewContainer extends Component {
           },
           ...res.data.plottools
         ]
-        // data.forEach(item => {
-        //   menuData.push({
-        //     ...item,
-        //     path: `/chart/${item.plot_en_name}`,
-        //     component: asyncComponent(() =>
-        //       import(`../components/plot/${item.plot_en_name}`)
-        //     )
-        //   });
-        // });
         this.props.showPlotToolAction(data);
       }
     });
