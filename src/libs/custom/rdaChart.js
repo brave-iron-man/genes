@@ -1257,7 +1257,7 @@ const rdaChart = (options = {}) => {
           y: -30,
         },
       ],
-      speciesList: [
+      species: [
         {
           label: 'UA-50',
           x: 15,
@@ -2071,7 +2071,7 @@ const rdaChart = (options = {}) => {
     .append('g')
     .attr('class', 'svg-species-line')
     .selectAll('line')
-    .data(data.speciesList)
+    .data(data.species)
     .enter()
     .append('line')
     .attr('x1', xScale(0))
@@ -2088,7 +2088,7 @@ const rdaChart = (options = {}) => {
     .append('g')
     .attr('class', 'svg-species-label')
     .selectAll('text')
-    .data(data.speciesList)
+    .data(data.species)
     .enter()
     .append('text')
     .text((d) => d.label)

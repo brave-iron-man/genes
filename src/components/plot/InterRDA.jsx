@@ -154,8 +154,8 @@ const collapseArr = [
   },
 ];
 
-const confidenceOvality = [0.95, 0.9, 0.8, 0.7];
-const dataStandardization = [
+const confidenceEllipse = [0.95, 0.9, 0.8, 0.7];
+const standSpecies = [
   'none',
   'total',
   'max',
@@ -169,8 +169,8 @@ const dataStandardization = [
   'hellinger',
   'log',
 ];
-const scoreScaling = ['none', 'sites', 'species', 'symmetric'];
-const orderingMethod = ['goodness', 'abundance'];
+const scaleScores = ['none', 'sites', 'species', 'symmetric'];
+const sortSpecies = ['goodness', 'abundance'];
 
 const dotSizeList = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 const lineShapeArr = [
@@ -249,10 +249,10 @@ export default class InterRDA extends Component {
       },
     },
 
-    confidence_ovality: 0.95,
-    data_standardization: 'none',
-    score_scaling: 'none',
-    ordering_method: 'goodness',
+    confidence_ellipse: 0.95,
+    stand_species: 'none',
+    scale_scores: 'none',
+    sort_species: 'goodness',
 
     chartSet: {
       plot_type: 'scatter',
@@ -406,6 +406,8 @@ export default class InterRDA extends Component {
           const groupTable = columnsData(data.group_file);
           this.setState(
             {
+              ...this.groupFactor(data.plot_data.plots.RDA),
+
               submitState: 0,
               plot_data: data.plot_data.plots.RDA,
               data: dataTable.data,
@@ -439,10 +441,10 @@ export default class InterRDA extends Component {
       data_file,
       factor_file,
       group_file,
-      confidence_ovality,
-      data_standardization,
-      score_scaling,
-      ordering_method,
+      confidence_ellipse,
+      stand_species,
+      scale_scores,
+      sort_species,
 
       chartSet,
       paramSet,
@@ -451,7 +453,6 @@ export default class InterRDA extends Component {
       yAxisSet,
       legendSet,
     } = this.state;
-    return;
     if (!data_file || !factor_file || !group_file) {
       let msg = !data_file
         ? '请上传数据文件！'
@@ -468,12 +469,12 @@ export default class InterRDA extends Component {
       data_file,
       factor_file,
       group_file,
-      confidence_ovality,
-      data_standardization,
-      score_scaling,
-      ordering_method,
-
       plot_param: {
+        confidence_ellipse,
+        stand_species,
+        scale_scores,
+        sort_species,
+
         ...chartSet,
         ...paramSet,
         ...themeSet,
@@ -483,32 +484,14 @@ export default class InterRDA extends Component {
       },
     })
       .then(({ data }) => {
-        let states = {};
         if (data.code === 2000) {
-          states = {
-            tab: 1,
-            plot_data: data.plot_data,
-            project_id: data.project_id,
-          };
-          message.success('绘图成功！');
+          this.setState({
+            submitState: 1,
+          });
+          cloudPlotMsgSuccess(data.project_id);
         } else {
           message.error(data.message);
         }
-        this.setState(
-          {
-            ...states,
-            submitState: 1,
-            ...getThreshold(
-              data.plot_data.pValueYMin,
-              data.plot_data.pValueYMax
-            ),
-          },
-          () => {
-            if (data.code === 2000) {
-              this.draw('save');
-            }
-          }
-        );
       })
       .catch((err) => {
         this.setState({
@@ -569,8 +552,15 @@ export default class InterRDA extends Component {
     handleFetchGet(`${cloudApi.InterRDA}/${id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
-          for (let key in data.param_data) {
-            let value = data.param_data[key];
+          let {
+            confidence_ellipse,
+            stand_species,
+            scale_scores,
+            sort_species,
+            ...other
+          } = data.param_data;
+          for (let key in other) {
+            let value = other[key];
             for (let name in states) {
               if (states[name].hasOwnProperty(key)) {
                 states[name][key] = value;
@@ -589,6 +579,11 @@ export default class InterRDA extends Component {
               plot_data: {},
               submitState: 1,
               project_id: id,
+
+              confidence_ellipse,
+              stand_species,
+              scale_scores,
+              sort_species,
 
               data: dataTable.data,
               factorData: factorTable.data,
@@ -614,6 +609,44 @@ export default class InterRDA extends Component {
       });
   };
 
+  // 物种与因子数据初始化
+  groupFactor = (data) => {
+    let { chartSet, paramSet } = this.state;
+
+    chartSet.groupIndeterminate = false;
+    chartSet.groupCheckedAll = true;
+    chartSet.groupcheckedList = [];
+    chartSet.groupNameList = [];
+    chartSet.groupNameCount = 0;
+    chartSet.groupCountSet = {};
+    chartSet.groupSymbolSet = {};
+    chartSet.groupSymbolRight = 'circle';
+    chartSet.groupSymbolLeft = data.groups[0].group;
+    chartSet.groupNameValue = data.groups[0].group;
+    data.groups.forEach((item) => {
+      chartSet.groupcheckedList.push({
+        label: item.group,
+        checked: true,
+      });
+      chartSet.groupNameList.push(item.group);
+      chartSet.groupCountSet[item.group] = 0;
+      chartSet.groupSymbolSet[item.group] = 'circle';
+    });
+
+    paramSet.factors = [];
+    data.factors.forEach((item) => {
+      paramSet.factors.push({
+        ...item,
+        checked: true,
+      });
+    });
+
+    return {
+      chartSet,
+      paramSet,
+    };
+  };
+
   draw = (type) => {
     let {
       plot_data,
@@ -629,7 +662,7 @@ export default class InterRDA extends Component {
     let radial_line_enabled = chartSet.chartStyleList[1].checked;
     rdaChart({
       container: '.pc-item1-img',
-
+      data: plot_data,
       colors,
       grid_enabled,
       radial_line_enabled,
@@ -843,10 +876,10 @@ export default class InterRDA extends Component {
       project_id,
       plot_data,
 
-      confidence_ovality,
-      data_standardization,
-      score_scaling,
-      ordering_method,
+      confidence_ellipse,
+      stand_species,
+      scale_scores,
+      sort_species,
 
       chartSet,
       paramSet,
@@ -909,10 +942,10 @@ export default class InterRDA extends Component {
             >
               <SelectComponent
                 labelName="椭圆置信度"
-                value={confidence_ovality}
-                selectArr={confidenceOvality}
+                value={confidence_ellipse}
+                selectArr={confidenceEllipse}
                 selectChange={(value) =>
-                  this.dataChange(value, 'confidence_ovality')
+                  this.dataChange(value, 'confidence_ellipse')
                 }
                 selectStyle={{
                   width: 210,
@@ -927,10 +960,10 @@ export default class InterRDA extends Component {
               />
               <SelectComponent
                 labelName="数据标准化"
-                value={data_standardization}
-                selectArr={dataStandardization}
+                value={stand_species}
+                selectArr={standSpecies}
                 selectChange={(value) =>
-                  this.dataChange(value, 'data_standardization')
+                  this.dataChange(value, 'stand_species')
                 }
                 selectStyle={{
                   width: 210,
@@ -945,11 +978,9 @@ export default class InterRDA extends Component {
               />
               <SelectComponent
                 labelName="得分缩放"
-                value={score_scaling}
-                selectArr={scoreScaling}
-                selectChange={(value) =>
-                  this.dataChange(value, 'score_scaling')
-                }
+                value={scale_scores}
+                selectArr={scaleScores}
+                selectChange={(value) => this.dataChange(value, 'scale_scores')}
                 selectStyle={{
                   width: 210,
                 }}
@@ -963,11 +994,9 @@ export default class InterRDA extends Component {
               />
               <SelectComponent
                 labelName="排序方法"
-                value={ordering_method}
-                selectArr={orderingMethod}
-                selectChange={(value) =>
-                  this.dataChange(value, 'ordering_method')
-                }
+                value={sort_species}
+                selectArr={sortSpecies}
+                selectChange={(value) => this.dataChange(value, 'sort_species')}
                 selectStyle={{
                   width: 210,
                 }}
