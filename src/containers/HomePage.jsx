@@ -1,4 +1,4 @@
-import React, { Component } from "react";
+import React, { Component, Fragment } from "react";
 import { history } from "../App";
 import { Button, Tabs, Icon } from "antd";
 import { Link } from "react-router-dom";
@@ -290,27 +290,28 @@ class HomePage extends Component {
                 </div>
 
                 <div className="h-section-part2-analyse">
-                  <div className="h-section-part2-analyse-list">
-                    <ul>
-                      {analysis.productList.map((item, index) => (
-                        <li
-                          key={index}
-                          icon={item.icon}
-                          className={
-                            productIndex === index ? "checkedActive" : ""
-                          }
-                        >
-                          <span className="part2-icon-style">
-                            <IconFont
-                              icon={item.icon}
-                              style={{ fontSize: 20, fontWeight: "normal" }}
-                            />
-                          </span>
-                          {item.title}
-                        </li>
-                      ))}
-                    </ul>
-                    <Link
+                  <div className="part2-analyse-top-part">
+                    <div className="h-section-part2-analyse-list">
+                      <ul>
+                        {analysis.productList.map((item, index) => (
+                          <li
+                            key={index}
+                            icon={item.icon}
+                            className={
+                              productIndex === index ? "checkedActive" : ""
+                            }
+                          >
+                            <span className="part2-icon-style">
+                              <IconFont
+                                icon={item.icon}
+                                style={{ fontSize: 20, fontWeight: "normal" }}
+                              />
+                            </span>
+                            {item.title}
+                          </li>
+                        ))}
+                      </ul>
+                      {/* <Link
                       to="/analysis/overView"
                       className="part2-analyse-list-more"
                     >
@@ -321,34 +322,49 @@ class HomePage extends Component {
                         />
                       </span>
                       {analysis.moreProduct}
-                    </Link>
-                  </div>
-                  <div className="section-part2-analyse-details">
-                    <div className="analyse-details-left">
-                      <div className="section-part2-analyse-advantage">
-                        {analysis.productList[productIndex].advantage.title}
-                      </div>
-                      <ul>
-                        {analysis.productList[
-                          productIndex
-                        ].advantage.details.map((value) => (
-                          <li key={value}>{value}</li>
-                        ))}
-                      </ul>
-                      <Link to={analysis.productList[productIndex].path || ""}>
-                        <div
-                          key="btn"
-                          className="analyse-advantage-button"
-                        >
-                          {analysis.productList[productIndex].button}
-                        </div>
-                      </Link>
+                    </Link> */}
                     </div>
-                    <img
-                      key="img"
-                      src={analysis.productList[productIndex].img}
-                    />
+                    <div className="section-part2-analyse-details">
+                      <div className="analyse-details-left">
+                        <div className="section-part2-analyse-advantage">
+                          {analysis.productList[productIndex].advantage.title}
+                        </div>
+                        <ul>
+                          {analysis.productList[
+                            productIndex
+                          ].advantage.details.map((value) => (
+                            <li key={value}>{value}</li>
+                          ))}
+                        </ul>
+                        <Link
+                          to={analysis.productList[productIndex].path || ""}
+                        >
+                          <div
+                            key="btn"
+                            className="analyse-advantage-button"
+                          >
+                            {analysis.productList[productIndex].button}
+                          </div>
+                        </Link>
+                      </div>
+                      <img
+                        key="img"
+                        src={analysis.productList[productIndex].img}
+                      />
+                    </div>
                   </div>
+
+                  <Link
+                    to="/analysis/overView"
+                    className="part2-analyse-list-more"
+                  >
+                    <span>
+                      更多产品分析
+                      <span className="more-icon-style">
+                        <Icon type="right" />
+                      </span>
+                    </span>
+                  </Link>
                 </div>
               </React.Fragment>
             ) : (
