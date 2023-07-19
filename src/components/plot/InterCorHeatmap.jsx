@@ -273,6 +273,17 @@ const RightComponent = (props) => {
         columns2={fetchData.columns2}
         data2={fetchData.data2}
       >
+        <div
+          style={{
+            fontSize: "14px",
+            fontWeight: "bold",
+            lineHeight: "20px",
+            marginBottom: "16px",
+            color: "#292423",
+          }}
+        >
+          分析参数
+        </div>
         <ChartSelectPlot
           {...{
             style: {
