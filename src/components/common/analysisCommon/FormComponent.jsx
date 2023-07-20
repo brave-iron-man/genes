@@ -3294,7 +3294,10 @@ class ChartRadioComponent extends Component {
         }
         style={this.props.style}
       >
-        <div className="chart-style-item1 new-chart-title">
+        <div
+          className="chart-style-item1 new-chart-title"
+          style={this.props.titleStyle}
+        >
           {this.props.element_name}
         </div>
         <div className="chart-style-item2">
@@ -3426,7 +3429,10 @@ class ChartSelectPlot extends Component {
         className="chart-style cancel-border-bottom chart-common-plot"
         style={this.props.style}
       >
-        <div className="chart-color-item1 new-chart-title">
+        <div
+          className="chart-color-item1 new-chart-title"
+          style={this.props.titleStyle}
+        >
           {this.props.element_name}
         </div>
         <Select
@@ -3532,7 +3538,10 @@ class ChartInputNumberPlot extends Component {
         className="chart-style cancel-border-bottom chart-common-plot"
         style={this.props.style}
       >
-        <div className="chart-style-item1 new-chart-title">
+        <div
+          className="chart-style-item1 new-chart-title"
+          style={this.props.titleStyle}
+        >
           {this.props.element_name}
         </div>
         <div className="chart-style-item2 new-right-element">
