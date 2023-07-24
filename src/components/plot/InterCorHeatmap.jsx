@@ -1,30 +1,17 @@
-<<<<<<< HEAD
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { message, Collapse } from 'antd';
 import ChartTitleComponent from '../common/plotCommon/ChartTitleComponent';
 import { CloudTitleComponent } from '../common/plotCommon/PlotComponent';
 import ReconstructionMultipleUploadComponent from '../common/plotCommon/ReconstructionMultipleUploadComponent';
-=======
-import React, { useState, useEffect, useRef } from "react";
-import { message, Collapse } from "antd";
-import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
-import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
-import ReconstructionMultipleUploadComponent from "../common/plotCommon/ReconstructionMultipleUploadComponent";
->>>>>>> 695a248770a05910eb206d97b765752cb3dd2b3e
 import {
   CollapseContainer,
   AdjustmentContainer,
   PanelList,
   PanelContainer,
-<<<<<<< HEAD
 } from '../common/plotCommon/AdjustmentContainer';
+import ProjectSelectComponent from '../common/plotCommon/ProjectSelectComponent';
 import UpdateComponent from '../common/plotCommon/UpdateComponent';
-=======
-} from "../common/plotCommon/AdjustmentContainer";
-import ProjectSelectComponent from "../common/plotCommon/ProjectSelectComponent";
-import UpdateComponent from "../common/plotCommon/UpdateComponent";
-import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
->>>>>>> 695a248770a05910eb206d97b765752cb3dd2b3e
+import ColorModalComponent from '../common/plotCommon/ColorModalComponent';
 import {
   heatMapColor,
   heatMapcoloArr,
@@ -46,13 +33,9 @@ import {
   setItem,
   getItem,
   removeItem,
-<<<<<<< HEAD
-} from '../../utils/tableMethods';
-=======
   getOldMethod,
   getCategoryMethod,
-} from "../../utils/tableMethods";
->>>>>>> 695a248770a05910eb206d97b765752cb3dd2b3e
+} from '../../utils/tableMethods';
 import {
   handleFetchPostJson,
   handleFetchGet,
@@ -155,7 +138,7 @@ const RightComponent = (props) => {
       [key]: value,
       projectId: projectId,
     };
-    if (key === "chart_color") {
+    if (key === 'chart_color') {
       setResetColor(true);
     }
     saveCache(param, loadingData, chartOpen, panelState, tab);
@@ -816,7 +799,7 @@ const RightComponent = (props) => {
 
 const InterCorHeatmap = (props) => {
   const num = useRef(0);
-  const cacheContent = getItem("InterCorHeatmap");
+  const cacheContent = getItem('InterCorHeatmap');
   const { args, location } = props;
   // 图表调整参数
   const [chartParam, setChartParam] = useState(() => {
@@ -907,7 +890,7 @@ const InterCorHeatmap = (props) => {
     return cacheContent ? cacheContent.fetchData : param;
   });
 
-  const [projectId, setProjectId] = useState("");
+  const [projectId, setProjectId] = useState('');
   const [chartSize, setChartSize] = useState({
     chartWidth: '',
     chartHeight: '',
@@ -995,7 +978,7 @@ const InterCorHeatmap = (props) => {
 
   useEffect(() => {
     if (!cacheContent) {
-      const id = location.state ? location.state.project_id : "";
+      const id = location.state ? location.state.project_id : '';
       getFetchData(id);
     }
     getCurrentSize();
