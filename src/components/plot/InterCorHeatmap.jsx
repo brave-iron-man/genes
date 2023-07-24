@@ -318,7 +318,9 @@ const RightComponent = (props) => {
       setChartOpen(false);
       setPanelState(true);
     }
+    setActiveKey([]);
   }, [projectId]);
+
   return (
     <div className="plot-content-item2">
       {/* tab切换 */}
@@ -969,14 +971,14 @@ const InterCorHeatmap = (props) => {
     const height = d3.select("#chartBox").style("height");
     setChartSize({
       chartWidth: `${parseInt(width) - 10}px`,
-      chartHeight: `${parseInt(height) * 0.82}px`,
+      chartHeight: `${parseInt(height) * 0.8}px`,
     });
   };
 
   // 项目编号回调
   const projectCallBack = (value) => {
-    setProjectId(value);
-    getFetchData(value);
+    setProjectId(typeof value === "boolean" ? "" : value);
+    getFetchData(typeof value === "boolean" ? "" : value);
   };
 
   useEffect(() => {
