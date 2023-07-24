@@ -2505,7 +2505,10 @@ class MultiCheckedIconOtherComponent extends Component {
           {iconArr.map((item, index) => (
             <Tooltip title={item.title} key={item.title}>
               <span
-                onClick={() => multiChange(item.value, index)}
+                onClick={() => {
+                  if (item.disabled) return;
+                  multiChange(item.value, index);
+                }}
                 className={`mci-component-wrap_span ${
                   item.disabled ? ' mci-component-wrap--disabled' : ''
                 }`}
@@ -5082,6 +5085,57 @@ class HomeConsult extends Component {
   }
 }
 
+// checkbox列表框形式
+class CheckboxGroupList extends Component {
+  render() {
+    const {
+      labelName,
+      checkboxGroupTitle,
+
+      checkedList,
+      checkedOptions,
+
+      checkedChange,
+      checkedAllChange,
+
+      boxStyle,
+      labelStyle,
+      checkboxWrapStyle,
+      checkboxListStyle,
+    } = this.props;
+    return (
+      <div className="checkbox-group-list" style={boxStyle}>
+        <div className="group-list-label" style={labelStyle}>
+          {labelName}
+        </div>
+        <div className="group-list-main" style={checkboxWrapStyle}>
+          <Checkbox
+            disabled={!checkedOptions.length}
+            indeterminate={
+              checkedList.length && checkedList.length !== checkedOptions.length
+            }
+            checked={
+              checkedList.length && checkedList.length === checkedOptions.length
+            }
+            onChange={checkedAllChange}
+            className="list-main-checkbox"
+          >
+            {checkboxGroupTitle || '全部分组'}
+          </Checkbox>
+          <div className="list-main-frame" style={checkboxListStyle}>
+            <CheckboxGroup
+              className="main-frame-checkbox"
+              value={checkedList}
+              options={checkedOptions}
+              onChange={checkedChange}
+            />
+          </div>
+        </div>
+      </div>
+    );
+  }
+}
+
 export {
   MultiCheckedIconOtherComponent,
   MultiCheckedSvgIconComponent,
@@ -5145,4 +5199,5 @@ export {
   UserMenuComponent,
   HomeBannerCarousel,
   HomeConsult,
+  CheckboxGroupList,
 };
