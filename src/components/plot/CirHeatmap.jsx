@@ -51,7 +51,10 @@ const lineShapeArr = [];
 imageArr.forEach((item) => {
   let obj = {};
   obj.name = (
-    <img src={require(`../../image/${item.img}.png`)} style={{ width: 180 }} />
+    <img
+      src={require(`../../image/${item.img}.png`)}
+      style={{ width: 180 }}
+    />
   );
   obj.value = item.value;
   lineShapeArr.push(obj);
@@ -713,7 +716,10 @@ export default class CirHeatmap extends Component {
           </div>
           <div className="plot-content-item2">
             {/* 表头 */}
-            <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
+            <ChartTitleComponent
+              tabFn={this.tabFn}
+              tab={tab}
+            />
             {/* 文件上传 */}
             <ReconstructionUploadComponent
               tab={tab}
@@ -730,7 +736,10 @@ export default class CirHeatmap extends Component {
               <Collapse
                 className="chart-adjust-collapse-style chr-circos-collapse-style"
                 expandIcon={({ isActive }) => (
-                  <Icon type="caret-right" rotate={isActive ? 90 : 0} />
+                  <Icon
+                    type="caret-right"
+                    rotate={isActive ? 90 : 0}
+                  />
                 )}
                 onChange={(key) => this.collapseChange(key)}
                 activeKey={activeKey}
@@ -739,7 +748,10 @@ export default class CirHeatmap extends Component {
                   key="chartSet"
                   forceRender={true}
                   header={
-                    <TooltipComponent content="热图设置" status={updateState} />
+                    <TooltipComponent
+                      content="热图设置"
+                      status={updateState}
+                    />
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                   style={{
@@ -854,7 +866,10 @@ export default class CirHeatmap extends Component {
                   key="dataSet"
                   forceRender={true}
                   header={
-                    <TooltipComponent content="数据处理" status={updateState} />
+                    <TooltipComponent
+                      content="数据处理"
+                      status={updateState}
+                    />
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                   style={{
@@ -1064,7 +1079,10 @@ export default class CirHeatmap extends Component {
                   key="labelSet"
                   forceRender={true}
                   header={
-                    <TooltipComponent content="标签设置" status={updateState} />
+                    <TooltipComponent
+                      content="标签设置"
+                      status={updateState}
+                    />
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                   style={{
@@ -1197,7 +1215,10 @@ export default class CirHeatmap extends Component {
                   key="legendSet"
                   forceRender={true}
                   header={
-                    <TooltipComponent content="图例设置" status={updateState} />
+                    <TooltipComponent
+                      content="图例设置"
+                      status={updateState}
+                    />
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                   style={{

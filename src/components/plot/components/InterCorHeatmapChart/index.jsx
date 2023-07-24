@@ -555,7 +555,7 @@ const ChartImg = (props) => {
 
     linearGroup
       .append("rect")
-      .attr("width", 20)
+      .attr("width", xWidth / 2)
       .attr("height", innerHeight)
       .attr("fill", "url(#linear)")
       .attr("x", width - margin.right + 10)
@@ -570,7 +570,7 @@ const ChartImg = (props) => {
 
     zAxisGroup.attr(
       "transform",
-      `translate(${width - margin.right + 30},${margin.top})`
+      `translate(${width - margin.right + 10 + xWidth / 2},${margin.top})`
     );
 
     d3.select(".zAxisGroup")

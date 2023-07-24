@@ -1,15 +1,30 @@
+<<<<<<< HEAD
 import React, { useState, useEffect } from 'react';
 import { message, Collapse } from 'antd';
 import ChartTitleComponent from '../common/plotCommon/ChartTitleComponent';
 import { CloudTitleComponent } from '../common/plotCommon/PlotComponent';
 import ReconstructionMultipleUploadComponent from '../common/plotCommon/ReconstructionMultipleUploadComponent';
+=======
+import React, { useState, useEffect, useRef } from "react";
+import { message, Collapse } from "antd";
+import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
+import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
+import ReconstructionMultipleUploadComponent from "../common/plotCommon/ReconstructionMultipleUploadComponent";
+>>>>>>> 695a248770a05910eb206d97b765752cb3dd2b3e
 import {
   CollapseContainer,
   AdjustmentContainer,
   PanelList,
   PanelContainer,
+<<<<<<< HEAD
 } from '../common/plotCommon/AdjustmentContainer';
 import UpdateComponent from '../common/plotCommon/UpdateComponent';
+=======
+} from "../common/plotCommon/AdjustmentContainer";
+import ProjectSelectComponent from "../common/plotCommon/ProjectSelectComponent";
+import UpdateComponent from "../common/plotCommon/UpdateComponent";
+import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
+>>>>>>> 695a248770a05910eb206d97b765752cb3dd2b3e
 import {
   heatMapColor,
   heatMapcoloArr,
@@ -31,7 +46,13 @@ import {
   setItem,
   getItem,
   removeItem,
+<<<<<<< HEAD
 } from '../../utils/tableMethods';
+=======
+  getOldMethod,
+  getCategoryMethod,
+} from "../../utils/tableMethods";
+>>>>>>> 695a248770a05910eb206d97b765752cb3dd2b3e
 import {
   handleFetchPostJson,
   handleFetchGet,
@@ -91,6 +112,7 @@ const RightComponent = (props) => {
     tableParam,
     setTableParam,
     args,
+    projectId,
   } = props;
   const cacheContent = getItem('InterCorHeatmap');
   const [tab, setTab] = useState(0);
@@ -113,7 +135,9 @@ const RightComponent = (props) => {
   const [panelState, setPanelState] = useState(() => {
     return cacheContent ? cacheContent.panelState : true;
   });
-
+  const [modalVisible, setModalVisible] = useState(false);
+  const [resetColor, setResetColor] = useState(true);
+  const [old_obj1, setOld_obj1] = useState({});
   // tab切换
   const tabFnChange = (index) => {
     setTab(index);
@@ -129,9 +153,15 @@ const RightComponent = (props) => {
     const param = {
       ...chartParam,
       [key]: value,
+      projectId: projectId,
     };
+    if (key === "chart_color") {
+      setResetColor(true);
+    }
     saveCache(param, loadingData, chartOpen, panelState, tab);
-    updateImg(param);
+    if (projectId) {
+      updateImg(param);
+    }
     setChartParam(param);
   };
 
@@ -173,13 +203,15 @@ const RightComponent = (props) => {
   // 提交绘图
   const submitImg = () => {
     handleFetchPostJson(cloudApi.InterCorHeatmap, {
-      cor_method: tableParam.cor_method,
-      p_m: tableParam.p_m,
-      r_m: tableParam.r_m,
-      num_taxa: tableParam.num_taxa,
-      rm_sp: tableParam.rm_sp,
       data_file: fetchData.plot_file_path,
       factor_file: fetchData.plot_file_path2,
+      plot_param: {
+        cor_method: tableParam.cor_method,
+        p_m: tableParam.p_m,
+        r_m: tableParam.r_m,
+        num_taxa: tableParam.num_taxa,
+        rm_sp: tableParam.rm_sp,
+      },
     })
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -241,6 +273,42 @@ const RightComponent = (props) => {
     setItem('InterCorHeatmap', cacheContent);
   };
 
+  // 打开颜色编辑
+  const showModal = () => {
+    setResetColor(false);
+    setModalVisible(true);
+  };
+
+  // 关闭颜色编辑
+  const handleCancel = () => {
+    setModalVisible(false);
+  };
+
+  // 颜色确定
+  const handleOk = (colorValue) => {
+    const list = colorValue.category_color.map((item) => item.color);
+    const param = {
+      ...chartParam,
+      color_list: list,
+    };
+    saveCache(param, loadingData, chartOpen, panelState, tab);
+    setChartParam(param);
+    setOld_obj1(colorValue);
+    setModalVisible(false);
+  };
+
+  useEffect(() => {
+    let backup_data = [...heatMapColor[chartParam.chart_color]];
+    const category_color_arr = getCategoryMethod({}, backup_data, true);
+    const old_data1 = getOldMethod(
+      category_color_arr,
+      old_obj1,
+      backup_data,
+      chartParam.chart_color
+    );
+    setOld_obj1(old_data1);
+  }, [chartParam.chart_color]);
+
   useEffect(() => {
     bindColor(chartParam);
   }, [activeKey, chartParam]);
@@ -252,6 +320,22 @@ const RightComponent = (props) => {
     });
   }, [colorValue]);
 
+  useEffect(() => {
+    if (projectId) {
+      setTab(1);
+      setLoadingData({
+        submitState: 1,
+      });
+      setChartOpen(true);
+      setPanelState(false);
+    } else {
+      setLoadingData({
+        submitState: 0,
+      });
+      setChartOpen(false);
+      setPanelState(true);
+    }
+  }, [projectId]);
   return (
     <div className="plot-content-item2">
       {/* tab切换 */}
@@ -371,6 +455,19 @@ const RightComponent = (props) => {
           }}
         />
       </ReconstructionMultipleUploadComponent>
+      <ColorModalComponent
+        {...{
+          modalVisible: modalVisible,
+          handleCancel: handleCancel,
+          handleOk: handleOk,
+          category_color: old_obj1.category_color || [],
+          coloArr: heatMapcoloArr,
+          valueArr: heatMapColor,
+          color_name: chartParam.chart_color,
+          reset: resetColor,
+          old_obj: old_obj1,
+        }}
+      />
       <AdjustmentContainer tab={tab}>
         <CollapseContainer
           {...{
@@ -390,6 +487,8 @@ const RightComponent = (props) => {
                   name: 'chart_color',
                   formValueChange: chartParamChange,
                   selectList: colorsList,
+                  isModal: true,
+                  modalContent: showModal,
                 }}
               />
               <ChartSelectIconPlot
@@ -716,8 +815,9 @@ const RightComponent = (props) => {
 };
 
 const InterCorHeatmap = (props) => {
-  const cacheContent = getItem('InterCorHeatmap');
-  const { args } = props;
+  const num = useRef(0);
+  const cacheContent = getItem("InterCorHeatmap");
+  const { args, location } = props;
   // 图表调整参数
   const [chartParam, setChartParam] = useState(() => {
     const param = {
@@ -807,6 +907,7 @@ const InterCorHeatmap = (props) => {
     return cacheContent ? cacheContent.fetchData : param;
   });
 
+  const [projectId, setProjectId] = useState("");
   const [chartSize, setChartSize] = useState({
     chartWidth: '',
     chartHeight: '',
@@ -844,8 +945,11 @@ const InterCorHeatmap = (props) => {
   };
 
   // get接口
-  const getFetchData = () => {
-    handleFetchGet(`${cloudApi.InterCorHeatmap}`)
+  const getFetchData = (id) => {
+    const url = !id
+      ? `${cloudApi.InterCorHeatmap}`
+      : `${cloudApi.InterCorHeatmap}/${id}`;
+    handleFetchGet(url)
       .then((res) => {
         if (res.data.code === 2000) {
           const { data_file, factor_file, plot_data } = res.data;
@@ -879,13 +983,20 @@ const InterCorHeatmap = (props) => {
     const height = d3.select('#chartBox').style('height');
     setChartSize({
       chartWidth: `${parseInt(width) - 10}px`,
-      chartHeight: `${parseInt(height) * 0.85}px`,
+      chartHeight: `${parseInt(height) * 0.82}px`,
     });
+  };
+
+  // 项目编号回调
+  const projectCallBack = (value) => {
+    setProjectId(value);
+    getFetchData(value);
   };
 
   useEffect(() => {
     if (!cacheContent) {
-      getFetchData();
+      const id = location.state ? location.state.project_id : "";
+      getFetchData(id);
     }
     getCurrentSize();
     window.addEventListener('resize', getCurrentSize);
@@ -896,11 +1007,20 @@ const InterCorHeatmap = (props) => {
   }, []);
 
   useEffect(() => {
-    setChartParam({
-      ...chartParam,
-      color_list: heatMapColor[chartParam.chart_color],
-    });
+    if (num.current !== 0) {
+      setChartParam({
+        ...chartParam,
+        color_list: heatMapColor[chartParam.chart_color],
+      });
+    }
+    num.current += 1;
   }, [chartParam.chart_color]);
+
+  useEffect(() => {
+    if (location.state && location.state.project_id) {
+      setProjectId(location.state.project_id);
+    }
+  }, []);
 
   return (
     <div className="plot">
@@ -912,6 +1032,12 @@ const InterCorHeatmap = (props) => {
             downloadState={true}
             downloadArr={downloadArr}
             downloadButton={downloadButton}
+          />
+          <ProjectSelectComponent
+            {...{
+              project_id: projectId,
+              projectCallBack: projectCallBack,
+            }}
           />
           {/* 绘图组件 */}
           <InterCorHeatmapChart chartParam={chartParam} chartSize={chartSize} />
@@ -925,6 +1051,7 @@ const InterCorHeatmap = (props) => {
           tableParam={tableParam}
           setTableParam={setTableParam}
           getFetchData={getFetchData}
+          projectId={projectId}
         />
       </div>
     </div>
