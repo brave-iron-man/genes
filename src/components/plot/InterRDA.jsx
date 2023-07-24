@@ -324,7 +324,7 @@ export default class InterRDA extends Component {
       main_title_color: '#000000',
     },
     xAxisSet: {
-      x_title: '',
+      x_title: 'RDA1',
       x_title_font: 'Arial',
       x_title_size: 14,
       x_title_color: '#000000',
@@ -334,7 +334,7 @@ export default class InterRDA extends Component {
       x_text_rotate: 0,
     },
     yAxisSet: {
-      y_title: '',
+      y_title: 'RDA2',
       y_title_font: 'Arial',
       y_title_size: 14,
       y_title_color: '#000000',
