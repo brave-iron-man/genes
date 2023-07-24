@@ -516,9 +516,9 @@ export default class InterRDA extends Component {
               }
             }
           }
-          const dataTable = columnsData(data.input);
-          const factorTable = columnsData(factor.input);
-          const groupTable = columnsData(group.input);
+          const dataTable = columnsData(data.data_file);
+          const factorTable = columnsData(data.factor_file);
+          const groupTable = columnsData(data.group_file);
 
           this.setState(
             {
@@ -541,9 +541,9 @@ export default class InterRDA extends Component {
               columns: dataTable.columns,
               factorColumns: factorTable.columns,
               groupColumns: groupTable.columns,
-              data_file: data.input.data_path,
-              factor_file: factor.input.data_path,
-              group_file: group.input.data_path,
+              data_file: data.data_file.data_path,
+              factor_file: data.factor_file.data_path,
+              group_file: data.group_file.data_path,
             },
             () => {
               this.resizeChange('save');
@@ -1045,7 +1045,7 @@ export default class InterRDA extends Component {
                       status={submitState === 1}
                     />
                   }
-                  // disabled={getLocalStorage("token") && submitState !== 1}
+                  disabled={getLocalStorage('token') && submitState !== 1}
                 >
                   <ChartColorsComponent
                     labelName="图表颜色"
@@ -1255,7 +1255,7 @@ export default class InterRDA extends Component {
                       status={submitState === 1}
                     />
                   }
-                  // disabled={getLocalStorage("token") && submitState !== 1}
+                  disabled={getLocalStorage('token') && submitState !== 1}
                 >
                   <CheckboxGroupList
                     labelName="显示分组"
@@ -1363,7 +1363,7 @@ export default class InterRDA extends Component {
                       status={submitState === 1}
                     />
                   }
-                  // disabled={getLocalStorage("token") && submitState !== 1}
+                  disabled={getLocalStorage('token') && submitState !== 1}
                 >
                   <ThemeSetRotateComponent
                     labelName="物种"
@@ -1500,7 +1500,7 @@ export default class InterRDA extends Component {
                       status={submitState === 1}
                     />
                   }
-                  // disabled={getLocalStorage("token") && submitState !== 1}
+                  disabled={getLocalStorage('token') && submitState !== 1}
                 >
                   <ThemeSetComponent
                     inputValue={themeSet.main_title}
@@ -1562,7 +1562,7 @@ export default class InterRDA extends Component {
                       status={submitState === 1}
                     />
                   }
-                  // disabled={getLocalStorage("token") && submitState !== 1}
+                  disabled={getLocalStorage('token') && submitState !== 1}
                 >
                   <ThemeSetComponent
                     inputValue={xAxisSet.x_title}
@@ -1669,7 +1669,7 @@ export default class InterRDA extends Component {
                       status={submitState === 1}
                     />
                   }
-                  // disabled={getLocalStorage("token") && submitState !== 1}
+                  disabled={getLocalStorage('token') && submitState !== 1}
                 >
                   <ThemeSetComponent
                     inputValue={yAxisSet.y_title}
@@ -1767,7 +1767,7 @@ export default class InterRDA extends Component {
                       status={submitState === 1}
                     />
                   }
-                  // disabled={getLocalStorage("token") && submitState !== 1}
+                  disabled={getLocalStorage('token') && submitState !== 1}
                 >
                   <ThemeSetComponent
                     inputValue={legendSet.legend_title}

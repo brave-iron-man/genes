@@ -209,10 +209,10 @@ const rdaChart = (options = {}) => {
   const {
     container = '#pca-container',
 
-    top = 20,
-    left = 20,
-    right = 10,
-    bottom = 15,
+    top = 40,
+    left = 40,
+    right = 30,
+    bottom = 30,
     data = {},
 
     colors = ['blue', 'green', 'red'],
@@ -292,13 +292,13 @@ const rdaChart = (options = {}) => {
   const yTmpDomain = data.domain.y.value;
   const xTmpMin = xTmpDomain[0];
   const xTmpMax = xTmpDomain[1];
-  const xStep = Math.abs(xTmpMax * 0.1);
+  const xStep = Math.abs(xTmpMax * 0.2);
   const xMin = xTmpMin - xStep >= 0 ? -xStep : xTmpMin - xStep;
   const xMax = xTmpMax + xStep > 0 ? xTmpMax + xStep : xStep;
 
   const yTmpMin = yTmpDomain[0];
   const yTmpMax = yTmpDomain[1];
-  const yStep = Math.abs(yTmpMax * 0.1);
+  const yStep = Math.abs(yTmpMax * 0.2);
   const yMin = yTmpMin - yStep >= 0 ? -yStep : yTmpMin - yStep;
   const yMax = yTmpMax + yStep > 0 ? yTmpMax + yStep : yStep;
 
