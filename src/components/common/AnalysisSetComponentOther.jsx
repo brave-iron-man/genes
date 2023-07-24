@@ -1,5 +1,5 @@
 import React, { PureComponent } from "react";
-import { Select, Popover, message, Tooltip, Icon, Modal } from "antd";
+import { Select, Popover, message, Tooltip, Icon } from "antd";
 import PubSub from "pubsub-js";
 import { IconFont } from "./IconFontComponent";
 import NewGroup from "./NewGroup";

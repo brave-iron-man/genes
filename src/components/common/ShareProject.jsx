@@ -1,12 +1,8 @@
 import React, { Component, Fragment } from "react";
 import { Modal, Input, Tooltip, Icon, message } from "antd";
 import api from "../../fetch/fetch";
-import {
-  handleFetchGet,
-  handleFetchPatch,
-  handleFetchPostJson
-} from "../../request/request";
-import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
+import { handleFetchGet, handleFetchPostJson } from "../../request/request";
+import { IconFontSymbol } from "../common/IconFontComponent";
 import { userLenRe, reD } from "../../utils/utils";
 import "../../style/shareProject";
 const statusObj = {

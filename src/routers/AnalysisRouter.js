@@ -29,6 +29,9 @@ const AsyncMetagenome = asyncAnalysisComponent(() =>
 const AsyncUntargeted = asyncAnalysisComponent(() =>
   import("../components/analysis/Untargeted")
 );
+const AsyncMacrotrans = asyncAnalysisComponent(() =>
+  import("../components/analysis/Macrotrans")
+);
 
 class AnalysisRouter extends React.Component {
   render() {
@@ -61,8 +64,8 @@ class AnalysisRouter extends React.Component {
         />
         <Route path="/analysis/overView" exact component={AnyncOverView} />
         <Route path="/analysis/metagenome" exact component={AsyncMetagenome} />
-
         <Route path="/analysis/untargeted" exact component={AsyncUntargeted} />
+        <Route path="/analysis/macrotrans" exact component={AsyncMacrotrans} />
       </Switch>
     );
   }

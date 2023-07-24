@@ -1,6 +1,6 @@
 // 云端文件弹出框
 import React, { Component } from "react";
-import { Table, Tabs } from "antd";
+import { Tabs } from "antd";
 import CloudFileHOC from "./HOC/CloudFileHOC";
 import BreadcrumbCloud from "./BreadcrumbCloud";
 import TableCloud from "./TableCloud";
@@ -54,7 +54,7 @@ class CloudFile extends Component {
   //处理data数据
   dataFn = (data, tab) => {
     let dataArr = [];
-    data.forEach((val, index) => {
+    data.forEach(val => {
       dataArr.push({
         key: val.path,
         fname: (
