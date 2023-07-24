@@ -922,7 +922,7 @@ const InterCorHeatmap = (props) => {
     })
       .then((res) => {
         if (res.data.errMsg === "ok") {
-          location.href = res.data.file_url;
+          location.href = location.origin + res.data.file_url;
         } else {
           message.error("下载失败！");
         }
@@ -941,7 +941,6 @@ const InterCorHeatmap = (props) => {
       .then((res) => {
         if (res.data.code === 2000) {
           const { data_file, factor_file, plot_data } = res.data;
-          console.log(res.data);
           const table = dataReorganization(data_file.show_data);
           const table2 = dataReorganization(factor_file.show_data);
           setFetchData({
