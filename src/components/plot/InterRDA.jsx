@@ -231,7 +231,6 @@ const plotTypeWidthDisplay = {
   polygon: 'flex',
   ellipse: 'flex',
 };
-let neededKeys = ['save', 'debounce'];
 
 const chartFields = [
   'chartSet',
@@ -485,7 +484,7 @@ export default class InterRDA extends Component {
     })
       .then(({ data }) => {
         if (data.code === 2000) {
-          setLocalStorage(this.state);
+          setLocalStorage('InterRDA', this.state);
         } else {
           message.error(data.message);
         }
@@ -546,7 +545,7 @@ export default class InterRDA extends Component {
               group_file: data.group_file.data_path,
             },
             () => {
-              this.resizeChange('save');
+              this.resizeChange();
               history.replace(location.pathname);
             }
           );
@@ -627,20 +626,20 @@ export default class InterRDA extends Component {
     });
 
     if (isSaveArg) {
-      // this.updateFn();
+      this.updateFn();
     }
   };
 
-  resizeChange = (type) => {
-    let isSaveArg = neededKeys.indexOf(type) !== -1;
-    if (!type || type === 'save') {
-      this.draw(isSaveArg);
-    } else {
+  resizeChange = (event) => {
+    let isSaveArg = event ? false : !!this.state.project_id;
+    if (event) {
       clearTimeout(timerInput);
       timerInput = setTimeout(() => {
         this.draw(isSaveArg);
         clearTimeout(timerInput);
       }, 500);
+    } else {
+      this.draw(isSaveArg);
     }
   };
 
@@ -741,25 +740,22 @@ export default class InterRDA extends Component {
       onSubmit: (hsb, hex, rgb, el) => {
         state[name][key] = '#' + hex;
         this.setState({ ...state }, () => {
-          this.resizeChange('save');
+          this.resizeChange();
         });
         $(el).colpickHide();
       },
     });
   };
 
-  setStateCallback = (key) => {
-    return () => {
-      let type = debounceKeys.indexOf(key) !== -1 ? 'debounce' : 'save';
-      this.resizeChange(type);
-    };
+  setStateCallback = () => {
+    this.resizeChange();
   };
 
   // 图表调整事件
   commonChange = (value, key, name) => {
     let state = this.state;
     state[name][key] = value;
-    this.setState(state, this.setStateCallback(key));
+    this.setState(state, this.setStateCallback);
   };
 
   // 图表设置事件-需要判断
@@ -774,7 +770,7 @@ export default class InterRDA extends Component {
       if (!widthRe.test(value)) return;
     }
     state[name][key] = value;
-    this.setState(state, this.setStateCallback(key));
+    this.setState(state, this.setStateCallback);
   };
 
   // 分组设置事件-需要判断
@@ -796,7 +792,7 @@ export default class InterRDA extends Component {
       state[name][key] = value;
     }
 
-    this.setState(state, this.setStateCallback(key));
+    this.setState(state, this.setStateCallback);
   };
 
   // 参数设置-需要判断
@@ -808,7 +804,7 @@ export default class InterRDA extends Component {
     } else if (key === 'factorsAll') {
       state[name].factors = value ? [...state[name][key]] : [];
     }
-    this.setState(state, this.setStateCallback(key));
+    this.setState(state, this.setStateCallback);
   };
 
   // 输入框失焦
@@ -840,7 +836,7 @@ export default class InterRDA extends Component {
       },
       () => {
         if (type === 'ok') {
-          this.resizeChange('save');
+          this.resizeChange();
         }
       }
     );
@@ -1047,6 +1043,39 @@ export default class InterRDA extends Component {
                   }
                   disabled={getLocalStorage('token') && submitState !== 1}
                 >
+                  <InputAddComponent
+                    addonAfter="%"
+                    labelName="图表宽度"
+                    inputValue={chartSet.width}
+                    inputStyle={{ width: 235 }}
+                    labelNameStyle={{ marginRight: 41 }}
+                    inputAddonStyle={{
+                      marginBottom: 30,
+                    }}
+                    onBlur={(e) =>
+                      this.blurChange(e.target.value, 'width', 'chartSet')
+                    }
+                    onChange={(e) =>
+                      this.chartSetChange(e.target.value, 'width', 'chartSet')
+                    }
+                  />
+                  <InputAddComponent
+                    addonAfter="%"
+                    labelName="图表高度"
+                    inputValue={chartSet.height}
+                    inputStyle={{ width: 235 }}
+                    labelNameStyle={{ marginRight: 41 }}
+                    inputAddonStyle={{
+                      marginTop: 30,
+                      marginBottom: 30,
+                    }}
+                    onBlur={(e) =>
+                      this.blurChange(e.target.value, 'height', 'chartSet')
+                    }
+                    onChange={(e) =>
+                      this.chartSetChange(e.target.value, 'height', 'chartSet')
+                    }
+                  />
                   <ChartColorsComponent
                     labelName="图表颜色"
                     customColor={true}
@@ -1126,69 +1155,6 @@ export default class InterRDA extends Component {
                       this.commonChange(value, 'plot_type', 'chartSet')
                     }
                   />
-                  <InputAddComponent
-                    addonAfter="%"
-                    labelName="图表宽度"
-                    inputValue={chartSet.width}
-                    inputStyle={{ width: 235 }}
-                    labelNameStyle={{ marginRight: 41 }}
-                    inputAddonStyle={{
-                      marginBottom: 30,
-                    }}
-                    onBlur={(e) =>
-                      this.blurChange(e.target.value, 'width', 'chartSet')
-                    }
-                    onChange={(e) =>
-                      this.chartSetChange(e.target.value, 'width', 'chartSet')
-                    }
-                  />
-                  <InputAddComponent
-                    addonAfter="%"
-                    labelName="图表高度"
-                    inputValue={chartSet.height}
-                    inputStyle={{ width: 235 }}
-                    labelNameStyle={{ marginRight: 41 }}
-                    inputAddonStyle={{
-                      marginTop: 30,
-                      marginBottom: 30,
-                    }}
-                    onBlur={(e) =>
-                      this.blurChange(e.target.value, 'height', 'chartSet')
-                    }
-                    onChange={(e) =>
-                      this.chartSetChange(e.target.value, 'height', 'chartSet')
-                    }
-                  />
-                  <MultiCheckboxComponent
-                    labelName="图表样式"
-                    checkedArr={[
-                      {
-                        label: '添加网格线',
-                        checked: chartSet.grid_enabled,
-                      },
-                      {
-                        label: '添加中心点连线',
-                        checked: chartSet.radial_line_enabled,
-                      },
-                    ]}
-                    checkedContainer={{
-                      marginBottom: 10,
-                    }}
-                    checkedStyle={{
-                      marginLeft: 50,
-                    }}
-                    checkboxStyle={{
-                      marginRight: 5,
-                      marginBottom: 15,
-                    }}
-                    checkboxChartChange={(value, index) =>
-                      this.commonChange(
-                        value,
-                        chartStyleKeys[index],
-                        'chartSet'
-                      )
-                    }
-                  />
 
                   <LineStyleComponent
                     value={chartSet.line_type}
@@ -1222,11 +1188,44 @@ export default class InterRDA extends Component {
                       },
                       transparencyStyle: {
                         display: plotTypeWidthDisplay[chartSet.plot_type],
+                        marginBottom: 24,
                       },
                       onChange: (value) =>
                         this.commonChange(value, 'opacity', 'chartSet'),
                     }}
                   />
+
+                  <MultiCheckboxComponent
+                    labelName="图表样式"
+                    checkedArr={[
+                      {
+                        label: '添加网格线',
+                        checked: chartSet.grid_enabled,
+                      },
+                      {
+                        label: '添加中心点连线',
+                        checked: chartSet.radial_line_enabled,
+                      },
+                    ]}
+                    checkedContainer={{
+                      marginBottom: 10,
+                    }}
+                    checkedStyle={{
+                      marginLeft: 50,
+                    }}
+                    checkboxStyle={{
+                      marginRight: 5,
+                      marginBottom: 15,
+                    }}
+                    checkboxChartChange={(value, index) =>
+                      this.commonChange(
+                        value,
+                        chartStyleKeys[index],
+                        'chartSet'
+                      )
+                    }
+                  />
+
                   <SingleCheckbox
                     labelName="Pvalue"
                     checkedName="显示"
@@ -1359,7 +1358,7 @@ export default class InterRDA extends Component {
                   className="header-new-location-set"
                   header={
                     <TooltipComponent
-                      content="参数设置"
+                      content="物种和因子设置"
                       status={submitState === 1}
                     />
                   }

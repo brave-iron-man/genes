@@ -968,6 +968,7 @@ const rdaChart = (options = {}) => {
       .call(dragChange());
   }
 
+  const speciesData = data.species.slice(0, species_count);
   // 物种
   let species = svg
     .append('g')
@@ -996,7 +997,7 @@ const rdaChart = (options = {}) => {
     .append('g')
     .attr('class', 'svg-species-line')
     .selectAll('line')
-    .data(data.species)
+    .data(speciesData)
     .enter()
     .append('line')
     .attr('x1', xScale(0))
@@ -1005,17 +1006,14 @@ const rdaChart = (options = {}) => {
     .attr('y2', (d) => yScale(d.y))
     .attr('stroke-width', 2)
     .attr('stroke', species_text_color)
-    .attr('marker-end', 'url(#speciesRow)')
-    .attr('visibility', (d, i) =>
-      i + 1 > species_count ? 'hidden' : 'visible'
-    );
+    .attr('marker-end', 'url(#speciesRow)');
 
   // 物种标签
   species
     .append('g')
     .attr('class', 'svg-species-label')
     .selectAll('text')
-    .data(data.species)
+    .data(speciesData)
     .enter()
     .append('text')
     .text((d) => d.label)
@@ -1031,13 +1029,14 @@ const rdaChart = (options = {}) => {
     .on('mouseover', function (d, i) {
       d3.select(this).attr('cursor', 'move');
     })
-    .attr('visibility', (d, i) =>
-      i + 1 > species_count ? 'hidden' : 'visible'
-    )
     .on('mouseout', function (d, i) {
       d3.select(this).attr('cursor', 'default');
     })
     .call(dragChange());
+
+  const factorData = data.factors.filter(
+    (item) => factors.indexOf(item.label) !== -1
+  );
 
   // 因子
   let factor = svg
@@ -1067,7 +1066,7 @@ const rdaChart = (options = {}) => {
     .append('g')
     .attr('class', 'svg-factor-line')
     .selectAll('line')
-    .data(data.factors)
+    .data(factorData)
     .enter()
     .append('line')
     .attr('x1', xScale(0))
@@ -1076,17 +1075,14 @@ const rdaChart = (options = {}) => {
     .attr('y2', (d) => yScale(d.y))
     .attr('stroke', factor_text_color)
     .attr('stroke-width', 2)
-    .attr('marker-end', 'url(#factorRow)')
-    .attr('visibility', (d, i) =>
-      factors.indexOf(d.label) !== -1 ? 'visible' : 'hidden'
-    );
+    .attr('marker-end', 'url(#factorRow)');
 
   // 因子标签
   factor
     .append('g')
     .attr('class', 'svg-factor-label')
     .selectAll('text')
-    .data(data.factors)
+    .data(factorData)
     .enter()
     .append('text')
     .text((d) => d.label)
@@ -1102,9 +1098,6 @@ const rdaChart = (options = {}) => {
     .on('mouseover', function (d, i) {
       d3.select(this).attr('cursor', 'move');
     })
-    .attr('visibility', (d, i) =>
-      factors.indexOf(d.label) !== -1 ? 'visible' : 'hidden'
-    )
     .on('mouseout', function (d, i) {
       d3.select(this).attr('cursor', 'default');
     })
