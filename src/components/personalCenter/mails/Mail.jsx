@@ -20,17 +20,14 @@ const columns = [
   {
     title: "主题",
     dataIndex: "theme"
-    // sorter: true
   },
   {
     title: "发布时间",
     dataIndex: "time"
-    // sorter: true
   },
   {
     title: "类型",
     dataIndex: "type"
-    // sorter: true
   }
 ];
 const adminColumns = [
@@ -54,8 +51,6 @@ export default class Mail extends Component {
     this.getMail(1);
   }
 
-  // 表格change
-  tableChange = (pagination, filters, sorter) => {};
   // 去详情页
   goDetail = val => {
     history.push({

@@ -57,16 +57,6 @@ export default class UploadAvator extends Component {
   //上传头像
   avatarFn = () => {
     if (this.state.errState !== 2) return;
-    // handleFetchPostJson(api.avatar, this.state.formData)
-    //   .then(res => {
-    //     if (res.data.code === 2000) {
-    //       this.props.setAvatar(res.data.avatar);
-    //       this.props.update(1);
-    //     } else {
-    //       message.error("上传失败");
-    //     }
-    //   })
-    //   .catch(err => {});
   };
 
   render() {
@@ -99,17 +89,7 @@ export default class UploadAvator extends Component {
           errState: 1
         });
       },
-      customRequest: ({
-        action,
-        data,
-        file,
-        filename,
-        headers,
-        onError,
-        onProgress,
-        onSuccess,
-        withCredentials
-      }) => {
+      customRequest: ({ file, onError }) => {
         const formData = new FormData();
         formData.append("user_avatar", file);
         handleFetchPostJson(api.avatar, formData)
@@ -150,14 +130,7 @@ export default class UploadAvator extends Component {
                     this.state.errState === 1 ? " fail-color" : ""
                   }`}
                 />
-                <Upload
-                  {...uploadProps}
-                  // showUploadList={false}
-                  // beforeUpload={this.beforeUpload}
-                  // onChange={this.fileChange}
-                  // action="https://www.mocky.io/v2/5cc8019d300000980a055e76"
-                  // accept=".jpg, .jpeg, .png"
-                >
+                <Upload {...uploadProps}>
                   <Button className="select">选择文件</Button>
                 </Upload>
               </div>

@@ -1,5 +1,5 @@
 import React from "react";
-import { Table, Pagination, ConfigProvider } from "antd";
+import { Table, ConfigProvider } from "antd";
 import locale from "antd/lib/locale-provider/zh_CN";
 import "../../../style/tableComponent";
 
@@ -31,7 +31,7 @@ class TableComponent extends React.Component {
     this.querySelector("thead").style.transform = `translateY(${scrollTop}px)`;
   }
 
-  static getDerivedStateFromProps(nextProps) {
+  static getDerivedStateFromProps() {
     const tableContainer = document.querySelector("#table-container");
     const tableContainerfirst = document.querySelector("#table-containerfirst");
     const tableContainersecond = document.querySelector(
@@ -60,25 +60,9 @@ class TableComponent extends React.Component {
     });
   };
 
-  // onPaginationChange = (current, pageSize) => {
-  //   this.props.onTableChange(current, pageSize);
-  // };
-
-  // onShowSizeChange = (current, pageSize) => {
-  //    this.props.onTableChange(current, pageSize);
-  // };
-
   render() {
-    const {
-      // current,
-      // pageSize,
-      // total,
-      columns,
-      dataSource,
-      querySelector,
-      loading,
-      pageSizeOptions
-    } = this.props;
+    const { columns, dataSource, querySelector, loading, pageSizeOptions } =
+      this.props;
     return (
       <div className="table-paginaion-container">
         <ConfigProvider locale={locale}>
@@ -108,23 +92,6 @@ class TableComponent extends React.Component {
               }}
             />
           </div>
-
-          {/* {dataSource.length !== 0 ? (
-            <div className="pagination-content">
-              <Pagination
-                onChange={this.onPaginationChange}
-                current={current}
-                pageSize={pageSize}
-                onShowSizeChange={this.onShowSizeChange}
-                pageSizeOptions={["10", "20", "30", "40"]}
-                size="small"
-                total={total}
-                showTotal={count => `共 ${count} 条`}
-                showSizeChanger
-                showQuickJumper
-              />
-            </div>
-          ) : null} */}
         </ConfigProvider>
       </div>
     );

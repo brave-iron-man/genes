@@ -1,18 +1,13 @@
 import React, { Component } from "react";
-
 import { Table, Input, message } from "antd";
 import QRCode from "qrcode.react";
 import { CopyToClipboard } from "react-copy-to-clipboard";
-
 import { history } from "../App";
 import HeaderNavBar from "@component/common/HeaderNavBar";
-
 import { IconFontSymbol } from "../components/common/IconFontComponent";
 import { InviteBorderComponent } from "./../components/common/plotCommon/PlotComponent";
-
 import api from "./../fetch/fetch";
 import { handleFetchGet } from "./../request/request";
-
 import "../style/backendContainer";
 import "../style/inviteFriends";
 

@@ -9,14 +9,13 @@ import "../../style/myCollection";
 
 class List extends Component {
   render() {
-    const { route, type, arr, batch, singleDel, time, change } = this.props;
+    const { route, type, arr, batch, singleDel, time } = this.props;
     return (
       <ul className="mcc-content-ul">
         {arr.map((item, index) => (
           <li className="mccc-ul-li" key={index}>
             <div
               className={`mcccu-li-top ${batch ? "" : " mcccu-li-top--active"}`}
-              // onClick={() => route(item, index, time)}
             >
               <Link
                 to={{
@@ -59,12 +58,7 @@ class List extends Component {
               }}
               target="_blank"
             >
-              <div
-                className="mcccu-li-title"
-                // onClick={() => route(item, index, time)}
-              >
-                {item.video_name}
-              </div>
+              <div className="mcccu-li-title">{item.video_name}</div>
             </Link>
             <div
               className={`mcccu-li-time${type === "collection" ? " hide" : ""}`}
@@ -81,29 +75,8 @@ export default class MyCollection extends Component {
   state = {
     batch: false,
     select: false,
-    collectionArr: [
-      // {
-      //   checked: false
-      // },
-    ],
-    historyArr: [
-      // {
-      //   time: "今天",
-      //   arr: [
-      //     {
-      //       checked: false
-      //     },
-      //   ]
-      // },
-      // {
-      //   time: "更早",
-      //   arr: [
-      //     {
-      //       checked: false
-      //     },
-      //   ]
-      // }
-    ],
+    collectionArr: [],
+    historyArr: [],
     empty: false
   };
 
@@ -175,8 +148,8 @@ export default class MyCollection extends Component {
       this.delCol(arr);
     } else {
       let arr = [];
-      historyArr.forEach((item, index) => {
-        item.arr.forEach((val, i) => {
+      historyArr.forEach(item => {
+        item.arr.forEach(val => {
           if (val.checked) {
             arr.push(val.id);
           }
@@ -230,7 +203,6 @@ export default class MyCollection extends Component {
   };
   // 单个删除
   singleDel = (id, index, time) => {
-    // let { collectionArr, historyArr } = this.state;
     if (time) {
       this.delHis([id]);
     } else {
@@ -367,10 +339,6 @@ export default class MyCollection extends Component {
             <div className="mccc-title-left">
               {type === "collection" ? "我的收藏" : "观看历史"}
             </div>
-            {/* <div className="mccc-title-right">
-              <IconFont icon="icon-delete" className="mccct-right-icon" />
-              <span className="mccct-right-txt">清空历史</span>
-            </div> */}
             <div className="mcc-title-right">
               <div
                 className={`mcct-right-container${
@@ -446,34 +414,7 @@ export default class MyCollection extends Component {
                 ? ""
                 : " hide"
             }`}
-            // style={{
-            //   padding: "60px 16px 0 24px"
-            // }}
           >
-            {/* <div className="mcc-content-batch">
-              <div
-                className={`mccc-batch-manage${batch ? " hide" : ""}`}
-                onClick={() => this.batchFn(true)}
-              >
-                <IconFont icon="icon-select1" iconClass="mcccb-manage-item1" />
-                <span className="mcccb-manage-item2">批量管理</span>
-              </div>
-              <div className={`mccc-batch-wrap${batch ? "" : " hide"}`}>
-                <div className="mccc-batch-all" onClick={this.selectAll}>
-                  {select ? "取消全选" : "全部"}
-                </div>
-                <div className="mccc-batch-del" onClick={this.delAll}>
-                  <IconFont icon="icon-delete" iconClass="mcccb-del-item1" />
-                  <span className="mcccb-del-item2">删除</span>
-                </div>
-                <div
-                  className="mccc-batch-cancel"
-                  onClick={() => this.batchFn(false)}
-                >
-                  取消
-                </div>
-              </div>
-            </div> */}
             <div className="mcc-content-history">
               {type === "collection" ? (
                 <List

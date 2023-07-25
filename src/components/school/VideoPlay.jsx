@@ -1,21 +1,16 @@
-import React, { PureComponent, Component } from "react";
+import React, { Component } from "react";
 import { message, Icon, Collapse, Tooltip } from "antd";
 import Player from "aliplayer-react";
 import $ from "jquery";
 import { history } from "../../App";
-import { handleFetchPostJson, handleFetchGet } from "../../request/request";
+import { handleFetchPostJson } from "../../request/request";
 import { IconFont } from "../common/IconFontComponent";
 import HeaderNavBar from "@component/common/HeaderNavBar";
-import LeftFloatBox from "./../common/LeftFloatBox";
 import { HomeConsult } from "../common/plotCommon/PlotComponent";
 import api from "../../fetch/cloudClass";
 import "../../style/videoPlay";
 const { Panel } = Collapse;
 const config = {
-  // width: "100%",
-  // height: "100%",
-  // videoWidth: "936px",
-  // videoHeight: "100%",
   autoplay: false,
   isLive: false,
   rePlay: false,
@@ -32,7 +27,7 @@ const config = {
 };
 
 // 收藏人数转换
-const collectCountFn = (num) => {
+const collectCountFn = num => {
   if (!num) return 0;
   if (num < 1000) {
     return num;
@@ -81,8 +76,6 @@ export default class VideoPlay extends Component {
         title: videoData && videoData.video_name,
         introduce: videoData && videoData.video_intro,
         special_class: videoData && videoData.special_class
-        // selectIndex: sessionStorage.getItem("selectIndex"),
-        // collect_tag: JSON.parse(sessionStorage.getItem("collect_tag"))
       });
       if (params.type === "subject") {
         this.subDetailFn(videoData.special_class);
@@ -99,7 +92,7 @@ export default class VideoPlay extends Component {
       history.push("/sportContainer");
     }
 
-    $(document).bind("click", (e) => {
+    $(document).bind("click", e => {
       if (
         !JSON.parse(sessionStorage.getItem("status")) &&
         ($(e.target).hasClass("outter") ||
@@ -114,7 +107,6 @@ export default class VideoPlay extends Component {
   componentWillUnmount() {
     $(document).unbind("click");
     sessionStorage.removeItem("status");
-    // sessionStorage.removeItem("selectIndex");
     sessionStorage.removeItem("videoData");
     sessionStorage.removeItem("collect_tag");
   }
@@ -143,9 +135,7 @@ export default class VideoPlay extends Component {
       video_id: params.video_id,
       title: params.video_name,
       introduce: params.video_intro
-      // selectIndex: index
     });
-    // sessionStorage.setItem("selectIndex", index);
     sessionStorage.setItem("status", false);
     sessionStorage.setItem("videoData", JSON.stringify(params));
     this.state.instance.loadByUrl(params.play_url);
@@ -154,7 +144,7 @@ export default class VideoPlay extends Component {
   };
 
   // 获取视频信息
-  videoInfo = (id) => {
+  videoInfo = id => {
     const { params } = this.props.match;
     handleFetchPostJson(api.video_info, {
       video_id: id
@@ -177,14 +167,13 @@ export default class VideoPlay extends Component {
           history.push("/sportContainer");
         }
       })
-      .catch((err) => {
+      .catch(err => {
         history.push("/sportContainer");
       });
   };
 
   // 视频列表当推荐用
   videoList = () => {
-    // const { params } = this.props.match;
     handleFetchPostJson(api.video_list)
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -193,11 +182,11 @@ export default class VideoPlay extends Component {
           });
         }
       })
-      .catch((err) => {});
+      .catch(err => {});
   };
 
   // 专题详情
-  subDetailFn = (name) => {
+  subDetailFn = name => {
     handleFetchPostJson(api.sub_detail, {
       subject_name: name
     })
@@ -326,16 +315,16 @@ export default class VideoPlay extends Component {
           });
         }
       })
-      .catch((err) => {});
+      .catch(err => {});
   };
 
   // 记录播放次数
-  timesFn = (id) => {
+  timesFn = id => {
     handleFetchPostJson(api.times, {
       video_id: id
     })
-      .then((res) => {})
-      .catch((err) => {});
+      .then(res => {})
+      .catch(err => {});
   };
 
   // 更新播放历史
@@ -344,12 +333,12 @@ export default class VideoPlay extends Component {
     handleFetchPostJson(api.history, {
       video_id
     })
-      .then((res) => {})
-      .catch((err) => {});
+      .then(res => {})
+      .catch(err => {});
   };
 
   // 收藏状态
-  colStatus = (id) => {
+  colStatus = id => {
     handleFetchPostJson(api.col_status, {
       video_id: id
     })
@@ -366,11 +355,11 @@ export default class VideoPlay extends Component {
           sessionStorage.setItem("collect_tag", data.collect_tag);
         }
       })
-      .catch((err) => {});
+      .catch(err => {});
   };
 
   // 收藏、取消
-  collectionsFn = (type) => {
+  collectionsFn = type => {
     const { params } = this.props.match;
     let { collect_tag, video_id, upBool } = this.state;
     if (type === "click") {
@@ -381,7 +370,7 @@ export default class VideoPlay extends Component {
       video_id: video_id || params.id,
       tag: collect_tag
     })
-      .then((res) => {
+      .then(res => {
         if (res.data.code === 2000) {
           this.setState({
             collect_title: collect_tag ? "收藏" : "取消收藏",
@@ -394,7 +383,7 @@ export default class VideoPlay extends Component {
           message.error(`${collect_tag ? "取消收藏失败！" : "收藏失败！"}`);
         }
       })
-      .catch((err) => {});
+      .catch(err => {});
   };
 
   render() {
@@ -427,12 +416,8 @@ export default class VideoPlay extends Component {
                   config={{
                     ...config,
                     source: play_url
-                    // cover: state.surface,
-                    // source: JSON.parse(sessionStorage.getItem("videoData"))
-                    //   ? JSON.parse(sessionStorage.getItem("videoData")).play_url
-                    //   : state.play_url
                   }}
-                  onGetInstance={(instance) => {
+                  onGetInstance={instance => {
                     this.setState({ instance });
                   }}
                 />
@@ -461,7 +446,6 @@ export default class VideoPlay extends Component {
                       collect_tag ? "" : " vpalb-collection-active"
                     }`}
                   >
-                    {/* {collect_tag ? "收藏" : "已收藏"} */}
                     {collectCountFn(collect_count)}
                   </span>
                   <span
@@ -514,7 +498,6 @@ export default class VideoPlay extends Component {
                           <span className="vparcm-title-item1">
                             {item.title}
                           </span>
-                          {/* <span className="vparcm-title-item2">图表绘制</span> */}
                         </span>
                       }
                       key={item.title}
@@ -569,9 +552,6 @@ export default class VideoPlay extends Component {
                                             <span className="vparcul-title-item2">
                                               {secondItem.subVideoName}
                                             </span>
-                                            {/* <span className="vparcul-title-item3">
-                                                如何快速绘制图表？
-                                              </span> */}
                                           </div>
                                           <div className="vparcu-li-time">
                                             {secondItem.video_time}
@@ -607,9 +587,6 @@ export default class VideoPlay extends Component {
                                 <span className="vparcul-title-item2">
                                   {firstItem.videoName}
                                 </span>
-                                {/* <span className="vparcul-title-item3">
-                                    如何快速绘制图表？
-                                  </span> */}
                               </div>
                               <div className="vparcu-li-time">
                                 {firstItem.video_time}
@@ -654,41 +631,12 @@ export default class VideoPlay extends Component {
                     </div>
                   </li>
                 ))}
-                {/* <li className="vpar-ul-li">
-                  <img
-                    src={require("../../image/analysis.png")}
-                    alt="图片"
-                    className="vparu-li-img"
-                  />
-                  <div className="vparu-li-title">
-                    <div className="vparul-title-item1">这是一个标题</div>
-                    <div className="vparul-title-item2">这是副标题</div>
-                  </div>
-                </li> */}
               </ul>
             </div>
           </div>
         </div>
         <p className="video-play-introduce">内容简介：{introduce}</p>
 
-        {/* <LeftFloatBox
-          boxStyle={{ bottom: 120, right: 27 }}
-          qrcodeStyle={{
-            background: "#303030",
-            borderColor: "#6A6A6A",
-            color: "#fff"
-          }}
-          telphoneStyle={{
-            background: "#303030",
-            borderColor: "#6A6A6A",
-            color: "#fff"
-          }}
-          feedbackStyle={{
-            background: "#303030",
-            borderColor: "#6A6A6A",
-            color: "#fff"
-          }}
-        /> */}
         <HomeConsult
           consultBox={{
             right: 25,

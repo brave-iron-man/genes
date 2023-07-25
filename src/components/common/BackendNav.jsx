@@ -149,23 +149,6 @@ class BackendNav extends Component {
                 this.state.login ? "" : " hide"
               }`}
             >
-              {/* <div
-              style={{ marginRight: 15, cursor: "pointer", marginTop: -2 }}
-              onClick={this.inviteClick}
-            >
-              <img src={yao_img} style={{ width: "32px", height: "32px" }} />
-              <span
-                style={{
-                  color: "#ffffff",
-                  opacity: 0.8,
-                  position: "relative",
-                  top: 5,
-                  marginLeft: 4
-                }}
-              >
-                邀请有礼
-              </span>
-            </div> */}
               <div
                 onClick={() => this.modalClick(true)}
                 style={{ cursor: "pointer" }}
@@ -211,7 +194,6 @@ class BackendNav extends Component {
                   项目中心
                 </span>
               </a>
-              {/* </Popover> */}
               <div
                 style={{ marginRight: "20px", cursor: "pointer" }}
                 onClick={this.goMail}

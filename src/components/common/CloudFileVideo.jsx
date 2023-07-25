@@ -1,10 +1,9 @@
 // 云端文件弹出框
 import React, { Component } from "react";
-import { Table, Tabs } from "antd";
 import CloudFileHOC from "./HOC/CloudFileHOC";
 import BreadcrumbCloud from "./BreadcrumbCloud";
 import TableCloud from "./TableCloud";
-import { handleFetchGet, handleFetchPostJson } from "../../request/request";
+import { handleFetchPostJson } from "../../request/request";
 import { fileType } from "../../utils/utils";
 import api from "../../fetch/cloudClass";
 import "../../style/cloudFile";

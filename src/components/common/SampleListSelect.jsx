@@ -10,9 +10,8 @@ import {
   Popover,
   Tooltip
 } from "antd";
-import { IconFont, IconFontSymbol } from "./IconFontComponent";
-// import processApi from "../../fetch/processApi";
-// import { handleFetchPostJson } from "../../request/request";
+import { IconFont } from "./IconFontComponent";
+
 const style = {
   flex: {
     display: "flex"

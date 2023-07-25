@@ -1,12 +1,13 @@
-import React, { Component, memo } from "react";
-import { Collapse, Icon, message, Spin, Input, Upload, Button } from "antd";
-import $ from "jquery";
+import React, { Component, memo } from 'react';
+import { Collapse, Icon, message, Spin, Input, Upload, Button } from 'antd';
+import $ from 'jquery';
 
-import UpdateComponent from "../common/plotCommon/UpdateComponent";
-import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
-import ProjectSelectComponent from "../common/plotCommon/ProjectSelectComponent";
-import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
-import ReconstructionMultipleUploadComponent from "../common/plotCommon/ReconstructionMultipleUploadComponent";
+import UpdateComponent from '../common/plotCommon/UpdateComponent';
+import ChartTitleComponent from '../common/plotCommon/ChartTitleComponent';
+import ProjectSelectComponent from '../common/plotCommon/ProjectSelectComponent';
+import ColorModalOtherComponent from '../common/plotCommon/ColorModalOtherComponent';
+import ReconstructionUploadComponent from '../common/plotCommon/ReconstructionUploadComponent';
+import ReconstructionMultipleUploadComponent from '../common/plotCommon/ReconstructionMultipleUploadComponent';
 import {
   TooltipComponent,
   CloudTitleComponent,
@@ -21,7 +22,9 @@ import {
   ThemeSetComponent,
   ThemeSetRotateComponent,
   discreteColorsCollection,
-} from "../common/plotCommon/PlotComponent";
+  CheckboxGroupList,
+  ChartColorsComponent,
+} from '../common/plotCommon/PlotComponent';
 import {
   Transparency,
   CheckedGroup,
@@ -30,184 +33,233 @@ import {
   InputAddonComponent,
   SelectIconColumnStyle,
   MultiSelectComponent,
-  MultiCheckboxComponent
-} from "../common/analysisCommon/FormComponent";
-import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
+  MultiCheckboxComponent,
+} from '../common/analysisCommon/FormComponent';
+import { AdjustmentContainer } from '../common/plotCommon/AdjustmentContainer';
 
 import {
   discreteColors_first,
   discreateColorIconSpecies,
   gradientColor_second,
   heatMapGradientColors,
-  discreateColorSpecies
-} from "../../utils/colorsSet";
-import { markersArr } from "../../utils/commonData";
-import { cloudPlotMsgSuccess, columnsData, symbolArr } from "../../utils/utils";
-import { getLocalStorage, removeLocalStorage, setLocalStorage } from "@util/commonMethod";
+  discreateColorSpecies,
+} from '../../utils/colorsSet';
+import { markersArr } from '../../utils/commonData';
+import { cloudPlotMsgSuccess, columnsData, symbolArr } from '../../utils/utils';
+import {
+  setSessionStorage,
+  removeSessionStorage,
+  getSessionStorage,
+} from '@util/commonMethod';
 import {
   handleFetchGet,
   handleFetchPut,
-  handleFetchPostJson
-} from "../../request/request";
-import cloudApi from "../../fetch/newCloudPlot";
-import rdaChart from "@/libs/custom/rdaChart";
-import { history } from "../../App";
-import "../../style/manhattanPlot.less";
+  handleFetchPostJson,
+} from '../../request/request';
+import cloudApi from '../../fetch/newCloudPlot';
+import rdaChart from '@/libs/custom/rdaChart';
+import { history } from '../../App';
+import '../../style/manhattanPlot.less';
 
 const { Panel } = Collapse;
 
 let timerInput = null;
 const groupCountRe = /^(\d*)$/;
+const widthRe = /^((0|[1-9]+[0-9]*)(\.[0-9]*)?)?$/;
 
 const chartColorsArr = [...discreteColors_first, ...discreateColorIconSpecies];
 const chartColors = {
   ...discreteColorsCollection,
-  ...discreateColorSpecies
+  ...discreateColorSpecies,
 };
 
 const downloadArr = [
   {
-    type: "png",
-    txt: "下载 PNG 图片"
+    type: 'png',
+    txt: '下载 PNG 图片',
   },
   {
-    type: "pdf",
-    txt: "下载 PDF 文件"
-  }
-];
-
-const plotTypes = [
-  {
-    title: "散点图",
-    value: "scatter",
-    disabled: false,
-    icon: "icon-g_scatter_plot",
-    iconActive: "icon-scatter_plot1",
+    type: 'pdf',
+    txt: '下载 PDF 文件',
   },
   {
-    title: "按组连线",
-    value: "polygon",
-    disabled: false,
-    icon: "icon-g_group_connection",
-    iconActive: "icon-group_connection"
+    type: 'result_zip',
+    txt: '结果表格',
   },
-  {
-
-    title: "置信椭圆",
-    value: "ellipse",
-    disabled: false,
-    icon: "icon-g_confidence_ellipse",
-    iconActive: "icon-confidence_ellipse"
-  }
 ];
 
 const rotateArr = [0, 30, 45, 60, 90];
 
 const collapseArr = [
   {
-    type: "paramSet",
-    colorKey: "species_text_color",
-    id: "#paramSet-species-color"
+    type: 'paramSet',
+    colorKey: 'species_text_color',
+    id: '#paramSet-species-color',
   },
   {
-    type: "paramSet",
-    colorKey: "factor_text_color",
-    id: "#paramSet-factor-color"
+    type: 'paramSet',
+    colorKey: 'factor_text_color',
+    id: '#paramSet-factor-color',
   },
   {
-    type: "themeSet",
-    colorKey: "main_title_color",
-    id: "#themeSet-title-color"
+    type: 'themeSet',
+    colorKey: 'main_title_color',
+    id: '#themeSet-title-color',
   },
   {
-    type: "xAxisSet",
-    colorKey: "x_title_color",
-    id: "#xAxisSet-title-color"
+    type: 'xAxisSet',
+    colorKey: 'x_title_color',
+    id: '#xAxisSet-title-color',
   },
   {
-    type: "xAxisSet",
-    colorKey: "x_text_color",
-    id: "#xAxisSet-text-color"
+    type: 'xAxisSet',
+    colorKey: 'x_text_color',
+    id: '#xAxisSet-text-color',
   },
   {
-    type: "yAxisSet",
-    colorKey: "y_title_color",
-    id: "#yAxisSet-title-color"
+    type: 'yAxisSet',
+    colorKey: 'y_title_color',
+    id: '#yAxisSet-title-color',
   },
   {
-    type: "yAxisSet",
-    colorKey: "y_text_color",
-    id: "#yAxisSet-text-color"
+    type: 'yAxisSet',
+    colorKey: 'y_text_color',
+    id: '#yAxisSet-text-color',
   },
   {
-    type: "legendSet",
-    colorKey: "legend_title_color",
-    id: "#legendSet-title-color"
+    type: 'legendSet',
+    colorKey: 'legend_title_color',
+    id: '#legendSet-title-color',
   },
   {
-    type: "legendSet",
-    colorKey: "legend_text_color",
-    id: "#legendSet-text-color"
-  }
+    type: 'legendSet',
+    colorKey: 'legend_text_color',
+    id: '#legendSet-text-color',
+  },
 ];
 
-const confidenceOvality = [0.95, 0.9, 0.8, 0.7];
-const dataStandardization = [
-  "none",
-  "total",
-  "max",
-  "frequency",
-  "normalize",
-  "range",
-  "rank",
-  "standardize",
-  "pa",
-  "chi.square",
-  "hellinger",
-  "log"
+const confidenceEllipse = [0.95, 0.9, 0.8, 0.7];
+const standSpecies = [
+  'none',
+  'total',
+  'max',
+  'frequency',
+  'normalize',
+  'range',
+  'rank',
+  'standardize',
+  'pa',
+  'chi.square',
+  'hellinger',
+  'log',
 ];
-const scoreScaling = [
-  "none", "sites", "species", "symmetric"
-];
-const orderingMethod = [
-  "goodness", "abundance"
-];
+const scaleScores = ['none', 'sites', 'species', 'symmetric'];
 
+const sortSpecies = ['goodness', 'abundance'];
+// 点大小
 const dotSizeList = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+// 线条类型
 const lineShapeArr = [
   {
-    value: "straigh_line",
-    img: require("@img/straigh_line.png")
+    value: 'straigh_line',
+    img: require('@img/straigh_line.png'),
   },
   {
-    value: "short_straight_line",
-    img: require("@img/short_straight_line.png")
+    value: 'short_straight_line',
+    img: require('@img/short_straight_line.png'),
   },
   {
-    value: "point",
-    img: require("@img/point.png")
+    value: 'point',
+    img: require('@img/point.png'),
   },
   {
-    value: "dash_dot",
-    img: require("@img/dash_dot.png")
+    value: 'dash_dot',
+    img: require('@img/dash_dot.png'),
   },
   {
-    value: "long_dash",
-    img: require("@img/long_dash.png")
-  }
+    value: 'long_dash',
+    img: require('@img/long_dash.png'),
+  },
 ];
 
-const debounceKeys = ['groupNameCount', 'species_count', 'main_title', 'x_title', 'y_title', 'legend_title'];
+// 防抖字段
+const debounceKeys = [
+  'groupNameCount',
+  'species_count',
+  'main_title',
+  'x_title',
+  'y_title',
+  'legend_title',
+  'width',
+  'height',
+];
 
+// 失焦默认值
 const blurDefault = {
+  width: 100,
+  height: 100,
   groupNameCount: 0,
-  species_count: 0
+  species_count: 0,
 };
 
-export default class InterRDAPlot extends Component {
+// 表格数据字段
+const tableDataKeys = {
+  0: {
+    data: 'data',
+    columns: 'columns',
+    path: 'data_file',
+  },
+  1: {
+    data: 'factorData',
+    columns: 'factorColumns',
+    path: 'factor_file',
+  },
+  2: {
+    data: 'groupData',
+    columns: 'groupColumns',
+    path: 'group_file',
+  },
+};
+
+// 绘图样式字段
+const chartStyleKeys = ['grid_enabled', 'radial_line_enabled'];
+
+// 绘图类型与display对应的值
+const plotTypeWidthDisplay = {
+  scatter: 'none',
+  polygon: 'flex',
+  ellipse: 'flex',
+};
+
+const chartFields = [
+  'chartSet',
+  'groupSet',
+  'paramSet',
+  'themeSet',
+  'xAxisSet',
+  'yAxisSet',
+  'legendSet',
+];
+
+const getChartParams = (keys = [], states = {}) => {
+  const obj = {};
+  keys.forEach((key) => {
+    obj[key] = states[key];
+  });
+  return obj;
+};
+
+const assignChartParams = (keys = [], states = {}) => {
+  let obj = getChartParams(keys, states);
+  return {
+    ...Object.assign(...Object.values(obj)),
+  };
+};
+
+export default class InterRDA extends Component {
   state = {
     tab: 0,
-    project_id: "",
+    project_id: '',
     submitState: 0,
     data: [],
     factorData: [],
@@ -215,196 +267,128 @@ export default class InterRDAPlot extends Component {
     columns: [],
     factorColumns: [],
     groupColumns: [],
-    data_path: "",
-    factor_path: "",
-    group_path: "",
-    plot_data: {},
-    confidence_ovality: 0.95,
-    data_standardization: 'none',
-    score_scaling: 'none',
-    ordering_method: 'goodness',
+    data_file: '',
+    factor_file: '',
+    group_file: '',
+    plot_data: {
+      plots: {},
+    },
 
+    // 分析参数
+    confidence_ellipse: 0.95,
+    stand_species: 'none',
+    scale_scores: 'none',
+    sort_species: 'goodness',
 
-
+    // 绘图参数
     chartSet: {
-      plot_type: "scatter",
-      color_name: "NPG",
-      colors: chartColors['NPG'],
-      dot_size: 5,
+      plot_type: 'scatter',
+      color_name: 'NPG',
+      category_color: [],
+      width: 100,
+      height: 100,
+      grid_enabled: false,
+      radial_line_enabled: true,
+      line_type: 'straigh_line',
+      pvalue_title_enabled: true,
       opacity: 0.4,
-      chartStyleList: [
-        {
-          label: '添加网格线',
-          checked: false,
-          disabled: false
-        },
-        {
-          label: '添加中心点连线',
-          checked: false,
-          disabled: false
-        },
-      ],
-      groupIndeterminate: false,
-      groupCheckedAll: true,
-      groupcheckedList: [
-        {
-          label: 'A',
-          checked: true,
-        },
-        {
-          label: 'B',
-          checked: true,
-        }
-      ],
-      groupNameList: ['A', 'B'],
-      groupNameValue: 'A',
+    },
+    groupSet: {
+      groupcheckedSet: [],
+      groupNameValue: '',
       groupNameCount: 0,
-      groupCountSet: { A: 0, B: 0 },
-      groupSymbolLeft: 'A',
+      groupCountSet: {},
+      groupSymbolLeft: '',
       groupSymbolRight: 'circle',
-      groupSymbolSet: { A: 'circle', B: 'circle' },
-      line_type: 'straigh_line'
+      groupSymbolSet: {},
+      dot_size: 5,
     },
     paramSet: {
-      // speciesList: [
-      //   {
-      //     label: 'UA-50',
-      //     x: 15,
-      //     y: 15
-      //   },
-      //   {
-      //     label: 'Desulfatinglans',
-      //     x: -15,
-      //     y: -15
-      //   },
-      //   {
-      //     label: 'Spirochaeta_2',
-      //     x: 25,
-      //     y: 25
-      //   },
-      //   {
-      //     label: 'Sva0485',
-      //     x: -25,
-      //     y: -25
-      //   },
-      // ],
       species_count: 0,
-      species_text_font: "Arial",
+      species_text_font: 'Arial',
       species_text_size: 12,
-      species_text_color: "#f00",
-      factor_text_font: "Arial",
+      species_text_color: '#f00',
+      factor_text_font: 'Arial',
       factor_text_size: 12,
-      factor_text_color: "#6969f1",
-      factors: [
-        {
-          label: 'E4E6',
-          checked: true,
-          x: 10,
-          y: 10
-        },
-        {
-          label: 'EC',
-          checked: true,
-          x: 20,
-          y: 15
-        },
-        {
-          label: 'pH',
-          checked: true,
-          x: 40,
-          y: 25
-        },
-        {
-          label: 'OM',
-          checked: true,
-          x: -20,
-          y: -10
-        },
-        {
-          label: 'TN',
-          checked: true,
-          x: -40,
-          y: -30
-        },
-      ],
-      factorCheckedAll: true,
-      factorIndeterminate: false
+      factor_text_color: '#6969f1',
+      factors: [],
+      factorsAll: [],
     },
     themeSet: {
-      main_title: "bbbb",
-      main_title_font: "sans",
+      main_title: '',
+      main_title_font: 'Arial',
       main_title_size: 14,
-      main_title_color: "#000000"
+      main_title_color: '#000000',
     },
     xAxisSet: {
-      x_title: "aaa",
-      x_title_font: "sans",
+      x_title: 'RDA1',
+      x_title_font: 'Arial',
       x_title_size: 14,
-      x_title_color: "#000000",
-      x_text_font: "sans",
+      x_title_color: '#000000',
+      x_text_font: 'Arial',
       x_text_size: 12,
-      x_text_color: "#000000",
-      x_text_rotate: 0
+      x_text_color: '#000000',
+      x_text_rotate: 0,
     },
     yAxisSet: {
-      y_title: "sss",
-      y_title_font: "sans",
+      y_title: 'RDA2',
+      y_title_font: 'Arial',
       y_title_size: 14,
-      y_title_color: "#000000",
-      y_text_font: "sans",
+      y_title_color: '#000000',
+      y_text_font: 'Arial',
       y_text_size: 12,
-      y_text_color: "#000000"
+      y_text_color: '#000000',
     },
     legendSet: {
-      legend_title: "ddd",
-      legend_title_font: "sans",
+      legend_title: '',
+      legend_title_font: 'Arial',
       legend_title_size: 14,
-      legend_title_color: "#000000",
+      legend_title_color: '#000000',
       legend_text_size: 12,
-      legend_text_font: "sans",
-      legend_text_color: "#000000"
-    }
+      legend_text_font: 'Arial',
+      legend_text_color: '#000000',
+    },
   };
 
   componentDidMount() {
     const { state } = this.props.location;
-    // if (state && state.project_id) {
-    //   this.resultPreview(state.project_id);
-    // } else if (getLocalStorage("InterRDAPlot")) {
-    //   this.setState(
-    //     {
-    //       ...getLocalStorage("InterRDAPlot", true)
-    //     },
-    //     () => {
-    //      this.draw();
-    //     }
-    //   );
-    // } else {
-    //   this.sampleFn();
-    // }
-    this.draw();
-    window.addEventListener("resize", this.resize);
+    if (getSessionStorage('InterRDA')) {
+      // 从本地获取数据
+      this.setState(
+        {
+          ...getSessionStorage('InterRDA', true),
+        },
+        () => {
+          this.resizeChange();
+        }
+      );
+    } else {
+      // 获取已有项目数据
+      let project_id = (state && state.project_id) || this.state.project_id;
+      this.getResultFn(project_id);
+    }
+    window.addEventListener('resize', this.resizeChange);
   }
 
   componentWillUnmount() {
-    clearTimeout(timerInput);
-    removeLocalStorage('InterRDAPlot')
-    window.removeEventListener("resize", this.draw);
-
+    removeSessionStorage('InterRDA');
+    window.removeEventListener('resize', this.resizeChange);
   }
 
   // 示例接口
-  sampleFn = () => {
-    handleFetchGet(cloudApi.InterRDAPlot)
+  getSampleFn = () => {
+    handleFetchGet(cloudApi.InterRDA)
       .then(({ data }) => {
         if (data.code === 2000) {
-          const dataTable = columnsData(data.input);
-          const factorTable = columnsData(factor.input);
-          const groupTable = columnsData(group.input);
+          const dataTable = columnsData(data.data_file);
+          const factorTable = columnsData(data.factor_file);
+          const groupTable = columnsData(data.group_file);
           this.setState(
             {
+              ...this.speciesFactor(data.plot_data.plots),
+
               submitState: 0,
-              plot_data: {},
+              plot_data: data.plot_data,
 
               data: dataTable.data,
               factorData: factorTable.data,
@@ -412,169 +396,119 @@ export default class InterRDAPlot extends Component {
               columns: dataTable.columns,
               factorColumns: factorTable.columns,
               groupColumns: groupTable.columns,
-              data_path: data.input.data_path,
-              factor_path: factor.input.data_path,
-              group_path: group.input.data_path,
+              data_file: data.data_file.data_path,
+              factor_file: data.factor_file.data_path,
+              group_file: data.group_file.data_path,
             },
             () => {
-              this.draw();
+              this.resizeChange();
             }
           );
         } else {
           message.error(data.message);
         }
       })
-      .catch(err => {
-        message.error("获取数据失败！");
+      .catch((err) => {
+        message.error('获取数据失败！');
       });
   };
 
   // 提交分析
-  submitImg = () => {
+  submitFn = () => {
     let {
-      project_id,
       submitState,
 
-      data_path,
-      factor_path,
-      group_path,
-      confidence_ovality,
-      data_standardization,
-      score_scaling,
-      ordering_method,
-
-      chartSet,
-      paramSet,
-      themeSet,
-      xAxisSet,
-      yAxisSet,
-      legendSet
+      data_file,
+      factor_file,
+      group_file,
+      confidence_ellipse,
+      stand_species,
+      scale_scores,
+      sort_species,
     } = this.state;
-    return;
-    if (!plot_file_path) {
-      message.warning("请上传数据文件！");
+    if (!data_file || !factor_file || !group_file) {
+      let msg = !data_file
+        ? '请上传数据文件！'
+        : !factor_file
+        ? '请上传因子文件！'
+        : '请上传分组文件！';
+      message.warning(msg);
       return;
     } else if (submitState === 2) return;
     this.setState({
-      submitState: 2
+      submitState: 2,
     });
-    handleFetchPostJson(cloudApi.InterRDAPlot, {
-      input: plot_file_path,
+    handleFetchPostJson(cloudApi.InterRDA, {
+      data_file,
+      factor_file,
+      group_file,
       plot_param: {
-        ...chartSet,
-        ...paramSet,
-        ...themeSet,
-        ...xAxisSet,
-        ...yAxisSet,
-        ...legendSet,
-        LOG10,
-        window_size: Number(window_size)
-      }
+        confidence_ellipse,
+        stand_species,
+        scale_scores,
+        sort_species,
+
+        ...assignChartParams(chartFields, this.state),
+      },
     })
       .then(({ data }) => {
-        let states = {};
         if (data.code === 2000) {
-          states = {
-            tab: 1,
-            plot_data: data.plot_data,
-            project_id: data.project_id
-          };
-          message.success("绘图成功！");
+          this.setState({
+            submitState: 1,
+          });
+          cloudPlotMsgSuccess(data.project_id);
         } else {
           message.error(data.message);
         }
-        this.setState(
-          {
-            ...states,
-            submitState: 1,
-            ...getThreshold(data.plot_data.pValueYMin, data.plot_data.pValueYMax)
-          },
-          () => {
-            if (data.code === 2000) {
-              this.draw("save");
-            }
-          }
-        );
       })
-      .catch(err => {
+      .catch((err) => {
         this.setState({
-          submitState: 0
+          submitState: 0,
         });
-        message.error("提交失败！");
+        message.error('提交失败！');
       });
   };
 
   // 更新
   updateFn = () => {
-    const {
-      project_id,
-      chartSet,
-      paramSet,
-      themeSet,
-      xAxisSet,
-      yAxisSet,
-      legendSet
-    } = this.state;
+    const { project_id } = this.state;
     if (!project_id) return;
 
-    handleFetchPut(cloudApi.InterRDAPlot, {
+    handleFetchPut(cloudApi.InterRDA, {
       project_id,
-      plot_param: {
-        ...chartSet,
-        ...paramSet,
-        ...themeSet,
-        ...xAxisSet,
-        ...yAxisSet,
-        ...legendSet
-      }
+      plot_param: assignChartParams(chartFields, this.state),
     })
       .then(({ data }) => {
         if (data.code === 2000) {
-          setLocalStorage(this.state)
+          setSessionStorage('InterRDA', this.state);
         } else {
           message.error(data.message);
         }
       })
-      .catch(err => {
-        message.error("更新失败！");
+      .catch((err) => {
+        message.error('更新失败！');
       });
   };
 
   // 结果预览
-  resultPreview = id => {
-    let { chartSet, paramSet, themeSet, xAxisSet, yAxisSet, legendSet } =
-      this.state;
-    let states = {
-      chartSet,
-      paramSet,
-      themeSet,
-      xAxisSet,
-      yAxisSet,
-      legendSet
-    };
-    handleFetchGet(`${cloudApi.InterRDAPlot}/${id}`)
+  getResultFn = (id = '') => {
+    let pathname = id && `/${id}`;
+    handleFetchGet(`${cloudApi.InterRDA}${pathname}`)
       .then(({ data }) => {
         if (data.code === 2000) {
-          for (let key in data.param_data) {
-            let value = data.param_data[key];
-            for (let name in states) {
-              if (states[name].hasOwnProperty(key)) {
-                states[name][key] = value;
-              }
-            }
-          }
           const dataTable = columnsData(data.data_file);
-          const factorTable = columnsData(factor.data_file);
-          const groupTable = columnsData(group.data_file);
+          const factorTable = columnsData(data.factor_file);
+          const groupTable = columnsData(data.group_file);
 
           this.setState(
             {
-              ...states,
+              ...this.getState(data.param_data),
+              ...this.speciesFactor(data.plot_data.plots),
 
               tab: 1,
-              plot_data: {},
               submitState: 1,
               project_id: id,
+              plot_data: data.plot_data,
 
               data: dataTable.data,
               factorData: factorTable.data,
@@ -582,12 +516,12 @@ export default class InterRDAPlot extends Component {
               columns: dataTable.columns,
               factorColumns: factorTable.columns,
               groupColumns: groupTable.columns,
-              data_path: data.input.data_path,
-              factor_path: factor.input.data_path,
-              group_path: group.input.data_path,
+              data_file: data.data_file.data_path,
+              factor_file: data.factor_file.data_path,
+              group_file: data.group_file.data_path,
             },
             () => {
-              this.draw("save");
+              this.resizeChange();
               history.replace(location.pathname);
             }
           );
@@ -595,125 +529,205 @@ export default class InterRDAPlot extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
-        message.error("获取失败！");
+      .catch((err) => {
+        message.error('获取失败！');
       });
   };
 
-  draw = type => {
+  getState = (data) => {
+    if (!data) return;
+    let states = getChartParams(chartFields, this.state);
+    let {
+      confidence_ellipse,
+      stand_species,
+      scale_scores,
+      sort_species,
+      ...other
+    } = data;
+
+    for (let key in other) {
+      let value = other[key];
+      for (let name in states) {
+        if (states[name].hasOwnProperty(key)) {
+          states[name][key] = value;
+        }
+      }
+    }
+
+    return {
+      confidence_ellipse,
+      stand_species,
+      scale_scores,
+      sort_species,
+      ...states,
+    };
+  };
+
+  // 物种与因子数据初始化
+  speciesFactor = (data) => {
+    let { chartSet, groupSet, paramSet } = this.state;
+
+    let colors = chartColors[chartSet.color_name];
+    chartSet.category_color = [];
+    groupSet.groupcheckedSet = [];
+    groupSet.groupNameCount = 0;
+    groupSet.groupCountSet = {};
+    groupSet.groupSymbolSet = {};
+    groupSet.groupSymbolRight = 'circle';
+    groupSet.groupSymbolLeft = data.groups[0].group;
+    groupSet.groupNameValue = data.groups[0].group;
+    data.groups.forEach((item, index) => {
+      groupSet.groupcheckedSet.push(item.group);
+      groupSet.groupCountSet[item.group] = 0;
+      groupSet.groupSymbolSet[item.group] = 'circle';
+      chartSet.category_color.push({
+        name: item.group,
+        selected: !index,
+        color: colors[index % colors.length],
+      });
+    });
+
+    paramSet.factors = [];
+    paramSet.factorsAll = [];
+    paramSet.species_count = 0;
+    data.factors.forEach((item) => {
+      paramSet.factors.push(item.label);
+      paramSet.factorsAll.push(item.label);
+    });
+
+    return {
+      chartSet,
+      groupSet,
+      paramSet,
+    };
+  };
+
+  draw = (isSaveArg) => {
     let {
       plot_data,
       chartSet,
+      groupSet,
       paramSet,
       themeSet,
       xAxisSet,
       yAxisSet,
-      legendSet
+      legendSet,
     } = this.state;
-    let grid_enabled = chartSet.chartStyleList[0].checked;
-    let center_line_enabled = !chartSet.chartStyleList[1].disabled;
+    let colors = [];
+    chartSet.category_color.forEach((item) => {
+      colors.push(item.color);
+    });
     rdaChart({
-      container: ".pc-item1-img",
-      grid_enabled,
-      center_line_enabled,
+      container: '#interactive-rad-box',
+      data: plot_data.plots,
+      colors,
       ...chartSet,
+      ...groupSet,
       ...paramSet,
       ...themeSet,
       ...xAxisSet,
       ...yAxisSet,
-      ...legendSet
-    })
+      ...legendSet,
+    });
 
-    if (type === "save") {
-      // this.updateFn();
+    if (isSaveArg) {
+      this.updateFn();
     }
   };
 
-  resize = (type) => {
-    clearTimeout(timerInput);
-    timerInput = setTimeout(() => {
-      this.draw(type);
+  resizeChange = (event) => {
+    let isSaveArg = event ? false : !!this.state.project_id;
+    if (event) {
       clearTimeout(timerInput);
-    }, 500);
+      timerInput = setTimeout(() => {
+        this.draw(isSaveArg);
+        clearTimeout(timerInput);
+      }, 500);
+    } else {
+      this.draw(isSaveArg);
+    }
   };
 
   // 项目id回调
   projectCallBack = (value, type) => {
-    if (type == "change") {
-      if (value == "") {
-        this.sampleFn();
-        this.setState({
-          project_id: ""
-        });
-      } else {
-        this.resultPreview(value);
-      }
-    } else if (value) {
-      this.setState({
-        project_id: ""
-      });
+    let state = {};
+    if (type === 'change') {
+      state = value ? { project_id: value } : { project_id: '' };
+    } else {
+      state = value ? { project_id: '' } : {};
     }
+
+    this.setState(state, () => {
+      if (!this.state.project_id) {
+        setSessionStorage('InterRDA', this.state);
+      }
+      if (!(type === 'delete' && !value)) {
+        this.getResultFn(this.state.project_id);
+      }
+    });
   };
 
   // 下载
-  downloadButton = (type, filename = "InterRDAPlot") => {
-    // const { plot_data } = this.state;
-    // if (!plot_data.length) return;
-    let svg = document.querySelector("#pca-svg-container");
+  downloadButton = (type, filename = 'InterRDA') => {
+    const { plot_data } = this.state;
+    if (!plot_data.plots.groups || !plot_data.plots.groups.length) return;
+    if (type === 'result_zip') {
+      window.location.href = plot_data.result_zip;
+      return;
+    }
+    let svg = document.querySelector('#rda-svg-container');
     let xml = new XMLSerializer().serializeToString(svg);
 
-    handleFetchPostJson("transformer/svg", {
+    handleFetchPostJson('transformer/svg', {
       source: xml,
       prefix: filename,
       type: type,
-      size: [svg.clientWidth, svg.clientHeight]
+      size: [svg.clientWidth, svg.clientHeight],
     })
-      .then(res => {
-        if (res.data.errMsg === "ok") {
+      .then((res) => {
+        if (res.data.errMsg === 'ok') {
           window.location.href = res.data.file_url;
         } else {
-          message.error("下载失败！");
+          message.error('下载失败！');
         }
       })
       .catch(() => {
-        message.error("下载失败！");
+        message.error('下载失败！');
       });
   };
 
   // 右侧图表数据、图表调整
-  tabFn = index => {
+  tabChange = (tab) => {
     this.setState({
-      tab: index
+      tab,
     });
   };
 
   // 上传文件回调
-  callBackFile = (complex, type) => {
+  callBackFile = (complex, type, index) => {
     if (type === complex) {
-      this.sampleFn();
+      this.getResultFn();
     } else {
       this.setState({
         submitState: 0,
-        dataSource: complex.data,
-        columns: complex.columns,
-        plot_file_path: complex.file_save_path
+        [tableDataKeys[index].data]: complex.data,
+        [tableDataKeys[index].columns]: complex.columns,
+        [tableDataKeys[index].path]: complex.file_save_path,
       });
     }
   };
-
 
   // 图表数据事件
   dataChange = (value, key) => {
     this.setState({
       [key]: value,
-      submitState: 0
+      submitState: 0,
     });
   };
 
-
   // 图表展开折叠
-  collapseChange = activeKey => {
-    collapseArr.forEach(item => {
+  collapseChange = (activeKey) => {
+    collapseArr.forEach((item) => {
       if (activeKey.includes(item.type)) {
         this.setState({}, () => {
           this.bindColpickMethods(item.id, item.type, item.colorKey);
@@ -722,89 +736,117 @@ export default class InterRDAPlot extends Component {
     });
   };
 
+  // 出发颜色事件
   bindColpickMethods = (selector, name, key) => {
     const state = this.state;
     $(selector).colpick({
-      layout: "rgbhex",
+      layout: 'rgbhex',
       livePreview: true,
       color: state[name][key],
       onSubmit: (hsb, hex, rgb, el) => {
-        state[name][key] = "#" + hex;
+        state[name][key] = '#' + hex;
         this.setState({ ...state }, () => {
-          this.draw("save");
+          this.resizeChange();
         });
         $(el).colpickHide();
-      }
+      },
     });
   };
 
+  setStateCallback = () => {
+    this.resizeChange();
+  };
 
   // 图表调整事件
-  selectChange = (value, key, name, index) => {
+  commonChange = (value, key, name) => {
+    let state = this.state;
+    state[name][key] = value;
+    this.setState(state, this.setStateCallback);
+  };
+
+  // 图表设置事件-需要判断
+  chartSetChange = (value, key, name) => {
     let state = this.state;
     if (key === 'color_name') {
-      state[name][key] = value;
-      state[name]['colors'] = chartColors[value]
-    } else if (key === 'groupCheckedAll') {
-      state[name][key] = value;
-      state.chartSet.groupIndeterminate = false;
-      state.chartSet.groupcheckedList.forEach(item => {
-        item.checked = value;
-      })
-    } else if (key === 'groupcheckedList') {
-      state[name][key][index].checked = value;
-      let currentIndex = state.chartSet.groupcheckedList.findIndex(item => item.checked);
-      state.chartSet.groupCheckedAll = currentIndex === 0 ? true : false;
-      state.chartSet.groupIndeterminate = currentIndex === -1 ? false : currentIndex ? true : false;
-    } else if (key === 'chartStyleList') {
-      state[name][key][index].checked = value;
-    } else if (key === 'groupSymbolLeft') {
-      state[name][key] = value;
-      state.chartSet.groupSymbolRight = state.chartSet.groupSymbolSet[value];
-    } else if (key === 'groupSymbolRight') {
-      state[name][key] = value;
-      state.chartSet.groupSymbolSet[state.chartSet.groupSymbolLeft] = value;
-    } else if (key === 'groupNameValue') {
-      state[name][key] = value;
-      state.chartSet.groupNameCount = state.chartSet.groupCountSet[value]
-    } else if (key === 'groupNameCount') {
-      if (!groupCountRe.test(value)) return
-      state[name][key] = value;
-      state.chartSet.groupCountSet[state.chartSet.groupNameValue] = value ? Number(value) : 0;
-    } else if (key === 'species_count') {
-      if (!groupCountRe.test(value)) return
-      state[name][key] = value;
-    } else if (key === 'factorCheckedAll') {
-      state[name][key] = value;
-      state.paramSet.factorIndeterminate = false;
-      state.paramSet.factors.forEach(item => {
-        item.checked = value;
+      let colors = chartColors[value];
+      state.chartSet.category_color.forEach((item, index) => {
+        item.color = colors[index % colors.length];
       });
-    } else if (key === 'factors') {
-      state[name][key][index].checked = value;
-      let currentIndex = state.paramSet.factors.findIndex(item => item.checked);
-      state.paramSet.factorCheckedAll = currentIndex === 0 ? true : false;
-      state.paramSet.factorIndeterminate = currentIndex === -1 ? false : currentIndex ? true : false;
+    } else if (key === 'width' || key === 'height') {
+      if (!widthRe.test(value)) return;
+    }
+    state[name][key] = value;
+    this.setState(state, this.setStateCallback);
+  };
+
+  // 分组设置事件-需要判断
+  groupSetChange = (value, key, name) => {
+    let state = this.state;
+    if (key === 'groupcheckedSet' && typeof value === 'boolean') {
+      state[name][key] = value ? Object.keys(state[name].groupCountSet) : [];
     } else {
+      if (key === 'groupSymbolLeft') {
+        state[name].groupSymbolRight = state[name].groupSymbolSet[value];
+      } else if (key === 'groupSymbolRight') {
+        state[name].groupSymbolSet[state[name].groupSymbolLeft] = value;
+      } else if (key === 'groupNameValue') {
+        state[name].groupNameCount = state[name].groupCountSet[value];
+      } else if (key === 'groupNameCount') {
+        if (!groupCountRe.test(value)) return;
+        state[name].groupCountSet[state[name].groupNameValue] = Number(value);
+      }
       state[name][key] = value;
     }
-    this.setState(state, () => {
-      if (debounceKeys.indexOf(key) !== -1) {
-        this.resize('save');
-      } else {
-        this.draw("save");
-      }
-    });
+
+    this.setState(state, this.setStateCallback);
+  };
+
+  // 参数设置-需要判断
+  paramSetChange = (value, key, name) => {
+    let state = this.state;
+    if (key === 'species_count') {
+      if (!groupCountRe.test(value)) return;
+      state[name][key] = value;
+    } else if (key === 'factorsAll') {
+      state[name].factors = value ? [...state[name][key]] : [];
+    }
+    this.setState(state, this.setStateCallback);
   };
 
   // 输入框失焦
   blurChange = (value, key, name) => {
     if (value) return;
     let state = this.state;
-    state[name][key] = blurDefault[key]
-    this.setState(state);
+    state[name][key] = blurDefault[key];
+    this.setState(state, () => {
+      this.resizeChange();
+    });
   };
 
+  // 图表颜色弹框事件
+  modalChange = () => {
+    this.setState({
+      modalVisible: true,
+    });
+  };
+
+  // 图表颜色回调事件
+  colorsCallback = (type, category_color, color_name) => {
+    let { chartSet } = this.state;
+    chartSet.color_name = color_name;
+    chartSet.category_color = category_color;
+    this.setState(
+      {
+        chartSet,
+        modalVisible: false,
+      },
+      () => {
+        if (type === 'ok') {
+          this.resizeChange();
+        }
+      }
+    );
+  };
 
   render() {
     let {
@@ -815,18 +857,22 @@ export default class InterRDAPlot extends Component {
       columns,
       factorColumns,
       groupColumns,
-      data_path,
-      factor_path,
-      group_path,
+      data_file,
+      factor_file,
+      group_file,
       submitState,
       project_id,
+      plot_data,
 
-      confidence_ovality,
-      data_standardization,
-      score_scaling,
-      ordering_method,
+      modalVisible,
+
+      confidence_ellipse,
+      stand_species,
+      scale_scores,
+      sort_species,
 
       chartSet,
+      groupSet,
       paramSet,
       themeSet,
       xAxisSet,
@@ -836,6 +882,16 @@ export default class InterRDAPlot extends Component {
 
     return (
       <div className="plot">
+        <ColorModalOtherComponent
+          {...{
+            color_name: chartSet.color_name,
+            modalVisible: modalVisible,
+            category_color: chartSet.category_color,
+            colorIconArr: chartColorsArr,
+            colorValueObj: chartColors,
+            selectColorCallback: this.colorsCallback,
+          }}
+        />
         <div className="plot-content">
           <div className="plot-content-item1">
             {/* 绘图标题 */}
@@ -849,7 +905,7 @@ export default class InterRDAPlot extends Component {
             <ProjectSelectComponent
               {...{
                 project_id,
-                projectCallBack: this.projectCallBack
+                projectCallBack: this.projectCallBack,
               }}
             />
 
@@ -857,23 +913,31 @@ export default class InterRDAPlot extends Component {
             <div
               className="pc-item1-img"
               style={{
-                overflow: "inherit",
                 minHeight: 400,
-                height: "calc(100% - 111px)"
-              }}>
+                height: 'calc(100% - 110px)',
+              }}
+            >
+              <div
+                id="interactive-rad-box"
+                style={{
+                  overflow: 'hidden',
+                  width: `${chartSet.width || 0}%`,
+                  height: `${chartSet.height || 0}%`,
+                }}
+              ></div>
             </div>
           </div>
           <div className="plot-content-item2">
             {/* 表头 */}
-            <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
+            <ChartTitleComponent tabFn={this.tabChange} tab={tab} />
             {/* 文件上传 */}
 
             <ReconstructionMultipleUploadComponent
               tab={tab}
               submitState={submitState}
-              uploadFileTile={["数据文件", "因子文件", "分组文件"]}
+              uploadFileTile={['数据文件', '因子文件', '分组文件']}
               args={this.props.args}
-              submitImg={this.submitImg}
+              submitImg={this.submitFn}
               callBackFile={this.callBackFile}
               data={data}
               data2={factorData}
@@ -881,92 +945,86 @@ export default class InterRDAPlot extends Component {
               columns={columns}
               columns2={factorColumns}
               columns3={groupColumns}
-              plot_file_path={data_path}
-              plot_file_path2={factor_path}
-              plot_file_path3={group_path}
+              plot_file_path={data_file}
+              plot_file_path2={factor_file}
+              plot_file_path3={group_file}
             >
+              <div
+                style={{
+                  marginBottom: 16,
+                  fontSize: 14,
+                  fontWeight: 'bold',
+                  color: '#292423',
+                }}
+              >
+                分析参数
+              </div>
               <SelectComponent
                 labelName="椭圆置信度"
-                value={confidence_ovality}
-                selectArr={confidenceOvality}
-                selectChange={value =>
-                  this.dataChange(
-                    value,
-                    "confidence_ovality",
-                  )
+                value={confidence_ellipse}
+                selectArr={confidenceEllipse}
+                selectChange={(value) =>
+                  this.dataChange(value, 'confidence_ellipse')
                 }
                 selectStyle={{
-                  width: 210
+                  width: 210,
                 }}
                 selectBox={{
                   paddingLeft: 5,
-                  marginBottom: 25
+                  marginBottom: 25,
                 }}
                 labelNameStyle={{
-                  marginRight: 46
+                  marginRight: 46,
                 }}
               />
               <SelectComponent
                 labelName="数据标准化"
-                value={data_standardization}
-                selectArr={dataStandardization}
-                selectChange={value =>
-                  this.dataChange(
-                    value,
-                    "data_standardization",
-                  )
+                value={stand_species}
+                selectArr={standSpecies}
+                selectChange={(value) =>
+                  this.dataChange(value, 'stand_species')
                 }
                 selectStyle={{
-                  width: 210
+                  width: 210,
                 }}
                 selectBox={{
                   paddingLeft: 5,
-                  marginBottom: 25
+                  marginBottom: 25,
                 }}
                 labelNameStyle={{
-                  marginRight: 46
+                  marginRight: 46,
                 }}
               />
               <SelectComponent
                 labelName="得分缩放"
-                value={score_scaling}
-                selectArr={scoreScaling}
-                selectChange={value =>
-                  this.dataChange(
-                    value,
-                    "score_scaling",
-                  )
-                }
+                value={scale_scores}
+                selectArr={scaleScores}
+                selectChange={(value) => this.dataChange(value, 'scale_scores')}
                 selectStyle={{
-                  width: 210
+                  width: 210,
                 }}
                 selectBox={{
                   paddingLeft: 5,
-                  marginBottom: 25
+                  marginBottom: 25,
                 }}
                 labelNameStyle={{
-                  marginRight: 60
+                  marginRight: 60,
                 }}
               />
               <SelectComponent
                 labelName="排序方法"
-                value={ordering_method}
-                selectArr={orderingMethod}
-                selectChange={value =>
-                  this.dataChange(
-                    value,
-                    "ordering_method",
-                  )
-                }
+                value={sort_species}
+                selectArr={sortSpecies}
+                selectChange={(value) => this.dataChange(value, 'sort_species')}
                 selectStyle={{
-                  width: 210
+                  width: 210,
                 }}
                 selectBox={{
                   paddingLeft: 5,
-                  marginBottom: 25
+                  marginBottom: 25,
                 }}
                 labelNameStyle={{
-                  marginRight: 60
+                  marginRight: 60,
                 }}
               />
             </ReconstructionMultipleUploadComponent>
@@ -977,7 +1035,7 @@ export default class InterRDAPlot extends Component {
                 expandIcon={({ isActive }) => (
                   <Icon type="caret-right" rotate={isActive ? 90 : 0} />
                 )}
-                onChange={key => this.collapseChange(key)}
+                onChange={(key) => this.collapseChange(key)}
               >
                 <Panel
                   key="chartSet"
@@ -986,172 +1044,138 @@ export default class InterRDAPlot extends Component {
                   header={
                     <TooltipComponent
                       content="图表设置"
-                      status={submitState === 1}
+                      status={!!project_id}
                     />
                   }
-                  // disabled={getLocalStorage("token") && submitState !== 1}
-                  style={{
-                    paddingTop: 0
-                  }}
+                  disabled={!project_id}
                 >
-                  <SelectIconColumnStyle
-                    labelName="图表颜色"
-                    value={chartSet.color_name}
-                    colorsArr={chartColorsArr}
-                    selectChartChange={value =>
-                      this.selectChange(value, "color_name", "chartSet")
-                    }
-                    selectBoxStyle={{
-                      marginTop: 0,
-                      paddingLeft: 5,
-                      marginBottom: 24
+                  <InputAddComponent
+                    addonAfter="%"
+                    labelName="图表宽度"
+                    inputValue={chartSet.width}
+                    inputStyle={{ width: 235 }}
+                    labelNameStyle={{ marginRight: 41 }}
+                    inputAddonStyle={{
+                      marginBottom: 30,
                     }}
+                    onBlur={(e) =>
+                      this.blurChange(e.target.value, 'width', 'chartSet')
+                    }
+                    onChange={(e) =>
+                      this.chartSetChange(e.target.value, 'width', 'chartSet')
+                    }
+                  />
+                  <InputAddComponent
+                    addonAfter="%"
+                    labelName="图表高度"
+                    inputValue={chartSet.height}
+                    inputStyle={{ width: 235 }}
+                    labelNameStyle={{ marginRight: 41 }}
+                    inputAddonStyle={{
+                      marginTop: 30,
+                      marginBottom: 30,
+                    }}
+                    onBlur={(e) =>
+                      this.blurChange(e.target.value, 'height', 'chartSet')
+                    }
+                    onChange={(e) =>
+                      this.chartSetChange(e.target.value, 'height', 'chartSet')
+                    }
+                  />
+                  <ChartColorsComponent
+                    labelName="图表颜色"
+                    customColor={true}
+                    selectValue={chartSet.color_name}
+                    colorArrIcon={chartColorsArr}
+                    selectChange={(value) =>
+                      this.chartSetChange(value, 'color_name', 'chartSet')
+                    }
+                    customColorChange={this.modalChange}
                     selectStyle={{
                       width: 210,
-                      marginLeft: 16
+                      background: '#fff',
                     }}
                     labelNameStyle={{
-                      marginRight: 30
+                      display: 'block',
+                      width: 86,
+                      marginRight: 21,
+                    }}
+                    chartColorsBox={{
+                      paddingLeft: 25,
+                      marginBottom: 24,
+                      marginLeft: -5,
                     }}
                   />
                   <MultiCheckedIconOtherComponent
                     labelName="图表类型"
-                    iconArr={plotTypes}
+                    iconArr={[
+                      {
+                        title: '散点图',
+                        value: 'scatter',
+                        icon: 'icon-g_scatter_plot',
+                        iconActive: 'icon-scatter_plot1',
+                        disabled:
+                          plot_data.plots.type && !plot_data.plots.type.scatter,
+                      },
+                      {
+                        title: '按组连线',
+                        value: 'polygon',
+                        icon: 'icon-g_group_connection',
+                        iconActive: 'icon-group_connection',
+                        disabled:
+                          plot_data.plots.type && !plot_data.plots.type.polygon,
+                      },
+                      {
+                        title: '置信椭圆',
+                        value: 'ellipse',
+                        icon: 'icon-g_confidence_ellipse',
+                        iconActive: 'icon-confidence_ellipse',
+                        disabled:
+                          plot_data.plots.type && !plot_data.plots.type.ellipse,
+                      },
+                    ]}
                     checkedValue={chartSet.plot_type}
                     labelNameStyle={{
-                      display: "block",
+                      display: 'block',
                       width: 86,
                       minWidth: 86,
-                      marginRight: 15,
-                      marginBottom: 20
+                      marginRight: 21,
+                      marginBottom: 20,
                     }}
                     iconStyle={{
-                      fontSize: 34
+                      fontSize: 34,
                     }}
                     iconContainerStyle={{
                       marginBottom: 25,
                       marginRight: 15,
-                      marginTop: 5
+                      marginTop: 5,
                     }}
                     multiCheckedIconStyle={{
                       paddingLeft: 5,
                       marginTop: 0,
                       marginBottom: 0,
-                      alignItems: "center"
+                      marginLeft: -5,
+                      alignItems: 'center',
                     }}
                     multiChange={(value, index) =>
-                      this.selectChange(value, "plot_type", "chartSet")
-                    }
-                  />
-                  <MultiCheckboxComponent
-                    labelName="图表样式"
-                    checkedArr={chartSet.chartStyleList}
-                    checkedContainer={{
-                      marginBottom: 10
-                    }}
-                    checkedStyle={{
-                      marginLeft: 50
-                    }}
-                    checkboxStyle={{
-                      marginRight: 5,
-                      marginBottom: 15
-                    }}
-                    checkboxChartChange={(value, index) => this.selectChange(value, 'chartStyleList', 'chartSet', index)}
-                  />
-                  <CheckedGroup
-                    labelName="显示分组"
-                    checkedAll={chartSet.groupCheckedAll}
-                    checkedArr={chartSet.groupcheckedList}
-                    indeterminate={chartSet.groupIndeterminate}
-                    checkedWrapStyle={{ marginLeft: 50 }}
-                    checkedGroupStyle={{ marginBottom: 30 }}
-                    checkedAllChange={e => this.selectChange(e.target.checked, 'groupCheckedAll', 'chartSet')}
-                    checkedChange={(e, label, index) => this.selectChange(e.target.checked, 'groupcheckedList', 'chartSet', index)}
-                  />
-                  <SelectComponent
-                    labelName="显示名称"
-                    value={chartSet.groupNameValue}
-                    selectArr={chartSet.groupNameList}
-                    selectBox={{
-                      paddingLeft: 0,
-                      marginBottom: 10
-                    }}
-                    labelNameStyle={{ marginRight: 50 }}
-                    selectChange={value =>
-                      this.selectChange(value, "groupNameValue", "chartSet")
-                    }
-                  />
-                  <Input
-                    addonBefore="TOP"
-                    value={chartSet.groupNameCount}
-                    style={{ width: 242, marginLeft: 106, marginBottom: 30 }}
-                    onBlur={e => this.blurChange(e.target.value, 'groupNameCount', 'chartSet')}
-                    onChange={e => this.selectChange(e.target.value, 'groupNameCount', 'chartSet')}
-                  />
-                  {/* <ShowGroupName
-                    labelName="显示名称"
-                    topArr={chartSet.groupNameList}
-                    topValue={chartSet.groupNameValue}
-                    bottomValue={chartSet.groupNameCount}
-                    selectContainer={{ marginLeft: 50 }}
-                    groupNameContainer={{ marginBottom: 30 }}
-                    topChange={value => this.selectChange(value, 'groupNameValue', 'chartSet')}
-                    bottomChange={e => this.selectChange(e.target.value, 'groupNameCount', 'chartSet')}
-                  /> */}
-                  <MultiSelectComponent
-                    {...{
-                      labelName: "点的形状",
-                      selectRightArr: symbolArr,
-                      selectLeftArr: chartSet.groupNameList,
-                      selectLeftValue: chartSet.groupSymbolLeft,
-                      selectRightValue: chartSet.groupSymbolRight,
-                      selectLeftChange: value =>
-                        this.selectChange(value, "groupSymbolLeft", "chartSet"),
-                      selectRightChange: value =>
-                        this.selectChange(value, "groupSymbolRight", "chartSet"),
-                      selectContainer: {
-                        marginBottom: 30
-                      },
-                      selectStyle: {
-                        marginLeft: 50
-                      },
-                      selectLeftStyle: {
-                        fontWeight: "normal",
-                        width: 140
-                      },
-                      selectRightStyle: {
-                        fontWeight: "normal",
-                        width: 68
-                      }
-                    }}
-                  />
-                  <SelectComponent
-                    labelName="点的大小"
-                    value={chartSet.dot_size}
-                    selectArr={dotSizeList}
-                    selectBox={{
-                      paddingLeft: 0,
-                      marginBottom: 30
-                    }}
-                    labelNameStyle={{ marginRight: 50 }}
-                    selectChange={value =>
-                      this.selectChange(value, "dot_size", "chartSet")
+                      this.commonChange(value, 'plot_type', 'chartSet')
                     }
                   />
 
                   <LineStyleComponent
                     value={chartSet.line_type}
                     lineShapeArr={lineShapeArr}
-                    selectChange={value =>
-                      this.selectChange(value, "line_type", "chartSet")
+                    selectChange={(value) =>
+                      this.commonChange(value, 'line_type', 'chartSet')
                     }
                     lineStyleBox={{
+                      display: plotTypeWidthDisplay[chartSet.plot_type],
                       marginTop: 0,
                       paddingLeft: 0,
-                      marginBottom: 30
+                      marginBottom: 30,
                     }}
                     labelNameStyle={{
-                      marginRight: 50
+                      marginRight: 50,
                     }}
                   />
 
@@ -1161,15 +1185,177 @@ export default class InterRDAPlot extends Component {
                       max: 1,
                       step: 0.01,
                       value: chartSet.opacity,
-                      labelName: "透明度",
+                      labelName: '透明度',
                       iconStyle: {
-                        marginLeft: 64
+                        marginLeft: 64,
                       },
                       sliderStyle: {
-                        width: 203
+                        width: 203,
                       },
-                      onChange: value => this.selectChange(value, "opacity", 'chartSet')
+                      transparencyStyle: {
+                        display: plotTypeWidthDisplay[chartSet.plot_type],
+                        marginBottom: 24,
+                      },
+                      onChange: (value) =>
+                        this.commonChange(value, 'opacity', 'chartSet'),
                     }}
+                  />
+
+                  <MultiCheckboxComponent
+                    labelName="图表样式"
+                    checkedArr={[
+                      {
+                        label: '添加网格线',
+                        checked: chartSet.grid_enabled,
+                      },
+                      {
+                        label: '添加中心点连线',
+                        checked: chartSet.radial_line_enabled,
+                      },
+                    ]}
+                    checkedContainer={{
+                      marginBottom: 10,
+                    }}
+                    checkedStyle={{
+                      marginLeft: 50,
+                    }}
+                    checkboxStyle={{
+                      marginRight: 5,
+                      marginBottom: 15,
+                    }}
+                    checkboxChartChange={(value, index) =>
+                      this.commonChange(
+                        value,
+                        chartStyleKeys[index],
+                        'chartSet'
+                      )
+                    }
+                  />
+
+                  <SingleCheckbox
+                    labelName="Pvalue"
+                    checkedName="显示"
+                    checked={chartSet.pvalue_title_enabled}
+                    checkedChange={(e) =>
+                      this.commonChange(
+                        e.target.checked,
+                        'pvalue_title_enabled',
+                        'chartSet'
+                      )
+                    }
+                    singleBoxStyle={{
+                      marginTop: 24,
+                      marginLeft: -5,
+                    }}
+                    labelNameStyle={{ marginRight: 21 }}
+                  />
+                </Panel>
+                <Panel
+                  key="groupSet"
+                  forceRender={true}
+                  className="header-new-location-set"
+                  header={
+                    <TooltipComponent
+                      content="分组设置"
+                      status={!!project_id}
+                    />
+                  }
+                  disabled={!project_id}
+                >
+                  <CheckboxGroupList
+                    labelName="显示分组"
+                    checkedList={groupSet.groupcheckedSet}
+                    checkedOptions={Object.keys(groupSet.groupCountSet)}
+                    checkedChange={(value) =>
+                      this.commonChange(value, 'groupcheckedSet', 'groupSet')
+                    }
+                    checkedAllChange={(e) =>
+                      this.groupSetChange(
+                        e.target.checked,
+                        'groupcheckedSet',
+                        'groupSet'
+                      )
+                    }
+                  />
+                  <SelectComponent
+                    labelName="显示名称"
+                    value={groupSet.groupNameValue}
+                    selectArr={Object.keys(groupSet.groupCountSet)}
+                    selectBox={{
+                      paddingLeft: 0,
+                      marginBottom: 10,
+                    }}
+                    labelNameStyle={{ marginRight: 50 }}
+                    selectChange={(value) =>
+                      this.groupSetChange(value, 'groupNameValue', 'groupSet')
+                    }
+                  />
+                  <Input
+                    addonBefore="TOP"
+                    value={groupSet.groupNameCount}
+                    style={{ width: 242, marginLeft: 106, marginBottom: 30 }}
+                    onBlur={(e) =>
+                      this.blurChange(
+                        e.target.value,
+                        'groupNameCount',
+                        'groupSet'
+                      )
+                    }
+                    onChange={(e) =>
+                      this.groupSetChange(
+                        e.target.value,
+                        'groupNameCount',
+                        'groupSet'
+                      )
+                    }
+                  />
+                  <MultiSelectComponent
+                    {...{
+                      labelName: '点的形状',
+                      selectRightArr: symbolArr,
+                      selectLeftArr: Object.keys(groupSet.groupCountSet),
+                      selectLeftValue: groupSet.groupSymbolLeft,
+                      selectRightValue: groupSet.groupSymbolRight,
+                      selectLeftChange: (value) =>
+                        this.groupSetChange(
+                          value,
+                          'groupSymbolLeft',
+                          'groupSet'
+                        ),
+                      selectRightChange: (value) =>
+                        this.groupSetChange(
+                          value,
+                          'groupSymbolRight',
+                          'groupSet'
+                        ),
+                      selectContainer: {
+                        marginBottom: 30,
+                      },
+                      selectStyle: {
+                        marginLeft: 50,
+                      },
+                      selectLeftStyle: {
+                        fontWeight: 'normal',
+                        width: 140,
+                      },
+                      selectRightStyle: {
+                        fontWeight: 'normal',
+                        width: 68,
+                      },
+                    }}
+                  />
+                  <SelectComponent
+                    labelName="点的大小"
+                    value={groupSet.dot_size}
+                    selectArr={dotSizeList}
+                    selectBox={{
+                      paddingLeft: 0,
+                      marginBottom: 30,
+                    }}
+                    labelNameStyle={{ marginRight: 50 }}
+                    selectChange={(value) =>
+                      this.commonChange(value, 'dot_size', 'groupSet')
+                    }
                   />
                 </Panel>
                 <Panel
@@ -1178,14 +1364,11 @@ export default class InterRDAPlot extends Component {
                   className="header-new-location-set"
                   header={
                     <TooltipComponent
-                      content="参数设置"
-                      status={submitState === 1}
+                      content="物种和因子设置"
+                      status={!!project_id}
                     />
                   }
-                  // disabled={getLocalStorage("token") && submitState !== 1}
-                  style={{
-                    paddingTop: 0
-                  }}
+                  disabled={!project_id}
                 >
                   <ThemeSetRotateComponent
                     labelName="物种"
@@ -1196,34 +1379,36 @@ export default class InterRDAPlot extends Component {
                     colorClass="paramSet-species-color"
                     selectChange={(value, type) => {
                       let font =
-                        type === "size" ? "species_text_size" : "species_text_font";
-                      this.selectChange(value, font, "paramSet");
+                        type === 'size'
+                          ? 'species_text_size'
+                          : 'species_text_font';
+                      this.commonChange(value, font, 'paramSet');
                     }}
                     fontStyle={{
-                      paddingLeft: 10
+                      paddingLeft: 10,
                     }}
                     labelNameStyle={{
-                      marginLeft: -5
+                      marginLeft: -5,
                     }}
                     labelNameOtherStyle={{
-                      display: "block",
+                      display: 'block',
                       width: 86,
                       marginRight: 10,
-                      marginLeft: -5
+                      marginLeft: -5,
                     }}
                     selectFontStyle={{
-                      width: 135
+                      width: 135,
                     }}
                     colorTemplateStyle={{
                       width: 210,
-                      background: "#fff"
+                      background: '#fff',
                     }}
                     colorWrapStyle={{
-                      paddingLeft: 10
+                      paddingLeft: 10,
                     }}
                     themeBox={{
                       marginTop: 20,
-                      paddingLeft: 10
+                      paddingLeft: 10,
                     }}
                   />
                   <InputAddComponent
@@ -1233,10 +1418,22 @@ export default class InterRDAPlot extends Component {
                     inputAddonStyle={{
                       marginLeft: 15,
                       marginTop: 30,
-                      marginBottom: 30
+                      marginBottom: 30,
                     }}
-                    onBlur={e => this.blurChange(e.target.value, 'species_count', 'paramSet')}
-                    onChange={e => this.selectChange(e.target.value, 'species_count', 'paramSet')}
+                    onBlur={(e) =>
+                      this.blurChange(
+                        e.target.value,
+                        'species_count',
+                        'paramSet'
+                      )
+                    }
+                    onChange={(e) =>
+                      this.paramSetChange(
+                        e.target.value,
+                        'species_count',
+                        'paramSet'
+                      )
+                    }
                   />
                   <ThemeSetRotateComponent
                     labelName="因子"
@@ -1247,45 +1444,55 @@ export default class InterRDAPlot extends Component {
                     colorClass="paramSet-factor-color"
                     selectChange={(value, type) => {
                       let font =
-                        type === "size" ? "factor_text_size" : "factor_text_font";
-                      this.selectChange(value, font, "paramSet");
+                        type === 'size'
+                          ? 'factor_text_size'
+                          : 'factor_text_font';
+                      this.commonChange(value, font, 'paramSet');
                     }}
                     fontStyle={{
-                      paddingLeft: 10
+                      paddingLeft: 10,
                     }}
                     labelNameStyle={{
-                      marginLeft: -5
+                      marginLeft: -5,
                     }}
                     labelNameOtherStyle={{
-                      display: "block",
+                      display: 'block',
                       width: 86,
                       marginRight: 10,
-                      marginLeft: -5
+                      marginLeft: -5,
                     }}
                     selectFontStyle={{
-                      width: 135
+                      width: 135,
                     }}
                     colorTemplateStyle={{
                       width: 210,
-                      background: "#fff"
+                      background: '#fff',
                     }}
                     colorWrapStyle={{
-                      paddingLeft: 10
+                      paddingLeft: 10,
                     }}
                     themeBox={{
-                      marginTop: 20,
-                      paddingLeft: 10
+                      marginTop: 24,
+                      marginBottom: 24,
+                      paddingLeft: 10,
                     }}
                   />
-                  <CheckedGroup
+                  <CheckboxGroupList
                     labelName="显示因子"
-                    checkedArr={paramSet.factors}
-                    checkedAll={paramSet.factorCheckedAll}
-                    indeterminate={paramSet.factorIndeterminate}
-                    checkedWrapStyle={{ marginLeft: 40 }}
-                    checkedGroupStyle={{ marginTop: 30, marginLeft: 15 }}
-                    checkedAllChange={e => this.selectChange(e.target.checked, 'factorCheckedAll', 'paramSet')}
-                    checkedChange={(e, label, index) => this.selectChange(e.target.checked, 'factors', 'paramSet', index)}
+                    checkedList={paramSet.factors}
+                    checkedOptions={paramSet.factorsAll}
+                    checkedChange={(value) =>
+                      this.commonChange(value, 'factors', 'paramSet')
+                    }
+                    checkedAllChange={(e) =>
+                      this.paramSetChange(
+                        e.target.checked,
+                        'factorsAll',
+                        'paramSet'
+                      )
+                    }
+                    boxStyle={{ marginLeft: 15 }}
+                    checkboxWrapStyle={{ marginLeft: 41 }}
                   />
                 </Panel>
                 <Panel
@@ -1295,13 +1502,10 @@ export default class InterRDAPlot extends Component {
                   header={
                     <TooltipComponent
                       content="主标题设置"
-                      status={submitState === 1}
+                      status={!!project_id}
                     />
                   }
-                  // disabled={getLocalStorage("token") && submitState !== 1}
-                  style={{
-                    paddingTop: 0
-                  }}
+                  disabled={!project_id}
                 >
                   <ThemeSetComponent
                     inputValue={themeSet.main_title}
@@ -1309,47 +1513,47 @@ export default class InterRDAPlot extends Component {
                     sizeValue={themeSet.main_title_size}
                     familyValue={themeSet.main_title_font}
                     colorClass="themeSet-title-color"
-                    inputChange={e =>
-                      this.selectChange(
+                    inputChange={(e) =>
+                      this.commonChange(
                         e.target.value,
-                        "main_title",
-                        "themeSet"
+                        'main_title',
+                        'themeSet'
                       )
                     }
                     selectChange={(value, type) => {
                       let font =
-                        type === "size" ? "main_title_size" : "main_title_font";
-                      this.selectChange(value, font, "themeSet");
+                        type === 'size' ? 'main_title_size' : 'main_title_font';
+                      this.commonChange(value, font, 'themeSet');
                     }}
                     themeBox={{ paddingLeft: 10 }}
                     titleStyle={{
-                      paddingLeft: 10
+                      paddingLeft: 10,
                     }}
                     labelNameStyle={{
                       marginLeft: -5,
-                      marginRight: 10
+                      marginRight: 10,
                     }}
                     fontStyle={{
-                      paddingLeft: 10
+                      paddingLeft: 10,
                     }}
                     labelNameOtherStyle={{
-                      display: "block",
+                      display: 'block',
                       width: 86,
                       marginRight: 10,
-                      marginLeft: -5
+                      marginLeft: -5,
                     }}
                     selectFontStyle={{
-                      width: 135
+                      width: 135,
                     }}
                     inputStyle={{
-                      width: 210
+                      width: 210,
                     }}
                     colorWrapStyle={{
-                      paddingLeft: 10
+                      paddingLeft: 10,
                     }}
                     colorTemplateStyle={{
                       width: 210,
-                      background: "#fff"
+                      background: '#fff',
                     }}
                   />
                 </Panel>
@@ -1358,15 +1562,9 @@ export default class InterRDAPlot extends Component {
                   forceRender={true}
                   className="header-new-location-set"
                   header={
-                    <TooltipComponent
-                      content="X轴设置"
-                      status={submitState === 1}
-                    />
+                    <TooltipComponent content="X轴设置" status={!!project_id} />
                   }
-                  // disabled={getLocalStorage("token") && submitState !== 1}
-                  style={{
-                    paddingTop: 0
-                  }}
+                  disabled={!project_id}
                 >
                   <ThemeSetComponent
                     inputValue={xAxisSet.x_title}
@@ -1374,45 +1572,45 @@ export default class InterRDAPlot extends Component {
                     sizeValue={xAxisSet.x_title_size}
                     familyValue={xAxisSet.x_title_font}
                     colorClass="xAxisSet-title-color"
-                    inputChange={e =>
-                      this.selectChange(e.target.value, "x_title", "xAxisSet")
+                    inputChange={(e) =>
+                      this.commonChange(e.target.value, 'x_title', 'xAxisSet')
                     }
                     selectChange={(value, type) => {
                       let font =
-                        type === "size" ? "x_title_size" : "x_title_font";
-                      this.selectChange(value, font, "xAxisSet");
+                        type === 'size' ? 'x_title_size' : 'x_title_font';
+                      this.commonChange(value, font, 'xAxisSet');
                     }}
                     themeBox={{
-                      paddingLeft: 10
+                      paddingLeft: 10,
                     }}
                     titleStyle={{
-                      paddingLeft: 10
+                      paddingLeft: 10,
                     }}
                     labelNameStyle={{
                       marginLeft: -5,
-                      marginRight: 10
+                      marginRight: 10,
                     }}
                     fontStyle={{
-                      paddingLeft: 10
+                      paddingLeft: 10,
                     }}
                     labelNameOtherStyle={{
-                      display: "block",
+                      display: 'block',
                       width: 86,
                       marginRight: 10,
-                      marginLeft: -5
+                      marginLeft: -5,
                     }}
                     selectFontStyle={{
-                      width: 135
+                      width: 135,
                     }}
                     inputStyle={{
-                      width: 210
+                      width: 210,
                     }}
                     colorWrapStyle={{
-                      paddingLeft: 10
+                      paddingLeft: 10,
                     }}
                     colorTemplateStyle={{
                       width: 210,
-                      background: "#fff"
+                      background: '#fff',
                     }}
                   />
                   <ThemeSetRotateComponent
@@ -1424,41 +1622,41 @@ export default class InterRDAPlot extends Component {
                     colorClass="xAxisSet-text-color"
                     selectChange={(value, type) => {
                       let font =
-                        type === "size"
-                          ? "x_text_size"
-                          : type === "family"
-                            ? "x_text_font"
-                            : "x_text_rotate";
-                      this.selectChange(value, font, "xAxisSet");
+                        type === 'size'
+                          ? 'x_text_size'
+                          : type === 'family'
+                          ? 'x_text_font'
+                          : 'x_text_rotate';
+                      this.commonChange(value, font, 'xAxisSet');
                     }}
                     fontStyle={{
-                      paddingLeft: 10
+                      paddingLeft: 10,
                     }}
                     labelNameStyle={{
-                      marginLeft: -5
+                      marginLeft: -5,
                     }}
                     labelNameOtherStyle={{
-                      display: "block",
+                      display: 'block',
                       width: 86,
                       marginRight: 10,
-                      marginLeft: -5
+                      marginLeft: -5,
                     }}
                     selectFontStyle={{
-                      width: 135
+                      width: 135,
                     }}
                     colorTemplateStyle={{
                       width: 210,
-                      background: "#fff"
+                      background: '#fff',
                     }}
                     colorWrapStyle={{
-                      paddingLeft: 10
+                      paddingLeft: 10,
                     }}
                     themeBox={{
                       marginTop: 20,
-                      paddingLeft: 10
+                      paddingLeft: 10,
                     }}
                     rotateBox={{
-                      paddingLeft: 10
+                      paddingLeft: 10,
                     }}
                   />
                 </Panel>
@@ -1468,15 +1666,9 @@ export default class InterRDAPlot extends Component {
                   forceRender={true}
                   className="header-new-location-set"
                   header={
-                    <TooltipComponent
-                      content="Y轴设置"
-                      status={submitState === 1}
-                    />
+                    <TooltipComponent content="Y轴设置" status={!!project_id} />
                   }
-                  // disabled={getLocalStorage("token") && submitState !== 1}
-                  style={{
-                    paddingTop: 0
-                  }}
+                  disabled={!project_id}
                 >
                   <ThemeSetComponent
                     inputValue={yAxisSet.y_title}
@@ -1484,45 +1676,45 @@ export default class InterRDAPlot extends Component {
                     sizeValue={yAxisSet.y_title_size}
                     familyValue={yAxisSet.y_title_font}
                     colorClass="yAxisSet-title-color"
-                    inputChange={e =>
-                      this.selectChange(e.target.value, "y_title", "yAxisSet")
+                    inputChange={(e) =>
+                      this.commonChange(e.target.value, 'y_title', 'yAxisSet')
                     }
                     selectChange={(value, type) => {
                       let font =
-                        type === "size" ? "y_title_size" : "y_title_font";
-                      this.selectChange(value, font, "yAxisSet");
+                        type === 'size' ? 'y_title_size' : 'y_title_font';
+                      this.commonChange(value, font, 'yAxisSet');
                     }}
                     themeBox={{
-                      paddingLeft: 10
+                      paddingLeft: 10,
                     }}
                     titleStyle={{
-                      paddingLeft: 10
+                      paddingLeft: 10,
                     }}
                     labelNameStyle={{
                       marginLeft: -5,
-                      marginRight: 10
+                      marginRight: 10,
                     }}
                     fontStyle={{
-                      paddingLeft: 10
+                      paddingLeft: 10,
                     }}
                     labelNameOtherStyle={{
-                      display: "block",
+                      display: 'block',
                       width: 86,
                       marginRight: 10,
-                      marginLeft: -5
+                      marginLeft: -5,
                     }}
                     selectFontStyle={{
-                      width: 135
+                      width: 135,
                     }}
                     inputStyle={{
-                      width: 210
+                      width: 210,
                     }}
                     colorWrapStyle={{
-                      paddingLeft: 10
+                      paddingLeft: 10,
                     }}
                     colorTemplateStyle={{
                       width: 210,
-                      background: "#fff"
+                      background: '#fff',
                     }}
                   />
                   <ThemeSetRotateComponent
@@ -1533,34 +1725,34 @@ export default class InterRDAPlot extends Component {
                     colorClass="yAxisSet-text-color"
                     selectChange={(value, type) => {
                       let font =
-                        type === "size" ? "y_text_size" : "y_text_font";
-                      this.selectChange(value, font, "yAxisSet");
+                        type === 'size' ? 'y_text_size' : 'y_text_font';
+                      this.commonChange(value, font, 'yAxisSet');
                     }}
                     fontStyle={{
-                      paddingLeft: 10
+                      paddingLeft: 10,
                     }}
                     labelNameStyle={{
-                      marginLeft: -5
+                      marginLeft: -5,
                     }}
                     labelNameOtherStyle={{
-                      display: "block",
+                      display: 'block',
                       width: 86,
                       marginRight: 10,
-                      marginLeft: -5
+                      marginLeft: -5,
                     }}
                     selectFontStyle={{
-                      width: 135
+                      width: 135,
                     }}
                     colorTemplateStyle={{
                       width: 210,
-                      background: "#fff"
+                      background: '#fff',
                     }}
                     colorWrapStyle={{
-                      paddingLeft: 10
+                      paddingLeft: 10,
                     }}
                     themeBox={{
                       marginTop: 20,
-                      paddingLeft: 10
+                      paddingLeft: 10,
                     }}
                   />
                 </Panel>
@@ -1571,13 +1763,10 @@ export default class InterRDAPlot extends Component {
                   header={
                     <TooltipComponent
                       content="图例设置"
-                      status={submitState === 1}
+                      status={!!project_id}
                     />
                   }
-                  // disabled={getLocalStorage("token") && submitState !== 1}
-                  style={{
-                    paddingTop: 0
-                  }}
+                  disabled={!project_id}
                 >
                   <ThemeSetComponent
                     inputValue={legendSet.legend_title}
@@ -1585,45 +1774,51 @@ export default class InterRDAPlot extends Component {
                     sizeValue={legendSet.legend_title_size}
                     familyValue={legendSet.legend_title_font}
                     colorClass="legendSet-title-color"
-                    inputChange={e =>
-                      this.selectChange(e.target.value, "legend_title", "legendSet")
+                    inputChange={(e) =>
+                      this.commonChange(
+                        e.target.value,
+                        'legend_title',
+                        'legendSet'
+                      )
                     }
                     selectChange={(value, type) => {
                       let font =
-                        type === "size" ? "legend_title_size" : "legend_title_font";
-                      this.selectChange(value, font, "legendSet");
+                        type === 'size'
+                          ? 'legend_title_size'
+                          : 'legend_title_font';
+                      this.commonChange(value, font, 'legendSet');
                     }}
                     themeBox={{
-                      paddingLeft: 10
+                      paddingLeft: 10,
                     }}
                     titleStyle={{
-                      paddingLeft: 10
+                      paddingLeft: 10,
                     }}
                     labelNameStyle={{
                       marginLeft: -5,
-                      marginRight: 10
+                      marginRight: 10,
                     }}
                     fontStyle={{
-                      paddingLeft: 10
+                      paddingLeft: 10,
                     }}
                     labelNameOtherStyle={{
-                      display: "block",
+                      display: 'block',
                       width: 86,
                       marginRight: 10,
-                      marginLeft: -5
+                      marginLeft: -5,
                     }}
                     selectFontStyle={{
-                      width: 135
+                      width: 135,
                     }}
                     inputStyle={{
-                      width: 210
+                      width: 210,
                     }}
                     colorWrapStyle={{
-                      paddingLeft: 10
+                      paddingLeft: 10,
                     }}
                     colorTemplateStyle={{
                       width: 210,
-                      background: "#fff"
+                      background: '#fff',
                     }}
                   />
                   <ThemeSetRotateComponent
@@ -1634,36 +1829,36 @@ export default class InterRDAPlot extends Component {
                     colorClass="legendSet-text-color"
                     selectChange={(value, type) => {
                       let font =
-                        type === "size"
-                          ? "legend_text_size"
-                          : "legend_text_font";
-                      this.selectChange(value, font, "legendSet");
+                        type === 'size'
+                          ? 'legend_text_size'
+                          : 'legend_text_font';
+                      this.commonChange(value, font, 'legendSet');
                     }}
                     fontStyle={{
-                      paddingLeft: 10
+                      paddingLeft: 10,
                     }}
                     labelNameStyle={{
-                      marginLeft: -5
+                      marginLeft: -5,
                     }}
                     labelNameOtherStyle={{
-                      display: "block",
+                      display: 'block',
                       width: 86,
                       marginRight: 10,
-                      marginLeft: -5
+                      marginLeft: -5,
                     }}
                     selectFontStyle={{
-                      width: 135
+                      width: 135,
                     }}
                     colorTemplateStyle={{
                       width: 210,
-                      background: "#fff"
+                      background: '#fff',
                     }}
                     colorWrapStyle={{
-                      paddingLeft: 10
+                      paddingLeft: 10,
                     }}
                     themeBox={{
                       marginTop: 20,
-                      paddingLeft: 10
+                      paddingLeft: 10,
                     }}
                   />
                 </Panel>

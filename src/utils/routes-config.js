@@ -168,6 +168,13 @@ const AnalysisRoutes = [
     key: "untargeted",
     icon_symbol: "icon-non_target",
     selected: false
+  },
+  {
+    path: "/macrotrans",
+    name: "微生物宏转录组分析",
+    key: "macrotrans",
+    icon_symbol: "icon-metagenome",
+    selected: false
   }
 ];
 

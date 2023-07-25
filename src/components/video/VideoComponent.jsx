@@ -1,7 +1,6 @@
-import React, { PureComponent, Component, Fragment } from "react";
+import React, { Component, Fragment } from "react";
 import {
   Input,
-  Upload,
   Radio,
   Icon,
   Dropdown,
@@ -11,7 +10,6 @@ import {
   Tooltip,
   Popover
 } from "antd";
-import axios from "axios";
 import $ from "jquery";
 import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
 import UploadCover from "./../common/UploadCover";
@@ -103,7 +101,6 @@ class VideoInputUpload extends Component {
           for (var i = 0; i < length; i++) {
             binary += String.fromCharCode(bytes[i]);
           }
-          //pt.result  - readonly so assign binary
           pt.content = binary;
           pt.onload();
         };
@@ -175,27 +172,6 @@ class VideoInputUpload extends Component {
       },
       // 开始上传
       onUploadstarted: uploadInfo => {
-        // 如果是 UploadAuth 上传方式, 需要调用 uploader.setUploadAuthAndAddress 方法
-        // 如果是 UploadAuth 上传方式, 需要根据 uploadInfo.videoId是否有值，调用点播的不同接口获取uploadauth和uploadAddress
-        // 如果 uploadInfo.videoId 有值，调用刷新视频上传凭证接口，否则调用创建视频上传凭证接口
-        // 注意: 这里是测试 demo 所以直接调用了获取 UploadAuth 的测试接口, 用户在使用时需要判断 uploadInfo.videoId 存在与否从而调用 openApi
-        // 如果 uploadInfo.videoId 存在, 调用 刷新视频上传凭证接口(https://help.aliyun.com/document_detail/55408.html)
-        // 如果 uploadInfo.videoId 不存在,调用 获取视频上传地址和凭证接口(https://help.aliyun.com/document_detail/55407.html)
-        // if (!uploadInfo.videoId) {
-        //   console.log(uploadInfo);
-        // let createUrl =
-        //   "https://demo-vod.cn-shanghai.aliyuncs.com/voddemo/CreateUploadVideo?Title=testvod1&FileName=aa.mp4&BusinessType=vodai&TerminalType=pc&DeviceModel=iPhone9,2&UUID=59ECA-4193-4695-94DD-7E1247288&AppVersion=1.0.0&VideoId=5bfcc7864fc14b96972842172207c9e6";
-        // axios.get(createUrl).then(({ data }) => {
-        //   let uploadAuth = data.UploadAuth;
-        //   let uploadAddress = data.UploadAddress;
-        //   let videoId = data.VideoId;
-        // uploader.setUploadAuthAndAddress(
-        //   uploadInfo,
-        //   uploadAuth,
-        //   uploadAddress,
-        //   videoId
-        // );
-        // });
         handleFetchPostJson(api.js_auth, {
           video_name: this.props.nameValue,
           file_name: uploadInfo.file.name,
@@ -216,25 +192,6 @@ class VideoInputUpload extends Component {
             }
           }
         });
-
-        // } else {
-        // 如果videoId有值，根据videoId刷新上传凭证
-        // https://help.aliyun.com/document_detail/55408.html?spm=a2c4g.11186623.6.630.BoYYcY
-        // let refreshUrl =
-        //   "https://demo-vod.cn-shanghai.aliyuncs.com/voddemo/RefreshUploadVideo?BusinessType=vodai&TerminalType=pc&DeviceModel=iPhone9,2&UUID=59ECA-4193-4695-94DD-7E1247288&AppVersion=1.0.0&Title=haha1&FileName=xxx.mp4&VideoId=" +
-        //   uploadInfo.videoId;
-        // axios.get(refreshUrl).then(({ data }) => {
-        //   let uploadAuth = data.UploadAuth;
-        //   let uploadAddress = data.UploadAddress;
-        //   let videoId = data.VideoId;
-        //   uploader.setUploadAuthAndAddress(
-        //     uploadInfo,
-        //     uploadAuth,
-        //     uploadAddress,
-        //     videoId
-        //   );
-        // });
-        // }
       },
       // 文件上传成功
       onUploadSucceed: uploadInfo => {
@@ -265,28 +222,12 @@ class VideoInputUpload extends Component {
         // self.authProgress = progressPercent
       },
       // 上传凭证超时
-      onUploadTokenExpired: uploadInfo => {
+      onUploadTokenExpired: () => {
         message.error("上传凭证超时！");
         this.props.selectFile({
           type: "local"
         });
-
-        // 上传大文件超时, 如果是上传方式一即根据 UploadAuth 上传时
-        // 需要根据 uploadInfo.videoId 调用刷新视频上传凭证接口(https://help.aliyun.com/document_detail/55408.html)重新获取 UploadAuth
-        // 然后调用 resumeUploadWithAuth 方法, 这里是测试接口, 所以我直接获取了 UploadAuth
-        // let refreshUrl =
-        //   "https://demo-vod.cn-shanghai.aliyuncs.com/voddemo/RefreshUploadVideo?BusinessType=vodai&TerminalType=pc&DeviceModel=iPhone9,2&UUID=59ECA-4193-4695-94DD-7E1247288&AppVersion=1.0.0&Title=haha1&FileName=xxx.mp4&VideoId=" +
-        //   uploadInfo.videoId;
-        // axios.get(refreshUrl).then(({ data }) => {
-        //   let uploadAuth = data.UploadAuth;
-        //   uploader.resumeUploadWithAuth(uploadAuth);
-        //   console.log(
-        //     "upload expired and resume upload with uploadauth " + uploadAuth
-        //   );
-        // });
-      },
-      // 全部文件上传结束
-      onUploadEnd: uploadInfo => {}
+      }
     });
     return uploader;
   };
@@ -761,78 +702,8 @@ class AddTags extends Component {
 
 class AddCatalog extends Component {
   state = {
-    originCatalogArr: [
-      // {
-      //   value: "aaa",
-      //   fold: true,
-      //   add: false,
-      //   modify: false,
-      //   addValue: "",
-      //   children: [
-      //     {
-      //       subValue: "aaa111",
-      //       subModify: false
-      //     },
-      //     {
-      //       subValue: "aaa222",
-      //       subModify: false
-      //     }
-      //   ]
-      // },
-      // {
-      //   value: "bbb",
-      //   fold: true,
-      //   add: false,
-      //   modify: false,
-      //   addValue: "",
-      //   children: [
-      //     {
-      //       subValue: "bbb111",
-      //       subModify: false
-      //     },
-      //     {
-      //       subValue: "bbb222",
-      //       subModify: false
-      //     }
-      //   ]
-      // }
-    ],
-    catalogArr: [
-      // {
-      //   value: "aaa",
-      //   fold: true,
-      //   add: false,
-      //   modify: false,
-      //   addValue: "",
-      //   children: [
-      //     {
-      //       subValue: "aaa111",
-      //       subModify: false
-      //     },
-      //     {
-      //       subValue: "aaa222",
-      //       subModify: false
-      //     }
-      //   ]
-      // },
-      // {
-      //   value: "bbb",
-      //   fold: true,
-      //   add: false,
-      //   modify: false,
-      //   addValue: "",
-      //   children: [
-      //     {
-      //       subValue: "bbb111",
-      //       subModify: false
-      //     },
-      //     {
-      //       subValue: "bbb222",
-      //       subModify: false
-      //     }
-      //   ]
-      // }
-    ],
+    originCatalogArr: [],
+    catalogArr: [],
     catalogValue: ""
   };
   componentDidMount() {
@@ -884,7 +755,7 @@ class AddCatalog extends Component {
   arrFn = (firstIndex, secondIndex) => {
     let arr = [];
     let { subject, subjectArr } = this.props;
-    let { catalogArr, originCatalogArr } = this.state;
+    let { originCatalogArr } = this.state;
     originCatalogArr.forEach((item, index) => {
       if (firstIndex !== index) {
         arr.push(item.value);
@@ -911,13 +782,7 @@ class AddCatalog extends Component {
       message.error("字符长度为2~16个！", 1);
       return true;
     }
-    // else if (numberRe.test(value)) {
-    //   message.error("不能为纯数字！", 1);
-    //   return true;
-    // } else if (!tagRe.test(value)) {
-    //   message.error("仅支持中文、英文和数字！", 1);
-    //   return true;
-    // }
+
     return false;
   };
 
@@ -1018,8 +883,6 @@ class AddCatalog extends Component {
       children: []
     });
     originCatalogArr = [...JSON.parse(JSON.stringify(catalogArr))];
-    // console.log(catalogArr);
-    // console.log(originCatalogArr);
     this.setState({
       catalogArr,
       originCatalogArr,
@@ -1035,7 +898,6 @@ class AddCatalog extends Component {
     this.disappearFn();
     catalogArr[index].fold = false;
     catalogArr[index].add = true;
-    // console.log(catalogArr);
     this.setState(
       {
         catalogArr
@@ -1059,14 +921,11 @@ class AddCatalog extends Component {
   renameCatalog = (firstIndex, secondIndex) => {
     let { catalogArr } = this.state;
     this.disappearFn();
-    // console.log(firstIndex);
-    // console.log(secondIndex);
     if (secondIndex || secondIndex === 0) {
       catalogArr[firstIndex].children[secondIndex].subModify = true;
     } else {
       catalogArr[firstIndex].modify = true;
     }
-    // console.log(catalogArr);
     this.setState(
       {
         catalogArr
@@ -1085,8 +944,6 @@ class AddCatalog extends Component {
   delCatalog = (firstIndex, secondIndex) => {
     let { catalogArr, originCatalogArr } = this.state;
     this.disappearFn();
-    // console.log(firstIndex);
-    // console.log(secondIndex);
     if (secondIndex || secondIndex === 0) {
       catalogArr[firstIndex].children.splice(secondIndex, 1);
     } else {
@@ -1173,7 +1030,6 @@ class AddCatalog extends Component {
                   </div>
                   <div className="first">1 一级目录的名称</div>
                   <div className="second">1.1 二级目录的名称</div>
-                  {/* <div className="third">1.1.1 三级目录的名称</div> */}
                   <div className="first">2 一级目录的标题</div>
                   <div className="second">2.1 三级目录的名称</div>
                 </div>
