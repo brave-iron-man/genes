@@ -7,7 +7,7 @@ class ChartSet extends Component {
     super(props);
     this.state = {
       tips: "",
-      visible: false
+      visible: false,
     };
   }
 
@@ -16,36 +16,42 @@ class ChartSet extends Component {
       if (nextProps.chartOpen !== undefined) {
         if (nextProps.chartOpen) {
           return {
-            visible: false
+            visible: false,
           };
         } else {
           return {
             visible: true,
-            tips: "您还未提交绘图，不可点击！"
+            tips: "尚未生成绘图结果，请先提交绘图！",
           };
         }
       } else {
         return {
-          visible: false
+          visible: false,
         };
       }
     } else {
       return {
         tips: "您还未登陆，不可点击！",
-        visible: true
+        visible: true,
       };
     }
   }
 
-  diagramFn = value => {
+  diagramFn = (value) => {
     this.props.diagramFn(value);
   };
   render() {
     const { tips, visible } = this.state;
     return (
-      <li onClick={() => this.diagramFn("graph")} className="chart">
+      <li
+        onClick={() => this.diagramFn("graph")}
+        className="chart"
+      >
         {visible ? (
-          <Popover content={<div>{tips}</div>} placement="bottomLeft">
+          <Popover
+            content={<div>{tips}</div>}
+            placement="bottomLeft"
+          >
             <div className="chart-item1">
               <Icon
                 type="caret-right"
@@ -81,7 +87,7 @@ class ThemeSet extends Component {
     super(props);
     this.state = {
       tips: "",
-      visible: false
+      visible: false,
     };
   }
 
@@ -90,28 +96,28 @@ class ThemeSet extends Component {
       if (nextProps.chartOpen !== undefined) {
         if (nextProps.chartOpen) {
           return {
-            visible: false
+            visible: false,
           };
         } else {
           return {
             visible: true,
-            tips: "您还未提交绘图，不可点击！"
+            tips: "尚未生成绘图结果，请先提交绘图！",
           };
         }
       } else {
         return {
-          visible: false
+          visible: false,
         };
       }
     } else {
       return {
         tips: "您还未登陆，不可点击！",
-        visible: true
+        visible: true,
       };
     }
   }
 
-  diagramFn = value => {
+  diagramFn = (value) => {
     this.props.diagramFn(value);
   };
 
@@ -119,9 +125,15 @@ class ThemeSet extends Component {
     const { tips, visible } = this.state;
 
     return (
-      <li onClick={() => this.diagramFn("theme")} className="theme">
+      <li
+        onClick={() => this.diagramFn("theme")}
+        className="theme"
+      >
         {visible ? (
-          <Popover content={<div>{tips}</div>} placement="bottomLeft">
+          <Popover
+            content={<div>{tips}</div>}
+            placement="bottomLeft"
+          >
             <div className="theme-item1">
               <Icon
                 type="caret-right"
@@ -153,7 +165,7 @@ class XaxisSet extends Component {
     super(props);
     this.state = {
       tips: "",
-      visible: false
+      visible: false,
     };
   }
 
@@ -162,37 +174,43 @@ class XaxisSet extends Component {
       if (nextProps.chartOpen !== undefined) {
         if (nextProps.chartOpen) {
           return {
-            visible: false
+            visible: false,
           };
         } else {
           return {
             visible: true,
-            tips: "您还未提交绘图，不可点击！"
+            tips: "尚未生成绘图结果，请先提交绘图！",
           };
         }
       } else {
         return {
-          visible: false
+          visible: false,
         };
       }
     } else {
       return {
         tips: "您还未登陆，不可点击！",
-        visible: true
+        visible: true,
       };
     }
   }
 
-  diagramFn = value => {
+  diagramFn = (value) => {
     this.props.diagramFn(value);
   };
   render() {
     const { tips, visible } = this.state;
 
     return (
-      <li onClick={() => this.diagramFn("xaxis")} className="xaxis">
+      <li
+        onClick={() => this.diagramFn("xaxis")}
+        className="xaxis"
+      >
         {visible ? (
-          <Popover content={<div>{tips}</div>} placement="bottomLeft">
+          <Popover
+            content={<div>{tips}</div>}
+            placement="bottomLeft"
+          >
             <div className="xaxis-item1">
               <Icon
                 type="caret-right"
@@ -228,7 +246,7 @@ class YaxisSet extends Component {
     super(props);
     this.state = {
       tips: "",
-      visible: false
+      visible: false,
     };
   }
 
@@ -237,27 +255,27 @@ class YaxisSet extends Component {
       if (nextProps.chartOpen !== undefined) {
         if (nextProps.chartOpen) {
           return {
-            visible: false
+            visible: false,
           };
         } else {
           return {
             visible: true,
-            tips: "您还未提交绘图，不可点击！"
+            tips: "尚未生成绘图结果，请先提交绘图！",
           };
         }
       } else {
         return {
-          visible: false
+          visible: false,
         };
       }
     } else {
       return {
         tips: "您还未登陆，不可点击！",
-        visible: true
+        visible: true,
       };
     }
   }
-  diagramFn = value => {
+  diagramFn = (value) => {
     this.props.diagramFn(value);
   };
 
@@ -265,9 +283,15 @@ class YaxisSet extends Component {
     const { tips, visible } = this.state;
 
     return (
-      <li onClick={() => this.diagramFn("yaxis")} className="yaxis">
+      <li
+        onClick={() => this.diagramFn("yaxis")}
+        className="yaxis"
+      >
         {visible ? (
-          <Popover content={<div>{tips}</div>} placement="bottomLeft">
+          <Popover
+            content={<div>{tips}</div>}
+            placement="bottomLeft"
+          >
             <div className="yaxis-item1">
               <Icon
                 type="caret-right"
@@ -299,7 +323,7 @@ class LegendSet extends Component {
     super(props);
     this.state = {
       tips: "",
-      visible: false
+      visible: false,
     };
   }
 
@@ -308,27 +332,27 @@ class LegendSet extends Component {
       if (nextProps.chartOpen !== undefined) {
         if (nextProps.chartOpen) {
           return {
-            visible: false
+            visible: false,
           };
         } else {
           return {
             visible: true,
-            tips: "您还未提交绘图，不可点击！"
+            tips: "尚未生成绘图结果，请先提交绘图！",
           };
         }
       } else {
         return {
-          visible: false
+          visible: false,
         };
       }
     } else {
       return {
         tips: "您还未登陆，不可点击！",
-        visible: true
+        visible: true,
       };
     }
   }
-  diagramFn = value => {
+  diagramFn = (value) => {
     this.props.diagramFn(value);
   };
 
@@ -336,9 +360,15 @@ class LegendSet extends Component {
     const { tips, visible } = this.state;
 
     return (
-      <li onClick={() => this.diagramFn("legend")} className="yaxis">
+      <li
+        onClick={() => this.diagramFn("legend")}
+        className="yaxis"
+      >
         {visible ? (
-          <Popover content={<div>{tips}</div>} placement="bottomLeft">
+          <Popover
+            content={<div>{tips}</div>}
+            placement="bottomLeft"
+          >
             <div className="yaxis-item1">
               <Icon
                 type="caret-right"
@@ -371,7 +401,7 @@ class ParameterSet extends Component {
     super(props);
     this.state = {
       tips: "",
-      visible: false
+      visible: false,
     };
   }
 
@@ -380,27 +410,27 @@ class ParameterSet extends Component {
       if (nextProps.chartOpen !== undefined) {
         if (nextProps.chartOpen) {
           return {
-            visible: false
+            visible: false,
           };
         } else {
           return {
             visible: true,
-            tips: "您还未提交绘图，不可点击！"
+            tips: "尚未生成绘图结果，请先提交绘图！",
           };
         }
       } else {
         return {
-          visible: false
+          visible: false,
         };
       }
     } else {
       return {
         tips: "您还未登陆，不可点击！",
-        visible: true
+        visible: true,
       };
     }
   }
-  diagramFn = value => {
+  diagramFn = (value) => {
     this.props.diagramFn(value);
   };
 
@@ -408,9 +438,15 @@ class ParameterSet extends Component {
     const { tips, visible } = this.state;
 
     return (
-      <li onClick={() => this.diagramFn("parameter")} className="yaxis">
+      <li
+        onClick={() => this.diagramFn("parameter")}
+        className="yaxis"
+      >
         {visible ? (
-          <Popover content={<div>{tips}</div>} placement="bottomLeft">
+          <Popover
+            content={<div>{tips}</div>}
+            placement="bottomLeft"
+          >
             <div className="yaxis-item1">
               <Icon
                 type="caret-right"
@@ -442,7 +478,7 @@ class TagSet extends Component {
     super(props);
     this.state = {
       tips: "",
-      visible: false
+      visible: false,
     };
   }
 
@@ -451,37 +487,43 @@ class TagSet extends Component {
       if (nextProps.chartOpen !== undefined) {
         if (nextProps.chartOpen) {
           return {
-            visible: false
+            visible: false,
           };
         } else {
           return {
             visible: true,
-            tips: "您还未提交绘图，不可点击！"
+            tips: "尚未生成绘图结果，请先提交绘图！",
           };
         }
       } else {
         return {
-          visible: false
+          visible: false,
         };
       }
     } else {
       return {
         tips: "您还未登陆，不可点击！",
-        visible: true
+        visible: true,
       };
     }
   }
 
-  diagramFn = value => {
+  diagramFn = (value) => {
     this.props.diagramFn(value);
   };
   render() {
     const { tips, visible } = this.state;
 
     return (
-      <li onClick={() => this.diagramFn("tag")} className="tagSet">
+      <li
+        onClick={() => this.diagramFn("tag")}
+        className="tagSet"
+      >
         {visible ? (
-          <Popover content={<div>{tips}</div>} placement="bottomLeft">
+          <Popover
+            content={<div>{tips}</div>}
+            placement="bottomLeft"
+          >
             <div className="tagSet-item1">
               <Icon
                 type="caret-right"
@@ -513,7 +555,7 @@ class ZaxisSet extends Component {
     super(props);
     this.state = {
       tips: "",
-      visible: false
+      visible: false,
     };
   }
 
@@ -522,37 +564,43 @@ class ZaxisSet extends Component {
       if (nextProps.chartOpen !== undefined) {
         if (nextProps.chartOpen) {
           return {
-            visible: false
+            visible: false,
           };
         } else {
           return {
             visible: true,
-            tips: "您还未提交绘图，不可点击！"
+            tips: "尚未生成绘图结果，请先提交绘图！",
           };
         }
       } else {
         return {
-          visible: false
+          visible: false,
         };
       }
     } else {
       return {
         tips: "您还未登陆，不可点击！",
-        visible: true
+        visible: true,
       };
     }
   }
 
-  diagramFn = value => {
+  diagramFn = (value) => {
     this.props.diagramFn(value);
   };
   render() {
     const { tips, visible } = this.state;
 
     return (
-      <li onClick={() => this.diagramFn("zaxis")} className="yaxis">
+      <li
+        onClick={() => this.diagramFn("zaxis")}
+        className="yaxis"
+      >
         {visible ? (
-          <Popover content={<div>{tips}</div>} placement="bottomLeft">
+          <Popover
+            content={<div>{tips}</div>}
+            placement="bottomLeft"
+          >
             <div className="yaxis-item1">
               <Icon
                 type="caret-right"
@@ -584,7 +632,7 @@ class CategorySet extends Component {
     super(props);
     this.state = {
       tips: "",
-      visible: false
+      visible: false,
     };
   }
 
@@ -593,28 +641,28 @@ class CategorySet extends Component {
       if (nextProps.chartOpen !== undefined) {
         if (nextProps.chartOpen) {
           return {
-            visible: false
+            visible: false,
           };
         } else {
           return {
             visible: true,
-            tips: "您还未提交绘图，不可点击！"
+            tips: "尚未生成绘图结果，请先提交绘图！",
           };
         }
       } else {
         return {
-          visible: false
+          visible: false,
         };
       }
     } else {
       return {
         tips: "您还未登陆，不可点击！",
-        visible: true
+        visible: true,
       };
     }
   }
 
-  diagramFn = value => {
+  diagramFn = (value) => {
     this.props.diagramFn(value);
   };
 
@@ -622,9 +670,15 @@ class CategorySet extends Component {
     const { tips, visible } = this.state;
 
     return (
-      <li onClick={() => this.diagramFn("theme")} className="theme">
+      <li
+        onClick={() => this.diagramFn("theme")}
+        className="theme"
+      >
         {visible ? (
-          <Popover content={<div>{tips}</div>} placement="bottomLeft">
+          <Popover
+            content={<div>{tips}</div>}
+            placement="bottomLeft"
+          >
             <div className="theme-item1">
               <Icon
                 type="caret-right"
@@ -656,7 +710,7 @@ class NumberSet extends Component {
     super(props);
     this.state = {
       tips: "",
-      visible: false
+      visible: false,
     };
   }
 
@@ -665,37 +719,43 @@ class NumberSet extends Component {
       if (nextProps.chartOpen !== undefined) {
         if (nextProps.chartOpen) {
           return {
-            visible: false
+            visible: false,
           };
         } else {
           return {
             visible: true,
-            tips: "您还未提交绘图，不可点击！"
+            tips: "尚未生成绘图结果，请先提交绘图！",
           };
         }
       } else {
         return {
-          visible: false
+          visible: false,
         };
       }
     } else {
       return {
         tips: "您还未登陆，不可点击！",
-        visible: true
+        visible: true,
       };
     }
   }
 
-  diagramFn = value => {
+  diagramFn = (value) => {
     this.props.diagramFn(value);
   };
   render() {
     const { tips, visible } = this.state;
 
     return (
-      <li onClick={() => this.diagramFn("xaxis")} className="xaxis">
+      <li
+        onClick={() => this.diagramFn("xaxis")}
+        className="xaxis"
+      >
         {visible ? (
-          <Popover content={<div>{tips}</div>} placement="bottomLeft">
+          <Popover
+            content={<div>{tips}</div>}
+            placement="bottomLeft"
+          >
             <div className="xaxis-item1">
               <Icon
                 type="caret-right"
@@ -727,7 +787,7 @@ class ThemeMainSet extends Component {
     super(props);
     this.state = {
       tips: "",
-      visible: false
+      visible: false,
     };
   }
 
@@ -736,37 +796,43 @@ class ThemeMainSet extends Component {
       if (nextProps.chartOpen !== undefined) {
         if (nextProps.chartOpen) {
           return {
-            visible: false
+            visible: false,
           };
         } else {
           return {
             visible: true,
-            tips: "您还未提交绘图，不可点击！"
+            tips: "尚未生成绘图结果，请先提交绘图！",
           };
         }
       } else {
         return {
-          visible: false
+          visible: false,
         };
       }
     } else {
       return {
         tips: "您还未登陆，不可点击！",
-        visible: true
+        visible: true,
       };
     }
   }
 
-  diagramFn = value => {
+  diagramFn = (value) => {
     this.props.diagramFn(value);
   };
   render() {
     const { tips, visible } = this.state;
 
     return (
-      <li onClick={() => this.diagramFn("themeMain")} className="xaxis">
+      <li
+        onClick={() => this.diagramFn("themeMain")}
+        className="xaxis"
+      >
         {visible ? (
-          <Popover content={<div>{tips}</div>} placement="bottomLeft">
+          <Popover
+            content={<div>{tips}</div>}
+            placement="bottomLeft"
+          >
             <div className="xaxis-item1">
               <Icon
                 type="caret-right"
@@ -798,7 +864,7 @@ class BorderSet extends Component {
     super(props);
     this.state = {
       tips: "",
-      visible: false
+      visible: false,
     };
   }
 
@@ -807,37 +873,43 @@ class BorderSet extends Component {
       if (nextProps.chartOpen !== undefined) {
         if (nextProps.chartOpen) {
           return {
-            visible: false
+            visible: false,
           };
         } else {
           return {
             visible: true,
-            tips: "您还未提交绘图，不可点击！"
+            tips: "尚未生成绘图结果，请先提交绘图！",
           };
         }
       } else {
         return {
-          visible: false
+          visible: false,
         };
       }
     } else {
       return {
         tips: "您还未登陆，不可点击！",
-        visible: true
+        visible: true,
       };
     }
   }
 
-  diagramFn = value => {
+  diagramFn = (value) => {
     this.props.diagramFn(value);
   };
   render() {
     const { tips, visible } = this.state;
 
     return (
-      <li onClick={() => this.diagramFn("border")} className="xaxis">
+      <li
+        onClick={() => this.diagramFn("border")}
+        className="xaxis"
+      >
         {visible ? (
-          <Popover content={<div>{tips}</div>} placement="bottomLeft">
+          <Popover
+            content={<div>{tips}</div>}
+            placement="bottomLeft"
+          >
             <div className="xaxis-item1">
               <Icon
                 type="caret-right"
@@ -869,7 +941,7 @@ class XaxisMainSet extends Component {
     super(props);
     this.state = {
       tips: "",
-      visible: false
+      visible: false,
     };
   }
 
@@ -878,37 +950,43 @@ class XaxisMainSet extends Component {
       if (nextProps.chartOpen !== undefined) {
         if (nextProps.chartOpen) {
           return {
-            visible: false
+            visible: false,
           };
         } else {
           return {
             visible: true,
-            tips: "您还未提交绘图，不可点击！"
+            tips: "尚未生成绘图结果，请先提交绘图！",
           };
         }
       } else {
         return {
-          visible: false
+          visible: false,
         };
       }
     } else {
       return {
         tips: "您还未登陆，不可点击！",
-        visible: true
+        visible: true,
       };
     }
   }
 
-  diagramFn = value => {
+  diagramFn = (value) => {
     this.props.diagramFn(value);
   };
   render() {
     const { tips, visible } = this.state;
 
     return (
-      <li onClick={() => this.diagramFn("xaxisMain")} className="xaxis">
+      <li
+        onClick={() => this.diagramFn("xaxisMain")}
+        className="xaxis"
+      >
         {visible ? (
-          <Popover content={<div>{tips}</div>} placement="bottomLeft">
+          <Popover
+            content={<div>{tips}</div>}
+            placement="bottomLeft"
+          >
             <div className="xaxis-item1">
               <Icon
                 type="caret-right"
@@ -940,7 +1018,7 @@ class YaxisMainSet extends Component {
     super(props);
     this.state = {
       tips: "",
-      visible: false
+      visible: false,
     };
   }
 
@@ -949,37 +1027,43 @@ class YaxisMainSet extends Component {
       if (nextProps.chartOpen !== undefined) {
         if (nextProps.chartOpen) {
           return {
-            visible: false
+            visible: false,
           };
         } else {
           return {
             visible: true,
-            tips: "您还未提交绘图，不可点击！"
+            tips: "尚未生成绘图结果，请先提交绘图！",
           };
         }
       } else {
         return {
-          visible: false
+          visible: false,
         };
       }
     } else {
       return {
         tips: "您还未登陆，不可点击！",
-        visible: true
+        visible: true,
       };
     }
   }
 
-  diagramFn = value => {
+  diagramFn = (value) => {
     this.props.diagramFn(value);
   };
   render() {
     const { tips, visible } = this.state;
 
     return (
-      <li onClick={() => this.diagramFn("yaxisMain")} className="xaxis">
+      <li
+        onClick={() => this.diagramFn("yaxisMain")}
+        className="xaxis"
+      >
         {visible ? (
-          <Popover content={<div>{tips}</div>} placement="bottomLeft">
+          <Popover
+            content={<div>{tips}</div>}
+            placement="bottomLeft"
+          >
             <div className="xaxis-item1">
               <Icon
                 type="caret-right"
@@ -1011,7 +1095,7 @@ class XaxisBorderSet extends Component {
     super(props);
     this.state = {
       tips: "",
-      visible: false
+      visible: false,
     };
   }
 
@@ -1020,37 +1104,43 @@ class XaxisBorderSet extends Component {
       if (nextProps.chartOpen !== undefined) {
         if (nextProps.chartOpen) {
           return {
-            visible: false
+            visible: false,
           };
         } else {
           return {
             visible: true,
-            tips: "您还未提交绘图，不可点击！"
+            tips: "尚未生成绘图结果，请先提交绘图！",
           };
         }
       } else {
         return {
-          visible: false
+          visible: false,
         };
       }
     } else {
       return {
         tips: "您还未登陆，不可点击！",
-        visible: true
+        visible: true,
       };
     }
   }
 
-  diagramFn = value => {
+  diagramFn = (value) => {
     this.props.diagramFn(value);
   };
   render() {
     const { tips, visible } = this.state;
 
     return (
-      <li onClick={() => this.diagramFn("xaxisBorder")} className="xaxis">
+      <li
+        onClick={() => this.diagramFn("xaxisBorder")}
+        className="xaxis"
+      >
         {visible ? (
-          <Popover content={<div>{tips}</div>} placement="bottomLeft">
+          <Popover
+            content={<div>{tips}</div>}
+            placement="bottomLeft"
+          >
             <div className="xaxis-item1">
               <Icon
                 type="caret-right"
@@ -1082,7 +1172,7 @@ class YaxisBorderSet extends Component {
     super(props);
     this.state = {
       tips: "",
-      visible: false
+      visible: false,
     };
   }
 
@@ -1091,37 +1181,43 @@ class YaxisBorderSet extends Component {
       if (nextProps.chartOpen !== undefined) {
         if (nextProps.chartOpen) {
           return {
-            visible: false
+            visible: false,
           };
         } else {
           return {
             visible: true,
-            tips: "您还未提交绘图，不可点击！"
+            tips: "尚未生成绘图结果，请先提交绘图！",
           };
         }
       } else {
         return {
-          visible: false
+          visible: false,
         };
       }
     } else {
       return {
         tips: "您还未登陆，不可点击！",
-        visible: true
+        visible: true,
       };
     }
   }
 
-  diagramFn = value => {
+  diagramFn = (value) => {
     this.props.diagramFn(value);
   };
   render() {
     const { tips, visible } = this.state;
 
     return (
-      <li onClick={() => this.diagramFn("yaxisBorder")} className="xaxis">
+      <li
+        onClick={() => this.diagramFn("yaxisBorder")}
+        className="xaxis"
+      >
         {visible ? (
-          <Popover content={<div>{tips}</div>} placement="bottomLeft">
+          <Popover
+            content={<div>{tips}</div>}
+            placement="bottomLeft"
+          >
             <div className="xaxis-item1">
               <Icon
                 type="caret-right"
@@ -1153,7 +1249,7 @@ class PanelSet extends Component {
     super(props);
     this.state = {
       tips: "",
-      visible: false
+      visible: false,
     };
   }
 
@@ -1162,37 +1258,43 @@ class PanelSet extends Component {
       if (nextProps.chartOpen !== undefined) {
         if (nextProps.chartOpen) {
           return {
-            visible: false
+            visible: false,
           };
         } else {
           return {
             visible: true,
-            tips: "您还未提交绘图，不可点击！"
+            tips: "尚未生成绘图结果，请先提交绘图！",
           };
         }
       } else {
         return {
-          visible: false
+          visible: false,
         };
       }
     } else {
       return {
         tips: "您还未登陆，不可点击！",
-        visible: true
+        visible: true,
       };
     }
   }
 
-  diagramFn = value => {
+  diagramFn = (value) => {
     this.props.diagramFn(value);
   };
   render() {
     const { tips, visible } = this.state;
 
     return (
-      <li onClick={() => this.diagramFn("panel")} className="xaxis">
+      <li
+        onClick={() => this.diagramFn("panel")}
+        className="xaxis"
+      >
         {visible ? (
-          <Popover content={<div>{tips}</div>} placement="bottomLeft">
+          <Popover
+            content={<div>{tips}</div>}
+            placement="bottomLeft"
+          >
             <div className="xaxis-item1">
               <Icon
                 type="caret-right"
@@ -1228,7 +1330,7 @@ class BorderLineSet extends Component {
     super(props);
     this.state = {
       tips: "",
-      visible: false
+      visible: false,
     };
   }
 
@@ -1237,36 +1339,42 @@ class BorderLineSet extends Component {
       if (nextProps.chartOpen !== undefined) {
         if (nextProps.chartOpen) {
           return {
-            visible: false
+            visible: false,
           };
         } else {
           return {
             visible: true,
-            tips: "您还未提交绘图，不可点击！"
+            tips: "尚未生成绘图结果，请先提交绘图！",
           };
         }
       } else {
         return {
-          visible: false
+          visible: false,
         };
       }
     } else {
       return {
         tips: "您还未登陆，不可点击！",
-        visible: true
+        visible: true,
       };
     }
   }
 
-  diagramFn = value => {
+  diagramFn = (value) => {
     this.props.diagramFn(value);
   };
   render() {
     const { tips, visible } = this.state;
     return (
-      <li onClick={() => this.diagramFn("borderLine")} className="tagSet">
+      <li
+        onClick={() => this.diagramFn("borderLine")}
+        className="tagSet"
+      >
         {visible ? (
-          <Popover content={<div>{tips}</div>} placement="bottomLeft">
+          <Popover
+            content={<div>{tips}</div>}
+            placement="bottomLeft"
+          >
             <div className="tagSet-item1">
               <Icon
                 type="caret-right"
@@ -1298,7 +1406,7 @@ class WordSet extends Component {
     super(props);
     this.state = {
       tips: "",
-      visible: false
+      visible: false,
     };
   }
 
@@ -1307,36 +1415,42 @@ class WordSet extends Component {
       if (nextProps.chartOpen !== undefined) {
         if (nextProps.chartOpen) {
           return {
-            visible: false
+            visible: false,
           };
         } else {
           return {
             visible: true,
-            tips: "您还未提交绘图，不可点击！"
+            tips: "尚未生成绘图结果，请先提交绘图！",
           };
         }
       } else {
         return {
-          visible: false
+          visible: false,
         };
       }
     } else {
       return {
         tips: "您还未登陆，不可点击！",
-        visible: true
+        visible: true,
       };
     }
   }
 
-  diagramFn = value => {
+  diagramFn = (value) => {
     this.props.diagramFn(value);
   };
   render() {
     const { tips, visible } = this.state;
     return (
-      <li onClick={() => this.diagramFn("word")} className="tagSet">
+      <li
+        onClick={() => this.diagramFn("word")}
+        className="tagSet"
+      >
         {visible ? (
-          <Popover content={<div>{tips}</div>} placement="bottomLeft">
+          <Popover
+            content={<div>{tips}</div>}
+            placement="bottomLeft"
+          >
             <div className="tagSet-item1">
               <Icon
                 type="caret-right"
@@ -1368,7 +1482,7 @@ class CommonSet extends Component {
     super(props);
     this.state = {
       tips: "",
-      visible: false
+      visible: false,
     };
   }
 
@@ -1377,36 +1491,42 @@ class CommonSet extends Component {
       if (nextProps.chartOpen !== undefined) {
         if (nextProps.chartOpen) {
           return {
-            visible: false
+            visible: false,
           };
         } else {
           return {
             visible: true,
-            tips: "您还未提交绘图，不可点击！"
+            tips: "尚未生成绘图结果，请先提交绘图！",
           };
         }
       } else {
         return {
-          visible: false
+          visible: false,
         };
       }
     } else {
       return {
         tips: "您还未登陆，不可点击！",
-        visible: true
+        visible: true,
       };
     }
   }
 
-  diagramFn = value => {
+  diagramFn = (value) => {
     this.props.diagramFn(value);
   };
   render() {
     const { tips, visible } = this.state;
     return (
-      <li onClick={() => this.diagramFn("common")} className="tagSet">
+      <li
+        onClick={() => this.diagramFn("common")}
+        className="tagSet"
+      >
         {visible ? (
-          <Popover content={<div>{tips}</div>} placement="bottomLeft">
+          <Popover
+            content={<div>{tips}</div>}
+            placement="bottomLeft"
+          >
             <div className="tagSet-item1">
               <Icon
                 type="caret-right"
@@ -1453,5 +1573,5 @@ export {
   PanelSet,
   BorderLineSet,
   WordSet,
-  CommonSet
+  CommonSet,
 };

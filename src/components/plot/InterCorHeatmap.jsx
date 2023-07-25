@@ -160,9 +160,7 @@ const RightComponent = (props) => {
   // 更新绘图
   const updateImg = (param) => {
     handleFetchPut(cloudApi.InterCorHeatmap, param)
-      .then(({ data }) => {
-        console.log(data);
-      })
+      .then(({ data }) => {})
       .catch((err) => {
         console.log(err);
       });
