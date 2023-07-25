@@ -160,9 +160,7 @@ const RightComponent = (props) => {
   // 更新绘图
   const updateImg = (param) => {
     handleFetchPut(cloudApi.InterCorHeatmap, param)
-      .then(({ data }) => {
-        console.log(data);
-      })
+      .then(({ data }) => {})
       .catch((err) => {
         console.log(err);
       });
@@ -204,11 +202,6 @@ const RightComponent = (props) => {
             submitState: 1,
           };
           setLoadingData(loading);
-          setChartOpen(true);
-          setPanelState(false);
-          setTimeout(() => {
-            setTab(1);
-          }, 500);
           saveCache(chartParam, loading, true, false, 1);
         }
       })
@@ -317,6 +310,7 @@ const RightComponent = (props) => {
       });
       setChartOpen(false);
       setPanelState(true);
+      setTab(0);
     }
     setActiveKey([]);
   }, [projectId]);

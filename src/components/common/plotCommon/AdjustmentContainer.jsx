@@ -48,7 +48,7 @@ class CommonSetList extends Component {
     super(props);
     this.state = {
       tips: "",
-      visible: false
+      visible: false,
     };
   }
 
@@ -57,28 +57,28 @@ class CommonSetList extends Component {
       if (nextProps.chartOpen !== undefined) {
         if (nextProps.chartOpen) {
           return {
-            visible: false
+            visible: false,
           };
         } else {
           return {
             visible: true,
-            tips: "您还未提交绘图，不可点击！"
+            tips: "尚未生成绘图结果，请先提交绘图！",
           };
         }
       } else {
         return {
-          visible: false
+          visible: false,
         };
       }
     } else {
       return {
         tips: "您还未登陆，不可点击！",
-        visible: true
+        visible: true,
       };
     }
   }
 
-  diagramFn = value => {
+  diagramFn = (value) => {
     this.props.diagramFn(value);
   };
   render() {
@@ -86,9 +86,15 @@ class CommonSetList extends Component {
     const { commonState, name, children, common_name } = this.props;
     return (
       <div>
-        <li onClick={() => this.diagramFn(common_name)} className="tagSet">
+        <li
+          onClick={() => this.diagramFn(common_name)}
+          className="tagSet"
+        >
           {visible ? (
-            <Popover content={<div>{tips}</div>} placement="bottomLeft">
+            <Popover
+              content={<div>{tips}</div>}
+              placement="bottomLeft"
+            >
               <div className="tagSet-item1">
                 <Icon
                   type="caret-right"
@@ -123,9 +129,12 @@ class CollapseContainer extends Component {
         bordered={false}
         activeKey={activeKey}
         expandIcon={({ isActive }) => (
-          <Icon type="caret-right" rotate={isActive ? 90 : 0} />
+          <Icon
+            type="caret-right"
+            rotate={isActive ? 90 : 0}
+          />
         )}
-        onChange={key => this.props.collapseChange(key)}
+        onChange={(key) => this.props.collapseChange(key)}
         className="collapse-chart-container"
       >
         {children}
@@ -145,7 +154,7 @@ class PanelPopover extends Component {
     super(props);
     this.state = {
       tips: "",
-      visible: false
+      visible: false,
     };
   }
   static getDerivedStateFromProps(nextProps) {
@@ -153,23 +162,23 @@ class PanelPopover extends Component {
       if (nextProps.chartOpen !== undefined) {
         if (nextProps.chartOpen) {
           return {
-            visible: false
+            visible: false,
           };
         } else {
           return {
             visible: true,
-            tips: "您还未提交绘图，不可点击！"
+            tips: "尚未生成绘图结果，请先提交绘图！",
           };
         }
       } else {
         return {
-          visible: false
+          visible: false,
         };
       }
     } else {
       return {
         tips: "您还未登陆，不可点击！",
-        visible: true
+        visible: true,
       };
     }
   }
@@ -179,7 +188,10 @@ class PanelPopover extends Component {
     return (
       <div>
         {visible ? (
-          <Popover content={<div>{tips}</div>} placement="bottomLeft">
+          <Popover
+            content={<div>{tips}</div>}
+            placement="bottomLeft"
+          >
             <div>{name}</div>
           </Popover>
         ) : (
@@ -193,7 +205,12 @@ class PanelPopover extends Component {
 const PanelContainer = (name, key, panelState, chartOpen, component) => {
   return (
     <Panel
-      header={<PanelPopover name={name} chartOpen={chartOpen} />}
+      header={
+        <PanelPopover
+          name={name}
+          chartOpen={chartOpen}
+        />
+      }
       key={key}
       disabled={panelState}
     >
@@ -210,5 +227,5 @@ export {
   CollapseContainer,
   PanelList,
   PanelPopover,
-  PanelContainer
+  PanelContainer,
 };

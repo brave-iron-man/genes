@@ -362,7 +362,7 @@ export default class HclustBarplot extends Component {
               groupColumns: dataObj1.columns,
               groupDataSource: dataObj1.data,
               plot_file_path: data.data.path,
-              plot_file_path1: data.group.path,
+              plot_file_path1: data.group.data_path,
               plotImg:
                 data.plot_data.png.preview + "?random=" + new Date().getTime()
             },
