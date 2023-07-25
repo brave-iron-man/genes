@@ -50,22 +50,23 @@ const ChartImg = (props) => {
   const colorScale = useRef();
   const zScale = useRef();
 
-  const margin = {
+  const [margin, setMargin] = useState({
     top: 50,
     bottom: 100,
-    left: 110,
+    left: 120,
     right: 100,
-  };
+  });
+
   // 当前格子数据
   const [currentData, setCurrentData] = useState({});
 
   const innerWidth = useMemo(() => {
     return width - margin.left - margin.right;
-  }, [width]);
+  }, [width, margin]);
 
   const innerHeight = useMemo(() => {
     return height - margin.top - margin.bottom;
-  }, [height]);
+  }, [height, margin]);
 
   // x轴数据去重
   const xAxisData = [...new Set(chart_data.map((item) => item.x))];
@@ -628,7 +629,20 @@ const ChartImg = (props) => {
       drawTitle();
       drawLinearGradient();
     }
-  }, [chartParam, width, height]);
+  }, [chartParam, width, height, margin]);
+
+  useEffect(() => {
+    setTimeout(() => {
+      const ynode = d3.select(".yAxisGroup").node();
+      if (ynode) {
+        const left = ynode.getBoundingClientRect().width;
+        if (left > 0) {
+          margin.left = left + 30;
+          setMargin({ ...margin });
+        }
+      }
+    }, 500);
+  }, [chartParam]);
 
   return (
     <Fragment>

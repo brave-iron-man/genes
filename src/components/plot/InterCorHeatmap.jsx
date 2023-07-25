@@ -204,11 +204,6 @@ const RightComponent = (props) => {
             submitState: 1,
           };
           setLoadingData(loading);
-          setChartOpen(true);
-          setPanelState(false);
-          setTimeout(() => {
-            setTab(1);
-          }, 500);
           saveCache(chartParam, loading, true, false, 1);
         }
       })
@@ -317,6 +312,7 @@ const RightComponent = (props) => {
       });
       setChartOpen(false);
       setPanelState(true);
+      setTab(0);
     }
     setActiveKey([]);
   }, [projectId]);
