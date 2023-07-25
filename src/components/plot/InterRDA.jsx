@@ -47,9 +47,9 @@ import {
 import { markersArr } from '../../utils/commonData';
 import { cloudPlotMsgSuccess, columnsData, symbolArr } from '../../utils/utils';
 import {
-  getLocalStorage,
-  removeLocalStorage,
-  setLocalStorage,
+  setSessionStorage,
+  removeSessionStorage,
+  getSessionStorage,
 } from '@util/commonMethod';
 import {
   handleFetchGet,
@@ -60,7 +60,6 @@ import cloudApi from '../../fetch/newCloudPlot';
 import rdaChart from '@/libs/custom/rdaChart';
 import { history } from '../../App';
 import '../../style/manhattanPlot.less';
-import { color } from 'd3';
 
 const { Panel } = Collapse;
 
@@ -274,7 +273,6 @@ export default class InterRDA extends Component {
     plot_data: {
       plots: {},
     },
-    result_zip: '',
 
     // 分析参数
     confidence_ellipse: 0.95,
@@ -354,28 +352,26 @@ export default class InterRDA extends Component {
 
   componentDidMount() {
     const { state } = this.props.location;
-    if (state && state.project_id) {
-      // 获取已有项目数据
-      this.getResultFn(state.project_id);
-    } else if (getLocalStorage('InterRDA')) {
+    if (getSessionStorage('InterRDA')) {
       // 从本地获取数据
       this.setState(
         {
-          ...getLocalStorage('InterRDA', true),
+          ...getSessionStorage('InterRDA', true),
         },
         () => {
           this.resizeChange();
         }
       );
     } else {
-      // 获取默认示例数据
-      this.getSampleFn();
+      // 获取已有项目数据
+      let project_id = (state && state.project_id) || this.state.project_id;
+      this.getResultFn(project_id);
     }
     window.addEventListener('resize', this.resizeChange);
   }
 
   componentWillUnmount() {
-    removeLocalStorage('InterRDA');
+    removeSessionStorage('InterRDA');
     window.removeEventListener('resize', this.resizeChange);
   }
 
@@ -484,7 +480,7 @@ export default class InterRDA extends Component {
     })
       .then(({ data }) => {
         if (data.code === 2000) {
-          setLocalStorage('InterRDA', this.state);
+          setSessionStorage('InterRDA', this.state);
         } else {
           message.error(data.message);
         }
@@ -495,44 +491,24 @@ export default class InterRDA extends Component {
   };
 
   // 结果预览
-  getResultFn = (id) => {
-    let states = getChartParams(chartFields, this.state);
-    handleFetchGet(`${cloudApi.InterRDA}/${id}`)
+  getResultFn = (id = '') => {
+    let pathname = id && `/${id}`;
+    handleFetchGet(`${cloudApi.InterRDA}${pathname}`)
       .then(({ data }) => {
         if (data.code === 2000) {
-          let {
-            confidence_ellipse,
-            stand_species,
-            scale_scores,
-            sort_species,
-            ...other
-          } = data.param_data;
-          for (let key in other) {
-            let value = other[key];
-            for (let name in states) {
-              if (states[name].hasOwnProperty(key)) {
-                states[name][key] = value;
-              }
-            }
-          }
           const dataTable = columnsData(data.data_file);
           const factorTable = columnsData(data.factor_file);
           const groupTable = columnsData(data.group_file);
 
           this.setState(
             {
-              ...states,
+              ...this.getState(data.param_data),
               ...this.speciesFactor(data.plot_data.plots),
 
               tab: 1,
               submitState: 1,
               project_id: id,
               plot_data: data.plot_data,
-
-              confidence_ellipse,
-              stand_species,
-              scale_scores,
-              sort_species,
 
               data: dataTable.data,
               factorData: factorTable.data,
@@ -556,6 +532,35 @@ export default class InterRDA extends Component {
       .catch((err) => {
         message.error('获取失败！');
       });
+  };
+
+  getState = (data) => {
+    if (!data) return;
+    let states = getChartParams(chartFields, this.state);
+    let {
+      confidence_ellipse,
+      stand_species,
+      scale_scores,
+      sort_species,
+      ...other
+    } = data;
+
+    for (let key in other) {
+      let value = other[key];
+      for (let name in states) {
+        if (states[name].hasOwnProperty(key)) {
+          states[name][key] = value;
+        }
+      }
+    }
+
+    return {
+      confidence_ellipse,
+      stand_species,
+      scale_scores,
+      sort_species,
+      ...states,
+    };
   };
 
   // 物种与因子数据初始化
@@ -645,20 +650,21 @@ export default class InterRDA extends Component {
 
   // 项目id回调
   projectCallBack = (value, type) => {
-    if (type == 'change') {
-      if (value == '') {
-        this.getSampleFn();
-        this.setState({
-          project_id: '',
-        });
-      } else {
-        this.getResultFn(value);
-      }
-    } else if (value) {
-      this.setState({
-        project_id: '',
-      });
+    let state = {};
+    if (type === 'change') {
+      state = value ? { project_id: value } : { project_id: '' };
+    } else {
+      state = value ? { project_id: '' } : {};
     }
+
+    this.setState(state, () => {
+      if (!this.state.project_id) {
+        setSessionStorage('InterRDA', this.state);
+      }
+      if (!(type === 'delete' && !value)) {
+        this.getResultFn(this.state.project_id);
+      }
+    });
   };
 
   // 下载
@@ -700,7 +706,7 @@ export default class InterRDA extends Component {
   // 上传文件回调
   callBackFile = (complex, type, index) => {
     if (type === complex) {
-      this.getSampleFn();
+      this.getResultFn();
     } else {
       this.setState({
         submitState: 0,
@@ -1038,10 +1044,10 @@ export default class InterRDA extends Component {
                   header={
                     <TooltipComponent
                       content="图表设置"
-                      status={submitState === 1}
+                      status={!!project_id}
                     />
                   }
-                  disabled={getLocalStorage('token') && submitState !== 1}
+                  disabled={!project_id}
                 >
                   <InputAddComponent
                     addonAfter="%"
@@ -1251,10 +1257,10 @@ export default class InterRDA extends Component {
                   header={
                     <TooltipComponent
                       content="分组设置"
-                      status={submitState === 1}
+                      status={!!project_id}
                     />
                   }
-                  disabled={getLocalStorage('token') && submitState !== 1}
+                  disabled={!project_id}
                 >
                   <CheckboxGroupList
                     labelName="显示分组"
@@ -1359,10 +1365,10 @@ export default class InterRDA extends Component {
                   header={
                     <TooltipComponent
                       content="物种和因子设置"
-                      status={submitState === 1}
+                      status={!!project_id}
                     />
                   }
-                  disabled={getLocalStorage('token') && submitState !== 1}
+                  disabled={!project_id}
                 >
                   <ThemeSetRotateComponent
                     labelName="物种"
@@ -1496,10 +1502,10 @@ export default class InterRDA extends Component {
                   header={
                     <TooltipComponent
                       content="主标题设置"
-                      status={submitState === 1}
+                      status={!!project_id}
                     />
                   }
-                  disabled={getLocalStorage('token') && submitState !== 1}
+                  disabled={!project_id}
                 >
                   <ThemeSetComponent
                     inputValue={themeSet.main_title}
@@ -1556,12 +1562,9 @@ export default class InterRDA extends Component {
                   forceRender={true}
                   className="header-new-location-set"
                   header={
-                    <TooltipComponent
-                      content="X轴设置"
-                      status={submitState === 1}
-                    />
+                    <TooltipComponent content="X轴设置" status={!!project_id} />
                   }
-                  disabled={getLocalStorage('token') && submitState !== 1}
+                  disabled={!project_id}
                 >
                   <ThemeSetComponent
                     inputValue={xAxisSet.x_title}
@@ -1663,12 +1666,9 @@ export default class InterRDA extends Component {
                   forceRender={true}
                   className="header-new-location-set"
                   header={
-                    <TooltipComponent
-                      content="Y轴设置"
-                      status={submitState === 1}
-                    />
+                    <TooltipComponent content="Y轴设置" status={!!project_id} />
                   }
-                  disabled={getLocalStorage('token') && submitState !== 1}
+                  disabled={!project_id}
                 >
                   <ThemeSetComponent
                     inputValue={yAxisSet.y_title}
@@ -1763,10 +1763,10 @@ export default class InterRDA extends Component {
                   header={
                     <TooltipComponent
                       content="图例设置"
-                      status={submitState === 1}
+                      status={!!project_id}
                     />
                   }
-                  disabled={getLocalStorage('token') && submitState !== 1}
+                  disabled={!project_id}
                 >
                   <ThemeSetComponent
                     inputValue={legendSet.legend_title}
