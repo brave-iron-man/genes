@@ -106,6 +106,7 @@ const rdaChart = (options = {}) => {
 
   const symbolZoomTimes = 10;
   const symbolZoomTimesHover = 15;
+  const strokeDasharray = '5 5';
   // 散点类型
   const symbolTypes = {
     circle: d3.symbolCircle,
@@ -694,7 +695,7 @@ const rdaChart = (options = {}) => {
       .attr('y2', -chartHeight)
       .attr('stroke-width', 1)
       .attr('stroke', 'rgba(0, 0, 0, 0.2)')
-      .style('stroke-dasharray', '5 5');
+      .style('stroke-dasharray', strokeDasharray);
 
     d3.selectAll('.svg-y-axis .tick')
       .append('line')
@@ -704,7 +705,7 @@ const rdaChart = (options = {}) => {
       .attr('y2', 0)
       .attr('stroke-width', 1)
       .attr('stroke', 'rgba(0, 0, 0, 0.2)')
-      .style('stroke-dasharray', '5 5');
+      .style('stroke-dasharray', strokeDasharray);
   }
 
   // 原点辅助线
@@ -713,7 +714,7 @@ const rdaChart = (options = {}) => {
     const auxiliaryEl = svg
       .append('g')
       .attr('class', 'svg-zero-line')
-      .attr('stroke-dasharray', '5, 5')
+      .attr('stroke-dasharray', strokeDasharray)
       .attr('stroke-width', 1.6)
       .attr('transform', `translate(${originX}, ${originY})`);
 
