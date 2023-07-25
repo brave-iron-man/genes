@@ -1,7 +1,7 @@
-import React, { PureComponent, Component } from "react";
-import { Icon, message } from "antd";
+import React, { Component } from "react";
+import { message } from "antd";
 import { Link } from "react-router-dom";
-import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
+import { IconFont } from "../common/IconFontComponent";
 import { history } from "../../App";
 import api from "../../fetch/cloudClass";
 import { handleFetchGet, handleFetchDelete } from "../../request/request";
@@ -64,11 +64,6 @@ export default class VideoMange extends Component {
   // 删除视频
   // 删除
   del = id => {
-    // let { arr } = this.state;
-    // arr.splice(index, 1);
-    // this.setState({
-    //   arr
-    // });
     handleFetchDelete(`${api.del_videos}?video_id=${id}`)
       .then(res => {
         if (res.data.code === 2000) {
@@ -114,10 +109,7 @@ export default class VideoMange extends Component {
                     }}
                     target="_blank"
                   >
-                    <div
-                      className="vmccul-left-area"
-                      // onClick={() => this.goVideo(item)}
-                    >
+                    <div className="vmccul-left-area">
                       <img
                         src={item.surface}
                         alt="videomange"
@@ -133,10 +125,7 @@ export default class VideoMange extends Component {
                       }}
                       target="_blank"
                     >
-                      <div
-                        className="vmccull-introduce-item1"
-                        // onClick={() => this.goVideo(item)}
-                      >
+                      <div className="vmccull-introduce-item1">
                         {item.video_name}
                       </div>
                     </Link>

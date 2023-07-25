@@ -1,13 +1,10 @@
-import React, { PureComponent, Component } from "react";
-import { Input, Tag, Icon, Tooltip, Select, message } from "antd";
-import $ from "jquery";
+import React, { Component } from "react";
+import { message } from "antd";
 import {
   VideoInput,
-  VideoInputUpload,
   SelectAdd,
   VideoTextArea,
   VideoCharge,
-  VideoRadioGroup,
   VideoCover,
   AddCatalog
 } from "./VideoComponent";
@@ -15,9 +12,7 @@ import { handleFetchPostJson, handleFetchGet } from "../../request/request";
 import api from "../../fetch/cloudClass";
 import { history } from "../../App";
 import "../../style/uploadVideo";
-const re = /^[0-9]+$/;
 const chargeRe = /^([0]|([0]\.)|([0]\.[0-9]{1,2})|([1-9][0-9]{0,3}))$/;
-const tagRe = /^[0-9a-zA-Z\u4e00-\u9fa5]+$/;
 const radioArr = [
   {
     name: "是",
@@ -52,31 +47,17 @@ export default class UploadVideo extends Component {
   componentDidMount() {
     this.productList();
     this.defaultSurface();
-    // let product = $(".sa-component-popover");
-    // let productAdd = $(".sa-component-icon");
-    // $(document).bind("click", e => {
-    //   if (
-    //     !product.is(e.target) &&
-    //     $(e.target).parents(".sa-component-popover").length === 0 &&
-    //     !productAdd.is(e.target) &&
-    //     productAdd.has(e.target).length === 0
-    //   ) {
-    //     $(".sa-component-popover").addClass("hide");
-    //   }
-    //   e.stopPropagation();
-    // });
   }
   componentWillUnmount() {
-    // $(document).unbind("click");
     clearTimeout(timer);
   }
 
   catalogFn = () => {
     let arr = [];
     let { catalog } = this.state;
-    catalog.forEach((item, index) => {
+    catalog.forEach(item => {
       arr.push(item.value);
-      item.children.forEach((val, i) => {
+      item.children.forEach(val => {
         arr.push(val.subValue);
       });
     });
@@ -89,8 +70,6 @@ export default class UploadVideo extends Component {
       if (
         value.replace(/\s/, "").length === 0 ||
         (value.length <= 16 && value.length >= 1)
-        // !re.test(value) &&
-        // tagRe.test(value)
       ) {
         if (this.catalogFn().indexOf(value) !== -1) {
           obj.subjectErr = "专题名称已存在！";
@@ -203,7 +182,6 @@ export default class UploadVideo extends Component {
 
   // 默认封面
   defaultSurface = () => {
-    const { state } = this.props.location;
     handleFetchGet(`${api.default_surface}?type=subject`)
       .then(res => {
         if (res.data.code === 2000) {
@@ -222,11 +200,9 @@ export default class UploadVideo extends Component {
       subject,
       subjectErr,
       introduce,
-      introduceBool,
       productValue,
       isFree,
       charge,
-      chargeBool,
       catalog,
       coverValue,
       start

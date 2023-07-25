@@ -1,5 +1,4 @@
 import React, { Component } from "react";
-
 import {
   InputComponent,
   InputOtherComponent,
@@ -8,9 +7,7 @@ import {
   SelectComponent,
   RadioComponent
 } from "./FormComponent";
-
 const fontSelectOptionsArr = ["sans", "serif", "mono"];
-
 const maintitleFont = [
   { name: "Arial", value: "Arial" },
   { name: "Times New Roman", value: "Times New Roman" },

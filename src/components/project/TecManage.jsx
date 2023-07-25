@@ -388,6 +388,8 @@ export default class TecMange extends Component {
                     ? "tec_scAnalysis"
                     : item.product_class === "微生物宏基因组分析"
                     ? "tec_metagenome"
+                    : analysis_apply_name === "微生物宏转录组分析"
+                    ? "tec_macrotrans"
                     : item.product_class === "非靶向代谢组分析"
                     ? "tec_untargeted"
                     : "tec_bsaAnalysis"
@@ -1007,6 +1009,8 @@ export default class TecMange extends Component {
             ? "tec_scAnalysis"
             : item.product_class === "微生物宏基因组分析"
             ? "tec_metagenome"
+            : item.product_class === "微生物宏转录组分析"
+            ? "tec_macrotrans"
             : item.product_class === "非靶向代谢组分析"
             ? "tec_untargeted"
             : "tec_bsaAnalysis",

@@ -4,12 +4,9 @@ import Cropper from "react-cropper";
 import api from "../../fetch/cloudClass";
 import fetchApi from "../../fetch/fetch";
 import UploadButton from "./../common/UploadButton";
-import { handleFetchPostJson, handleFetchGet } from "../../request/request";
+import { handleFetchPostJson } from "../../request/request";
 import "cropperjs/dist/cropper.css";
 import "../../style/uploadCover";
-
-const fileTypeStr = "image/png, image/jpeg";
-const fileTypeArr = ["image/jpeg", "image/png"];
 
 class UploadCover extends Component {
   state = {
@@ -19,11 +16,6 @@ class UploadCover extends Component {
   };
 
   saveImg = () => {
-    // if (this.props.type === "avatar") {
-    //   if (this.state.width > 300) return;
-    // } else {
-    //   if (this.state.width < 380) return;
-    // }
     if (!this.state.update) return;
     if (this.state.width < this.props.width) return;
     this.setState({
@@ -58,7 +50,6 @@ class UploadCover extends Component {
           code: res.data.code,
           surface: res.data.avatar
         });
-        // this.result(res.data);
       })
       .catch(() => {});
   };
@@ -68,17 +59,9 @@ class UploadCover extends Component {
     handleFetchPostJson(api.surface, {
       surface: img,
       face_type: this.props.type
-    })
-      .then(res => {
-        this.result(res.data);
-        // if (res.data.code === 2000) {
-        //   this.props.replaceCover(res.data.surface);
-        //   this.props.cancel();
-        // } else {
-        //   message.error("上传失败，请重新上传！");
-        // }
-      })
-      .catch(err => {});
+    }).then(res => {
+      this.result(res.data);
+    });
   };
 
   result = data => {
@@ -119,9 +102,6 @@ class UploadCover extends Component {
           title="上传封面"
           onOk={this.saveImg}
           onCancel={cancel}
-          // className={`uc-component-modal${
-          //   width < 380 ? " uc-component-modal-probid" : ""
-          // }`}
           className="uc-component-modal"
         >
           <div className="ucc-modal-content">

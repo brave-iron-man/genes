@@ -39,8 +39,6 @@ export default class UploadButton extends Component {
                   }
 
                   uploadCallback(file.type, event.target.result);
-                  // this.imgType = file.type;
-                  // this.cropper.replace(event.target.result);
                 };
               };
             }}

@@ -11,7 +11,6 @@ export default class BasicInfo extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      // avatar: '',//头像
       username: "", //昵称
       email: "", //邮箱
       jobtitle: "", //职称

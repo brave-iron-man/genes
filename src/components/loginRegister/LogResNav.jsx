@@ -40,38 +40,6 @@ class LogResNav extends React.Component {
               }}
             />
           </Link>
-          {/* <div
-            style={{
-              paddingLeft: "20px",
-              flexGrow: 1,
-              display: "flex",
-              alignItems: "center"
-            }}
-          >
-            <div
-              style={{
-                color: "#fff",
-                marginRight: "10px",
-                fontSize: "14px"
-              }}
-            >
-              <Icon type="sound" />
-            </div>
-            <div style={{ width: "600px" }}>
-              <div className="home-marquee-top">
-                <p>
-                  <span className="home-marquee-tips">
-                    云图汇上新啦：词云图、关联热图、差异检验箱线图......
-                    欢迎体验！使用谷歌chrome浏览器，体验更佳！
-                  </span>
-                  <span className="home-marquee-tips">
-                    云图汇上新啦：词云图、关联热图、差异检验箱线图......
-                    欢迎体验！使用谷歌chrome浏览器，体验更佳！
-                  </span>
-                </p>
-              </div>
-            </div>
-          </div> */}
           <div className="nav-item2" style={{ whiteSpace: "nowrap" }}>
             <InviteRewardComponent boxStyle={{ marginTop: -7 }} />
             <div className={this.state.login === "login" ? "show" : "hide"}>

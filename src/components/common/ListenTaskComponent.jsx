@@ -1,7 +1,7 @@
 import React, { Component } from "react";
-import { Menu, Icon, message } from "antd";
+import { message } from "antd";
 import PubSub from "pubsub-js";
-import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
+import { IconFontSymbol } from "../common/IconFontComponent";
 import { ListeningTaskMenu } from "../common/MenuComponent";
 import {
   analysisClass,
@@ -158,9 +158,6 @@ class ListenTaskComponent extends Component {
       );
     });
 
-    // if (!this.runningArr.length) {
-    //   this.count = 0;
-    // }
     if (this.runningArr.length) {
       this.setIntervalTask();
     } else {
@@ -180,18 +177,16 @@ class ListenTaskComponent extends Component {
   taskState = () => {
     handleFetchPostJson(fetchApi.task_state, {
       project_id: this.project_id
-    })
-      .then(({ data }) => {
-        if (data.code === 2000) {
-          this.dataFn(data.task_list);
-          PubSub.publish("analysisTaskState", {
-            type: "intelligent"
-          });
-        } else {
-          message.error(data.message);
-        }
-      })
-      .catch(err => {});
+    }).then(({ data }) => {
+      if (data.code === 2000) {
+        this.dataFn(data.task_list);
+        PubSub.publish("analysisTaskState", {
+          type: "intelligent"
+        });
+      } else {
+        message.error(data.message);
+      }
+    });
   };
 
   // 轮询接口
@@ -201,26 +196,23 @@ class ListenTaskComponent extends Component {
         ? fetchApi.task_polling
         : fetchApi.trans_task_state,
       params
-    )
-      .then(({ data }) => {
-        if (data.code === 2000) {
-          if (data.tag !== "running") {
-            this.taskState();
-          } else {
-            this.setIntervalTask();
-          }
+    ).then(({ data }) => {
+      if (data.code === 2000) {
+        if (data.tag !== "running") {
+          this.taskState();
         } else {
-          message.error(data.message);
+          this.setIntervalTask();
         }
-      })
-      .catch(err => {});
+      } else {
+        message.error(data.message);
+      }
+    });
   };
 
   // 删除记录号
   delRecord = (params, status) => {
     if (!params || status === "running") return;
     handleFetchPostJson(processApi.del_record, {
-      // project_id: params.project_id,
       project_id: this.project_id,
       record: params.name,
       chapter: params.chapter,

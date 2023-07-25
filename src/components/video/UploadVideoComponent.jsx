@@ -1,5 +1,5 @@
-import React, { PureComponent, Component } from "react";
-import { Input, Tag, Icon, Tooltip, Select, message } from "antd";
+import React, { Component } from "react";
+import { Icon, Select, message } from "antd";
 import $ from "jquery";
 import {
   VideoInput,
@@ -16,7 +16,6 @@ import { history } from "../../App";
 import { handleFetchPostJson, handleFetchGet } from "../../request/request";
 import "../../style/uploadVideo";
 const { Option } = Select;
-const re = /^[0-9]+$/;
 const numberRe = /^[0-9]*$/;
 const chargeRe = /^([0]|([0]\.)|([0]\.[0-9]{1,2})|([1-9][0-9]{0,3}))$/;
 const tagRe = /^[0-9a-zA-Z\u4e00-\u9fa5]+$/;
@@ -137,11 +136,8 @@ export default class UploadVideo extends Component {
     }
     this.subiectContent({ parent: null }, "subject");
     this.productList();
-    // this.tagList();
     this.defaultSurface();
     $(document).bind("click", e => {
-      // let product = $(".sa-component-popover");
-      // let productAdd = $(".sa-component-icon");
       let input = $(".atc-content-input");
       let add = $(".atc-content-btn");
       if (
@@ -156,14 +152,7 @@ export default class UploadVideo extends Component {
           inputErr: ""
         });
       }
-      // if (
-      //   !product.is(e.target) &&
-      //   product.has(e.target).length === 0 &&
-      //   !productAdd.is(e.target) &&
-      //   productAdd.has(e.target).length === 0
-      // ) {
-      //   $(".sa-component-popover").addClass("hide");
-      // }
+
       e.stopPropagation();
     });
     $(".atc-content-input input").on("compositionstart", e => {
@@ -222,8 +211,6 @@ export default class UploadVideo extends Component {
       if (
         value.replace(/\s/, "").length === 0 ||
         (value.length <= 16 && value.length >= 1)
-        // !re.test(value) &&
-        // tagRe.test(value)
       ) {
         obj.nameErr = "";
       } else {
@@ -354,7 +341,7 @@ export default class UploadVideo extends Component {
 
   // 保存标签
   pressEnter = () => {
-    let { tagsArr, tagValue, newTag, inputErr } = this.state;
+    let { tagsArr, tagValue, inputErr } = this.state;
     if (inputErr || !tagValue) return;
     tagsArr.push({
       value: tagValue,
@@ -366,8 +353,6 @@ export default class UploadVideo extends Component {
       newTag: false,
       tagsArr
     });
-
-    // this.addTagFn(tagValue);
   };
 
   // 替换封面
@@ -543,8 +528,6 @@ export default class UploadVideo extends Component {
       title,
       subTitle,
       productValue,
-      introduceBool,
-      chargeBool,
       uploadValue,
       coverValue,
       tagsArr,
@@ -665,8 +648,6 @@ export default class UploadVideo extends Component {
           });
         });
     } else {
-      // 上传
-      // if (uploadType === "local" && !videoId) return;
       handleFetchPostJson(api.single_video, {
         video_name: nameValue,
         product_class: productValue,
@@ -755,7 +736,6 @@ export default class UploadVideo extends Component {
             {nameErr}
           </div>
           <SelectAdd
-            // addBtn={!state || state.type === "new" ? true : false}
             labelName="所属产品"
             arr={productArr}
             value={productValue}
@@ -796,7 +776,7 @@ export default class UploadVideo extends Component {
                 className="uvwct-select-left"
                 placeholder="请选择"
               >
-                {subjectArr.map((item, index) => (
+                {subjectArr.map(item => (
                   <Option value={item} key={item}>
                     {item}
                   </Option>
@@ -821,7 +801,7 @@ export default class UploadVideo extends Component {
                   className="uvwctc-first-select"
                   placeholder="请选择"
                 >
-                  {titleArr.map((item, index) => (
+                  {titleArr.map(item => (
                     <Option value={item} key={item}>
                       {item}
                     </Option>
