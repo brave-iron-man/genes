@@ -1,7 +1,6 @@
 import React, { Component } from "react";
 import { Select, Icon, Modal, Checkbox, Button } from "antd";
 import $ from "jquery";
-
 import {
   discreteColorsArr,
   discreteColorsCollection
@@ -76,7 +75,6 @@ class ColorModalOtherComponent extends Component {
       modalVisible
     };
   }
-  componentDidMount() {}
 
   componentDidUpdate() {
     if (this.props.modalVisible) {

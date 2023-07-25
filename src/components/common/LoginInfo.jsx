@@ -33,7 +33,6 @@ class LoginInfo extends Component {
 
   componentDidMount() {
     if (storageFn("token")) {
-      // this.sbuttonFn();
       this.userInfo();
     }
 
@@ -54,7 +53,6 @@ class LoginInfo extends Component {
         localStorage.setItem("admin", res.data.is_admin);
         localStorage.setItem("role", res.data.role);
         this.setState({
-          // sign: val,
           day: res.data.user_sign_count,
           username: res.data.username,
           money: res.data.user_yunbei,
@@ -74,19 +72,8 @@ class LoginInfo extends Component {
     });
   };
 
-  // 是否签到
-  // sbuttonFn = e => {
-  //   GETSERIALIZE(api.sbutton).then(res => {
-  //     if (res.data.code === 2000) {
-  //       this.userInfo(res.data.sign_tag);
-  //     } else {
-  //       this.userInfo(true);
-  //     }
-  //   });
-  // };
-
   //签到接口
-  signApi = e => {
+  signApi = () => {
     if (this.state.sign) {
       return;
     }
@@ -195,31 +182,8 @@ class LoginInfo extends Component {
                     : this.state.money}
                 </span>
               </div>
-              {/* <div
-                onClick={this.signFn}
-                className={`h-money-item2${
-                  this.props.userInfo
-                    ? this.props.userInfo.sign
-                      ? " h-money-sign"
-                      : " h-money-unsign"
-                    : this.state.sign
-                    ? " h-money-sign"
-                    : " h-money-unsign"
-                }`}
-              >
-                {this.props.userInfo
-                  ? this.props.userInfo.sign
-                    ? "已签到"
-                    : "签到"
-                  : this.state.sign
-                  ? "已签到"
-                  : "签到"}
-              </div> */}
             </div>
-            <div
-              // onClick={this.goBackend}
-              className="h-person h-common"
-            >
+            <div className="h-person h-common">
               <Link to="/backend/overviewInfo" style={style}>
                 <IconFont
                   icon="icon-personal_center h-common-icon"
@@ -229,14 +193,10 @@ class LoginInfo extends Component {
                     marginBottom: -3
                   }}
                 />
-                {/* <div className="h-person-item1"></div> */}
                 <span className="h-person-item2">个人中心</span>
               </Link>
             </div>
-            <div
-              // onClick={this.goMail}
-              className="h-info h-common"
-            >
+            <div className="h-info h-common">
               <Link to="/backend/mailWrap/mail" style={style}>
                 <IconFont
                   icon="icon-message_linear1 h-common-icon"
@@ -246,7 +206,6 @@ class LoginInfo extends Component {
                     marginBottom: -3
                   }}
                 />
-                {/* <div className="h-info-item1"></div> */}
                 <span className="h-info-item2">消息中心</span>
               </Link>
               <div className={`h-info-title ${infoCount ? "" : " hide"}`}>
@@ -283,7 +242,6 @@ class LoginInfo extends Component {
                   marginBottom: -3
                 }}
               />
-              {/* <div className="h-out-item1"></div> */}
               <span className="h-out-item2">退出登录</span>
             </div>
           </div>

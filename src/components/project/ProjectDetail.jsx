@@ -978,15 +978,10 @@ class EditableTable extends Component {
             macrotransType.indexOf((state && state.type) || this.blankType) !==
             -1
           ) {
-            let obj = {
-              macrotrans: "metagenome",
-              com_macrotrans: "com_metagenome",
-              tec_macrotrans: "tec_metagenome"
-            };
             window.open(
               `${direct_obj.MT.url}?project_id=${
                 this.blankProjectId || (state && state.project_id)
-              }&type=${obj[this.blankType || (state && state.type)]}`,
+              }&type=${this.blankType || (state && state.type)}`,
               "_blank"
             );
           } else {
@@ -1045,15 +1040,10 @@ class EditableTable extends Component {
     } else if (
       macrotransType.indexOf((state && state.type) || this.blankType) !== -1
     ) {
-      let obj = {
-        macrotrans: "metagenome",
-        com_macrotrans: "com_metagenome",
-        tec_macrotrans: "tec_metagenome"
-      };
       window.open(
         `${direct_obj.MT.url}?project_id=${
           this.blankProjectId || (state && state.project_id)
-        }&type=${obj[this.blankType || (state && state.type)]}`,
+        }&type=${this.blankType || (state && state.type)}`,
         "_blank"
       );
     } else if (

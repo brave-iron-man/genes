@@ -210,7 +210,6 @@ const SortableGroupDetal = SortableElement(
         marginRight: 10,
         marginBottom: 10,
         fontFamily: "Helvetica",
-        // color: "rgba(0, 0, 0, 0.6)",
         cursor: "pointer",
         borderRadius: 2,
         background: "#eae9e9",
@@ -251,17 +250,7 @@ export default class NewGroup extends PureComponent {
     checkAll: false,
     indeterminate: false,
     defaultInput: "",
-    groupArr: [
-      // {
-      //   select: true,
-      //   check: false,
-      //   popover: false,
-      //   editValue: "",
-      //   error: "",
-      //   value: "group1",
-      //   arr: []
-      // }
-    ],
+    groupArr: [],
     groupDetailArr: [],
     sampleArr: [],
     sampleOrigin: [],
@@ -277,7 +266,6 @@ export default class NewGroup extends PureComponent {
 
   componentDidMount() {
     this.sampleList();
-    // this.recordList();
     $(document).bind("click", e => {
       let target = $(e.target);
       let arr = $(".new-group-popover") ? $(".new-group-popover") : [];
@@ -368,10 +356,8 @@ export default class NewGroup extends PureComponent {
         indeterminate: false,
         sampleArr: [...this.state.sampleOrigin]
       });
-      // this.sampleList();
     } else {
       this.dataTransform(value);
-      // this.groupDetailFn();
     }
   };
   // 数据转换
@@ -612,7 +598,6 @@ export default class NewGroup extends PureComponent {
     if (!this.state.groupArr.length || (searchValue && !searchArr.length))
       return;
     let group = [...JSON.parse(JSON.stringify(this.state.groupArr))];
-    // let sample = [...this.state.sampleArr];
     let sample = [];
     if (searchValue) {
       sample = [...searchArr];
@@ -640,7 +625,6 @@ export default class NewGroup extends PureComponent {
     this.setState({
       ...obj,
       groupArr: group,
-      // sampleArr: sample,
       groupDetailArr: groupDetail
     });
   };
@@ -740,7 +724,6 @@ export default class NewGroup extends PureComponent {
       return;
     }
     if (this.state.createBool) return;
-    // params.tname = planName;
     group.forEach((item, i) => {
       item.arr.forEach((val, j) => {
         params.info[val] = group[i].value;
@@ -754,23 +737,21 @@ export default class NewGroup extends PureComponent {
       group_info: params,
       tname: planName,
       seq_info: arr
-    })
-      .then(res => {
-        if (res && res.data.code === 2000) {
-          this.setState({
-            createBool: true
-          });
-          message.success(res.data.message);
-          this.props.createPlan();
-          this.props.showNewGroup();
-        } else {
-          message.error(res.data.message);
-          this.setState({
-            createBool: false
-          });
-        }
-      })
-      .catch(err => {});
+    }).then(res => {
+      if (res && res.data.code === 2000) {
+        this.setState({
+          createBool: true
+        });
+        message.success(res.data.message);
+        this.props.createPlan();
+        this.props.showNewGroup();
+      } else {
+        message.error(res.data.message);
+        this.setState({
+          createBool: false
+        });
+      }
+    });
   };
 
   // 样品搜索
@@ -814,7 +795,6 @@ export default class NewGroup extends PureComponent {
     } = this.state;
     return (
       <Modal
-        // visible={true}
         centered
         visible={this.props.visible}
         okText="确认"
@@ -884,7 +864,7 @@ export default class NewGroup extends PureComponent {
               onChange={this.recordChange}
             >
               {!!recordArr.length &&
-                recordArr.map((val, index) => (
+                recordArr.map(val => (
                   <Select.Option value={val} key={val}>
                     {val === "origin" ? "自定义" : val}
                   </Select.Option>

@@ -154,9 +154,8 @@ export default class AnalysisSetComponent extends PureComponent {
 
   // 选择分组方案
   planSelect = value => {
-    // if (value !== "newgroup" && value !== "download") {
     let obj = this.state.planOrigin.filter(
-      (item, index) => Object.keys(item)[0] === value
+      item => Object.keys(item)[0] === value
     );
     let arr = groupTranform(obj[0]);
     this.setState({
@@ -178,7 +177,6 @@ export default class AnalysisSetComponent extends PureComponent {
         arr
       });
     }
-    // }
   };
   // 显示隐藏新建分组
   showNewGroup = () => {
@@ -207,7 +205,7 @@ export default class AnalysisSetComponent extends PureComponent {
   groupSubset = (bool, i, j) => {
     let arr = [...JSON.parse(JSON.stringify(this.state.groupArr))];
     arr[i].list[j].status = !bool;
-    let index = arr[i].list.findIndex((item, index) => item.status === true);
+    let index = arr[i].list.findIndex(item => item.status === true);
     arr[i].status = index !== -1 ? true : false;
     this.setState({
       groupArr: arr
@@ -255,7 +253,7 @@ export default class AnalysisSetComponent extends PureComponent {
   };
 
   // 统计分组数量
-  statisticsGroup = (tname, bool, index) => {
+  statisticsGroup = (tname, bool) => {
     if (bool) return;
     this.setState({
       tname
@@ -263,18 +261,16 @@ export default class AnalysisSetComponent extends PureComponent {
     handleFetchPostJson(processApi.record_count, {
       project_id: this.props.project_id,
       tname
-    })
-      .then(({ data }) => {
-        if (data.code === 2000) {
-          this.setState({
-            groupVisible: true,
-            recordCount: data.del_record_count
-          });
-        } else {
-          message.error(data.message);
-        }
-      })
-      .catch(err => {});
+    }).then(({ data }) => {
+      if (data.code === 2000) {
+        this.setState({
+          groupVisible: true,
+          recordCount: data.del_record_count
+        });
+      } else {
+        message.error(data.message);
+      }
+    });
   };
 
   render() {

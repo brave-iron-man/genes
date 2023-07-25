@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useLayoutEffect, Component } from "react";
+import React, { useState, useEffect } from "react";
 import { Icon } from "antd";
 import { handleFetchPostJson } from "../../request/request";
 import api from "../../fetch/fetch";
@@ -9,18 +9,16 @@ const PreviewInfo = props => {
   useEffect(() => {
     handleFetchPostJson(api.preview, {
       preview_filepath: props.preview.path
-    })
-      .then(res => {
-        if (res.data.code === 2000) {
-          setData(() =>
-            res.data.return_data.tag !== 3
-              ? [res.data.return_data.result]
-              : res.data.return_data.result
-          );
-          setTag(res.data.return_data.tag);
-        }
-      })
-      .catch(err => {});
+    }).then(res => {
+      if (res.data.code === 2000) {
+        setData(() =>
+          res.data.return_data.tag !== 3
+            ? [res.data.return_data.result]
+            : res.data.return_data.result
+        );
+        setTag(res.data.return_data.tag);
+      }
+    });
   }, []);
   return (
     <div className="preview-info-box">

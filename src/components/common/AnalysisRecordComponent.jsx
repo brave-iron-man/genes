@@ -1,4 +1,4 @@
-import React, { PureComponent, Component } from "react";
+import React, { Component } from "react";
 import {
   Select,
   Input,
@@ -114,8 +114,8 @@ export default class AnalysisSetComponent extends Component {
       }
     });
   }
-  componentDidUpdate(prevProps, prevState) {
-    let { newPlan, recordValue, recordBool, delGroup } = this.props;
+  componentDidUpdate(prevProps) {
+    let { recordValue, recordBool, delGroup } = this.props;
     if (!recordBool && delGroup && prevProps.delGroup !== delGroup) {
       this.recordList("delete");
     } else if (!recordBool && prevProps.recordValue !== recordValue) {
@@ -184,7 +184,7 @@ export default class AnalysisSetComponent extends Component {
   // 删除当前分析记录
   delete = value => {
     let arr = [...this.state.recordArr];
-    arr = arr.filter((val, index) => val !== value);
+    arr = arr.filter(val => val !== value);
     this.delRecord(value);
     this.setState({
       recordArr: arr,
@@ -276,7 +276,7 @@ export default class AnalysisSetComponent extends Component {
   render() {
     const menu = (
       <Menu>
-        {this.props.exportArr.map((item, index) => (
+        {this.props.exportArr.map(item => (
           <Menu.Item key={item.value}>
             <a onClick={() => this.props.exportFile(item.type)}>{item.value}</a>
           </Menu.Item>

@@ -65,9 +65,6 @@ const TextAreaComponent = props => {
           value={props.value}
           onChange={e => props.textarea(e, props.name)}
         />
-        {/* <div className="npu-li-number">
-          {props.value ? props.value.length : 0} / 32
-        </div> */}
       </div>
     </Fragment>
   );
