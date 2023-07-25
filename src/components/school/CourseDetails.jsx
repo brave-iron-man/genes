@@ -364,9 +364,6 @@ class CourseDetails extends Component {
                                                 <span className="cdwclwul-title-item2">
                                                   {secondItem.subVideoName}
                                                 </span>
-                                                {/* <span className="cdwclwul-title-item3">
-                                                  如何快速绘制图表？
-                                                </span> */}
                                               </div>
                                               <div className="cdwclwu-li-time">
                                                 {secondItem.video_time}
@@ -398,9 +395,6 @@ class CourseDetails extends Component {
                                     <span className="cdwclwul-title-item2">
                                       {firstItem.videoName}
                                     </span>
-                                    {/* <span className="cdwclwul-title-item3">
-                                      如何快速绘制图表？
-                                    </span> */}
                                   </div>
                                   <div className="cdwclwu-li-time">
                                     {firstItem.video_time}

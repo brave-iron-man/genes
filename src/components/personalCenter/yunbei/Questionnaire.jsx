@@ -1,5 +1,4 @@
 import React, { Component } from "react";
-import BackendNav from "../../common/BackendNav";
 import HeaderNavBar from "@/components/common/HeaderNavBar";
 import { Checkbox, Button, Input, message } from "antd";
 import { handleFetchPostJson } from "../../../request/request";
@@ -387,7 +386,6 @@ class Questionnaire extends Component {
       <div className="backend-container">
         <div className="backend-nav-wrap">
           <HeaderNavBar background="black" />
-          {/* <BackendNav isShow={true} /> */}
         </div>
         <div className="question-container">
           <div className="top-banner">

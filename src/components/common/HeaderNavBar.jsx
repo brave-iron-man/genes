@@ -1,12 +1,10 @@
 import React, { useEffect, memo, useState, useCallback } from "react";
-import { Link, NavLink } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { Dropdown } from "antd";
-
 import { IconFont, IconFontSymbol } from "@component/common/IconFontComponent";
 import { UserMenuComponent } from "@component/common/plotCommon/PlotComponent";
 import SigninModal from "@component/personalCenter/yunbei/SigninModal";
-
-import { handleFetchGet, handleFetchPostJson } from "@/request/request";
+import { handleFetchGet } from "@/request/request";
 import {
   clearLocalStorage,
   getLocalStorage,
@@ -15,7 +13,6 @@ import {
 import {
   headerRouteList,
   loginRegisterList,
-  inviteIcon,
   marginRight5,
   fontSize22
 } from "@util/commonData";
@@ -126,8 +123,9 @@ const HeaderNavBar = memo(props => {
             <IconFont icon="icon-logo_white" iconClass="block-left-white" />
           </Link>
           <div
-            className={`block-left-module ${menuVisible ? " " : " block-left-module--hidden"
-              }`}
+            className={`block-left-module ${
+              menuVisible ? " " : " block-left-module--hidden"
+            }`}
           >
             {headerRouteList.map(item => (
               <Link
@@ -141,17 +139,6 @@ const HeaderNavBar = memo(props => {
           </div>
         </div>
         <div className="bar-block-right">
-          {/* <div className="block-right-invite">
-            <Link to="/invite" className="right-invite-link">
-              <img
-                alt="邀请有礼"
-                src={inviteIcon}
-                className="after-invite-img"
-              />
-              邀请有礼
-            </Link>
-          </div> */}
-
           {isToken ? (
             <div className="block-right-after">
               <div className="right-after-sign" onClick={setSignin}>

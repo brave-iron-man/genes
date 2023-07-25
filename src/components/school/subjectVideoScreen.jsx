@@ -36,7 +36,6 @@ const screenParamsFn = (searchValue, product, charge, secondScreen, page) => {
   let proIndex = product.findIndex((item, i) => item.checked === true);
   let chaIndex = charge.findIndex((item, i) => item.checked === true);
   let secIndex = secondScreen.findIndex((item, i) => item.checked === true);
-  // params[secondScreen[secIndex].type] = "asc";
   params.order_fileds = secondScreen[secIndex].type;
   params.order_regulation = "desc";
   params.page = page;
@@ -116,7 +115,6 @@ export default class VideoScreen extends Component {
     this.productList();
     this.subjectsFn({
       page: 1,
-      // click: "asc",
       order_fileds: "create_time",
       order_regulation: "desc"
     });

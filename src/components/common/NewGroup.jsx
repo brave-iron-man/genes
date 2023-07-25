@@ -7,8 +7,6 @@ import { IconFont } from "./IconFontComponent";
 import { handleFetchPostJson } from "../../request/request";
 import api from "../../fetch/processApi";
 import "../../style/newGroup";
-const planRe = /^(?![0-9_])(?!.*_$)[a-zA-Z0-9_]{1,8}$/i;
-// /^(?![0-9-_\u4e00-\u9fa5])(?!.*[-_]$)[a-zA-Z0-9-_\u4e00-\u9fa5]{1,8}$/i;（支持中文）
 const groupRe = /^(?![0-9_])(?!.*[-_]$)[a-zA-Z0-9_-]{1,8}$/i;
 const forbidArr = ["NA", "na"];
 const { Search } = Input;
@@ -401,29 +399,7 @@ export default class NewGroup extends PureComponent {
         }
       });
     });
-    // params = params.filter((item, index) => item.status === true);
-    // params.forEach((item, index) => {
-    //   if (item.status) {
-    //     arr.push({
-    //       select: index ? false : true,
-    //       check: false,
-    //       popover: false,
-    //       editValue: "",
-    //       error: "",
-    //       value: item.group,
-    //       arr: []
-    //     });
-    //     item.list.forEach((val, i) => {
-    //       if (val.status) {
-    //         arr[index].arr.push(val.value);
-    //         origin = origin.filter((value, j) => val.value !== value);
-    //         if (!index) {
-    //           detail.push(val.value);
-    //         }
-    //       }
-    //     });
-    //   }
-    // });
+
     this.setState({
       groupArr: arr,
       sampleArr: origin,
@@ -486,7 +462,6 @@ export default class NewGroup extends PureComponent {
       group[index].select = false;
     });
     group.push({
-      // group.unshift({
       select: true,
       check: false,
       popover: false,
@@ -612,7 +587,6 @@ export default class NewGroup extends PureComponent {
 
   // 分主池删除
   groupDetailDel = index => {
-    let { searchArr, searchValue, searchBool } = this.state;
     let group = [...JSON.parse(JSON.stringify(this.state.groupArr))];
     let sample = [...this.state.sampleArr];
     let groupDetail = [...this.state.groupDetailArr];
@@ -620,10 +594,7 @@ export default class NewGroup extends PureComponent {
     sample.push(group[findIndex].arr[index]);
     groupDetail.splice(index, 1);
     group[findIndex].arr.splice(index, 1);
-    // group.forEach((item, i) => {
-    //   group[i].select = false;
-    // });
-    // group[0].select = true;
+
     this.setState({
       groupArr: group,
       sampleArr: sample,
@@ -681,7 +652,6 @@ export default class NewGroup extends PureComponent {
     if (!this.state.groupArr.length || !this.state.sampleArr.length) return;
     let sample = [];
     let group = [...JSON.parse(JSON.stringify(this.state.groupArr))];
-    // let sample = [...this.state.sampleArr];
     if (searchValue) {
       sample = [...searchArr];
     } else {
@@ -710,7 +680,6 @@ export default class NewGroup extends PureComponent {
     this.setState({
       ...obj,
       groupArr: group,
-      // sampleArr: sample,
       groupDetailArr: groupDetail
     });
   };
@@ -946,79 +915,6 @@ export default class NewGroup extends PureComponent {
                   saveCancelName={this.saveCancelName}
                   groudNameEdit={this.groudNameEdit}
                 />
-                {/* <ul className="ngplc-name-ul">
-                  {!!groupArr.length &&
-                    groupArr.map((item, index) => (
-                      <li
-                        className={`ngplcn-ul-li${
-                          item.select ? " ngplcn-ul-li-active" : ""
-                        }`}
-                        onClick={() => this.groupTabFn(index)}
-                        key={item.value}
-                      >
-                        <Checkbox
-                          checked={item.check}
-                          onChange={e => this.checkChange(e, index)}
-                          onClick={e => {
-                            e.stopPropagation();
-                          }}
-                        />
-                        <span className="ngplcnu-li-txt">{item.value}</span>
-                        <Popover
-                          placement="right"
-                          visible={item.popover}
-                          content={
-                            <div>
-                              <Input
-                                value={defaultInput}
-                                style={style.input}
-                                onChange={e => this.groupEdit(e, index)}
-                                placeholder="分组名"
-                              />
-                              <div style={style.error}>
-                                {!!item.editValue && item.error}
-                              </div>
-                              <div style={style.btnBox}>
-                                <div
-                                  onClick={e => {
-                                    e.stopPropagation();
-                                    this.saveCancelName("cancel", index);
-                                  }}
-                                  style={{ ...style.btnBox, ...style.cancel }}
-                                >
-                                  取消
-                                </div>
-                                <div
-                                  style={{
-                                    ...style.btnBox,
-                                    ...style.cancel,
-                                    ...style.sure
-                                  }}
-                                  onClick={e => {
-                                    e.stopPropagation();
-                                    this.saveCancelName("save", index);
-                                  }}
-                                >
-                                  保存
-                                </div>
-                              </div>
-                            </div>
-                          }
-                          overlayClassName="new-group-popover"
-                          overlayStyle={{ marginLeft: 20 }}
-                        >
-                          <Icon
-                            type="edit"
-                            className="ngplcnu-li-icon"
-                            onClick={e => {
-                              e.stopPropagation();
-                              this.groudNameEdit(item.popover, index);
-                            }}
-                          />
-                        </Popover>
-                      </li>
-                    ))}
-                </ul> */}
               </div>
               <div className="ngpl-content-detail">
                 <SortableGroupDetailList
@@ -1028,19 +924,6 @@ export default class NewGroup extends PureComponent {
                   groupDetailArr={groupDetailArr}
                   groupDetailDel={this.groupDetailDel}
                 />
-                {/* <ul className="ngplc-detail-ul">
-                  {!!groupDetailArr.length &&
-                    groupDetailArr.map((val, index) => (
-                      <li className="ngplcd-ul-li" key={val}>
-                        <span className="ngpcdu-li-txt">{val}</span>
-                        <Icon
-                          type="close-circle"
-                          className="ngplcdu-li-icon"
-                          onClick={() => this.groupDetailDel(index)}
-                        />
-                      </li>
-                    ))}
-                </ul> */}
               </div>
             </div>
           </div>

@@ -191,39 +191,7 @@ const arr = [
     class: "np-ul-li--textarea"
   }
 ];
-// 运营审核人
-const auditObj = {
-  MD: [
-    {
-      name: "付玉莹"
-    },
-    {
-      name: "徐西玉"
-    },
-    {
-      name: "马培培"
-    },
-    {
-      name: "陈元美"
-    },
-    {
-      name: "李天然"
-    },
-    {
-      name: "焦秋实"
-    },
-    {
-      name: "康兴宇"
-    }
-  ],
-  TR: [
-    { name: "徐晶晶" },
-    { name: "马培培" },
-    { name: "陈晓婷" },
-    { name: "王杰" }
-  ],
-  BS: [{ name: "张林君" }]
-};
+
 const NewProject = props => {
   const state = props.location.state;
 

@@ -922,7 +922,7 @@ const InterCorHeatmap = (props) => {
     })
       .then((res) => {
         if (res.data.errMsg === "ok") {
-          location.href = location.origin + res.data.file_url;
+          window.location.href = window.location.origin + res.data.file_url;
         } else {
           message.error("下载失败！");
         }

@@ -20,7 +20,6 @@ import {
   handleFetchPatch,
   handleFetchPostJson
 } from "../../request/request";
-import { history } from "../../App";
 import api from "../../fetch/fetch";
 import "../../style/itemWrapCommon";
 import "../../style/analyseProject";
@@ -436,6 +435,8 @@ export default class AnalyseProject extends Component {
                 ? "scAnalysis"
                 : analysis_apply_name === "微生物宏基因组分析"
                 ? "metagenome"
+                : analysis_apply_name === "微生物宏转录组分析"
+                ? "macrotrans"
                 : analysis_apply_name === "非靶向代谢组分析"
                 ? "untargeted"
                 : "inner"
@@ -839,6 +840,8 @@ export default class AnalyseProject extends Component {
                 ? "com_scAnalysis"
                 : analysis_apply_name === "微生物宏基因组分析"
                 ? "com_metagenome"
+                : analysis_apply_name === "微生物宏转录组分析"
+                ? "com_macrotrans"
                 : analysis_apply_name === "非靶向代谢组分析"
                 ? "com_untargeted"
                 : "com_transcriptome"
