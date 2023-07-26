@@ -226,7 +226,7 @@ export default class AnalysisSetComponentOther extends PureComponent {
   groupSubset = (bool, i, j) => {
     let arr = [...JSON.parse(JSON.stringify(this.state.groupArr))];
     arr[i].list[j].status = !bool;
-    let index = arr[i].list.findIndex((item, index) => item.status === true);
+    let index = arr[i].list.findIndex(item => item.status === true);
     arr[i].status = index !== -1 ? true : false;
     this.setState({
       groupArr: arr
@@ -238,7 +238,7 @@ export default class AnalysisSetComponentOther extends PureComponent {
   };
 
   // 统计分组数量
-  statisticsGroup = (tname, bool, index) => {
+  statisticsGroup = (tname, bool) => {
     if (bool) return;
     this.setState({
       tname
@@ -320,7 +320,6 @@ export default class AnalysisSetComponentOther extends PureComponent {
               {!!planArr.length &&
                 planArr.map((value, index) => (
                   <Select.Option value={value} key={value}>
-                    {/* {value} */}
                     <div
                       style={{
                         display: "flex",
@@ -343,7 +342,6 @@ export default class AnalysisSetComponentOther extends PureComponent {
                         }}
                         style={{
                           cursor: "pointer",
-                          // color: "#ccc"
                           color:
                             index === planArr.length - 1 ? "#ccc" : "#53a9ff"
                         }}

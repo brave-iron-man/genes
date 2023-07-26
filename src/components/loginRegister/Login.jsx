@@ -62,8 +62,6 @@ class Login extends Component {
         checked: false
       });
     }
-    // clearLocalStorage();
-    // storageDel("token");
     this.qrcodeCreate();
     document.addEventListener("keypress", this.loginEnterKey);
     this.getSliderCode();
@@ -407,16 +405,12 @@ class Login extends Component {
 
   // 统计文件大小
   spaceFn = () => {
-    handleFetchGet(api.used_space)
-      .then(res => {})
-      .catch(err => {});
+    handleFetchGet(api.used_space);
   };
 
   // 统计登录量
   statisticsActive = () => {
-    handleFetchPostJson(api.statistics_active)
-      .then(res => {})
-      .catch(err => {});
+    handleFetchPostJson(api.statistics_active);
   };
 
   qrcodeCreate = () => {

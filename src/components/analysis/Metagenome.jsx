@@ -123,7 +123,7 @@ class Metagenome extends Component {
             visible: false
           });
           window.open(
-            `${direct_obj.MG.url}?project_id=${res.data.project_id}&type=${direct_obj.MG.type}`,
+            `${direct_obj[type].url}?project_id=${res.data.project_id}&type=${direct_obj[type].type}`,
             "_blank"
           );
         } else {

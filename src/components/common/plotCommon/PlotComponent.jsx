@@ -4,8 +4,7 @@ import React, {
   useEffect,
   createRef,
   memo,
-  useMemo,
-  useCallback
+  useMemo
 } from "react";
 import {
   Menu,
@@ -24,7 +23,6 @@ import {
   Checkbox,
   InputNumber,
   Button,
-  Tabs,
   Carousel,
   Popover
 } from "antd";

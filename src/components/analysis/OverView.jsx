@@ -37,7 +37,7 @@ export const direct_obj = {
   SC: { url: "/scbrowser" },
   MG: { url: "/metagenomeProcess/overview", type: "metagenome" },
   MI: { url: "/untargetedProcess/overview", type: "untargeted" },
-  MT: { url: "/metagenomeProcess/overview", type: "metagenome" }
+  MT: { url: "/metagenomeProcess/overview", type: "macrotrans" }
 };
 
 const direct_arr = ["MD", "TR", "BS"];

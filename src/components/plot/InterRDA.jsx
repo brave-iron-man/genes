@@ -471,12 +471,24 @@ export default class InterRDA extends Component {
 
   // 更新
   updateFn = () => {
-    const { project_id } = this.state;
+    const {
+      project_id,
+      confidence_ellipse,
+      stand_species,
+      scale_scores,
+      sort_species,
+    } = this.state;
     if (!project_id) return;
 
     handleFetchPut(cloudApi.InterRDA, {
       project_id,
-      plot_param: assignChartParams(chartFields, this.state),
+      plot_param: {
+        ...assignChartParams(chartFields, this.state),
+        confidence_ellipse,
+        stand_species,
+        scale_scores,
+        sort_species,
+      },
     })
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -496,6 +508,8 @@ export default class InterRDA extends Component {
     handleFetchGet(`${cloudApi.InterRDA}${pathname}`)
       .then(({ data }) => {
         if (data.code === 2000) {
+          let tab = id ? 1 : 0;
+          let submitState = id ? 1 : 0;
           const dataTable = columnsData(data.data_file);
           const factorTable = columnsData(data.factor_file);
           const groupTable = columnsData(data.group_file);
@@ -505,8 +519,9 @@ export default class InterRDA extends Component {
               ...this.getState(data.param_data),
               ...this.speciesFactor(data.plot_data.plots),
 
-              tab: 1,
-              submitState: 1,
+              tab,
+              submitState,
+
               project_id: id,
               plot_data: data.plot_data,
 
@@ -961,6 +976,7 @@ export default class InterRDA extends Component {
               </div>
               <SelectComponent
                 labelName="椭圆置信度"
+                disabled={!!project_id}
                 value={confidence_ellipse}
                 selectArr={confidenceEllipse}
                 selectChange={(value) =>
@@ -981,6 +997,7 @@ export default class InterRDA extends Component {
                 labelName="数据标准化"
                 value={stand_species}
                 selectArr={standSpecies}
+                disabled={!!project_id}
                 selectChange={(value) =>
                   this.dataChange(value, 'stand_species')
                 }
@@ -999,6 +1016,7 @@ export default class InterRDA extends Component {
                 labelName="得分缩放"
                 value={scale_scores}
                 selectArr={scaleScores}
+                disabled={!!project_id}
                 selectChange={(value) => this.dataChange(value, 'scale_scores')}
                 selectStyle={{
                   width: 210,
@@ -1015,6 +1033,7 @@ export default class InterRDA extends Component {
                 labelName="排序方法"
                 value={sort_species}
                 selectArr={sortSpecies}
+                disabled={!!project_id}
                 selectChange={(value) => this.dataChange(value, 'sort_species')}
                 selectStyle={{
                   width: 210,

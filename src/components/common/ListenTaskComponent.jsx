@@ -106,7 +106,7 @@ class ListenTaskComponent extends Component {
 
   // 定时任务
   setIntervalTask = () => {
-    new Promise((resolve, reject) => {
+    new Promise(resolve => {
       resolve();
     }).then(() => {
       clearTimeout(this.timer);

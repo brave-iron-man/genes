@@ -48,7 +48,6 @@ export default class EditProjectName extends Component {
         <InputComponent
           value={value}
           labelName="原项目名称"
-          // inputChange={this.inputChange}
           disabled={originDisabled}
         />
         <InputComponent
