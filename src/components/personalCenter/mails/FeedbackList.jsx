@@ -100,13 +100,11 @@ export default class Mail extends Component {
     feedback = this.state.admin ? api.admin_feedback : api.mess_list;
     handleFetchPost(feedback, {
       page: page
-    })
-      .then(res => {
-        if (res.data.code === 2000) {
-          this.dataFn(res.data);
-        }
-      })
-      .catch(err => {});
+    }).then(res => {
+      if (res.data.code === 2000) {
+        this.dataFn(res.data);
+      }
+    });
   };
   // 删除反馈
   delete = () => {
@@ -154,8 +152,6 @@ export default class Mail extends Component {
     });
   };
 
-  // 表格change
-  tableChange = (pagination, filters, sorter) => {};
   // 判断是否显示回复按钮
   isReply = status => {
     let bool;

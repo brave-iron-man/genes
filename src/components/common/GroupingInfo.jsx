@@ -1,5 +1,5 @@
 import React, { Component, Fragment } from "react";
-import { Icon, Radio, Checkbox, Input, message } from "antd";
+import { Icon, Radio, Input, message } from "antd";
 import { sort, sampleRe } from "../../utils/utils";
 import "../../style/groupingInfo";
 
@@ -21,8 +21,6 @@ export default class GroupingInfo extends Component {
     ],
     sampleArr: [],
     sampleArrAll: [[]]
-    // sampleArr: ["M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8"], // 原始样品
-    // sampleArrAll: [["M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8"]] // 所有样品
   };
   async componentDidMount() {
     this.dataFn();
@@ -324,7 +322,6 @@ export default class GroupingInfo extends Component {
         className={`grouping-info-container${
           this.props.visible ? " show" : " hide"
         }`}
-        // onClick={() => this.props.groupingFn(false)}
       >
         <div className="grouping-info">
           {/* 头部 */}
@@ -430,7 +427,6 @@ export default class GroupingInfo extends Component {
                                 value={"radio" + index + "radio" + key}
                                 index={key}
                               >
-                                {/* <span className="gisl-content-radio-txt">Group1</span> */}
                                 <Input
                                   value={val}
                                   onChange={e => this.inputChange(e, key)}
@@ -483,9 +479,6 @@ export default class GroupingInfo extends Component {
                   </div>
                 </div>
                 <div className="gisa-right-content">
-                  {/* <Checkbox className="gisar-content-checkbox">
-                    <span className="gisar-content-checkbox-txt">全选</span>
-                  </Checkbox> */}
                   {this.state.sampleArrAll.map((item, index) => (
                     <div
                       key={"sampleGrouping" + index}

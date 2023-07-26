@@ -141,11 +141,8 @@ export default class AddNotes extends Component {
   };
   // 获取列别
   getFile = path => {
-    const { product_class, project_id } = this.props;
+    const { project_id } = this.props;
     let url = api.trans_file;
-    // product_class === "微生物群落多样性组成谱分析"
-    //   ? api.file_info
-    //   : api.trans_file;
     this.setState({
       loading: true
     });
@@ -213,7 +210,6 @@ export default class AddNotes extends Component {
       <Modal
         title="选择文件"
         visible={true}
-        // visible={this.props.visible}
         onOk={() => {
           if (!this.state.path) return;
           this.props.hideModal({
@@ -245,16 +241,7 @@ export default class AddNotes extends Component {
             </Breadcrumb.Item>
           ))}
         </Breadcrumb>
-        {/* <span>
-          <span>
-            合同编号：
-            <span style={{ color: "#1d6af2" }}>{this.props.contract_id}</span>
-          </span>
-          <span style={{ marginLeft: 5 }}>
-            开题单号：
-            <span style={{ color: "#1d6af2" }}>{this.props.iproject_id}</span>
-          </span>
-        </span> */}
+
         <div
           style={{
             display: "flex",

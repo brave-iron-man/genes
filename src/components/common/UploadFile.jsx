@@ -64,7 +64,7 @@ export default class uploadFile extends Component {
     return parseInt((load / total) * 100) + "%";
   };
   //上传文件名接口
-  uploadApi = (file, index) => {
+  uploadApi = file => {
     axios.defaults.headers.common["Authorization"] =
       "Bearer " + storageFn("token");
     axios.defaults.baseURL =

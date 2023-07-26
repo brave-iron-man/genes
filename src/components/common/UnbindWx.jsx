@@ -76,22 +76,20 @@ export default class extends Component {
     }
     handleFetchPostJson(api.unbind_wx, {
       mess_code: inputValue
-    })
-      .then(({ data }) => {
-        if (data.code === 2000) {
-          message.success("解绑成功！");
-          this.setState({
-            visible: false
-          });
-          reloadTimer = setTimeout(() => {
-            clearTimeout(reloadTimer);
-            location.reload();
-          }, 500);
-        } else {
-          message.error(data.message);
-        }
-      })
-      .catch(err => {});
+    }).then(({ data }) => {
+      if (data.code === 2000) {
+        message.success("解绑成功！");
+        this.setState({
+          visible: false
+        });
+        reloadTimer = setTimeout(() => {
+          clearTimeout(reloadTimer);
+          location.reload();
+        }, 500);
+      } else {
+        message.error(data.message);
+      }
+    });
   };
 
   render() {

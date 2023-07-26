@@ -35,7 +35,8 @@ const contractId = [
   "BSDEMO20220",
   "SCBDEMO20220",
   "MGDEMO20220",
-  "MIDEMO20230"
+  "MIDEMO20230",
+  "MTDEMO20230"
 ];
 
 const shareColor = {
@@ -547,7 +548,7 @@ export default class AnalyseProject extends Component {
   };
 
   editName = (type, value) => {
-    const { tab, nameType, name_project_id } = this.state;
+    const { nameType, name_project_id } = this.state;
     if (type === "cancel") {
       this.setState({
         nameVisisble: false

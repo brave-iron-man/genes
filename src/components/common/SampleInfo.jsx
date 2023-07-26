@@ -361,23 +361,21 @@ class SampleInfo extends Component {
       headers: { Authorization: "Bearer " + storageFn("token") },
       data: forData,
       url: baseUrlJson[process.env.NODE_ENV] + api.upload_seqtsv
-    })
-      .then(res => {
-        if (res.data.code === 2000) {
-          this.setState({
-            dataSource: [...data(res.data.res_list)]
-          });
-          message.success("上传成功！");
-        } else {
-          message.error(res.data.message);
-        }
-      })
-      .catch(err => {});
+    }).then(res => {
+      if (res.data.code === 2000) {
+        this.setState({
+          dataSource: [...data(res.data.res_list)]
+        });
+        message.success("上传成功！");
+      } else {
+        message.error(res.data.message);
+      }
+    });
   };
   render() {
     // 显示checkbox
     const rowSelection = {
-      onChange: (selectedRowKeys, selectedRows) => {
+      onChange: selectedRowKeys => {
         this.setState({
           selectKey: selectedRowKeys
         });
@@ -389,7 +387,6 @@ class SampleInfo extends Component {
       body: {
         row: EditableFormRow,
         cell: this.tdFn
-        // cell: EditableCell
       }
     };
     const columns = this.columns.map((col, index) => {
@@ -421,18 +418,7 @@ class SampleInfo extends Component {
           return false;
         }
       },
-      onError(err) {},
-      customRequest: ({
-        action,
-        data,
-        file,
-        filename,
-        headers,
-        onError,
-        onProgress,
-        onSuccess,
-        withCredentials
-      }) => {
+      customRequest: ({ data, file, onError }) => {
         const formData = new FormData();
         formData.append("seq_tsv_file", file);
         formData.append("seq_data_path", this.props.path);
@@ -465,11 +451,6 @@ class SampleInfo extends Component {
             <div className="si-c-header-txt">样品对应信息表</div>
             <div className="si-c-header-icon">
               <Upload
-                // accept=".tsv"
-                // showUploadList={false}
-                // action="https://www.mocky.io/v2/5cc8019d300000980a055e76"
-                // beforeUpload={this.beforeUpload}
-                // onChange={this.onChange}
                 {...uploadProps}
                 disabled={this.state.count ? false : true}
                 className={`${this.state.count ? "cursor" : ""}`}

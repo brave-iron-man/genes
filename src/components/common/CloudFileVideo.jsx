@@ -38,7 +38,7 @@ class CloudFile extends Component {
   //处理data数据
   dataFn = data => {
     let dataArr = [];
-    data.forEach((val, index) => {
+    data.forEach(val => {
       dataArr.push({
         key: val.path,
         fname: (

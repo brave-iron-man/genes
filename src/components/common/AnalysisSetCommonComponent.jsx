@@ -58,7 +58,6 @@ const GroupScheme = props => {
                     }}
                     style={{
                       cursor: "pointer",
-                      // color: "#ccc"
                       color: index === planArr.length - 1 ? "#ccc" : "#53a9ff"
                     }}
                   />
