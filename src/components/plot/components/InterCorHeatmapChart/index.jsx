@@ -5,7 +5,7 @@ import style from "./index.module.less";
 const ChartImg = (props) => {
   const { chartParam, chartSize } = props;
   const {
-    chart_data,
+    chart_data = [],
     width_rate,
     height_rate,
     color_list,

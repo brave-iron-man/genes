@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import { message, Collapse } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
@@ -36,6 +36,7 @@ import {
   getOldMethod,
   getCategoryMethod,
 } from "../../utils/tableMethods";
+import { cloudPlotMsgSuccess } from "../../utils/utils";
 import {
   handleFetchPostJson,
   handleFetchGet,
@@ -97,27 +98,19 @@ const RightComponent = (props) => {
     args,
     projectId,
   } = props;
-  const cacheContent = getItem("InterCorHeatmap");
   const [tab, setTab] = useState(0);
   const [activeKey, setActiveKey] = useState([]);
-  const [loadingData, setLoadingData] = useState(() => {
-    const data = {
-      submitState: 0,
-    };
-    return cacheContent ? cacheContent.loadingData : data;
+  const [loadingData, setLoadingData] = useState({
+    submitState: 0,
   });
   const [colorValue, setColorValue] = useState({
     key: "",
     value: "#000",
   });
   // 提示
-  const [chartOpen, setChartOpen] = useState(() => {
-    return cacheContent ? cacheContent.chartOpen : false;
-  });
+  const [chartOpen, setChartOpen] = useState(false);
   // 禁止打开
-  const [panelState, setPanelState] = useState(() => {
-    return cacheContent ? cacheContent.panelState : true;
-  });
+  const [panelState, setPanelState] = useState(true);
   const [modalVisible, setModalVisible] = useState(false);
   const [resetColor, setResetColor] = useState(true);
   const [old_obj1, setOld_obj1] = useState({});
@@ -134,18 +127,29 @@ const RightComponent = (props) => {
   // 图表调整设置
   const chartParamChange = (value, key) => {
     const param = {
-      ...chartParam,
-      [key]: value,
-      projectId: projectId,
+      plot_param: {
+        ...chartParam,
+        ...fetchData,
+        [key]: value,
+      },
+      project_id: projectId,
     };
+
     if (key === "chart_color") {
       setResetColor(true);
     }
-    saveCache(param, loadingData, chartOpen, panelState, tab);
+
     if (projectId) {
       updateImg(param);
     }
-    setChartParam(param);
+
+    const colorList =
+      key === "chart_color" ? heatMapColor[value] : chartParam.color_list;
+    setChartParam({
+      ...chartParam,
+      color_list: colorList,
+      [key]: value,
+    });
   };
 
   // 图表数据设置
@@ -154,13 +158,20 @@ const RightComponent = (props) => {
       ...tableParam,
       [key]: value,
     };
+    if (!projectId) {
+      setLoadingData({
+        submitState: 0,
+      });
+    }
     setTableParam(param);
   };
 
   // 更新绘图
   const updateImg = (param) => {
     handleFetchPut(cloudApi.InterCorHeatmap, param)
-      .then(({ data }) => {})
+      // .then(({ data }) => {
+      //   console.log("put", data);
+      // })
       .catch((err) => {
         console.log(err);
       });
@@ -192,22 +203,21 @@ const RightComponent = (props) => {
         r_m: tableParam.r_m,
         num_taxa: tableParam.num_taxa,
         rm_sp: tableParam.rm_sp,
+        ...chartParam,
       },
     })
       .then(({ data }) => {
         if (data.code === 2000) {
-          message.success("提交绘图成功！");
+          cloudPlotMsgSuccess(data.project_id);
           const loading = {
             ...loadingData,
             submitState: 1,
           };
           setLoadingData(loading);
-          saveCache(chartParam, loading, true, false, 1);
         }
       })
       .catch((err) => {
         message.error("提交绘图失败！");
-        console.log(err);
       });
   };
 
@@ -235,20 +245,6 @@ const RightComponent = (props) => {
     colorSelect(chartParam, "main_title_color", ".main_title_color");
   };
 
-  // session缓存
-  const saveCache = (chart_param, loadingData, chartOpen, panelState, tab) => {
-    const cacheContent = {
-      chartParam: chart_param,
-      tableParam: tableParam,
-      fetchData: fetchData,
-      loadingData: loadingData,
-      chartOpen: chartOpen,
-      panelState: panelState,
-      tab: tab,
-    };
-    setItem("InterCorHeatmap", cacheContent);
-  };
-
   // 打开颜色编辑
   const showModal = () => {
     setResetColor(false);
@@ -264,11 +260,18 @@ const RightComponent = (props) => {
   const handleOk = (colorValue) => {
     const list = colorValue.category_color.map((item) => item.color);
     const param = {
+      plot_param: {
+        ...chartParam,
+        ...fetchData,
+        color_list: list,
+      },
+      project_id: projectId,
+    };
+    updateImg(param);
+    setChartParam({
       ...chartParam,
       color_list: list,
-    };
-    saveCache(param, loadingData, chartOpen, panelState, tab);
-    setChartParam(param);
+    });
     setOld_obj1(colorValue);
     setModalVisible(false);
   };
@@ -357,6 +360,7 @@ const RightComponent = (props) => {
             titleStyle: {
               fontSize: "14px",
             },
+            disabled: !projectId ? false : true,
             param: tableParam,
             name: "cor_method",
             formValueChange: tableParamChange,
@@ -374,6 +378,7 @@ const RightComponent = (props) => {
             titleStyle: {
               fontSize: "14px",
             },
+            disabled: !projectId ? false : true,
             param: tableParam,
             name: "p_m",
             formValueChange: tableParamChange,
@@ -391,6 +396,7 @@ const RightComponent = (props) => {
             titleStyle: {
               fontSize: "14px",
             },
+            disabled: !projectId ? false : true,
             name: "r_m",
             param: tableParam,
             element_name: "R值筛选",
@@ -411,6 +417,7 @@ const RightComponent = (props) => {
             titleStyle: {
               fontSize: "14px",
             },
+            disabled: !projectId ? false : true,
             name: "num_taxa",
             param: tableParam,
             element_name: "物种数目",
@@ -426,6 +433,7 @@ const RightComponent = (props) => {
             titleStyle: {
               fontSize: "14px",
             },
+            disabled: !projectId ? false : true,
             param: tableParam,
             name: "rm_sp",
             element_name: "未鉴定物种",
@@ -796,67 +804,67 @@ const RightComponent = (props) => {
   );
 };
 
+const init_param = {
+  width_rate: 1,
+  height_rate: 1,
+  // 绘图数据
+  chart_data: [],
+  // 颜色
+  chart_color: "eighth_color",
+  // 颜色值
+  color_list: heatMapColor.eighth_color,
+  // 图形样式
+  chart_shape: "color",
+  // 显示星标
+  show_star: true,
+  // 星标水平
+  sig_level: 0.01,
+  // 星标大小
+  star_size: 4,
+  // 星标颜色
+  star_color: "#000",
+  main_title: "",
+  main_title_color: "#000",
+  main_title_size: 12,
+  main_title_font: "Arial",
+  // x轴标题
+  x_title: "",
+  // x轴标题颜色
+  x_title_color: "#000",
+  // x轴标题字号
+  x_title_size: 12,
+  // x轴标题字体
+  x_title_font: "Arial",
+  // x轴标签颜色
+  x_text_color: "#000",
+  // 字号
+  x_text_size: 12,
+  // 字体
+  x_text_font: "Arial",
+  // y轴标题
+  y_title: "",
+  // y轴标题颜色
+  y_title_color: "#000",
+  // y轴标题字号
+  y_title_size: 12,
+  // y轴标题字体
+  y_title_font: "Arial",
+  // y轴标签颜色
+  y_text_color: "#000",
+  // 字号
+  y_text_size: 12,
+  // 字体
+  y_text_font: "Arial",
+  legend_font: "Arial",
+  legend_size: 12,
+};
+
 const InterCorHeatmap = (props) => {
-  const num = useRef(0);
   const cacheContent = getItem("InterCorHeatmap");
   const { args, location } = props;
   // 图表调整参数
   const [chartParam, setChartParam] = useState(() => {
-    const param = {
-      width_rate: 1,
-      height_rate: 1,
-      // 绘图数据
-      chart_data: [],
-      // 颜色
-      chart_color: "eighth_color",
-      // 颜色值
-      color_list: heatMapColor.eighth_color,
-      // 图形样式
-      chart_shape: "color",
-      // 显示星标
-      show_star: true,
-      // 星标水平
-      sig_level: 0.01,
-      // 星标大小
-      star_size: 4,
-      // 星标颜色
-      star_color: "#000",
-      main_title: "",
-      main_title_color: "#000",
-      main_title_size: 12,
-      main_title_font: "Arial",
-      // x轴标题
-      x_title: "",
-      // x轴标题颜色
-      x_title_color: "#000",
-      // x轴标题字号
-      x_title_size: 12,
-      // x轴标题字体
-      x_title_font: "Arial",
-      // x轴标签颜色
-      x_text_color: "#000",
-      // 字号
-      x_text_size: 12,
-      // 字体
-      x_text_font: "Arial",
-      // y轴标题
-      y_title: "",
-      // y轴标题颜色
-      y_title_color: "#000",
-      // y轴标题字号
-      y_title_size: 12,
-      // y轴标题字体
-      y_title_font: "Arial",
-      // y轴标签颜色
-      y_text_color: "#000",
-      // 字号
-      y_text_size: 12,
-      // 字体
-      y_text_font: "Arial",
-      legend_font: "Arial",
-      legend_size: 12,
-    };
-    return cacheContent ? cacheContent.chartParam : param;
+    return cacheContent ? cacheContent.chartParam : init_param;
   });
 
   // 图表数据参数
@@ -889,7 +897,10 @@ const InterCorHeatmap = (props) => {
     return cacheContent ? cacheContent.fetchData : param;
   });
 
-  const [projectId, setProjectId] = useState("");
+  const [projectId, setProjectId] = useState(() => {
+    return cacheContent ? cacheContent.projectId || "" : "";
+  });
+
   const [chartSize, setChartSize] = useState({
     chartWidth: "",
     chartHeight: "",
@@ -934,10 +945,12 @@ const InterCorHeatmap = (props) => {
     handleFetchGet(url)
       .then((res) => {
         if (res.data.code === 2000) {
-          const { data_file, factor_file, plot_data } = res.data;
+          console.log("get", res.data);
+          const { data_file, factor_file, plot_data, param_data, project_id } =
+            res.data;
           const table = dataReorganization(data_file.show_data);
           const table2 = dataReorganization(factor_file.show_data);
-          setFetchData({
+          const fetch_data = {
             ...fetchData,
             plot_file_path: data_file.path,
             plot_file_path2: factor_file.path,
@@ -946,10 +959,42 @@ const InterCorHeatmap = (props) => {
             data2: table2.data,
             columns2: table2.columns,
             result_zip: plot_data.result_zip,
-          });
+          };
+          setFetchData(fetch_data);
+
+          const chart_param = id
+            ? {}
+            : cacheContent
+            ? cacheContent.chartParam
+            : init_param;
+
           setChartParam({
-            ...chartParam,
+            ...chart_param,
+            ...param_data,
             chart_data: plot_data.plots,
+          });
+
+          const cacheContent = {
+            chartParam: {
+              ...chart_param,
+              ...param_data,
+              chart_data: plot_data.plots,
+            },
+            tableParam: param_data
+              ? {
+                  cor_method: param_data.cor_method,
+                  p_m: param_data.p_m,
+                  r_m: param_data.r_m,
+                  num_taxa: param_data.num_taxa,
+                  rm_sp: param_data.rm_sp,
+                }
+              : tableParam,
+            fetchData: fetch_data,
+            projectId: project_id,
+          };
+
+          window.addEventListener("beforeunload", () => {
+            setItem("InterCorHeatmap", cacheContent);
           });
         }
       })
@@ -986,16 +1031,6 @@ const InterCorHeatmap = (props) => {
       window.removeEventListener("resize", getCurrentSize);
     };
   }, []);
-
-  useEffect(() => {
-    if (num.current !== 0) {
-      setChartParam({
-        ...chartParam,
-        color_list: heatMapColor[chartParam.chart_color],
-      });
-    }
-    num.current += 1;
-  }, [chartParam.chart_color]);
 
   useEffect(() => {
     if (location.state && location.state.project_id) {
