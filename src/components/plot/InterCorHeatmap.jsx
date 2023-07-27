@@ -126,11 +126,14 @@ const RightComponent = (props) => {
 
   // 图表调整设置
   const chartParamChange = (value, key) => {
+    const colorList =
+      key === "chart_color" ? heatMapColor[value] : chartParam.color_list;
     const param = {
       plot_param: {
         ...chartParam,
         ...fetchData,
         [key]: value,
+        color_list: colorList,
       },
       project_id: projectId,
     };
@@ -143,8 +146,6 @@ const RightComponent = (props) => {
       updateImg(param);
     }
 
-    const colorList =
-      key === "chart_color" ? heatMapColor[value] : chartParam.color_list;
     setChartParam({
       ...chartParam,
       color_list: colorList,
@@ -184,6 +185,7 @@ const RightComponent = (props) => {
       getFetchData();
     } else {
       setFetchData({
+        ...fetchData,
         submitState: 0,
         [`data${number}`]: obj.data,
         [`columns${number}`]: obj.columns,
@@ -810,9 +812,9 @@ const init_param = {
   // 绘图数据
   chart_data: [],
   // 颜色
-  chart_color: "eighth_color",
+  chart_color: "third_color",
   // 颜色值
-  color_list: heatMapColor.eighth_color,
+  color_list: heatMapColor.third_color,
   // 图形样式
   chart_shape: "color",
   // 显示星标
