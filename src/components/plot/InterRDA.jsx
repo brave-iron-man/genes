@@ -252,7 +252,7 @@ const getChartParams = (keys = [], states = {}) => {
 const assignChartParams = (keys = [], states = {}) => {
   let obj = getChartParams(keys, states);
   return {
-    ...Object.assign(...Object.values(obj)),
+    ...Object.assign({}, ...Object.values(obj)),
   };
 };
 
@@ -560,14 +560,14 @@ export default class InterRDA extends Component {
       ...other
     } = data;
 
-    for (let key in other) {
-      let value = other[key];
-      for (let name in states) {
-        if (states[name].hasOwnProperty(key)) {
-          states[name][key] = value;
-        }
-      }
-    }
+    // for (let key in other) {
+    //   let value = other[key];
+    //   for (let name in states) {
+    //     if (states[name].hasOwnProperty(key)) {
+    //       states[name][key] = value;
+    //     }
+    //   }
+    // }
 
     return {
       confidence_ellipse,
