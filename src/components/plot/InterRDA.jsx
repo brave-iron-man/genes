@@ -340,7 +340,7 @@ export default class InterRDA extends Component {
       y_text_color: '#000000',
     },
     legendSet: {
-      legend_title: '',
+      legend_title: 'Group',
       legend_title_font: 'Arial',
       legend_title_size: 14,
       legend_title_color: '#000000',
