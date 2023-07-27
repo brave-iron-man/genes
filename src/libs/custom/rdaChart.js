@@ -247,7 +247,7 @@ const rdaChart = (options = {}) => {
     main_title_font = 'Arial',
     main_title_size = 14,
 
-    pvalue_title = 'Permutation Test P-value：',
+    pvalue_title = 'Permutation Test P-value: ',
     pvalue_title_color = '#000',
     pvalue_title_font = 'Arial',
     pvalue_title_size = 14,
