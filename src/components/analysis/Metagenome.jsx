@@ -108,7 +108,7 @@ class Metagenome extends Component {
       message.warning("请先登录！");
       return;
     }
-    this.analysisDemo(type);
+    this.analysisDemo(type, id);
   };
 
   // 获取转录组示例接口
