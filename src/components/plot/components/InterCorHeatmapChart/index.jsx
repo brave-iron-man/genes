@@ -466,7 +466,7 @@ const ChartImg = (props) => {
           }
 
           if (sig_level === 0.01) {
-            if (item.pvalue >= 0.001 && item.pvalue < 0.01) {
+            if (item.pvalue < 0.01) {
               return "**";
             }
             if (item.pvalue >= 0.01 && item.pvalue < 0.05) {
@@ -475,7 +475,7 @@ const ChartImg = (props) => {
           }
 
           if (sig_level === 0.05) {
-            if (item.pvalue >= 0.01 && item.pvalue < 0.05) {
+            if (item.pvalue < 0.05) {
               return "*";
             }
           }
