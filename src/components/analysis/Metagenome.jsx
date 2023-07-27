@@ -103,7 +103,7 @@ class Metagenome extends Component {
     );
   };
   // 获取案例
-  getCase = type => {
+  getCase = (type, id) => {
     if (!storageFn("token")) {
       message.warning("请先登录！");
       return;
@@ -112,20 +112,29 @@ class Metagenome extends Component {
   };
 
   // 获取转录组示例接口
-  analysisDemo = type => {
+  analysisDemo = (type, id) => {
     this.setState({
       visible: true
     });
-    handleFetchGet(`index/metagenome/${type ? "mt_demo" : "mg_demo"}/`)
+    handleFetchGet(
+      type == "MT" ? `manager/demo/${id}` : "index/metagenome/mg_demo/"
+    )
       .then(res => {
         if (res.data.code === 2000 && this.state.visible) {
           this.setState({
             visible: false
           });
-          window.open(
-            `${direct_obj[type].url}?project_id=${res.data.project_id}&type=${direct_obj[type].type}`,
-            "_blank"
-          );
+          if (type == "MT") {
+            window.open(
+              `${direct_obj[type].url}?project_id=${res.data.payload.data.project_id}&type=${direct_obj[type].type}`,
+              "_blank"
+            );
+          } else {
+            window.open(
+              `${direct_obj[type].url}?project_id=${res.data.project_id}&type=${direct_obj[type].type}`,
+              "_blank"
+            );
+          }
         } else {
           message.error(res.data.message);
         }
@@ -197,7 +206,9 @@ class Metagenome extends Component {
               </div>
               <div style={{ display: "flex" }}>
                 <div
-                  onClick={() => this.getCase(this.props.type)}
+                  onClick={() =>
+                    this.getCase(this.props.type, this.state.analysis.id)
+                  }
                   className="das-ul-li4-btn1 linear-gradient-btn-hover"
                 >
                   获取示例

@@ -25,7 +25,7 @@ const api_obj = {
   SC: api.scb,
   MG: "index/metagenome/mg_demo/",
   MI: "index/untargeted/untargeted_demo",
-  MT: "index/metagenome/mt_demo/"
+  MT: "manager/demo/"
 };
 export const direct_obj = {
   MD: { url: "/analysisProcess/projectOverview", type: "inner" },
@@ -81,7 +81,7 @@ class OverView extends Component {
     );
   };
 
-  toDirect = value => {
+  toDirect = (value, id) => {
     if (!getLocalStorage("token")) {
       message.warning("请先登录！");
       return;
@@ -95,7 +95,7 @@ class OverView extends Component {
     this.setState({
       visible: true
     });
-    handleFetchGet(api_obj[type])
+    handleFetchGet(type == "MT" ? api_obj[type] + id : api_obj[type])
       .then(res => {
         if (res.data.code === 2000) {
           if (type == "MI") {
@@ -121,14 +121,29 @@ class OverView extends Component {
                   visible: false
                 },
                 () => {
-                  window.open(
-                    `${direct_obj[type].url}?project_id=${res.data.project_id}${
-                      direct_obj[type].type !== undefined
-                        ? `&type=${direct_obj[type].type}`
-                        : ""
-                    }`,
-                    "_blank"
-                  );
+                  if (type == "MT") {
+                    window.open(
+                      `${direct_obj[type].url}?project_id=${
+                        res.data.payload.data.project_id
+                      }${
+                        direct_obj[type].type !== undefined
+                          ? `&type=${direct_obj[type].type}`
+                          : ""
+                      }`,
+                      "_blank"
+                    );
+                  } else {
+                    window.open(
+                      `${direct_obj[type].url}?project_id=${
+                        res.data.project_id
+                      }${
+                        direct_obj[type].type !== undefined
+                          ? `&type=${direct_obj[type].type}`
+                          : ""
+                      }`,
+                      "_blank"
+                    );
+                  }
                 }
               );
             }
@@ -181,7 +196,7 @@ class OverView extends Component {
                 <div className="button-container">
                   <div
                     className="linear-gradient-btn-hover"
-                    onClick={() => this.toDirect(item.app_name)}
+                    onClick={() => this.toDirect(item.app_name, item.id)}
                   >
                     立即体验
                   </div>
