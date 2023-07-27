@@ -1,8 +1,8 @@
 import axios from "axios";
 import settle from "axios/lib/core/settle";
 import { storageFn, storageDel } from "../utils/utils";
+import apiConfig from "./config";
 import { history } from "../App";
-
 const querystring = require("querystring");
 const REQUEST_HEADERS = {};
 let baseURL = "";
@@ -28,7 +28,7 @@ const instance = axios.create({
   headers: REQUEST_HEADERS
 });
 const cacheMap = new Map();
-const wrapperAdapter = (adapter) => (config) => {
+const wrapperAdapter = adapter => config => {
   const cache = config.cache || false;
   if (cache && cacheMap.has(config.url)) {
     return new Promise((resolve, reject) => {
@@ -38,9 +38,26 @@ const wrapperAdapter = (adapter) => (config) => {
   return adapter(config);
 };
 
+const isV2 = url => {
+  let arr = [];
+  apiConfig.forEach(item => {
+    if (url.search(item) !== -1) {
+      arr.push(true);
+    }
+  });
+  if (arr.indexOf(true) >= 0) {
+    return true;
+  } else {
+    return false;
+  }
+};
+
 // 请求拦截
 instance.interceptors.request.use(
-  (config) => {
+  config => {
+    if (isV2(config.url)) {
+      config.baseURL = config.baseURL.replace(/v1/g, "v2");
+    }
     config.params = { ...config.params };
     config.headers["Authorization"] = storageFn("token")
       ? "Bearer " + storageFn("token")
@@ -53,14 +70,14 @@ instance.interceptors.request.use(
     config.adapter = wrapperAdapter(config.adapter); // 包装请求处理方法在请求之前查看缓存
     return config;
   },
-  (error) => {
+  error => {
     Promise.reject(error);
   }
 );
 
 // 响应拦截
 instance.interceptors.response.use(
-  (response) => {
+  response => {
     if (response.config.cache) {
       const cacheKey = response.config.url; // 使用缓存 根据请求地址 忽略参数
       cacheMap.set(cacheKey, response);
@@ -76,7 +93,7 @@ instance.interceptors.response.use(
     }
     return response;
   },
-  (error) => {
+  error => {
     // token失效
     if (error.response) {
       if (
