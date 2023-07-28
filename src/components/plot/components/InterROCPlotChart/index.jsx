@@ -4,13 +4,7 @@ import * as d3 from "d3";
 const RocChart = (props) => {
   const svgRef = useRef();
   const initRef = useRef(0);
-  const {
-    chartParam,
-    themeParam,
-    xaxisParam,
-    yaxisParam,
-    chartData = [],
-  } = props;
+  const { chartParam } = props;
 
   const {
     width,
@@ -20,12 +14,11 @@ const RocChart = (props) => {
     gridLine,
     color_list,
     width_rate,
-  } = chartParam;
-
-  const { main_title, main_title_color, main_title_size, main_title_font } =
-    themeParam;
-
-  const {
+    chartData = [],
+    main_title,
+    main_title_color,
+    main_title_size,
+    main_title_font,
     x_title,
     x_title_size,
     x_title_font,
@@ -33,9 +26,6 @@ const RocChart = (props) => {
     x_text_font,
     x_text_size,
     x_text_color,
-  } = xaxisParam;
-
-  const {
     y_title,
     y_title_size,
     y_title_font,
@@ -43,7 +33,7 @@ const RocChart = (props) => {
     y_text_font,
     y_text_size,
     y_text_color,
-  } = yaxisParam;
+  } = chartParam;
 
   const [margin, setMargin] = useState({
     top: 50,
@@ -57,7 +47,7 @@ const RocChart = (props) => {
   const WIDTH = 800;
 
   const innerWidth = useMemo(() => {
-    const val = WIDTH * width_rate * 0.01 - margin.left - margin.right;
+    const val = WIDTH * (width_rate * 0.1 + 1) - margin.left - margin.right;
     if (val > 0) {
       return val;
     }
@@ -91,7 +81,7 @@ const RocChart = (props) => {
     // 颜色比例尺
     const colorScale = d3
       .scaleOrdinal()
-      .domain(groupData.map((item) => item[0]))
+      .domain(groupData.map((item) => item.key))
       .range(color_list);
     // 重绘
     d3.select(svgRef.current).select("svg") &&
@@ -100,8 +90,8 @@ const RocChart = (props) => {
     const svg = d3
       .select(svgRef.current)
       .append("svg")
-      .attr("width", WIDTH * width_rate * 0.01)
-      .attr("height", WIDTH * width_rate * 0.01);
+      .attr("width", WIDTH * (width_rate * 0.1 + 1))
+      .attr("height", WIDTH * (width_rate * 0.1 + 1));
 
     // total group
     const group = svg
@@ -160,9 +150,9 @@ const RocChart = (props) => {
         .selectAll("path")
         .data(data)
         .join("path")
-        .attr("d", (item) => line(item[1]))
+        .attr("d", (item) => line(item.values))
         .attr("fill", "none")
-        .attr("stroke", (item) => colorScale(item[0]))
+        .attr("stroke", (item) => colorScale(item.key))
         .attr("stroke-width", strokeWidth);
 
       if (initRef.current <= 2 && data.length > 0) {
@@ -182,12 +172,12 @@ const RocChart = (props) => {
     // 图例数据
     const legendData = groupData.map((item) => {
       return {
-        type: item[0],
-        color: colorScale(item[0]),
+        type: item.key,
+        color: colorScale(item.key),
         active: false,
       };
     });
-    const showSet = new Set(groupData.map((item) => item[0]));
+    const showSet = new Set(groupData.map((item) => item.key));
     // 图例icon
     const legendGroup = group.append("g").attr("class", "legendGroup");
     legendGroup
@@ -204,16 +194,16 @@ const RocChart = (props) => {
       .attr("fill", (item) => colorScale(item.type))
       .attr("x", innerWidth + 20)
       .attr("y", (_, idx) => 20 * (idx + 1))
-      .on("click", function (event, item) {
+      .on("click", function (item) {
         item.active = !item.active;
         if (item.active) {
           d3.select(this).attr("fill", "#ddd");
           showSet.delete(item.type);
-          const selectData = groupData.filter((d) => showSet.has(d[0]));
+          const selectData = groupData.filter((d) => showSet.has(d.key));
           drawChartLine(selectData);
         } else {
           showSet.add(item.type);
-          const selectData = groupData.filter((d) => showSet.has(d[0]));
+          const selectData = groupData.filter((d) => showSet.has(d.key));
           drawChartLine(selectData);
           d3.select(this).attr("fill", colorScale(item.type));
         }
@@ -297,7 +287,7 @@ const RocChart = (props) => {
     if (Array.isArray(chartData) && chartData.length > 0) {
       drawChart();
     }
-  }, [props, margin]);
+  }, [chartParam, margin]);
 
   useEffect(() => {
     setTimeout(() => {
@@ -314,7 +304,7 @@ const RocChart = (props) => {
       if (lengedNode) {
         const lengWidth = lengedNode.getBoundingClientRect().width;
         if (lengWidth > 0) {
-          setMargin({ ...margin, right: lengWidth + 100 });
+          setMargin({ ...margin, right: lengWidth + 80 });
         }
       }
     }, 500);
@@ -334,4 +324,4 @@ const RocChart = (props) => {
   );
 };
 
-export default memo(RocChart);
+export default RocChart;

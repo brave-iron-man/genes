@@ -1,4 +1,4 @@
-import React, { Component, useState, useEffect } from "react";
+import React, { Component, useState, useEffect, useRef } from "react";
 import { message, Collapse } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
@@ -46,6 +46,7 @@ import {
 } from "../../request/request";
 import cloudApi from "../../fetch/newCloudPlot";
 import $ from "jquery";
+import InterROCPlotChart from "./components/InterROCPlotChart";
 import * as d3 from "d3";
 
 const downloadArr = [
@@ -61,18 +62,37 @@ const downloadArr = [
     type: "pdf",
     txt: "下载 PDF 文件",
   },
-  {
-    type: "table",
-    txt: "结果表格",
-  },
 ];
+
+const font_list = [
+  { name: "Arial", value: "Arial" },
+  { name: "Times New Roman", value: "Times New Roman" },
+  { name: "Calibri", value: "Calibri" },
+  { name: "verdana", value: "verdana" },
+  { name: "宋体", value: "SimSun" },
+  { name: "仿宋", value: "FangSong" },
+  { name: "楷体", value: "KaiTi" },
+  { name: "黑体", value: "SimHei" },
+];
+
+const correlation_arr = [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
 
 const RightComponent = (props) => {
   const { state, updateState, getFetchData, args } = props;
-  const { tab, plot_file_path, columns, data, submitState } = state;
+  const {
+    tab,
+    plot_file_path,
+    columns,
+    data,
+    submitState,
+    panelState,
+    chartOpen,
+    plot_param,
+  } = state;
 
   const [activeKey, setActiveKey] = useState([]);
-  // const [] = useState([]);
+
+  const stateRef = useRef(state);
 
   const tabFnChange = (value) => {
     updateState({
@@ -96,10 +116,62 @@ const RightComponent = (props) => {
       });
     }
   };
+
   // 提交绘图
   const submitImg = () => {
     console.log("提交绘图");
   };
+
+  // 颜色选择绑定
+  const colorSelect = (param, key, val) => {
+    $(val).colpick({
+      layout: "rgbhex",
+      color: param[key],
+      onSubmit: (...args) => {
+        updateState({
+          ...stateRef.current,
+          plot_param: {
+            ...stateRef.current.plot_param,
+            [key]: "#" + args[1],
+          },
+        });
+        $(val).colpickHide();
+      },
+    });
+  };
+
+  const bindColor = (param) => {
+    colorSelect(param, "main_title_color", ".main_title_color");
+    colorSelect(param, "x_title_color", ".x_title_color");
+    colorSelect(param, "x_text_color", ".x_text_color");
+    colorSelect(param, "y_title_color", ".y_title_color");
+    colorSelect(param, "y_text_color", ".y_text_color");
+  };
+
+  const plotParamChange = (value, key) => {
+    const colorList =
+      key === "chart_color" ? dispersedColorList[value] : plot_param.color_list;
+
+    const plotParam = {
+      ...plot_param,
+      color_list: colorList,
+      [key]: value,
+    };
+
+    updateState(
+      {
+        ...state,
+        plot_param: plotParam,
+      },
+      (data) => {
+        stateRef.current = data;
+      }
+    );
+  };
+
+  useEffect(() => {
+    bindColor(plot_param);
+  }, [activeKey]);
 
   return (
     <div className="plot-content-item2">
@@ -125,7 +197,241 @@ const RightComponent = (props) => {
             collapseChange: collapseChange,
             activeKey: activeKey,
           }}
-        ></CollapseContainer>
+        >
+          {PanelContainer(
+            "图表设置",
+            "chartParam",
+            panelState,
+            chartOpen,
+            <PanelList>
+              <ChartColorSelect
+                {...{
+                  param: plot_param,
+                  name: "chart_color",
+                  formValueChange: plotParamChange,
+                  selectList: dispersedIconList,
+                  // isModal: true,
+                  // modalContent: showModal,
+                }}
+              />
+              <ChartInputNumberPlot
+                {...{
+                  name: "width_rate",
+                  param: plot_param,
+                  element_name: "宽度/高度",
+                  min: 0,
+                  max: 20,
+                  step: 1,
+                  formValueChange: plotParamChange,
+                  placeholder: "取值范围[0-20]，默认值1",
+                }}
+              />
+            </PanelList>
+          )}
+          {PanelContainer(
+            "主标题设置",
+            "mainParam",
+            panelState,
+            chartOpen,
+            <PanelList>
+              <div
+                style={{
+                  marginTop: "20px",
+                  color: "#333333",
+                  fontWeight: "bold",
+                }}
+              >
+                标题设置
+              </div>
+              <ChartInputPlot
+                {...{
+                  param: plot_param,
+                  element_name: "标题",
+                  name: "main_title",
+                  formValueChange: plotParamChange,
+                }}
+              />
+              <ChartSelectPlot
+                {...{
+                  param: plot_param,
+                  name: "main_title_font",
+                  formValueChange: plotParamChange,
+                  selectArr: font_list,
+                  element_name: "字体",
+                  style: { paddingTop: 0 },
+                }}
+              />
+              <ChartSelectPlot
+                {...{
+                  param: plot_param,
+                  name: "main_title_size",
+                  formValueChange: plotParamChange,
+                  selectArr: correlation_arr,
+                  element_name: "字号",
+                }}
+              />
+              <ColorColpickComponent
+                {...{
+                  classType: "main_title_color",
+                  colpick_color: plot_param.main_title_color,
+                  isChart: true,
+                }}
+              />
+            </PanelList>
+          )}
+          {PanelContainer(
+            "X轴设置",
+            "xaxisParam",
+            panelState,
+            chartOpen,
+            <PanelList>
+              <div
+                style={{
+                  marginTop: "20px",
+                  color: "#333333",
+                  fontWeight: "bold",
+                }}
+              >
+                标题设置
+              </div>
+              <ChartInputPlot
+                {...{
+                  param: plot_param,
+                  element_name: "标题",
+                  name: "x_title",
+                  formValueChange: plotParamChange,
+                }}
+              />
+              <ChartSelectPlot
+                {...{
+                  param: plot_param,
+                  name: "x_title_font",
+                  formValueChange: plotParamChange,
+                  selectArr: font_list,
+                  element_name: "字体",
+                  style: { paddingTop: 0 },
+                }}
+              />
+              <ChartSelectPlot
+                {...{
+                  param: plot_param,
+                  name: "x_title_size",
+                  formValueChange: plotParamChange,
+                  selectArr: correlation_arr,
+                  element_name: "字号",
+                }}
+              />
+              <ColorColpickComponent
+                {...{
+                  classType: "x_title_color",
+                  colpick_color: plot_param.x_title_color,
+                  isChart: true,
+                }}
+              />
+              <div
+                style={{
+                  marginTop: "20px",
+                  color: "#333333",
+                  fontWeight: "bold",
+                }}
+              >
+                标签设置
+              </div>
+              <ChartSelectPlot
+                {...{
+                  param: plot_param,
+                  name: "x_text_size",
+                  formValueChange: plotParamChange,
+                  selectArr: correlation_arr,
+                  element_name: "字号",
+                }}
+              />
+              <ColorColpickComponent
+                {...{
+                  classType: "x_text_color",
+                  colpick_color: plot_param.x_text_color,
+                  isChart: true,
+                }}
+              />
+            </PanelList>
+          )}
+          {PanelContainer(
+            "Y轴设置",
+            "yaxisParam",
+            panelState,
+            chartOpen,
+            <PanelList>
+              <div
+                style={{
+                  marginTop: "20px",
+                  color: "#333333",
+                  fontWeight: "bold",
+                }}
+              >
+                标题设置
+              </div>
+              <ChartInputPlot
+                {...{
+                  param: plot_param,
+                  element_name: "标题",
+                  name: "y_title",
+                  formValueChange: plotParamChange,
+                }}
+              />
+              <ChartSelectPlot
+                {...{
+                  param: plot_param,
+                  name: "y_title_font",
+                  formValueChange: plotParamChange,
+                  selectArr: font_list,
+                  element_name: "字体",
+                  style: { paddingTop: 0 },
+                }}
+              />
+              <ChartSelectPlot
+                {...{
+                  param: plot_param,
+                  name: "y_title_size",
+                  formValueChange: plotParamChange,
+                  selectArr: correlation_arr,
+                  element_name: "字号",
+                }}
+              />
+              <ColorColpickComponent
+                {...{
+                  classType: "y_title_color",
+                  colpick_color: plot_param.y_title_color,
+                  isChart: true,
+                }}
+              />
+              <div
+                style={{
+                  marginTop: "20px",
+                  color: "#333333",
+                  fontWeight: "bold",
+                }}
+              >
+                标签设置
+              </div>
+              <ChartSelectPlot
+                {...{
+                  param: plot_param,
+                  name: "y_text_size",
+                  formValueChange: plotParamChange,
+                  selectArr: correlation_arr,
+                  element_name: "字号",
+                }}
+              />
+              <ColorColpickComponent
+                {...{
+                  classType: "y_text_color",
+                  colpick_color: plot_param.y_text_color,
+                  isChart: true,
+                }}
+              />
+            </PanelList>
+          )}
+        </CollapseContainer>
       </AdjustmentContainer>
     </div>
   );
@@ -141,12 +447,14 @@ class InterROCPlot extends Component {
       data: [],
       columns: [],
       plot_file_path: "",
+      panelState: false,
+      chartOpen: false,
       plot_param: {
         width: 0,
         height: 0,
         modalVisible: false,
         // 图表颜色
-        color: "NPG",
+        chart_color: "NPG",
         color_list: dispersedColorList.NPG,
         // 线条粗细
         strokeWidth: 2,
@@ -154,7 +462,7 @@ class InterROCPlot extends Component {
         guideLine: true,
         // 网格线:
         gridLine: false,
-        width_rate: 100,
+        width_rate: 1,
         // 绘制数据
         chartData: [],
         // 主标题
@@ -209,28 +517,34 @@ class InterROCPlot extends Component {
       });
   };
 
-  // 更新state --利用类组件方便进行同步操作
+  // 更新state --利用类组件局部更新和方便同步操作
   updateState = (param, callBack) => {
     this.setState(param, () => {
       if (typeof callBack === "function") {
-        callBack();
+        callBack(this.state);
       }
     });
   };
 
   // get接口调用
   getFetchData = (id) => {
-    handleFetchGet(`${cloudApi.ROCPlot}`)
+    handleFetchGet(`${cloudApi.InterROCPlot}`)
       .then((res) => {
         if (res.data.code === 2000) {
           const { data_file, plot_data } = res.data;
+          const { plot_param } = this.state;
           const table = dataReorganization(data_file.show_data);
           this.setState({
+            ...this.state,
             data: table.data,
             columns: table.columns,
-            plot_file_path: data_file.path,
+            plot_file_path: data_file.data_path,
+            plot_param: {
+              ...plot_param,
+              chartData: plot_data.plots,
+            },
           });
-          console.log(res.data);
+          console.log("get", res.data);
         }
       })
       .catch((err) => {
@@ -238,8 +552,22 @@ class InterROCPlot extends Component {
       });
   };
 
+  getCurrentSize = () => {
+    const width = d3.select("#chartBox").style("width");
+    const height = d3.select("#chartBox").style("height");
+    this.setState({
+      plot_param: {
+        ...this.state.plot_param,
+        width: `${parseInt(width) - 10}px`,
+        height: `${parseInt(height) * 0.88}px`,
+      },
+    });
+  };
+
   componentDidMount() {
+    this.getCurrentSize();
     this.getFetchData();
+    window.addEventListener("resize", this.getCurrentSize);
   }
 
   render() {
@@ -257,6 +585,8 @@ class InterROCPlot extends Component {
               downloadArr={downloadArr}
               downloadButton={this.downloadButton}
             />
+            {/* 绘图组件 */}
+            <InterROCPlotChart chartParam={this.state.plot_param} />
           </div>
           <RightComponent
             state={this.state}

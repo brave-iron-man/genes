@@ -192,6 +192,11 @@ const RightComponent = (props) => {
         [`plot_file_path${number}`]: obj.file_save_path,
       });
     }
+    if (!projectId) {
+      setLoadingData({
+        submitState: 0,
+      });
+    }
   };
 
   // 提交绘图
@@ -970,11 +975,13 @@ const InterCorHeatmap = (props) => {
             ? cacheContent.chartParam
             : init_param;
 
-          setChartParam({
+          const result = {
             ...chart_param,
             ...param_data,
             chart_data: plot_data.plots,
-          });
+          };
+
+          setChartParam(result);
 
           const cacheContent = {
             chartParam: {

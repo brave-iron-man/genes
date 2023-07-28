@@ -33,6 +33,7 @@ const ChartImg = (props) => {
     legend_font,
     legend_size,
   } = chartParam;
+
   const { chartWidth, chartHeight } = chartSize;
   const width = useMemo(() => {
     return 800 * (1 + width_rate * 0.1);
@@ -98,9 +99,6 @@ const ChartImg = (props) => {
   const yHeight = yScale.current.bandwidth();
 
   const drawChart = () => {
-    if (svgRef.current) {
-      d3.select("#interCorHeatmap").select("svg").remove();
-    }
     // svg标签
     svgRef.current = d3
       .select(wrapRef.current)
@@ -623,6 +621,9 @@ const ChartImg = (props) => {
   };
 
   useEffect(() => {
+    if (svgRef.current) {
+      d3.select("#interCorHeatmap").select("svg").remove();
+    }
     if (Array.isArray(chart_data) && chart_data.length > 0) {
       drawChart();
       drawAxisText();
@@ -646,22 +647,35 @@ const ChartImg = (props) => {
 
   return (
     <Fragment>
-      <div
-        className={style.tips}
-        id="interCorHeatmapTips"
-      >
-        <p>pvalue：{currentData.pvalue}</p>
-        <p>rvalue：{currentData.rvalue}</p>
-      </div>
-      <div
-        id="interCorHeatmap"
-        style={{
-          width: chartWidth,
-          height: chartHeight,
-          overflow: "auto",
-        }}
-        ref={wrapRef}
-      />
+      {chart_data.length > 0 && (
+        <>
+          <div
+            className={style.tips}
+            id="interCorHeatmapTips"
+          >
+            <p>pvalue：{currentData.pvalue}</p>
+            <p>rvalue：{currentData.rvalue}</p>
+          </div>
+          <div
+            id="interCorHeatmap"
+            style={{
+              width: chartWidth,
+              height: chartHeight,
+              overflow: "auto",
+            }}
+            ref={wrapRef}
+          />
+        </>
+      )}
+      {chart_data.length === 0 && (
+        <div className={style.warning}>
+          <h1>
+            At least two species are needed.
+            <br />
+            Please change the filter condition.
+          </h1>
+        </div>
+      )}
     </Fragment>
   );
 };
