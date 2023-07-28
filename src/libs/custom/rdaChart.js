@@ -165,9 +165,10 @@ const rdaChart = (options = {}) => {
   }
 
   // 拖拽事件
-  function dragChange() {
+  function dragChange(data, xFn, yFn, type) {
     let mouseX = 0;
     let mouseY = 0;
+
     return d3
       .drag()
       .on('start', function (d, i) {
@@ -177,13 +178,31 @@ const rdaChart = (options = {}) => {
       .on('drag', function (d, i) {
         let dx = d3.event.x - mouseX;
         let dy = d3.event.y - mouseY;
-        let x = Number(d3.select(this).attr('x'));
-        let y = Number(d3.select(this).attr('y'));
+        let prevX = Number(d3.select(this).attr('x'));
+        let prevY = Number(d3.select(this).attr('y'));
+        let x = prevX + dx;
+        let y = prevY + dy;
         mouseX = d3.event.x;
         mouseY = d3.event.y;
-        d3.select(this)
-          .attr('x', x + dx)
-          .attr('y', y + dy);
+
+        d3.select(this).attr('x', x).attr('y', y);
+        let label = d3.select(this).text();
+        if (type === 'scatter') {
+          for (let index = 0; index < data.length; index++) {
+            let j = data[index].data.scatter.findIndex(
+              (item) => item.label === label
+            );
+            if (j !== -1) {
+              data[index].data.scatter[j].dragX = xFn(x);
+              data[index].data.scatter[j].dragY = yFn(y);
+              return;
+            }
+          }
+        } else {
+          let index = data.findIndex((item) => item.label === label);
+          data[index].dragX = xFn(x);
+          data[index].dragY = yFn(y);
+        }
       });
 
     // d3.js-7.8.4
@@ -433,6 +452,13 @@ const rdaChart = (options = {}) => {
   const xScale = d3.scaleLinear().domain(xDomain).range([0, chartWidth]);
   // y轴值映射
   const yScale = d3.scaleLinear().domain(yDomain).range([chartHeight, 0]);
+  // x轴反向映射
+  const xReverseScale = d3.scaleLinear().domain([0, chartWidth]).range(xDomain);
+  // x轴反向映射
+  const yReverseScale = d3
+    .scaleLinear()
+    .domain([chartHeight, 0])
+    .range(yDomain);
 
   // X轴
   const xAxis = d3
@@ -953,8 +979,15 @@ const rdaChart = (options = {}) => {
       .attr('fill', scatter_label_color)
       .attr('font-size', scatter_label_size)
       .attr('font-family', scatter_label_font)
-      .attr('x', (d) => xScale(d.x))
-      .attr('y', (d) => yScale(d.y) - dot_size)
+      .attr('x', (d) => {
+        let x = d.dragX === undefined ? d.x : d.dragX;
+        return xScale(x);
+      })
+      .attr('y', (d) => {
+        let y = d.dragY === undefined ? d.y : d.dragY;
+        let offsetY = d.dragY === undefined ? dot_size : 0;
+        return yScale(y) - offsetY;
+      })
       .attr('visibility', function (d, i) {
         let index = d3.select(this.parentElement).attr('index');
         let group = data.groups[index].group;
@@ -966,7 +999,7 @@ const rdaChart = (options = {}) => {
       .on('mouseout', function (d, i) {
         d3.select(this).attr('cursor', 'default');
       })
-      .call(dragChange());
+      .call(dragChange(data.groups, xReverseScale, yReverseScale, 'scatter'));
   }
 
   const speciesData = data.species.slice(0, species_count);
@@ -1018,8 +1051,15 @@ const rdaChart = (options = {}) => {
     .enter()
     .append('text')
     .text((d) => d.label)
-    .attr('x', (d) => xScale(d.x))
-    .attr('y', (d) => yScale(d.y) + (d.y >= 0 ? -2 : 5))
+    .attr('x', (d) => {
+      let x = d.dragX === undefined ? d.x : d.dragX;
+      return xScale(x);
+    })
+    .attr('y', (d) => {
+      let y = d.dragY === undefined ? d.y : d.dragY;
+      let offsetY = d.dragY === undefined ? (d.y >= 0 ? -2 : 5) : 0;
+      return yScale(y) + offsetY;
+    })
     .attr('text-anchor', 'middle')
     .attr('fill', species_text_color)
     .attr('font-family', species_text_font)
@@ -1033,7 +1073,7 @@ const rdaChart = (options = {}) => {
     .on('mouseout', function (d, i) {
       d3.select(this).attr('cursor', 'default');
     })
-    .call(dragChange());
+    .call(dragChange(data.species, xReverseScale, yReverseScale, 'species'));
 
   const factorData = data.factors.filter(
     (item) => factors.indexOf(item.label) !== -1
@@ -1087,8 +1127,15 @@ const rdaChart = (options = {}) => {
     .enter()
     .append('text')
     .text((d) => d.label)
-    .attr('x', (d) => xScale(d.x))
-    .attr('y', (d) => yScale(d.y) + (d.y >= 0 ? -2 : 5))
+    .attr('x', (d) => {
+      let x = d.dragX === undefined ? d.x : d.dragX;
+      return xScale(x);
+    })
+    .attr('y', (d) => {
+      let y = d.dragY === undefined ? d.y : d.dragY;
+      let offsetY = d.dragY === undefined ? (d.y >= 0 ? -2 : 5) : 0;
+      return yScale(y) + offsetY;
+    })
     .attr('text-anchor', 'middle')
     .attr('fill', factor_text_color)
     .attr('font-family', factor_text_font)
@@ -1102,6 +1149,6 @@ const rdaChart = (options = {}) => {
     .on('mouseout', function (d, i) {
       d3.select(this).attr('cursor', 'default');
     })
-    .call(dragChange());
+    .call(dragChange(data.factors, xReverseScale, yReverseScale, 'factors'));
 };
 export default rdaChart;
