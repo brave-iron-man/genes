@@ -1,10 +1,7 @@
 import React, { Component } from "react";
 import { Icon, Table, Select, Modal, Tabs, Checkbox, message } from "antd";
 import PubSub from "pubsub-js";
-import {
-  handleFetchGet,
-  handleFetchPostJson
-} from "./../../../request/request";
+import { handleFetchGet } from "./../../../request/request";
 import store from "@/redux/store";
 import { history } from "./../../../App";
 import { IconFont, IconFontSymbol } from "./../IconFontComponent";
@@ -12,7 +9,6 @@ import { CorrespondGroup } from "./../AnalysisSetCommonComponent";
 import {
   SelectOwnComponent,
   InputAddonComponent,
-  SelectDelIconComponent,
   IntelligenteAlternativeScheme
 } from "./../analysisCommon/FormComponent";
 import { intelligentChapter } from "./../../../utils/utils";
@@ -140,18 +136,6 @@ class GlobalIntelligentAnalysis extends Component {
       }
     );
 
-    // this.intelligentStatePubSub = PubSub.subscribe(
-    //   "delRecordTask",
-    //   (type, data) => {
-    //     let index = this.state.dataSource.findIndex(
-    //       item => item.key === data.name
-    //     );
-    //     if (index !== -1) {
-    //       this.analysisList(this.state.recordValue);
-    //     }
-    //   }
-    // );
-
     document
       .querySelector("html")
       .addEventListener("click", this.intelligentModal);
@@ -160,7 +144,6 @@ class GlobalIntelligentAnalysis extends Component {
   componentWillUnmount() {
     clearTimeout(intelligentSubMainTimer);
     PubSub.unsubscribe(this.intelligentPubSub);
-    // PubSub.unsubscribe(this.intelligentStatePubSub);
     document
       .querySelector("html")
       .removeEventListener("click", this.intelligentModal);
@@ -246,74 +229,69 @@ class GlobalIntelligentAnalysis extends Component {
 
   // 任务列表
   analysisList = record => {
-    let { fields, order, recordValue, chapters } = this.state;
+    let { fields, order } = this.state;
     handleFetchGet(
       api.analysis_list +
         `?record=${record}&fields=${fields}&order=${sorterObj[order]}`
-    )
-      .then(({ data }) => {
-        let waitingArr = [];
-        let runningArr = [];
-        let dataSource = [];
-        if (data.code === 2000 && data.analysis_list.length) {
-          data.analysis_list.forEach((item, index) => {
-            dataSource.push({
-              key: index.toString(),
-              status: item.state,
-              chapter: intelligentChapter[item.chapter].title,
-              record: (
-                <span
-                  onClick={() => this.tableRoute(item)}
-                  className={`${
-                    item.is_delete
-                      ? " giacb-content-td"
-                      : item.rnumber && item.state === "successful"
-                      ? " giacb-content-rnumber"
-                      : item.rnumber && item.state === "failed"
-                      ? " giacb-content-failed"
-                      : stateClass[item.state]
-                  }`}
-                >
-                  {item.rnumber &&
-                  (item.state === "successful" || item.state === "failed")
-                    ? item.rnumber
-                    : stateObj[item.state]}
-                </span>
-              )
-            });
-            if (item.state === "running") {
-              runningArr.push(item);
-            } else if (item.state === "waiting" || !item.state) {
-              waitingArr.push(item);
-            }
+    ).then(({ data }) => {
+      let waitingArr = [];
+      let runningArr = [];
+      let dataSource = [];
+      if (data.code === 2000 && data.analysis_list.length) {
+        data.analysis_list.forEach((item, index) => {
+          dataSource.push({
+            key: index.toString(),
+            status: item.state,
+            chapter: intelligentChapter[item.chapter].title,
+            record: (
+              <span
+                onClick={() => this.tableRoute(item)}
+                className={`${
+                  item.is_delete
+                    ? " giacb-content-td"
+                    : item.rnumber && item.state === "successful"
+                    ? " giacb-content-rnumber"
+                    : item.rnumber && item.state === "failed"
+                    ? " giacb-content-failed"
+                    : stateClass[item.state]
+                }`}
+              >
+                {item.rnumber &&
+                (item.state === "successful" || item.state === "failed")
+                  ? item.rnumber
+                  : stateObj[item.state]}
+              </span>
+            )
           });
+          if (item.state === "running") {
+            runningArr.push(item);
+          } else if (item.state === "waiting" || !item.state) {
+            waitingArr.push(item);
+          }
+        });
 
-          this.setState(
-            {
-              dataSource
-            },
-            () => {
-              if (
-                location.pathname !==
-                  "/transcriptomeProcess/intelligentAnalysis" &&
-                waitingArr.length &&
-                !runningArr.length
-              ) {
-                intelligentSubMainTimer = setTimeout(() => {
-                  clearTimeout(intelligentSubMainTimer);
-                  PubSub.publish("delRecordAnalysis", {
-                    analysisType: "transcriptome"
-                  });
-                }, 3000);
-              }
+        this.setState(
+          {
+            dataSource
+          },
+          () => {
+            if (
+              location.pathname !==
+                "/transcriptomeProcess/intelligentAnalysis" &&
+              waitingArr.length &&
+              !runningArr.length
+            ) {
+              intelligentSubMainTimer = setTimeout(() => {
+                clearTimeout(intelligentSubMainTimer);
+                PubSub.publish("delRecordAnalysis", {
+                  analysisType: "transcriptome"
+                });
+              }, 3000);
             }
-          );
-        }
-        // if (chapters.length && chapters.length !== dataSource.length) {
-        //   this.analysisList(recordValue);
-        // }
-      })
-      .catch(err => {});
+          }
+        );
+      }
+    });
   };
 
   tableRoute = obj => {
@@ -340,7 +318,7 @@ class GlobalIntelligentAnalysis extends Component {
     this.analysisList(value);
   };
   modalChange = name => {
-    let { recordsArr, recordValue, dataSource, chapters } = this.state;
+    let { recordsArr, recordValue } = this.state;
     if (name === "visible" && !recordsArr.length) return;
     this.setState(
       state => ({

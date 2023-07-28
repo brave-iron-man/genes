@@ -64,7 +64,7 @@ export default class uploadFile extends Component {
     return parseInt((load / total) * 100) + "%";
   };
   //上传文件名接口
-  uploadApi = (file, index) => {
+  uploadApi = file => {
     axios.defaults.headers.common["Authorization"] =
       "Bearer " + storageFn("token");
     axios.defaults.baseURL =
@@ -87,33 +87,29 @@ export default class uploadFile extends Component {
         }));
       },
       cancelToken: this[file.uid].token
-    })
-      .then(res => {
-        if (res.data.code === 2000 && !res.data.result.fail_upload) {
-          if (this.props.upload.homeDir) {
-            if (this.props.upload.tab) {
-              this.props.upload.public();
-            } else {
-              this.props.upload.person();
-            }
+    }).then(res => {
+      if (res.data.code === 2000 && !res.data.result.fail_upload) {
+        if (this.props.upload.homeDir) {
+          if (this.props.upload.tab) {
+            this.props.upload.public();
           } else {
-            let name = this.props.upload.tab ? "publicData" : "personData";
-            let params = {
-              type: "directory",
-              path: this.props.upload.uploadPath
-            };
-            this.props.upload.getFIleInfo(params, name);
+            this.props.upload.person();
           }
         } else {
-          message.error(`${file.name}上传失败！`);
-          this.setState({
-            [file.uid + "err"]: true
-          });
+          let name = this.props.upload.tab ? "publicData" : "personData";
+          let params = {
+            type: "directory",
+            path: this.props.upload.uploadPath
+          };
+          this.props.upload.getFIleInfo(params, name);
         }
-
-        // message.success("上传成功！");
-      })
-      .catch(err => {});
+      } else {
+        message.error(`${file.name}上传失败！`);
+        this.setState({
+          [file.uid + "err"]: true
+        });
+      }
+    });
   };
 
   // 转换文件大小
@@ -201,10 +197,6 @@ export default class uploadFile extends Component {
                 <div className="ufb-origin-title-item1">
                   选择或拖拽上传，一次性最多上传十个文件，且总文件大小不得超过200M
                 </div>
-                {/* <div className="ufb-origin-title-item2">
-                  <span>支持文件类型：</span>
-                  xls;xls_txt;vcf;sam;gff;bed;exp;ed;sv;idxy;density;txt;fasta;fastq
-                </div> */}
               </div>
             </div>
             <ul

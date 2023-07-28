@@ -639,10 +639,6 @@ const first_data = [
     name: "项目类别",
     detail: ""
   },
-  // {
-  //   name: "项目描述",
-  //   detail: ""
-  // },
   {
     name: "项目类型",
     detail: ""

@@ -370,7 +370,7 @@ export default class TecMange extends Component {
     let arr = [];
     let isSupply = false;
     let columns = JSON.parse(JSON.stringify(this.state.columns));
-    res.results.length &&
+    if (res.results.length > 0) {
       res.results.forEach(item => {
         if (item.is_supply) {
           isSupply = true;
@@ -388,12 +388,13 @@ export default class TecMange extends Component {
                     ? "tec_scAnalysis"
                     : item.product_class === "微生物宏基因组分析"
                     ? "tec_metagenome"
+                    : item.product_class === "微生物宏转录组分析"
+                    ? "tec_macrotrans"
                     : item.product_class === "非靶向代谢组分析"
                     ? "tec_untargeted"
                     : "tec_bsaAnalysis"
                 }/${item.project_id}`
               };
-
         arr.push({
           key: item.project_id,
           project_id: (
@@ -617,16 +618,18 @@ export default class TecMange extends Component {
           )
         });
       });
-    columns[columns.length - 1].width = isSupply ? 120 : 84;
-    columns[0].width = isSupply ? 260 : 210;
-    this.setState({
-      columns,
-      data: arr,
-      copyData: arr,
-      checked: false,
-      loading: false,
-      total: res.count
-    });
+      columns[columns.length - 1].width = isSupply ? 120 : 84;
+      columns[0].width = isSupply ? 260 : 210;
+
+      this.setState({
+        columns,
+        data: arr,
+        copyData: arr,
+        checked: false,
+        loading: false,
+        total: res.count
+      });
+    }
   };
 
   // 邮箱编辑
@@ -1007,6 +1010,8 @@ export default class TecMange extends Component {
             ? "tec_scAnalysis"
             : item.product_class === "微生物宏基因组分析"
             ? "tec_metagenome"
+            : item.product_class === "微生物宏转录组分析"
+            ? "tec_macrotrans"
             : item.product_class === "非靶向代谢组分析"
             ? "tec_untargeted"
             : "tec_bsaAnalysis",

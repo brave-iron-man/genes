@@ -1,7 +1,7 @@
 import React from 'react';
 import { Route, Switch } from 'react-router-dom';
 import { asyncComponent } from '../components/AsyncComponent';
-import store from '@redux/store';
+
 const plots = require.context('@/components/plot', false, /^(.*\.jsx)$/);
 const routeNames = plots.keys();
 const routeComponents = [];

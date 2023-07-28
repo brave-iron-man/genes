@@ -182,8 +182,6 @@ class BsaAnalysisOverview extends Component {
     }
   };
 
-  monitoringCallback = () => {};
-
   render() {
     const {
       firstColumns,
@@ -201,7 +199,6 @@ class BsaAnalysisOverview extends Component {
         <BsaHeaderComponent
           firstTitle="项目概况"
           project_id={state && state.project_id}
-          monitoringCallback={this.monitoringCallback}
         />
         <div
           className="analysis-content tabs-transcriptome"

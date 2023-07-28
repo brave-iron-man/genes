@@ -8,15 +8,24 @@ import { history } from "../../App";
 import { getLocalStorage } from "@util/commonMethod";
 import "../../style/overView";
 
-const list_name = ["微生物", "转录组", "BSA", "单细胞", "宏基因", "非靶向代谢"];
-const list_key = ["MD", "TR", "BS", "SC", "MG", "MI"];
+const list_name = [
+  "微生物",
+  "转录组",
+  "BSA",
+  "单细胞",
+  "宏基因",
+  "非靶向代谢",
+  "宏转录"
+];
+const list_key = ["MD", "TR", "BS", "SC", "MG", "MI", "MT"];
 const api_obj = {
   MD: api.analysis_demo,
   TR: TR_api.trans_demo,
   BS: BSA_api.bsa_demo,
   SC: api.scb,
   MG: "index/metagenome/mg_demo/",
-  MI: "index/untargeted/untargeted_demo"
+  MI: "index/untargeted/untargeted_demo",
+  MT: "manager/demo/"
 };
 export const direct_obj = {
   MD: { url: "/analysisProcess/projectOverview", type: "inner" },
@@ -27,7 +36,8 @@ export const direct_obj = {
   BS: { url: "/bsaAnalysisProcess/bsaAnalysisOverview", type: "bsaAnalysis" },
   SC: { url: "/scbrowser" },
   MG: { url: "/metagenomeProcess/overview", type: "metagenome" },
-  MI: { url: "/untargetedProcess/overview", type: "untargeted" }
+  MI: { url: "/untargetedProcess/overview", type: "untargeted" },
+  MT: { url: "/metagenomeProcess/overview", type: "macrotrans" }
 };
 
 const direct_arr = ["MD", "TR", "BS"];
@@ -71,7 +81,7 @@ class OverView extends Component {
     );
   };
 
-  toDirect = value => {
+  toDirect = (value, id) => {
     if (!getLocalStorage("token")) {
       message.warning("请先登录！");
       return;
@@ -85,11 +95,9 @@ class OverView extends Component {
     this.setState({
       visible: true
     });
-    handleFetchGet(api_obj[type])
+    handleFetchGet(type == "MT" ? api_obj[type] + id : api_obj[type])
       .then(res => {
         if (res.data.code === 2000) {
-          sessionStorage.removeItem("record_list");
-          sessionStorage.removeItem("untargeted");
           if (type == "MI") {
             if (res.data.get_demo) {
               this.toUntargeted(type, res.data.project_id);
@@ -113,14 +121,29 @@ class OverView extends Component {
                   visible: false
                 },
                 () => {
-                  window.open(
-                    `${direct_obj[type].url}?project_id=${res.data.project_id}${
-                      direct_obj[type].type !== undefined
-                        ? `&type=${direct_obj[type].type}`
-                        : ""
-                    }`,
-                    "_blank"
-                  );
+                  if (type == "MT") {
+                    window.open(
+                      `${direct_obj[type].url}?project_id=${
+                        res.data.payload.data.project_id
+                      }${
+                        direct_obj[type].type !== undefined
+                          ? `&type=${direct_obj[type].type}`
+                          : ""
+                      }`,
+                      "_blank"
+                    );
+                  } else {
+                    window.open(
+                      `${direct_obj[type].url}?project_id=${
+                        res.data.project_id
+                      }${
+                        direct_obj[type].type !== undefined
+                          ? `&type=${direct_obj[type].type}`
+                          : ""
+                      }`,
+                      "_blank"
+                    );
+                  }
                 }
               );
             }
@@ -173,7 +196,7 @@ class OverView extends Component {
                 <div className="button-container">
                   <div
                     className="linear-gradient-btn-hover"
-                    onClick={() => this.toDirect(item.app_name)}
+                    onClick={() => this.toDirect(item.app_name, item.id)}
                   >
                     立即体验
                   </div>

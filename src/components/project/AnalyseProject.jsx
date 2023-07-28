@@ -20,7 +20,6 @@ import {
   handleFetchPatch,
   handleFetchPostJson
 } from "../../request/request";
-import { history } from "../../App";
 import api from "../../fetch/fetch";
 import "../../style/itemWrapCommon";
 import "../../style/analyseProject";
@@ -36,7 +35,8 @@ const contractId = [
   "BSDEMO20220",
   "SCBDEMO20220",
   "MGDEMO20220",
-  "MIDEMO20230"
+  "MIDEMO20230",
+  "DemoContractID"
 ];
 
 const shareColor = {
@@ -436,6 +436,8 @@ export default class AnalyseProject extends Component {
                 ? "scAnalysis"
                 : analysis_apply_name === "微生物宏基因组分析"
                 ? "metagenome"
+                : analysis_apply_name === "微生物宏转录组分析"
+                ? "macrotrans"
                 : analysis_apply_name === "非靶向代谢组分析"
                 ? "untargeted"
                 : "inner"
@@ -546,7 +548,7 @@ export default class AnalyseProject extends Component {
   };
 
   editName = (type, value) => {
-    const { tab, nameType, name_project_id } = this.state;
+    const { nameType, name_project_id } = this.state;
     if (type === "cancel") {
       this.setState({
         nameVisisble: false
@@ -839,6 +841,8 @@ export default class AnalyseProject extends Component {
                 ? "com_scAnalysis"
                 : analysis_apply_name === "微生物宏基因组分析"
                 ? "com_metagenome"
+                : analysis_apply_name === "微生物宏转录组分析"
+                ? "com_macrotrans"
                 : analysis_apply_name === "非靶向代谢组分析"
                 ? "com_untargeted"
                 : "com_transcriptome"

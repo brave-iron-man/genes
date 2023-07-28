@@ -1,6 +1,6 @@
-import React, { Component } from "react";
+import React from "react";
 import { Icon, Select, Tooltip, Popover } from "antd";
-import { IconFont, IconFontSymbol } from "../common/IconFontComponent";
+import { IconFont } from "../common/IconFontComponent";
 import "../../style/analysisSetCommonComponent";
 
 // 分组方案
@@ -58,7 +58,6 @@ const GroupScheme = props => {
                     }}
                     style={{
                       cursor: "pointer",
-                      // color: "#ccc"
                       color: index === planArr.length - 1 ? "#ccc" : "#53a9ff"
                     }}
                   />

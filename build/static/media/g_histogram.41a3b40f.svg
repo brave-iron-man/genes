@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generator: Adobe Illustrator 25.4.1, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->
+<svg version="1.1" id="图层_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+	 viewBox="0 0 42 42" style="enable-background:new 0 0 42 42;" xml:space="preserve">
+<style type="text/css">
+	.st0{fill:#CCCCCC;}
+	.st1{fill:#999999;}
+</style>
+<g id="控件">
+	<g id="热图" transform="translate(-194.000000, 1.000000)">
+		<g id="g_histogram-" transform="translate(195.000000, 0.000000)">
+			<g id="histogram" transform="translate(9.500300, 9.000000)">
+				<g id="组_6821" transform="translate(2.000000, 0.000000)">
+					<g id="矩形_1774">
+						<rect x="7" y="6" class="st0" width="4" height="14"/>
+					</g>
+					<g id="矩形_1775">
+						<rect x="0" class="st1" width="4" height="20"/>
+					</g>
+					<g id="矩形_1777">
+						<rect x="14" y="14" class="st1" width="4" height="6"/>
+					</g>
+				</g>
+				<g id="直线_584">
+					<path class="st1" d="M21,22.9H0c-0.2,0-0.4-0.2-0.4-0.4S-0.2,22,0,22h21c0.2,0,0.4,0.2,0.4,0.4S21.2,22.9,21,22.9z"/>
+				</g>
+			</g>
+			<g id="_x33_">
+				<path class="st1" d="M36.8,40.5H3.2c-2,0-3.7-1.7-3.7-3.7V3.2c0-2,1.7-3.7,3.7-3.7h33.6c2,0,3.7,1.7,3.7,3.7v33.6
+					C40.5,38.8,38.8,40.5,36.8,40.5z M3.2,0.5c-1.5,0-2.7,1.2-2.7,2.7v33.6c0,1.5,1.2,2.7,2.7,2.7h33.6c1.5,0,2.7-1.2,2.7-2.7V3.2
+					c0-1.5-1.2-2.7-2.7-2.7H3.2z"/>
+			</g>
+		</g>
+	</g>
+</g>
+</svg>

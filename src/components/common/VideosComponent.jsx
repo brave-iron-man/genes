@@ -495,12 +495,6 @@ const ChartListComponent = props => {
                     />
                     {val.discounted !== undefined && val.yunbei != 0 ? (
                       <span>
-                        {/* <span
-                            className="ri-use-txt"
-                            style={{ fontWeight: 600 }}
-                          >
-                            {val.discounted}
-                          </span> */}
                         <span
                           style={{
                             marginLeft: "2px",

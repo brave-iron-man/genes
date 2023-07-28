@@ -7,7 +7,8 @@ import { direct_obj } from "./OverView";
 import { handleFetchGet } from "../../request/request";
 import { storageFn } from "../../utils/utils";
 import "../../style/diversityAnalysis";
-const breadcrumb = ["微生物宏基因组分析"];
+const MG_breadcrumb = ["微生物宏基因组分析"];
+const MT_breadcrumb = ["微生物宏转录组分析"];
 const { TabPane } = Tabs;
 // 结果示例
 const result = [
@@ -66,11 +67,11 @@ class Metagenome extends Component {
   };
 
   async componentDidMount() {
-    this.transIndex();
+    this.transIndex(this.props.type == "MT" ? "MT" : "MG");
   }
 
-  transIndex = () => {
-    handleFetchGet("common/analysis/app_index/MG").then(res => {
+  transIndex = type => {
+    handleFetchGet(`common/analysis/app_index/${type}`).then(res => {
       if (res.data.code === 2000) {
         this.setState({
           analysis: {
@@ -102,30 +103,38 @@ class Metagenome extends Component {
     );
   };
   // 获取案例
-  getCase = () => {
+  getCase = (type, id) => {
     if (!storageFn("token")) {
       message.warning("请先登录！");
       return;
     }
-    this.analysisDemo();
+    this.analysisDemo(type, id);
   };
 
   // 获取转录组示例接口
-  analysisDemo = () => {
+  analysisDemo = (type, id) => {
     this.setState({
       visible: true
     });
-    handleFetchGet("index/metagenome/mg_demo/")
+    handleFetchGet(
+      type == "MT" ? `manager/demo/${id}` : "index/metagenome/mg_demo/"
+    )
       .then(res => {
         if (res.data.code === 2000 && this.state.visible) {
           this.setState({
             visible: false
           });
-          sessionStorage.removeItem("record_list");
-          window.open(
-            `${direct_obj.MG.url}?project_id=${res.data.project_id}&type=${direct_obj.MG.type}`,
-            "_blank"
-          );
+          if (type == "MT") {
+            window.open(
+              `${direct_obj[type].url}?project_id=${res.data.payload.data.project_id}&type=${direct_obj[type].type}`,
+              "_blank"
+            );
+          } else {
+            window.open(
+              `${direct_obj[type].url}?project_id=${res.data.project_id}&type=${direct_obj[type].type}`,
+              "_blank"
+            );
+          }
         } else {
           message.error(res.data.message);
         }
@@ -155,7 +164,9 @@ class Metagenome extends Component {
     return (
       <div className="diversity-analysis">
         <header className="da-header">
-          <BreadcrumbOwn breadcrumb={breadcrumb} />
+          <BreadcrumbOwn
+            breadcrumb={this.props.type ? MT_breadcrumb : MG_breadcrumb}
+          />
         </header>
         <section className="da-section">
           <img
@@ -195,7 +206,9 @@ class Metagenome extends Component {
               </div>
               <div style={{ display: "flex" }}>
                 <div
-                  onClick={this.getCase}
+                  onClick={() =>
+                    this.getCase(this.props.type, this.state.analysis.id)
+                  }
                   className="das-ul-li4-btn1 linear-gradient-btn-hover"
                 >
                   获取示例

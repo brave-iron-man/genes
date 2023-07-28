@@ -34,11 +34,6 @@ const BreadcrumbOwn = props => {
     } else {
       // 回退几步
       let n = props.breadcrumb.length - index - 1;
-      // 根据传入的回退函数及回退n步；不包含第一个和最后一个
-      // if (props.goBack && typeof props.goBack[n] === "function") {
-      //   props.goBack[n]();
-      //   return;
-      // }
       if (props.goBack && typeof props.goBack === "function") {
         props.goBack();
         return;

@@ -1,33 +1,33 @@
-import React, { Component } from "react";
-import PubSub from "pubsub-js";
-import { Tabs, Icon, Collapse, Select, Tooltip, message } from "antd";
-import { IconFont } from "../../common/IconFontComponent";
-import { history } from "./../../../App";
-import { customPanelStyle } from "../../../utils/utils";
-import { diffExp_data } from "../../../utils/collapseData";
-import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
-import TranscriptomeHeaderComponent from "../../common/analysisCommon/TranscriptomeHeaderComponent";
-import { SelectAnalysisComponent } from "../../common/analysisCommon/FormComponent";
+import React, { Component } from 'react';
+import PubSub from 'pubsub-js';
+import { Tabs, Icon, Collapse, Select, Tooltip, message } from 'antd';
+import { IconFont } from '../../common/IconFontComponent';
+import { history } from './../../../App';
+import { customPanelStyle } from '../../../utils/utils';
+import { diffExp_data } from '../../../utils/collapseData';
+import CollapseComponent from '../../common/analysisCommon/CollapseComponent';
+import TranscriptomeHeaderComponent from '../../common/analysisCommon/TranscriptomeHeaderComponent';
+import { SelectAnalysisComponent } from '../../common/analysisCommon/FormComponent';
 import {
   checkBoxChangeMethod,
   searchMethod,
   debounce,
   renderOptionMethod,
-  dataReorganization
-} from "../../../utils/tableMethods";
-import store from "@/redux/store";
-import { handleFetchPostJson } from "../../../request/request";
-import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
-import AnalysisSetComponent from "../../common/AnalysisSetComponent";
-import TableComponent from "../../common/analysisCommon/TableComponent";
-import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
-import NewComparisonScheme from "./NewComparisonScheme";
-import { storageRequest } from "../../common/analysisCommon/StorageReport";
+  dataReorganization,
+} from '../../../utils/tableMethods';
+import store from '@/redux/store';
+import { handleFetchPostJson } from '../../../request/request';
+import TableTitleComponent from '../../common/analysisCommon/TableTitleComponent';
+import AnalysisSetComponent from '../../common/AnalysisSetComponent';
+import TableComponent from '../../common/analysisCommon/TableComponent';
+import AnalysisRecordComponent from '../../common/AnalysisRecordComponent';
+import NewComparisonScheme from './NewComparisonScheme';
+import { storageRequest } from '../../common/analysisCommon/StorageReport';
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-const long_chapter = "5_diffExp/5.1_diffExp";
-const chapter = "diffExp";
+const long_chapter = '5_diffExp/5.1_diffExp';
+const chapter = 'diffExp';
 
 class DiffExp extends Component {
   constructor(props) {
@@ -37,79 +37,79 @@ class DiffExp extends Component {
       project_id:
         store.getState().transcriptome.transcriptome_data &&
         store.getState().transcriptome.transcriptome_data.project_id,
-      activeKey: "1",
-      method: "DESeq",
-      method_option: ["DESeq", "DESeq2", "edgeR"],
-      searchValue: "",
+      activeKey: '1',
+      method: 'DESeq',
+      method_option: ['DESeq', 'DESeq2', 'edgeR'],
+      searchValue: '',
       plainOptions: [],
       columns: [],
       dataSource: [],
       columns_backend: [],
       originalData: [],
       loading: false,
-      recordValue: "origin",
+      recordValue: 'origin',
       newPlan: true,
       resultArr: [],
-      treat: "",
+      treat: '',
       all_method_arr: [],
-      method_type: "",
+      method_type: '',
       path_list: [],
       method_detail: [],
       file_list: [],
       isUpdateModal: false,
       refresh: true,
-      updateing: false
+      updateing: false,
     };
   }
 
   componentDidMount() {
     let sequenceObj = {
-      project_id: this.state.project_id
+      project_id: this.state.project_id,
     };
     let { state } = this.props.location;
-    if (state && state.state !== "failed") {
+    if (state && state.state !== 'failed') {
       sequenceObj.record = state.record || state.name;
       this.setState({
-        activeKey: "2",
-        recordValue: sequenceObj.record
+        activeKey: '2',
+        recordValue: sequenceObj.record,
       });
       history.push(location.pathname);
     }
     this.sequence(sequenceObj);
 
-    this.diffExpPubSub = PubSub.subscribe("delRecordTask", (type, data) => {
+    this.diffExpPubSub = PubSub.subscribe('delRecordTask', (type, data) => {
       let requestParams = {};
-      let recordParams = "origin";
+      let recordParams = 'origin';
       let { state } = this.props.location;
       if (data.route !== location.pathname) return;
       if (
-        data.operateType === "recordDelete" ||
-        data.operateType === "setDelete"
+        data.operateType === 'recordDelete' ||
+        data.operateType === 'setDelete'
       ) {
         if (state) {
           history.push(location.pathname);
         }
         return;
-      } else if (data.operateType === "taskRoute") {
+      } else if (data.operateType === 'taskRoute') {
         requestParams =
-          data.state === "successful"
+          data.state === 'successful'
             ? {
-                record: data.name
+                record: data.name,
               }
             : {};
-        recordParams = data.state === "successful" ? data.name : "origin";
+        recordParams = data.state === 'successful' ? data.name : 'origin';
       }
       history.push(location.pathname);
       this.sequence({
         ...requestParams,
-        project_id: this.state.project_id
+        project_id: this.state.project_id,
       });
-      this.setState(preState => ({
+      this.setState((preState) => ({
         recordValue: recordParams,
         activeKey:
-          data.operateType === "taskRoute" && data.state === "successful"
-            ? "2"
-            : preState.activeKey
+          data.operateType === 'taskRoute' && data.state === 'successful'
+            ? '2'
+            : preState.activeKey,
       }));
     });
   }
@@ -118,27 +118,27 @@ class DiffExp extends Component {
     PubSub.unsubscribe(this.diffExpPubSub);
   }
 
-  onSelectChange = value => {
+  onSelectChange = (value) => {
     const { path_list } = this.state;
     let arr = [];
-    path_list.forEach(item => {
+    path_list.forEach((item) => {
       if (item.value === value) {
         arr.push(...item.data);
       }
     });
     this.setState({
       method_type: value,
-      method_detail: arr
+      method_detail: arr,
     });
   };
 
-  createComparison = obj => {
-    handleFetchPostJson("trans/new_compare/", obj).then(res => {
+  createComparison = (obj) => {
+    handleFetchPostJson('trans/new_compare/', obj).then((res) => {
       if (res && res.data.code === 2000) {
         message.success(res.data.message);
         this.getMethod(
           {
-            treat: this.state.treat
+            treat: this.state.treat,
           },
           obj.compare_name
         );
@@ -148,26 +148,26 @@ class DiffExp extends Component {
     });
   };
 
-  searchChangeDebounce = debounce(value => {
+  searchChangeDebounce = debounce((value) => {
     this.searchChange(value);
   });
 
-  searchChange = value => {
+  searchChange = (value) => {
     const arr = [];
     searchMethod(this.state.originalData, this.state.columns, value, arr);
     this.setState({
       searchValue: value,
-      dataSource: arr
+      dataSource: arr,
     });
   };
 
-  checkBoxChange = value => {
+  checkBoxChange = (value) => {
     const new_columns = [];
     const columns_backend = this.state.columns_backend;
     checkBoxChangeMethod(value, columns_backend, new_columns);
     this.setState(
       {
-        columns: new_columns
+        columns: new_columns,
       },
       () => {
         this.searchChange(this.state.searchValue);
@@ -179,11 +179,11 @@ class DiffExp extends Component {
     this.setState(
       {
         visible: true,
-        isUpdateModal: true
+        isUpdateModal: true,
       },
       () => {
         this.setState({
-          isUpdateModal: false
+          isUpdateModal: false,
         });
       }
     );
@@ -191,39 +191,39 @@ class DiffExp extends Component {
 
   cancelClick = () => {
     this.setState({
-      visible: false
+      visible: false,
     });
   };
 
   selectChange = (name, value) => {
     this.setState({
-      [name]: value
+      [name]: value,
     });
   };
 
   createPlan = () => {
-    this.setState(state => ({
-      newPlan: state.newPlan ? false : true
+    this.setState((state) => ({
+      newPlan: state.newPlan ? false : true,
     }));
   };
 
-  saveAnalysisSet = params => {
+  saveAnalysisSet = (params) => {
     if (!params) return;
     let { arr, ...other } = params;
     let obj = params.method
       ? {}
       : {
-          method: "DESeq"
+          method: 'DESeq',
         };
     this.setState({
       ...obj,
       ...other,
-      resultArr: arr
+      resultArr: arr,
     });
-    if (other.set === "none" && other.diff_exp == true) {
+    if (other.set === 'none' && other.diff_exp == true) {
       this.getMethod(other);
     } else {
-      if (this.state.recordValue == "origin") {
+      if (this.state.recordValue == 'origin') {
         this.sequence({ project_id: this.state.project_id }, true, other);
       } else {
         this.sequence(
@@ -236,13 +236,13 @@ class DiffExp extends Component {
   };
 
   getMethod = (other, method_type) => {
-    handleFetchPostJson("trans/compare_detail/", {
-      project_id: this.state.project_id
-    }).then(res => {
+    handleFetchPostJson('trans/compare_detail/', {
+      project_id: this.state.project_id,
+    }).then((res) => {
       if (res && res.data.code === 2000) {
         this.setState(
           {
-            all_method_arr: res.data.res || []
+            all_method_arr: res.data.res || [],
           },
           () => {
             this.getMethodDetail(other.treat, method_type);
@@ -257,9 +257,9 @@ class DiffExp extends Component {
   getMethodDetail = (treat, method_type) => {
     const { all_method_arr } = this.state;
     let newArr = [];
-    all_method_arr.forEach(item => {
+    all_method_arr.forEach((item) => {
       if (treat === item.tname) {
-        item.compare_list.forEach(items => {
+        item.compare_list.forEach((items) => {
           let obj = {};
           obj.name = items.compare_name;
           obj.value = items.compare_name;
@@ -270,7 +270,7 @@ class DiffExp extends Component {
     });
     let arr_list = [];
     if (method_type !== undefined) {
-      newArr.forEach(item => {
+      newArr.forEach((item) => {
         if (method_type === item.name) {
           arr_list = item.data;
         }
@@ -282,10 +282,14 @@ class DiffExp extends Component {
         method_type === undefined
           ? newArr[0]
             ? newArr[0].value
-            : "请创建比较方案"
+            : '请创建比较方案'
           : method_type,
       method_detail:
-        method_type === undefined ? (newArr[0] ? newArr[0].data : []) : arr_list
+        method_type === undefined
+          ? newArr[0]
+            ? newArr[0].data
+            : []
+          : arr_list,
     });
   };
 
@@ -297,34 +301,34 @@ class DiffExp extends Component {
     let jmap = {
       method: method,
       treat: treat,
-      arr: resultArr
+      arr: resultArr,
     };
-    arr = arr.filter(item => item.status === true);
-    arr.forEach(item => {
+    arr = arr.filter((item) => item.status === true);
+    arr.forEach((item) => {
       if (item.status) {
         selected_arr.push(item.group);
       }
-      item.list.forEach(val => {
+      item.list.forEach((val) => {
         if (val.status) {
           smap.push(val.value);
         }
       });
     });
     if (this.state.method_detail.length == 0) {
-      message.warning("请创建比较方案！");
+      message.warning('请创建比较方案！');
       return false;
     }
 
     let method_detail_arr = [];
-    this.state.method_detail.forEach(item => {
+    this.state.method_detail.forEach((item) => {
       method_detail_arr.push(
-        item.split("vs")[0].substring(0, item.split("vs")[0].length - 1)
+        item.split('vs')[0].substring(0, item.split('vs')[0].length - 1)
       );
-      method_detail_arr.push(item.split("vs")[1].substr(1));
+      method_detail_arr.push(item.split('vs')[1].substr(1));
     });
     let method_detail_arr1 = [...new Set(method_detail_arr)];
     let other_arr = [];
-    method_detail_arr1.forEach(item => {
+    method_detail_arr1.forEach((item) => {
       if (selected_arr.indexOf(item) < 0) {
         other_arr.push(item);
       }
@@ -332,17 +336,17 @@ class DiffExp extends Component {
 
     if (other_arr.length > 0) {
       message.warning(
-        "比较方案中有对应分组中未选中的分组，请重新选择对应分组，或者创建新的比较方案",
+        '比较方案中有对应分组中未选中的分组，请重新选择对应分组，或者创建新的比较方案',
         6
       );
       return false;
     }
 
     this.setState({
-      updateing: true
+      updateing: true,
     });
 
-    handleFetchPostJson("trans/diffExp/", {
+    handleFetchPostJson('trans/diffExp/', {
       project_id: this.state.project_id,
       treat: treat,
       chapter: chapter,
@@ -350,14 +354,14 @@ class DiffExp extends Component {
       jmap: jmap,
       method: method,
       compare_name: this.state.method_type,
-      compare_detail: this.state.method_detail
-    }).then(res => {
+      compare_detail: this.state.method_detail,
+    }).then((res) => {
       if (res && res.data.code === 2000) {
-        PubSub.publish("delRecordAnalysis", {
-          analysisType: "transcriptome"
+        PubSub.publish('delRecordAnalysis', {
+          analysisType: 'transcriptome',
         });
         this.setState({
-          updateing: false
+          updateing: false,
         });
         if (res.data.is_async) {
           message.success(
@@ -365,17 +369,17 @@ class DiffExp extends Component {
           );
         } else {
           this.setState({
-            recordValue: res.data.rnumber
+            recordValue: res.data.rnumber,
           });
           message.success(`分析成功，记录号为：${res.data.rnumber}`);
           this.sequence({
             project_id: this.state.project_id,
-            record: res.data.rnumber
+            record: res.data.rnumber,
           });
         }
       } else {
         this.setState({
-          updateing: false
+          updateing: false,
         });
         message.error(res.data.message);
       }
@@ -384,9 +388,9 @@ class DiffExp extends Component {
 
   sequence = (params, compare_name, other) => {
     this.setState({
-      loading: true
+      loading: true,
     });
-    handleFetchPostJson("trans/diffExp_record/", params).then(res => {
+    handleFetchPostJson('trans/diffExp_record/', params).then((res) => {
       if (res.data && res.data.code === 2000) {
         let resource = res.data;
         const table_data = resource.res_data.show_data || [];
@@ -400,11 +404,11 @@ class DiffExp extends Component {
             columns_backend: originalResponse.columns,
             plainOptions: originalResponse.plainOptions,
             dataSource: originalResponse.data,
-            file_list: resource.res_data.file_list || []
+            file_list: resource.res_data.file_list || [],
           },
           () => {
             this.setState({
-              reSet: false
+              reSet: false,
             });
           }
         );
@@ -419,25 +423,25 @@ class DiffExp extends Component {
 
   recordSelect = (value, type) => {
     let params = {
-      project_id: this.state.project_id
+      project_id: this.state.project_id,
     };
-    if (value !== "origin") {
+    if (value !== 'origin') {
       params.record = value;
     }
     if (type) {
-      PubSub.publish("intelligentRecord", {
-        type: "intelligentRecordDel",
-        record: this.state.recordValue
+      PubSub.publish('intelligentRecord', {
+        type: 'intelligentRecordDel',
+        record: this.state.recordValue,
       });
     }
     this.setState({
-      activeKey: "2",
-      recordValue: value
+      activeKey: '2',
+      recordValue: value,
     });
     this.sequence(params);
   };
 
-  downClick = url => {
+  downClick = (url) => {
     window.location.href = url;
   };
 
@@ -447,10 +451,10 @@ class DiffExp extends Component {
       project_info: {
         project_id: project_id,
         record_id: recordValue,
-        chapter: long_chapter
+        chapter: long_chapter,
       },
-      analysis_type: "trans",
-      args_info: null
+      analysis_type: 'trans',
+      args_info: null,
     };
     storageRequest(params);
   };
@@ -472,12 +476,12 @@ class DiffExp extends Component {
       treat,
       isUpdateModal,
       refresh,
-      updateing
+      updateing,
     } = this.state;
 
     let new_path_list = [];
-    new_path_list.push({ name: "请选择", value: "none", data: [] });
-    path_list.forEach(item => {
+    new_path_list.push({ name: '请选择', value: 'none', data: [] });
+    path_list.forEach((item) => {
       new_path_list.push(item);
     });
     return (
@@ -491,7 +495,7 @@ class DiffExp extends Component {
             createComparison: this.createComparison,
             methodArr: new_path_list,
             isUpdateModal: isUpdateModal,
-            project_id: this.state.project_id
+            project_id: this.state.project_id,
           }}
         />
         <TranscriptomeHeaderComponent
@@ -506,14 +510,14 @@ class DiffExp extends Component {
                   <span>
                     <IconFont
                       icon="icon-g_form"
-                      style={{ marginRight: "5px" }}
+                      style={{ marginRight: '5px' }}
                     />
                     表(Tables)
                   </span>
                 }
                 key="secondTab"
               >
-                <div style={{ marginBottom: "15px" }} className="picrust2">
+                <div style={{ marginBottom: '15px' }} className="picrust2">
                   <AnalysisRecordComponent
                     {...{
                       refresh: refresh,
@@ -531,9 +535,9 @@ class DiffExp extends Component {
                       reload: () => {
                         this.sequence({
                           project_id: this.state.project_id,
-                          record: recordValue === "origin" ? null : recordValue
+                          record: recordValue === 'origin' ? null : recordValue,
                         });
-                      }
+                      },
                     }}
                   />
                 </div>
@@ -541,6 +545,7 @@ class DiffExp extends Component {
                   <TableTitleComponent
                     title="差异表达分析表"
                     plainOptions={plainOptions}
+                    downloadDropdownDisabled={true}
                     checkBoxChange={this.checkBoxChange}
                     searchChange={this.searchChangeDebounce}
                     dataSource={dataSource}
@@ -557,9 +562,11 @@ class DiffExp extends Component {
                     <div className="top-title">
                       <IconFont
                         icon="icon-result1"
-                        style={{ marginRight: "5px" }}
+                        style={{ marginRight: '5px' }}
                       />
-                      <span className="title-tips">结果文件下载</span>
+                      <span className="title-tips">
+                        结果文件下载（具体结果见下一章差异表达分析统计表格）
+                      </span>
                     </div>
                     <div className="bottom-detail">
                       {this.state.file_list.map((item, index) => {
@@ -580,9 +587,9 @@ class DiffExp extends Component {
           <div className="right-process-content">
             <Tabs
               activeKey={this.state.activeKey}
-              onChange={key => {
+              onChange={(key) => {
                 this.setState({
-                  activeKey: key
+                  activeKey: key,
                 });
               }}
             >
@@ -599,7 +606,7 @@ class DiffExp extends Component {
                   <div className="form-container">
                     <AnalysisSetComponent
                       {...{
-                        app_type: "trans",
+                        app_type: 'trans',
                         newPlan: newPlan,
                         chapter: chapter,
                         delHide: true,
@@ -608,14 +615,16 @@ class DiffExp extends Component {
                         project_id: this.state.project_id,
                         recordValue: recordValue,
                         saveAnalysisSet: this.saveAnalysisSet,
-                        diff_exp: true
+                        diff_exp: true,
                       }}
                     />
                     <SelectAnalysisComponent
                       value={method}
                       selectOptionsArr={method_option}
                       labelName="分析方法"
-                      selectChange={value => this.selectChange("method", value)}
+                      selectChange={(value) =>
+                        this.selectChange('method', value)
+                      }
                       isValue={true}
                     />
 

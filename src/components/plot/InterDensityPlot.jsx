@@ -5,13 +5,13 @@ import * as d3 from "d3";
 import {
   handleFetchGet,
   handleFetchPut,
-  handleFetchPostJson
+  handleFetchPostJson,
 } from "../../request/request";
 import {
   storageFn,
   columnsData,
   familyStaticArr,
-  fontSizeStaticArr
+  fontSizeStaticArr,
 } from "../../utils/utils";
 import {
   TableModal,
@@ -22,13 +22,13 @@ import {
   ThemeSetComponent,
   CloudTitleComponent,
   CustomColorComponent,
-  MultiCheckedIconOtherComponent
+  MultiCheckedIconOtherComponent,
 } from "../common/plotCommon/PlotComponent";
 import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
 import {
   RadioWordwrap,
   InputAddonComponent,
-  SelectIconColumnStyle
+  SelectIconColumnStyle,
 } from "../common/analysisCommon/FormComponent";
 import { dispersedColorList, dispersedIconList } from "@/configs/colorMap";
 import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
@@ -48,31 +48,31 @@ const multipleArr = [
     icon: "icon-g_density_stratification",
     iconActive: "icon-density_stratification",
     value: "layer",
-    title: "分层"
+    title: "分层",
   },
   {
     icon: "icon-g_density_packing",
     iconActive: "icon-density_packing",
     value: "stack",
-    title: "堆叠"
+    title: "堆叠",
   },
   {
     icon: "icon-g_density_percentage",
     iconActive: "icon-density_percentage",
     value: "fill",
-    title: "百分比"
-  }
+    title: "百分比",
+  },
 ];
 
 const logScale = [
   {
     name: "无",
-    value: false
+    value: false,
   },
   {
     name: "log10",
-    value: true
-  }
+    value: true,
+  },
 ];
 
 const linestyleArr = [
@@ -83,13 +83,16 @@ const linestyleArr = [
         style={{ width: 180 }}
       />
     ),
-    value: "solid"
+    value: "solid",
   },
   {
     name: (
-      <img src={require("./../../image/plot_dot.svg")} style={{ width: 180 }} />
+      <img
+        src={require("./../../image/plot_dot.svg")}
+        style={{ width: 180 }}
+      />
     ),
-    value: "dotted"
+    value: "dotted",
   },
   {
     name: (
@@ -98,8 +101,8 @@ const linestyleArr = [
         style={{ width: 180 }}
       />
     ),
-    value: "dashed"
-  }
+    value: "dashed",
+  },
 ];
 
 export default class InterDensityPlot extends Component {
@@ -166,7 +169,7 @@ export default class InterDensityPlot extends Component {
     // y轴字号
     y_title_size: 12,
     // y轴文本颜色
-    y_title_color: "#000000"
+    y_title_color: "#000000",
   };
 
   componentDidMount() {
@@ -176,12 +179,12 @@ export default class InterDensityPlot extends Component {
       this.sampleFn("preview");
       this.resultPreview(state.project_id);
       this.setState({
-        project_id: state.project_id
+        project_id: state.project_id,
       });
     } else if (sessionStorage.getItem("InterDensityPlot")) {
       this.setState({
         loading: false,
-        ...JSON.parse(sessionStorage.getItem("InterDensityPlot"))
+        ...JSON.parse(sessionStorage.getItem("InterDensityPlot")),
       });
     } else {
       // 预览示例文本
@@ -194,7 +197,7 @@ export default class InterDensityPlot extends Component {
   }
 
   // 获取chartData和数据文件
-  sampleFn = type => {
+  sampleFn = (type) => {
     handleFetchGet(cloudApi.InterDensityPlot)
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -207,7 +210,7 @@ export default class InterDensityPlot extends Component {
               dataSource: tableObj.data,
               chartData: data.plot_data,
               plot_data: data.input.show_data,
-              plot_file_path: data.input.data_path
+              plot_file_path: data.input.data_path,
             };
           }
           this.setState(obj, () => {
@@ -223,13 +226,13 @@ export default class InterDensityPlot extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch((err) => {
         message.error("获取数据失败！");
       });
   };
 
   // 获取参数预览图片
-  resultPreview = id => {
+  resultPreview = (id) => {
     handleFetchGet(`${cloudApi.InterDensityPlot}/${id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -245,7 +248,7 @@ export default class InterDensityPlot extends Component {
               columns: dataObj.columns,
               dataSource: dataObj.data,
               plot_data: data.input.show_data,
-              plot_file_path: data.input.data_path
+              plot_file_path: data.input.data_path,
             },
             () => {
               if (this.state.chartData.length > 0) {
@@ -261,13 +264,13 @@ export default class InterDensityPlot extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch((err) => {
         message.error("获取失败！");
       });
   };
 
   // 提交绘图
-  submitImg = showMsg => {
+  submitImg = (showMsg) => {
     const { loading, plot_data, plot_file_path } = this.state;
     if (loading) {
       return;
@@ -277,13 +280,13 @@ export default class InterDensityPlot extends Component {
     } else if (this.condition()) return;
     this.setState({
       loading: true,
-      submitState: 2
+      submitState: 2,
     });
     handleFetchPostJson(cloudApi.InterDensityPlot, {
       input: plot_file_path,
       plot_param: {
-        ...this.saveArg()
-      }
+        ...this.saveArg(),
+      },
     })
       .then(({ data }) => {
         let obj = {};
@@ -295,7 +298,7 @@ export default class InterDensityPlot extends Component {
             project_id: data.project_id,
             chartData: data.plot_data,
             submitStatus:
-              plot_data.length && plot_data[0].length !== 1 ? true : false
+              plot_data.length && plot_data[0].length !== 1 ? true : false,
           };
           showMsg && message.success("绘图成功！");
         } else {
@@ -305,7 +308,7 @@ export default class InterDensityPlot extends Component {
           {
             ...obj,
             loading: false,
-            submitState: data.code === 2000 ? 1 : 0
+            submitState: data.code === 2000 ? 1 : 0,
           },
           () => {
             if (this.state.chartData.length > 0) {
@@ -324,7 +327,7 @@ export default class InterDensityPlot extends Component {
         message.error("提交失败！");
         this.setState({
           submitState: 0,
-          loading: false
+          loading: false,
         });
       });
   };
@@ -344,9 +347,9 @@ export default class InterDensityPlot extends Component {
   };
 
   // 右侧图表数据、图表调整
-  tabFn = index => {
+  tabFn = (index) => {
     this.setState({
-      tab: index
+      tab: index,
     });
   };
 
@@ -355,7 +358,7 @@ export default class InterDensityPlot extends Component {
     console.log(name, value);
     this.setState(
       {
-        [name]: value
+        [name]: value,
       },
       () => {
         const types = ["multiple", "cumulative", "log_scale"];
@@ -369,7 +372,7 @@ export default class InterDensityPlot extends Component {
     if (this.state[type]) {
       this.setState(
         {
-          [type]: value
+          [type]: value,
         },
         () => {
           const typeArr = ["bw_adjust", "gridsize"];
@@ -400,7 +403,7 @@ export default class InterDensityPlot extends Component {
       y_title,
       y_title_font,
       y_title_size,
-      y_title_color
+      y_title_color,
     } = this.state;
     if (!project_id) return;
     if (this.condition()) return;
@@ -424,8 +427,8 @@ export default class InterDensityPlot extends Component {
         y_title,
         y_title_font,
         y_title_size,
-        y_title_color
-      }
+        y_title_color,
+      },
     })
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -443,7 +446,7 @@ export default class InterDensityPlot extends Component {
           );
         }
       })
-      .catch(err => {
+      .catch((err) => {
         message.error("更新失败！");
       });
   };
@@ -459,12 +462,12 @@ export default class InterDensityPlot extends Component {
       if (!bwJustRe.test(value)) return;
     }
     this.setState({
-      [name]: value
+      [name]: value,
     });
   };
 
   // 图表展开折叠
-  collapseChange = key => {
+  collapseChange = (key) => {
     if (key.includes("chartSet")) {
       this.setState({}, () => {
         this.bindColpickMethods("#chartSet-palette-color", "chartSet", "color");
@@ -513,7 +516,7 @@ export default class InterDensityPlot extends Component {
         }
         this.setState(
           {
-            [name]: "#" + hex
+            [name]: "#" + hex,
           },
           () => {
             if (this.state.chartData.length > 0) {
@@ -522,12 +525,12 @@ export default class InterDensityPlot extends Component {
           }
         );
         $(el).colpickHide();
-      }
+      },
     });
   };
 
   // 下载
-  downloadButton = type => {
+  downloadButton = (type) => {
     const { width, height } = this.state;
     const svg = document.querySelector("#densityChart");
     const xml = new XMLSerializer().serializeToString(svg);
@@ -539,9 +542,9 @@ export default class InterDensityPlot extends Component {
       source: xml,
       prefix: "密度图",
       type: type,
-      size: [width, height]
+      size: [width, height],
     })
-      .then(res => {
+      .then((res) => {
         if (res.data.errMsg === "ok") {
           location.href = res.data.file_url;
         } else {
@@ -565,7 +568,7 @@ export default class InterDensityPlot extends Component {
       this.setState(
         {
           width: (+currentWidth * 5) / 6,
-          height: (+currentHeight * 5) / 6
+          height: (+currentHeight * 5) / 6,
         },
         () => {
           if (this.state.chartData.length > 0) {
@@ -600,14 +603,14 @@ export default class InterDensityPlot extends Component {
       y_title,
       y_title_font,
       y_title_size,
-      y_title_color
+      y_title_color,
     } = this.state;
 
     const margin = {
       top: 60,
       bottom: 60,
       left: 60,
-      right: 90
+      right: 90,
     };
 
     const innerWidth = width - margin.left - margin.right;
@@ -617,40 +620,40 @@ export default class InterDensityPlot extends Component {
     const strokeType = {
       dotted: linewidth,
       solid: "none",
-      dashed: 10
+      dashed: 10,
     };
 
     // 对数据进行分组
     const groupData = d3
       .nest()
-      .key(d => d.type)
+      .key((d) => d.type)
       .entries(chartData);
     // 对x轴进行升序排序
-    groupData.forEach(item => {
+    groupData.forEach((item) => {
       item.values.sort((a, b) => a.xAxis - b.xAxis);
     });
 
     // 按y轴最大值大小升序排序
     groupData.sort((a, b) => {
       return (
-        d3.max(b.values, item => item.yAxis) -
-        d3.max(a.values, item => item.yAxis)
+        d3.max(b.values, (item) => item.yAxis) -
+        d3.max(a.values, (item) => item.yAxis)
       );
     });
     // 填充颜色比例尺
     const fillColor = d3
       .scaleOrdinal()
-      .domain(groupData.map(item => item.key))
+      .domain(groupData.map((item) => item.key))
       .range(dispersedColorList[chartBg]);
     // const fillColor = d3.scaleOrdinal(ColorMap[chartBg])
     // x轴最小值
-    const xDataMin = d3.min(chartData, item => item.xAxis);
+    const xDataMin = d3.min(chartData, (item) => item.xAxis);
     // x轴最大值
-    const xDataMax = d3.max(chartData, item => item.xAxis);
+    const xDataMax = d3.max(chartData, (item) => item.xAxis);
     // y轴最大值
-    const yDataMax = d3.max(chartData, item => item.yAxis);
+    const yDataMax = d3.max(chartData, (item) => item.yAxis);
     // y轴最小值
-    const yDataMin = d3.min(chartData, item => item.yAxis);
+    const yDataMin = d3.min(chartData, (item) => item.yAxis);
     // 普通x轴比例尺
     const xScale = d3
       .scaleLinear()
@@ -694,14 +697,14 @@ export default class InterDensityPlot extends Component {
       .attr("height", innerHeight);
 
     // 画图
-    const draw = groupData => {
+    const draw = (groupData) => {
       if (groupData.length === 0) return;
       const chartData = groupData;
       const area = d3
         .area()
-        .x(d => xScale(d.xAxis))
+        .x((d) => xScale(d.xAxis))
         .y0(() => innerHeight)
-        .y1(d => {
+        .y1((d) => {
           if (multiple === "fill") {
             return dScale(d.yAxis);
           }
@@ -713,11 +716,11 @@ export default class InterDensityPlot extends Component {
         .selectAll("path")
         .data(chartData)
         .join("path")
-        .attr("d", item => area(item.values))
-        .attr("stroke", item => fillColor(item.key))
+        .attr("d", (item) => area(item.values))
+        .attr("stroke", (item) => fillColor(item.key))
         .attr("stroke-width", linewidth)
         .attr("stroke-dasharray", strokeType[linestyle])
-        .attr("fill", item => {
+        .attr("fill", (item) => {
           return shade ? fillColor(item.key) : "none";
         })
         .style("fill-opacity", alpha)
@@ -726,7 +729,7 @@ export default class InterDensityPlot extends Component {
 
     draw(groupData);
     // 获取tags
-    const tags = groupData.map(item => item.key);
+    const tags = groupData.map((item) => item.key);
     // x坐标轴
     const xAxisData = d3.axisBottom(xScale).tickSize(5);
     // y坐标轴
@@ -734,11 +737,11 @@ export default class InterDensityPlot extends Component {
     // tags图例
     if (tags.length > 1) {
       let keyNum = 0;
-      let tagsArr = tags.map(item => {
+      let tagsArr = tags.map((item) => {
         return {
           key: item,
           show: true,
-          color: fillColor(item)
+          color: fillColor(item),
         };
       });
       let showSet = new Set(tags);
@@ -750,28 +753,28 @@ export default class InterDensityPlot extends Component {
         .attr("width", 25)
         .attr("height", 10)
         .style("cursor", "pointer")
-        .attr("fill", item => item.color)
-        .attr("stroke", item => item.color)
+        .attr("fill", (item) => item.color)
+        .attr("stroke", (item) => item.color)
         .attr("fill-opacity", alpha)
-        .on("click", data => {
+        .on("click", (data) => {
           data.show = !data.show;
           if (!data.show) {
             showSet.delete(data.key);
             // 重绘
             d3.select("#myArea").remove();
             mygroup = group.append("g").attr("id", "myArea");
-            const result = groupData.filter(item => showSet.has(item.key));
+            const result = groupData.filter((item) => showSet.has(item.key));
             draw(result);
           } else {
             showSet.add(data.key);
             d3.select("#myArea").remove();
             mygroup = group.append("g").attr("id", "myArea");
-            const result = groupData.filter(item => showSet.has(item.key));
+            const result = groupData.filter((item) => showSet.has(item.key));
             draw(result);
           }
           d3.select("#container")
             .selectAll("rect")
-            .attr("fill", item => {
+            .attr("fill", (item) => {
               if (!item.show) {
                 return "#ddd";
               }
@@ -779,7 +782,7 @@ export default class InterDensityPlot extends Component {
             });
         })
         .attr("x", () => {
-          const val = xScale(d3.max(chartData, d => d.xAxis)) + 18;
+          const val = xScale(d3.max(chartData, (d) => d.xAxis)) + 18;
           return val;
         })
         .attr("y", () => {
@@ -794,8 +797,8 @@ export default class InterDensityPlot extends Component {
         .selectAll("text")
         .data(tags)
         .join("text")
-        .text(d => d)
-        .attr("x", xScale(d3.max(chartData, d => d.xAxis)) + 50)
+        .text((d) => d)
+        .attr("x", xScale(d3.max(chartData, (d) => d.xAxis)) + 50)
         .attr("y", () => {
           keyNum += 1;
           return keyNum * 20 + 8;
@@ -845,7 +848,7 @@ export default class InterDensityPlot extends Component {
         `translate(${xScale(xDataMax) / 2 + 60},${height - 15})`
       );
 
-    const yOffset = yScale(d3.min(chartData, d => d.yAxis)) / 2 + 20;
+    const yOffset = yScale(d3.min(chartData, (d) => d.yAxis)) / 2 + 20;
     // y轴文本
     svg
       .append("g")
@@ -901,9 +904,9 @@ export default class InterDensityPlot extends Component {
     const densityChart = document.querySelector("#densityChart");
     const mytips = d3.select("#mytips");
 
-    const showTipLine = chartData.every(item => item.xAxis % 1 === 0);
+    const showTipLine = chartData.every((item) => item.xAxis % 1 === 0);
     if (showTipLine) {
-      densityChart.addEventListener("mousemove", event => {
+      densityChart.addEventListener("mousemove", (event) => {
         const xlen = event.offsetX - margin.left;
         const ylen = event.offsetY - margin.top;
 
@@ -927,8 +930,8 @@ export default class InterDensityPlot extends Component {
 
           const xData = parseInt(getXScale(xlen));
 
-          groupData.forEach(item => {
-            item.values.forEach(data => {
+          groupData.forEach((item) => {
+            item.values.forEach((data) => {
               if (data.xAxis === xData) {
                 tipText += `<span>${data.type}:&nbsp;&nbsp;&nbsp;${data.yAxis}</span><br/>`;
               }
@@ -984,7 +987,7 @@ export default class InterDensityPlot extends Component {
       gridsize,
       log_scale,
       cumulative,
-      bw_adjust
+      bw_adjust,
     } = this.state;
     return {
       chartBg,
@@ -1008,7 +1011,7 @@ export default class InterDensityPlot extends Component {
       log_scale,
       cumulative,
       bw_adjust: Number(bw_adjust),
-      gridsize: Number(gridsize)
+      gridsize: Number(gridsize),
     };
   };
 
@@ -1020,7 +1023,7 @@ export default class InterDensityPlot extends Component {
         submitState: 0,
         dataSource: obj.data,
         columns: obj.columns,
-        plot_file_path: obj.file_save_path
+        plot_file_path: obj.file_save_path,
       });
     }
   };
@@ -1063,12 +1066,15 @@ export default class InterDensityPlot extends Component {
       y_title_size,
       y_title_color,
 
-      submitStatus
+      submitStatus,
     } = this.state;
     return (
       <div className="plot">
         <div className="plot-content">
-          <div className="plot-content-item1" id="chartBox">
+          <div
+            className="plot-content-item1"
+            id="chartBox"
+          >
             {/* 绘图标题  */}
             <CloudTitleComponent
               helpBool={true}
@@ -1081,7 +1087,7 @@ export default class InterDensityPlot extends Component {
               style={{
                 position: "relative",
                 display: "flex",
-                justifyContent: "center"
+                justifyContent: "center",
               }}
             >
               <div
@@ -1094,14 +1100,17 @@ export default class InterDensityPlot extends Component {
                   position: "absolute",
                   opacity: "0.8",
                   left: "-200px",
-                  top: "-200px"
+                  top: "-200px",
                 }}
               ></div>
             </div>
           </div>
           <div className="plot-content-item2">
             {/* tab切换 */}
-            <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
+            <ChartTitleComponent
+              tabFn={this.tabFn}
+              tab={tab}
+            />
             {/* 图表数据 */}
             <ReconstructionUploadComponent
               tab={tab}
@@ -1119,7 +1128,7 @@ export default class InterDensityPlot extends Component {
             <TableModal
               title="示例数据"
               modalStyle={{
-                marginBottom: 15
+                marginBottom: 15,
               }}
               img={densityImg}
               visible={tableVisible}
@@ -1133,14 +1142,20 @@ export default class InterDensityPlot extends Component {
               <Collapse
                 className="chart-adjust-collapse-style"
                 expandIcon={({ isActive }) => (
-                  <Icon type="caret-right" rotate={isActive ? 90 : 0} />
+                  <Icon
+                    type="caret-right"
+                    rotate={isActive ? 90 : 0}
+                  />
                 )}
-                onChange={key => this.collapseChange(key)}
+                onChange={(key) => this.collapseChange(key)}
               >
                 <Panel
                   key="chartSet"
                   header={
-                    <TooltipComponent content="图表设置" status={updateState} />
+                    <TooltipComponent
+                      content="图表设置"
+                      status={updateState}
+                    />
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                 >
@@ -1148,21 +1163,21 @@ export default class InterDensityPlot extends Component {
                     colorsArr={dispersedIconList}
                     value={chartBg}
                     labelName="图表颜色"
-                    selectChartChange={value =>
+                    selectChartChange={(value) =>
                       this.selectChange(value, "chartBg")
                     }
                     labelNameStyle={{
                       display: "inline-block",
                       width: 86,
-                      marginRight: 10
+                      marginRight: 10,
                     }}
                     selectBoxStyle={{
                       display: submitStatus ? "flex" : "none",
                       marginTop: 0,
-                      paddingLeft: 25
+                      paddingLeft: 25,
                     }}
                     selectStyle={{
-                      width: 210
+                      width: 210,
                     }}
                   />
 
@@ -1172,36 +1187,38 @@ export default class InterDensityPlot extends Component {
                     sliderMax={1}
                     labelName="透明度"
                     sliderValue={Number(alpha)}
-                    sliderChange={value => this.selectChange(value, "alpha")}
+                    sliderChange={(value) => this.selectChange(value, "alpha")}
                     inputValue={alpha}
-                    inputBlur={e => {
+                    inputBlur={(e) => {
                       this.inputBlur(e.target.value, "alpha");
                     }}
-                    inputChange={e => this.inputChange(e.target.value, "alpha")}
+                    inputChange={(e) =>
+                      this.inputChange(e.target.value, "alpha")
+                    }
                     radioStyle={{
-                      display: "none"
+                      display: "none",
                     }}
                     iconStyle={{
-                      display: "none"
+                      display: "none",
                     }}
                     nodeSizeStyle={{
                       marginTop: 25,
-                      paddingLeft: 25
+                      paddingLeft: 25,
                     }}
                     nodeSizeWrap={{
                       marginTop: -7,
-                      marginLeft: -10
+                      marginLeft: -10,
                     }}
                     labelNameStyle={{
                       marginRight: 7,
-                      marginTop: -6
+                      marginTop: -6,
                     }}
                     inputStyle={{ width: 62 }}
                     sliderStyle={{
-                      width: 230
+                      width: 230,
                     }}
                     inputWrapStyle={{
-                      width: 230
+                      width: 230,
                     }}
                   />
                   <MultiCheckedIconOtherComponent
@@ -1212,21 +1229,21 @@ export default class InterDensityPlot extends Component {
                       display: "block",
                       width: 86,
                       minWidth: 86,
-                      marginRight: 10
+                      marginRight: 10,
                     }}
                     iconStyle={{
-                      fontSize: 40
+                      fontSize: 40,
                     }}
                     iconContainerStyle={{
                       // marginBottom: 15,
-                      marginRight: 24
+                      marginRight: 24,
                     }}
                     multiCheckedIconStyle={{
                       display: submitStatus ? "flex" : "none",
                       paddingLeft: 25,
                       marginTop: 25,
                       marginBottom: 0,
-                      alignItems: "center"
+                      alignItems: "center",
                     }}
                     multiChange={(value, index) =>
                       this.selectChange(value, "multiple")
@@ -1237,13 +1254,13 @@ export default class InterDensityPlot extends Component {
                     checkedName="显示"
                     checked={shade}
                     labelNameStyle={{
-                      marginRight: 10
+                      marginRight: 10,
                     }}
                     singleBoxStyle={{
                       marginTop: 25,
-                      paddingLeft: 25
+                      paddingLeft: 25,
                     }}
-                    checkedChange={e =>
+                    checkedChange={(e) =>
                       this.selectChange(e.target.checked, "shade")
                     }
                   />
@@ -1251,7 +1268,10 @@ export default class InterDensityPlot extends Component {
                 <Panel
                   key="dataSet"
                   header={
-                    <TooltipComponent content="数据设置" status={updateState} />
+                    <TooltipComponent
+                      content="数据设置"
+                      status={updateState}
+                    />
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                 >
@@ -1263,14 +1283,16 @@ export default class InterDensityPlot extends Component {
                     radioArr={logScale}
                     radioStyle={{
                       paddingLeft: 25,
-                      marginBottom: 25
+                      marginBottom: 25,
                     }}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 10
+                      marginRight: 10,
                     }}
-                    radioChange={value => this.selectChange(value, "log_scale")}
+                    radioChange={(value) =>
+                      this.selectChange(value, "log_scale")
+                    }
                   />
                   <InputAddonComponent
                     inputValue={gridsize}
@@ -1279,16 +1301,18 @@ export default class InterDensityPlot extends Component {
                       display: "inline-block",
                       width: 86,
                       paddingLeft: 25,
-                      marginRight: 25
+                      marginRight: 25,
                     }}
                     inputStyle={{
-                      width: 210
+                      width: 210,
                     }}
                     inputAddonStyle={{
-                      marginTop: 25
+                      marginTop: 25,
                     }}
-                    onBlur={e => this.inputBlur(e.target.value, "gridsize")}
-                    onChange={e => this.inputChange(e.target.value, "gridsize")}
+                    onBlur={(e) => this.inputBlur(e.target.value, "gridsize")}
+                    onChange={(e) =>
+                      this.inputChange(e.target.value, "gridsize")
+                    }
                     placeholder="默认值为200，最小值为3"
                   />
                   <InputAddonComponent
@@ -1298,16 +1322,16 @@ export default class InterDensityPlot extends Component {
                       display: "inline-block",
                       width: 86,
                       paddingLeft: 25,
-                      marginRight: 25
+                      marginRight: 25,
                     }}
                     inputStyle={{
-                      width: 210
+                      width: 210,
                     }}
                     inputAddonStyle={{
-                      marginTop: 25
+                      marginTop: 25,
                     }}
-                    onBlur={e => this.inputBlur(e.target.value, "bw_adjust")}
-                    onChange={e =>
+                    onBlur={(e) => this.inputBlur(e.target.value, "bw_adjust")}
+                    onChange={(e) =>
                       this.inputChange(e.target.value, "bw_adjust")
                     }
                     placeholder="默认值为1，区间为[0.5-5]"
@@ -1317,13 +1341,13 @@ export default class InterDensityPlot extends Component {
                     checkedName="显示"
                     checked={cumulative}
                     labelNameStyle={{
-                      marginRight: 10
+                      marginRight: 10,
                     }}
                     singleBoxStyle={{
                       marginTop: 25,
-                      paddingLeft: 25
+                      paddingLeft: 25,
                     }}
-                    checkedChange={e =>
+                    checkedChange={(e) =>
                       this.selectChange(e.target.checked, "cumulative")
                     }
                   />
@@ -1331,7 +1355,10 @@ export default class InterDensityPlot extends Component {
                 <Panel
                   key="lineSet"
                   header={
-                    <TooltipComponent content="线条设置" status={updateState} />
+                    <TooltipComponent
+                      content="线条设置"
+                      status={updateState}
+                    />
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                 >
@@ -1342,15 +1369,15 @@ export default class InterDensityPlot extends Component {
                     labelNameStyle={{
                       display: "inline-block",
                       width: 86,
-                      marginRight: 10
+                      marginRight: 10,
                     }}
                     selectStyle={{
-                      width: 210
+                      width: 210,
                     }}
                     selectBox={{
-                      paddingLeft: 25
+                      paddingLeft: 25,
                     }}
-                    selectChange={value =>
+                    selectChange={(value) =>
                       this.selectChange(value, "linestyle")
                     }
                   />
@@ -1361,16 +1388,16 @@ export default class InterDensityPlot extends Component {
                       display: "inline-block",
                       width: 86,
                       paddingLeft: 25,
-                      marginRight: 25
+                      marginRight: 25,
                     }}
                     inputStyle={{
-                      width: 210
+                      width: 210,
                     }}
                     inputAddonStyle={{
-                      marginTop: 25
+                      marginTop: 25,
                     }}
-                    onBlur={e => this.inputBlur(e.target.value, "linewidth")}
-                    onChange={e =>
+                    onBlur={(e) => this.inputBlur(e.target.value, "linewidth")}
+                    onChange={(e) =>
                       this.inputChange(e.target.value, "linewidth")
                     }
                     placeholder="默认值为1，区间为[1-3]"
@@ -1395,7 +1422,7 @@ export default class InterDensityPlot extends Component {
                     sizeValue={title_fontsize}
                     familyValue={title_font}
                     colorClass="themeSet-title-color"
-                    inputChange={e =>
+                    inputChange={(e) =>
                       this.selectChange(e.target.value, "title")
                     }
                     selectChange={(value, type) => {
@@ -1404,40 +1431,43 @@ export default class InterDensityPlot extends Component {
                       this.selectChange(value, font, "themeSet");
                     }}
                     titleStyle={{
-                      paddingLeft: 10
+                      paddingLeft: 10,
                     }}
                     labelNameStyle={{
                       marginLeft: -5,
-                      marginRight: 10
+                      marginRight: 10,
                     }}
                     fontStyle={{
-                      paddingLeft: 10
+                      paddingLeft: 10,
                     }}
                     labelNameOtherStyle={{
                       display: "block",
                       width: 86,
                       marginRight: 10,
-                      marginLeft: -5
+                      marginLeft: -5,
                     }}
                     selectFontStyle={{
-                      width: 135
+                      width: 135,
                     }}
                     inputStyle={{
-                      width: 210
+                      width: 210,
                     }}
                     colorWrapStyle={{
-                      paddingLeft: 10
+                      paddingLeft: 10,
                     }}
                     colorTemplateStyle={{
                       width: 210,
-                      background: "#fff"
+                      background: "#fff",
                     }}
                   />
                 </Panel>
                 <Panel
                   key="xAxisSet"
                   header={
-                    <TooltipComponent content="X轴设置" status={updateState} />
+                    <TooltipComponent
+                      content="X轴设置"
+                      status={updateState}
+                    />
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                 >
@@ -1449,7 +1479,7 @@ export default class InterDensityPlot extends Component {
                     familyValue={x_title_font}
                     sizeArr={fontSizeStaticArr}
                     colorClass="xAxisSet-title-color"
-                    inputChange={e =>
+                    inputChange={(e) =>
                       this.selectChange(e.target.value, "x_title")
                     }
                     selectChange={(value, type) => {
@@ -1458,40 +1488,43 @@ export default class InterDensityPlot extends Component {
                       this.selectChange(value, font, "xAxisSet");
                     }}
                     titleStyle={{
-                      paddingLeft: 10
+                      paddingLeft: 10,
                     }}
                     labelNameStyle={{
                       marginLeft: -5,
-                      marginRight: 10
+                      marginRight: 10,
                     }}
                     fontStyle={{
-                      paddingLeft: 10
+                      paddingLeft: 10,
                     }}
                     labelNameOtherStyle={{
                       display: "block",
                       width: 86,
                       marginRight: 10,
-                      marginLeft: -5
+                      marginLeft: -5,
                     }}
                     selectFontStyle={{
-                      width: 135
+                      width: 135,
                     }}
                     inputStyle={{
-                      width: 210
+                      width: 210,
                     }}
                     colorWrapStyle={{
-                      paddingLeft: 10
+                      paddingLeft: 10,
                     }}
                     colorTemplateStyle={{
                       width: 210,
-                      background: "#fff"
+                      background: "#fff",
                     }}
                   />
                 </Panel>
                 <Panel
                   key="yAxisSet"
                   header={
-                    <TooltipComponent content="Y轴设置" status={updateState} />
+                    <TooltipComponent
+                      content="Y轴设置"
+                      status={updateState}
+                    />
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                 >
@@ -1501,7 +1534,7 @@ export default class InterDensityPlot extends Component {
                     sizeValue={y_title_size}
                     familyValue={y_title_font}
                     colorClass="yAxisSet-title-color"
-                    inputChange={e =>
+                    inputChange={(e) =>
                       this.selectChange(e.target.value, "y_title")
                     }
                     selectChange={(value, type) => {
@@ -1512,33 +1545,33 @@ export default class InterDensityPlot extends Component {
                     familyArr={familyStaticArr}
                     sizeArr={fontSizeStaticArr}
                     titleStyle={{
-                      paddingLeft: 10
+                      paddingLeft: 10,
                     }}
                     labelNameStyle={{
                       marginLeft: -5,
-                      marginRight: 10
+                      marginRight: 10,
                     }}
                     fontStyle={{
-                      paddingLeft: 10
+                      paddingLeft: 10,
                     }}
                     labelNameOtherStyle={{
                       display: "block",
                       width: 86,
                       marginRight: 10,
-                      marginLeft: -5
+                      marginLeft: -5,
                     }}
                     selectFontStyle={{
-                      width: 135
+                      width: 135,
                     }}
                     inputStyle={{
-                      width: 210
+                      width: 210,
                     }}
                     colorWrapStyle={{
-                      paddingLeft: 10
+                      paddingLeft: 10,
                     }}
                     colorTemplateStyle={{
                       width: 210,
-                      background: "#fff"
+                      background: "#fff",
                     }}
                   />
                 </Panel>
