@@ -323,8 +323,9 @@ const RightComponent = (props) => {
       setTab(0);
     }
     setActiveKey([]);
+    setResetColor(true);
   }, [projectId]);
-
+  console.log(chartParam.chart_color);
   return (
     <div className="plot-content-item2">
       {/* tab切换 */}
