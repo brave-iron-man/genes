@@ -524,7 +524,7 @@ const RightComponent = (props) => {
             </PanelList>
           )}
           {PanelContainer(
-            "参数调整",
+            "星标设置",
             "parameterParam",
             panelState,
             chartOpen,
