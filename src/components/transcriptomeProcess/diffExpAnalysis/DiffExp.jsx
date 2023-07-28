@@ -565,7 +565,7 @@ class DiffExp extends Component {
                         style={{ marginRight: '5px' }}
                       />
                       <span className="title-tips">
-                        结果文件下载（具体结果见下一章差异表达式分析统计表格）
+                        结果文件下载（具体结果见下一章差异表达分析统计表格）
                       </span>
                     </div>
                     <div className="bottom-detail">
