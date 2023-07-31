@@ -560,14 +560,14 @@ export default class InterRDA extends Component {
       ...other
     } = data;
 
-    // for (let key in other) {
-    //   let value = other[key];
-    //   for (let name in states) {
-    //     if (states[name].hasOwnProperty(key)) {
-    //       states[name][key] = value;
-    //     }
-    //   }
-    // }
+    for (let key in other) {
+      let value = other[key];
+      for (let name in states) {
+        if (states[name].hasOwnProperty(key)) {
+          states[name][key] = value;
+        }
+      }
+    }
 
     return {
       confidence_ellipse,
@@ -976,7 +976,7 @@ export default class InterRDA extends Component {
               </div>
               <SelectComponent
                 labelName="椭圆置信度"
-                disabled={submitState === 1}
+                disabled={!!project_id}
                 value={confidence_ellipse}
                 selectArr={confidenceEllipse}
                 selectChange={(value) =>
@@ -997,7 +997,7 @@ export default class InterRDA extends Component {
                 labelName="数据标准化"
                 value={stand_species}
                 selectArr={standSpecies}
-                disabled={submitState === 1}
+                disabled={!!project_id}
                 selectChange={(value) =>
                   this.dataChange(value, 'stand_species')
                 }
@@ -1016,7 +1016,7 @@ export default class InterRDA extends Component {
                 labelName="得分缩放"
                 value={scale_scores}
                 selectArr={scaleScores}
-                disabled={submitState === 1}
+                disabled={!!project_id}
                 selectChange={(value) => this.dataChange(value, 'scale_scores')}
                 selectStyle={{
                   width: 210,
@@ -1033,7 +1033,7 @@ export default class InterRDA extends Component {
                 labelName="排序方法"
                 value={sort_species}
                 selectArr={sortSpecies}
-                disabled={submitState === 1}
+                disabled={!!project_id}
                 selectChange={(value) => this.dataChange(value, 'sort_species')}
                 selectStyle={{
                   width: 210,
