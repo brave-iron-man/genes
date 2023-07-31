@@ -1,11 +1,33 @@
-import React, { useState, useEffect, useRef, Fragment, useMemo } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import * as d3 from "d3";
 import style from "./index.module.less";
+
+const EmptyComponent = () => {
+  const [show, setShow] = useState(false);
+
+  useEffect(() => {
+    setTimeout(() => {
+      setShow(true);
+    }, 500);
+  }, []);
+
+  return (
+    <div className={style.warning}>
+      {show && (
+        <h1>
+          At least two species are needed.
+          <br />
+          Please change the filter condition.
+        </h1>
+      )}
+    </div>
+  );
+};
 
 const ChartImg = (props) => {
   const { chartParam, chartSize } = props;
   const {
-    chart_data = [],
+    chart_data,
     width_rate,
     height_rate,
     color_list,
@@ -646,7 +668,7 @@ const ChartImg = (props) => {
   }, [chartParam]);
 
   return (
-    <Fragment>
+    <>
       {chart_data.length > 0 && (
         <>
           <div
@@ -667,16 +689,8 @@ const ChartImg = (props) => {
           />
         </>
       )}
-      {chart_data.length === 0 && (
-        <div className={style.warning}>
-          <h1>
-            At least two species are needed.
-            <br />
-            Please change the filter condition.
-          </h1>
-        </div>
-      )}
-    </Fragment>
+      {chart_data.length === 0 && <EmptyComponent />}
+    </>
   );
 };
 
