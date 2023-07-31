@@ -1,7 +1,10 @@
 import React, { Component, useState, useEffect, useRef } from "react";
 import { message, Collapse } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
-import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
+import {
+  CloudTitleComponent,
+  NodeSizeInput,
+} from "../common/plotCommon/PlotComponent";
 import ReconstructionMultipleUploadComponent from "../common/plotCommon/ReconstructionMultipleUploadComponent";
 import {
   CollapseContainer,
@@ -23,6 +26,8 @@ import {
   ChartSelectPlot,
   ChartInputPlot,
   ChartInputNumberPlot,
+  ChartCheckBoxPlot,
+  ChartCheckComponent,
   ChartRadioComponent,
   ChartSelectIconPlot,
   ChartSliderInputPlot,
@@ -30,7 +35,6 @@ import {
   downloadImgTableOtherArr,
 } from "../common/analysisCommon/FormComponent";
 import {
-  removeColPickMethod,
   dataReorganization,
   setItem,
   getItem,
@@ -149,6 +153,7 @@ const RightComponent = (props) => {
   };
 
   const plotParamChange = (value, key) => {
+    console.log(value, key);
     const colorList =
       key === "chart_color" ? dispersedColorList[value] : plot_param.color_list;
 
@@ -224,6 +229,73 @@ const RightComponent = (props) => {
                   step: 1,
                   formValueChange: plotParamChange,
                   placeholder: "取值范围[0-20]，默认值1",
+                }}
+              />
+              <ChartCheckBoxPlot
+                {...{
+                  param: plot_param,
+                  element_name: "图形样式",
+                  checkArr: [
+                    {
+                      name: "guideLine",
+                      check_name: "显示参考线",
+                      checked: plot_param.guideLine,
+                    },
+                    {
+                      name: "gridLine",
+                      check_name: "显示网格线",
+                      checked: plot_param.gridLine,
+                    },
+                  ],
+                  formValueChange: plotParamChange,
+                }}
+              />
+            </PanelList>
+          )}
+          {PanelContainer(
+            "ROC曲线设置",
+            "rocParam",
+            panelState,
+            chartOpen,
+            <PanelList>
+              <NodeSizeInput
+                endMax={4}
+                step={0.1}
+                sliderMax={4}
+                labelName="线条粗细"
+                sliderValue={plot_param.strokeWidth}
+                // sliderChange={}
+                inputValue={plot_param.strokeWidth}
+                // inputBlur={(e) => {
+                //   this.inputBlur(e.target.value, "alpha");
+                // }}
+                // inputChange={(e) =>
+                //   this.inputChange(e.target.value, "alpha")
+                // }
+                radioStyle={{
+                  display: "none",
+                }}
+                iconStyle={{
+                  display: "none",
+                }}
+                nodeSizeStyle={{
+                  marginTop: 25,
+                  paddingLeft: 25,
+                }}
+                nodeSizeWrap={{
+                  marginTop: -7,
+                  marginLeft: -10,
+                }}
+                labelNameStyle={{
+                  marginRight: 7,
+                  marginTop: -6,
+                }}
+                inputStyle={{ width: 62 }}
+                sliderStyle={{
+                  width: 230,
+                }}
+                inputWrapStyle={{
+                  width: 230,
                 }}
               />
             </PanelList>
