@@ -281,4 +281,5 @@ export default {
   InterDensityPlot: "plottool/InterDensityPlot",
   InterManhattanPlot: "plottool/InterManhattanPlot",
   InterRDA: "plottool/InterRDA",
+  InterROCPlot: "plottool/InterROCPlot",
 };

@@ -1,11 +1,33 @@
-import React, { useState, useEffect, useRef, Fragment, useMemo } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import * as d3 from "d3";
 import style from "./index.module.less";
+
+const EmptyComponent = () => {
+  const [show, setShow] = useState(false);
+
+  useEffect(() => {
+    setTimeout(() => {
+      setShow(true);
+    }, 500);
+  }, []);
+
+  return (
+    <div className={style.warning}>
+      {show && (
+        <h1>
+          At least two species are needed.
+          <br />
+          Please change the filter condition.
+        </h1>
+      )}
+    </div>
+  );
+};
 
 const ChartImg = (props) => {
   const { chartParam, chartSize } = props;
   const {
-    chart_data = [],
+    chart_data,
     width_rate,
     height_rate,
     color_list,
@@ -33,6 +55,7 @@ const ChartImg = (props) => {
     legend_font,
     legend_size,
   } = chartParam;
+
   const { chartWidth, chartHeight } = chartSize;
   const width = useMemo(() => {
     return 800 * (1 + width_rate * 0.1);
@@ -98,9 +121,6 @@ const ChartImg = (props) => {
   const yHeight = yScale.current.bandwidth();
 
   const drawChart = () => {
-    if (svgRef.current) {
-      d3.select("#interCorHeatmap").select("svg").remove();
-    }
     // svg标签
     svgRef.current = d3
       .select(wrapRef.current)
@@ -623,6 +643,9 @@ const ChartImg = (props) => {
   };
 
   useEffect(() => {
+    if (svgRef.current) {
+      d3.select("#interCorHeatmap").select("svg").remove();
+    }
     if (Array.isArray(chart_data) && chart_data.length > 0) {
       drawChart();
       drawAxisText();
@@ -645,24 +668,29 @@ const ChartImg = (props) => {
   }, [chartParam]);
 
   return (
-    <Fragment>
-      <div
-        className={style.tips}
-        id="interCorHeatmapTips"
-      >
-        <p>pvalue：{currentData.pvalue}</p>
-        <p>rvalue：{currentData.rvalue}</p>
-      </div>
-      <div
-        id="interCorHeatmap"
-        style={{
-          width: chartWidth,
-          height: chartHeight,
-          overflow: "auto",
-        }}
-        ref={wrapRef}
-      />
-    </Fragment>
+    <>
+      {chart_data.length > 0 && (
+        <>
+          <div
+            className={style.tips}
+            id="interCorHeatmapTips"
+          >
+            <p>pvalue：{currentData.pvalue}</p>
+            <p>rvalue：{currentData.rvalue}</p>
+          </div>
+          <div
+            id="interCorHeatmap"
+            style={{
+              width: chartWidth,
+              height: chartHeight,
+              overflow: "auto",
+            }}
+            ref={wrapRef}
+          />
+        </>
+      )}
+      {chart_data.length === 0 && <EmptyComponent />}
+    </>
   );
 };
 

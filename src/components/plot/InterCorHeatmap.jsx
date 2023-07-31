@@ -192,6 +192,11 @@ const RightComponent = (props) => {
         [`plot_file_path${number}`]: obj.file_save_path,
       });
     }
+    if (!projectId) {
+      setLoadingData({
+        submitState: 0,
+      });
+    }
   };
 
   // 提交绘图
@@ -318,8 +323,9 @@ const RightComponent = (props) => {
       setTab(0);
     }
     setActiveKey([]);
+    setResetColor(true);
   }, [projectId]);
-
+  console.log(chartParam.chart_color);
   return (
     <div className="plot-content-item2">
       {/* tab切换 */}
@@ -519,7 +525,7 @@ const RightComponent = (props) => {
             </PanelList>
           )}
           {PanelContainer(
-            "参数调整",
+            "星标设置",
             "parameterParam",
             panelState,
             chartOpen,
@@ -970,11 +976,13 @@ const InterCorHeatmap = (props) => {
             ? cacheContent.chartParam
             : init_param;
 
-          setChartParam({
+          const result = {
             ...chart_param,
             ...param_data,
             chart_data: plot_data.plots,
-          });
+          };
+
+          setChartParam(result);
 
           const cacheContent = {
             chartParam: {
