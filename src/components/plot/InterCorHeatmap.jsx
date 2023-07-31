@@ -139,7 +139,9 @@ const RightComponent = (props) => {
     };
 
     if (key === "chart_color") {
-      setResetColor(true);
+      setTimeout(() => {
+        setResetColor(true);
+      }, 100);
     }
 
     if (projectId) {
@@ -328,7 +330,7 @@ const RightComponent = (props) => {
     setActiveKey([]);
     setResetColor(true);
   }, [projectId]);
-  // console.log(chartParam.chart_color);
+
   return (
     <div className="plot-content-item2">
       {/* tab切换 */}
