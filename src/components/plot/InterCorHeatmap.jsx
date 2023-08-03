@@ -139,7 +139,9 @@ const RightComponent = (props) => {
     };
 
     if (key === "chart_color") {
-      setResetColor(true);
+      setTimeout(() => {
+        setResetColor(true);
+      }, 100);
     }
 
     if (projectId) {
@@ -265,12 +267,14 @@ const RightComponent = (props) => {
 
   // 颜色确定
   const handleOk = (colorValue) => {
+    console.log(colorValue);
     const list = colorValue.category_color.map((item) => item.color);
     const param = {
       plot_param: {
         ...chartParam,
         ...fetchData,
         color_list: list,
+        chart_color: colorValue.color_name,
       },
       project_id: projectId,
     };
@@ -278,6 +282,7 @@ const RightComponent = (props) => {
     setChartParam({
       ...chartParam,
       color_list: list,
+      chart_color: colorValue.color_name,
     });
     setOld_obj1(colorValue);
     setModalVisible(false);
@@ -325,7 +330,7 @@ const RightComponent = (props) => {
     setActiveKey([]);
     setResetColor(true);
   }, [projectId]);
-  console.log(chartParam.chart_color);
+
   return (
     <div className="plot-content-item2">
       {/* tab切换 */}
