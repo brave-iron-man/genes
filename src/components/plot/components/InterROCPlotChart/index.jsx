@@ -14,6 +14,7 @@ const RocChart = (props) => {
     gridLine,
     color_list,
     width_rate,
+    line_style,
     chartData = [],
     main_title,
     main_title_color,
@@ -45,6 +46,13 @@ const RocChart = (props) => {
   // 参考线
   const dashWidth = 10;
   const WIDTH = 800;
+
+  const dashLine = {
+    solid: "0",
+    dashed: "20 5",
+    dotted: "5",
+    dashdot: "2 2 20 2",
+  };
 
   const innerWidth = useMemo(() => {
     const val = WIDTH * (width_rate * 0.1 + 1) - margin.left - margin.right;
@@ -153,7 +161,8 @@ const RocChart = (props) => {
         .attr("d", (item) => line(item.values))
         .attr("fill", "none")
         .attr("stroke", (item) => colorScale(item.key))
-        .attr("stroke-width", strokeWidth);
+        .attr("stroke-width", strokeWidth)
+        .attr("stroke-dasharray", dashLine[line_style]);
 
       if (initRef.current <= 2 && data.length > 0) {
         // 计算曲线路径长度
@@ -313,7 +322,7 @@ const RocChart = (props) => {
   return (
     <div
       ref={svgRef}
-      className={"svg-img"}
+      id={"interROCPlot-svg"}
       style={{
         width: width,
         height: height,

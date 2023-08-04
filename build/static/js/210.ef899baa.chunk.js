@@ -1,2 +1,0 @@
-(this.webpackJsonpcloudplatform=this.webpackJsonpcloudplatform||[]).push([[210],{3035:function(t,e,a){"use strict";a.r(e);var n=a(0),l=a.n(n),u=a(2983);e.default=function(){return l.a.createElement("div",null,l.a.createElement(u.default,{type:"MT"}))}}}]);
-//# sourceMappingURL=210.ef899baa.chunk.js.map
