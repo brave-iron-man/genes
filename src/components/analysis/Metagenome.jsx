@@ -124,6 +124,7 @@ class Metagenome extends Component {
           this.setState({
             visible: false
           });
+
           if (type == "MT") {
             window.open(
               `${direct_obj[type].url}?project_id=${res.data.payload.data.project_id}&type=${direct_obj[type].type}`,
@@ -207,7 +208,10 @@ class Metagenome extends Component {
               <div style={{ display: "flex" }}>
                 <div
                   onClick={() =>
-                    this.getCase(this.props.type, this.state.analysis.id)
+                    this.getCase(
+                      this.props.type == undefined ? "MG" : this.props.type,
+                      this.state.analysis.id
+                    )
                   }
                   className="das-ul-li4-btn1 linear-gradient-btn-hover"
                 >
