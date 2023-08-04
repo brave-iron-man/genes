@@ -81,6 +81,25 @@ const font_list = [
 
 const correlation_arr = [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
 
+const imageArr = [
+  { img: "plot_line", value: "solid" },
+  { img: "plot_spacing", value: "dashed" },
+  { img: "plot_dot", value: "dotted" },
+  { img: "plot_dot_line", value: "dashdot" },
+];
+
+const lineShapeArr = imageArr.map((item) => {
+  return {
+    name: (
+      <img
+        src={require(`../../image/svgFile/${item.img}.svg`)}
+        style={{ width: 180 }}
+      />
+    ),
+    value: item.value,
+  };
+});
+
 const RightComponent = (props) => {
   const { state, updateState, getFetchData, args } = props;
   const {
@@ -95,7 +114,9 @@ const RightComponent = (props) => {
   } = state;
 
   const [activeKey, setActiveKey] = useState([]);
-
+  const [modalVisible, setModalVisible] = useState(false);
+  const [resetColor, setResetColor] = useState(true);
+  const [old_obj1, setOld_obj1] = useState({});
   const stateRef = useRef(state);
 
   const tabFnChange = (value) => {
@@ -121,9 +142,35 @@ const RightComponent = (props) => {
     }
   };
 
+  const showModal = () => {
+    setResetColor(false);
+    setModalVisible(true);
+  };
+
   // 提交绘图
   const submitImg = () => {
-    console.log("提交绘图");
+    updateState({
+      submitState: 1,
+    });
+    handleFetchPostJson(cloudApi.InterROCPlot, {
+      data_file: state.plot_file_path,
+      plot_param: plot_param,
+    })
+      .then(({ data }) => {
+        if (data.code === 2000) {
+          cloudPlotMsgSuccess(data.project_id);
+          if (plot_param.project_id) {
+            setTimeout(() => {
+              updateState({
+                tab: 1,
+              });
+            }, 500);
+          }
+        }
+      })
+      .catch((err) => {
+        message.error("提交绘图失败！");
+      });
   };
 
   // 颜色选择绑定
@@ -152,6 +199,20 @@ const RightComponent = (props) => {
     colorSelect(param, "y_text_color", ".y_text_color");
   };
 
+  // 更新绘图
+  const updateImg = (param) => {
+    handleFetchPut(cloudApi.InterROCPlot, {
+      plot_param: param,
+      project_id: state.project_id,
+    })
+      // .then(({ data }) => {
+      //   console.log(data);
+      // })
+      .catch((err) => {
+        console.log(err);
+      });
+  };
+
   const plotParamChange = (value, key) => {
     console.log(value, key);
     const colorList =
@@ -162,7 +223,7 @@ const RightComponent = (props) => {
       color_list: colorList,
       [key]: value,
     };
-
+    updateImg(plotParam);
     updateState(
       {
         ...state,
@@ -170,13 +231,62 @@ const RightComponent = (props) => {
       },
       (data) => {
         stateRef.current = data;
+        setResetColor(true);
       }
     );
   };
 
+  const handleOk = (colorValue) => {
+    const list = colorValue.category_color.map((item) => item.color);
+    updateState(
+      {
+        ...state,
+        plot_param: {
+          ...state.plot_param,
+          color_list: list,
+          chart_color: colorValue.color_name,
+        },
+      },
+      (data) => {
+        updateImg(data.plot_param);
+      }
+    );
+    setOld_obj1(colorValue);
+    setModalVisible(false);
+  };
+
+  const handleCancel = (value) => {
+    setModalVisible(value);
+  };
+
+  useEffect(() => {
+    let backup_data = [...dispersedColorList[plot_param.chart_color]];
+    const types = [...new Set(plot_param.chartData.map((item) => item.type))];
+    const category_color_arr = types.map((item, index) => {
+      return {
+        name: item.split(" ")[0],
+        selected: !index,
+        color: plot_param.color_list[index],
+      };
+    });
+    const old_data1 = getOldMethod(
+      category_color_arr,
+      old_obj1,
+      backup_data,
+      plot_param.chart_color
+    );
+    setOld_obj1(old_data1);
+  }, [plot_param.chart_color, plot_param.chartData]);
+
   useEffect(() => {
     bindColor(plot_param);
   }, [activeKey]);
+
+  useEffect(() => {
+    if (!state.project_id) {
+      setActiveKey([]);
+    }
+  }, [state.project_id]);
 
   return (
     <div className="plot-content-item2">
@@ -195,6 +305,19 @@ const RightComponent = (props) => {
         submitState={submitState}
         submitImg={submitImg}
         args={args}
+      />
+      <ColorModalComponent
+        {...{
+          modalVisible: modalVisible,
+          handleCancel: handleCancel,
+          handleOk: handleOk,
+          category_color: old_obj1.category_color || [],
+          coloArr: dispersedIconList,
+          valueArr: dispersedColorList,
+          color_name: plot_param.chart_color,
+          reset: resetColor,
+          old_obj: old_obj1,
+        }}
       />
       <AdjustmentContainer tab={tab}>
         <CollapseContainer
@@ -215,8 +338,8 @@ const RightComponent = (props) => {
                   name: "chart_color",
                   formValueChange: plotParamChange,
                   selectList: dispersedIconList,
-                  // isModal: true,
-                  // modalContent: showModal,
+                  isModal: true,
+                  modalContent: showModal,
                 }}
               />
               <ChartInputNumberPlot
@@ -264,14 +387,13 @@ const RightComponent = (props) => {
                 sliderMax={4}
                 labelName="线条粗细"
                 sliderValue={plot_param.strokeWidth}
-                // sliderChange={}
+                sliderChange={(value) => {
+                  plotParamChange(value, "strokeWidth");
+                }}
                 inputValue={plot_param.strokeWidth}
-                // inputBlur={(e) => {
-                //   this.inputBlur(e.target.value, "alpha");
-                // }}
-                // inputChange={(e) =>
-                //   this.inputChange(e.target.value, "alpha")
-                // }
+                inputChange={(e) =>
+                  plotParamChange(e.target.value, "strokeWidth")
+                }
                 radioStyle={{
                   display: "none",
                 }}
@@ -280,11 +402,10 @@ const RightComponent = (props) => {
                 }}
                 nodeSizeStyle={{
                   marginTop: 25,
-                  paddingLeft: 25,
+                  paddingLeft: 0,
                 }}
                 nodeSizeWrap={{
                   marginTop: -7,
-                  marginLeft: -10,
                 }}
                 labelNameStyle={{
                   marginRight: 7,
@@ -296,6 +417,15 @@ const RightComponent = (props) => {
                 }}
                 inputWrapStyle={{
                   width: 230,
+                }}
+              />
+              <ChartSelectPlot
+                {...{
+                  param: plot_param,
+                  name: "line_style",
+                  element_name: "线条样式",
+                  selectArr: lineShapeArr,
+                  formValueChange: plotParamChange,
                 }}
               />
             </PanelList>
@@ -519,7 +649,9 @@ class InterROCPlot extends Component {
       data: [],
       columns: [],
       plot_file_path: "",
-      panelState: false,
+      // 关闭
+      panelState: true,
+      // 提示语
       chartOpen: false,
       plot_param: {
         width: 0,
@@ -528,6 +660,7 @@ class InterROCPlot extends Component {
         // 图表颜色
         chart_color: "NPG",
         color_list: dispersedColorList.NPG,
+        category_color: [],
         // 线条粗细
         strokeWidth: 2,
         // 参考线
@@ -537,6 +670,8 @@ class InterROCPlot extends Component {
         width_rate: 1,
         // 绘制数据
         chartData: [],
+        // 线条样式
+        line_style: "solid",
         // 主标题
         main_title: "",
         main_title_font: "Arial",
@@ -560,11 +695,12 @@ class InterROCPlot extends Component {
         y_text_color: "#000000",
       },
     };
+    this.initRef = React.createRef();
   }
 
   // 下载
   downloadButton = (type) => {
-    const svg = document.querySelector("#interCorHeatmap-svg");
+    const svg = document.querySelector("#interROCPlot-svg");
     const { width, height } = svg.getBoundingClientRect();
     const xml = new XMLSerializer().serializeToString(svg);
     if (!svg) {
@@ -573,7 +709,7 @@ class InterROCPlot extends Component {
     }
     handleFetchPostJson("transformer/svg", {
       source: xml,
-      prefix: "热图",
+      prefix: "折线图",
       type: type,
       size: [width, height],
     })
@@ -600,22 +736,54 @@ class InterROCPlot extends Component {
 
   // get接口调用
   getFetchData = (id) => {
-    handleFetchGet(`${cloudApi.InterROCPlot}`)
+    const url = !id
+      ? `${cloudApi.InterROCPlot}`
+      : `${cloudApi.InterROCPlot}/${id}`;
+    handleFetchGet(url)
       .then((res) => {
         if (res.data.code === 2000) {
-          const { data_file, plot_data } = res.data;
+          const { data_file, plot_data, param_data, project_id } = res.data;
           const { plot_param } = this.state;
           const table = dataReorganization(data_file.show_data);
-          this.setState({
-            ...this.state,
-            data: table.data,
-            columns: table.columns,
-            plot_file_path: data_file.data_path,
-            plot_param: {
-              ...plot_param,
-              chartData: plot_data.plots,
-            },
+          const types = [...new Set(plot_data.plots.map((item) => item.type))];
+          const category_color = types.map((item, index) => {
+            return {
+              name: item.split(" ")[0],
+              selected: !index,
+              color: plot_param.color_list[index],
+            };
           });
+          this.setState(
+            {
+              ...this.state,
+              data: table.data,
+              columns: table.columns,
+              plot_file_path: data_file.data_path,
+              project_id: project_id || "",
+              plot_param: param_data
+                ? {
+                    ...plot_param,
+                    ...param_data,
+                  }
+                : {
+                    ...plot_param,
+                    chartData: plot_data.plots,
+                    category_color: category_color,
+                  },
+            },
+            () => {
+              const isExample = !this.state.project_id;
+              this.setState({
+                tab: isExample ? 0 : 1,
+                panelState: isExample,
+                chartOpen: !isExample,
+              });
+              if (isExample) {
+                this.initRef.current = this.state;
+              }
+              setItem("InterROCPlot", { cacheState: this.state });
+            }
+          );
           console.log("get", res.data);
         }
       })
@@ -631,15 +799,42 @@ class InterROCPlot extends Component {
       plot_param: {
         ...this.state.plot_param,
         width: `${parseInt(width) - 10}px`,
-        height: `${parseInt(height) * 0.88}px`,
+        height: `${parseInt(height) * 0.8}px`,
       },
     });
   };
 
+  projectCallBack = (value) => {
+    const id = typeof value === "boolean" ? "" : value;
+    removeItem("InterROCPlot");
+    this.setState(
+      {
+        project_id: id,
+      },
+      () => {
+        this.getFetchData(this.state.project_id);
+        if (value === "") {
+          this.setState(this.initRef.current);
+        }
+      }
+    );
+  };
+
   componentDidMount() {
     this.getCurrentSize();
-    this.getFetchData();
+    const cache = getItem("InterROCPlot");
+    if (cache) {
+      this.setState(cache.cacheState);
+    } else {
+      const { location } = this.props;
+      const id = location.state ? location.state.project_id : "";
+      this.getFetchData(id);
+    }
     window.addEventListener("resize", this.getCurrentSize);
+  }
+
+  componentWillUnmount() {
+    removeItem("InterROCPlot");
   }
 
   render() {
@@ -656,6 +851,12 @@ class InterROCPlot extends Component {
               downloadState={true}
               downloadArr={downloadArr}
               downloadButton={this.downloadButton}
+            />
+            <ProjectSelectComponent
+              {...{
+                project_id: this.state.project_id,
+                projectCallBack: this.projectCallBack,
+              }}
             />
             {/* 绘图组件 */}
             <InterROCPlotChart chartParam={this.state.plot_param} />
