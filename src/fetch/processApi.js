@@ -35,7 +35,6 @@ export default {
   constructionNetworkApi: "micdiv/network/", //  constructionNetworkApi
   topologicalIndexApi: "micdiv/topo/", //topologicalIndexApi
   dominantSpeciesApi: "micdiv/subnetwork/",
-  PICRUSt2Api: "", //暂时没有
   functionalUnit: "micdiv/funPCoA/", //功能单元PCoA分析
   metabolicPathwayApi: "micdiv/path_stats/",
   compare_group: "micdiv/compare_group/",

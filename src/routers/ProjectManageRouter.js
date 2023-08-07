@@ -84,7 +84,6 @@ class ProjectManage extends React.Component {
           exact
           component={AsyncTecManage}
         />
-        {/* <Redirect to="/project/overview" /> */}
       </Switch>
     );
   }

@@ -5,8 +5,6 @@ export default {
   share_project: "bsa/share_project/",
   del_record: "bsa/del_record/",
   record_list: "bsa/record_list/",
-  bsa_index: "bsa/bsa_index/",
-  bsa_demo: "bsa/bsa_demo/",
   raw_summary: "bsa/raw_summary/",
   clean_summary: "bsa/clean_summary/",
   base_quality: "bsa/base_quality/",

@@ -2,11 +2,9 @@ import React, { Component } from "react";
 import { Tabs, Modal, Menu, message } from "antd";
 import { IconFont } from "../common/IconFontComponent";
 import BreadcrumbOwn from "../common/BreadcrumbOwn";
-import { history } from "../../App";
 import { direct_obj } from "./OverView";
 import { handleFetchGet } from "../../request/request";
 import { storageFn } from "../../utils/utils";
-import "../../style/diversityAnalysis";
 const MG_breadcrumb = ["微生物宏基因组分析"];
 const MT_breadcrumb = ["微生物宏转录组分析"];
 const { TabPane } = Tabs;
@@ -63,7 +61,7 @@ class Metagenome extends Component {
     visible: false, // 立即使用
     title: result[0].title, // 结果示例的第一个title
     img: result[0].img, // 结果示例的第一张图片
-    analysis: null
+    analysis: {}
   };
 
   async componentDidMount() {
@@ -83,62 +81,33 @@ class Metagenome extends Component {
       }
     });
   };
-  // 立即使用
-  showModal = () => {
-    if (!storageFn("token")) {
-      message.warning("请先登录！");
-      return;
-    }
-    this.setState(
-      {
-        visible: true
-      },
-      () => {
-        history.push({
-          state: {
-            ...this.state.analysis
-          }
-        });
-      }
-    );
-  };
+
   // 获取案例
   getCase = (type, id) => {
     if (!storageFn("token")) {
       message.warning("请先登录！");
       return;
     }
-    this.analysisDemo(type, id);
-  };
-
-  // 获取转录组示例接口
-  analysisDemo = (type, id) => {
     this.setState({
       visible: true
     });
-    handleFetchGet(
-      type == "MT" ? `manager/demo/${id}` : "index/metagenome/mg_demo/"
-    )
+    handleFetchGet(`manager/demo/${id}`)
       .then(res => {
-        if (res.data.code === 2000 && this.state.visible) {
-          this.setState({
+        this.setState(
+          {
             visible: false
-          });
-
-          if (type == "MT") {
-            window.open(
-              `${direct_obj[type].url}?project_id=${res.data.payload.data.project_id}&type=${direct_obj[type].type}`,
-              "_blank"
-            );
-          } else {
-            window.open(
-              `${direct_obj[type].url}?project_id=${res.data.project_id}&type=${direct_obj[type].type}`,
-              "_blank"
-            );
+          },
+          () => {
+            if (res.data.code === 2000) {
+              window.open(
+                `${direct_obj[type].url}?project_id=${res.data.payload.data.project_id}&type=${direct_obj[type].type}`,
+                "_blank"
+              );
+            } else {
+              message.error(res.data.message);
+            }
           }
-        } else {
-          message.error(res.data.message);
-        }
+        );
       })
       .catch(() => {
         message.error("获取示例失败！");
@@ -162,56 +131,39 @@ class Metagenome extends Component {
   };
 
   render() {
+    const { analysis, img, title, visible } = this.state;
+    const { type } = this.props;
     return (
       <div className="diversity-analysis">
         <header className="da-header">
-          <BreadcrumbOwn
-            breadcrumb={this.props.type ? MT_breadcrumb : MG_breadcrumb}
-          />
+          <BreadcrumbOwn breadcrumb={type ? MT_breadcrumb : MG_breadcrumb} />
         </header>
         <section className="da-section">
-          <img
-            src={this.state.analysis && this.state.analysis.app_image}
-            className="da-section-img"
-          />
+          <img src={analysis.app_image} className="da-section-img" />
           <ul className="da-section-ul">
             <li className="das-ul-li1">
-              <span className="das-ul-li1-title">
-                {this.state.analysis && this.state.analysis.app_name}
-              </span>
+              <span className="das-ul-li1-title">{analysis.app_name}</span>
               <img
                 src={require("../../image/new.png")}
                 className={`das-ul-li1-new${
-                  this.state.analysis &&
-                  this.state.analysis.new_or_old === "new"
-                    ? " inline-show"
-                    : " hide"
+                  analysis.new_or_old === "new" ? " inline-show" : " hide"
                 }`}
               />
             </li>
-            <li className="das-ul-li2">
-              {this.state.analysis && this.state.analysis.app_description}
-            </li>
+            <li className="das-ul-li2">{analysis.app_description}</li>
             <li className="das-ul-li3">
               <span className="das-ul-li3-time">发布时间：</span>
-              <span className="das-ul-li3-txt">
-                {this.state.analysis && this.state.analysis.app_createtime}
-              </span>
+              <span className="das-ul-li3-txt">{analysis.app_createtime}</span>
             </li>
             <li className="das-ul-li4">
               <div>
                 <span className="das-ul-li4-version">最新版本：</span>
-                <span className="das-ul-li4-txt">
-                  {this.state.analysis && this.state.analysis.app_version}
-                </span>
+                <span className="das-ul-li4-txt">{analysis.app_version}</span>
               </div>
               <div style={{ display: "flex" }}>
                 <div
                   onClick={() =>
-                    this.getCase(
-                      this.props.type == undefined ? "MG" : this.props.type,
-                      this.state.analysis.id
-                    )
+                    this.getCase(type == undefined ? "MG" : type, analysis.id)
                   }
                   className="das-ul-li4-btn1 linear-gradient-btn-hover"
                 >
@@ -238,7 +190,7 @@ class Metagenome extends Component {
                     <li className="daf-feature-ul-title">
                       {index + 1}. {item.title}
                     </li>
-                    {item.children.map((val, i) => (
+                    {item.children.map(val => (
                       <li className="daf-feature-ul-txt" key={val}>
                         {val}
                       </li>
@@ -289,8 +241,8 @@ class Metagenome extends Component {
                   ))}
                 </Menu>
                 <div className="daf-example-img">
-                  <div className="daf-example-item1">{this.state.title}</div>
-                  <img src={this.state.img} className="daf-example-item2" />
+                  <div className="daf-example-item1">{title}</div>
+                  <img src={img} className="daf-example-item2" />
                 </div>
               </div>
             </TabPane>
@@ -305,13 +257,11 @@ class Metagenome extends Component {
             >
               <div className="da-footer-record">
                 <div className="daf-record-item1">
-                  版本{this.state.analysis && this.state.analysis.app_version}
+                  版本{analysis.app_version}
                 </div>
                 <div className="daf-record-item2">
                   <span>更新时间：</span>
-                  <span>
-                    {this.state.analysis && this.state.analysis.app_createtime}
-                  </span>
+                  <span>{analysis.app_createtime}</span>
                 </div>
                 <div className="daf-record-item3">
                   <span>更新说明：</span>
@@ -324,7 +274,7 @@ class Metagenome extends Component {
         <Modal
           title="温馨提示"
           footer={null}
-          visible={this.state.visible}
+          visible={visible}
           onCancel={this.handleCancel}
         >
           <p>正在生成报告，请稍后......</p>
