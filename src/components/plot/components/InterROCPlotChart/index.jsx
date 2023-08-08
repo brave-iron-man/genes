@@ -98,6 +98,7 @@ const RocChart = (props) => {
     const svg = d3
       .select(svgRef.current)
       .append("svg")
+      .attr("id", "interROCPlot-svg")
       .attr("width", WIDTH * (width_rate * 0.1 + 1))
       .attr("height", WIDTH * (width_rate * 0.1 + 1));
 
@@ -322,7 +323,6 @@ const RocChart = (props) => {
   return (
     <div
       ref={svgRef}
-      id={"interROCPlot-svg"}
       style={{
         width: width,
         height: height,

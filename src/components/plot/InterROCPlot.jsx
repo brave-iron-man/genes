@@ -638,7 +638,6 @@ const RightComponent = (props) => {
     </div>
   );
 };
-
 class InterROCPlot extends Component {
   constructor(props) {
     super(props);
@@ -695,7 +694,6 @@ class InterROCPlot extends Component {
         y_text_color: "#000000",
       },
     };
-    this.initRef = React.createRef();
   }
 
   // 下载
@@ -753,6 +751,8 @@ class InterROCPlot extends Component {
               color: plot_param.color_list[index],
             };
           });
+
+          const isExample = !this.state.project_id;
           this.setState(
             {
               ...this.state,
@@ -772,16 +772,20 @@ class InterROCPlot extends Component {
                   },
             },
             () => {
-              const isExample = !this.state.project_id;
-              this.setState({
-                tab: isExample ? 0 : 1,
-                panelState: isExample,
-                chartOpen: !isExample,
-              });
-              if (isExample) {
-                this.initRef.current = this.state;
-              }
-              setItem("InterROCPlot", { cacheState: this.state });
+              this.setState(
+                {
+                  tab: isExample ? 0 : 1,
+                  panelState: isExample,
+                  chartOpen: !isExample,
+                  submitState: isExample ? 0 : 1,
+                },
+                () => {
+                  if (isExample) {
+                    setItem("defaultROCPlot", this.state);
+                  }
+                  setItem("InterROCPlot", { cacheState: this.state });
+                }
+              );
             }
           );
           console.log("get", res.data);
@@ -812,9 +816,11 @@ class InterROCPlot extends Component {
         project_id: id,
       },
       () => {
-        this.getFetchData(this.state.project_id);
-        if (value === "") {
-          this.setState(this.initRef.current);
+        if (value) {
+          this.getFetchData(this.state.project_id);
+        } else {
+          const defaultROCPlot = getItem("defaultROCPlot");
+          this.setState(defaultROCPlot);
         }
       }
     );
@@ -835,6 +841,7 @@ class InterROCPlot extends Component {
 
   componentWillUnmount() {
     removeItem("InterROCPlot");
+    removeItem("defaultROCPlot");
   }
 
   render() {
