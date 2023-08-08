@@ -29,16 +29,6 @@ const shareStatus = {
   sharing: "分享中"
 };
 
-const contractId = [
-  "TRDEMO20200",
-  "MbDEMO20200",
-  "BSDEMO20220",
-  "SCBDEMO20220",
-  "MGDEMO20220",
-  "MIDEMO20230",
-  "DemoContractID"
-];
-
 const shareColor = {
   分享成功: "success-color",
   分享失败: "fail-color",
@@ -446,7 +436,7 @@ export default class AnalyseProject extends Component {
             style={{ lineHeight: 1 }}
           >
             {val.analysis_project_id}
-            {contractId.indexOf(val.contract_id) !== -1 ? (
+            {val.contract_id === "DemoContractID" ? (
               <IconFont
                 icon="icon-tag"
                 style={{ fontSize: 16, marginLeft: 5, color: "#64B1FF" }}

@@ -1,7 +1,5 @@
 // 转录组
 export default {
-  trans_index: "trans/trans_index/", // 首页介绍信息
-  trans_demo: "trans/trans_demo/", // 获取示例
   expression: "trans/expression/", // 表达量分析
   expre_record: "trans/expre_record/", // 表达量分析记录数据获取
   distribution: "trans/distribution/", // 表达量区间统计
@@ -34,5 +32,5 @@ export default {
   record_info: "trans/auto/record_info/", // 一键式分析记录参数信息获取
   analysis_list: "trans/auto/analysis_list/", // 一键式分析记录子分析记录列表
   guide_page: "trans/guide/guide_page/", // 记录、判断是否弹出引导页
-  auto_guide: "trans/guide/auto_guide/", // 判断用户是否提交过转录组一键式分析
+  auto_guide: "trans/guide/auto_guide/" // 判断用户是否提交过转录组一键式分析
 };

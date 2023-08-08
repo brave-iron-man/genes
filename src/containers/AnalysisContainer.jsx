@@ -4,6 +4,7 @@ import HeaderNavBar from "@component/common/HeaderNavBar";
 import AnalysisRouter from "../routers/AnalysisRouter";
 import { handleFetchGet } from "../request/request";
 import { AnalysisRoutes } from "../utils/routes-config.js";
+import "../style/diversityAnalysis";
 
 class AnalysisContainer extends Component {
   state = {

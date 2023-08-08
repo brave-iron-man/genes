@@ -3,11 +3,9 @@ import { Tabs, Modal, Menu, message } from "antd";
 import { IconFont } from "../common/IconFontComponent";
 import BreadcrumbOwn from "../common/BreadcrumbOwn";
 import { history } from "../../App";
-import api from "../../fetch/transcriptome";
 import { handleFetchGet } from "../../request/request";
 import { storageFn } from "../../utils/utils";
 import { direct_obj } from "./OverView";
-import "../../style/diversityAnalysis";
 const breadcrumb = ["真核有参转录组分析"];
 const { TabPane } = Tabs;
 // 结果示例
@@ -64,16 +62,15 @@ class TranscriptomeIndex extends Component {
     visible: false, // 立即使用
     title: result[0].title, // 结果示例的第一个title
     img: result[0].img, // 结果示例的第一张图片
-    analysis: null
+    analysis: {}
   };
 
-  async componentDidMount() {
+  componentDidMount() {
     this.transIndex();
   }
 
-  // 真核有参转录组分析
   transIndex = () => {
-    handleFetchGet(api.trans_index).then(res => {
+    handleFetchGet("common/analysis/app_index/TR").then(res => {
       if (res.data.code === 2000) {
         this.setState({
           analysis: {
@@ -85,66 +82,47 @@ class TranscriptomeIndex extends Component {
       }
     });
   };
-  // 立即使用
-  showModal = () => {
-    if (!storageFn("token")) {
-      message.warning("请先登录！");
-      return;
-    }
-    this.setState(
-      {
-        visible: true
-      },
-      () => {
-        history.push({
-          state: {
-            ...this.state.analysis
-          }
-        });
-      }
-    );
-  };
-  // 获取案例
+
   getCase = () => {
     if (!storageFn("token")) {
       message.warning("请先登录！");
       return;
     }
-    this.analysisDemo();
-  };
-
-  // 获取转录组示例接口
-  analysisDemo = () => {
     this.setState({
       visible: true
     });
-    handleFetchGet(api.trans_demo)
+    handleFetchGet(`manager/demo/${this.state.analysis.id}`)
       .then(res => {
-        if (res.data.code === 2000 && this.state.visible) {
-          history.push({
-            pathname: direct_obj.TR.url,
-            state: {
-              type: direct_obj.TR.type,
-              project_id: res.data.project_id
+        this.setState(
+          {
+            visible: false
+          },
+          () => {
+            if (res.data.code === 2000) {
+              history.push({
+                pathname: direct_obj.TR.url,
+                state: {
+                  type: direct_obj.TR.type,
+                  project_id: res.data.payload.data.project_id
+                }
+              });
+            } else {
+              message.error(res.data.message);
             }
-          });
-        } else {
-          message.error(res.data.message);
-        }
+          }
+        );
       })
       .catch(() => {
         message.error("获取示例失败！");
       });
   };
 
-  // 关闭
   handleCancel = () => {
     this.setState({
       visible: false
     });
   };
 
-  // 结果示例选中当前图片
   onSelect = params => {
     let { key } = params;
     this.setState({
@@ -154,46 +132,33 @@ class TranscriptomeIndex extends Component {
   };
 
   render() {
+    const { analysis, title, img, visible } = this.state;
     return (
       <div className="diversity-analysis">
         <header className="da-header">
           <BreadcrumbOwn breadcrumb={breadcrumb} />
         </header>
         <section className="da-section">
-          <img
-            src={this.state.analysis && this.state.analysis.app_image}
-            className="da-section-img"
-          />
+          <img src={analysis.app_image} className="da-section-img" />
           <ul className="da-section-ul">
             <li className="das-ul-li1">
-              <span className="das-ul-li1-title">
-                {this.state.analysis && this.state.analysis.app_name}
-              </span>
+              <span className="das-ul-li1-title">{analysis.app_name}</span>
               <img
                 src={require("../../image/new.png")}
                 className={`das-ul-li1-new${
-                  this.state.analysis &&
-                  this.state.analysis.new_or_old === "new"
-                    ? " inline-show"
-                    : " hide"
+                  analysis.new_or_old === "new" ? " inline-show" : " hide"
                 }`}
               />
             </li>
-            <li className="das-ul-li2">
-              {this.state.analysis && this.state.analysis.app_description}
-            </li>
+            <li className="das-ul-li2">{analysis.app_description}</li>
             <li className="das-ul-li3">
               <span className="das-ul-li3-time">发布时间：</span>
-              <span className="das-ul-li3-txt">
-                {this.state.analysis && this.state.analysis.app_createtime}
-              </span>
+              <span className="das-ul-li3-txt">{analysis.app_createtime}</span>
             </li>
             <li className="das-ul-li4">
               <div>
                 <span className="das-ul-li4-version">最新版本：</span>
-                <span className="das-ul-li4-txt">
-                  {this.state.analysis && this.state.analysis.app_version}
-                </span>
+                <span className="das-ul-li4-txt">{analysis.app_version}</span>
               </div>
               <div style={{ display: "flex" }}>
                 <div
@@ -223,7 +188,7 @@ class TranscriptomeIndex extends Component {
                     <li className="daf-feature-ul-title">
                       {index + 1}. {item.title}
                     </li>
-                    {item.children.map((val, i) => (
+                    {item.children.map(val => (
                       <li className="daf-feature-ul-txt" key={val}>
                         {val}
                       </li>
@@ -279,8 +244,8 @@ class TranscriptomeIndex extends Component {
                   ))}
                 </Menu>
                 <div className="daf-example-img">
-                  <div className="daf-example-item1">{this.state.title}</div>
-                  <img src={this.state.img} className="daf-example-item2" />
+                  <div className="daf-example-item1">{title}</div>
+                  <img src={img} className="daf-example-item2" />
                 </div>
               </div>
             </TabPane>
@@ -295,13 +260,11 @@ class TranscriptomeIndex extends Component {
             >
               <div className="da-footer-record">
                 <div className="daf-record-item1">
-                  版本{this.state.analysis && this.state.analysis.app_version}
+                  版本{analysis.app_version}
                 </div>
                 <div className="daf-record-item2">
                   <span>更新时间：</span>
-                  <span>
-                    {this.state.analysis && this.state.analysis.app_createtime}
-                  </span>
+                  <span>{analysis.app_createtime}</span>
                 </div>
                 <div className="daf-record-item3">
                   <span>更新说明：</span>
@@ -314,7 +277,7 @@ class TranscriptomeIndex extends Component {
         <Modal
           title="温馨提示"
           footer={null}
-          visible={this.state.visible}
+          visible={visible}
           onCancel={this.handleCancel}
         >
           <p>正在生成报告，请稍后......</p>

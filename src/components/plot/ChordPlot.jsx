@@ -34,7 +34,6 @@ import { handleFetchPostJson, handleFetchGet } from "../../request/request";
 import api from "../../fetch/fetch";
 import cloudApi from "../../fetch/newCloudPlot";
 import $ from "jquery";
-import "../../style/chordplot";
 
 const { Option } = Select;
 Exporting(Highcharts);
