@@ -4,11 +4,9 @@ import * as d3 from "d3";
 const RocChart = (props) => {
   const svgRef = useRef();
   const initRef = useRef(0);
-  const { chartParam } = props;
+  const { chartParam, width, height, project_id } = props;
 
   const {
-    width,
-    height,
     guideLine,
     strokeWidth,
     gridLine,
@@ -318,7 +316,7 @@ const RocChart = (props) => {
         }
       }
     }, 500);
-  }, [width_rate]);
+  }, [width_rate, project_id]);
 
   return (
     <div

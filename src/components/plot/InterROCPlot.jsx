@@ -288,6 +288,10 @@ const RightComponent = (props) => {
     }
   }, [state.project_id]);
 
+  useEffect(() => {
+    stateRef.current = state;
+  }, [state]);
+
   return (
     <div className="plot-content-item2">
       {/* 图表切换 */}
@@ -652,9 +656,9 @@ class InterROCPlot extends Component {
       panelState: true,
       // 提示语
       chartOpen: false,
+      width: 0,
+      height: 0,
       plot_param: {
-        width: 0,
-        height: 0,
         modalVisible: false,
         // 图表颜色
         chart_color: "NPG",
@@ -800,11 +804,8 @@ class InterROCPlot extends Component {
     const width = d3.select("#chartBox").style("width");
     const height = d3.select("#chartBox").style("height");
     this.setState({
-      plot_param: {
-        ...this.state.plot_param,
-        width: `${parseInt(width) - 10}px`,
-        height: `${parseInt(height) * 0.8}px`,
-      },
+      width: `${parseInt(width) - 10}px`,
+      height: `${parseInt(height) * 0.8}px`,
     });
   };
 
@@ -822,6 +823,7 @@ class InterROCPlot extends Component {
           const defaultROCPlot = getItem("defaultROCPlot");
           this.setState(defaultROCPlot);
         }
+        this.getCurrentSize();
       }
     );
   };
@@ -866,7 +868,12 @@ class InterROCPlot extends Component {
               }}
             />
             {/* 绘图组件 */}
-            <InterROCPlotChart chartParam={this.state.plot_param} />
+            <InterROCPlotChart
+              chartParam={this.state.plot_param}
+              width={this.state.width}
+              height={this.state.height}
+              project_id={this.state.project_id}
+            />
           </div>
           <RightComponent
             state={this.state}
