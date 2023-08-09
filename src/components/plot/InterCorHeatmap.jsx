@@ -97,6 +97,7 @@ const RightComponent = (props) => {
     setTableParam,
     args,
     projectId,
+    setProjectId,
   } = props;
   const [tab, setTab] = useState(0);
   const [activeKey, setActiveKey] = useState([]);
@@ -114,6 +115,7 @@ const RightComponent = (props) => {
   const [modalVisible, setModalVisible] = useState(false);
   const [resetColor, setResetColor] = useState(true);
   const [old_obj1, setOld_obj1] = useState({});
+  const [disabled, setDisabled] = useState(true);
   // tab切换
   const tabFnChange = (index) => {
     setTab(index);
@@ -141,7 +143,7 @@ const RightComponent = (props) => {
     if (key === "chart_color") {
       setTimeout(() => {
         setResetColor(true);
-      }, 100);
+      }, 500);
     }
 
     if (projectId) {
@@ -185,6 +187,7 @@ const RightComponent = (props) => {
     let number = index >= 1 ? index + 1 : "";
     if (type === obj) {
       getFetchData();
+      setProjectId("");
     } else {
       setFetchData({
         ...fetchData,
@@ -193,12 +196,11 @@ const RightComponent = (props) => {
         [`columns${number}`]: obj.columns,
         [`plot_file_path${number}`]: obj.file_save_path,
       });
+      setDisabled(false);
     }
-    if (!projectId) {
-      setLoadingData({
-        submitState: 0,
-      });
-    }
+    setLoadingData({
+      submitState: 0,
+    });
   };
 
   // 提交绘图
@@ -319,6 +321,7 @@ const RightComponent = (props) => {
       });
       setChartOpen(true);
       setPanelState(false);
+      setDisabled(true);
     } else {
       setLoadingData({
         submitState: 0,
@@ -326,6 +329,7 @@ const RightComponent = (props) => {
       setChartOpen(false);
       setPanelState(true);
       setTab(0);
+      setDisabled(false);
     }
     setActiveKey([]);
     setResetColor(true);
@@ -373,7 +377,7 @@ const RightComponent = (props) => {
             titleStyle: {
               fontSize: "14px",
             },
-            disabled: !projectId ? false : true,
+            disabled: disabled,
             param: tableParam,
             name: "cor_method",
             formValueChange: tableParamChange,
@@ -391,7 +395,7 @@ const RightComponent = (props) => {
             titleStyle: {
               fontSize: "14px",
             },
-            disabled: !projectId ? false : true,
+            disabled: disabled,
             param: tableParam,
             name: "p_m",
             formValueChange: tableParamChange,
@@ -409,7 +413,7 @@ const RightComponent = (props) => {
             titleStyle: {
               fontSize: "14px",
             },
-            disabled: !projectId ? false : true,
+            disabled: disabled,
             name: "r_m",
             param: tableParam,
             element_name: "R值筛选",
@@ -430,7 +434,7 @@ const RightComponent = (props) => {
             titleStyle: {
               fontSize: "14px",
             },
-            disabled: !projectId ? false : true,
+            disabled: disabled,
             name: "num_taxa",
             param: tableParam,
             element_name: "物种数目",
@@ -446,7 +450,7 @@ const RightComponent = (props) => {
             titleStyle: {
               fontSize: "14px",
             },
-            disabled: !projectId ? false : true,
+            disabled: disabled,
             param: tableParam,
             name: "rm_sp",
             element_name: "未鉴定物种",
@@ -1089,6 +1093,7 @@ const InterCorHeatmap = (props) => {
           setTableParam={setTableParam}
           getFetchData={getFetchData}
           projectId={projectId}
+          setProjectId={setProjectId}
         />
       </div>
     </div>
