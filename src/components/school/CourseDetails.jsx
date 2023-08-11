@@ -5,14 +5,9 @@ import HeaderNavBar from "@component/common/HeaderNavBar";
 import { IconFont } from "../common/IconFontComponent";
 import { history } from "../../App";
 import api from "../../fetch/cloudClass";
-import {
-  handleFetchPost,
-  handleFetchGet,
-  handleFetchPostJson
-} from "../../request/request";
+import { handleFetchPostJson } from "../../request/request";
 import "../../style/courseDetails";
 const { Panel } = Collapse;
-
 const { TabPane } = Tabs;
 
 const sortFn = (a, b) => {

@@ -6,6 +6,7 @@ import { handleFetchGet } from "../../request/request";
 import BreadcrumbOwn from "../common/BreadcrumbOwn";
 import { IconFontSymbol } from "../common/IconFontComponent";
 import { getToolIconUrl } from "@util/commonMethod";
+import { tip_obj, isMicrobiome } from "./AnalyseProject";
 import "../../style/overviewInfo";
 const { TabPane } = Tabs;
 const breadcrumb = ["项目中心", "项目概况"];
@@ -19,6 +20,7 @@ const plotAnalysis = [
     api: api.process
   }
 ];
+
 // 状态转换
 const stateTranform = state => {
   let status;
@@ -36,7 +38,7 @@ const stateTranform = state => {
   return status;
 };
 
-const judgeProcess = (type, state) => {
+const judgeProcess = state => {
   let obj;
   state = stateTranform(state);
   switch (state) {
@@ -120,21 +122,6 @@ const judgeProcess = (type, state) => {
   return obj;
 };
 
-// 转为技术状态
-const supportState = state => {
-  let obj = {};
-  if (state === "待运行") {
-    obj.status = "待拷贝";
-  } else if (state === "失败") {
-    obj.status = "拷贝失败";
-  } else if (state === "运行中") {
-    obj.status = "拷贝中";
-  } else if (state === "完成") {
-    obj.status = "拷贝成功";
-  }
-  return obj;
-};
-
 const Process = props => {
   return (
     <Fragment>
@@ -145,7 +132,7 @@ const Process = props => {
               ? val.plot_project_state
               : val.analysis_project_state;
 
-            let result = judgeProcess(props.type, state);
+            let result = judgeProcess(state);
             return (
               <li
                 key={val.project_id ? val.project_id : val.analysis_project_id}
@@ -270,7 +257,8 @@ const Process = props => {
     </Fragment>
   );
 };
-export default class ProjectOverview extends Component {
+
+class ProjectOverview extends Component {
   state = {
     tab: "1",
     plotBool: true,
@@ -299,6 +287,7 @@ export default class ProjectOverview extends Component {
       }
     });
   };
+
   //去項目详情
   goProjectDetail = (type, val) => {
     let params;
@@ -308,7 +297,6 @@ export default class ProjectOverview extends Component {
       };
     } else {
       params = {
-        dataSource: val.datasource,
         img: val.icon
       };
     }
@@ -317,32 +305,20 @@ export default class ProjectOverview extends Component {
     history.push({
       pathname: "/project/projectList/detail",
       state: {
-        status: type !== "plot" ? val.analysis_project_state : "",
         type:
           type === "plot"
             ? type
-            : tips === "TR"
-            ? "transcriptome"
-            : tips === "SC"
-            ? "scAnalysis"
-            : tips === "BS"
-            ? "bsaAnalysis"
-            : tips === "MG"
-            ? "metagenome"
-            : tips === "MT"
-            ? "macrotrans"
-            : tips === "MI"
-            ? "untargeted"
-            : type,
+            : isMicrobiome(val.analysis_project_name)
+            ? tip_obj.microbiome
+            : tip_obj[tips],
         project_id: type === "plot" ? val.project_id : val.analysis_project_id,
         project_state:
-          type === "plot"
-            ? val.plot_project_state
-            : stateTranform(val.analysis_project_state),
+          type === "plot" ? val.plot_project_state : val.analysis_project_state,
         ...params
       }
     });
   };
+
   render() {
     const { tab, plotProcess, analysisProcess, plotBool } = this.state;
     return (
@@ -465,3 +441,5 @@ export default class ProjectOverview extends Component {
     );
   }
 }
+
+export default ProjectOverview;

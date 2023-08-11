@@ -114,7 +114,6 @@ export default class InviteFriends extends Component {
     invite_count: 0,
     reward_sum: 0,
     successDataSource: [],
-
     honorDataSource: []
   };
 
@@ -130,60 +129,56 @@ export default class InviteFriends extends Component {
 
   // 邀请榜
   achievement = () => {
-    handleFetchGet(api.achievement)
-      .then(res => {
-        let obj = {
-          reward_sum: 0,
-          invite_count: 0,
-          successDataSource: []
-        };
-        if (res.data.code === 2000) {
-          obj.reward_sum = res.data.reward_sum;
-          obj.invite_count = res.data.invite_count;
-          res.data.achievements.forEach(item => {
-            obj.successDataSource.push({
-              ...item,
-              key: item.username
-            });
+    handleFetchGet(api.achievement).then(res => {
+      let obj = {
+        reward_sum: 0,
+        invite_count: 0,
+        successDataSource: []
+      };
+      if (res.data.code === 2000) {
+        obj.reward_sum = res.data.reward_sum;
+        obj.invite_count = res.data.invite_count;
+        res.data.achievements.forEach(item => {
+          obj.successDataSource.push({
+            ...item,
+            key: item.username
           });
-        }
-        this.setState(obj);
-      })
-      .catch(err => {});
+        });
+      }
+      this.setState(obj);
+    });
   };
 
   // 成就榜
   honor = () => {
-    handleFetchGet(api.honor)
-      .then(res => {
-        let honorDataSource = [];
-        if (res.data.code === 2000) {
-          res.data.honor_list.forEach((item, index) => {
-            honorDataSource.push({
-              ...item,
-              key: item.username,
-              username: (
-                <span className="ifcc-honor-parent">
-                  {index <= 2 ? (
-                    <img
-                      src={hoorImg[index]}
-                      alt="bronze.png"
-                      className="ifcc-honor-medal"
-                    />
-                  ) : (
-                    <span className="ifcc-honor-index">{index + 1}.</span>
-                  )}
-                  <span className="ifcc-honorname">{item.username}</span>
-                </span>
-              )
-            });
+    handleFetchGet(api.honor).then(res => {
+      let honorDataSource = [];
+      if (res.data.code === 2000) {
+        res.data.honor_list.forEach((item, index) => {
+          honorDataSource.push({
+            ...item,
+            key: item.username,
+            username: (
+              <span className="ifcc-honor-parent">
+                {index <= 2 ? (
+                  <img
+                    src={hoorImg[index]}
+                    alt="bronze.png"
+                    className="ifcc-honor-medal"
+                  />
+                ) : (
+                  <span className="ifcc-honor-index">{index + 1}.</span>
+                )}
+                <span className="ifcc-honorname">{item.username}</span>
+              </span>
+            )
           });
-        }
-        this.setState({
-          honorDataSource
         });
-      })
-      .catch(err => {});
+      }
+      this.setState({
+        honorDataSource
+      });
+    });
   };
 
   // 去云贝明细

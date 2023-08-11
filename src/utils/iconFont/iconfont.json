@@ -6,6 +6,34 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "36610318",
+      "name": "macrotrans",
+      "font_class": "macrotrans",
+      "unicode": "e9e1",
+      "unicode_decimal": 59873
+    },
+    {
+      "icon_id": "36610297",
+      "name": "flora",
+      "font_class": "flora",
+      "unicode": "e9de",
+      "unicode_decimal": 59870
+    },
+    {
+      "icon_id": "36610295",
+      "name": "functional_gene",
+      "font_class": "functional_gene",
+      "unicode": "e9df",
+      "unicode_decimal": 59871
+    },
+    {
+      "icon_id": "36610296",
+      "name": "smrt",
+      "font_class": "smrt",
+      "unicode": "e9e0",
+      "unicode_decimal": 59872
+    },
+    {
       "icon_id": "36367825",
       "name": "untargeted",
       "font_class": "untargeted",

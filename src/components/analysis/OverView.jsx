@@ -5,16 +5,6 @@ import { history } from "../../App";
 import { getLocalStorage } from "@util/commonMethod";
 import "../../style/overView";
 
-const list_name = [
-  "微生物",
-  "转录组",
-  "BSA",
-  "单细胞",
-  "宏基因",
-  "非靶向代谢",
-  "宏转录"
-];
-const list_key = ["MD", "TR", "BS", "SC", "MG", "MI", "MT"];
 export const direct_obj = {
   MD: { url: "/analysisProcess/projectOverview", type: "inner" },
   TR: {
@@ -27,8 +17,6 @@ export const direct_obj = {
   MI: { url: "/untargetedProcess/overview", type: "untargeted" },
   MT: { url: "/metagenomeProcess/overview", type: "macrotrans" }
 };
-
-const direct_arr = ["MD", "TR", "BS"];
 
 class OverView extends Component {
   constructor(props) {
@@ -55,50 +43,46 @@ class OverView extends Component {
     });
   };
 
-  toDirect = (value, id) => {
+  toDirect = id => {
     if (!getLocalStorage("token")) {
       message.warning("请先登录！");
       return;
     }
-    let type = "";
-    list_name.forEach((item, index) => {
-      if (value.includes(item)) {
-        type = list_key[index];
-      }
-    });
     this.setState({
       visible: true
     });
     handleFetchGet(`manager/demo/${id}`)
       .then(res => {
         if (res.data.code === 2000) {
-          if (direct_arr.indexOf(type) !== -1) {
-            history.push({
-              pathname: direct_obj[type].url,
-              state: {
-                type: direct_obj[type].type,
-                project_id: res.data.payload.data.project_id
-              }
-            });
-          } else {
-            this.setState(
-              {
-                visible: false
-              },
-              () => {
+          this.setState(
+            {
+              visible: false
+            },
+            () => {
+              let project_id = res.data.payload.data.project_id,
+                type = project_id.substr(0, 2);
+              if (id <= 2) {
+                history.push({
+                  pathname: direct_obj[type].url,
+                  state: {
+                    type: direct_obj[type].type,
+                    project_id: project_id
+                  }
+                });
+              } else if (id >= 3 && id <= 7) {
                 window.open(
-                  `${direct_obj[type].url}?project_id=${
-                    res.data.payload.data.project_id
-                  }${
+                  `${direct_obj[type].url}?project_id=${project_id}${
                     direct_obj[type].type !== undefined
                       ? `&type=${direct_obj[type].type}`
                       : ""
                   }`,
                   "_blank"
                 );
+              } else {
+                message.warning("暂时不能跳转");
               }
-            );
-          }
+            }
+          );
         } else {
           message.error(res.data.message);
         }
@@ -144,7 +128,7 @@ class OverView extends Component {
                 <div className="button-container">
                   <div
                     className="linear-gradient-btn-hover"
-                    onClick={() => this.toDirect(item.app_name, item.id)}
+                    onClick={() => this.toDirect(item.id)}
                   >
                     立即体验
                   </div>

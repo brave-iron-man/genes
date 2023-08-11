@@ -5,10 +5,6 @@ import { handleFetchGet } from "../../request/request";
 import { getToolIconUrl, getLocalStorage } from "@util/commonMethod";
 import "../../style/overviewInfo";
 
-const routeObj = {
-  微生物群落多样性组成谱分析: "/analysis/diversityAnalysis",
-  真核有参转录组分析: "/analysis/transcriptome"
-};
 // 绘图推荐、记录
 const PlotRecommend = props => {
   return (
@@ -50,7 +46,6 @@ const PlotRecommend = props => {
               </div>
               <img
                 src={require("../../image/label.png")}
-                alt=""
                 className={`pr-li-label${
                   props.type && index <= 2 ? "" : " hide"
                 }`}
@@ -117,226 +112,7 @@ const AnalysisRecommend = props => {
     </Fragment>
   );
 };
-// 状态转换
-const stateTranform = state => {
-  let status;
-  if (state === "待运行") {
-    status = "waiting";
-  } else if (state === "失败") {
-    status = "failed";
-  } else if (state === "运行中") {
-    status = "ongoing";
-  } else if (state === "完成") {
-    status = "successed";
-  } else {
-    status = state;
-  }
-  return status;
-};
 
-const judgeProcess = (type, state) => {
-  let obj;
-  state = stateTranform(state);
-  switch (state) {
-    case "successed":
-      obj = {
-        success: {
-          class: " pplbpf-txt-success",
-          icon: " pplbp-finish-succes",
-          txt: "完成"
-        },
-        analysis: {
-          class: "",
-          icon: " pplbp-analyze-icon",
-          txt: "分析"
-        },
-        fund: {
-          class: "",
-          icon: " pplbp-fund-icon",
-          txt: "创建"
-        }
-      };
-      break;
-    case "failed":
-      obj = {
-        success: {
-          class: " pplbpf-txt-fail",
-          icon: " pplbp-finish-fail",
-          txt: "失败"
-        },
-        analysis: {
-          class: "",
-          icon: " pplbp-analyze-icon",
-          txt: "分析"
-        },
-        fund: {
-          class: "",
-          icon: " pplbp-fund-icon",
-          txt: "创建"
-        }
-      };
-      break;
-    case "ongoing":
-      obj = {
-        success: {
-          class: "",
-          icon: " pplbp-finish-unsuccess",
-          txt: "完成"
-        },
-        analysis: {
-          class: " applbpa-box-txting",
-          icon: " pplbp-analyze-iconing",
-          txt: "分析"
-        },
-        fund: {
-          class: "",
-          icon: " pplbp-fund-icon",
-          txt: "创建"
-        }
-      };
-      break;
-    case "waiting":
-      obj = {
-        success: {
-          class: "",
-          icon: " pplbp-finish-unsuccess",
-          txt: "完成"
-        },
-        analysis: {
-          class: "",
-          icon: " pplbp-analyze-icon",
-          txt: "分析"
-        },
-        fund: {
-          class: " pplbp-fund-txting",
-          icon: " pplbp-fund-iconing",
-          txt: "创建"
-        }
-      };
-      break;
-  }
-  return obj;
-};
-
-// 转为技术状态
-const supportState = state => {
-  let obj = {};
-  if (state === "待运行") {
-    obj.status = "待拷贝";
-  } else if (state === "失败") {
-    obj.status = "拷贝失败";
-  } else if (state === "运行中") {
-    obj.status = "拷贝中";
-  } else if (state === "完成") {
-    obj.status = "拷贝成功";
-  }
-  return obj;
-};
-
-// 项目进展
-const Process = props => {
-  return (
-    <Fragment>
-      <div className="plot-project-more">
-        <div className="batch-title">{props.txt}</div>
-        <div onClick={props.more}>查看更多&gt;</div>
-      </div>
-      <ul className="plot-project clear">
-        {props.arr.length &&
-          props.arr.map(val => {
-            let state = val.plot_project_state
-              ? val.plot_project_state
-              : val.analysis_project_state;
-            let result = judgeProcess(props.type, state);
-            return (
-              <li
-                key={val.project_id ? val.project_id : val.analysis_project_id}
-                onClick={() => props.fn(props.type, val)}
-                className="fl plot-project-li"
-              >
-                <div
-                  className={`pp-li-number ${
-                    props.type === "analysis" ? " pp-li-number-analysis" : ""
-                  }`}
-                >
-                  编号：
-                  <span>
-                    {val.project_id ? val.project_id : val.analysis_project_id}
-                  </span>
-                </div>
-                <div className="pp-li-block">
-                  <div className="ppl-block-img">
-                    <div
-                      className={`pplb-img-item ${
-                        val.icon_type ? val.icon_type : " hide"
-                      }`}
-                    ></div>
-                    <img
-                      src={val.icon}
-                      className={`pplb-img-analysis${
-                        val.icon_type ? " hide" : ""
-                      }`}
-                      alt=""
-                    />
-                  </div>
-                  <div className="ppl-block-content">
-                    <div className="pplb-content-time">
-                      <div
-                        className={`pplbc-time-item1${
-                          val.tool_name ? "" : " hide"
-                        }`}
-                      >
-                        {val.tool_name
-                          ? val.tool_name
-                          : val.analysis_project_name}
-                      </div>
-                      <div className="pplbc-time-item2">
-                        {val.plot_project_starttime
-                          ? val.plot_project_starttime
-                          : val.analysis_project_createtime}
-                      </div>
-                    </div>
-                    <div style={{ position: "relative", width: "83%" }}>
-                      <div
-                        className="ppl-block-progress"
-                        style={{ justifyContent: "space-between" }}
-                      >
-                        <div className="pplb-progress-fund">
-                          <div className={`${result.fund.icon}`}></div>
-                          <div
-                            className={`pplbp-fund-txt ${result.fund.class}`}
-                          >
-                            {result.fund.txt}
-                          </div>
-                        </div>
-                        <div className="pplb-progress-analyze">
-                          <div className={`${result.analysis.icon}`}></div>
-                          <div
-                            className={`pplbp-analyze-txt ${result.analysis.class}`}
-                          >
-                            {result.analysis.txt}
-                          </div>
-                        </div>
-                        <div className="pplb-progress-finish">
-                          <div className={`${result.success.icon}`}></div>
-                          <div
-                            className={`pplbp-finish-txt ${result.success.class}`}
-                          >
-                            {result.success.txt}
-                          </div>
-                        </div>
-                      </div>
-                      <div className="process-border"></div>
-                    </div>
-                  </div>
-                </div>
-              </li>
-            );
-          })}
-      </ul>
-    </Fragment>
-  );
-};
 const plotAnalysis = [
   {
     name: "plotCommend",
@@ -355,17 +131,16 @@ const plotAnalysis = [
     api: api.record
   }
 ];
+
 export default class OverviewInfo extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      tab: 1, //推荐、应用、进展切换
-      plotCommend: [], //推荐
-      plotApply: [], //应用
-      plotProcess: [], //进展
-      analysisCommend: [], //推荐
-      analysisApply: [], //应用
-      analysisProcess: [], //进展
+      tab: 1,
+      plotCommend: [],
+      plotApply: [],
+      analysisCommend: [],
+      analysisApply: [],
       userInfo: {}
     };
   }
@@ -376,22 +151,20 @@ export default class OverviewInfo extends Component {
       userInfo
     });
     this.storageSpace();
-    plotAnalysis.forEach((item, index) => {
+    plotAnalysis.forEach(item => {
       this.plotrecommonFn(item);
     });
   }
 
   // 存储空间
   storageSpace = () => {
-    handleFetchGet(api.storage)
-      .then(res => {
-        if (res.data.code === 2000) {
-          this.setState({
-            storage: res.data
-          });
-        }
-      })
-      .catch(err => {});
+    handleFetchGet(api.storage).then(res => {
+      if (res.data.code === 2000) {
+        this.setState({
+          storage: res.data
+        });
+      }
+    });
   };
 
   // 推荐、记录、进展tab
@@ -429,41 +202,6 @@ export default class OverviewInfo extends Component {
       pathname: "/chart/" + val
     });
   };
-  //去項目详情
-  goProjectDetail = (type, val) => {
-    let params;
-    if (type === "plot") {
-      params = {
-        en_name: val.icon_type
-      };
-    } else {
-      params = {
-        dataSource: val.datasource,
-        img: val.icon
-      };
-    }
-    history.push({
-      pathname: "/backend/itemWrap/drawProjectWrap/projectDetail",
-      state: {
-        status:
-          type !== "plot"
-            ? supportState(val.analysis_project_state).status
-            : "",
-        type:
-          type === "plot"
-            ? type
-            : val.datasource === "未知"
-            ? "technique"
-            : type,
-        project_id: type === "plot" ? val.project_id : val.analysis_project_id,
-        project_state:
-          type === "plot"
-            ? val.plot_project_state
-            : stateTranform(val.analysis_project_state),
-        ...params
-      }
-    });
-  };
 
   // 前往绘图/分析
   forward = route => {
@@ -471,12 +209,18 @@ export default class OverviewInfo extends Component {
   };
 
   // 项目进展查看更多
-  more = route => {
-    history.push(routeObj[route]);
-    // history.push(route);
-  };
+  more = () => {};
+
   render() {
-    let { userInfo } = this.state;
+    let {
+      userInfo,
+      storage,
+      tab,
+      plotCommend,
+      analysisCommend,
+      plotApply,
+      analysisApply
+    } = this.state;
     return (
       <div className="overview">
         <div className="title">信息总览</div>
@@ -496,7 +240,7 @@ export default class OverviewInfo extends Component {
                 <div className="all">累计签到</div>
                 <div style={{ height: "27px" }}>
                   <span className="time inline-show">
-                    {this.props.args.day}
+                    {userInfo.user_sign_count}
                   </span>
                   <span className="day">天</span>
                 </div>
@@ -505,7 +249,7 @@ export default class OverviewInfo extends Component {
             <div className="user-item4">
               <div className="get">已获得云贝</div>
               <div style={{ height: "27px" }}>
-                <span className="amount show">{this.props.args.money}</span>
+                <span className="amount show">{userInfo.user_yunbei}</span>
               </div>
             </div>
           </div>
@@ -516,15 +260,11 @@ export default class OverviewInfo extends Component {
                 <div className="title">存储空间</div>
                 <div className="size">
                   <span className="size-item1">
-                    {this.state.storage
-                      ? this.state.storage.storage.replace(/M/, "MB")
-                      : "0MB"}
+                    {storage ? storage.storage.replace(/M/, "MB") : "0MB"}
                   </span>
                   <span style={{ margin: "0 5px" }}>/</span>
                   <span className="size-item3">
-                    {this.state.storage
-                      ? this.state.storage.total_storage.replace(/G/, "GB")
-                      : "0GB"}
+                    {storage ? storage.total_storage.replace(/G/, "GB") : "0GB"}
                   </span>
                 </div>
 
@@ -533,32 +273,28 @@ export default class OverviewInfo extends Component {
                     <div className="progress-bottom"></div>
                     <div
                       className={`progress-start${
-                        this.state.storage &&
-                        parseInt(this.state.storage.percent.replace(/%/, "")) >=
-                          100
+                        storage &&
+                        parseInt(storage.percent.replace(/%/, "")) >= 100
                           ? " progress-end"
                           : ""
                       }`}
                       style={{
                         width:
-                          this.state.storage &&
-                          this.state.storage.percent &&
-                          parseInt(
-                            this.state.storage.percent.replace(/%/, "")
-                          ) >= 100
+                          storage &&
+                          storage.percent &&
+                          parseInt(storage.percent.replace(/%/, "")) >= 100
                             ? "100%"
-                            : this.state.storage
-                            ? this.state.storage.percent
+                            : storage
+                            ? storage.percent
                             : "0%"
                       }}
                     ></div>
                   </div>
                   <div className="progress-item2">
-                    {this.state.storage
-                      ? parseInt(this.state.storage.percent.replace(/%/, "")) >=
-                        100
+                    {storage
+                      ? parseInt(storage.percent.replace(/%/, "")) >= 100
                         ? "100%"
-                        : this.state.storage.percent
+                        : storage.percent
                       : "0.00%"}
                   </div>
                 </div>
@@ -570,42 +306,36 @@ export default class OverviewInfo extends Component {
         <div className="tab-title">
           <div
             onClick={() => this.tabTitle(1)}
-            className={`recommend-box${this.state.tab === 1 ? " active" : ""}`}
+            className={`recommend-box${tab === 1 ? " active" : ""}`}
           >
             <div
-              className={`recommend${
-                this.state.tab === 1 ? " recommend-active" : ""
-              }`}
+              className={`recommend${tab === 1 ? " recommend-active" : ""}`}
             ></div>
             <div className="recommend-txt">最新推荐</div>
           </div>
           <div
             onClick={() => this.tabTitle(2)}
-            className={`record-box${this.state.tab === 2 ? " active" : ""}`}
+            className={`record-box${tab === 2 ? " active" : ""}`}
           >
-            <div
-              className={`record${
-                this.state.tab === 2 ? " record-active" : ""
-              }`}
-            ></div>
+            <div className={`record${tab === 2 ? " record-active" : ""}`}></div>
             <div className="record-txt">应用记录</div>
           </div>
         </div>
         {/* 推荐/记录 */}
-        <div className={`${this.state.tab === 1 ? "" : "hide"}`}>
-          <div className={`${this.state.plotCommend.length ? "" : "hide"}`}>
+        <div className={`${tab === 1 ? "" : "hide"}`}>
+          <div className={`${plotCommend.length ? "" : "hide"}`}>
             <PlotRecommend
               {...{
                 type: true,
                 title: "云图汇推荐",
                 fn: this.plotFn,
-                arr: this.state.plotCommend
+                arr: plotCommend
               }}
             />
           </div>
           <div
             className={`batch-title-margin ${
-              this.state.analysisCommend.length ? "" : " hide"
+              analysisCommend.length ? "" : " hide"
             }`}
           >
             <AnalysisRecommend
@@ -613,7 +343,7 @@ export default class OverviewInfo extends Component {
                 type: true,
                 title: "云分析推荐",
                 fn: this.more,
-                arr: this.state.analysisCommend
+                arr: analysisCommend
               }}
             />
           </div>
@@ -621,26 +351,26 @@ export default class OverviewInfo extends Component {
         {/* 推荐/记录 */}
         <div
           className={`${
-            this.state.tab === 2
-              ? !this.state.plotApply.length && !this.state.analysisApply.length
+            tab === 2
+              ? !plotApply.length && !analysisApply.length
                 ? "record-process-height"
                 : ""
               : " hide"
           }`}
         >
-          <div className={`${this.state.plotApply.length ? "" : "hide"}`}>
+          <div className={`${plotApply.length ? "" : "hide"}`}>
             <PlotRecommend
               {...{
                 type: false,
                 title: "云图汇记录",
                 fn: this.plotFn,
-                arr: this.state.plotApply
+                arr: plotApply
               }}
             />
           </div>
           <div
             className={`batch-title-margin${
-              this.state.analysisApply.length ? "" : " hide"
+              analysisApply.length ? "" : " hide"
             }`}
           >
             <AnalysisRecommend
@@ -648,15 +378,13 @@ export default class OverviewInfo extends Component {
                 type: false,
                 title: "云分析记录",
                 fn: this.more,
-                arr: this.state.analysisApply
+                arr: analysisApply
               }}
             />
           </div>
           <div
             className={`plot-recommend-nodata${
-              !this.state.plotApply.length && !this.state.analysisApply.length
-                ? ""
-                : " hide"
+              !plotApply.length && !analysisApply.length ? "" : " hide"
             }`}
           >
             <div className="pr-nodata-block">
@@ -672,7 +400,7 @@ export default class OverviewInfo extends Component {
                   前往云图汇
                 </div>
                 <div
-                  onClick={() => this.forward("/analysis/diversityAnalysis")}
+                  onClick={() => this.forward("/analysis/overView")}
                   className="prnb-content-item2"
                 >
                   前往云分析

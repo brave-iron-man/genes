@@ -2,6 +2,10 @@ import React, { Component } from "react";
 import { Router, Route, Switch, Redirect } from "react-router-dom";
 import { message } from "antd";
 import { createBrowserHistory } from "history";
+import { Provider } from "react-redux";
+import { baiduTongji } from "./utils/baiduStatistics";
+import store from "@/redux/store";
+
 import HomePage from "./containers/HomePage";
 import WxLogin from "./containers/WxLogin";
 import WxBind from "./containers/WxBind";
@@ -20,13 +24,12 @@ import ProjectManageContainer from "./containers/ProjectManageContainer";
 import VideoContainer from "./containers/VideoContainer";
 import InviteFriendsContainer from "./containers/InviteFriends";
 import Questionnaire from "./components/personalCenter/yunbei/Questionnaire";
+
 import "./style/base";
 import "./style/appendixPage";
-import store from "@/redux/store";
-import { Provider } from "react-redux";
-import { baiduTongji } from "./utils/baiduStatistics";
 
 export const history = createBrowserHistory();
+
 message.config({
   top: 100
 });
@@ -39,11 +42,7 @@ window.onbeforeunload = function () {
     var n = window.event.screenX - window.screenLeft;
     var b = n > document.documentElement.scrollWidth - 20;
     if ((b && window.event.clientY < 0) || window.event.altKey) {
-      // 这是一个关闭操作而非刷新
-      // window.event.returnValue = "";
-      //此处放你想要操作的代码
     } else {
-      // 这是一个刷新操作而非关闭
       sessionStorage.setItem(
         "template_store",
         JSON.stringify(store.getState())

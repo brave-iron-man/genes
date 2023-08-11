@@ -80,6 +80,7 @@ const radioArr = [
     value: true
   }
 ];
+
 const supportArr =
   location.origin === "https://www.genescloud.cn"
     ? [
@@ -95,6 +96,7 @@ const supportArr =
         { name: "基因组测试技术支持", value: "gexp_support" },
         { name: "单细胞空转组测试技术支持", value: "scexp_support" }
       ];
+
 const arr = [
   {
     txt: "选择产品类别",
@@ -272,6 +274,7 @@ const NewProject = props => {
   const [info, setInfo] = useState(
     state.type === "editor" ? state.operator_note : ""
   );
+
   useEffect(() => {
     handleFetchGet(api.analysis_app).then(res => {
       if (res.data.code === 2000) {
@@ -283,6 +286,7 @@ const NewProject = props => {
       }
     });
   }, []);
+
   useEffect(() => {
     if (!product) return;
     // 技术支持
@@ -293,6 +297,7 @@ const NewProject = props => {
       }
     });
   }, [product]);
+
   useEffect(() => {
     if (!name) return;
     if (userLenRe.test(name) && !reD.test(name)) {
@@ -309,6 +314,7 @@ const NewProject = props => {
       setNameErr("请输入正确的平台用户名！");
     }
   }, [name]);
+
   // 产品类别、技术、运营
   const select = (value, type) => {
     if (type === "product") {
@@ -376,9 +382,7 @@ const NewProject = props => {
         setDescribe(e.target.value);
       }
     } else {
-      // if (e.target.value.length <= 32) {
       setInfo(e.target.value);
-      // }
     }
   };
 
@@ -500,6 +504,7 @@ const NewProject = props => {
       }
     }
   };
+
   return (
     <div className="new-project">
       <div className="new-project-bread">
@@ -639,4 +644,5 @@ const NewProject = props => {
     </div>
   );
 };
+
 export default NewProject;

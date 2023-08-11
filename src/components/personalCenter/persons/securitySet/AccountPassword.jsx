@@ -356,6 +356,23 @@ export default class AccountPassword extends Component {
   };
 
   render() {
+    const {
+      verify,
+      vBlur,
+      timeState,
+      count,
+      vState,
+      password,
+      pBlur,
+      pState,
+      pStateOne,
+      pStateTwo,
+      pStateThree,
+      affirm,
+      aBlur,
+      err,
+      aState
+    } = this.state;
     return (
       <div className="account-password-box">
         <div className="account-password">
@@ -386,37 +403,31 @@ export default class AccountPassword extends Component {
                     onChange={this.verifyFn}
                     onBlur={this.verifyBlur}
                     onFocus={this.verifyFocus}
-                    value={this.state.verify}
+                    value={verify}
                     placeholder="请输入验证码"
-                    className={`verify-item2${
-                      this.state.vBlur ? " fail-border" : ""
-                    }`}
+                    className={`verify-item2${vBlur ? " fail-border" : ""}`}
                   />
                   <div onClick={this.sendModifyPassFn} className="verify-item3">
-                    {this.state.timeState
-                      ? this.state.timeState === 1
-                        ? this.state.count + "s后重新发送"
+                    {timeState
+                      ? timeState === 1
+                        ? count + "s后重新发送"
                         : "重新发送"
                       : "获取验证码"}
                   </div>
                 </div>
-                <div
-                  className={`msg msg-true${
-                    this.state.vState ? " show" : " hide"
-                  }`}
-                >
+                <div className={`msg msg-true${vState ? " show" : " hide"}`}>
                   <Icon type="caret-left" className="msg-left" />
                   <div className="msg-right">
                     <div className="right">
                       <span className="right-item1"></span>
                       <span
                         className={`right-item2${
-                          this.state.vState === 2 ? " fail-color" : ""
+                          vState === 2 ? " fail-color" : ""
                         }`}
                       >
-                        {this.state.vState === 1
+                        {vState === 1
                           ? "请输入验证码"
-                          : this.state.vState === 2
+                          : vState === 2
                           ? "请输入6位验证码"
                           : "请输入有效的验证码"}
                       </span>
@@ -430,20 +441,18 @@ export default class AccountPassword extends Component {
                   <div className="password-item1">新的登录密码</div>
                   <Input
                     type="password"
-                    value={this.state.password}
+                    value={password}
                     onChange={this.passwordFn}
                     onBlur={this.passwordBlur}
                     onFocus={this.passwordFocus}
                     placeholder="请设置您的密码"
-                    className={`password-item2${
-                      this.state.pBlur ? " fail-border" : ""
-                    }`}
+                    className={`password-item2${pBlur ? " fail-border" : ""}`}
                   />
                 </div>
                 <div
                   className={`msg${
-                    this.state.pState
-                      ? this.state.pState === 3
+                    pState
+                      ? pState === 3
                         ? " msg-true show"
                         : " msg-err show"
                       : " hide"
@@ -451,29 +460,25 @@ export default class AccountPassword extends Component {
                 >
                   <Icon type="caret-left" className="msg-left" />
                   <div className="msg-right">
-                    <div
-                      className={`right${
-                        this.state.pState !== 3 ? " show" : " hide"
-                      }`}
-                    >
+                    <div className={`right${pState !== 3 ? " show" : " hide"}`}>
                       <span
                         className={`right-item1${
-                          this.state.pState === 1 ? " inline-show" : " hide"
+                          pState === 1 ? " inline-show" : " hide"
                         }`}
                       ></span>
                       <span
                         className={`icon-box${
-                          this.state.pState === 2 ? " inline-show" : " hide"
+                          pState === 2 ? " inline-show" : " hide"
                         }`}
                       >
                         <Icon
                           className={`icon${
-                            this.state.pStateOne && this.state.pState === 2
+                            pStateOne && pState === 2
                               ? " success-color"
                               : " fail-color"
                           }`}
                           type={
-                            this.state.pStateOne && this.state.pState === 2
+                            pStateOne && pState === 2
                               ? "check-circle"
                               : "close-circle"
                           }
@@ -481,29 +486,25 @@ export default class AccountPassword extends Component {
                       </span>
                       <span className="right-item2">长度为6-20个字符</span>
                     </div>
-                    <div
-                      className={`right${
-                        this.state.pState !== 3 ? " show" : " hide"
-                      }`}
-                    >
+                    <div className={`right${pState !== 3 ? " show" : " hide"}`}>
                       <span
                         className={`right-item1${
-                          this.state.pState === 1 ? " inline-show" : " hide"
+                          pState === 1 ? " inline-show" : " hide"
                         }`}
                       ></span>
                       <span
                         className={`icon-box${
-                          this.state.pState === 2 ? " inline-show" : " hide"
+                          pState === 2 ? " inline-show" : " hide"
                         }`}
                       >
                         <Icon
                           className={`icon${
-                            this.state.pStateTwo && this.state.pState === 2
+                            pStateTwo && pState === 2
                               ? " success-color"
                               : " fail-color"
                           }`}
                           type={
-                            this.state.pStateTwo && this.state.pState === 2
+                            pStateTwo && pState === 2
                               ? "check-circle"
                               : "close-circle"
                           }
@@ -513,33 +514,29 @@ export default class AccountPassword extends Component {
                         至少包含大小写字母、数字及特殊字符中的两种
                       </span>
                     </div>
-                    <div
-                      className={`right${
-                        this.state.pState !== 3 ? " show" : " hide"
-                      }`}
-                    >
+                    <div className={`right${pState !== 3 ? " show" : " hide"}`}>
                       <span
                         className={`right-item1${
-                          this.state.pState === 1 ? " inline-show" : " hide"
+                          pState === 1 ? " inline-show" : " hide"
                         }`}
                       ></span>
                       <span
                         className={`icon-box${
-                          this.state.pState === 2 ? " inline-show" : " hide"
+                          pState === 2 ? " inline-show" : " hide"
                         }`}
                       >
                         <Icon
                           className={`icon${
-                            this.state.pStateThree && this.state.pState === 2
+                            pStateThree && pState === 2
                               ? "check-circle"
                               : "close-circle"
                           } title-icon${
-                            this.state.pStateThree && this.state.pState === 2
+                            pStateThree && pState === 2
                               ? " success-color"
                               : " fail-color"
                           }`}
                           type={
-                            this.state.pStateThree && this.state.pState === 2
+                            pStateThree && pState === 2
                               ? "check-circle"
                               : "close-circle"
                           }
@@ -547,18 +544,14 @@ export default class AccountPassword extends Component {
                       </span>
                       <span className="right-item2">不能与用户名相同</span>
                     </div>
-                    <div
-                      className={`right${
-                        this.state.pState === 3 ? " show" : " hide"
-                      }`}
-                    >
+                    <div className={`right${pState === 3 ? " show" : " hide"}`}>
                       <span className="right-item1"></span>
                       <span
                         className={`right-item2${
-                          this.state.pState === 3 ? " fail-color" : ""
+                          pState === 3 ? " fail-color" : ""
                         }`}
                       >
-                        {this.state.password.length !== 0
+                        {password.length !== 0
                           ? "请输入正确的密码"
                           : "请输入您的密码"}
                       </span>
@@ -572,38 +565,29 @@ export default class AccountPassword extends Component {
                   <div className="affirmpassword-item1">确认新的登录密码</div>
                   <Input
                     type="password"
-                    value={this.state.affirm}
+                    value={affirm}
                     onChange={this.affirmFn}
                     onBlur={this.affirmBlur}
                     onFocus={this.affirmFocus}
                     placeholder="请再次输入您的密码"
                     className={`affirmpassword-item2${
-                      this.state.aBlur ? " fail-border" : ""
+                      aBlur ? " fail-border" : ""
                     }`}
                   />
                 </div>
-                <div
-                  className={`msg msg-true${
-                    this.state.aState ? " show" : " hide"
-                  }`}
-                >
+                <div className={`msg msg-true${aState ? " show" : " hide"}`}>
                   <Icon type="caret-left" className="msg-left" />
                   <div className="msg-right">
                     <div className="right">
                       <span className="right-item1"></span>
                       <span
                         className={`right-item2${
-                          this.state.aState
-                            ? this.state.aState !== 1
-                              ? " fail-color"
-                              : ""
-                            : ""
+                          aState ? (aState !== 1 ? " fail-color" : "") : ""
                         }`}
                       >
-                        {this.state.aState === 1
+                        {aState === 1
                           ? "请再次输入您的密码"
-                          : this.state.affirm !== this.state.password &&
-                            this.state.affirm.length !== 0
+                          : affirm !== password && affirm.length !== 0
                           ? "两次密码输入的不一样"
                           : "请再次输入您的密码"}
                       </span>
@@ -611,7 +595,7 @@ export default class AccountPassword extends Component {
                   </div>
                 </div>
               </div>
-              <div className="err">{this.state.err}</div>
+              <div className="err">{err}</div>
               <div
                 onClick={this.modifyPassBtn}
                 className="complete linear-gradient-btn-hover"

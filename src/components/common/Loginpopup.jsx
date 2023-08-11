@@ -5,7 +5,7 @@ import ".././../style/loginpopup";
 
 class Loginpopup extends Component {
   //登录
-  loginGo = e => {
+  loginGo = () => {
     this.props.showPopup(0);
     history.push({
       pathname: "/login",
@@ -16,7 +16,7 @@ class Loginpopup extends Component {
   };
 
   // 取消
-  registerGo = e => {
+  registerGo = () => {
     this.props.showPopup(0);
     history.push({
       pathname: "/register",
@@ -27,7 +27,7 @@ class Loginpopup extends Component {
   };
 
   // 关闭
-  close = e => {
+  close = () => {
     this.props.showPopup(0);
   };
 
@@ -43,7 +43,6 @@ class Loginpopup extends Component {
             <img
               src={require("../../image/logintitle.png")}
               className="content-item1"
-              alt=""
             />
             <div className="content-item2">您好，登录之后才能提交绘图。</div>
           </div>

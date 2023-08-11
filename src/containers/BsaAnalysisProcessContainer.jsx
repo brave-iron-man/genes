@@ -69,11 +69,9 @@ class BsaAnalysisProcessContainer extends Component {
   render() {
     return (
       <div className="backend-container analysisProcess-container">
-        {/* 头部导航栏 */}
         <div className="backend-nav-wrap">
           <HeaderNavBar background="black" width="100%" />
         </div>
-        {/* 左侧导航栏 */}
         <div className="left-nav-box">
           <LeftNavBack
             props={this.props}
@@ -81,15 +79,12 @@ class BsaAnalysisProcessContainer extends Component {
             navType="bsaAnalysisProcess"
           />
         </div>
-        {/* 中间内容 */}
-
         <div
           className="backend-center analysis-process-container"
           style={{ background: "rgba(245, 245, 245, 1" }}
         >
           <BsaAnalysisProcessRouter webSocket={this.webSocket} />
         </div>
-
         <HomeConsult
           consultBox={{ right: 0, zIndex: 11, top: true ? "85%" : "70%" }}
           qrcode={true}

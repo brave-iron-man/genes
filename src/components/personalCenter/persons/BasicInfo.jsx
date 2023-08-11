@@ -31,15 +31,25 @@ export default class BasicInfo extends Component {
   usercenterFn = () => {
     GETSERIALIZE(api.usercenter).then(res => {
       if (res.data.code === 2000) {
+        const {
+          user_level,
+          username,
+          email,
+          jobtitle,
+          department,
+          introduction,
+          telephone,
+          user_avatar
+        } = res.data;
         this.setState({
-          level: res.data.user_level,
-          username: res.data.username,
-          email: res.data.email,
-          jobtitle: res.data.jobtitle,
-          department: res.data.department,
-          introduction: res.data.introduction,
-          telephone: res.data.telephone,
-          avatar: res.data.user_avatar + `?random=${new Date().getTime()}`
+          level: user_level,
+          username: username,
+          email: email,
+          jobtitle: jobtitle,
+          department: department,
+          introduction: introduction,
+          telephone: telephone,
+          avatar: user_avatar + `?random=${new Date().getTime()}`
         });
       }
     });
@@ -72,14 +82,25 @@ export default class BasicInfo extends Component {
     let userInfo = getLocalStorage("user_info", true);
     userInfo.user_avatar = avatar;
     setLocalStorage("user_info", userInfo);
-
     this.setState({
       avatar
     });
   };
 
   render() {
-    const { visible, imgType, localImg, avatar } = this.state;
+    const {
+      visible,
+      imgType,
+      localImg,
+      avatar,
+      username,
+      level,
+      telephone,
+      email,
+      jobtitle,
+      department,
+      introduction
+    } = this.state;
     return (
       <div className="basic-info-box">
         {/* 基本信息 */}
@@ -108,44 +129,38 @@ export default class BasicInfo extends Component {
               <div className="info-common">
                 <div className="info-left">用户昵称</div>
                 <div className="info-right">
-                  <span>{this.state.username}</span>
+                  <span>{username}</span>
                   <img
                     src={require("../../../image/grade.png")}
                     className="grade"
                   />
-                  <span className="level">{this.state.level}</span>
+                  <span className="level">{level}</span>
                 </div>
               </div>
               <div className="info-common">
                 <div className="info-left">手机号码</div>
-                <div className="info-right">{this.state.telephone}</div>
+                <div className="info-right">{telephone}</div>
               </div>
               <div className="info-common">
                 <div className="info-left">注册邮箱</div>
-                <div className="info-right">
-                  {this.state.email ? this.state.email : "暂未绑定"}
-                </div>
+                <div className="info-right">{email ? email : "暂未绑定"}</div>
               </div>
               <div className="info-common">
                 <div className="info-left">职称</div>
                 <div className="info-right">
-                  {this.state.jobtitle ? this.state.jobtitle : "暂未填写职位"}
+                  {jobtitle ? jobtitle : "暂未填写职位"}
                 </div>
               </div>
               <div className="info-common">
                 <div className="info-left">单位</div>
                 <div className="info-right">
-                  {this.state.department
-                    ? this.state.department
-                    : "暂未填写单位"}
+                  {department ? department : "暂未填写单位"}
                 </div>
               </div>
               <div className="info-common">
                 <div className="info-left">个人简介</div>
                 <div className="info-right">
-                  {this.state.introduction
-                    ? this.state.introduction
-                    : "暂未填写个人简介"}
+                  {introduction ? introduction : "暂未填写个人简介"}
                 </div>
               </div>
               <div className="info-common">

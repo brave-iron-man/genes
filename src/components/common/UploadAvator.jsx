@@ -14,8 +14,6 @@ export default class UploadAvator extends Component {
     };
   }
 
-  componentDidMount() {}
-
   //判断文件类型及大小
   beforeUpload = file => {
     if (

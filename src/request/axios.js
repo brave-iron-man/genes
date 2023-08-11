@@ -5,9 +5,9 @@ import apiConfig from "./config";
 import { history } from "../App";
 const querystring = require("querystring");
 const REQUEST_HEADERS = {};
-let baseURL = "";
-let loginRedirect = "";
-let bindRedirect = "";
+let baseURL = "",
+  loginRedirect = "",
+  bindRedirect = "";
 if (process.env.NODE_ENV === "development") {
   // baseURL = "https://www.genescloud.cn:8888/api/v1/";
   // baseURL = "http://47.103.176.40:9999/api/v1/";
@@ -94,13 +94,11 @@ instance.interceptors.response.use(
     return response;
   },
   error => {
-    // token失效
     if (error.response) {
       if (
         error.response.status === 401 &&
         error.response.config.url.indexOf("membership/achievement/") === -1
       ) {
-        // 无效时清楚token
         storageDel("token");
         storageDel("tab");
         storageDel("plot");
@@ -114,7 +112,6 @@ instance.interceptors.response.use(
           pathname: "/sportContainer"
         });
       }
-      // 返回 response 里的错误信息
       return error.response;
     }
   }

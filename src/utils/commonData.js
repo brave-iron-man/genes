@@ -287,10 +287,6 @@ const marginRight5 = {
   marginRight: 5
 };
 
-const fontSize24 = {
-  fontSize: 24
-};
-
 const fontSize22 = {
   fontSize: 22
 };
@@ -309,9 +305,6 @@ const placeItemsCenter = {
 // ======================== style end ==========================
 
 // ======================== img start ==========================
-
-// 邀请有礼icon
-const inviteIcon = require("@img/invitation_gift.gif");
 
 // 用户等级图片
 const userLevelImg = require("@img/grade.png");
@@ -397,9 +390,7 @@ export {
   headerRouteList,
   loginRegisterList,
   marginRight5,
-  fontSize24,
   fontSize22,
-  inviteIcon,
   userLevelImg,
   personCenterList,
   nodataImg,

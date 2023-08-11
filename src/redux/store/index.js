@@ -8,7 +8,6 @@ let preloadedState = getSessionStorage("template_store", true) || {};
 const store = createStore(
   combineReducers(reducer),
   preloadedState,
-  // middleware
   applyMiddleware(thunk)
 );
 export default store;

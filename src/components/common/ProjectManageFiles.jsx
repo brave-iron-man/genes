@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useCallback, Component } from "react";
+import React, { Component } from "react";
 import { Modal, Table, Breadcrumb, Select } from "antd";
-import { handleFetchGet, handleFetchPost } from "../../request/request";
+import { handleFetchPost } from "../../request/request";
 import api from "../../fetch/manageApi";
 import { fileType } from "../../utils/utils";
 const { Option } = Select;

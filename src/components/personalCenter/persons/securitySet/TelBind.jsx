@@ -43,7 +43,7 @@ export default class EmailBind extends Component {
   }
 
   //回到安全设置
-  goBack = e => {
+  goBack = () => {
     history.goBack();
   };
 
@@ -289,6 +289,18 @@ export default class EmailBind extends Component {
   };
 
   render() {
+    const {
+      vState,
+      verify,
+      timeState,
+      count,
+      err,
+      tel,
+      telErr,
+      telVerify,
+      telVerifyErr,
+      resErr
+    } = this.state;
     return (
       <div className="email-bind">
         <div className="title">
@@ -301,11 +313,7 @@ export default class EmailBind extends Component {
         <div className="progress">
           <div className="progress-item1">
             <div className="first-box">
-              <div
-                className={`first${
-                  this.state.vState <= 1 ? " progress-color" : ""
-                }`}
-              >
+              <div className={`first${vState <= 1 ? " progress-color" : ""}`}>
                 1
               </div>
               <div className="first-txt">验证身份</div>
@@ -313,11 +321,7 @@ export default class EmailBind extends Component {
           </div>
           <div className="progress-item2 progress-tel">
             <div className="second-box">
-              <div
-                className={`second${
-                  this.state.vState === 2 ? " progress-color" : ""
-                }`}
-              >
+              <div className={`second${vState === 2 ? " progress-color" : ""}`}>
                 2
               </div>
               <div className="second-txt">修改手机号</div>
@@ -325,11 +329,7 @@ export default class EmailBind extends Component {
           </div>
           <div className="progress-item3">
             <div className="third-box">
-              <div
-                className={`third${
-                  this.state.vState === 3 ? " progress-color" : ""
-                }`}
-              >
+              <div className={`third${vState === 3 ? " progress-color" : ""}`}>
                 3
               </div>
               <div className="third-txt">完成</div>
@@ -339,7 +339,7 @@ export default class EmailBind extends Component {
         <div className="content">
           <div
             className={`content-item1 content-tel1${
-              this.state.vState <= 1 ? " show" : " hide"
+              vState <= 1 ? " show" : " hide"
             }`}
           >
             <div className="subtitle">为确认是您本人操作，请完成以下验证：</div>
@@ -352,7 +352,7 @@ export default class EmailBind extends Component {
             <div className="verify">
               <div className="verify-item1">短信验证码</div>
               <Input
-                value={this.state.verify}
+                value={verify}
                 onChange={this.verifyFn}
                 onFocus={this.verifyFocus}
                 onBlur={this.verifyBlur}
@@ -360,14 +360,14 @@ export default class EmailBind extends Component {
                 className="verify-item2"
               />
               <div onClick={this.msgVerify} className="verify-item3">
-                {this.state.timeState
-                  ? this.state.timeState === 1
-                    ? this.state.count + "s后重新发送"
+                {timeState
+                  ? timeState === 1
+                    ? count + "s后重新发送"
                     : "重新发送"
                   : "获取验证码"}
               </div>
             </div>
-            <div className="err">{this.state.err}</div>
+            <div className="err">{err}</div>
             <div
               onClick={this.nextFn}
               className="btn linear-gradient-btn-hover"
@@ -377,7 +377,7 @@ export default class EmailBind extends Component {
           </div>
           <div
             className={`content-item2 content-tel2${
-              this.state.vState === 2 ? " show" : " hide"
+              vState === 2 ? " show" : " hide"
             }`}
           >
             <div className="old">
@@ -389,7 +389,7 @@ export default class EmailBind extends Component {
             <div className="email">
               <div className="email-item1">新手机号号码</div>
               <Input
-                value={this.state.tel}
+                value={tel}
                 onChange={this.telFn}
                 onFocus={this.telFocus}
                 onBlur={this.telBlur}
@@ -397,45 +397,44 @@ export default class EmailBind extends Component {
                 className="email-item2"
               />
             </div>
-            <div className="err">{this.state.telErr}</div>
+            <div className="err">{telErr}</div>
             <div className="verify">
               <div className="verify-item1">短信验证码</div>
               <Input
-                value={this.state.telVerify}
+                value={telVerify}
                 onChange={this.telVerifyFn}
                 onFocus={this.telVerifyFocus}
                 onBlur={this.telVerifyBlur}
                 className="verify-item2"
               />
               <div onClick={this.telVerifyBtn} className="verify-item3">
-                {this.state.timeState
-                  ? this.state.timeState === 1
-                    ? this.state.count + "s后重新发送"
+                {timeState
+                  ? timeState === 1
+                    ? count + "s后重新发送"
                     : "重新发送"
                   : "获取验证码"}
               </div>
             </div>
-            <div className="err">{this.state.telVerifyErr}</div>
+            <div className="err">{telVerifyErr}</div>
             <div
               onClick={this.modifyMobileFn}
               className="btn linear-gradient-btn-hover"
             >
               确定
             </div>
-            <div className="err">{this.state.resErr}</div>
+            <div className="err">{resErr}</div>
           </div>
           <div
             className={`content-item3 content-tel3${
-              this.state.vState === 3 ? " show" : " hide"
+              vState === 3 ? " show" : " hide"
             }`}
           >
             <img
-              alt=""
               src={require("../../../../image/change_password.png")}
               className="success-img"
             />
             <div className="success-txt1">恭喜手机号绑定成功！</div>
-            <div className="success-txt2">{this.state.count}秒跳转回原页面</div>
+            <div className="success-txt2">{count}秒跳转回原页面</div>
           </div>
         </div>
       </div>

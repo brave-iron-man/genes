@@ -111,15 +111,23 @@ class BackendContainer extends Component {
   };
 
   render() {
+    const {
+      avatar,
+      sign,
+      username,
+      day,
+      money,
+      level,
+      start,
+      notification,
+      popup,
+      notify
+    } = this.state;
     return (
       <div className="backend-container">
         {/* 头部导航栏 */}
         <div className="backend-nav-wrap">
-          <HeaderNavBar
-            width="100%"
-            background="black"
-            avatar={this.state.avatar}
-          />
+          <HeaderNavBar width="100%" background="black" avatar={avatar} />
         </div>
         {/* 左侧导航栏 */}
         <div className="left-nav-box">
@@ -148,13 +156,13 @@ class BackendContainer extends Component {
           <backendContext.Provider
             value={{
               args: {
-                sign: this.state.sign,
-                username: this.state.username,
-                day: this.state.day,
-                money: this.state.money,
-                level: this.state.level,
-                avatar: this.state.avatar,
-                start: this.state.start,
+                sign: sign,
+                username: username,
+                day: day,
+                money: money,
+                level: level,
+                avatar: avatar,
+                start: start,
                 signFn: this.signFn,
                 update: this.updateAvatar,
                 notifyFn: this.notifyFn,
@@ -165,14 +173,14 @@ class BackendContainer extends Component {
             <BackendRouter />
           </backendContext.Provider>
         </div>
-        {this.state.popup ? (
+        {popup ? (
           <UploadAvator setAvatar={this.setAvatar} update={this.updateAvatar} />
         ) : (
           ""
         )}
-        {this.state.notify ? (
+        {notify ? (
           <OwnNotification
-            notify={{ ...this.state.notification, notifyFn: this.notifyFn }}
+            notify={{ ...notification, notifyFn: this.notifyFn }}
           />
         ) : (
           ""

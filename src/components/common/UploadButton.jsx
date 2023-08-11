@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Modal, message } from "antd";
+import { message } from "antd";
 import "./../../style/uploadButton";
 
 const fileTypeArr = ["image/jpeg", "image/png"];

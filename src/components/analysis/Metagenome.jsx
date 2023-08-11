@@ -6,7 +6,6 @@ import { direct_obj } from "./OverView";
 import { handleFetchGet } from "../../request/request";
 import { storageFn } from "../../utils/utils";
 const MG_breadcrumb = ["微生物宏基因组分析"];
-const MT_breadcrumb = ["微生物宏转录组分析"];
 const { TabPane } = Tabs;
 // 结果示例
 const result = [
@@ -64,8 +63,8 @@ class Metagenome extends Component {
     analysis: {}
   };
 
-  async componentDidMount() {
-    this.transIndex(this.props.type == "MT" ? "MT" : "MG");
+  componentDidMount() {
+    this.transIndex(this.props.type == undefined ? "MG" : this.props.type);
   }
 
   transIndex = type => {
@@ -99,10 +98,14 @@ class Metagenome extends Component {
           },
           () => {
             if (res.data.code === 2000) {
-              window.open(
-                `${direct_obj[type].url}?project_id=${res.data.payload.data.project_id}&type=${direct_obj[type].type}`,
-                "_blank"
-              );
+              if (id <= 7) {
+                window.open(
+                  `${direct_obj[type].url}?project_id=${res.data.payload.data.project_id}&type=${direct_obj[type].type}`,
+                  "_blank"
+                );
+              } else {
+                message.warning("暂时不能跳转");
+              }
             } else {
               message.error(res.data.message);
             }
@@ -132,11 +135,11 @@ class Metagenome extends Component {
 
   render() {
     const { analysis, img, title, visible } = this.state;
-    const { type } = this.props;
+    const { type, breadcrumb } = this.props;
     return (
       <div className="diversity-analysis">
         <header className="da-header">
-          <BreadcrumbOwn breadcrumb={type ? MT_breadcrumb : MG_breadcrumb} />
+          <BreadcrumbOwn breadcrumb={breadcrumb ? breadcrumb : MG_breadcrumb} />
         </header>
         <section className="da-section">
           <img src={analysis.app_image} className="da-section-img" />

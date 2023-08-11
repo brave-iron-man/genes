@@ -608,7 +608,7 @@ export default class VideoPlay extends Component {
               }`}
             >
               <ul className={`vpa-right-ul${show ? "" : " vpa-right-ul-left"}`}>
-                {recommend.map((item, index) => (
+                {recommend.map(item => (
                   <li
                     className={`vpar-ul-li${
                       video_id === item.video_id ? " vpar-ul-li-active" : ""

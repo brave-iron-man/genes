@@ -46,7 +46,7 @@ const status = {
   ongoing: <span className="ongoing">进行中</span>,
   successed: "完成"
 };
-export default class DrawProject extends Component {
+class DrawProject extends Component {
   state = {
     selectedRowKeys: [], //keys
     total: 0, //总数
@@ -200,12 +200,12 @@ export default class DrawProject extends Component {
   };
 
   render() {
-    // 设置rowSelection
+    const { data, loading, total, selectedRowKeys, checked, nodata } =
+      this.state;
     const rowSelection = {
       onChange: this.onSelectChange,
-      selectedRowKeys: this.state.selectedRowKeys
+      selectedRowKeys: selectedRowKeys
     };
-
     return (
       <div className="draw-project-wrap" style={{ height: "100%" }}>
         <div className="draw-project item-wrap-common">
@@ -234,35 +234,28 @@ export default class DrawProject extends Component {
               <Table
                 rowSelection={rowSelection}
                 columns={columns}
-                dataSource={this.state.data}
-                loading={this.state.loading}
+                dataSource={data}
+                loading={loading}
                 onChange={this.handleTableChange}
                 pagination={{
-                  total: this.state.total,
+                  total: total,
                   showSizeChanger: true,
                   showQuickJumper: true,
                   showTotal: (total, range) => {
                     return "共有 " + total + " 条，每页 " + range[1] + " 条";
                   }
                 }}
-                className={`${this.state.data.length ? " show" : " hide"}`}
+                className={`${data.length ? " show" : " hide"}`}
               />
             </ConfigProvider>
-            <div
-              className={`delete${
-                this.state.data.length ? " show-flex" : " hide"
-              }`}
-            >
+            <div className={`delete${data.length ? " show-flex" : " hide"}`}>
               <Checkbox
                 className="delete-item1"
                 indeterminate={
-                  this.state.data.length !==
-                    this.state.selectedRowKeys.length &&
-                  this.state.selectedRowKeys.length !== 0
+                  data.length !== selectedRowKeys.length &&
+                  selectedRowKeys.length !== 0
                 }
-                checked={
-                  this.state.data.length === this.state.selectedRowKeys.length
-                }
+                checked={data.length === selectedRowKeys.length}
                 onChange={this.checkedFn}
               />
               <Popconfirm
@@ -270,22 +263,18 @@ export default class DrawProject extends Component {
                 okText="确定"
                 cancelText="取消"
                 onConfirm={this.delete}
-                disabled={this.state.checked ? false : true}
+                disabled={checked ? false : true}
               >
                 <div
                   className={`delete-item2${
-                    this.state.checked
-                      ? " delete-item2--acitve"
-                      : " delete-item2--gray"
+                    checked ? " delete-item2--acitve" : " delete-item2--gray"
                   }`}
                 >
                   删除
                 </div>
               </Popconfirm>
             </div>
-            <div
-              className={`nodata${this.state.nodata ? " show-flex" : " hide"}`}
-            >
+            <div className={`nodata${nodata ? " show-flex" : " hide"}`}>
               <div className="nodata-item">
                 <img
                   src={require("../../image/draw-tool.png")}
@@ -300,3 +289,5 @@ export default class DrawProject extends Component {
     );
   }
 }
+
+export default DrawProject;
