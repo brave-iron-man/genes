@@ -678,7 +678,7 @@ class EditableTable extends Component {
               window.open(
                 `${
                   direct_obj[project_id.substr(0, 2)].url
-                }?project_id=${project_id}`,
+                }?project_id=${project_id}&type=${type}`,
                 "_blank"
               );
             } else {
