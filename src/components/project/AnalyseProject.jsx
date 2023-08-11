@@ -392,7 +392,7 @@ class AnalyseProject extends Component {
       selectedRowKeys: [], //keys
       selectedRowKeysIn: [],
       pageSize: 10, //每页10
-      pageSizeIn: 8, //每页10
+      pageSizeIn: 10, //每页10
       page: 1, //第几页
       pageIn: 1, //第几页
       total: 0, //总数
