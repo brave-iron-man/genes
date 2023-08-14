@@ -69,17 +69,6 @@ class DownloadComponent extends Component {
               </span>
             </li>
           ) : null}
-
-          <li>
-            <span
-              onClick={() => this.downloadFile(4)}
-              className={`print${
-                this.props.fileIndex === 4 ? " download-active" : ""
-              }`}
-            >
-              打印图表
-            </span>
-          </li>
         </ul>
       </div>
     );

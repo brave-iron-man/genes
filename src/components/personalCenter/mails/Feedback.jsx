@@ -44,10 +44,8 @@ const accept = [
   ".zip"
 ];
 // 过滤所有标签及属性
-let reEle = /<.*?>|(&lt;.*?&gt;)/gi;
 let reHtml =
   /(&lt;|<(?!img|p|\/p|h1|h2|h3|h4|h5|h6|\/h1|\/h2|\/h3|\/h4|\/h5|\/h6|span|\/span|br).*?>|&gt;)/gi;
-// let reHtml = /(&lt;|<(?!img|p|\/p|(h[123456])|\/(h[123456])|span|\/span|br).*?>|&gt;)$/gi;
 // 判断文件格式是否正确
 const fileFormatFn = (file, arr) => {
   let isCorrectFormat = false;
@@ -96,9 +94,6 @@ const userTags = [
   "项目中心-绘图项目",
   "项目中心-分析项目",
   "项目中心-项目数据",
-  // "应用中心-绘图工具",
-  // "应用中心-分析流程",
-  // "应用中心-基因学院",
   "消息中心-站内信",
   "消息中心-反馈"
 ];
@@ -142,7 +137,6 @@ export default class Feedback extends Component {
     const { state } = this.props.location;
     if (state.status === "reply") {
       this.setState({
-        // recipients: "目前写死",
         tag: state.tag,
         recipients: state.recipients,
         title: `回复：${state.title}`
@@ -415,7 +409,7 @@ export default class Feedback extends Component {
             </span>
             <Input
               disabled={true}
-              value={this.state.recipients}
+              value={recipients}
               placeholder="收件人"
               className="editor-recipients-item2"
             />
@@ -428,7 +422,7 @@ export default class Feedback extends Component {
             </span>
             <div className="recipients-radio">
               <Radio.Group value={recipientsRadio} onChange={this.radioChange}>
-                {radioArr.map((item, index) => (
+                {radioArr.map(item => (
                   <Radio value={item.value} key={item.value}>
                     {item.name}
                   </Radio>
@@ -485,7 +479,7 @@ export default class Feedback extends Component {
               value={this.state.tag}
               onChange={this.selectChange}
             >
-              {this.state.tagsArr.map((val, index) => (
+              {this.state.tagsArr.map(val => (
                 <Select.Option value={val} key={val}>
                   {val}
                 </Select.Option>
@@ -505,7 +499,7 @@ export default class Feedback extends Component {
                 允许的文件类型：txt、tsv、csv、xls、xlsx、tre、rar、zip，且每个不超过5MB。
               </div>
               <ul className="editor-upload-attach">
-                {this.state.attach.map((val, index) => (
+                {this.state.attach.map(val => (
                   <li className="eu-attach-li" key="val">
                     <div className="eua-li-left">
                       <IconFontSymbol

@@ -33,37 +33,35 @@ export default class extends Component {
     this.setState({
       verifyStart: true
     });
-    handleFetchGet(api.unbind_mess)
-      .then(({ data }) => {
-        if (data.code === 2000) {
-          let obj = {};
-          verifyStatus = 1;
-          timer = setInterval(() => {
-            --verify;
-            if (!verify) {
-              verify = 30;
-              obj = {
-                verifyStatus: 2,
-                verifyStart: false
-              };
-              clearInterval(timer);
-            }
-            this.setState({
-              ...obj,
-              verify
-            });
-          }, 1000);
+    handleFetchGet(api.unbind_mess).then(({ data }) => {
+      if (data.code === 2000) {
+        let obj = {};
+        verifyStatus = 1;
+        timer = setInterval(() => {
+          --verify;
+          if (!verify) {
+            verify = 30;
+            obj = {
+              verifyStatus: 2,
+              verifyStart: false
+            };
+            clearInterval(timer);
+          }
           this.setState({
-            verifyStatus
+            ...obj,
+            verify
           });
-        } else {
-          message.warning("发送验证码失败！");
-          this.setState({
-            verifyStart: false
-          });
-        }
-      })
-      .catch(err => {});
+        }, 1000);
+        this.setState({
+          verifyStatus
+        });
+      } else {
+        message.warning("发送验证码失败！");
+        this.setState({
+          verifyStart: false
+        });
+      }
+    });
   };
   unbind = () => {
     let { inputValue } = this.state;

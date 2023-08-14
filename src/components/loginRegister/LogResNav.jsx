@@ -14,13 +14,11 @@ class LogResNav extends React.Component {
   }
 
   componentDidMount() {
-    // 判断当前是登录还是注册
     this.setState({
       login: this.props.login
     });
   }
 
-  // 去首页
   goHome = () => {
     history.push("/home");
   };

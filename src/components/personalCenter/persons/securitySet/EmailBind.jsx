@@ -1,9 +1,3 @@
-/*
- * @Author: wangyao
- * @Date: 2019-08-02 15:49:15
- * @Last Modified by: wangyao
- * @Last Modified time: 2019-10-31 20:15:35
- */
 import React, { Component } from "react";
 import { history } from "../../../../App";
 import { Input } from "antd";

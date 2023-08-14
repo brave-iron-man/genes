@@ -518,45 +518,39 @@ class Register extends Component {
     this.setState({
       rStart: true
     });
-    GETSERIALIZE(api.telunique, this.state.tel)
-      .then(res => {
-        if (res.data.code === 2000) {
-          if (res.data.tel_count !== 0) {
-            this.setState({
-              tState: 3,
-              rStart: false
-            });
-          } else {
-            this.verifyBtn();
-            this.messCodeFn();
-          }
-        } else {
+    GETSERIALIZE(api.telunique, this.state.tel).then(res => {
+      if (res.data.code === 2000) {
+        if (res.data.tel_count !== 0) {
           this.setState({
+            tState: 3,
             rStart: false
           });
+        } else {
+          this.verifyBtn();
+          this.messCodeFn();
         }
-      })
-      .catch(err => {});
+      } else {
+        this.setState({
+          rStart: false
+        });
+      }
+    });
   };
 
   // 发送验证码接口
   messCodeFn = () => {
-    GETSERIALIZE(api.messCode, this.state.tel)
-      .then(res => {})
-      .catch(err => {});
+    GETSERIALIZE(api.messCode, this.state.tel);
   };
 
   // 判断用户名的唯一性
   useruniqueFn = () => {
-    GETSERIALIZE(api.userunique, this.state.username)
-      .then(res => {
-        if (res.data.user_count !== 0) {
-          this.setState({
-            uState: 4
-          });
-        }
-      })
-      .catch(err => {});
+    GETSERIALIZE(api.userunique, this.state.username).then(res => {
+      if (res.data.user_count !== 0) {
+        this.setState({
+          uState: 4
+        });
+      }
+    });
   };
 
   // 验证码聚焦
@@ -899,20 +893,18 @@ class Register extends Component {
     handleFetchPostJson(
       this.state.inviteCodeValid ? api.user_register : api.register,
       params
-    )
-      .then(res => {
-        if (res.data.code !== 2000) {
-          this.setState({
-            verify: "",
-            sState: 1,
-            failVal: res.data.message
-          });
-        } else {
-          storageFn("token", res.data.token);
-          this.props.data(this.state.username, reReplace(this.state.tel));
-        }
-      })
-      .catch(err => {});
+    ).then(res => {
+      if (res.data.code !== 2000) {
+        this.setState({
+          verify: "",
+          sState: 1,
+          failVal: res.data.message
+        });
+      } else {
+        storageFn("token", res.data.token);
+        this.props.data(this.state.username, reReplace(this.state.tel));
+      }
+    });
   };
 
   // 注册
@@ -986,7 +978,6 @@ class Register extends Component {
       this.setState({
         sState: 0
       });
-
       this.registerApi();
     }
   };

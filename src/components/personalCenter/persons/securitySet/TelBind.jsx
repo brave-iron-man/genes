@@ -198,7 +198,7 @@ export default class EmailBind extends Component {
   };
 
   // 手机验证码聚焦
-  telVerifyFocus = e => {
+  telVerifyFocus = () => {
     this.setState({
       telVerifyErr: "",
       resErr: ""

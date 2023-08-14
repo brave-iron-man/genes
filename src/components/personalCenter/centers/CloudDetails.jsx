@@ -8,11 +8,11 @@ import "../../../style/cloudDetails";
 const CloudDetails = props => {
   const [md, setMd] = useState("");
   useEffect(() => {
-    handleFetchGet(props.location.state.url + "?token=" + new Date().getTime())
-      .then(res => {
-        setMd(res.data);
-      })
-      .catch(err => {});
+    handleFetchGet(
+      props.location.state.url + "?token=" + new Date().getTime()
+    ).then(res => {
+      setMd(res.data);
+    });
   }, []);
   const goEditor = () => {
     history.push({

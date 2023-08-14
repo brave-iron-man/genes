@@ -1,77 +1,68 @@
-/*
- * @Author: wangyao 
- * @module: 未登陆弹框
- * @Date: 2019-07-26 10:31:44 
- * @Last Modified by: wangyao
- * @Last Modified time: 2019-07-26 11:34:37
- */
-
 .login-popup {
-    position: fixed;
-    top: 0;
-    right: 0;
-    left: 0;
-    bottom: 0;
-    z-index: 1000;
-    background-color: rgba(55, 55, 55, 0.6);
-    .popup {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        width: 500px;
-        padding: 0 20px;
-        background: rgba(255, 255, 255, 1);
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 1000;
+  background-color: rgba(55, 55, 55, 0.6);
+  .popup {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 500px;
+    padding: 0 20px;
+    background: rgba(255, 255, 255, 1);
+  }
+  .title {
+    display: flex;
+    height: 65px;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(204, 204, 204, 1);
+  }
+  .title-item1 {
+    font-size: 18px;
+    line-height: 25px;
+    color: rgba(41, 36, 35, 1);
+  }
+  .title-item2 {
+    font-size: 20px;
+    color: rgba(131, 132, 134, 0.8);
+    cursor: pointer;
+  }
+  .content {
+    display: flex;
+    align-items: center;
+    padding: 50px 0;
+  }
+  .content-item2 {
+    margin-left: 10px;
+    font-size: 18px;
+    line-height: 25px;
+    color: rgba(102, 102, 102, 1);
+  }
+  .footer {
+    margin-bottom: 30px;
+    div {
+      width: 108px;
+      height: 32px;
+      line-height: 32px;
+      font-size: 14px;
+      text-align: center;
+      border-radius: 2px;
+      cursor: pointer;
     }
-    .title {
-        display: flex;
-        height: 65px;
-        justify-content: space-between;
-        align-items: center;
-        border-bottom: 1px solid rgba(204, 204, 204, 1);
+    .footer-item1 {
+      margin-left: 20px;
+      color: rgba(131, 132, 134, 0.8);
+      background: rgba(238, 238, 238, 1);
     }
-    .title-item1 {
-        font-size: 18px;
-        line-height: 25px;
-        color: rgba(41, 36, 35, 1);
+    .footer-item2 {
+      color: #fff;
+      background: rgba(83, 169, 255, 1);
+      box-shadow: 0px 3px 6px rgba(29, 106, 242, 0.2);
     }
-    .title-item2 {
-        font-size: 20px;
-        color: rgba(131, 132, 134, 0.8);
-        cursor: pointer;
-    }
-    .content {
-        display: flex;
-        align-items: center;
-        padding: 50px 0;
-    }
-    .content-item2 {
-        margin-left: 10px;
-        font-size: 18px;
-        line-height: 25px;
-        color: rgba(102, 102, 102, 1);
-    }
-    .footer {
-        margin-bottom: 30px;
-        div {
-            width: 108px;
-            height: 32px;
-            line-height: 32px;
-            font-size: 14px;
-            text-align: center;
-            border-radius: 2px;
-            cursor: pointer;
-        }
-        .footer-item1 {
-            margin-left: 20px;
-            color: rgba(131, 132, 134, 0.80);
-            background: rgba(238, 238, 238, 1);
-        }
-        .footer-item2 {
-            color: #fff;
-            background: rgba(83, 169, 255, 1);
-            box-shadow: 0px 3px 6px rgba(29, 106, 242, 0.2);
-        }
-        
-    }
+  }
 }

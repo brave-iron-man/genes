@@ -2,13 +2,6 @@ import React from "react";
 import "../../utils/iconFont/iconfont.css";
 import "../../utils/iconFont/iconfont.js";
 
-/**
- * @param {icon} "className"
- * @param {style} "object"
- * @param {onClick} "function"
- * <IconFont icon="icon-btn-print" style={{ fontSize: "16px", marginRight: "5px" }}/>
- *
- */
 const IconFontSymbol = ({ icon, style, onClick, iconClass }) => {
   return (
     <svg

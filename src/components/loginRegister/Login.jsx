@@ -50,7 +50,6 @@ class Login extends Component {
   }
 
   componentDidMount() {
-    //判断有木有记录登录名
     if (storageFn("userVal")) {
       this.setState({
         checked: true,
@@ -182,7 +181,7 @@ class Login extends Component {
   };
 
   // 账号聚焦
-  userFocus = e => {
+  userFocus = () => {
     this.setState({
       pState: 0,
       passwordV: 0
@@ -231,7 +230,7 @@ class Login extends Component {
   };
 
   // 验证码聚焦
-  verifyFocus = e => {
+  verifyFocus = () => {
     this.setState({
       tState: 0
     });
@@ -260,24 +259,22 @@ class Login extends Component {
       username: this.state.userVal,
       password: this.state.password
     };
-    handleFetchPostJson(api.login, params)
-      .then(res => {
-        if (res.data.code === 400) {
-          this.setState({
-            pState: 1,
-            pVal: "用户名或密码错误"
-          });
+    handleFetchPostJson(api.login, params).then(res => {
+      if (res.data.code === 400) {
+        this.setState({
+          pState: 1,
+          pVal: "用户名或密码错误"
+        });
+      } else {
+        this.statisticsActive();
+        this.spaceFn();
+        if (this.state.checked) {
+          storageFn("userVal", this.state.userVal);
         } else {
-          this.statisticsActive();
-          this.spaceFn();
-          if (this.state.checked) {
-            storageFn("userVal", this.state.userVal);
-          } else {
-            storageDel("userVal");
-          }
+          storageDel("userVal");
         }
-      })
-      .catch(err => {});
+      }
+    });
   };
 
   //验证手机唯一性
@@ -314,9 +311,7 @@ class Login extends Component {
 
   // 发送验证码
   getLoginCodeFn = () => {
-    GETSERIALIZE(api.getLoginCode, this.state.tel)
-      .then(res => {})
-      .catch(err => {});
+    GETSERIALIZE(api.getLoginCode, this.state.tel);
   };
 
   // 手机登录
@@ -325,21 +320,19 @@ class Login extends Component {
       telephone: this.state.tel,
       mess_code: this.state.verify
     };
-    handleFetchPostJson(api.mcodeLogin, params)
-      .then(res => {
-        if (res.data.code !== 2000) {
-          this.setState({
-            tState: 1,
-            verify: "",
-            tVal: "登陆失败"
-          });
-        } else {
-          this.statisticsActive();
-          this.spaceFn();
-          localStorage.setItem("userName", res.data.username);
-        }
-      })
-      .catch(err => {});
+    handleFetchPostJson(api.mcodeLogin, params).then(res => {
+      if (res.data.code !== 2000) {
+        this.setState({
+          tState: 1,
+          verify: "",
+          tVal: "登陆失败"
+        });
+      } else {
+        this.statisticsActive();
+        this.spaceFn();
+        localStorage.setItem("userName", res.data.username);
+      }
+    });
   };
 
   // 登录

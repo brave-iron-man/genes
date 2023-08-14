@@ -137,7 +137,7 @@ class ListenTaskComponent extends Component {
     let recordArr = [];
     this.runningArr = [];
     let menuList = JSON.parse(JSON.stringify(menuListArr));
-    data.forEach((item, index) => {
+    data.forEach(item => {
       if (item.state === "successful") {
         recordArr.push(item);
         menuList[1].arr.push(item);
@@ -217,26 +217,24 @@ class ListenTaskComponent extends Component {
       record: params.name,
       chapter: params.chapter,
       long_chapter: params.long_chapter
-    })
-      .then(({ data }) => {
-        if (data.code === 2000) {
-          // 监听当前页删除记录(触发)
-          PubSub.publish("delRecordTask", {
-            ...params,
-            operateType: "taskDelete",
-            analysisType: this.props.type
-          });
-          // 触发记录列表
-          PubSub.publish("reloadRecord", {
-            ...params,
-            analysisType: this.props.type
-          });
-          this.taskState();
-        } else {
-          message.error(data.message);
-        }
-      })
-      .catch(err => {});
+    }).then(({ data }) => {
+      if (data.code === 2000) {
+        // 监听当前页删除记录(触发)
+        PubSub.publish("delRecordTask", {
+          ...params,
+          operateType: "taskDelete",
+          analysisType: this.props.type
+        });
+        // 触发记录列表
+        PubSub.publish("reloadRecord", {
+          ...params,
+          analysisType: this.props.type
+        });
+        this.taskState();
+      } else {
+        message.error(data.message);
+      }
+    });
   };
 
   // 路由跳转

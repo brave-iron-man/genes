@@ -14,10 +14,9 @@ class LoginRegister extends Component {
         tel: ""
       }
     };
-    this.registerFn = this.registerFn.bind(this);
   }
 
-  registerFn(name, tel) {
+  registerFn = (name, tel) => {
     this.setState(
       {
         info: {
@@ -31,9 +30,10 @@ class LoginRegister extends Component {
         });
       }
     );
-  }
+  };
 
   render() {
+    const { register, info } = this.state;
     return (
       <div className="register-container">
         <div className="register-img"></div>
@@ -41,15 +41,9 @@ class LoginRegister extends Component {
         <div className="register-show">
           <Register data={this.registerFn} props={this.props} />
         </div>
-        <div
-          className={`register-hsl${this.state.register ? " show" : " hide"}`}
-        ></div>
-        <div
-          className={`res-success-box${
-            this.state.register ? " show" : " hide"
-          }`}
-        >
-          {this.state.register ? <RegSuccess props={this.state.info} /> : ""}
+        <div className={`register-hsl${register ? " show" : " hide"}`}></div>
+        <div className={`res-success-box${register ? " show" : " hide"}`}>
+          {register ? <RegSuccess props={info} /> : ""}
         </div>
       </div>
     );

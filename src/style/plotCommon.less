@@ -1,9 +1,3 @@
-/*
- * @Author: wangyao 
- * @Date: 2019-07-26 13:52:53 
- * @Last Modified by: wangyao
- * @Last Modified time: 2021-06-16 16:32:52
- */
 //引进自定义less变量
 @import "../style/variable";
 @radius: 2px;
@@ -48,7 +42,6 @@
 
 table {
   white-space: nowrap;
-  // border: none !important;
 }
 
 // 绘图总类
@@ -84,8 +77,6 @@ table {
       border-radius: 2px;
       cursor: pointer;
       color: rgba(255, 255, 255, 1);
-      // box-shadow: 0px 3px 4px rgba(29, 106, 242, 0.2);
-      // background: linear-gradient(90deg,rgba(41, 187, 239, 1) 0%,rgba(29, 106, 242, 1) 100%);
     }
 
     .fuc-style-submit--disable {
@@ -94,23 +85,29 @@ table {
     }
 
     .linear-gradient-btn-hover {
-      background: linear-gradient(90deg,
-          rgba(0, 166, 251, 1) 0%,
-          rgba(68, 129, 235, 1) 100%);
+      background: linear-gradient(
+        90deg,
+        rgba(0, 166, 251, 1) 0%,
+        rgba(68, 129, 235, 1) 100%
+      );
       box-shadow: 0px 3px 4px rgba(29, 106, 242, 0.2);
 
       &:hover {
-        background: linear-gradient(90deg,
-            rgba(10, 205, 255, 1) 0%,
-            rgba(29, 106, 242, 1) 100%);
+        background: linear-gradient(
+          90deg,
+          rgba(10, 205, 255, 1) 0%,
+          rgba(29, 106, 242, 1) 100%
+        );
         box-shadow: 0px 3px 4px rgba(29, 106, 242, 0.2);
       }
     }
 
     .linear-gradient-btn {
-      background: linear-gradient(90deg,
-          rgba(0, 166, 251, 1) 0%,
-          rgba(68, 129, 235, 1) 100%);
+      background: linear-gradient(
+        90deg,
+        rgba(0, 166, 251, 1) 0%,
+        rgba(68, 129, 235, 1) 100%
+      );
       box-shadow: 0px 3px 4px rgba(29, 106, 242, 0.2);
     }
   }
@@ -284,7 +281,7 @@ table {
     border-radius: 0 !important;
   }
 
-  .collapse2>.ant-collapse-header {
+  .collapse2 > .ant-collapse-header {
     font-weight: normal !important;
     font-size: 15px !important;
   }
@@ -299,7 +296,7 @@ table {
   }
 }
 
-.header-new-location-set>.ant-collapse-header {
+.header-new-location-set > .ant-collapse-header {
   padding-left: 20px !important;
 
   .ant-collapse-arrow {
@@ -307,7 +304,7 @@ table {
   }
 }
 
-.net-subtitle-set>.ant-collapse-header {
+.net-subtitle-set > .ant-collapse-header {
   font-size: 15px !important;
   padding-left: 35px !important;
 }
@@ -406,7 +403,7 @@ table {
   .active {
     font-weight: 800;
     font-size: 16px !important;
-    color: @rgba29  !important;
+    color: @rgba29 !important;
     border-bottom: 2px solid @rgba29;
   }
 }
@@ -422,7 +419,6 @@ table {
 
 // 图表数据
 .chart-data {
-
   // 二级标题
   .subtitle {
     .font-size14;
@@ -592,7 +588,7 @@ table {
       }
 
       .file-active {
-        color: @rgba83  !important;
+        color: @rgba83 !important;
       }
 
       .bottom {
@@ -621,7 +617,6 @@ table {
 
   // 文件上传出错
   .file-err {
-    // height: 10px;
     margin-left: 10px;
     font-size: 12px;
     font-family: "PingFang";
@@ -648,8 +643,6 @@ table {
     width: 384px;
     height: auto;
     max-height: 250px;
-    // overflow-x: auto;
-    // overflow-y: hidden;
     border: 1px solid #e9e9e9;
   }
 
@@ -660,8 +653,8 @@ table {
     text-overflow: ellipsis;
   }
 
-  .ant-table-bordered .ant-table-thead>tr>th,
-  .ant-table-bordered .ant-table-tbody>tr>td {
+  .ant-table-bordered .ant-table-thead > tr > th,
+  .ant-table-bordered .ant-table-tbody > tr > td {
     .thtd;
     width: 100px;
     height: 51px;
@@ -676,8 +669,8 @@ table {
       overflow: inherit !important;
     }
 
-    .ant-table-bordered .ant-table-thead>tr>th,
-    .ant-table-bordered .ant-table-tbody>tr>td {
+    .ant-table-bordered .ant-table-thead > tr > th,
+    .ant-table-bordered .ant-table-tbody > tr > td {
       .thtd;
       width: 384px;
     }
@@ -692,8 +685,8 @@ table {
       overflow: inherit !important;
     }
 
-    .ant-table-bordered .ant-table-thead>tr>th,
-    .ant-table-bordered .ant-table-tbody>tr>td {
+    .ant-table-bordered .ant-table-thead > tr > th,
+    .ant-table-bordered .ant-table-tbody > tr > td {
       .thtd;
       width: 192px;
     }
@@ -708,8 +701,8 @@ table {
       overflow: inherit !important;
     }
 
-    .ant-table-bordered .ant-table-thead>tr>th,
-    .ant-table-bordered .ant-table-tbody>tr>td {
+    .ant-table-bordered .ant-table-thead > tr > th,
+    .ant-table-bordered .ant-table-tbody > tr > td {
       .thtd;
       width: 128px;
     }
@@ -792,8 +785,6 @@ table {
   .flex;
   justify-content: flex-end;
   margin-right: 26px;
-
-  // margin-bottom: 50px;
   .submit,
   .chart-update-btn {
     .font-size14;
@@ -806,8 +797,6 @@ table {
     border-radius: @radius;
     cursor: pointer;
     color: rgba(255, 255, 255, 1);
-    // box-shadow: 0px 3px 4px rgba(29, 106, 242, 0.2);
-    // background: linear-gradient(90deg,rgba(41, 187, 239, 1) 0%,rgba(29, 106, 242, 1) 100%);
   }
 
   .submit-disable {
@@ -921,8 +910,6 @@ table {
   .tagSet-content {
     display: none;
     padding-left: 20px;
-    // border-bottom: @border238;
-
     .colpick-move {
       position: absolute;
       right: 0;
@@ -1113,7 +1100,7 @@ table {
       display: block;
     }
 
-    .tooltip-wrap>div {
+    .tooltip-wrap > div {
       position: relative;
     }
 

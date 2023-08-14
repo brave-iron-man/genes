@@ -173,7 +173,7 @@ const AnalysisRoutes = [
     path: "/macrotrans",
     name: "微生物宏转录组分析",
     key: "macrotrans",
-    icon: "icon-smrt",
+    icon: "icon-flora",
     selected: false
   },
   {
@@ -191,10 +191,10 @@ const AnalysisRoutes = [
     selected: false
   },
   {
-    path: "/long_read_sequencing",
+    path: "/longReadSequencing",
     name: "三代全长群落组成谱分析",
-    key: "long_read_sequencing",
-    icon: "icon-flora",
+    key: "longReadSequencing",
+    icon: "icon-smrt",
     selected: false
   }
 ];

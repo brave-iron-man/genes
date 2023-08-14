@@ -20,20 +20,20 @@ class BackendContainer extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      username: "", //名称
-      sign: false, //是否签到过0：未签到，1：签到
-      day: 0, //签到天数
-      money: 0, //云贝
-      avatar: "", //头像
-      level: "", //等级
-      start: false, //信息总览中显示签到、天数、云贝
-      popup: false, //头像弹出框
-      notify: false, //通知false：隐藏，true：显示
+      username: "",
+      sign: false,
+      day: 0,
+      money: 0,
+      avatar: "",
+      level: "",
+      start: false,
+      popup: false,
+      notify: false,
       notification: {
-        type: "", //icon类型
-        txt: "", //内容
-        close: false, //是否显示关闭按钮
-        position: "right" //弹框的位置
+        type: "",
+        txt: "",
+        close: false,
+        position: "right"
       }
     };
   }

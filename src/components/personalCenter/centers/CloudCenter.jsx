@@ -179,7 +179,7 @@ export default class CloudCenter extends PureComponent {
           });
         }
       })
-      .catch(err => {
+      .catch(() => {
         this.setState({
           show: true
         });
@@ -201,14 +201,15 @@ export default class CloudCenter extends PureComponent {
 
   // 去详情页
   goDetail = obj => {
+    const { detailBread, editorBread, route, page } = this.props;
     history.push({
       pathname: "/backend/center/clouddetail",
       state: {
         ...obj,
-        detailBread: this.props.detailBread,
-        bread: this.props.editorBread,
-        route: this.props.route,
-        page: this.props.page
+        detailBread: detailBread,
+        bread: editorBread,
+        route: route,
+        page: page
       }
     });
   };
@@ -252,14 +253,14 @@ export default class CloudCenter extends PureComponent {
     );
   };
   render() {
-    const { pageSize, total, selectedRowKeys, dataSource } = this.state;
+    const { pageSize, total, selectedRowKeys, dataSource, show } = this.state;
     const rowSelection = {
       onChange: selectedRowKeys => {
         this.setState({
           selectedRowKeys: selectedRowKeys
         });
       },
-      selectedRowKeys: this.state.selectedRowKeys
+      selectedRowKeys: selectedRowKeys
     };
     return (
       <div className="cloud-plot">
@@ -267,12 +268,8 @@ export default class CloudCenter extends PureComponent {
           <BreaddcrumbOwn breadcrumb={this.props.titleBread} />
         </div>
         <div className="cloud-plot-main">
-          {this.state.show ? <DocCenterEmpty createDoc={this.docId} /> : null}
-          <div
-            className={`cp-main-table${
-              this.state.dataSource.length ? "" : " hide"
-            }`}
-          >
+          {show ? <DocCenterEmpty createDoc={this.docId} /> : null}
+          <div className={`cp-main-table${dataSource.length ? "" : " hide"}`}>
             <ConfigProvider locale={zhCN}>
               <Table
                 pagination={false}

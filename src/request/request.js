@@ -1,15 +1,10 @@
 import axios from "./axios";
 
-/**
- * 获取数据的Get方法
- * @param {String} url
- * @param {Object} data
- */
 function handleFetchGet(url, dataParams) {
   return new Promise((resolve, reject) => {
     axios
       .get(url, dataParams)
-      .then((response) => {
+      .then(response => {
         if (response) {
           if (response.status === 200) {
             resolve(response);
@@ -19,7 +14,7 @@ function handleFetchGet(url, dataParams) {
           }
         }
       })
-      .catch((error) => {
+      .catch(error => {
         reject(error);
       });
   });
@@ -29,7 +24,7 @@ function handleFetchPut(url, dataParams) {
   return new Promise((resolve, reject) => {
     axios
       .put(url, dataParams)
-      .then((response) => {
+      .then(response => {
         if (response) {
           if (response.status === 200) {
             resolve(response);
@@ -39,7 +34,7 @@ function handleFetchPut(url, dataParams) {
           }
         }
       })
-      .catch((error) => {
+      .catch(error => {
         reject(error);
       });
   });
@@ -49,7 +44,7 @@ function handleFetchPatch(url, dataParams) {
   return new Promise((resolve, reject) => {
     axios
       .patch(url, dataParams)
-      .then((response) => {
+      .then(response => {
         if (response) {
           if (response.status === 200) {
             resolve(response);
@@ -59,26 +54,21 @@ function handleFetchPatch(url, dataParams) {
           }
         }
       })
-      .catch((error) => {
+      .catch(error => {
         reject(error);
       });
   });
 }
 
-/**
- * 获取数据，发送数据的Post方法
- * @param {String} url
- * @param {Object} data
- */
 function handleFetchPost(url, dataParams) {
   return new Promise((resolve, reject) => {
     axios
       .post(url, dataParams, {
         headers: {
-          "Content-Type": "application/x-www-form-urlencoded",
-        },
+          "Content-Type": "application/x-www-form-urlencoded"
+        }
       })
-      .then((response) => {
+      .then(response => {
         if (response) {
           if (response.status === 200) {
             resolve(response);
@@ -88,26 +78,21 @@ function handleFetchPost(url, dataParams) {
           }
         }
       })
-      .catch((err) => {
+      .catch(err => {
         reject(err);
       });
   });
 }
 
-/**
- * Post数据Json格式的
- * @param {*} url
- * @param {*} dataParams
- */
 function handleFetchPostJson(url, dataParams) {
   return new Promise((resolve, reject) => {
     axios
       .post(url, dataParams, {
         headers: {
-          "Content-Type": "application/json; charset=UTF-8",
-        },
+          "Content-Type": "application/json; charset=UTF-8"
+        }
       })
-      .then((response) => {
+      .then(response => {
         if (response) {
           if (response.status === 200) {
             resolve(response);
@@ -117,22 +102,17 @@ function handleFetchPostJson(url, dataParams) {
           }
         }
       })
-      .catch((err) => {
+      .catch(err => {
         reject(err);
       });
   });
 }
 
-/**
- * delete删除数据
- * @param {*} url
- * @param {*} dataParams
- */
 function handleFetchDelete(url, dataParams) {
   return new Promise((resolve, reject) => {
     axios
       .delete(url, dataParams)
-      .then((response) => {
+      .then(response => {
         if (response) {
           if (response.status === 200) {
             resolve(response);
@@ -142,7 +122,7 @@ function handleFetchDelete(url, dataParams) {
           }
         }
       })
-      .catch((err) => {
+      .catch(err => {
         reject(err);
       });
   });
@@ -152,7 +132,7 @@ function GETSERIALIZE(url, param) {
   return new Promise((resolve, reject) => {
     axios
       .get(url + (param ? param : ""))
-      .then((response) => {
+      .then(response => {
         if (response) {
           if (response.status === 200) {
             resolve(response);
@@ -162,7 +142,7 @@ function GETSERIALIZE(url, param) {
           }
         }
       })
-      .catch((err) => {
+      .catch(err => {
         reject(err);
       });
   });
@@ -175,5 +155,5 @@ export {
   handleFetchPost,
   handleFetchPostJson,
   handleFetchDelete,
-  GETSERIALIZE,
+  GETSERIALIZE
 };

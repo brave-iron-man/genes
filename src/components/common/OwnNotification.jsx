@@ -35,15 +35,6 @@ class OwnNotification extends Component {
 
   render() {
     return (
-      /**
-       * 通知提示框
-       * bg: 背景色
-       * type：icon类型
-       * txt：弹框内容
-       * position：弹框显示位置
-       * close：是否显示关闭按钮
-       * style: 但position满足不了时可以自己定义位置
-       */
       <div
         className={`own-notification-wrap${
           this.props.notify && this.props.notify.bg

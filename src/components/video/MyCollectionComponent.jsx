@@ -165,17 +165,17 @@ export default class MyCollection extends Component {
     let { collectionArr, historyArr, select } = this.state;
     if (this.state.batch) {
       if (time) {
-        let curIndex = historyArr.findIndex((item, i) => item.time === time);
+        let curIndex = historyArr.findIndex(item => item.time === time);
         historyArr[curIndex].arr[index].checked = historyArr[curIndex].arr[
           index
         ].checked
           ? false
           : true;
         let arr = [];
-        historyArr.forEach((item, i) => {
+        historyArr.forEach(item => {
           arr.push(...item.arr);
         });
-        let selectIndex = arr.findIndex((item, i) => item.checked === false);
+        let selectIndex = arr.findIndex(item => item.checked === false);
         select = selectIndex === -1 ? true : false;
       } else {
         collectionArr[index].checked = collectionArr[index].checked
@@ -183,7 +183,7 @@ export default class MyCollection extends Component {
           : true;
 
         let selectIndex = collectionArr.findIndex(
-          (item, i) => item.checked === false
+          item => item.checked === false
         );
         select = selectIndex === -1 ? true : false;
       }
@@ -226,7 +226,7 @@ export default class MyCollection extends Component {
             }
           ];
           let current = new Date().toLocaleDateString();
-          res.data.watch_list.forEach((item, index) => {
+          res.data.watch_list.forEach(item => {
             if (current === new Date(item.watch_time).toLocaleDateString()) {
               historyArr[0].arr.push({
                 ...item,
@@ -239,7 +239,7 @@ export default class MyCollection extends Component {
               });
             }
           });
-          historyArr = historyArr.filter((item, index) => item.arr.length > 0);
+          historyArr = historyArr.filter(item => item.arr.length > 0);
           this.setState({
             historyArr,
             empty: res.data.watch_list.length ? false : true
@@ -279,7 +279,7 @@ export default class MyCollection extends Component {
       .then(res => {
         if (res.data.code === 2000) {
           let collectionArr = [];
-          res.data.collect_list.forEach((item, index) => {
+          res.data.collect_list.forEach(item => {
             collectionArr.push({
               ...item,
               checked: false

@@ -6,7 +6,7 @@ const fileTypeArr = ["image/jpeg", "image/png"];
 
 export default class UploadButton extends Component {
   render() {
-    const { uploadCallback, width, height, btnTxt, type } = this.props;
+    const { uploadCallback, width, height, btnTxt } = this.props;
     return (
       <div className="upload-button-component">
         {btnTxt}

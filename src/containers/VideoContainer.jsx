@@ -31,11 +31,9 @@ class VideoContainer extends Component {
     const { img, name } = this.state;
     return (
       <div className="video-container">
-        {/* 头部导航栏 */}
         <div className="video-nav-wrap">
           <HeaderNavBar background="white" />
         </div>
-        {/* 中间内容 */}
         <div className="video-center">
           <div className="video-center-left">
             <LeftNavVideo

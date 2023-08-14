@@ -52,7 +52,7 @@ export default class AddNotes extends Component {
   dataFn = data => {
     let arr = [];
     data.length &&
-      data.forEach((item, index) => {
+      data.forEach(item => {
         arr.push({
           key: item.path,
           fname: (
@@ -99,7 +99,7 @@ export default class AddNotes extends Component {
   dataOriginFn = data => {
     let arr = [];
     data.length &&
-      data.forEach((item, index) => {
+      data.forEach(item => {
         arr.push({
           key: item.path,
           fname: (
@@ -178,7 +178,7 @@ export default class AddNotes extends Component {
     if (value.length) {
       let source = [];
       let arr = [...JSON.parse(JSON.stringify(sourceOrigin))];
-      source = arr.filter((item, index) => item.fname.indexOf(value) !== -1);
+      source = arr.filter(item => item.fname.indexOf(value) !== -1);
       if (!source.length) {
         this.setState({
           source
@@ -195,7 +195,7 @@ export default class AddNotes extends Component {
     let { sourceOrigin } = this.state;
     let source = [];
     let arr = [...JSON.parse(JSON.stringify(sourceOrigin))];
-    source = arr.filter((item, index) => item.fname.indexOf(value) !== -1);
+    source = arr.filter(item => item.fname.indexOf(value) !== -1);
     if (!source.length) {
       this.setState({
         source
@@ -284,7 +284,7 @@ export default class AddNotes extends Component {
             }}
             onRow={record => {
               return {
-                onClick: event => {
+                onClick: () => {
                   if (format.indexOf(record.suffix) === -1) return;
                   this.setState(state => ({
                     path: state.path === record.key ? "" : record.key

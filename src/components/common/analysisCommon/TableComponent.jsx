@@ -4,11 +4,6 @@ import locale from "antd/lib/locale-provider/zh_CN";
 import "../../../style/tableComponent";
 
 class TableComponent extends React.Component {
-  constructor(props) {
-    super(props);
-    this.state = {};
-  }
-
   componentDidMount() {
     const tableContainer = document.querySelector("#table-container");
     if (tableContainer !== null) {

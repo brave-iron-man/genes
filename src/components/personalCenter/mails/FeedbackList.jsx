@@ -5,8 +5,8 @@ import BreadcrumbOwn from "../../common/BreadcrumbOwn";
 import { history } from "../../../App";
 import api from "../../../fetch/fetch";
 import { handleFetchPost, handleFetchPatch } from "../../../request/request";
-
 import "../../../style/mail";
+
 const breadcrumb = ["消息中心", "反馈列表"];
 const columns = [
   {
@@ -204,7 +204,8 @@ export default class Mail extends Component {
   };
 
   render() {
-    const { pageSize, total, selectedRowKeys, data, adminChecks } = this.state;
+    const { pageSize, total, selectedRowKeys, data, adminChecks, admin } =
+      this.state;
     const rowSelection = {
       onChange: selectedRowKeys => {
         this.setState({
@@ -214,7 +215,7 @@ export default class Mail extends Component {
       getCheckboxProps: record => ({
         disabled: record.state === "已回复"
       }),
-      selectedRowKeys: this.state.selectedRowKeys
+      selectedRowKeys: selectedRowKeys
     };
     return (
       <div className="message">
@@ -234,7 +235,7 @@ export default class Mail extends Component {
             <ConfigProvider locale={zhCN}>
               <Table
                 pagination={false}
-                columns={this.state.admin ? adminColumns : columns}
+                columns={admin ? adminColumns : columns}
                 dataSource={data}
                 rowSelection={rowSelection}
               />
@@ -256,15 +257,13 @@ export default class Mail extends Component {
                   }
                   onChange={this.checkboxChange}
                 />
-                <div className={`${this.state.admin ? " hide" : " show-flex"}`}>
+                <div className={`${admin ? " hide" : " show-flex"}`}>
                   <ButtonComponent
                     {...{
                       txt: "删除",
                       fn: this.delete,
                       class: `mstp-operate-del${
-                        this.state.selectedRowKeys.length
-                          ? " message-active"
-                          : ""
+                        selectedRowKeys.length ? " message-active" : ""
                       }`
                     }}
                   />
@@ -280,12 +279,12 @@ export default class Mail extends Component {
                         });
                       },
                       class: `mstp-operate-del message-active${
-                        this.state.admin ? " hide" : ""
+                        admin ? " hide" : ""
                       }`
                     }}
                   />
                 </div>
-                <div className={`${this.state.admin ? " show-flex" : " hide"}`}>
+                <div className={`${tadmin ? " show-flex" : " hide"}`}>
                   <ButtonComponent
                     {...{
                       txt: "标记已读",
@@ -293,9 +292,7 @@ export default class Mail extends Component {
                         this.read("read");
                       },
                       class: `mstp-operate-del${
-                        this.state.selectedRowKeys.length
-                          ? " message-active"
-                          : ""
+                        selectedRowKeys.length ? " message-active" : ""
                       }`
                     }}
                   />
@@ -306,9 +303,7 @@ export default class Mail extends Component {
                         this.read("unread");
                       },
                       class: `mstp-operate-del${
-                        this.state.selectedRowKeys.length
-                          ? " message-active"
-                          : ""
+                        selectedRowKeys.length ? " message-active" : ""
                       }`
                     }}
                   />

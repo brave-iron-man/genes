@@ -197,14 +197,14 @@ export default class Mail extends Component {
     });
   };
   render() {
-    const { pageSize, count, selectedRowKeys, data } = this.state;
+    const { pageSize, count, selectedRowKeys, data, admin } = this.state;
     const rowSelection = {
       onChange: selectedRowKeys => {
         this.setState({
           selectedRowKeys: selectedRowKeys
         });
       },
-      selectedRowKeys: this.state.selectedRowKeys
+      selectedRowKeys: selectedRowKeys
     };
     return (
       <div className="message">
@@ -221,7 +221,7 @@ export default class Mail extends Component {
         </div>
         <div className="message-section">
           <div className="message-section-table">
-            <div className={`ms-table-info${this.state.admin ? "" : " hide"}`}>
+            <div className={`ms-table-info${admin ? "" : " hide"}`}>
               <ButtonComponent
                 {...{
                   fn: () => {
@@ -241,7 +241,7 @@ export default class Mail extends Component {
                   txt: "删除",
                   fn: this.delete,
                   class: `mst-info-item2${
-                    this.state.selectedRowKeys.length ? " message-active" : ""
+                    selectedRowKeys.length ? " message-active" : ""
                   }`
                 }}
               />
@@ -250,16 +250,12 @@ export default class Mail extends Component {
               <Table
                 pagination={false}
                 rowSelection={rowSelection}
-                columns={this.state.admin ? adminColumns : columns}
+                columns={admin ? adminColumns : columns}
                 dataSource={data}
               />
             </ConfigProvider>
             <div className="mst-pagination">
-              <div
-                className={`mstp-operate${
-                  this.state.admin ? " visibility" : ""
-                }`}
-              >
+              <div className={`mstp-operate${admin ? " visibility" : ""}`}>
                 <Checkbox
                   indeterminate={
                     selectedRowKeys.length &&
@@ -277,7 +273,7 @@ export default class Mail extends Component {
                     txt: "删除",
                     fn: this.delete,
                     class: `mstp-operate-del${
-                      this.state.selectedRowKeys.length ? " message-active" : ""
+                      selectedRowKeys.length ? " message-active" : ""
                     }`
                   }}
                 />
@@ -288,7 +284,7 @@ export default class Mail extends Component {
                       this.markRead("已读");
                     },
                     class: `mstp-operate-del${
-                      this.state.selectedRowKeys.length ? " message-active" : ""
+                      selectedRowKeys.length ? " message-active" : ""
                     }`
                   }}
                 />
@@ -299,7 +295,7 @@ export default class Mail extends Component {
                       this.markRead("未读");
                     },
                     class: `mstp-operate-del${
-                      this.state.selectedRowKeys.length ? " message-active" : ""
+                      selectedRowKeys.length ? " message-active" : ""
                     }`
                   }}
                 />

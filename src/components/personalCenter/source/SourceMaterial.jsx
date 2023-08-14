@@ -152,7 +152,7 @@ class SourceMaterial extends React.Component {
   };
 
   render() {
-    const { type, imageArr } = this.state;
+    const { type, imageArr, maxHeight } = this.state;
     return (
       <div className="source-container">
         <div className="top-title">
@@ -181,10 +181,7 @@ class SourceMaterial extends React.Component {
 
         <div className="image-container">
           <div className="left-label">图片添加</div>
-          <div
-            className="image-element"
-            style={{ maxHeight: this.state.maxHeight }}
-          >
+          <div className="image-element" style={{ maxHeight: maxHeight }}>
             <SortImageContainer
               arr={imageArr}
               axis="xy"

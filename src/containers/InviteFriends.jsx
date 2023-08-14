@@ -190,12 +190,10 @@ export default class InviteFriends extends Component {
     const { successDataSource, honorDataSource } = this.state;
     return (
       <div className="invite-friend-container">
-        {/* header nav 头部导航栏 */}
         <div className="if-container-nav">
           <HeaderNavBar background="white" />
         </div>
 
-        {/* content 内容 */}
         <div className="if-container-content">
           <div className="ifc-content-header">
             <img

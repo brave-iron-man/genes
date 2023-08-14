@@ -126,7 +126,6 @@ class BsaRecordComponent extends Component {
 
   render() {
     const {
-      isReload,
       rnumber,
       deleteDisabled,
       isDownload,
@@ -138,7 +137,7 @@ class BsaRecordComponent extends Component {
       groupValue,
       chart_type
     } = this.props;
-    const { recordArr, spin } = this.state;
+    const { recordArr } = this.state;
     let export_arr = isChart ? exportArrChart : exportArr;
     const menu = (
       <Menu>
@@ -281,13 +280,6 @@ class BsaRecordComponent extends Component {
             </Dropdown>
           )}
 
-          {/* {isReload ? (
-            <Tooltip placement="top" title="刷新分析记录号">
-              <div className="sync-container">
-                <Icon type="sync" spin={spin} onClick={this.reload} />
-              </div>
-            </Tooltip>
-          ) : null} */}
           {isDownload ? (
             <Dropdown overlay={menu} placement="bottomCenter">
               <div

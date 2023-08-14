@@ -33,25 +33,20 @@ export default class uploadFile extends Component {
     fileList.forEach((file, index) => {
       if (uidArr.indexOf(file.uid) === -1) {
         uidArr.push(file.uid);
-        handleFetchGet(api.storage)
-          .then(res => {
-            if (res.data.code === 2000) {
-              let storage =
-                res.data.storage.indexOf("M") !== -1
-                  ? res.data.storage.replace(/M/, "") / 1024
-                  : Number(res.data.storage.replace(/G/, ""));
-              let storageAll = Number(res.data.total_storage.replace(/G/, ""));
-              if (
-                storage + 0.2 + file.size / 1024 / 1024 / 1024 <=
-                storageAll
-              ) {
-                this.uploadApi(file.originFileObj, index);
-              } else {
-                message.error("存储空间已达上限！");
-              }
+        handleFetchGet(api.storage).then(res => {
+          if (res.data.code === 2000) {
+            let storage =
+              res.data.storage.indexOf("M") !== -1
+                ? res.data.storage.replace(/M/, "") / 1024
+                : Number(res.data.storage.replace(/G/, ""));
+            let storageAll = Number(res.data.total_storage.replace(/G/, ""));
+            if (storage + 0.2 + file.size / 1024 / 1024 / 1024 <= storageAll) {
+              this.uploadApi(file.originFileObj, index);
+            } else {
+              message.error("存储空间已达上限！");
             }
-          })
-          .catch(err => {});
+          }
+        });
       }
     });
     this.setState({
@@ -69,7 +64,7 @@ export default class uploadFile extends Component {
       "Bearer " + storageFn("token");
     axios.defaults.baseURL =
       process.env.NODE_ENV === "development"
-        ? "http://47.103.176.40:9999/api/v1"
+        ? "https://develop.genescloud.cn/api/v1"
         : location.origin + "/api/v1";
     const formData = new FormData();
     formData.append("dest_diectory", this.props.upload.uploadPath);
@@ -129,7 +124,7 @@ export default class uploadFile extends Component {
       disabled:
         !this.state.newFile && this.state.fileList.length == 10 ? true : false,
       showUploadList: false,
-      beforeUpload: file => {
+      beforeUpload: () => {
         return false;
       },
       onChange: file => {

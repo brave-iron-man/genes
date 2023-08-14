@@ -17,7 +17,6 @@ const bsaAnalysis = (state = {}, action) => {
       return state;
   }
 };
-
 const menuData = (state = menuState, action) => {
   switch (action.type) {
     case SHOW_TOOL:
@@ -26,7 +25,6 @@ const menuData = (state = menuState, action) => {
       return state;
   }
 };
-
 const messageCount = (state = messageState, action) => {
   switch (action.type) {
     case STOR_COUNT:
@@ -40,7 +38,6 @@ const messageCount = (state = messageState, action) => {
       return state;
   }
 };
-
 const modifyData = (state = modifyState, action) => {
   switch (action.type) {
     case MODIFY_MODAL:
@@ -49,7 +46,6 @@ const modifyData = (state = modifyState, action) => {
       return state;
   }
 };
-
 const paramData = (state = {}, action) => {
   switch (action.type) {
     case STOR_PARAM:
@@ -64,7 +60,6 @@ const paramData = (state = {}, action) => {
       return state;
   }
 };
-
 const transcriptome = (state = {}, action) => {
   switch (action.type) {
     case STOR_TRANSCRIPTOME:

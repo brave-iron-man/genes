@@ -1,13 +1,8 @@
 const MODIFY_MODAL = "MODIFY_MODAL";
-
 const SHOW_TOOL = "SHOW_TOOL";
-
 const STOR_BSA = "STOR_BSA";
-
 const STOR_COUNT = "STOR_COUNT";
-
 const STOR_PARAM = "STOR_PARAM";
-
 const STOR_TRANSCRIPTOME = "STOR_TRANSCRIPTOME";
 
 export {

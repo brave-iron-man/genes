@@ -366,7 +366,7 @@ export default class NewGroup extends PureComponent {
     let detail = [];
     let origin = [...this.state.sampleOrigin];
     let planOrigin = [...JSON.parse(JSON.stringify(this.props.planOrigin))];
-    let obj = planOrigin.find((item, index) => Object.keys(item)[0] === type);
+    let obj = planOrigin.find(item => Object.keys(item)[0] === type);
     obj[type].forEach((item, index) => {
       arr.push({
         select: index ? false : true,
@@ -377,7 +377,7 @@ export default class NewGroup extends PureComponent {
         value: Object.keys(item)[0],
         arr: []
       });
-      item[Object.keys(item)[0]].forEach((val, i) => {
+      item[Object.keys(item)[0]].forEach(val => {
         arr[index].arr.push(val);
         origin = origin.filter((value, j) => value !== val);
         if (!index) {
@@ -434,7 +434,7 @@ export default class NewGroup extends PureComponent {
   // 添加分组
   addGroup = () => {
     let group = [...JSON.parse(JSON.stringify(this.state.groupArr))];
-    let index = group.findIndex((item, i) => item.arr.length === 0);
+    let index = group.findIndex(item => item.arr.length === 0);
     if (!this.state.groupName || this.state.groupNameErr) {
       return;
     } else if (index !== -1) {
@@ -521,7 +521,7 @@ export default class NewGroup extends PureComponent {
   checkChange = (e, index) => {
     let group = [...JSON.parse(JSON.stringify(this.state.groupArr))];
     group[index].check = e.target.checked;
-    let findArr = group.filter((item, index) => item.check === true);
+    let findArr = group.filter(item => item.check === true);
     this.setState({
       groupArr: group,
       checkAll: group.length === findArr.length ? true : false,
@@ -576,7 +576,7 @@ export default class NewGroup extends PureComponent {
     let group = [...JSON.parse(JSON.stringify(this.state.groupArr))];
     let sample = [...this.state.sampleArr];
     let groupDetail = [...this.state.groupDetailArr];
-    let findIndex = group.findIndex((item, i) => item.select === true);
+    let findIndex = group.findIndex(item => item.select === true);
     sample.push(group[findIndex].arr[index]);
     groupDetail.splice(index, 1);
     group[findIndex].arr.splice(index, 1);
@@ -613,7 +613,7 @@ export default class NewGroup extends PureComponent {
     sample.splice(index, 1);
     if (searchValue) {
       let arr = [];
-      arr = this.state.sampleArr.filter((item, index) => item !== value);
+      arr = this.state.sampleArr.filter(item => item !== value);
       obj = {
         sampleArr: arr,
         searchArr: sample,
@@ -642,7 +642,7 @@ export default class NewGroup extends PureComponent {
       sample = [...this.state.sampleArr];
     }
     let groupDetail = [...this.state.groupDetailArr];
-    let findIndex = group.findIndex((item, i) => item.select === true);
+    let findIndex = group.findIndex(item => item.select === true);
     if (findIndex === -1) return;
     groupDetail = [...groupDetail, ...sample];
     group[findIndex].arr = [...groupDetail];
@@ -692,7 +692,7 @@ export default class NewGroup extends PureComponent {
   onSortEndGroupDetail = ({ oldIndex, newIndex }) => {
     let { groupArr, groupDetailArr } = this.state;
     let groupDetailMoveArr = arrayMove(groupDetailArr, oldIndex, newIndex);
-    let index = groupArr.findIndex((item, index) => item.select === true);
+    let index = groupArr.findIndex(item => item.select === true);
     groupArr[index].arr = groupDetailMoveArr;
     this.setState({
       groupArr,
@@ -708,7 +708,7 @@ export default class NewGroup extends PureComponent {
     };
     let { groupArr, planName, planNameErr } = this.state;
     let group = [...JSON.parse(JSON.stringify(groupArr))];
-    let index = group.findIndex((item, index) => item.arr.length === 0);
+    let index = group.findIndex(item => item.arr.length === 0);
     if (!planName || planNameErr) {
       message.error(
         !planName ? "请填写分组方案名称！" : "请输入正确的分组方案名称！"
@@ -761,7 +761,7 @@ export default class NewGroup extends PureComponent {
     let { sampleArr } = this.state;
     let arr = JSON.parse(JSON.stringify(sampleArr));
     if (value) {
-      searchArr = arr.filter((item, index) => {
+      searchArr = arr.filter(item => {
         if (item.indexOf(value) !== -1) return item;
       });
     }
