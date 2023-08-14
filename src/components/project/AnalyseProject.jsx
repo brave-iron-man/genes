@@ -453,7 +453,9 @@ class AnalyseProject extends Component {
               let tips = val.analysis_project_id.substr(0, 2);
               this.directTo({
                 project_id: val.analysis_project_id,
-                type: isMicrobiome(val.analysis_project_name)
+                type: isMicrobiome(
+                  val.analysis_project_class.analysis_apply_name
+                )
                   ? tip_obj.microbiome
                   : tip_obj[tips],
                 project_state: val.analysis_project_state,
@@ -851,7 +853,9 @@ class AnalyseProject extends Component {
               let tips = item.analysis_project_id.substr(0, 2);
               this.directTo({
                 project_id: item.analysis_project_id,
-                type: isMicrobiome(item.analysis_project_name)
+                type: isMicrobiome(
+                  item.analysis_project_class.analysis_apply_name
+                )
                   ? `com_${tip_obj.microbiome}`
                   : tips == "MD"
                   ? "common"
