@@ -1,10 +1,10 @@
-import React, { Component } from 'react';
-import * as d3 from 'd3';
-import { message } from 'antd';
-import ColorModalComponent from '../common/plotCommon/ColorModalComponent';
-import { CloudTitleComponent } from '../common/plotCommon/PlotComponent';
-import ChartTitleComponent from '../common/plotCommon/ChartTitleComponent';
-import ReconstructionUploadComponent from '../common/plotCommon/ReconstructionUploadComponent';
+import React, { Component } from "react";
+import * as d3 from "d3";
+import { message } from "antd";
+import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
+import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
+import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
+import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
 import {
   debounceOther,
   removeColPickMethod,
@@ -13,14 +13,14 @@ import {
   getItem,
   removeItem,
   getOldMethod,
-  getCategoryMethod,
-} from '../../utils/tableMethods';
+  getCategoryMethod
+} from "../../utils/tableMethods";
 import {
   CollapseContainer,
   AdjustmentContainer,
   PanelList,
-  PanelContainer,
-} from '../common/plotCommon/AdjustmentContainer';
+  PanelContainer
+} from "../common/plotCommon/AdjustmentContainer";
 import {
   heatMapcoloArr,
   heatMapColor,
@@ -29,80 +29,80 @@ import {
   ChartColorSelect,
   ChartCheckBoxPlot,
   getTokenFn,
-  downloadArr,
-} from '../common/analysisCommon/FormComponent';
-import { spiralHeatmap } from '../../utils/spiralMethod';
+  downloadArr
+} from "../common/analysisCommon/FormComponent";
+import { spiralHeatmap } from "../../utils/spiralMethod";
 import {
   handleFetchPostJson,
   handleFetchGet,
-  handleFetchPut,
-} from '../../request/request';
-import cloudApi from '../../fetch/newCloudPlot';
-import $ from 'jquery';
-import '../../style/InteStripBarplot';
+  handleFetchPut
+} from "../../request/request";
+import cloudApi from "../../fetch/newCloudPlot";
+import $ from "jquery";
+import "../../style/InteStripBarplot";
 
 class SpiralHeatmap extends Component {
   constructor(...props) {
     super(...props);
     this.state = {
-      project_id: '',
+      project_id: "",
       tab: 0,
-      plot_file_path: '',
+      plot_file_path: "",
       submitState: 0,
       columns: [],
       data: [],
       activeKey: [],
       chartParam: {
-        color_name: 'first_color',
+        color_name: "first_color",
         x_tag: true,
-        y_tag: true,
+        y_tag: true
       },
       themeParam: {
-        main_title: '',
-        main_title_font: 'Arial',
+        main_title: "",
+        main_title_font: "Arial",
         main_title_size: 12,
-        main_title_color: '#000000',
+        main_title_color: "#000000"
       },
       xaxisParam: {
         x_text_size: 12,
-        x_text_font: 'Arial',
-        x_text_color: '#000000',
+        x_text_font: "Arial",
+        x_text_color: "#000000"
       },
       yaxisParam: {
         y_text_size: 12,
-        y_text_font: 'Arial',
-        y_text_color: '#000000',
+        y_text_font: "Arial",
+        y_text_color: "#000000"
       },
       legendParam: {
-        legend_title: '',
-        legend_title_font: 'Arial',
+        legend_title: "",
+        legend_title_font: "Arial",
         legend_title_size: 12,
-        legend_title_color: '#000000',
-        legend_text_font: 'Arial',
+        legend_title_color: "#000000",
+        legend_text_font: "Arial",
         legend_text_size: 12,
-        legend_text_color: '#000000',
+        legend_text_color: "#000000"
       },
       width: 0,
       margin: {
         top: 150,
         right: 120,
         bottom: 50,
-        left: 80,
+        left: 80
       },
       chartData: [],
       category_color: [],
       modalVisible: false,
       chartOpen: false,
-      old_obj: {},
+      old_obj: {}
     };
   }
 
   componentDidMount() {
-    window.addEventListener('resize', this.resizeChange);
-    if (getItem('SpiralHeatmap')) {
+    window.addEventListener("resize", this.resizeChange);
+    if (getItem("SpiralHeatmap")) {
       this.setState(
         {
-          ...getItem('SpiralHeatmap'),
+          ...getItem("SpiralHeatmap")
         },
         () => {
           this.resizeChange();
@@ -118,7 +118,7 @@ class SpiralHeatmap extends Component {
     }
   }
 
-  previewData = (project_id) => {
+  previewData = project_id => {
     let { chartParam, themeParam, xaxisParam, yaxisParam, legendParam } =
       this.state;
     let param = {
@@ -126,9 +126,9 @@ class SpiralHeatmap extends Component {
       themeParam: themeParam,
       xaxisParam: xaxisParam,
       yaxisParam: yaxisParam,
-      legendParam: legendParam,
+      legendParam: legendParam
     };
-    handleFetchGet(`${cloudApi.SpiralHeatmap}/${project_id}`).then((res) => {
+    handleFetchGet(`${cloudApi.SpiralHeatmap}/${project_id}`).then(res => {
       if (res.data.code === 2000) {
         let data_file = res.data.data_file,
           param_data = res.data.param_data,
@@ -156,10 +156,10 @@ class SpiralHeatmap extends Component {
             columns: data.columns,
             tab: 1,
             chartOpen: true,
-            chartData: chartData,
+            chartData: chartData
           },
           () => {
-            this.resizeChange('color_name');
+            this.resizeChange("color_name");
           }
         );
       } else {
@@ -168,13 +168,13 @@ class SpiralHeatmap extends Component {
     });
   };
 
-  resizeChange = (name) => {
-    const resize_node = document.getElementById('plot-content-img-box');
+  resizeChange = name => {
+    const resize_node = document.getElementById("plot-content-img-box");
     const { chartParam, category_color, old_obj } = this.state;
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
-        if (category_color.length == 0 || name == 'color_name') {
+        if (category_color.length == 0 || name == "color_name") {
           let backup_data = [...heatMapColor[chartParam.color_name]];
           const category_color_Arr = getCategoryMethod({}, backup_data, true);
           const old_data = getOldMethod(
@@ -187,11 +187,11 @@ class SpiralHeatmap extends Component {
             {
               category_color: category_color_Arr,
               resetColor: true,
-              old_obj: old_data,
+              old_obj: old_data
             },
             () => {
               this.setState({
-                resetColor: false,
+                resetColor: false
               });
             }
           );
@@ -199,7 +199,7 @@ class SpiralHeatmap extends Component {
 
         this.setState(
           {
-            width: clientWidth * 0.95,
+            width: clientWidth * 0.95
           },
           () => {
             this.createChart();
@@ -211,11 +211,11 @@ class SpiralHeatmap extends Component {
 
   componentWillUnmount() {
     removeColPickMethod();
-    removeItem('SpiralHeatmap');
+    removeItem("SpiralHeatmap");
   }
 
   sampleFn = () => {
-    handleFetchGet(cloudApi.SpiralHeatmap).then((res) => {
+    handleFetchGet(cloudApi.SpiralHeatmap).then(res => {
       if (res.data.code === 2000) {
         const data = res.data.data;
         const dataSource = dataReorganization(
@@ -230,55 +230,55 @@ class SpiralHeatmap extends Component {
             columns: dataSource.columns,
             data: dataSource.data,
             submitState: 0,
-            chartData: plot_data,
+            chartData: plot_data
           },
           () => {
-            this.resizeChange('color_name');
+            this.resizeChange("color_name");
           }
         );
       }
     });
   };
 
-  tabFn = (index) => {
+  tabFn = index => {
     this.setState({
-      tab: index,
+      tab: index
     });
   };
 
   formValueChange = (value, name, param, types) => {
     const { chartParam, themeParam, xaxisParam, yaxisParam, legendParam } =
       this.state;
-    if (param == 'chartParam') {
+    if (param == "chartParam") {
       chartParam[name] = value;
-      if (name == 'color_name') {
-        this.resizeChange('color_name');
+      if (name == "color_name") {
+        this.resizeChange("color_name");
       } else {
-        if (name == 'x_tag') {
-          d3.selectAll('.arc-label-details').attr(
-            'display',
-            value ? 'block' : 'none'
+        if (name == "x_tag") {
+          d3.selectAll(".arc-label-details").attr(
+            "display",
+            value ? "block" : "none"
           );
-        } else if (name == 'y_tag') {
-          if (name == 'y_tag') {
-            d3.selectAll('.coil-label').attr(
-              'display',
-              value ? 'block' : 'none'
+        } else if (name == "y_tag") {
+          if (name == "y_tag") {
+            d3.selectAll(".coil-label").attr(
+              "display",
+              value ? "block" : "none"
             );
           }
         } else {
           this.createChart();
         }
       }
-    } else if (param == 'themeParam') {
+    } else if (param == "themeParam") {
       themeParam[name] = value;
       this.updateMethod(param);
-    } else if (param == 'xaxisParam') {
+    } else if (param == "xaxisParam") {
       xaxisParam[name] = value;
       this.updateMethodTag(param);
-    } else if (param == 'legendParam') {
+    } else if (param == "legendParam") {
       legendParam[name] = value;
-      if (types == 'tag') {
+      if (types == "tag") {
         this.updateMethodTag(param);
       } else {
         this.updateMethod(param);
@@ -293,7 +293,7 @@ class SpiralHeatmap extends Component {
         themeParam: themeParam,
         xaxisParam: xaxisParam,
         yaxisParam: yaxisParam,
-        legendParam: legendParam,
+        legendParam: legendParam
       },
       () => {
         this.updateFn();
@@ -301,73 +301,73 @@ class SpiralHeatmap extends Component {
     );
   };
 
-  updateMethodTag = (type) => {
+  updateMethodTag = type => {
     const { xaxisParam, yaxisParam, legendParam } = this.state;
-    if (type == 'xaxisParam') {
-      d3.selectAll('.arc-label-details')
-        .attr('fill', xaxisParam.x_text_color)
-        .attr('font-size', xaxisParam.x_text_size)
-        .attr('font-family', xaxisParam.x_text_font);
-    } else if (type == 'legendParam') {
-      d3.selectAll('.legend-text')
-        .attr('fill', legendParam.legend_text_color)
-        .attr('font-size', legendParam.legend_text_size)
-        .attr('font-family', legendParam.legend_text_font);
+    if (type == "xaxisParam") {
+      d3.selectAll(".arc-label-details")
+        .attr("fill", xaxisParam.x_text_color)
+        .attr("font-size", xaxisParam.x_text_size)
+        .attr("font-family", xaxisParam.x_text_font);
+    } else if (type == "legendParam") {
+      d3.selectAll(".legend-text")
+        .attr("fill", legendParam.legend_text_color)
+        .attr("font-size", legendParam.legend_text_size)
+        .attr("font-family", legendParam.legend_text_font);
     } else {
-      d3.selectAll('.coil-label')
-        .attr('fill', yaxisParam.y_text_color)
-        .attr('font-size', yaxisParam.y_text_size)
-        .attr('font-family', yaxisParam.y_text_font);
+      d3.selectAll(".coil-label")
+        .attr("fill", yaxisParam.y_text_color)
+        .attr("font-size", yaxisParam.y_text_size)
+        .attr("font-family", yaxisParam.y_text_font);
     }
   };
 
-  updateMethod = (type) => {
+  updateMethod = type => {
     const { themeParam, legendParam } = this.state;
-    if (type == 'themeParam') {
-      d3.selectAll('.main-title-text')
+    if (type == "themeParam") {
+      d3.selectAll(".main-title-text")
         .text(themeParam.main_title)
-        .attr('fill', themeParam.main_title_color)
-        .attr('font-size', themeParam.main_title_size)
-        .attr('font-family', themeParam.main_title_font);
+        .attr("fill", themeParam.main_title_color)
+        .attr("font-size", themeParam.main_title_size)
+        .attr("font-family", themeParam.main_title_font);
     } else {
-      d3.select('.legend-title')
+      d3.select(".legend-title")
         .text(legendParam.legend_title)
-        .attr('fill', legendParam.legend_title_color)
-        .attr('font-size', legendParam.legend_title_size)
-        .attr('font-family', legendParam.legend_title_font);
+        .attr("fill", legendParam.legend_title_color)
+        .attr("font-size", legendParam.legend_title_size)
+        .attr("font-family", legendParam.legend_title_font);
     }
   };
 
   colorSelectWrap = () => {
     const { themeParam, xaxisParam, yaxisParam, legendParam } = this.state;
-    this.colorSelect(themeParam, 'main_title_color', '.theme-color');
-    this.colorSelect(xaxisParam, 'x_text_color', '.xaxis-text-color');
-    this.colorSelect(yaxisParam, 'y_text_color', '.yaxis-text-color');
-    this.colorSelect(legendParam, 'legend_text_color', '.legend-text-color');
-    this.colorSelect(legendParam, 'legend_title_color', '.legend-title-color');
+    this.colorSelect(themeParam, "main_title_color", ".theme-color");
+    this.colorSelect(xaxisParam, "x_text_color", ".xaxis-text-color");
+    this.colorSelect(yaxisParam, "y_text_color", ".yaxis-text-color");
+    this.colorSelect(legendParam, "legend_text_color", ".legend-text-color");
+    this.colorSelect(legendParam, "legend_title_color", ".legend-title-color");
   };
 
   colorSelect = (param, key, val) => {
     $(val).colpick({
-      layout: 'rgbhex',
+      layout: "rgbhex",
       color: param[key],
       onSubmit: (...args) => {
-        param[key] = '#' + args[1];
-        if (val == '.theme-color') {
-          this.updateMethod('themeParam');
-        } else if (val == '.xaxis-text-color') {
-          this.updateMethodTag('xaxisParam');
-        } else if (val == '.legend-text-color') {
-          this.updateMethodTag('legendParam');
-        } else if (val == '.legend-title-color') {
-          this.updateMethod('legendParam');
-        } else if (val == '.yaxis-text-color') {
-          this.updateMethodTag('yaxisParam');
+        param[key] = "#" + args[1];
+        if (val == ".theme-color") {
+          this.updateMethod("themeParam");
+        } else if (val == ".xaxis-text-color") {
+          this.updateMethodTag("xaxisParam");
+        } else if (val == ".legend-text-color") {
+          this.updateMethodTag("legendParam");
+        } else if (val == ".legend-title-color") {
+          this.updateMethod("legendParam");
+        } else if (val == ".yaxis-text-color") {
+          this.updateMethodTag("yaxisParam");
         }
         this.forceUpdate();
         this.updateFn();
         $(val).colpickHide();
-      },
+      }
     });
   };
 
@@ -381,165 +381,164 @@ class SpiralHeatmap extends Component {
       yaxisParam,
       legendParam,
       chartData,
-      category_color,
+      category_color
     } = this.state;
 
     const colors = [];
-    category_color.forEach((item) => {
+    category_color.forEach(item => {
       colors.push(item.color);
     });
 
     const chartRadius = width / 3;
     const data_tip = [
-      d3.min(chartData, (d) => {
+      d3.min(chartData, d => {
         return d.value;
       }),
-      d3.median(chartData, (d) => {
+      d3.median(chartData, d => {
         return d.value;
       }),
-      d3.max(chartData, (d) => {
+      d3.max(chartData, d => {
         return d.value;
-      }),
+      })
     ];
 
     const xLabelArr = [];
-    chartData.forEach((item) => {
+    chartData.forEach(item => {
       xLabelArr.push(item.xLabel);
     });
     const xLabel_length = [...new Set(xLabelArr)].length;
     const colour = d3.scaleLinear().domain(data_tip).range(colors);
-    console.log(chartData);
 
-    d3.select('.spiralHeatmap').select('svg').remove();
+    d3.select(".spiralHeatmap").select("svg").remove();
     const svg = d3
-      .select('.spiralHeatmap')
-      .append('svg')
-      .attr('id', 'spiralHeatmap')
-      .attr('height', chartRadius * 2 + margin.top + margin.bottom)
-      .attr('width', chartRadius * 2 + margin.left + margin.right);
+      .select(".spiralHeatmap")
+      .append("svg")
+      .attr("id", "spiralHeatmap")
+      .attr("height", chartRadius * 2 + margin.top + margin.bottom)
+      .attr("width", chartRadius * 2 + margin.left + margin.right);
 
     const heatmap = spiralHeatmap(chartRadius, margin)
       .radius(chartRadius)
       .holeRadiusProportion(0.2)
       .arcsPerCoil(xLabel_length)
       .coilPadding(0.1)
-      .arcLabel('xLabel')
-      .coilLabel('yLabel');
+      .arcLabel("xLabel")
+      .coilLabel("yLabel");
 
     const draw_container = svg
-      .append('g')
+      .append("g")
       .attr(
-        'transform',
-        'translate(' +
+        "transform",
+        "translate(" +
           (margin.left + chartRadius) +
-          ',' +
+          "," +
           (margin.top + chartRadius) +
-          ')'
+          ")"
       );
 
     draw_container.datum(chartData).call(heatmap);
     draw_container
-      .selectAll('.arc')
-      .selectAll('path')
-      .style('fill', function (d) {
+      .selectAll(".arc")
+      .selectAll("path")
+      .style("fill", function (d) {
         return colour(d.value);
       });
     draw_container
-      .selectAll('.arc-label-details')
-      .attr('fill', xaxisParam.x_text_color)
-      .attr('font-size', xaxisParam.x_text_size)
-      .attr('font-family', xaxisParam.x_text_font)
-      .attr('display', chartParam.x_tag ? 'block' : 'none');
+      .selectAll(".arc-label-details")
+      .attr("fill", xaxisParam.x_text_color)
+      .attr("font-size", xaxisParam.x_text_size)
+      .attr("font-family", xaxisParam.x_text_font)
+      .attr("display", chartParam.x_tag ? "block" : "none");
 
     draw_container
-      .selectAll('.coil-label')
-      .attr('fill', yaxisParam.y_text_color)
-      .attr('font-size', yaxisParam.y_text_size)
-      .attr('font-family', yaxisParam.y_text_font)
-      .attr('display', chartParam.y_tag ? 'block' : 'none');
+      .selectAll(".coil-label")
+      .attr("fill", yaxisParam.y_text_color)
+      .attr("font-size", yaxisParam.y_text_size)
+      .attr("font-family", yaxisParam.y_text_font)
+      .attr("display", chartParam.y_tag ? "block" : "none");
 
     svg
-      .append('g')
-      .attr('class', 'main-title-container')
-      .append('text')
-      .attr('class', 'main-title-text')
+      .append("g")
+      .attr("class", "main-title-container")
+      .append("text")
+      .attr("class", "main-title-text")
       .attr(
-        'transform',
+        "transform",
         `translate(${(chartRadius * 2 + margin.left + margin.right) / 2} ${
           margin.top / 2 + 10
         })`
       )
-      .attr('text-anchor', 'middle')
+      .attr("text-anchor", "middle")
       .text(themeParam.main_title)
-      .attr('font-size', themeParam.main_title_size)
-      .attr('font-family', themeParam.main_title_font)
-      .attr('fill', themeParam.main_title_color);
+      .attr("font-size", themeParam.main_title_size)
+      .attr("font-family", themeParam.main_title_font)
+      .attr("fill", themeParam.main_title_color);
 
     const legend_container = svg
-      .append('g')
-      .attr('class', 'legend-container')
+      .append("g")
+      .attr("class", "legend-container")
       .attr(
-        'transform',
+        "transform",
         `translate(${chartRadius * 2 + margin.left + 50},${margin.top + 20})`
       );
 
     legend_container
-      .append('g')
-      .attr('class', 'legend-title-container')
-      .append('text')
-      .attr('x', -5)
-      .attr('y', 0)
-      .attr('class', 'legend-title')
+      .append("g")
+      .attr("class", "legend-title-container")
+      .append("text")
+      .attr("x", -5)
+      .attr("y", 0)
+      .attr("class", "legend-title")
       .text(legendParam.legend_title)
-      .attr('fill', legendParam.legend_title_color)
-      .attr('font-family', legendParam.legend_title_font)
-      .attr('font-size', legendParam.legend_title_size);
+      .attr("fill", legendParam.legend_title_color)
+      .attr("font-family", legendParam.legend_title_font)
+      .attr("font-size", legendParam.legend_title_size);
 
-    const defs = legend_container.append('defs');
+    const defs = legend_container.append("defs");
 
     const linearGradient = defs
-      .append('linearGradient')
-      .attr('id', 'linearColor')
-      .attr('x1', '0%')
-      .attr('y1', '0%')
-      .attr('x2', '0%')
-      .attr('y2', '100%');
+      .append("linearGradient")
+      .attr("id", "linearColor")
+      .attr("x1", "0%")
+      .attr("y1", "0%")
+      .attr("x2", "0%")
+      .attr("y2", "100%");
 
     linearGradient
-      .append('stop')
-      .attr('offset', '0%')
-      .style('stop-color', colors[2]);
+      .append("stop")
+      .attr("offset", "0%")
+      .style("stop-color", colors[2]);
 
     linearGradient
-      .append('stop')
-      .attr('offset', '50%')
-      .style('stop-color', colors[1]);
+      .append("stop")
+      .attr("offset", "50%")
+      .style("stop-color", colors[1]);
 
     linearGradient
-      .append('stop')
-      .attr('offset', '100%')
-      .style('stop-color', colors[0]);
+      .append("stop")
+      .attr("offset", "100%")
+      .style("stop-color", colors[0]);
 
     legend_container
-      .append('rect')
-      .attr('x', 0)
-      .attr('y', 10)
-      .attr('width', 10)
-      .attr('height', 100)
-      .style('fill', 'url(#' + linearGradient.attr('id') + ')');
+      .append("rect")
+      .attr("x", 0)
+      .attr("y", 10)
+      .attr("width", 10)
+      .attr("height", 100)
+      .style("fill", "url(#" + linearGradient.attr("id") + ")");
 
     legend_container
-      .append('g')
-      .selectAll('.ledend-text')
+      .append("g")
+      .selectAll(".ledend-text")
       .data(data_tip)
       .enter()
-      .append('text')
-      .attr('class', 'legend-text')
-      .text((d) => {
+      .append("text")
+      .attr("class", "legend-text")
+      .text(d => {
         return d;
       })
-      .attr('x', 15)
-      .attr('y', (d, i) => {
+      .attr("x", 15)
+      .attr("y", (d, i) => {
         if (i == 0) {
           return 110;
         } else if (i == 1) {
@@ -548,14 +547,14 @@ class SpiralHeatmap extends Component {
           return 20;
         }
       })
-      .attr('text-anchor', 'start')
-      .attr('fill', legendParam.legend_text_color)
-      .attr('font-size', legendParam.legend_text_size)
-      .attr('font-family', legendParam.legend_text_font);
+      .attr("text-anchor", "start")
+      .attr("fill", legendParam.legend_text_color)
+      .attr("font-size", legendParam.legend_text_size)
+      .attr("font-family", legendParam.legend_text_font);
   };
 
   updateFn = debounceOther(() => {
-    handleFetchPut(cloudApi.SpiralHeatmap, this.paramsFn(false)).then((res) => {
+    handleFetchPut(cloudApi.SpiralHeatmap, this.paramsFn(false)).then(res => {
       if (res.data.code === 2000) {
         this.saveArg();
         this.resizeChange();
@@ -565,7 +564,7 @@ class SpiralHeatmap extends Component {
     });
   });
 
-  paramsFn = (submit) => {
+  paramsFn = submit => {
     const {
       chartParam,
       themeParam,
@@ -573,7 +572,7 @@ class SpiralHeatmap extends Component {
       yaxisParam,
       legendParam,
       plot_file_path,
-      project_id,
+      project_id
     } = this.state;
     let params = {};
     params.plot_param = Object.assign(
@@ -594,10 +593,10 @@ class SpiralHeatmap extends Component {
 
   submitImg = () => {
     this.setState({
-      submitState: 2,
+      submitState: 2
     });
     handleFetchPostJson(cloudApi.SpiralHeatmap, this.paramsFn(true)).then(
-      (res) => {
+      res => {
         if (res.data.code === 2000) {
           let chartData = res.data.plot_data.plot_data;
           this.setState(
@@ -606,16 +605,16 @@ class SpiralHeatmap extends Component {
               tab: 1,
               chartOpen: true,
               project_id: res.data.project_id,
-              chartData: chartData,
+              chartData: chartData
             },
             () => {
               this.saveArg();
-              this.resizeChange('color_name');
+              this.resizeChange("color_name");
             }
           );
         } else {
           this.setState({
-            submitState: 0,
+            submitState: 0
           });
           message.error(res.data.message);
         }
@@ -639,24 +638,24 @@ class SpiralHeatmap extends Component {
       chartData: stateValue.chartData,
       tab: stateValue.tab,
       chartOpen: stateValue.chartOpen,
-      old_obj: stateValue.old_obj,
+      old_obj: stateValue.old_obj
     };
-    setItem('SpiralHeatmap', plotparams);
+    setItem("SpiralHeatmap", plotparams);
   };
 
-  downloadButton = (value) => {
+  downloadButton = value => {
     const { width, margin } = this.state;
-    const svg = document.querySelector('#spiralHeatmap');
+    const svg = document.querySelector("#spiralHeatmap");
     const xml = new XMLSerializer().serializeToString(svg);
-    handleFetchPostJson('transformer/svg', {
+    handleFetchPostJson("transformer/svg", {
       source: xml,
-      prefix: 'spiralHeatmap',
+      prefix: "spiralHeatmap",
       type: value,
       size: [
         (width / 3) * 2 + margin.left + margin.right,
-        (width / 3) * 2 + margin.top + margin.bottom,
-      ],
-    }).then((res) => {
+        (width / 3) * 2 + margin.top + margin.bottom
+      ]
+    }).then(res => {
       window.location.href = res.data.file_url;
     });
   };
@@ -669,18 +668,18 @@ class SpiralHeatmap extends Component {
         submitState: 0,
         data: obj.data,
         columns: obj.columns,
-        plot_file_path: obj.file_save_path,
+        plot_file_path: obj.file_save_path
       });
     }
   };
 
-  modalContent = (value) => {
+  modalContent = value => {
     this.setState({
-      modalVisible: value,
+      modalVisible: value
     });
   };
 
-  handleOk = (old_obj) => {
+  handleOk = old_obj => {
     const chartParam = this.state.chartParam;
     chartParam.color_name = old_obj.color_name;
     this.setState(
@@ -688,7 +687,7 @@ class SpiralHeatmap extends Component {
         chartParam: chartParam,
         modalVisible: false,
         category_color: old_obj.category_color,
-        old_obj: old_obj,
+        old_obj: old_obj
       },
       () => {
         this.resizeChange();
@@ -696,10 +695,10 @@ class SpiralHeatmap extends Component {
     );
   };
 
-  collapseChange = (value) => {
+  collapseChange = value => {
     this.setState(
       {
-        activeKey: value,
+        activeKey: value
       },
       () => {
         this.colorSelectWrap();
@@ -724,7 +723,7 @@ class SpiralHeatmap extends Component {
       resetColor,
       chartOpen,
       old_obj,
-      activeKey,
+      activeKey
     } = this.state;
     const panelState = getTokenFn() !== null && chartOpen ? false : true;
 
@@ -740,7 +739,7 @@ class SpiralHeatmap extends Component {
             valueArr: heatMapColor,
             color_name: chartParam.color_name,
             reset: resetColor,
-            old_obj: old_obj,
+            old_obj: old_obj
           }}
         />
         <div className="plot-content">
@@ -754,7 +753,7 @@ class SpiralHeatmap extends Component {
             <div
               className="plot-content-img-box"
               id="plot-content-img-box"
-              style={{ position: 'relative' }}
+              style={{ position: "relative" }}
             >
               <div className="chart-conteiner">
                 <div className="spiralHeatmap"></div>
@@ -794,132 +793,132 @@ class SpiralHeatmap extends Component {
               <CollapseContainer
                 {...{
                   collapseChange: this.collapseChange,
-                  activeKey: activeKey,
+                  activeKey: activeKey
                 }}
               >
                 {PanelContainer(
-                  '图表设置',
-                  'chartParam',
+                  "图表设置",
+                  "chartParam",
                   panelState,
                   chartOpen,
                   <PanelList>
                     <ChartColorSelect
                       {...{
                         param: chartParam,
-                        param_name: 'chartParam',
-                        name: 'color_name',
+                        param_name: "chartParam",
+                        name: "color_name",
                         formValueChange: this.formValueChange,
                         selectList: heatMapcoloArr,
                         isModal: true,
-                        modalContent: this.modalContent,
+                        modalContent: this.modalContent
                       }}
                     />
                     <ChartCheckBoxPlot
                       {...{
                         param: chartParam,
-                        param_name: 'chartParam',
+                        param_name: "chartParam",
                         checkArr: [
-                          { name: 'x_tag', check_name: 'X轴标签' },
-                          { name: 'y_tag', check_name: 'Y轴标签' },
+                          { name: "x_tag", check_name: "X轴标签" },
+                          { name: "y_tag", check_name: "Y轴标签" }
                         ],
-                        element_name: '图表样式',
-                        formValueChange: this.formValueChange,
+                        element_name: "图表样式",
+                        formValueChange: this.formValueChange
                       }}
                     />
                   </PanelList>
                 )}
 
                 {PanelContainer(
-                  '主标题设置',
-                  'themeParam',
+                  "主标题设置",
+                  "themeParam",
                   panelState,
                   chartOpen,
                   <PanelList>
                     <TextStyleComponent
                       {...{
                         param: themeParam,
-                        param_name: 'themeParam',
-                        title: 'main_title',
-                        title_font: 'main_title_font',
-                        title_size: 'main_title_size',
+                        param_name: "themeParam",
+                        title: "main_title",
+                        title_font: "main_title_font",
+                        title_size: "main_title_size",
                         formValueChange: this.formValueChange,
-                        classType: 'theme-color',
-                        color_key: 'main_title_color',
+                        classType: "theme-color",
+                        color_key: "main_title_color"
                       }}
                     />
                   </PanelList>
                 )}
 
                 {PanelContainer(
-                  'X轴设置',
-                  'xaxisParam',
+                  "X轴设置",
+                  "xaxisParam",
                   panelState,
                   chartOpen,
                   <PanelList>
                     <TagStyleComponent
                       {...{
                         param: xaxisParam,
-                        param_name: 'xaxisParam',
-                        text_font: 'x_text_font',
-                        text_size: 'x_text_size',
+                        param_name: "xaxisParam",
+                        text_font: "x_text_font",
+                        text_size: "x_text_size",
                         formValueChange: this.formValueChange,
-                        classType: 'xaxis-text-color',
-                        color_key: 'x_text_color',
-                        isTag: true,
+                        classType: "xaxis-text-color",
+                        color_key: "x_text_color",
+                        isTag: true
                       }}
                     />
                   </PanelList>
                 )}
 
                 {PanelContainer(
-                  'Y轴设置',
-                  'yaxisParam',
+                  "Y轴设置",
+                  "yaxisParam",
                   panelState,
                   chartOpen,
                   <PanelList>
                     <TagStyleComponent
                       {...{
                         param: yaxisParam,
-                        param_name: 'yaxisParam',
-                        text_font: 'y_text_font',
-                        text_size: 'y_text_size',
+                        param_name: "yaxisParam",
+                        text_font: "y_text_font",
+                        text_size: "y_text_size",
                         formValueChange: this.formValueChange,
-                        classType: 'yaxis-text-color',
-                        color_key: 'y_text_color',
-                        isTag: true,
+                        classType: "yaxis-text-color",
+                        color_key: "y_text_color",
+                        isTag: true
                       }}
                     />
                   </PanelList>
                 )}
 
                 {PanelContainer(
-                  '图例设置',
-                  'legendParam',
+                  "图例设置",
+                  "legendParam",
                   panelState,
                   chartOpen,
                   <PanelList>
                     <TextStyleComponent
                       {...{
                         param: legendParam,
-                        param_name: 'legendParam',
-                        title: 'legend_title',
-                        title_font: 'legend_title_font',
-                        title_size: 'legend_title_size',
+                        param_name: "legendParam",
+                        title: "legend_title",
+                        title_font: "legend_title_font",
+                        title_size: "legend_title_size",
                         formValueChange: this.formValueChange,
-                        classType: 'legend-title-color',
-                        color_key: 'legend_title_color',
+                        classType: "legend-title-color",
+                        color_key: "legend_title_color"
                       }}
                     />
                     <TagStyleComponent
                       {...{
                         param: legendParam,
-                        param_name: 'legendParam',
-                        text_font: 'legend_text_font',
-                        text_size: 'legend_text_size',
+                        param_name: "legendParam",
+                        text_font: "legend_text_font",
+                        text_size: "legend_text_size",
                         formValueChange: this.formValueChange,
-                        classType: 'legend-text-color',
-                        color_key: 'legend_text_color',
-                        isTag: true,
+                        classType: "legend-text-color",
+                        color_key: "legend_text_color",
+                        isTag: true
                       }}
                     />
                   </PanelList>

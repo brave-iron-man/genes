@@ -82,6 +82,16 @@ const statusTec = state => {
       class: "",
       alias: "successed"
     };
+  } else if (state === "分享成功") {
+    result = {
+      class: "",
+      alias: "successed"
+    };
+  } else if (state === "分享中") {
+    result = {
+      class: "",
+      alias: "ongoing"
+    };
   }
   return result;
 };
@@ -402,7 +412,10 @@ class EditableTable extends Component {
         });
       } else {
         this.setState({
-          project_state: statusInner(state.project_state).alias
+          project_state:
+            state.type.substr(0, 3) == "com"
+              ? statusTec(state.project_state).alias
+              : statusInner(state.project_state).alias
         });
         this.commonDatafile();
       }

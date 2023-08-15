@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from "react";
 import BreadcrumbOwn from "../common/BreadcrumbOwn";
-import { Tabs, Menu } from "antd";
+import { Tabs, Menu, Modal } from "antd";
 import { IconFont } from "../common/IconFontComponent";
 import { toDirect } from "./OverView";
 import { footer_data } from "./pageConfig";
 
 const AnalysisPage = () => {
+  const [visible, setVisible] = useState(false);
   const [search, setSearch] = useState("");
   const [analysis, setAnalysis] = useState({});
   const [platformFeatures, setPlatformFeatures] = useState([]);
@@ -39,7 +40,14 @@ const AnalysisPage = () => {
   };
 
   const getCase = id => {
-    toDirect(id);
+    setVisible(true);
+    toDirect(id, () => {
+      setVisible(false);
+    });
+  };
+
+  const handleCancel = () => {
+    setVisible(false);
   };
 
   return (
@@ -177,6 +185,14 @@ const AnalysisPage = () => {
           </Tabs.TabPane>
         </Tabs>
       </footer>
+      <Modal
+        title="温馨提示"
+        footer={null}
+        visible={visible}
+        onCancel={handleCancel}
+      >
+        <p>正在生成，请稍后......</p>
+      </Modal>
     </div>
   );
 };

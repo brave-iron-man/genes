@@ -193,7 +193,7 @@ const arr = [
 
 const NewProject = props => {
   const state = props.location.state;
-
+  const [app_id, setId] = useState(0);
   const [click, setClick] = useState(true);
   const [group, setGroup] = useState(
     state.type === "editor" ? state.product_en_class : ""
@@ -280,6 +280,7 @@ const NewProject = props => {
       if (res.data.code === 2000) {
         setProArr(res.data.content);
         setGroup(res.data.content[0].en_name);
+        setId(res.data.content[0].app_id);
         if (state.type === "new") {
           setProduct(res.data.content[0].name);
         }
@@ -325,6 +326,7 @@ const NewProject = props => {
         return val.name === value;
       });
       setGroup(proArr[index].en_name);
+      setId(proArr[index].app_id);
     } else if (type === "account") {
       setAccErr("");
       setAccount(value);
@@ -486,6 +488,7 @@ const NewProject = props => {
         handleFetchPostJson(api.project, {
           ...params,
           group: group,
+          app_id: app_id,
           support_account: accEnname
         })
           .then(res => {

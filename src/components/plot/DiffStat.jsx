@@ -10,7 +10,7 @@ import ReconstructionMultipleUploadComponent from "../common/plotCommon/Reconstr
 import {
   handleFetchGet,
   handleFetchPut,
-  handleFetchPostJson,
+  handleFetchPostJson
 } from "../../request/request";
 import { storageFn, columnsData, fontSizeStaticArr } from "../../utils/utils";
 import {
@@ -22,24 +22,24 @@ import {
   CustomColorComponent,
   MultiCheckedIconOtherComponent,
   TitleModalComponent,
-  TagModalComponent,
+  TagModalComponent
 } from "../common/plotCommon/PlotComponent";
 import {
   RadioWordwrap,
   InputAddonComponent,
-  SelectIconColumnStyle,
+  SelectIconColumnStyle
 } from "../common/analysisCommon/FormComponent";
 import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
 import cloudApi from "../../fetch/newCloudPlot";
 import {
   discreteColors_first,
-  discreateColorIconSpecies,
+  discreateColorIconSpecies
 } from "./../../utils/colorsSet";
 import {
   font_list,
   font_list_image,
   fontsize_list,
-  rotate_common_list,
+  rotate_common_list
 } from "../../utils/commonData";
 import { history } from "../../App";
 import $ from "jquery";
@@ -53,63 +53,63 @@ let timerInput = null;
 const chartColorArrs = [...discreteColors_first, ...discreateColorIconSpecies];
 const blurValueObj = {
   box_height: 80,
-  filter_pvalue: 1,
+  filter_pvalue: 1
 };
 
 const downloadArr = [
   {
     type: "png",
-    txt: "下载 PNG 图片",
+    txt: "下载 PNG 图片"
   },
   {
     type: "pdf",
-    txt: "下载 PDF 文件",
+    txt: "下载 PDF 文件"
   },
   {
     type: "svg",
-    txt: "下载 SVG 文件",
+    txt: "下载 SVG 文件"
   },
   {
     type: "result_zip",
-    txt: "下载 ZIP 文件",
-  },
+    txt: "下载 ZIP 文件"
+  }
 ];
 const heatmapArr = [
   {
     icon: "icon-g_histogram2",
     iconActive: "icon-histogram2",
     value: "barplot",
-    title: "柱状图",
+    title: "柱状图"
   },
   {
     icon: "icon-g_Box_line",
     iconActive: "icon-Box_line",
     value: "boxplot",
-    title: "箱线图",
+    title: "箱线图"
   },
   {
     icon: "icon-g_violin",
     iconActive: "icon-violin",
     value: "violin",
-    title: "提琴图",
+    title: "提琴图"
   },
   {
     icon: "icon-g_Violin_box_line",
     iconActive: "icon-Violin_box_line",
     value: "boxplot_violin",
-    title: "箱线图+提琴图",
-  },
+    title: "箱线图+提琴图"
+  }
 ];
 
 const dunnArr = [
   {
     name: "是",
-    value: true,
+    value: true
   },
   {
     name: "否",
-    value: false,
-  },
+    value: false
+  }
 ];
 const posthocMmethodArr = ["Dunn", "Nemenyi", "Conover-iman", "Steel_dwass"];
 
@@ -117,12 +117,12 @@ const posthocMmethodArr = ["Dunn", "Nemenyi", "Conover-iman", "Steel_dwass"];
 const testmethodsArr = [
   { name: "系统推荐", value: "auto" },
   { name: "Wilcoxon test", value: "Wilcoxon test" },
-  { name: "Student's test", value: "Student's test" },
+  { name: "Student's test", value: "Student's test" }
 ];
 const testmethodsArr2 = [
   { name: "系统推荐", value: "auto" },
   { name: "Kruskal-Wallis test", value: "Kruskal-Wallis test" },
-  { name: "ANOVA", value: "ANOVA" },
+  { name: "ANOVA", value: "ANOVA" }
 ];
 const adjustMethodArr = [
   "holm",
@@ -132,12 +132,12 @@ const adjustMethodArr = [
   "BH",
   "BY",
   "fdr",
-  "none",
+  "none"
 ];
 const transformArr = [
   { name: "log10", value: "log10" },
   { name: "log2", value: "log2" },
-  { name: "无处理", value: "none" },
+  { name: "无处理", value: "none" }
 ];
 let states = {
   activeKey: [],
@@ -195,7 +195,7 @@ let states = {
   legend_title_color: "#000000",
   legend_text_font: "serif",
   legend_text_size: 12,
-  legend_text_color: "#000000",
+  legend_text_color: "#000000"
 };
 export default class DiffStat extends Component {
   state = {
@@ -208,7 +208,7 @@ export default class DiffStat extends Component {
     updateTxt: "更新绘图",
     tableVisible: false,
 
-    ...JSON.parse(JSON.stringify(states)),
+    ...JSON.parse(JSON.stringify(states))
   };
   componentDidMount() {
     const { state } = this.props.location;
@@ -216,13 +216,13 @@ export default class DiffStat extends Component {
       this.sampleFn("preview");
       this.resultPreview(state.project_id);
       this.setState({
-        project_id: state.project_id,
+        project_id: state.project_id
       });
     } else if (sessionStorage.getItem("DiffStat")) {
       this.setState({
         loading: false,
         ...JSON.parse(sessionStorage.getItem("DiffStat")),
-        tableVisible: false,
+        tableVisible: false
       });
     } else {
       this.sampleFn("default");
@@ -235,16 +235,16 @@ export default class DiffStat extends Component {
   }
 
   // 右侧图表数据、图表调整
-  tabFn = (index) => {
+  tabFn = index => {
     this.setState({
-      tab: index,
+      tab: index
     });
   };
 
   // 图表展开折叠
-  collapseChange = (key) => {
+  collapseChange = key => {
     this.setState({
-      activeKey: key,
+      activeKey: key
     });
     if (key.includes("XSet")) {
       this.setState({}, () => {
@@ -269,15 +269,15 @@ export default class DiffStat extends Component {
           return;
         }
         this.setState({
-          [name]: "#" + hex,
+          [name]: "#" + hex
         });
         $(el).colpickHide();
-      },
+      }
     });
   };
 
   // 示例接口
-  sampleFn = (type) => {
+  sampleFn = type => {
     handleFetchGet(cloudApi.DiffStat)
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -287,7 +287,7 @@ export default class DiffStat extends Component {
             const tableObj2 = columnsData(data.map);
             obj = {
               downloadUrl: {
-                ...data.sample_data,
+                ...data.sample_data
               },
               columns: tableObj1.columns,
               dataSource: tableObj1.data,
@@ -298,9 +298,7 @@ export default class DiffStat extends Component {
               groupsLen: data.groups.length,
               dunn: data.groups.length > 2 ? true : false,
               plotImg:
-                data.sample_data.png.preview +
-                "?random=" +
-                new Date().getTime(),
+                data.sample_data.png.preview + "?random=" + new Date().getTime()
             };
           }
           obj.submitState = 0;
@@ -309,7 +307,7 @@ export default class DiffStat extends Component {
           message.error(data.message);
         }
       })
-      .catch((err) => {
+      .catch(err => {
         message.error("获取数据失败！");
       });
   };
@@ -327,26 +325,26 @@ export default class DiffStat extends Component {
     let params = this.saveArg();
 
     this.setState({
-      submitState: 2,
+      submitState: 2
     });
     handleFetchPostJson(cloudApi.DiffStat, {
       input: plot_file_path,
       map: plot_file_path1,
-      plot_param: params,
+      plot_param: params
     })
       .then(({ data }) => {
         if (data.code === 2000) {
           history.replace(location.pathname);
           cloudPlotMsgSuccess(data.project_id);
           this.setState({
-            submitState: 1,
+            submitState: 1
           });
         } else {
           message.error(data.message);
         }
         this.setState(
           {
-            loading: false,
+            loading: false
           },
           () => {
             if (data.code === 2000) {
@@ -355,21 +353,20 @@ export default class DiffStat extends Component {
           }
         );
       })
-      .catch((err) => {
+      .catch(err => {
         message.error("提交失败！");
         this.setState({
           submitState: 0,
-          loading: false,
+          loading: false
         });
       });
   };
 
   // 结果预览
-  resultPreview = (id) => {
+  resultPreview = id => {
     handleFetchGet(`${cloudApi.DiffStat}/${id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
-          console.log(123456);
           const dataObj = columnsData(data.input);
           const dataObj1 = columnsData(data.map);
 
@@ -382,7 +379,7 @@ export default class DiffStat extends Component {
               submitState: 1,
               groupsLen: data.groups.length,
               downloadUrl: {
-                ...data.plot_data,
+                ...data.plot_data
               },
 
               ...data.param_data,
@@ -394,10 +391,9 @@ export default class DiffStat extends Component {
               plot_file_path1: data.map.path,
               dunn: data.groups.length > 2 ? true : false,
               plotImg:
-                data.plot_data.png.preview + "?random=" + new Date().getTime(),
+                data.plot_data.png.preview + "?random=" + new Date().getTime()
             },
             () => {
-              console.log(this.state);
               sessionStorage.setItem("DiffStat", JSON.stringify(this.state));
             }
           );
@@ -405,7 +401,7 @@ export default class DiffStat extends Component {
           message.error(data.message);
         }
       })
-      .catch((err) => {
+      .catch(err => {
         message.error("获取失败！");
       });
   };
@@ -418,11 +414,11 @@ export default class DiffStat extends Component {
 
     this.setState({
       updateState: 1,
-      updateTxt: "更新中...",
+      updateTxt: "更新中..."
     });
     handleFetchPut(cloudApi.DiffStat, {
       project_id: project_id,
-      plot_param: params,
+      plot_param: params
     })
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -435,7 +431,7 @@ export default class DiffStat extends Component {
           {
             loading: false,
             updateState: 2,
-            updateTxt: "更新绘图",
+            updateTxt: "更新绘图"
           },
           () => {
             if (data.code === 2000) {
@@ -444,18 +440,18 @@ export default class DiffStat extends Component {
           }
         );
       })
-      .catch((err) => {
+      .catch(err => {
         this.setState({
           updateState: 2,
           loading: false,
-          updateTxt: "更新绘图",
+          updateTxt: "更新绘图"
         });
         message.error("更新失败！");
       });
   };
 
   // 下载
-  downloadButton = (type) => {
+  downloadButton = type => {
     let { downloadUrl } = this.state;
 
     if (!downloadUrl[type] || !downloadUrl[type].down_url) {
@@ -465,16 +461,15 @@ export default class DiffStat extends Component {
     location.href = downloadUrl[type].down_url;
   };
 
-  onChange = (e) => {
+  onChange = e => {
     this.setState({
-      value: e.target.value,
+      value: e.target.value
     });
   };
 
   // 选择类
   selectChange = (value, name, type) => {
     const { dunn, groupsLen } = this.state;
-    // console.log(dunn, groupsLen);
     // let obj = {};
     // obj[name] = value;
     // if (name === "plot_file_path1") {
@@ -482,7 +477,7 @@ export default class DiffStat extends Component {
     // }
     this.setState({
       // ...obj,
-      [name]: value,
+      [name]: value
       // dunn: groupsLen <= 2 ? false : true,
     });
   };
@@ -494,12 +489,11 @@ export default class DiffStat extends Component {
       if (!filterRe.test(value)) return;
     }
     this.setState({
-      [name]: value,
+      [name]: value
     });
   };
 
   blurChange = (value, key) => {
-    console.log(value, key);
     if (key === "box_height") {
       if (!(value && panelHeightRe.test(value))) {
         value = blurValueObj[key];
@@ -510,7 +504,7 @@ export default class DiffStat extends Component {
       }
     }
     this.setState({
-      [key]: value,
+      [key]: value
     });
   };
 
@@ -527,7 +521,7 @@ export default class DiffStat extends Component {
     this.setState({
       ...JSON.parse(JSON.stringify(states)),
       updateState: 0,
-      activeKey: [],
+      activeKey: []
     });
     this.sampleFn("default");
   };
@@ -536,7 +530,7 @@ export default class DiffStat extends Component {
     history.replace(location.pathname);
     if (type == "change") {
       this.setState({
-        project_id: value,
+        project_id: value
       });
       if (value == "") {
         this.stateChange();
@@ -546,7 +540,7 @@ export default class DiffStat extends Component {
     } else {
       if (value) {
         this.setState({
-          project_id: "",
+          project_id: ""
         });
         this.stateChange();
       }
@@ -584,14 +578,14 @@ export default class DiffStat extends Component {
 
     let obj = {};
     let keys = ["box_height", "filter_pvalue"];
-    keys.forEach((item) => {
+    keys.forEach(item => {
       obj[item] = Number(other[item]);
     });
 
     return {
       ...other,
       ...obj,
-      test_method: other.dunn ? test_method2 : test_method,
+      test_method: other.dunn ? test_method2 : test_method
     };
   };
 
@@ -605,20 +599,20 @@ export default class DiffStat extends Component {
       if (index == 0) {
         states = {
           dataSource: obj.data,
-          columns: obj.columns,
+          columns: obj.columns
         };
       }
       if (index == 1) {
         states = {
           groupDataSource: obj.data,
-          groupColumns: obj.columns,
+          groupColumns: obj.columns
         };
       }
 
       this.setState({
         ...states,
         submitState: 0,
-        [`plot_file_path${number}`]: obj.file_save_path,
+        [`plot_file_path${number}`]: obj.file_save_path
       });
     }
   };
@@ -680,7 +674,7 @@ export default class DiffStat extends Component {
       legend_text_color,
       project_id,
       groupsLen,
-      activeKey,
+      activeKey
     } = this.state;
     return (
       <div className="plot">
@@ -698,7 +692,7 @@ export default class DiffStat extends Component {
             <ProjectSelectComponent
               {...{
                 project_id: project_id,
-                projectCallBack: this.projectCallBack,
+                projectCallBack: this.projectCallBack
               }}
             />
             {/* 表格数据 */}
@@ -711,7 +705,7 @@ export default class DiffStat extends Component {
                   width: "100%",
                   textAlign: "center",
                   height: "calc(100% - 44px)",
-                  overflow: "hidden",
+                  overflow: "hidden"
                 }}
               >
                 <div
@@ -720,14 +714,14 @@ export default class DiffStat extends Component {
                     display: "grid",
                     placeItems: "center",
                     height: "100%",
-                    overflow: "auto",
+                    overflow: "auto"
                   }}
                 >
                   <Spin tip="正在加载中..." spinning={loading}>
                     <Zmage
                       src={plotImg}
                       style={{
-                        width: "50%",
+                        width: "50%"
                       }}
                       className="pcii-diagram-zmage"
                     />
@@ -762,7 +756,7 @@ export default class DiffStat extends Component {
                 expandIcon={({ isActive }) => (
                   <Icon type="caret-right" rotate={isActive ? 90 : 0} />
                 )}
-                onChange={(key) => this.collapseChange(key)}
+                onChange={key => this.collapseChange(key)}
                 activeKey={activeKey}
               >
                 <Panel
@@ -774,27 +768,27 @@ export default class DiffStat extends Component {
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                   style={{
-                    paddingTop: 0,
+                    paddingTop: 0
                   }}
                 >
                   <SelectIconColumnStyle
                     value={color_name}
                     labelName="图表颜色"
                     colorsArr={chartColorArrs}
-                    selectChartChange={(value) =>
+                    selectChartChange={value =>
                       this.selectChange(value, "color_name")
                     }
                     selectBoxStyle={{
                       marginTop: 0,
                       paddingLeft: 5,
-                      marginBottom: 24,
+                      marginBottom: 24
                     }}
                     selectStyle={{
                       width: 210,
-                      marginLeft: 16,
+                      marginLeft: 16
                     }}
                     labelNameStyle={{
-                      marginRight: 15,
+                      marginRight: 15
                     }}
                   />
                   <MultiCheckedIconOtherComponent
@@ -805,21 +799,21 @@ export default class DiffStat extends Component {
                       display: "block",
                       width: 86,
                       minWidth: 86,
-                      marginRight: 3,
+                      marginRight: 3
                     }}
                     iconStyle={{
-                      fontSize: 34,
+                      fontSize: 34
                     }}
                     iconContainerStyle={{
                       marginBottom: 0,
                       marginRight: 15,
-                      marginTop: 0,
+                      marginTop: 0
                     }}
                     multiCheckedIconStyle={{
                       paddingLeft: 5,
                       marginTop: 0,
                       marginBottom: 0,
-                      alignItems: "center",
+                      alignItems: "center"
                     }}
                     multiChange={(value, index) =>
                       this.selectChange(value, "plot_type")
@@ -831,36 +825,34 @@ export default class DiffStat extends Component {
                     inputAddonStyle={{
                       paddingLeft: 5,
                       marginTop: 25,
-                      marginBottom: 25,
+                      marginBottom: 25
                     }}
                     inputStyle={{
                       width: 210,
-                      marginLeft: 2,
+                      marginLeft: 2
                     }}
                     labelNameStyle={{
                       display: "block",
-                      width: 86,
+                      width: 86
                     }}
                     placeholder="取值范围[1-200],默认值80"
-                    onChange={(e) =>
+                    onChange={e =>
                       this.inputChange(e.target.value, "box_height")
                     }
-                    onBlur={(e) =>
-                      this.blurChange(e.target.value, "box_height")
-                    }
+                    onBlur={e => this.blurChange(e.target.value, "box_height")}
                   />
                   <SingleCheckbox
                     labelName="网格线"
                     checkedName="添加"
                     checked={add_grid}
                     labelNameStyle={{
-                      marginRight: 3,
+                      marginRight: 3
                     }}
                     singleBoxStyle={{
                       marginTop: 10,
-                      marginBottom: 25,
+                      marginBottom: 25
                     }}
-                    checkedChange={(e) =>
+                    checkedChange={e =>
                       this.selectChange(e.target.checked, "add_grid")
                     }
                   />
@@ -874,7 +866,7 @@ export default class DiffStat extends Component {
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                   style={{
-                    paddingTop: 0,
+                    paddingTop: 0
                   }}
                 >
                   <RadioWordwrap
@@ -885,32 +877,32 @@ export default class DiffStat extends Component {
                     radioStyle={{
                       paddingLeft: 5,
                       marginTop: 15,
-                      marginBottom: 25,
+                      marginBottom: 25
                     }}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 15,
+                      marginRight: 15
                     }}
-                    radioChange={(value) => this.selectChange(value, "dunn")}
+                    radioChange={value => this.selectChange(value, "dunn")}
                   />
                   <div className={`posthocmethod ${dunn ? "" : "hide"}`}>
                     <SelectComponent
                       labelName="事后检验方法"
                       value={posthoc_method}
                       selectArr={posthocMmethodArr}
-                      selectChange={(value) =>
+                      selectChange={value =>
                         this.selectChange(value, "posthoc_method")
                       }
                       selectStyle={{
                         marginLeft: 0,
-                        width: 210,
+                        width: 210
                       }}
                       selectBox={{
-                        paddingLeft: 5,
+                        paddingLeft: 5
                       }}
                       labelNameStyle={{
-                        marginRight: 20,
+                        marginRight: 20
                       }}
                     />
                   </div>
@@ -922,17 +914,17 @@ export default class DiffStat extends Component {
                       radioStyle={{
                         paddingLeft: 5,
                         marginTop: 15,
-                        marginBottom: 10,
+                        marginBottom: 10
                       }}
                       radioGroupSubStyle={{
-                        marginBottom: 10,
+                        marginBottom: 10
                       }}
                       labelNameStyle={{
                         display: "block",
                         width: 86,
-                        marginRight: 15,
+                        marginRight: 15
                       }}
-                      radioChange={(value) =>
+                      radioChange={value =>
                         this.selectChange(value, "test_method")
                       }
                     />
@@ -945,17 +937,17 @@ export default class DiffStat extends Component {
                       radioStyle={{
                         paddingLeft: 5,
                         marginTop: 15,
-                        marginBottom: 10,
+                        marginBottom: 10
                       }}
                       radioGroupSubStyle={{
-                        marginBottom: 10,
+                        marginBottom: 10
                       }}
                       labelNameStyle={{
                         display: "block",
                         width: 86,
-                        marginRight: 15,
+                        marginRight: 15
                       }}
-                      radioChange={(value) =>
+                      radioChange={value =>
                         this.selectChange(value, "test_method2")
                       }
                     />
@@ -964,18 +956,18 @@ export default class DiffStat extends Component {
                     labelName="多重检验校正"
                     value={adjust_method}
                     selectArr={adjustMethodArr}
-                    selectChange={(value) =>
+                    selectChange={value =>
                       this.selectChange(value, "adjust_method")
                     }
                     selectStyle={{
                       marginLeft: 0,
-                      width: 210,
+                      width: 210
                     }}
                     selectBox={{
-                      paddingLeft: 5,
+                      paddingLeft: 5
                     }}
                     labelNameStyle={{
-                      marginRight: 20,
+                      marginRight: 20
                     }}
                   />
                   <InputAddonComponent
@@ -984,21 +976,21 @@ export default class DiffStat extends Component {
                     inputAddonStyle={{
                       paddingLeft: 5,
                       marginTop: 25,
-                      marginBottom: 25,
+                      marginBottom: 25
                     }}
                     inputStyle={{
                       width: 210,
-                      marginLeft: 17,
+                      marginLeft: 17
                     }}
                     labelNameStyle={{
                       display: "block",
-                      width: 86,
+                      width: 86
                     }}
                     placeholder="取值范围(0-1],默认值1"
-                    onChange={(e) =>
+                    onChange={e =>
                       this.inputChange(e.target.value, "filter_pvalue")
                     }
-                    onBlur={(e) =>
+                    onBlur={e =>
                       this.blurChange(e.target.value, "filter_pvalue")
                     }
                   />
@@ -1009,16 +1001,14 @@ export default class DiffStat extends Component {
                     radioStyle={{
                       paddingLeft: 5,
                       marginTop: 15,
-                      marginBottom: 25,
+                      marginBottom: 25
                     }}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 15,
+                      marginRight: 15
                     }}
-                    radioChange={(value) =>
-                      this.selectChange(value, "transform")
-                    }
+                    radioChange={value => this.selectChange(value, "transform")}
                   />
                 </Panel>
                 <Panel
@@ -1030,7 +1020,7 @@ export default class DiffStat extends Component {
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                   style={{
-                    paddingTop: 0,
+                    paddingTop: 0
                   }}
                 >
                   <TitleModalComponent
@@ -1047,7 +1037,7 @@ export default class DiffStat extends Component {
                       inputValue: main_title,
                       chartElementChange: (value, key) => {
                         this.chartElementChange(value, key, "themeParam");
-                      },
+                      }
                     }}
                   />
                 </Panel>
@@ -1060,7 +1050,7 @@ export default class DiffStat extends Component {
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                   style={{
-                    paddingTop: 0,
+                    paddingTop: 0
                   }}
                 >
                   <InputAddonComponent
@@ -1068,66 +1058,60 @@ export default class DiffStat extends Component {
                     value={x_title1}
                     inputAddonStyle={{
                       marginTop: 15,
-                      marginBottom: 25,
+                      marginBottom: 25
                     }}
                     inputStyle={{
                       width: 210,
-                      marginLeft: 2,
+                      marginLeft: 2
                     }}
                     labelNameStyle={{
                       display: "block",
-                      width: 86,
+                      width: 86
                     }}
                     placeholder="请输入盒形图的标题"
-                    onChange={(e) =>
-                      this.inputChange(e.target.value, "x_title1")
-                    }
+                    onChange={e => this.inputChange(e.target.value, "x_title1")}
                   />
                   <InputAddonComponent
                     labelName="中图"
                     value={x_title2}
                     inputAddonStyle={{
                       marginTop: 15,
-                      marginBottom: 25,
+                      marginBottom: 25
                     }}
                     inputStyle={{
                       width: 210,
-                      marginLeft: 2,
+                      marginLeft: 2
                     }}
                     labelNameStyle={{
                       display: "block",
-                      width: 86,
+                      width: 86
                     }}
                     placeholder="请输入事后检验图的标题"
-                    onChange={(e) =>
-                      this.inputChange(e.target.value, "x_title2")
-                    }
+                    onChange={e => this.inputChange(e.target.value, "x_title2")}
                   />
                   <InputAddonComponent
                     labelName="右图"
                     value={x_title3}
                     inputAddonStyle={{
                       marginTop: 15,
-                      marginBottom: 25,
+                      marginBottom: 25
                     }}
                     inputStyle={{
                       width: 210,
-                      marginLeft: 2,
+                      marginLeft: 2
                     }}
                     labelNameStyle={{
                       display: "block",
-                      width: 86,
+                      width: 86
                     }}
                     placeholder="请输入P值图的标题"
-                    onChange={(e) =>
-                      this.inputChange(e.target.value, "x_title3")
-                    }
+                    onChange={e => this.inputChange(e.target.value, "x_title3")}
                   />
                   <div
                     style={{
                       fontWeight: 700,
                       color: "rgba(0, 0, 0, 0.6)",
-                      marginBottom: 24,
+                      marginBottom: 24
                     }}
                   >
                     标题样式
@@ -1144,23 +1128,23 @@ export default class DiffStat extends Component {
                       this.selectChange(value, font, "netlegendSet");
                     }}
                     fontStyle={{
-                      paddingLeft: 5,
+                      paddingLeft: 5
                     }}
                     labelNameOtherStyle={{
                       paddingTop: 4,
                       display: "block",
                       width: 80,
                       marginRight: 10,
-                      marginLeft: -5,
+                      marginLeft: -5
                     }}
                     selectFontStyle={{
                       marginLeft: 0,
                       width: 130,
                       marginRight: 10,
-                      marginBottom: 20,
+                      marginBottom: 20
                     }}
                     selectSizeStyle={{
-                      width: 65,
+                      width: 65
                     }}
                   />
                   <CustomColorComponent
@@ -1170,17 +1154,17 @@ export default class DiffStat extends Component {
                     customColorStyle={{
                       marginTop: 0,
                       paddingLeft: 0,
-                      marginBottom: 25,
+                      marginBottom: 25
                     }}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 0,
+                      marginRight: 0
                     }}
                     customTemplatStyle={{
                       width: 210,
                       marginLeft: 5,
-                      background: "#fff",
+                      background: "#fff"
                     }}
                   />
                   <TagModalComponent
@@ -1197,7 +1181,7 @@ export default class DiffStat extends Component {
                       text_rotate: x_text_rotate,
                       chartElementChange: (value, key) => {
                         this.chartElementChange(value, key, "xaxisParam");
-                      },
+                      }
                     }}
                   />
                 </Panel>
@@ -1210,7 +1194,7 @@ export default class DiffStat extends Component {
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                   style={{
-                    paddingTop: 0,
+                    paddingTop: 0
                   }}
                 >
                   <TitleModalComponent
@@ -1227,7 +1211,7 @@ export default class DiffStat extends Component {
                       inputValue: y_title,
                       chartElementChange: (value, key) => {
                         this.chartElementChange(value, key, "yaxisParam");
-                      },
+                      }
                     }}
                   />
                   <TagModalComponent
@@ -1244,7 +1228,7 @@ export default class DiffStat extends Component {
                       text_rotate: y_text_rotate,
                       chartElementChange: (value, key) => {
                         this.chartElementChange(value, key, "yaxisParam");
-                      },
+                      }
                     }}
                   />
                 </Panel>
@@ -1257,7 +1241,7 @@ export default class DiffStat extends Component {
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                   style={{
-                    paddingTop: 0,
+                    paddingTop: 0
                   }}
                 >
                   <TitleModalComponent
@@ -1274,7 +1258,7 @@ export default class DiffStat extends Component {
                       inputValue: legend_title,
                       chartElementChange: (value, key) => {
                         this.chartElementChange(value, key, "legendParam");
-                      },
+                      }
                     }}
                   />
                   <TagModalComponent
@@ -1289,7 +1273,7 @@ export default class DiffStat extends Component {
                       text_size: legend_text_size,
                       chartElementChange: (value, key) => {
                         this.chartElementChange(value, key, "legendParam");
-                      },
+                      }
                     }}
                   />
                 </Panel>

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Tooltip, message } from "antd";
+import { Tooltip, message, Modal } from "antd";
 import { handleFetchGet } from "../../request/request";
 import { storageFn } from "../../utils/utils";
 import { history } from "../../App";
@@ -18,7 +18,7 @@ export const direct_obj = {
   MT: { url: "/metagenomeProcess/overview", type: "macrotrans" }
 };
 
-export const toDirect = id => {
+export const toDirect = (id, callBack) => {
   if (!storageFn("token")) {
     message.warning("请先登录！");
     return;
@@ -26,12 +26,11 @@ export const toDirect = id => {
   handleFetchGet(`manager/demo/${id}`)
     .then(res => {
       if (res.data.code === 2000) {
-        if (res.data.payload.message) {
-          message.success(res.data.payload.message, 1);
-        } else {
-          let project_id = res.data.payload.data.project_id,
-            tips = project_id.substr(0, 2);
-          if (id <= 3) {
+        let project_id = res.data.payload.data.project_id,
+          tips = project_id.substr(0, 2);
+        if (id <= 3) {
+          if (res.data.payload.data.get_demo) {
+            callBack();
             history.push({
               pathname: direct_obj[tips].url,
               state: {
@@ -39,9 +38,24 @@ export const toDirect = id => {
                 project_id: project_id
               }
             });
-          } else if (id >= 8 && id <= 10) {
-            message.warning("暂时不能跳转");
           } else {
+            setTimeout(() => {
+              callBack();
+              history.push({
+                pathname: direct_obj[tips].url,
+                state: {
+                  type: direct_obj[tips].type,
+                  project_id: project_id
+                }
+              });
+            }, 5000);
+          }
+        } else if (id >= 8 && id <= 10) {
+          callBack();
+          message.warning("暂时不能跳转");
+        } else {
+          if (res.data.payload.data.get_demo) {
+            callBack();
             window.open(
               `${direct_obj[tips].url}?project_id=${project_id}${
                 direct_obj[tips].type !== undefined
@@ -50,6 +64,17 @@ export const toDirect = id => {
               }`,
               "_blank"
             );
+          } else {
+            setTimeout(() => {
+              callBack();
+              history.push({
+                pathname: direct_obj[tips].url,
+                state: {
+                  type: direct_obj[tips].type,
+                  project_id: project_id
+                }
+              });
+            }, 15000);
           }
         }
       } else {
@@ -62,6 +87,7 @@ export const toDirect = id => {
 };
 
 const OverView = () => {
+  const [visible, setVisible] = useState(false);
   const [list_data, setList] = useState([]);
 
   useEffect(() => {
@@ -93,7 +119,14 @@ const OverView = () => {
   };
 
   const getCase = id => {
-    toDirect(id);
+    setVisible(true);
+    toDirect(id, () => {
+      setVisible(false);
+    });
+  };
+
+  const handleCancel = () => {
+    setVisible(false);
   };
 
   return (
@@ -133,6 +166,14 @@ const OverView = () => {
           );
         })}
       </div>
+      <Modal
+        title="温馨提示"
+        footer={null}
+        visible={visible}
+        onCancel={handleCancel}
+      >
+        <p>正在生成，请稍后......</p>
+      </Modal>
     </div>
   );
 };

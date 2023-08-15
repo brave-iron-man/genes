@@ -297,6 +297,7 @@ class TecMange extends Component {
     noteVisible: false,
     tablevisible: false,
     contract_id: "",
+    app_id: "",
     iproject_id: "",
     product_class: "",
     textarea: "",
@@ -491,7 +492,8 @@ class TecMange extends Component {
                     product_class: item.product_class,
                     contract_id: item.contract_id,
                     iproject_id: item.iproject_id,
-                    select_id: item.project_id
+                    select_id: item.project_id,
+                    app_id: item.app_id
                   });
                 }}
                 style={{
@@ -948,11 +950,13 @@ class TecMange extends Component {
       order_regulation,
       searchBtn,
       page,
-      page_size
+      page_size,
+      app_id
     } = this.state;
     handleFetchPost(api.support_file, {
       file_path: path,
-      project_id: select_id
+      project_id: select_id,
+      app_id: app_id
     }).then(res => {
       if (res.data.code === 2000) {
         let params = searchBtn
@@ -1043,7 +1047,8 @@ class TecMange extends Component {
       noteVisible,
       textarea,
       tablevisible,
-      select_id
+      select_id,
+      app_id
     } = this.state;
     const rowSelection = {
       onChange: this.onSelectChange,
@@ -1157,6 +1162,7 @@ class TecMange extends Component {
           {tablevisible ? (
             <ProjectManageFiles
               {...{
+                app_id: app_id,
                 project_id: select_id,
                 contract_id: contract_id,
                 iproject_id: iproject_id,

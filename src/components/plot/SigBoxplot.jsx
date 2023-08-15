@@ -264,7 +264,6 @@ class SignificanceBoxPlot extends Component {
       project_id,
       box_width
     } = this.state;
-    console.log(box_width);
 
     params.plot_param = Object.assign(
       { box_width },

@@ -126,7 +126,7 @@ const imageArr = [
   { img: "long_dash", value: "longdash" }
 ];
 const lineShapeArr = [];
-imageArr.forEach((item) => {
+imageArr.forEach(item => {
   let obj = {};
   obj.img = require(`../../image/${item.img}.png`);
   obj.value = item.value;
@@ -235,14 +235,14 @@ export default class TrendAnalysis extends Component {
   }
 
   // 右侧图表数据、图表调整
-  tabFn = (index) => {
+  tabFn = index => {
     this.setState({
       tab: index
     });
   };
 
   // 图表展开折叠
-  collapseChange = (key) => {
+  collapseChange = key => {
     this.setState({
       activeKey: key
     });
@@ -295,7 +295,7 @@ export default class TrendAnalysis extends Component {
   };
 
   // 示例接口
-  sampleFn = (type) => {
+  sampleFn = type => {
     handleFetchGet(cloudApi.TrendAnalysis)
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -327,13 +327,13 @@ export default class TrendAnalysis extends Component {
           message.error(data.message);
         }
       })
-      .catch((err) => {
+      .catch(err => {
         message.error("获取数据失败！");
       });
   };
 
   // 结果预览
-  resultPreview = (id) => {
+  resultPreview = id => {
     handleFetchGet(`${cloudApi.TrendAnalysis}/${id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -376,7 +376,7 @@ export default class TrendAnalysis extends Component {
           message.error(data.message);
         }
       })
-      .catch((err) => {
+      .catch(err => {
         message.error("获取失败！");
       });
   };
@@ -427,7 +427,7 @@ export default class TrendAnalysis extends Component {
           }
         );
       })
-      .catch((err) => {
+      .catch(err => {
         message.error("提交失败！");
         this.setState({
           submitState: 0,
@@ -473,7 +473,7 @@ export default class TrendAnalysis extends Component {
           }
         );
       })
-      .catch((err) => {
+      .catch(err => {
         this.setState({
           updateState: 2,
           loading: false,
@@ -484,7 +484,7 @@ export default class TrendAnalysis extends Component {
   };
 
   // 下载
-  downloadButton = (type) => {
+  downloadButton = type => {
     let { downloadUrl } = this.state;
 
     if (!downloadUrl[type] || !downloadUrl[type].down_url) {
@@ -496,8 +496,7 @@ export default class TrendAnalysis extends Component {
     location.href = downloadUrl[type].down_url;
   };
 
-  onChange = (e) => {
-    console.log("radio checked", e.target.value);
+  onChange = e => {
     this.setState({
       value: e.target.value
     });
@@ -505,7 +504,6 @@ export default class TrendAnalysis extends Component {
 
   // 选择类
   selectChange = (value, name, type) => {
-    console.log(value, name);
     let obj = {};
     if (
       name === "env_scale" ||
@@ -748,7 +746,7 @@ export default class TrendAnalysis extends Component {
                 expandIcon={({ isActive }) => (
                   <Icon type="caret-right" rotate={isActive ? 90 : 0} />
                 )}
-                onChange={(key) => this.collapseChange(key)}
+                onChange={key => this.collapseChange(key)}
                 activeKey={activeKey}
               >
                 <Panel
@@ -767,7 +765,7 @@ export default class TrendAnalysis extends Component {
                     labelName="聚类算法"
                     value={clustering_method}
                     selectArr={clusteringdArr}
-                    selectChange={(value) =>
+                    selectChange={value =>
                       this.selectChange(value, "clustering_method")
                     }
                     selectStyle={{
@@ -795,7 +793,7 @@ export default class TrendAnalysis extends Component {
                       width: 86,
                       marginRight: 20
                     }}
-                    radioChange={(value) =>
+                    radioChange={value =>
                       this.selectChange(value, "clustering_distance")
                     }
                   />
@@ -817,12 +815,10 @@ export default class TrendAnalysis extends Component {
                       marginRight: 5
                     }}
                     placeholder="取值范围[2-20]，默认值9"
-                    onChange={(e) =>
+                    onChange={e =>
                       this.inputChange(e.target.value, "subcluster")
                     }
-                    onBlur={(e) =>
-                      this.blurChange(e.target.value, "subcluster")
-                    }
+                    onBlur={e => this.blurChange(e.target.value, "subcluster")}
                   />
                   <RadioWordwrap
                     value={scale}
@@ -838,7 +834,7 @@ export default class TrendAnalysis extends Component {
                       width: 86,
                       marginRight: 20
                     }}
-                    radioChange={(value) => this.selectChange(value, "scale")}
+                    radioChange={value => this.selectChange(value, "scale")}
                   />
                   <RadioWordwrap
                     value={data_processing}
@@ -854,7 +850,7 @@ export default class TrendAnalysis extends Component {
                       width: 86,
                       marginRight: 20
                     }}
-                    radioChange={(value) =>
+                    radioChange={value =>
                       this.selectChange(value, "data_processing")
                     }
                   />
@@ -874,7 +870,7 @@ export default class TrendAnalysis extends Component {
                       width: 86,
                       marginRight: 20
                     }}
-                    radioChange={(value) =>
+                    radioChange={value =>
                       this.selectChange(value, "plot_sample_seq")
                     }
                   />
@@ -897,9 +893,7 @@ export default class TrendAnalysis extends Component {
                   <LineStyleComponent
                     lineShapeArr={lineShapeArr}
                     value={linetype}
-                    selectChange={(value) =>
-                      this.selectChange(value, "linetype")
-                    }
+                    selectChange={value => this.selectChange(value, "linetype")}
                     labelNameStyle={{
                       marginRight: 30
                     }}
@@ -1015,8 +1009,8 @@ export default class TrendAnalysis extends Component {
                       marginRight: 5
                     }}
                     placeholder="取值范围[0-360]，默认值90"
-                    onChange={(e) => this.inputChange(e.target.value, "xangle")}
-                    onBlur={(e) => this.blurChange(e.target.value, "xangle")}
+                    onChange={e => this.inputChange(e.target.value, "xangle")}
+                    onBlur={e => this.blurChange(e.target.value, "xangle")}
                   />
                 </Panel>
                 <Panel
@@ -1049,7 +1043,7 @@ export default class TrendAnalysis extends Component {
                       width: 86
                     }}
                     placeholder="请输入y轴标题"
-                    onChange={(e) => this.inputChange(e.target.value, "ytitle")}
+                    onChange={e => this.inputChange(e.target.value, "ytitle")}
                   />
                   <div className="trendAnalysis-self-title">标签样式</div>
                   <FontSizeComponent

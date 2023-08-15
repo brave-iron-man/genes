@@ -860,7 +860,7 @@ class AnalyseProject extends Component {
                   : tips == "MD"
                   ? "common"
                   : `com_${tip_obj[tips]}`,
-                project_state: item.analysis_project_state,
+                project_state: item.share_state,
                 img: item.analysis_project_class.applysis_apply_pngpath
               });
             }}

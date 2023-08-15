@@ -364,7 +364,8 @@ class OperateMange extends Component {
               onConfirm={() => {
                 this.release({
                   project_id: item.project_id,
-                  username: item.project_user
+                  username: item.project_user,
+                  app_id: item.app_id
                 });
               }}
             >
