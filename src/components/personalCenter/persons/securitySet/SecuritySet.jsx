@@ -26,7 +26,7 @@ export default class SecuritySet extends Component {
   }
 
   //安全设置
-  safePageFn = e => {
+  safePageFn = () => {
     GETSERIALIZE(api.safePage).then(res => {
       if (res.data.code === 2000) {
         this.setState({

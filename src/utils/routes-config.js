@@ -152,28 +152,49 @@ const AnalysisRoutes = [
     path: "/unicellularAnalysis",
     name: "单细胞浏览器",
     key: "unicellularAnalysis",
-    icon_symbol: "icon-unicellular",
+    icon: "icon-unicellular",
     selected: false
   },
   {
     path: "/metagenome",
     name: "微生物宏基因组分析",
     key: "metagenome",
-    icon_symbol: "icon-metagenome",
+    icon: "icon-metagenome",
     selected: false
   },
   {
     path: "/untargeted",
     name: "非靶向代谢组分析",
     key: "untargeted",
-    icon_symbol: "icon-non_target",
+    icon: "icon-non_target",
     selected: false
   },
   {
     path: "/macrotrans",
     name: "微生物宏转录组分析",
     key: "macrotrans",
-    icon_symbol: "icon-metagenome",
+    icon: "icon-flora",
+    selected: false
+  },
+  {
+    path: "/microbial",
+    name: "菌群多样性组成谱分析",
+    key: "microbial",
+    icon: "icon-macrotrans",
+    selected: false
+  },
+  {
+    path: "/functional",
+    name: "功能基因群落组成谱分析",
+    key: "functional",
+    icon: "icon-functional_gene",
+    selected: false
+  },
+  {
+    path: "/longReadSequencing",
+    name: "三代全长群落组成谱分析",
+    key: "longReadSequencing",
+    icon: "icon-smrt",
     selected: false
   }
 ];

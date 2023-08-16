@@ -17,6 +17,7 @@ import "../../style/itemWrapCommon";
 import "../../style/projectData";
 const { Search } = Input;
 // 个人和公共name
+
 const perPub = {
   personData: {
     loading: "perLoading",
@@ -36,6 +37,7 @@ const download = {
 };
 
 const EditableContext = React.createContext();
+
 class EditableCell extends React.Component {
   // 点击edit编辑时是显示输入框还是其他标签
   getInput = () => {
@@ -109,13 +111,13 @@ class EditableTable extends React.Component {
           fname: "个人数据",
           path: ""
         }
-      ], //个人面包屑
+      ],
       pubBreadcrumb: [
         {
           fname: "公共数据",
           path: ""
         }
-      ], //公共面包屑
+      ],
       perLoading: false, //个人loading
       pubLoading: false, //公共loading
       personData: [], //个人数据

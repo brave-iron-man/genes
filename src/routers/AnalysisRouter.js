@@ -2,31 +2,38 @@ import React from "react";
 import { Route, Switch } from "react-router-dom";
 import { asyncAnalysisComponent } from "../components/AsyncComponent";
 
-const AnyncDiversityAnalysis = asyncAnalysisComponent(() =>
-  import("../components/analysis/DiversityAnalysis")
-);
-const AnyncTranscriptomeIndex = asyncAnalysisComponent(() =>
-  import("../components/analysis/TranscriptomeIndex")
-);
-const AnyncBsaAnalysis = asyncAnalysisComponent(() =>
-  import("../components/analysis/BsaAnalysis")
-);
-const AnyncUnicellularAnalysis = asyncAnalysisComponent(() =>
-  import("../components/analysis/UnicellularAnalysis")
-);
 const AnyncOverView = asyncAnalysisComponent(() =>
   import("../components/analysis/OverView")
 );
-
-const AsyncMetagenome = asyncAnalysisComponent(() =>
-  import("../components/analysis/Metagenome")
+const AnyncDiversityAnalysis = asyncAnalysisComponent(() =>
+  import("../components/analysis/AnalysisPage")
 );
-
+const AnyncTranscriptomeIndex = asyncAnalysisComponent(() =>
+  import("../components/analysis/AnalysisPage")
+);
+const AnyncBsaAnalysis = asyncAnalysisComponent(() =>
+  import("../components/analysis/AnalysisPage")
+);
+const AnyncUnicellularAnalysis = asyncAnalysisComponent(() =>
+  import("../components/analysis/AnalysisPage")
+);
+const AsyncMetagenome = asyncAnalysisComponent(() =>
+  import("../components/analysis/AnalysisPage")
+);
 const AsyncUntargeted = asyncAnalysisComponent(() =>
-  import("../components/analysis/Untargeted")
+  import("../components/analysis/AnalysisPage")
 );
 const AsyncMacrotrans = asyncAnalysisComponent(() =>
-  import("../components/analysis/Macrotrans")
+  import("../components/analysis/AnalysisPage")
+);
+const AsyncMicrobiome = asyncAnalysisComponent(() =>
+  import("../components/analysis/AnalysisPage")
+);
+const AsyncFunctional = asyncAnalysisComponent(() =>
+  import("../components/analysis/AnalysisPage")
+);
+const AsyncLongReadSequencing = asyncAnalysisComponent(() =>
+  import("../components/analysis/AnalysisPage")
 );
 
 class AnalysisRouter extends React.Component {
@@ -57,6 +64,13 @@ class AnalysisRouter extends React.Component {
         <Route path="/analysis/metagenome" exact component={AsyncMetagenome} />
         <Route path="/analysis/untargeted" exact component={AsyncUntargeted} />
         <Route path="/analysis/macrotrans" exact component={AsyncMacrotrans} />
+        <Route path="/analysis/microbial" exact component={AsyncMicrobiome} />
+        <Route path="/analysis/functional" exact component={AsyncFunctional} />
+        <Route
+          path="/analysis/longReadSequencing"
+          exact
+          component={AsyncLongReadSequencing}
+        />
       </Switch>
     );
   }

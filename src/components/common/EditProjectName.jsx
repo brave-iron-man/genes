@@ -20,7 +20,7 @@ export default class EditProjectName extends Component {
     name: ""
   };
 
-  inputChange = (value, type) => {
+  inputChange = value => {
     if (value.length > 15) return;
     this.setState({
       name: value

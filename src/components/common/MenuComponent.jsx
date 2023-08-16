@@ -32,7 +32,7 @@ class ListeningTaskMenu extends Component {
           mode="inline"
           className={`lt-component-style-menu ${arr.length ? "" : " hide"}`}
         >
-          {arr.map((item, index) => (
+          {arr.map(item => (
             <SubMenu
               key={item.chapter}
               title={item.name}

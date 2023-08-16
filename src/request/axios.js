@@ -4,14 +4,10 @@ import { storageFn, storageDel } from "../utils/utils";
 import apiConfig from "./config";
 import { history } from "../App";
 const querystring = require("querystring");
-const REQUEST_HEADERS = {};
-let baseURL = "";
-let loginRedirect = "";
-let bindRedirect = "";
+let baseURL = "",
+  loginRedirect = "",
+  bindRedirect = "";
 if (process.env.NODE_ENV === "development") {
-  // baseURL = "https://www.genescloud.cn:8888/api/v1/";
-  // baseURL = "http://47.103.176.40:9999/api/v1/";
-  // baseURL = "https://debug.genescloud.cn/api/v1/";
   baseURL = "https://develop.genescloud.cn/api/v1/";
   loginRedirect =
     "https%3A%2F%2Fwww.genescloud.cn%3A9090%2Fdummy%2Fweb%2FwxLogin";
@@ -22,10 +18,9 @@ if (process.env.NODE_ENV === "development") {
   loginRedirect = "https%3A%2F%2Fwww.genescloud.cn%2Fdummy%2Fweb%2FwxLogin";
   bindRedirect = "https%3A%2F%2Fwww.genescloud.cn%2Fdummy%2Fweb%2Fwxbind";
 }
-
 const instance = axios.create({
   baseURL,
-  headers: REQUEST_HEADERS
+  headers: {}
 });
 const cacheMap = new Map();
 const wrapperAdapter = adapter => config => {
@@ -67,7 +62,7 @@ instance.interceptors.request.use(
     ) {
       config.data = querystring.stringify(config.data);
     }
-    config.adapter = wrapperAdapter(config.adapter); // 包装请求处理方法在请求之前查看缓存
+    config.adapter = wrapperAdapter(config.adapter);
     return config;
   },
   error => {
@@ -79,7 +74,7 @@ instance.interceptors.request.use(
 instance.interceptors.response.use(
   response => {
     if (response.config.cache) {
-      const cacheKey = response.config.url; // 使用缓存 根据请求地址 忽略参数
+      const cacheKey = response.config.url;
       cacheMap.set(cacheKey, response);
     }
     if (
@@ -94,27 +89,22 @@ instance.interceptors.response.use(
     return response;
   },
   error => {
-    // token失效
     if (error.response) {
       if (
         error.response.status === 401 &&
         error.response.config.url.indexOf("membership/achievement/") === -1
       ) {
-        // 无效时清楚token
         storageDel("token");
         storageDel("tab");
         storageDel("plot");
-
         history.push({
           pathname: "/login"
         });
-      } else if (error.response.status === 500) {
       } else if (error.response.status === 404) {
         history.push({
           pathname: "/sportContainer"
         });
       }
-      // 返回 response 里的错误信息
       return error.response;
     }
   }

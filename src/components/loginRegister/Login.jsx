@@ -18,7 +18,6 @@ import {
   storageFn,
   storageDel
 } from "../../utils/utils";
-import { clearLocalStorage } from "@util/commonMethod";
 import "../../style/login";
 import $ from "jquery";
 
@@ -51,7 +50,6 @@ class Login extends Component {
   }
 
   componentDidMount() {
-    //判断有木有记录登录名
     if (storageFn("userVal")) {
       this.setState({
         checked: true,
@@ -183,7 +181,7 @@ class Login extends Component {
   };
 
   // 账号聚焦
-  userFocus = e => {
+  userFocus = () => {
     this.setState({
       pState: 0,
       passwordV: 0
@@ -232,7 +230,7 @@ class Login extends Component {
   };
 
   // 验证码聚焦
-  verifyFocus = e => {
+  verifyFocus = () => {
     this.setState({
       tState: 0
     });
@@ -261,24 +259,22 @@ class Login extends Component {
       username: this.state.userVal,
       password: this.state.password
     };
-    handleFetchPostJson(api.login, params)
-      .then(res => {
-        if (res.data.code === 400) {
-          this.setState({
-            pState: 1,
-            pVal: "用户名或密码错误"
-          });
+    handleFetchPostJson(api.login, params).then(res => {
+      if (res.data.code === 400) {
+        this.setState({
+          pState: 1,
+          pVal: "用户名或密码错误"
+        });
+      } else {
+        this.statisticsActive();
+        this.spaceFn();
+        if (this.state.checked) {
+          storageFn("userVal", this.state.userVal);
         } else {
-          this.statisticsActive();
-          this.spaceFn();
-          if (this.state.checked) {
-            storageFn("userVal", this.state.userVal);
-          } else {
-            storageDel("userVal");
-          }
+          storageDel("userVal");
         }
-      })
-      .catch(err => {});
+      }
+    });
   };
 
   //验证手机唯一性
@@ -315,9 +311,7 @@ class Login extends Component {
 
   // 发送验证码
   getLoginCodeFn = () => {
-    GETSERIALIZE(api.getLoginCode, this.state.tel)
-      .then(res => {})
-      .catch(err => {});
+    GETSERIALIZE(api.getLoginCode, this.state.tel);
   };
 
   // 手机登录
@@ -326,21 +320,19 @@ class Login extends Component {
       telephone: this.state.tel,
       mess_code: this.state.verify
     };
-    handleFetchPostJson(api.mcodeLogin, params)
-      .then(res => {
-        if (res.data.code !== 2000) {
-          this.setState({
-            tState: 1,
-            verify: "",
-            tVal: "登陆失败"
-          });
-        } else {
-          this.statisticsActive();
-          this.spaceFn();
-          localStorage.setItem("userName", res.data.username);
-        }
-      })
-      .catch(err => {});
+    handleFetchPostJson(api.mcodeLogin, params).then(res => {
+      if (res.data.code !== 2000) {
+        this.setState({
+          tState: 1,
+          verify: "",
+          tVal: "登陆失败"
+        });
+      } else {
+        this.statisticsActive();
+        this.spaceFn();
+        localStorage.setItem("userName", res.data.username);
+      }
+    });
   };
 
   // 登录
@@ -493,7 +485,24 @@ class Login extends Component {
     this.intervalLogic();
   };
   render() {
-    const { qrcode, visible, qrcodeErr } = this.state;
+    const {
+      qrcode,
+      visible,
+      qrcodeErr,
+      lState,
+      pState,
+      pVal,
+      password,
+      userVal,
+      checked,
+      tState,
+      tVal,
+      tel,
+      verify,
+      loginState,
+      lCount,
+      flag
+    } = this.state;
     return (
       <div className="login">
         <QrcodeModal visible={visible} closeModal={this.closeModal} />
@@ -542,12 +551,12 @@ class Login extends Component {
           <div className="title title-margin">
             <div
               onClick={() => this.loginTab(0)}
-              className={`title-item1${!this.state.lState ? " active" : ""}`}
+              className={`title-item1${!lState ? " active" : ""}`}
             >
               密码登录
             </div>
             <div
-              className={`title-item2${this.state.lState ? " active" : ""}`}
+              className={`title-item2${lState ? " active" : ""}`}
               onClick={() => this.loginTab(1)}
             >
               短信登录
@@ -556,23 +565,19 @@ class Login extends Component {
           {/* 密码登录 */}
           <div
             className={`passwrod-box${
-              !this.state.lState
-                ? " show" + (this.state.pState ? "" : " passwrod-margin")
-                : " hide"
+              !lState ? " show" + (pState ? "" : " passwrod-margin") : " hide"
             }`}
           >
-            <div
-              className={`login-error${this.state.pState ? " show" : " hide"}`}
-            >
+            <div className={`login-error${pState ? " show" : " hide"}`}>
               <img
                 src={require("../../image/caveat.png")}
                 alt=""
                 className="login-error-item1"
               />
-              <span className="login-error-item2">{this.state.pVal}</span>
+              <span className="login-error-item2">{pVal}</span>
             </div>
             <Input
-              value={this.state.userVal}
+              value={userVal}
               placeholder="手机号/邮箱/用户名"
               onFocus={this.userFocus}
               onChange={this.userFn}
@@ -581,7 +586,7 @@ class Login extends Component {
             <Input.Password
               password="true"
               type="password"
-              value={this.state.password}
+              value={password}
               onFocus={this.passwordrFocus}
               onChange={this.passwordFn}
               className="password"
@@ -590,8 +595,8 @@ class Login extends Component {
             <div className="check">
               <Checkbox
                 onChange={this.checkedFn}
-                value={this.state.checked}
-                checked={this.state.checked}
+                value={checked}
+                checked={checked}
                 className="check-item1"
               >
                 <span>记住登录名</span>
@@ -604,23 +609,19 @@ class Login extends Component {
           {/* 短信登录 */}
           <div
             className={`note-box${
-              this.state.lState
-                ? " show" + (this.state.tState ? "" : " note-margin")
-                : " hide"
+              lState ? " show" + (tState ? "" : " note-margin") : " hide"
             }`}
           >
-            <div
-              className={`login-error${this.state.tState ? " show" : " hide"}`}
-            >
+            <div className={`login-error${tState ? " show" : " hide"}`}>
               <img
                 src={require("../../image/caveat.png")}
                 alt=""
                 className="login-error-item1"
               />
-              <span className="login-error-item2">{this.state.tVal}</span>
+              <span className="login-error-item2">{tVal}</span>
             </div>
             <Input
-              value={this.state.tel}
+              value={tel}
               placeholder="手机号"
               onChange={this.telFn}
               onFocus={this.telFocus}
@@ -629,7 +630,7 @@ class Login extends Component {
             <div className="l-tel-error error-font error-height"></div>
             <div className="verify">
               <Input
-                value={this.state.verify}
+                value={verify}
                 placeholder="验证码"
                 onChange={this.verifyFn}
                 onFocus={this.verifyFocus}
@@ -639,9 +640,9 @@ class Login extends Component {
                 className="verify-btn linear-gradient-btn-hover"
                 onClick={this.teluniqueFn}
               >
-                {this.state.loginState
-                  ? this.state.loginState === 1
-                    ? this.state.lCount + "秒后重新发送"
+                {loginState
+                  ? loginState === 1
+                    ? lCount + "秒后重新发送"
                     : "重新发送"
                   : "获取验证码"}
               </div>
@@ -649,7 +650,7 @@ class Login extends Component {
 
             <div className="box-slider-container">
               <div className="btn-slider-left">
-                {this.state.flag ? (
+                {flag ? (
                   <span>
                     <Icon
                       type="check-circle"
@@ -668,7 +669,7 @@ class Login extends Component {
                   </span>
                 )}
               </div>
-              {this.state.flag ? (
+              {flag ? (
                 <p
                   className="text-other"
                   style={{ color: "#ffffff", userSelect: "none" }}

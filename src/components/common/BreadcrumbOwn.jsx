@@ -1,9 +1,3 @@
-/*
- * @Author: wangyao
- * @Date: 2019-10-23 11:44:29
- * @Last Modified by: wangyao
- * @Last Modified time: 2021-06-16 16:42:26
- */
 import React from "react";
 import { Breadcrumb } from "antd";
 import { history } from "./../../App";

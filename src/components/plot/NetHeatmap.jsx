@@ -297,7 +297,7 @@ export default class NetHeatmap extends Component {
   }
 
   // 右侧图表数据、图表调整
-  tabFn = (index) => {
+  tabFn = index => {
     this.setState({
       tab: index
     });
@@ -365,7 +365,7 @@ export default class NetHeatmap extends Component {
   };
 
   // 示例接口
-  sampleFn = (type) => {
+  sampleFn = type => {
     handleFetchGet(cloudApi.NetHeatmap)
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -379,7 +379,7 @@ export default class NetHeatmap extends Component {
               }
             ];
             let specSelectList = [];
-            data.spec_data_colnames.forEach((item) => {
+            data.spec_data_colnames.forEach(item => {
               specSelectList.push({
                 label: item,
                 checked: false
@@ -412,13 +412,13 @@ export default class NetHeatmap extends Component {
           message.error(data.message);
         }
       })
-      .catch((err) => {
+      .catch(err => {
         message.error("获取数据失败！");
       });
   };
 
   // 结果预览
-  resultPreview = (id) => {
+  resultPreview = id => {
     handleFetchGet(`${cloudApi.NetHeatmap}/${id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -455,7 +455,7 @@ export default class NetHeatmap extends Component {
           message.error(data.message);
         }
       })
-      .catch((err) => {
+      .catch(err => {
         message.error("获取失败！");
       });
   };
@@ -505,7 +505,7 @@ export default class NetHeatmap extends Component {
           }
         );
       })
-      .catch((err) => {
+      .catch(err => {
         message.error("提交失败！");
         this.setState({
           submitState: 0,
@@ -552,7 +552,7 @@ export default class NetHeatmap extends Component {
           }
         );
       })
-      .catch((err) => {
+      .catch(err => {
         this.setState({
           updateState: 2,
           loading: false,
@@ -563,7 +563,7 @@ export default class NetHeatmap extends Component {
   };
 
   // 下载
-  downloadButton = (type) => {
+  downloadButton = type => {
     let { downloadUrl } = this.state;
     if (!downloadUrl[type] || !downloadUrl[type].down_url) {
       message.warning(type === "result_zip" ? "请重新提交绘图" : "暂无数据！");
@@ -572,8 +572,7 @@ export default class NetHeatmap extends Component {
     location.href = downloadUrl[type].down_url;
   };
 
-  onChange = (e) => {
-    console.log("radio checked", e.target.value);
+  onChange = e => {
     this.setState({
       value: e.target.value
     });
@@ -581,7 +580,6 @@ export default class NetHeatmap extends Component {
 
   // 选择类
   selectChange = (value, name, type) => {
-    console.log(value, name);
     let obj = {};
     if (
       name === "env_scale" ||
@@ -605,7 +603,6 @@ export default class NetHeatmap extends Component {
   };
 
   clickChange = (key, value, type, inputValue) => {
-    console.log(key, value, type);
     let obj = {};
     let { specSelect, specSelectList } = this.state;
 
@@ -613,16 +610,15 @@ export default class NetHeatmap extends Component {
       this.state[type][key].checked = !value;
       obj[type] = this.state[type];
     } else if (key === "del") {
-      specSelect = specSelect.filter((item) => item.checked === false);
+      specSelect = specSelect.filter(item => item.checked === false);
       obj.specSelect = specSelect;
     } else if (key === "plus") {
       obj.relationVisible = true;
     } else if (key === "relationVisible") {
       obj[key] = value;
       if (type === "ok") {
-        let arr = specSelectList.filter((item) => item.checked === true);
-        console.log(arr);
-        console.log(specSelect);
+        let arr = specSelectList.filter(item => item.checked === true);
+
         specSelect.push({
           group: inputValue,
           checked: true,
@@ -630,7 +626,7 @@ export default class NetHeatmap extends Component {
         });
         obj.specSelect = specSelect;
       }
-      specSelectList.forEach((item) => {
+      specSelectList.forEach(item => {
         item.checked = false;
       });
       obj.specSelectList = specSelectList;
@@ -658,7 +654,6 @@ export default class NetHeatmap extends Component {
   };
 
   blurChange = (value, key) => {
-    console.log(value, key);
     if (key === "sig_thres_size") {
       if (!(value && sigthressizeRe.test(value))) {
         value = blurValueObj[key];
@@ -749,13 +744,13 @@ export default class NetHeatmap extends Component {
       ...other
     } = this.state;
     let spec_select = [];
-    let arr = other.specSelect.filter((item) => item.checked === true);
-    arr.forEach((item) => {
+    let arr = other.specSelect.filter(item => item.checked === true);
+    arr.forEach(item => {
       let obj = {
         name: item.group,
         values: []
       };
-      item.children.forEach((value) => {
+      item.children.forEach(value => {
         obj.values.push(value.label);
       });
       spec_select.push(obj);
@@ -771,7 +766,7 @@ export default class NetHeatmap extends Component {
       "link_size_max",
       "link_label_size"
     ];
-    keys.forEach((item) => {
+    keys.forEach(item => {
       obj[item] = Number(other[item]);
     });
 
@@ -797,7 +792,7 @@ export default class NetHeatmap extends Component {
         }
       ];
       let specSelectList = [];
-      obj.columns.slice(1).forEach((item) => {
+      obj.columns.slice(1).forEach(item => {
         specSelectList.push({
           label: item.title,
           checked: false
@@ -964,7 +959,7 @@ export default class NetHeatmap extends Component {
                 expandIcon={({ isActive }) => (
                   <Icon type="caret-right" rotate={isActive ? 90 : 0} />
                 )}
-                onChange={(key) => this.collapseChange(key, "parent")}
+                onChange={key => this.collapseChange(key, "parent")}
                 activeKey={activeKey}
               >
                 <Panel
@@ -992,7 +987,7 @@ export default class NetHeatmap extends Component {
                     labelName="距离算法"
                     value={spec_dist_method}
                     selectArr={specdistmethodArr}
-                    selectChange={(value) =>
+                    selectChange={value =>
                       this.selectChange(value, "spec_dist_method")
                     }
                     selectStyle={{
@@ -1010,7 +1005,7 @@ export default class NetHeatmap extends Component {
                     labelName="检验方法"
                     value={mantel_fun}
                     selectArr={mantelfunArr}
-                    selectChange={(value) =>
+                    selectChange={value =>
                       this.selectChange(value, "mantel_fun")
                     }
                     selectStyle={{
@@ -1052,15 +1047,13 @@ export default class NetHeatmap extends Component {
                       width: 86,
                       marginRight: 20
                     }}
-                    radioChange={(value) =>
-                      this.selectChange(value, "env_scale")
-                    }
+                    radioChange={value => this.selectChange(value, "env_scale")}
                   />
                   <SelectComponent
                     labelName="距离算法"
                     value={env_dist_method}
                     selectArr={specdistmethodArr}
-                    selectChange={(value) =>
+                    selectChange={value =>
                       this.selectChange(value, "env_dist_method")
                     }
                     selectStyle={{
@@ -1079,7 +1072,7 @@ export default class NetHeatmap extends Component {
                     labelName="相关性算法"
                     value={correlate_method}
                     selectArr={correlatemethoddArr}
-                    selectChange={(value) =>
+                    selectChange={value =>
                       this.selectChange(value, "correlate_method")
                     }
                     selectStyle={{
@@ -1110,7 +1103,7 @@ export default class NetHeatmap extends Component {
                     expandIcon={({ isActive }) => (
                       <Icon type="caret-right" rotate={isActive ? 90 : 0} />
                     )}
-                    onChange={(key) => this.collapseChange(key, "children")}
+                    onChange={key => this.collapseChange(key, "children")}
                     bordered={false}
                     className="netheat-subtitle-set2"
                     defaultActiveKey={["1"]}
@@ -1130,7 +1123,7 @@ export default class NetHeatmap extends Component {
                         value={heatmap_color}
                         labelName="热图颜色"
                         colorsArr={netheatColorarrs}
-                        selectChartChange={(value) =>
+                        selectChartChange={value =>
                           this.selectChange(value, "heatmap_color")
                         }
                         selectBoxStyle={{
@@ -1207,7 +1200,7 @@ export default class NetHeatmap extends Component {
                           width: 86,
                           marginRight: 20
                         }}
-                        radioChange={(value) =>
+                        radioChange={value =>
                           this.selectChange(value, "heatmap_coloronly")
                         }
                       />
@@ -1237,7 +1230,7 @@ export default class NetHeatmap extends Component {
                           width: 86,
                           marginRight: 15
                         }}
-                        radioChange={(value) =>
+                        radioChange={value =>
                           this.selectChange(value, "show_sig_thres")
                         }
                       />
@@ -1258,10 +1251,10 @@ export default class NetHeatmap extends Component {
                           width: 86
                         }}
                         placeholder="取值范围[1-10]，默认值5"
-                        onChange={(e) =>
+                        onChange={e =>
                           this.inputChange(e.target.value, "sig_thres_size")
                         }
-                        onBlur={(e) =>
+                        onBlur={e =>
                           this.blurChange(e.target.value, "sig_thres_size")
                         }
                       />
@@ -1309,7 +1302,7 @@ export default class NetHeatmap extends Component {
                           marginTop: 10,
                           marginBottom: 25
                         }}
-                        checkedChange={(e) =>
+                        checkedChange={e =>
                           this.selectChange(e.target.checked, "show_axis_label")
                         }
                       />
@@ -1356,10 +1349,10 @@ export default class NetHeatmap extends Component {
                             marginRight: 3
                           }}
                           placeholder="取值范围[5-40]，默认值20"
-                          onChange={(e) =>
+                          onChange={e =>
                             this.inputChange(e.target.value, "axis_label_size")
                           }
-                          onBlur={(e) =>
+                          onBlur={e =>
                             this.blurChange(e.target.value, "axis_label_size")
                           }
                         />
@@ -1389,7 +1382,7 @@ export default class NetHeatmap extends Component {
                           marginTop: 0,
                           marginBottom: 25
                         }}
-                        checkedChange={(e) =>
+                        checkedChange={e =>
                           this.selectChange(e.target.checked, "show_diag_label")
                         }
                       />
@@ -1436,10 +1429,10 @@ export default class NetHeatmap extends Component {
                             marginRight: 3
                           }}
                           placeholder="取值范围[5-40]，默认值20"
-                          onChange={(e) =>
+                          onChange={e =>
                             this.inputChange(e.target.value, "diag_label_size")
                           }
-                          onBlur={(e) =>
+                          onBlur={e =>
                             this.blurChange(e.target.value, "diag_label_size")
                           }
                         />
@@ -1461,10 +1454,10 @@ export default class NetHeatmap extends Component {
                             marginRight: 3
                           }}
                           placeholder="取值范围[-90-90]，默认值0"
-                          onChange={(e) =>
+                          onChange={e =>
                             this.inputChange(e.target.value, "diag_label_angle")
                           }
-                          onBlur={(e) =>
+                          onBlur={e =>
                             this.blurChange(e.target.value, "diag_label_angle")
                           }
                         />
@@ -1491,7 +1484,7 @@ export default class NetHeatmap extends Component {
                     value={link_color}
                     labelName="网络图颜色"
                     colorsArr={linkcolorColorarrs}
-                    selectChartChange={(value) =>
+                    selectChartChange={value =>
                       this.selectChange(value, "link_color")
                     }
                     selectBoxStyle={{
@@ -1526,10 +1519,10 @@ export default class NetHeatmap extends Component {
                       marginRight: 5
                     }}
                     placeholder="取值范围[0.5-10]，默认值0.5"
-                    onChange={(e) =>
+                    onChange={e =>
                       this.inputChange(e.target.value, "link_size_min")
                     }
-                    onBlur={(e) =>
+                    onBlur={e =>
                       this.blurChange(e.target.value, "link_size_min")
                     }
                   />
@@ -1551,10 +1544,10 @@ export default class NetHeatmap extends Component {
                       marginRight: 5
                     }}
                     placeholder="取值范围[0.5-10]，默认值5"
-                    onChange={(e) =>
+                    onChange={e =>
                       this.inputChange(e.target.value, "link_size_max")
                     }
-                    onBlur={(e) =>
+                    onBlur={e =>
                       this.blurChange(e.target.value, "link_size_max")
                     }
                   />
@@ -1570,7 +1563,7 @@ export default class NetHeatmap extends Component {
                       marginTop: 20,
                       marginBottom: 25
                     }}
-                    checkedChange={(e) =>
+                    checkedChange={e =>
                       this.selectChange(e.target.checked, "show_link_label")
                     }
                   />
@@ -1614,10 +1607,10 @@ export default class NetHeatmap extends Component {
                         marginRight: 5
                       }}
                       placeholder="取值范围[5-40]，默认值20"
-                      onChange={(e) =>
+                      onChange={e =>
                         this.inputChange(e.target.value, "link_label_size")
                       }
-                      onBlur={(e) =>
+                      onBlur={e =>
                         this.blurChange(e.target.value, "link_label_size")
                       }
                     />
@@ -1646,7 +1639,7 @@ export default class NetHeatmap extends Component {
                       marginTop: 5,
                       marginBottom: 25
                     }}
-                    checkedChange={(e) =>
+                    checkedChange={e =>
                       this.selectChange(e.target.checked, "show_legend")
                     }
                   />
@@ -1655,7 +1648,7 @@ export default class NetHeatmap extends Component {
                       labelName="图例位置"
                       value={legend_position}
                       selectArr={legendpositionArr}
-                      selectChange={(value) =>
+                      selectChange={value =>
                         this.selectChange(value, "legend_position")
                       }
                       selectStyle={{
@@ -1688,7 +1681,7 @@ export default class NetHeatmap extends Component {
                         width: 86
                       }}
                       placeholder="请输入热图图例名称"
-                      onChange={(e) =>
+                      onChange={e =>
                         this.inputChange(e.target.value, "cor_legend_title")
                       }
                     />
@@ -1709,7 +1702,7 @@ export default class NetHeatmap extends Component {
                         width: 86
                       }}
                       placeholder="请输入相关性图例名称"
-                      onChange={(e) =>
+                      onChange={e =>
                         this.inputChange(e.target.value, "r_legend_title")
                       }
                     />
@@ -1730,7 +1723,7 @@ export default class NetHeatmap extends Component {
                         width: 86
                       }}
                       placeholder="请输入显著性图例名称"
-                      onChange={(e) =>
+                      onChange={e =>
                         this.inputChange(e.target.value, "p_legend_title")
                       }
                     />

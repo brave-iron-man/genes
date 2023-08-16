@@ -23,15 +23,6 @@ const AsyncTelBind = asyncBackendComponent(() =>
 const AsyncEmailBind = asyncBackendComponent(() =>
   import("../components/personalCenter/persons/securitySet/EmailBind")
 );
-const AsyncAnalysisProcess = asyncBackendComponent(() =>
-  import("../components/personalCenter/applys/AnalysisProcess")
-);
-const AsyncDrawTool = asyncBackendComponent(() =>
-  import("../components/personalCenter/applys/DrawTool")
-);
-const AsyncGenecollege = asyncBackendComponent(() =>
-  import("../components/personalCenter/applys/Genecollege")
-);
 const AsyncMail = asyncBackendComponent(() =>
   import("../components/personalCenter/mails/Mail")
 );
@@ -59,9 +50,6 @@ const AsyncCloudEditor = asyncBackendComponent(() =>
 const AsyncCloudDetails = asyncBackendComponent(() =>
   import("../components/personalCenter/centers/CloudDetails")
 );
-// const AsyncNewProject = asyncBackendComponent(() =>
-//   import("../components/personalCenter/items/NewProject")
-// );
 const AsyncSourceMaterial = asyncBackendComponent(() =>
   import("../components/personalCenter/source/SourceMaterial")
 );
@@ -116,21 +104,6 @@ class BackendRouter extends React.Component {
           path="/backend/personWrap/securitySetWrap/emailBind"
           exact
           component={AsyncEmailBind}
-        />
-        <Route
-          path="/backend/applyWrap/analysisProcess"
-          exact
-          component={AsyncAnalysisProcess}
-        />
-        <Route
-          path="/backend/applyWrap/drawTool"
-          exact
-          component={AsyncDrawTool}
-        />
-        <Route
-          path="/backend/applyWrap/genecollege"
-          exact
-          component={AsyncGenecollege}
         />
         <Route path="/backend/mailWrap/mail" exact component={AsyncMail} />
         <Route

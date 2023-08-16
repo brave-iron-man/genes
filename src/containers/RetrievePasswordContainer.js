@@ -9,15 +9,15 @@ export default class RetrievePasswordContainer extends Component {
     this.state = {
       update: false
     };
-    this.filterFn = this.filterFn.bind(this);
   }
 
-  filterFn() {
+  filterFn = () => {
     this.setState({
       update: true
     });
-  }
+  };
   render() {
+    const { update } = this.state;
     return (
       <div className="retrieve-password-box">
         <HeaderNavBar background="bluelinear" width="80%" menuVisible={false} />
@@ -26,13 +26,9 @@ export default class RetrievePasswordContainer extends Component {
         <div className="retrieve-password-module">
           <RetrievePassword filter={this.filterFn} />
         </div>
-        <div
-          className={`update-success-bg${this.state.update ? " show" : ""}`}
-        ></div>
-        <div
-          className={`update-success-box${this.state.update ? " show" : ""}`}
-        >
-          {this.state.update ? <UpdateSuccess /> : ""}
+        <div className={`update-success-bg${update ? " show" : ""}`}></div>
+        <div className={`update-success-box${update ? " show" : ""}`}>
+          {update ? <UpdateSuccess /> : ""}
         </div>
       </div>
     );

@@ -190,7 +190,6 @@ const blurDefaultValue = {
   window_size: 1000000
 };
 
-
 const TitleComponent = memo(({ title }) => {
   return (
     <div
@@ -316,7 +315,6 @@ export default class InterManhattanPlot extends Component {
     this.deleteIndexDBData();
     clearTimeout(timerInput);
     window.removeEventListener("resize", this.draw);
-
   }
 
   // 示例接口
@@ -384,8 +382,8 @@ export default class InterManhattanPlot extends Component {
       .then(({ data }) => {
         if (data.code === 2000) {
           this.setState({
-            submitState: 1,
-          })
+            submitState: 1
+          });
           cloudPlotMsgSuccess(data.project_id);
         } else {
           message.error(data.message);
@@ -539,7 +537,7 @@ export default class InterManhattanPlot extends Component {
     });
   };
 
-  resize = (type) => {
+  resize = type => {
     clearTimeout(timerInput);
     timerInput = setTimeout(() => {
       this.draw(type);
@@ -553,8 +551,8 @@ export default class InterManhattanPlot extends Component {
       if (value == "") {
         this.sampleFn();
         this.setState({
-            project_id: "",
-        })
+          project_id: ""
+        });
       } else {
         this.resultPreview(value);
       }
@@ -568,14 +566,15 @@ export default class InterManhattanPlot extends Component {
   // 下载
   downloadButton = (type, filename = "InterManhattanPlot") => {
     if (!jspdf) {
-      message.warning("下载失败，请刷新页面重试！")
+      message.warning("下载失败，请刷新页面重试！");
       return;
     }
     const plotType = this.state.chartSet.plot_type;
     const canvas = document.querySelector(
-      `#${plotType === "normal"
-        ? "manhattan-normal"
-        : plotType === "circular"
+      `#${
+        plotType === "normal"
+          ? "manhattan-normal"
+          : plotType === "circular"
           ? "manhattan-circular"
           : "manhattan-density"
       }`
@@ -632,7 +631,7 @@ export default class InterManhattanPlot extends Component {
       this.sampleFn();
     } else {
       complex.columns.forEach(item => {
-        delete item.sorter
+        delete item.sorter;
       });
       this.setState({
         submitState: 0,
@@ -676,8 +675,8 @@ export default class InterManhattanPlot extends Component {
     }
     let state = this.state;
     state[key] = value;
-    if (key === 'LOG10') {
-      state.yAxisSet.y_title = value ? "-log10(Pvalue)" : "Pvalue"
+    if (key === "LOG10") {
+      state.yAxisSet.y_title = value ? "-log10(Pvalue)" : "Pvalue";
     }
     this.setState({
       ...state,
@@ -694,14 +693,14 @@ export default class InterManhattanPlot extends Component {
     } else if (value === "density") {
       state.xAxisSet.x_title = state.xAxisSet.x_title_density;
       state.yAxisSet.y_title = state.yAxisSet.y_title_density;
-    } else if (key === 'x_title') {
-      if (state.chartSet.plot_type === 'normal') {
+    } else if (key === "x_title") {
+      if (state.chartSet.plot_type === "normal") {
         state.xAxisSet.x_title_normal = value;
       } else {
         state.xAxisSet.x_title_density = value;
       }
-    } else if (key === 'y_title') {
-      if (state.chartSet.plot_type === 'normal') {
+    } else if (key === "y_title") {
+      if (state.chartSet.plot_type === "normal") {
         state.yAxisSet.y_title_normal = value;
       } else {
         state.yAxisSet.y_title_density = value;
@@ -716,7 +715,7 @@ export default class InterManhattanPlot extends Component {
     this.setState({ ...state }, () => {
       if (key === "threshold") return;
       if (debounceKeys.indexOf(key) !== -1) {
-        this.resize('save');
+        this.resize("save");
       } else {
         this.draw("save");
       }
@@ -752,8 +751,8 @@ export default class InterManhattanPlot extends Component {
         assistSet.thresholdList.length >= 5
           ? "该阈值最多不能超过5个！"
           : assistSet.threshold
-            ? "该阈值线已存在！"
-            : "阈值不能为空！"
+          ? "该阈值线已存在！"
+          : "阈值不能为空！"
       );
       return;
     }
@@ -785,76 +784,79 @@ export default class InterManhattanPlot extends Component {
   // 使用indexDB
   useIndexDB = () => {
     const request = window.indexedDB.open(databaseName);
-    request.onerror = function (e) {
-      console.log(e);
-    };
+    request.onerror = function (e) {};
 
-    request.onupgradeneeded = (e) => {
+    request.onupgradeneeded = e => {
       this.db = e.target.result;
       this.db.createObjectStore(tableName, { keyPath: primaryKey });
-      // console.log(this.db.objectStoreNames.contains(table))
     };
-    request.onsuccess = (e) => {
+    request.onsuccess = e => {
       this.db = e.target.result;
       const { state } = this.props.location;
-      const request = this.db.transaction([tableName], "readwrite").objectStore(tableName).get(primaryKey);
+      const request = this.db
+        .transaction([tableName], "readwrite")
+        .objectStore(tableName)
+        .get(primaryKey);
       request.onsuccess = event => {
         if (state && state.project_id) {
           this.resultPreview(state.project_id);
         } else if (event.target.result) {
           this.setState(event.target.result, () => {
             this.draw();
-          })
+          });
         } else {
           this.sampleFn();
         }
-      }
+      };
     };
-
-  }
+  };
 
   // 更新数据
   saveIndexDBData = () => {
-    let objectStore = this.db.transaction([tableName], "readwrite").objectStore(tableName)
+    let objectStore = this.db
+      .transaction([tableName], "readwrite")
+      .objectStore(tableName);
     let request = objectStore.get(primaryKey);
     request.onsuccess = e => {
       let keyPath = {
         [primaryKey]: primaryKey
-      }
+      };
       if (e.target.result) {
-        objectStore.put(
-          {
-            ...keyPath,
-            ...this.state,
-          }
-        )
+        objectStore.put({
+          ...keyPath,
+          ...this.state
+        });
       } else {
-        objectStore.add(
-          {
-            ...keyPath,
-            ...this.state,
-          }
-        )
+        objectStore.add({
+          ...keyPath,
+          ...this.state
+        });
       }
-    }
+    };
   };
 
   // 获取数据
   getIndexDBData = (project_id = "") => {
-    const request = this.db.transaction([tableName], "readwrite").objectStore(tableName).get(primaryKey);
+    const request = this.db
+      .transaction([tableName], "readwrite")
+      .objectStore(tableName)
+      .get(primaryKey);
     request.onsuccess = event => {
       this.setState({
         ...event.target.result,
         project_id,
-        submitState: 0,
-      })
-    }
-  }
+        submitState: 0
+      });
+    };
+  };
 
   // 删除数据
   deleteIndexDBData = () => {
     if (this.db) {
-      this.db.transaction([tableName], "readwrite").objectStore(tableName).delete(primaryKey);
+      this.db
+        .transaction([tableName], "readwrite")
+        .objectStore(tableName)
+        .delete(primaryKey);
       this.db.close();
       this.db = null;
     }
@@ -876,7 +878,7 @@ export default class InterManhattanPlot extends Component {
       themeSet,
       xAxisSet,
       yAxisSet,
-      legendSet,
+      legendSet
     } = this.state;
 
     return (
@@ -899,7 +901,14 @@ export default class InterManhattanPlot extends Component {
             />
 
             {/* 表格数据 */}
-            <div className="pc-item1-img" style={{ overflow: "inherit", minHeight: 400, height: "calc(100% - 111px)" }}>
+            <div
+              className="pc-item1-img"
+              style={{
+                overflow: "inherit",
+                minHeight: 400,
+                height: "calc(100% - 111px)"
+              }}
+            >
               <canvas
                 id="manhattan-normal"
                 className={chartSet.plot_type === "normal" ? " " : "hide"}
@@ -1124,7 +1133,7 @@ export default class InterManhattanPlot extends Component {
                   <div
                     className={
                       chartSet.plot_type === "density" ||
-                        (chartSet.plot_type !== "density" && chartSet.is_density)
+                      (chartSet.plot_type !== "density" && chartSet.is_density)
                         ? ""
                         : " hide"
                     }
@@ -1155,8 +1164,9 @@ export default class InterManhattanPlot extends Component {
                 <Panel
                   key="assistSet"
                   forceRender={true}
-                  className={`header-new-location-set ${chartSet.plot_type === "density" ? "hide" : ""
-                    }`}
+                  className={`header-new-location-set ${
+                    chartSet.plot_type === "density" ? "hide" : ""
+                  }`}
                   header={
                     <TooltipComponent
                       content="辅助设置"
@@ -1420,7 +1430,11 @@ export default class InterManhattanPlot extends Component {
                       background: "#fff"
                     }}
                   />
-                  <div className={`${chartSet.plot_type === "circular" ? ' hide' : ''}`}>
+                  <div
+                    className={`${
+                      chartSet.plot_type === "circular" ? " hide" : ""
+                    }`}
+                  >
                     <SingleCheckbox
                       checkedName="显示"
                       labelName="名称显示"
@@ -1442,7 +1456,9 @@ export default class InterManhattanPlot extends Component {
                       }
                     />
                     <div
-                      className={` ${assistSet.is_highlight_label ? "" : "hide"}`}
+                      className={` ${
+                        assistSet.is_highlight_label ? "" : "hide"
+                      }`}
                     >
                       <SelectComponent
                         labelName="名称字号"
@@ -1494,8 +1510,9 @@ export default class InterManhattanPlot extends Component {
                 <Panel
                   key="themeSet"
                   forceRender={true}
-                  className={`header-new-location-set ${chartSet.plot_type === "density" ? " hide" : ""
-                    }`}
+                  className={`header-new-location-set ${
+                    chartSet.plot_type === "density" ? " hide" : ""
+                  }`}
                   header={
                     <TooltipComponent
                       content="主标题设置"
@@ -1634,8 +1651,8 @@ export default class InterManhattanPlot extends Component {
                         type === "size"
                           ? "x_label_size"
                           : type === "family"
-                            ? "x_label_font"
-                            : "x_label_rotate";
+                          ? "x_label_font"
+                          : "x_label_rotate";
                       this.selectChange(value, font, "xAxisSet");
                     }}
                     fontStyle={{

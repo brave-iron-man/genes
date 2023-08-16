@@ -41,7 +41,6 @@ import {
   discreteColors_first,
   discreteColors_second
 } from "../../utils/colorsSet";
-import api from "../../fetch/cloudPlot";
 import cloudApi from "../../fetch/newCloudPlot";
 import $ from "jquery";
 import { history } from "../../App";
@@ -236,7 +235,7 @@ export default class ErrorBarplot extends Component {
 
   // 获取分组信息
   groupList = path => {
-    handleFetchPostJson(api.group_list, {
+    handleFetchPostJson("plottool/group_list/", {
       data_file: path
     }).then(res => {
       var obj = {};

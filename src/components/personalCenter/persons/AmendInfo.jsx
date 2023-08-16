@@ -32,24 +32,34 @@ export default class AmendInfo extends Component {
 
   //个人信息中心
   usercenterFn = () => {
-    GETSERIALIZE(api.usercenter)
-      .then(res => {
-        if (res.data.code === 2000) {
-          this.setState({
-            address: res.data.address,
-            city: res.data.city,
-            department: res.data.department,
-            district: res.data.district,
-            email: res.data.email,
-            introduction: res.data.introduction,
-            jobtitle: res.data.jobtitle,
-            province: res.data.province,
-            telephone: res.data.telephone,
-            username: res.data.username
-          });
-        }
-      })
-      .catch(err => {});
+    GETSERIALIZE(api.usercenter).then(res => {
+      if (res.data.code === 2000) {
+        const {
+          address,
+          city,
+          department,
+          district,
+          email,
+          introduction,
+          jobtitle,
+          province,
+          telephone,
+          username
+        } = res.data;
+        this.setState({
+          address: address,
+          city: city,
+          department: department,
+          district: district,
+          email: email,
+          introduction: introduction,
+          jobtitle: jobtitle,
+          province: province,
+          telephone: telephone,
+          username: username
+        });
+      }
+    });
   };
 
   // 职称
@@ -85,15 +95,26 @@ export default class AmendInfo extends Component {
 
   // 保存
   save = () => {
+    const {
+      jobtitle,
+      department,
+      introduction,
+      country,
+      province,
+      city,
+      district,
+      address
+    } = this.state;
+
     var params = {
-      jobtitle: this.state.jobtitle,
-      department: this.state.department,
-      introduction: this.state.introduction,
-      country: this.state.country,
-      province: this.state.province,
-      city: this.state.city,
-      district: this.state.district,
-      address: this.state.address
+      jobtitle: jobtitle,
+      department: department,
+      introduction: introduction,
+      country: country,
+      province: province,
+      city: city,
+      district: district,
+      address: address
     };
     handleFetchPatch(api.modify, params).then(res => {
       if (res.data.code === 2000) {
@@ -107,6 +128,18 @@ export default class AmendInfo extends Component {
   };
 
   render() {
+    const {
+      username,
+      telephone,
+      email,
+      jobtitle,
+      department,
+      introduction,
+      num,
+      country,
+      address
+    } = this.state;
+
     return (
       <div className="amend-info-box">
         <div className="amend-info">
@@ -119,7 +152,7 @@ export default class AmendInfo extends Component {
             <li>
               <div className="subtitle">昵称</div>
               <Input
-                value={this.state.username}
+                value={username}
                 placeholder="昵称"
                 disabled={true}
                 className="in"
@@ -128,7 +161,7 @@ export default class AmendInfo extends Component {
             <li>
               <div className="subtitle">手机号码</div>
               <Input
-                value={this.state.telephone}
+                value={telephone}
                 placeholder="手机号码"
                 disabled={true}
                 className="in"
@@ -137,7 +170,7 @@ export default class AmendInfo extends Component {
             <li>
               <div className="subtitle">注册邮箱</div>
               <Input
-                value={this.state.email}
+                value={email}
                 placeholder="暂未设置邮箱"
                 disabled={true}
                 className="in"
@@ -146,7 +179,7 @@ export default class AmendInfo extends Component {
             <li>
               <div className="subtitle">职称</div>
               <Input
-                value={this.state.jobtitle}
+                value={jobtitle}
                 onChange={this.jobFn}
                 placeholder="暂未设置职位"
                 className="in"
@@ -155,7 +188,7 @@ export default class AmendInfo extends Component {
             <li>
               <div className="subtitle">单位</div>
               <Input
-                value={this.state.department}
+                value={department}
                 onChange={this.departmentFn}
                 placeholder="暂未设置单位"
                 className="in"
@@ -165,12 +198,12 @@ export default class AmendInfo extends Component {
               <div className="subtitle">个人简介</div>
               <div className="textarea-box">
                 <TextArea
-                  value={this.state.introduction}
+                  value={introduction}
                   onChange={this.introFn}
                   placeholder="暂未设置简介"
                   className="textarea"
                 />
-                <div className="number">{this.state.num}/20</div>
+                <div className="number">{num}/20</div>
               </div>
             </li>
           </ul>
@@ -179,7 +212,7 @@ export default class AmendInfo extends Component {
             <li>
               <div className="subtitle">国家地区</div>
               <Input
-                value={this.state.country}
+                value={country}
                 placeholder="国家地区"
                 disabled={true}
                 className="in"
@@ -192,7 +225,7 @@ export default class AmendInfo extends Component {
               <div className="subtitle">街道地址</div>
               <Input
                 onChange={this.addressFn}
-                value={this.state.address}
+                value={address}
                 placeholder="街道地址"
                 className="in"
               />

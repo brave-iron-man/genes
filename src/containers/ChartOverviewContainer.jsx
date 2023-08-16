@@ -13,7 +13,6 @@ import { HomeConsult } from "../components/common/plotCommon/PlotComponent";
 import { handleFetchGet } from "../request/request";
 import "../style/colpick.less";
 import "jquery-colpick";
-// import "../utils/jquery.PrintArea.js";
 import "../style/backendContainer";
 import "../style/plotCommon";
 

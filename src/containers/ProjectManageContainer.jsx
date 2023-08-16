@@ -24,11 +24,9 @@ export default class ProjectManageContainer extends Component {
     const { userName } = this.state;
     return (
       <div className="backend-container">
-        {/* 头部导航栏 */}
         <div className="backend-nav-wrap">
           <HeaderNavBar background="black" width="100%" />
         </div>
-        {/* 左侧导航栏 */}
         <div className="left-nav-box">
           <LeftNavBack
             props={this.props}

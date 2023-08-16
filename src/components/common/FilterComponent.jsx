@@ -149,9 +149,7 @@ const FilterComponent = props => {
             <Icon type="down" />
           </div>
         </Dropdown>
-      ) : (
-        ""
-      )}
+      ) : null}
 
       <Dropdown
         overlay={() => downloadFilter(props.exportAll)}

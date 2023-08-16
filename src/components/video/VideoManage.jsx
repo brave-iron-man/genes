@@ -64,16 +64,14 @@ export default class VideoMange extends Component {
   // 删除视频
   // 删除
   del = id => {
-    handleFetchDelete(`${api.del_videos}?video_id=${id}`)
-      .then(res => {
-        if (res.data.code === 2000) {
-          message.success(res.data.message);
-          this.editList();
-        } else {
-          message.error(res.data.message);
-        }
-      })
-      .catch(err => {});
+    handleFetchDelete(`${api.del_videos}?video_id=${id}`).then(res => {
+      if (res.data.code === 2000) {
+        message.success(res.data.message);
+        this.editList();
+      } else {
+        message.error(res.data.message);
+      }
+    });
   };
 
   render() {
@@ -100,7 +98,7 @@ export default class VideoMange extends Component {
             </div>
           </div>
           <ul className={`vmc-content-ul${isEmpty ? " hide" : ""}`}>
-            {arr.map((item, index) => (
+            {arr.map(item => (
               <li className="vmcc-ul-li" key={item.video_id}>
                 <div className="vmccu-li-left">
                   <Link

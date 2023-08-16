@@ -188,6 +188,7 @@ export default class CloudEditor extends Component {
   };
   render() {
     const { type, is_public } = this.props.location.state;
+    const { title, tag, select, error, md } = this.state;
     return (
       <div className="cloud-editor">
         <div className="cloud-editor-bread">
@@ -201,7 +202,7 @@ export default class CloudEditor extends Component {
             <div className="cem-header-title">
               <Title txt="标题" />
               <Input
-                value={this.state.title}
+                value={title}
                 className="cemh-title-input"
                 placeholder="标题限制在30个字以内"
                 onChange={this.titleChange}
@@ -211,12 +212,12 @@ export default class CloudEditor extends Component {
               <Title txt="标签" />
               <Select
                 showSearch
-                value={this.state.tag}
+                value={tag}
                 onChange={this.tagChange}
                 disabled={this.props.location.state.tag ? true : false}
                 className="cemh-tag-select"
               >
-                {this.state.select.map((val, index) => (
+                {select.map(val => (
                   <Select.Option value={val} key={val}>
                     {val}
                   </Select.Option>
@@ -224,12 +225,12 @@ export default class CloudEditor extends Component {
               </Select>
             </div>
           </div>
-          <div className="ce-main-error">{this.state.error}</div>
+          <div className="ce-main-error">{error}</div>
           <div className="ce-main-section">
             <Title txt="内容" />
             <div className="cem-section-markdown">
               <MdEditor
-                value={this.state.md}
+                value={md}
                 renderHTML={text => mdParser.render(text)}
                 onChange={this.handleEditorChange}
                 onImageUpload={this.handleImageUpload}

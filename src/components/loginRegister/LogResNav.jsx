@@ -14,18 +14,17 @@ class LogResNav extends React.Component {
   }
 
   componentDidMount() {
-    // 判断当前是登录还是注册
     this.setState({
       login: this.props.login
     });
   }
 
-  // 去首页
   goHome = () => {
     history.push("/home");
   };
 
   render() {
+    const { login } = this.state;
     return (
       <div className="lr-nav">
         <div className="nav">
@@ -42,13 +41,13 @@ class LogResNav extends React.Component {
           </Link>
           <div className="nav-item2" style={{ whiteSpace: "nowrap" }}>
             <InviteRewardComponent boxStyle={{ marginTop: -7 }} />
-            <div className={this.state.login === "login" ? "show" : "hide"}>
+            <div className={login === "login" ? "show" : "hide"}>
               已有帐号？
               <Link to={{ pathname: "/login", state: { login: "login" } }}>
                 <span className="login-btn">立即登录</span>
               </Link>
             </div>
-            <div className={this.state.login === "register" ? "show" : "hide"}>
+            <div className={login === "register" ? "show" : "hide"}>
               没有帐号？
               <Link
                 to={{ pathname: "/register", state: { login: "register" } }}
