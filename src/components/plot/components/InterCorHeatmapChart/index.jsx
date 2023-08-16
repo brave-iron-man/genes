@@ -46,12 +46,14 @@ const ChartImg = (props) => {
     x_title_color,
     x_text_size,
     x_text_color,
+    x_text_italic,
     y_title,
     y_title_size,
     y_title_font,
     y_title_color,
     y_text_size,
     y_text_color,
+    y_text_italic,
     legend_font,
     legend_size,
   } = chartParam;
@@ -526,6 +528,7 @@ const ChartImg = (props) => {
       .text((d) => d)
       .attr("x", (d) => xScale.current(d))
       .attr("font-size", x_text_size)
+      .attr("font-style", x_text_italic ? "italic" : "normal")
       .attr("fill", x_text_color)
       .attr("text-anchor", "middle");
 
@@ -543,6 +546,7 @@ const ChartImg = (props) => {
       .text((d) => d)
       .attr("y", (d) => yScale.current(d))
       .attr("font-size", y_text_size)
+      .attr("font-style", y_text_italic ? "italic" : "normal")
       .attr("fill", y_text_color)
       .attr("text-anchor", "end");
   };

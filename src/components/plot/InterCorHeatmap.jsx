@@ -702,6 +702,25 @@ const RightComponent = props => {
                   isChart: true
                 }}
               />
+              <ChartRadioComponent
+                {...{
+                  element_name: "是否斜体",
+                  name: "x_text_italic",
+                  param: chartParam,
+                  radioArr: [
+                    {
+                      name: "是",
+                      value: true,
+                    },
+                    {
+                      name: "否",
+                      value: false,
+                    },
+                  ],
+                  value: chartParam.x_text_italic,
+                  formValueChange: chartParamChange,
+                }}
+              />
             </PanelList>
           )}
           {PanelContainer(
@@ -778,6 +797,25 @@ const RightComponent = props => {
                   isChart: true
                 }}
               />
+              <ChartRadioComponent
+                {...{
+                  element_name: "是否斜体",
+                  name: "y_text_italic",
+                  param: chartParam,
+                  radioArr: [
+                    {
+                      name: "是",
+                      value: true,
+                    },
+                    {
+                      name: "否",
+                      value: false,
+                    },
+                  ],
+                  value: chartParam.y_text_italic,
+                  formValueChange: chartParamChange,
+                }}
+              />
             </PanelList>
           )}
           {PanelContainer(
@@ -851,6 +889,7 @@ const init_param = {
   x_text_size: 12,
   // 字体
   x_text_font: "Arial",
+  x_text_italic: false,
   // y轴标题
   y_title: "",
   // y轴标题颜色
@@ -865,6 +904,7 @@ const init_param = {
   y_text_size: 12,
   // 字体
   y_text_font: "Arial",
+  y_text_italic: false,
   legend_font: "Arial",
   legend_size: 12
 };
