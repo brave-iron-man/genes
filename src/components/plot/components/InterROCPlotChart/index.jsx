@@ -315,7 +315,7 @@ const RocChart = (props) => {
           setMargin({ ...margin, right: lengWidth + 80 });
         }
       }
-    }, 500);
+    }, 100);
   }, [width_rate, project_id]);
 
   return (

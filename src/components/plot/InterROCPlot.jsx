@@ -3,14 +3,14 @@ import { message, Collapse } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import {
   CloudTitleComponent,
-  NodeSizeInput
+  NodeSizeInput,
 } from "../common/plotCommon/PlotComponent";
 import ReconstructionMultipleUploadComponent from "../common/plotCommon/ReconstructionMultipleUploadComponent";
 import {
   CollapseContainer,
   AdjustmentContainer,
   PanelList,
-  PanelContainer
+  PanelContainer,
 } from "../common/plotCommon/AdjustmentContainer";
 import { dispersedColorList, dispersedIconList } from "@/configs/colorMap";
 import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
@@ -32,7 +32,7 @@ import {
   ChartSelectIconPlot,
   ChartSliderInputPlot,
   getTokenFn,
-  downloadImgTableOtherArr
+  downloadImgTableOtherArr,
 } from "../common/analysisCommon/FormComponent";
 import {
   dataReorganization,
@@ -40,13 +40,13 @@ import {
   getItem,
   removeItem,
   getOldMethod,
-  getCategoryMethod
+  getCategoryMethod,
 } from "../../utils/tableMethods";
 import { cloudPlotMsgSuccess } from "../../utils/utils";
 import {
   handleFetchPostJson,
   handleFetchGet,
-  handleFetchPut
+  handleFetchPut,
 } from "../../request/request";
 import cloudApi from "../../fetch/newCloudPlot";
 import $ from "jquery";
@@ -56,16 +56,16 @@ import * as d3 from "d3";
 const downloadArr = [
   {
     type: "svg",
-    txt: "下载 SVG 文件"
+    txt: "下载 SVG 文件",
   },
   {
     type: "png",
-    txt: "下载 PNG 图片"
+    txt: "下载 PNG 图片",
   },
   {
     type: "pdf",
-    txt: "下载 PDF 文件"
-  }
+    txt: "下载 PDF 文件",
+  },
 ];
 
 const font_list = [
@@ -76,7 +76,7 @@ const font_list = [
   { name: "宋体", value: "SimSun" },
   { name: "仿宋", value: "FangSong" },
   { name: "楷体", value: "KaiTi" },
-  { name: "黑体", value: "SimHei" }
+  { name: "黑体", value: "SimHei" },
 ];
 
 const correlation_arr = [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
@@ -85,10 +85,10 @@ const imageArr = [
   { img: "plot_line", value: "solid" },
   { img: "plot_spacing", value: "dashed" },
   { img: "plot_dot", value: "dotted" },
-  { img: "plot_dot_line", value: "dashdot" }
+  { img: "plot_dot_line", value: "dashdot" },
 ];
 
-const lineShapeArr = imageArr.map(item => {
+const lineShapeArr = imageArr.map((item) => {
   return {
     name: (
       <img
@@ -96,12 +96,12 @@ const lineShapeArr = imageArr.map(item => {
         style={{ width: 180 }}
       />
     ),
-    value: item.value
+    value: item.value,
   };
 });
 
-const RightComponent = props => {
-  const { state, updateState, getFetchData, args } = props;
+const RightComponent = (props) => {
+  const { state, updateState, args } = props;
   const {
     tab,
     plot_file_path,
@@ -110,7 +110,7 @@ const RightComponent = props => {
     submitState,
     panelState,
     chartOpen,
-    plot_param
+    plot_param,
   } = state;
 
   const [activeKey, setActiveKey] = useState([]);
@@ -119,25 +119,26 @@ const RightComponent = props => {
   const [old_obj1, setOld_obj1] = useState({});
   const stateRef = useRef(state);
 
-  const tabFnChange = value => {
+  const tabFnChange = (value) => {
     updateState({
-      tab: value
+      tab: value,
     });
   };
 
-  const collapseChange = value => {
+  const collapseChange = (value) => {
     setActiveKey(value);
   };
 
   const callBackFile = (obj, type) => {
     if (type === obj) {
-      getFetchData();
+      const defaultROCPlot = getItem("defaultROCPlot");
+      updateState(defaultROCPlot);
     } else {
       updateState({
         submitState: 0,
         data: obj.data,
         columns: obj.columns,
-        plot_file_path: obj.file_save_path
+        plot_file_path: obj.file_save_path,
       });
     }
   };
@@ -150,11 +151,11 @@ const RightComponent = props => {
   // 提交绘图
   const submitImg = () => {
     updateState({
-      submitState: 1
+      submitState: 1,
     });
     handleFetchPostJson(cloudApi.InterROCPlot, {
       data_file: state.plot_file_path,
-      plot_param: plot_param
+      plot_param: plot_param,
     })
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -162,13 +163,13 @@ const RightComponent = props => {
           if (plot_param.project_id) {
             setTimeout(() => {
               updateState({
-                tab: 1
+                tab: 1,
               });
             }, 500);
           }
         }
       })
-      .catch(err => {
+      .catch((err) => {
         message.error("提交绘图失败！");
       });
   };
@@ -183,15 +184,15 @@ const RightComponent = props => {
           ...stateRef.current,
           plot_param: {
             ...stateRef.current.plot_param,
-            [key]: "#" + args[1]
-          }
+            [key]: "#" + args[1],
+          },
         });
         $(val).colpickHide();
-      }
+      },
     });
   };
 
-  const bindColor = param => {
+  const bindColor = (param) => {
     colorSelect(param, "main_title_color", ".main_title_color");
     colorSelect(param, "x_title_color", ".x_title_color");
     colorSelect(param, "x_text_color", ".x_text_color");
@@ -200,14 +201,14 @@ const RightComponent = props => {
   };
 
   // 更新绘图
-  const updateImg = param => {
+  const updateImg = (param) => {
     handleFetchPut(cloudApi.InterROCPlot, {
       plot_param: param,
-      project_id: state.project_id
+      project_id: state.project_id,
     })
       // .then(({ data }) => {
       // })
-      .catch(err => {});
+      .catch((err) => {});
   };
 
   const plotParamChange = (value, key) => {
@@ -217,33 +218,33 @@ const RightComponent = props => {
     const plotParam = {
       ...plot_param,
       color_list: colorList,
-      [key]: value
+      [key]: value,
     };
     updateImg(plotParam);
     updateState(
       {
         ...state,
-        plot_param: plotParam
+        plot_param: plotParam,
       },
-      data => {
+      (data) => {
         stateRef.current = data;
         setResetColor(true);
       }
     );
   };
 
-  const handleOk = colorValue => {
-    const list = colorValue.category_color.map(item => item.color);
+  const handleOk = (colorValue) => {
+    const list = colorValue.category_color.map((item) => item.color);
     updateState(
       {
         ...state,
         plot_param: {
           ...state.plot_param,
           color_list: list,
-          chart_color: colorValue.color_name
-        }
+          chart_color: colorValue.color_name,
+        },
       },
-      data => {
+      (data) => {
         updateImg(data.plot_param);
       }
     );
@@ -251,18 +252,18 @@ const RightComponent = props => {
     setModalVisible(false);
   };
 
-  const handleCancel = value => {
+  const handleCancel = (value) => {
     setModalVisible(value);
   };
 
   useEffect(() => {
     let backup_data = [...dispersedColorList[plot_param.chart_color]];
-    const types = [...new Set(plot_param.chartData.map(item => item.type))];
+    const types = [...new Set(plot_param.chartData.map((item) => item.type))];
     const category_color_arr = types.map((item, index) => {
       return {
         name: item.split(" ")[0],
         selected: !index,
-        color: plot_param.color_list[index]
+        color: plot_param.color_list[index],
       };
     });
     const old_data1 = getOldMethod(
@@ -279,9 +280,7 @@ const RightComponent = props => {
   }, [activeKey]);
 
   useEffect(() => {
-    if (!state.project_id) {
-      setActiveKey([]);
-    }
+    setActiveKey([]);
   }, [state.project_id]);
 
   useEffect(() => {
@@ -291,7 +290,10 @@ const RightComponent = props => {
   return (
     <div className="plot-content-item2">
       {/* 图表切换 */}
-      <ChartTitleComponent tabFn={tabFnChange} tab={tab} />
+      <ChartTitleComponent
+        tabFn={tabFnChange}
+        tab={tab}
+      />
       {/* 图表数据 */}
       <ReconstructionUploadComponent
         tab={tab}
@@ -313,14 +315,14 @@ const RightComponent = props => {
           valueArr: dispersedColorList,
           color_name: plot_param.chart_color,
           reset: resetColor,
-          old_obj: old_obj1
+          old_obj: old_obj1,
         }}
       />
       <AdjustmentContainer tab={tab}>
         <CollapseContainer
           {...{
             collapseChange: collapseChange,
-            activeKey: activeKey
+            activeKey: activeKey,
           }}
         >
           {PanelContainer(
@@ -336,7 +338,7 @@ const RightComponent = props => {
                   formValueChange: plotParamChange,
                   selectList: dispersedIconList,
                   isModal: true,
-                  modalContent: showModal
+                  modalContent: showModal,
                 }}
               />
               <ChartInputNumberPlot
@@ -348,7 +350,7 @@ const RightComponent = props => {
                   max: 20,
                   step: 1,
                   formValueChange: plotParamChange,
-                  placeholder: "取值范围[0-20]，默认值1"
+                  placeholder: "取值范围[0-20]，默认值1",
                 }}
               />
               <ChartCheckBoxPlot
@@ -359,15 +361,15 @@ const RightComponent = props => {
                     {
                       name: "guideLine",
                       check_name: "显示参考线",
-                      checked: plot_param.guideLine
+                      checked: plot_param.guideLine,
                     },
                     {
                       name: "gridLine",
                       check_name: "显示网格线",
-                      checked: plot_param.gridLine
-                    }
+                      checked: plot_param.gridLine,
+                    },
                   ],
-                  formValueChange: plotParamChange
+                  formValueChange: plotParamChange,
                 }}
               />
             </PanelList>
@@ -384,36 +386,36 @@ const RightComponent = props => {
                 sliderMax={4}
                 labelName="线条粗细"
                 sliderValue={plot_param.strokeWidth}
-                sliderChange={value => {
+                sliderChange={(value) => {
                   plotParamChange(value, "strokeWidth");
                 }}
                 inputValue={plot_param.strokeWidth}
-                inputChange={e =>
+                inputChange={(e) =>
                   plotParamChange(e.target.value, "strokeWidth")
                 }
                 radioStyle={{
-                  display: "none"
+                  display: "none",
                 }}
                 iconStyle={{
-                  display: "none"
+                  display: "none",
                 }}
                 nodeSizeStyle={{
                   marginTop: 25,
-                  paddingLeft: 0
+                  paddingLeft: 0,
                 }}
                 nodeSizeWrap={{
-                  marginTop: -7
+                  marginTop: -7,
                 }}
                 labelNameStyle={{
                   marginRight: 7,
-                  marginTop: -6
+                  marginTop: -6,
                 }}
                 inputStyle={{ width: 62 }}
                 sliderStyle={{
-                  width: 230
+                  width: 230,
                 }}
                 inputWrapStyle={{
-                  width: 230
+                  width: 230,
                 }}
               />
               <ChartSelectPlot
@@ -422,7 +424,7 @@ const RightComponent = props => {
                   name: "line_style",
                   element_name: "线条样式",
                   selectArr: lineShapeArr,
-                  formValueChange: plotParamChange
+                  formValueChange: plotParamChange,
                 }}
               />
             </PanelList>
@@ -437,7 +439,7 @@ const RightComponent = props => {
                 style={{
                   marginTop: "20px",
                   color: "#333333",
-                  fontWeight: "bold"
+                  fontWeight: "bold",
                 }}
               >
                 标题设置
@@ -447,7 +449,7 @@ const RightComponent = props => {
                   param: plot_param,
                   element_name: "标题",
                   name: "main_title",
-                  formValueChange: plotParamChange
+                  formValueChange: plotParamChange,
                 }}
               />
               <ChartSelectPlot
@@ -457,7 +459,7 @@ const RightComponent = props => {
                   formValueChange: plotParamChange,
                   selectArr: font_list,
                   element_name: "字体",
-                  style: { paddingTop: 0 }
+                  style: { paddingTop: 0 },
                 }}
               />
               <ChartSelectPlot
@@ -466,14 +468,14 @@ const RightComponent = props => {
                   name: "main_title_size",
                   formValueChange: plotParamChange,
                   selectArr: correlation_arr,
-                  element_name: "字号"
+                  element_name: "字号",
                 }}
               />
               <ColorColpickComponent
                 {...{
                   classType: "main_title_color",
                   colpick_color: plot_param.main_title_color,
-                  isChart: true
+                  isChart: true,
                 }}
               />
             </PanelList>
@@ -488,7 +490,7 @@ const RightComponent = props => {
                 style={{
                   marginTop: "20px",
                   color: "#333333",
-                  fontWeight: "bold"
+                  fontWeight: "bold",
                 }}
               >
                 标题设置
@@ -498,7 +500,7 @@ const RightComponent = props => {
                   param: plot_param,
                   element_name: "标题",
                   name: "x_title",
-                  formValueChange: plotParamChange
+                  formValueChange: plotParamChange,
                 }}
               />
               <ChartSelectPlot
@@ -508,7 +510,7 @@ const RightComponent = props => {
                   formValueChange: plotParamChange,
                   selectArr: font_list,
                   element_name: "字体",
-                  style: { paddingTop: 0 }
+                  style: { paddingTop: 0 },
                 }}
               />
               <ChartSelectPlot
@@ -517,21 +519,21 @@ const RightComponent = props => {
                   name: "x_title_size",
                   formValueChange: plotParamChange,
                   selectArr: correlation_arr,
-                  element_name: "字号"
+                  element_name: "字号",
                 }}
               />
               <ColorColpickComponent
                 {...{
                   classType: "x_title_color",
                   colpick_color: plot_param.x_title_color,
-                  isChart: true
+                  isChart: true,
                 }}
               />
               <div
                 style={{
                   marginTop: "20px",
                   color: "#333333",
-                  fontWeight: "bold"
+                  fontWeight: "bold",
                 }}
               >
                 标签设置
@@ -542,14 +544,14 @@ const RightComponent = props => {
                   name: "x_text_size",
                   formValueChange: plotParamChange,
                   selectArr: correlation_arr,
-                  element_name: "字号"
+                  element_name: "字号",
                 }}
               />
               <ColorColpickComponent
                 {...{
                   classType: "x_text_color",
                   colpick_color: plot_param.x_text_color,
-                  isChart: true
+                  isChart: true,
                 }}
               />
             </PanelList>
@@ -564,7 +566,7 @@ const RightComponent = props => {
                 style={{
                   marginTop: "20px",
                   color: "#333333",
-                  fontWeight: "bold"
+                  fontWeight: "bold",
                 }}
               >
                 标题设置
@@ -574,7 +576,7 @@ const RightComponent = props => {
                   param: plot_param,
                   element_name: "标题",
                   name: "y_title",
-                  formValueChange: plotParamChange
+                  formValueChange: plotParamChange,
                 }}
               />
               <ChartSelectPlot
@@ -584,7 +586,7 @@ const RightComponent = props => {
                   formValueChange: plotParamChange,
                   selectArr: font_list,
                   element_name: "字体",
-                  style: { paddingTop: 0 }
+                  style: { paddingTop: 0 },
                 }}
               />
               <ChartSelectPlot
@@ -593,21 +595,21 @@ const RightComponent = props => {
                   name: "y_title_size",
                   formValueChange: plotParamChange,
                   selectArr: correlation_arr,
-                  element_name: "字号"
+                  element_name: "字号",
                 }}
               />
               <ColorColpickComponent
                 {...{
                   classType: "y_title_color",
                   colpick_color: plot_param.y_title_color,
-                  isChart: true
+                  isChart: true,
                 }}
               />
               <div
                 style={{
                   marginTop: "20px",
                   color: "#333333",
-                  fontWeight: "bold"
+                  fontWeight: "bold",
                 }}
               >
                 标签设置
@@ -618,14 +620,14 @@ const RightComponent = props => {
                   name: "y_text_size",
                   formValueChange: plotParamChange,
                   selectArr: correlation_arr,
-                  element_name: "字号"
+                  element_name: "字号",
                 }}
               />
               <ColorColpickComponent
                 {...{
                   classType: "y_text_color",
                   colpick_color: plot_param.y_text_color,
-                  isChart: true
+                  isChart: true,
                 }}
               />
             </PanelList>
@@ -688,13 +690,13 @@ class InterROCPlot extends Component {
         y_title_color: "#000000",
         y_text_font: "Arial",
         y_text_size: 12,
-        y_text_color: "#000000"
-      }
+        y_text_color: "#000000",
+      },
     };
   }
 
   // 下载
-  downloadButton = type => {
+  downloadButton = (type) => {
     const svg = document.querySelector("#interROCPlot-svg");
     const { width, height } = svg.getBoundingClientRect();
     const xml = new XMLSerializer().serializeToString(svg);
@@ -706,9 +708,9 @@ class InterROCPlot extends Component {
       source: xml,
       prefix: "折线图",
       type: type,
-      size: [width, height]
+      size: [width, height],
     })
-      .then(res => {
+      .then((res) => {
         if (res.data.errMsg === "ok") {
           window.location.href = window.location.origin + res.data.file_url;
         } else {
@@ -730,22 +732,22 @@ class InterROCPlot extends Component {
   };
 
   // get接口调用
-  getFetchData = id => {
+  getFetchData = (id) => {
     const url = !id
       ? `${cloudApi.InterROCPlot}`
       : `${cloudApi.InterROCPlot}/${id}`;
     handleFetchGet(url)
-      .then(res => {
+      .then((res) => {
         if (res.data.code === 2000) {
           const { data_file, plot_data, param_data, project_id } = res.data;
           const { plot_param } = this.state;
           const table = dataReorganization(data_file.show_data);
-          const types = [...new Set(plot_data.plots.map(item => item.type))];
+          const types = [...new Set(plot_data.plots.map((item) => item.type))];
           const category_color = types.map((item, index) => {
             return {
               name: item.split(" ")[0],
               selected: !index,
-              color: plot_param.color_list[index]
+              color: plot_param.color_list[index],
             };
           });
 
@@ -760,13 +762,13 @@ class InterROCPlot extends Component {
               plot_param: param_data
                 ? {
                     ...plot_param,
-                    ...param_data
+                    ...param_data,
                   }
                 : {
                     ...plot_param,
                     chartData: plot_data.plots,
-                    category_color: category_color
-                  }
+                    category_color: category_color,
+                  },
             },
             () => {
               this.setState(
@@ -774,7 +776,7 @@ class InterROCPlot extends Component {
                   tab: isExample ? 0 : 1,
                   panelState: isExample,
                   chartOpen: !isExample,
-                  submitState: isExample ? 0 : 1
+                  submitState: isExample ? 0 : 1,
                 },
                 () => {
                   if (isExample) {
@@ -787,24 +789,24 @@ class InterROCPlot extends Component {
           );
         }
       })
-      .catch(err => {});
+      .catch((err) => {});
   };
 
   getCurrentSize = () => {
     const width = d3.select("#chartBox").style("width");
     const height = d3.select("#chartBox").style("height");
     this.setState({
-      width: `${parseInt(width) - 10}px`,
-      height: `${parseInt(height) * 0.8}px`
+      width: `${parseInt(width) * 0.97}px`,
+      height: `${parseInt(height) * 0.8}px`,
     });
   };
 
-  projectCallBack = value => {
+  projectCallBack = (value) => {
     const id = typeof value === "boolean" ? "" : value;
     removeItem("InterROCPlot");
     this.setState(
       {
-        project_id: id
+        project_id: id,
       },
       () => {
         if (value) {
@@ -840,7 +842,10 @@ class InterROCPlot extends Component {
     return (
       <div className="plot">
         <div className="plot-content">
-          <div className="plot-content-item1" id="chartBox">
+          <div
+            className="plot-content-item1"
+            id="chartBox"
+          >
             {/* 绘图标题  */}
             <CloudTitleComponent
               helpBool={true}
@@ -851,7 +856,7 @@ class InterROCPlot extends Component {
             <ProjectSelectComponent
               {...{
                 project_id: this.state.project_id,
-                projectCallBack: this.projectCallBack
+                projectCallBack: this.projectCallBack,
               }}
             />
             {/* 绘图组件 */}
@@ -866,7 +871,6 @@ class InterROCPlot extends Component {
             state={this.state}
             args={this.props.args}
             updateState={this.updateState}
-            getFetchData={this.getFetchData}
           />
         </div>
       </div>
