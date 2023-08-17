@@ -205,10 +205,9 @@ const RightComponent = (props) => {
     handleFetchPut(cloudApi.InterROCPlot, {
       plot_param: param,
       project_id: state.project_id,
-    })
-      // .then(({ data }) => {
-      // })
-      .catch((err) => {});
+    }).catch((err) => {
+      console.log(err);
+    });
   };
 
   const plotParamChange = (value, key) => {
@@ -228,6 +227,7 @@ const RightComponent = (props) => {
       },
       (data) => {
         stateRef.current = data;
+        setItem("InterROCPlot", { cacheState: data });
         setResetColor(true);
       }
     );
@@ -789,7 +789,9 @@ class InterROCPlot extends Component {
           );
         }
       })
-      .catch((err) => {});
+      .catch((err) => {
+        console.log(err);
+      });
   };
 
   getCurrentSize = () => {

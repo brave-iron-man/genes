@@ -299,23 +299,14 @@ const RocChart = (props) => {
 
   useEffect(() => {
     setTimeout(() => {
-      const ynode = d3.select(".yAxisGroup").node();
       const lengedNode = d3.select(".legendGroup").node();
-      if (ynode) {
-        const left = ynode.getBoundingClientRect().width - innerWidth;
-        if (left > 0) {
-          margin.left = left + 50;
-          setMargin({ ...margin });
-        }
-      }
-
       if (lengedNode) {
         const lengWidth = lengedNode.getBoundingClientRect().width;
         if (lengWidth > 0) {
           setMargin({ ...margin, right: lengWidth + 80 });
         }
       }
-    }, 100);
+    }, 50);
   }, [width_rate, project_id]);
 
   return (
