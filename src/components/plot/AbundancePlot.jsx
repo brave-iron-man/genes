@@ -1,5 +1,4 @@
 import React, { Component } from "react";
-import { saveAs } from "file-saver";
 import { Input, Select, Checkbox, Radio, message } from "antd";
 import {
   columnsData,
@@ -217,17 +216,8 @@ export default class Abundance extends Component {
       fileIndex: index,
       downloadState: false
     });
-    if (index !== 4) {
-      // 保存
-      saveAs(
-        urlPrefix(this.state.project_path) + downloadArr[index].suffix,
-        downloadArr[index].name,
-        downloadArr[index].type
-      );
-    } else {
-      // 打印
-      $(".plot-content-img-download").printArea();
-    }
+    window.location.href =
+      urlPrefix(this.state.project_path) + downloadArr[index].suffix;
   };
   //示例文件
   sampleFn = () => {

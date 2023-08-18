@@ -8,11 +8,9 @@ export default class UpdateSuccess extends Component {
       uCount: 5,
       uTimer: null
     };
-    this.goLogin = this.goLogin.bind(this);
   }
   componentDidMount() {
     clearInterval(this.state.uTimer);
-    // 5秒后跳转
     this.state.uTimer = setInterval(() => {
       if (this.state.uCount == 1) {
         this.goLogin();
@@ -25,17 +23,16 @@ export default class UpdateSuccess extends Component {
     }, 1000);
   }
   componentWillUnmount() {
-    //离开时清除定时器
     clearInterval(this.state.uTimer);
   }
-  goLogin() {
+  goLogin = () => {
     history.push({
       pathname: "/login",
       state: {
         login: "login"
       }
     });
-  }
+  };
   render() {
     return (
       <div className="update-box">

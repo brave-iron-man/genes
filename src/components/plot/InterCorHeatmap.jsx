@@ -97,6 +97,7 @@ const RightComponent = (props) => {
     setTableParam,
     args,
     projectId,
+    setProjectId,
   } = props;
   const [tab, setTab] = useState(0);
   const [activeKey, setActiveKey] = useState([]);
@@ -114,6 +115,7 @@ const RightComponent = (props) => {
   const [modalVisible, setModalVisible] = useState(false);
   const [resetColor, setResetColor] = useState(true);
   const [old_obj1, setOld_obj1] = useState({});
+  const [disabled, setDisabled] = useState(true);
   // tab切换
   const tabFnChange = (index) => {
     setTab(index);
@@ -141,7 +143,7 @@ const RightComponent = (props) => {
     if (key === "chart_color") {
       setTimeout(() => {
         setResetColor(true);
-      }, 100);
+      }, 500);
     }
 
     if (projectId) {
@@ -173,11 +175,8 @@ const RightComponent = (props) => {
   const updateImg = (param) => {
     handleFetchPut(cloudApi.InterCorHeatmap, param)
       // .then(({ data }) => {
-      //   console.log("put", data);
       // })
-      .catch((err) => {
-        console.log(err);
-      });
+      .catch((err) => {});
   };
 
   // 上传文件回调
@@ -185,6 +184,7 @@ const RightComponent = (props) => {
     let number = index >= 1 ? index + 1 : "";
     if (type === obj) {
       getFetchData();
+      setProjectId("");
     } else {
       setFetchData({
         ...fetchData,
@@ -193,12 +193,11 @@ const RightComponent = (props) => {
         [`columns${number}`]: obj.columns,
         [`plot_file_path${number}`]: obj.file_save_path,
       });
+      setDisabled(false);
     }
-    if (!projectId) {
-      setLoadingData({
-        submitState: 0,
-      });
-    }
+    setLoadingData({
+      submitState: 0,
+    });
   };
 
   // 提交绘图
@@ -267,7 +266,6 @@ const RightComponent = (props) => {
 
   // 颜色确定
   const handleOk = (colorValue) => {
-    console.log(colorValue);
     const list = colorValue.category_color.map((item) => item.color);
     const param = {
       plot_param: {
@@ -319,6 +317,7 @@ const RightComponent = (props) => {
       });
       setChartOpen(true);
       setPanelState(false);
+      setDisabled(true);
     } else {
       setLoadingData({
         submitState: 0,
@@ -326,6 +325,7 @@ const RightComponent = (props) => {
       setChartOpen(false);
       setPanelState(true);
       setTab(0);
+      setDisabled(false);
     }
     setActiveKey([]);
     setResetColor(true);
@@ -373,7 +373,7 @@ const RightComponent = (props) => {
             titleStyle: {
               fontSize: "14px",
             },
-            disabled: !projectId ? false : true,
+            disabled: disabled,
             param: tableParam,
             name: "cor_method",
             formValueChange: tableParamChange,
@@ -391,7 +391,7 @@ const RightComponent = (props) => {
             titleStyle: {
               fontSize: "14px",
             },
-            disabled: !projectId ? false : true,
+            disabled: disabled,
             param: tableParam,
             name: "p_m",
             formValueChange: tableParamChange,
@@ -409,7 +409,7 @@ const RightComponent = (props) => {
             titleStyle: {
               fontSize: "14px",
             },
-            disabled: !projectId ? false : true,
+            disabled: disabled,
             name: "r_m",
             param: tableParam,
             element_name: "R值筛选",
@@ -430,7 +430,7 @@ const RightComponent = (props) => {
             titleStyle: {
               fontSize: "14px",
             },
-            disabled: !projectId ? false : true,
+            disabled: disabled,
             name: "num_taxa",
             param: tableParam,
             element_name: "物种数目",
@@ -446,7 +446,7 @@ const RightComponent = (props) => {
             titleStyle: {
               fontSize: "14px",
             },
-            disabled: !projectId ? false : true,
+            disabled: disabled,
             param: tableParam,
             name: "rm_sp",
             element_name: "未鉴定物种",
@@ -705,6 +705,25 @@ const RightComponent = (props) => {
                   isChart: true,
                 }}
               />
+              <ChartRadioComponent
+                {...{
+                  element_name: "是否斜体",
+                  name: "x_text_italic",
+                  param: chartParam,
+                  radioArr: [
+                    {
+                      name: "是",
+                      value: true,
+                    },
+                    {
+                      name: "否",
+                      value: false,
+                    },
+                  ],
+                  value: chartParam.x_text_italic,
+                  formValueChange: chartParamChange,
+                }}
+              />
             </PanelList>
           )}
           {PanelContainer(
@@ -781,6 +800,25 @@ const RightComponent = (props) => {
                   isChart: true,
                 }}
               />
+              <ChartRadioComponent
+                {...{
+                  element_name: "是否斜体",
+                  name: "y_text_italic",
+                  param: chartParam,
+                  radioArr: [
+                    {
+                      name: "是",
+                      value: true,
+                    },
+                    {
+                      name: "否",
+                      value: false,
+                    },
+                  ],
+                  value: chartParam.y_text_italic,
+                  formValueChange: chartParamChange,
+                }}
+              />
             </PanelList>
           )}
           {PanelContainer(
@@ -854,6 +892,7 @@ const init_param = {
   x_text_size: 12,
   // 字体
   x_text_font: "Arial",
+  x_text_italic: false,
   // y轴标题
   y_title: "",
   // y轴标题颜色
@@ -868,6 +907,7 @@ const init_param = {
   y_text_size: 12,
   // 字体
   y_text_font: "Arial",
+  y_text_italic: false,
   legend_font: "Arial",
   legend_size: 12,
 };
@@ -934,7 +974,7 @@ const InterCorHeatmap = (props) => {
     }
     handleFetchPostJson("transformer/svg", {
       source: xml,
-      prefix: "热图",
+      prefix: "交互关联热图",
       type: type,
       size: [width, height],
     })
@@ -958,7 +998,6 @@ const InterCorHeatmap = (props) => {
     handleFetchGet(url)
       .then((res) => {
         if (res.data.code === 2000) {
-          console.log("get", res.data);
           const { data_file, factor_file, plot_data, param_data, project_id } =
             res.data;
           const table = dataReorganization(data_file.show_data);
@@ -1013,9 +1052,7 @@ const InterCorHeatmap = (props) => {
           });
         }
       })
-      .catch((err) => {
-        console.log(err);
-      });
+      .catch((err) => {});
   };
 
   // 尺寸变化
@@ -1089,6 +1126,7 @@ const InterCorHeatmap = (props) => {
           setTableParam={setTableParam}
           getFetchData={getFetchData}
           projectId={projectId}
+          setProjectId={setProjectId}
         />
       </div>
     </div>

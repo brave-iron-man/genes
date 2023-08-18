@@ -744,28 +744,45 @@ class EditableTable extends React.Component {
       selectedRowKeys: this.state[perPub[this.state.tab]]
     };
 
+    const {
+      createUpload,
+      upload,
+      uploadPath,
+      tab,
+      homeDir,
+      preview,
+      previewPath,
+      perEditKey,
+      perBreadcrumb,
+      perLoading,
+      personData,
+      admin,
+      pubEditKey,
+      pubBreadcrumb,
+      pubLoading,
+      publicData
+    } = this.state;
+
     return (
       <div className="project-data item-wrap-common">
         {/* 上传文件组件 */}
-        {this.state.createUpload ? (
+        {createUpload ? (
           <UploadFile
             upload={{
               person: this.personData,
               public: this.publicData,
               getFIleInfo: this.getFileinfo,
               close: this.closeUpload,
-              upload: this.state.upload,
-              uploadPath: this.state.uploadPath,
-              tab: this.state.tab,
-              homeDir: this.state.homeDir
+              upload: upload,
+              uploadPath: uploadPath,
+              tab: tab,
+              homeDir: homeDir
             }}
           />
         ) : null}
         {/* 文件预览组件 */}
-        {this.state.preview ? (
-          <PreviewInfo
-            preview={{ path: this.state.previewPath, close: this.close }}
-          />
+        {preview ? (
+          <PreviewInfo preview={{ path: previewPath, close: this.close }} />
         ) : null}
         <div className="top">
           <div className="title">
@@ -779,19 +796,19 @@ class EditableTable extends React.Component {
           <div className="tab">
             <div
               onClick={() => this.tabFn(0)}
-              className={`tab-item1${!this.state.tab ? " active" : ""}`}
+              className={`tab-item1${!tab ? " active" : ""}`}
             >
               个人数据
             </div>
             <div
               onClick={() => this.tabFn(1)}
-              className={`${this.state.tab ? " active" : ""}`}
+              className={`${tab ? " active" : ""}`}
             >
               公共数据
             </div>
           </div>
           {/* 个人数据 */}
-          <div className={`personal${!this.state.tab ? " show" : " hide"}`}>
+          <div className={`personal${!tab ? " show" : " hide"}`}>
             <div className="personal-tool">
               <ul className="personal-tool-btn">
                 <li
@@ -810,17 +827,13 @@ class EditableTable extends React.Component {
                 </li>
                 <li
                   className={`personal-tool-btn-item3${
-                    this.state.perEditKey.length
-                      ? " personal-active-border"
-                      : ""
+                    perEditKey.length ? " personal-active-border" : ""
                   }`}
                   onClick={this.download}
                 >
                   <div
                     className={`personal-download${
-                      this.state.perEditKey.length
-                        ? " personal-download-active"
-                        : ""
+                      perEditKey.length ? " personal-download-active" : ""
                     }`}
                   ></div>
                   <span>下载</span>
@@ -832,20 +845,16 @@ class EditableTable extends React.Component {
                     okText="确定"
                     cancelText="取消"
                     onConfirm={this.multipleDelete}
-                    disabled={this.state.perEditKey.length ? false : true}
+                    disabled={perEditKey.length ? false : true}
                   >
                     <div
                       className={`personal-tool-btn-pop${
-                        this.state.perEditKey.length
-                          ? " personal-active-border"
-                          : ""
+                        perEditKey.length ? " personal-active-border" : ""
                       }`}
                     >
                       <div
                         className={`personal-delete${
-                          this.state.perEditKey.length
-                            ? " personal-delete-active"
-                            : ""
+                          perEditKey.length ? " personal-delete-active" : ""
                         }`}
                       ></div>
                       <span>删除</span>
@@ -854,32 +863,24 @@ class EditableTable extends React.Component {
                 </li>
                 <li
                   className={`personal-tool-btn-item5${
-                    false && this.state.perEditKey.length
-                      ? " personal-active-border"
-                      : ""
+                    false && perEditKey.length ? " personal-active-border" : ""
                   }`}
                 >
                   <div
                     className={`personal-copy${
-                      false && this.state.perEditKey.length
-                        ? " personal-copy-active"
-                        : ""
+                      false && perEditKey.length ? " personal-copy-active" : ""
                     }`}
                   ></div>
                   <span>复制到</span>
                 </li>
                 <li
                   className={`personal-tool-btn-item6${
-                    false && this.state.perEditKey.length
-                      ? " personal-active-border"
-                      : ""
+                    false && perEditKey.length ? " personal-active-border" : ""
                   }`}
                 >
                   <div
                     className={`personal-move${
-                      false && this.state.perEditKey.length
-                        ? " personal-move-active"
-                        : ""
+                      false && perEditKey.length ? " personal-move-active" : ""
                     }`}
                   ></div>
                   <span>移动到</span>
@@ -895,13 +896,13 @@ class EditableTable extends React.Component {
             {/* Breadcrumb面包屑 */}
             <div className="breadcrumb">
               <Breadcrumb separator=">">
-                {this.state.perBreadcrumb.map((item, index) => (
+                {perBreadcrumb.map((item, index) => (
                   <Breadcrumb.Item
                     key={item}
                     onClick={() => this.breadcrumbFn("personData", index)}
                     className={`${
-                      this.state.perBreadcrumb.length == 1 ||
-                      this.state.perBreadcrumb.length - 1 == index
+                      perBreadcrumb.length == 1 ||
+                      perBreadcrumb.length - 1 == index
                         ? ""
                         : "breadcrumb-hover"
                     }`}
@@ -915,10 +916,10 @@ class EditableTable extends React.Component {
             <div>
               <EditableContext.Provider value={this.props.form}>
                 <Table
-                  loading={this.state.perLoading}
+                  loading={perLoading}
                   components={components}
                   rowSelection={rowSelection}
-                  dataSource={this.state.personData}
+                  dataSource={personData}
                   columns={columns}
                   pagination={false}
                   onChange={this.tableSorterFn}
@@ -927,13 +928,13 @@ class EditableTable extends React.Component {
             </div>
           </div>
           {/* 公共数据 */}
-          <div className={`personal${this.state.tab ? " show" : " hide"}`}>
+          <div className={`personal${tab ? " show" : " hide"}`}>
             <div className="personal-tool">
               <ul className="personal-tool-btn">
                 <li
                   onClick={this.showUpload}
                   className={`personal-tool-btn-item1${
-                    this.state.admin ? " personal-active-bg" : ""
+                    admin ? " personal-active-bg" : ""
                   }`}
                 >
                   <div className="personal-upload"></div>
@@ -941,30 +942,26 @@ class EditableTable extends React.Component {
                 </li>
                 <li
                   className={`personal-tool-btn-item2${
-                    this.state.admin ? " personal-active-border" : ""
+                    admin ? " personal-active-border" : ""
                   }`}
                   onClick={this.add}
                 >
                   <div
                     className={`personal-folder${
-                      this.state.admin ? " personal-folder-active" : ""
+                      admin ? " personal-folder-active" : ""
                     }`}
                   ></div>
                   <span>新建文件夹</span>
                 </li>
                 <li
                   className={`personal-tool-btn-item3${
-                    this.state.pubEditKey.length
-                      ? " personal-active-border"
-                      : ""
+                    pubEditKey.length ? " personal-active-border" : ""
                   }`}
                   onClick={this.download}
                 >
                   <div
                     className={`personal-download${
-                      this.state.pubEditKey.length
-                        ? " personal-download-active"
-                        : ""
+                      pubEditKey.length ? " personal-download-active" : ""
                     }`}
                   ></div>
                   <span>下载</span>
@@ -976,22 +973,18 @@ class EditableTable extends React.Component {
                     okText="是"
                     cancelText="否"
                     onConfirm={this.multipleDelete}
-                    disabled={
-                      this.state.pubEditKey.length && this.state.admin
-                        ? false
-                        : true
-                    }
+                    disabled={pubEditKey.length && admin ? false : true}
                   >
                     <div
                       className={`personal-tool-btn-pop${
-                        this.state.pubEditKey.length && this.state.admin
+                        pubEditKey.length && admin
                           ? " personal-active-border"
                           : ""
                       }`}
                     >
                       <div
                         className={`personal-delete${
-                          this.state.pubEditKey.length && this.state.admin
+                          pubEditKey.length && admin
                             ? " personal-delete-active"
                             : ""
                         }`}
@@ -1002,32 +995,24 @@ class EditableTable extends React.Component {
                 </li>
                 <li
                   className={`personal-tool-btn-item5${
-                    this.state.pubEditKey.length && this.state.admin
-                      ? " personal-active-border"
-                      : ""
+                    pubEditKey.length && admin ? " personal-active-border" : ""
                   }`}
                 >
                   <div
                     className={`personal-copy${
-                      this.state.pubEditKey.length && this.state.admin
-                        ? " personal-copy-active"
-                        : ""
+                      pubEditKey.length && admin ? " personal-copy-active" : ""
                     }`}
                   ></div>
                   <span>复制到</span>
                 </li>
                 <li
                   className={`personal-tool-btn-item6${
-                    this.state.pubEditKey.length && this.state.admin
-                      ? " personal-active-border"
-                      : ""
+                    pubEditKey.length && admin ? " personal-active-border" : ""
                   }`}
                 >
                   <div
                     className={`personal-move${
-                      this.state.pubEditKey.length && this.state.admin
-                        ? " personal-move-active"
-                        : ""
+                      pubEditKey.length && admin ? " personal-move-active" : ""
                     }`}
                   ></div>
                   <span>移动到</span>
@@ -1043,13 +1028,13 @@ class EditableTable extends React.Component {
             {/* Breadcrumb面包屑 */}
             <div className="breadcrumb">
               <Breadcrumb separator=">">
-                {this.state.pubBreadcrumb.map((item, index) => (
+                {pubBreadcrumb.map((item, index) => (
                   <Breadcrumb.Item
                     key={item}
                     onClick={() => this.breadcrumbFn("publicData", index)}
                     className={`${
-                      this.state.pubBreadcrumb.length == 1 ||
-                      this.state.pubBreadcrumb.length - 1 == index
+                      pubBreadcrumb.length == 1 ||
+                      pubBreadcrumb.length - 1 == index
                         ? ""
                         : "breadcrumb-hover"
                     }`}
@@ -1063,10 +1048,10 @@ class EditableTable extends React.Component {
             <div>
               <EditableContext.Provider value={this.props.form}>
                 <Table
-                  loading={this.state.pubLoading}
+                  loading={pubLoading}
                   components={components}
                   rowSelection={rowSelection}
-                  dataSource={this.state.publicData}
+                  dataSource={publicData}
                   columns={[
                     ...columns.filter(item => item.dataIndex !== "user")
                   ]}
@@ -1082,7 +1067,7 @@ class EditableTable extends React.Component {
   }
 }
 const EditableFormTable = Form.create()(EditableTable);
-export default class ProjectData extends Component {
+class ProjectData extends Component {
   componentDidMount() {
     $(".backend-container")
       .find(".backend-center div")
@@ -1097,3 +1082,5 @@ export default class ProjectData extends Component {
     );
   }
 }
+
+export default ProjectData;

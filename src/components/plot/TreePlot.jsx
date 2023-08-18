@@ -1,5 +1,4 @@
 import React, { Component } from "react";
-import { saveAs } from "file-saver";
 import { Input, Icon, Select, message } from "antd";
 import {
   columnsData,
@@ -212,16 +211,8 @@ export default class Treeplot extends Component {
       fileIndex: index,
       downloadState: false
     });
-    if (index !== 4) {
-      saveAs(
-        urlPrefix(this.state.project_path) +
-          this.state.downloadArr[index].suffix,
-        this.state.downloadArr[index].name,
-        this.state.downloadArr[index].type
-      );
-    } else {
-      $(".plot-content-img-download").printArea();
-    }
+    window.location.href =
+      urlPrefix(this.state.project_path) + this.state.downloadArr[index].suffix;
   };
 
   //示例文件

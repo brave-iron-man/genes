@@ -111,7 +111,7 @@ export default class UploadVideo extends Component {
             tagsArr[index].checked = true;
           }
         });
-        let fIndex = tagsArr.findIndex((item, index) => item.value === val);
+        let fIndex = tagsArr.findIndex(item => item.value === val);
         if (fIndex === -1) {
           tagsArr.push({
             checked: true,
@@ -320,7 +320,7 @@ export default class UploadVideo extends Component {
   // 处理输入标签值
   processValue = value => {
     let { inputErr, tagsArr } = this.state;
-    let index = tagsArr.findIndex((item, index) => item.value === value);
+    let index = tagsArr.findIndex(item => item.value === value);
     if (index !== -1) {
       inputErr = "标签名不能相同";
     } else if (tagRe.test(value) && value.length < 2) {
@@ -455,64 +455,58 @@ export default class UploadVideo extends Component {
   tagList = () => {
     let { tagsArr } = this.state;
     const { state } = this.props.location;
-    handleFetchGet(api.tag_list)
-      .then(res => {
-        if (res.data.code === 2000) {
-          res.data.tag_list.forEach((item, index) => {
-            let findeIn = tagsArr.findIndex((val, i) => val.value === item);
-            if (findeIn === -1) {
-              tagsArr.push({
-                value: item,
-                disabled: true,
-                checked: false
-              });
-            }
-          });
-          if (state && state.type !== "new") {
-            tagsArr.forEach((item, index) => {
-              state.video_tag.forEach((val, i) => {
-                if (item.value === val) {
-                  tagsArr[index].checked = true;
-                }
-              });
+    handleFetchGet(api.tag_list).then(res => {
+      if (res.data.code === 2000) {
+        res.data.tag_list.forEach(item => {
+          let findeIn = tagsArr.findIndex(val => val.value === item);
+          if (findeIn === -1) {
+            tagsArr.push({
+              value: item,
+              disabled: true,
+              checked: false
             });
           }
-          this.setState({
-            tagsArr
+        });
+        if (state && state.type !== "new") {
+          tagsArr.forEach((item, index) => {
+            state.video_tag.forEach(val => {
+              if (item.value === val) {
+                tagsArr[index].checked = true;
+              }
+            });
           });
         }
-      })
-      .catch(err => {});
+        this.setState({
+          tagsArr
+        });
+      }
+    });
   };
   // 添加标签接口
   addTagFn = value => {
     handleFetchPostJson(api.add_tag, {
       tag_name: value
-    })
-      .then(res => {
-        if (res.data.code === 2000) {
-          this.tagList();
-        } else {
-          message.error("添加失败！");
-        }
-      })
-      .catch(err => {});
+    }).then(res => {
+      if (res.data.code === 2000) {
+        this.tagList();
+      } else {
+        message.error("添加失败！");
+      }
+    });
   };
 
   // 默认封面
   defaultSurface = () => {
     const { state } = this.props.location;
-    handleFetchGet(`${api.default_surface}?type=video`)
-      .then(res => {
-        if (res.data.code === 2000) {
-          this.setState({
-            coverArr: [res.data.default1, res.data.default2, res.data.default3],
-            coverValue:
-              state && state.type !== "new" ? state.surface : res.data.default1
-          });
-        }
-      })
-      .catch(err => {});
+    handleFetchGet(`${api.default_surface}?type=video`).then(res => {
+      if (res.data.code === 2000) {
+        this.setState({
+          coverArr: [res.data.default1, res.data.default2, res.data.default3],
+          coverValue:
+            state && state.type !== "new" ? state.surface : res.data.default1
+        });
+      }
+    });
   };
 
   // 立即上传
@@ -537,7 +531,7 @@ export default class UploadVideo extends Component {
       videoId
     } = this.state;
     const { state } = this.props.location;
-    let arr = tagsArr.filter((item, index) => item.checked === true);
+    let arr = tagsArr.filter(item => item.checked === true);
     if (!start) {
       return;
     } else if (!nameValue || nameErr) {
@@ -816,7 +810,7 @@ export default class UploadVideo extends Component {
                   className="uvwctc-second-select"
                   placeholder="请选择"
                 >
-                  {subTitleArr.map((item, index) => (
+                  {subTitleArr.map(item => (
                     <Option value={item} key={item}>
                       {item}
                     </Option>

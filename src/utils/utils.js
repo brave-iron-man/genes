@@ -31,9 +31,6 @@ export const userRe = /^[_\w\u4e00-\u9fa5]+$/i;
 //中文
 export const chineseRe = /[\u4e00-\u9fa5]/;
 
-//非纯数字
-export const notNumRe = /\D+/g;
-
 export const noNumRe = /\D+/;
 
 //纯数字
@@ -60,9 +57,6 @@ export const emailRe =
 // 判断是否有多个空格
 export const isEmpty = /\s+/;
 
-// 邮箱输入字符
-export const emailInputRe = /^[a-zA-Z0-9_@\-\.]*$/;
-
 // 文件夹名
 export const folder = /^[a-zA-Z0-9-_\u4e00-\u9fa5\.]+$/;
 
@@ -71,7 +65,7 @@ export const forbidFile =
   /\.(php|php3|php5|phtml|asp|aspx|ascx|jsp|cfm|cfc|pl|bat|exe|dll|cgi|reg)$/i;
 
 //保留两位小数
-export const keepTwoDec = (dot) => {
+export const keepTwoDec = dot => {
   dot = dot.toString();
   if (dot.indexOf(".") !== -1) {
     let arr = [];
@@ -87,7 +81,7 @@ export const keepTwoDec = (dot) => {
 };
 
 //替换手机号中间五位
-export const reReplace = (str) => {
+export const reReplace = str => {
   if (!str) return;
   if (typeof str != "string") {
     str = str.toString();
@@ -95,17 +89,8 @@ export const reReplace = (str) => {
   return str.replace(/(\d{3})(\d{5})(\d{3})/, "$1*****$3");
 };
 
-//替换反斜杠"/"
-export const backslash = (str) => {
-  if (!str) return;
-  if (typeof str != "string") {
-    str = str.toString();
-  }
-  return str.replace(/\//, "");
-};
-
 // 截取文件链接后缀前的内容
-export const urlPrefix = (str) => {
+export const urlPrefix = str => {
   if (!str) return;
   if (typeof str != "string") {
     str = str.toString();
@@ -113,20 +98,8 @@ export const urlPrefix = (str) => {
   return str.substr(0, str.lastIndexOf("."));
 };
 
-//去掉协议域名及端口号
-export const urlPathname = (origin, url) => {
-  // origin：去掉的内容，url：链接
-  if (!origin || !url) return;
-  if (typeof origin != "string") {
-    origin = origin.toString();
-  } else if (typeof url != "string") {
-    url = url.toString();
-  }
-  return url.substr(origin.length);
-};
-
 //去掉#
-export const colorPrefix = (str) => {
+export const colorPrefix = str => {
   if (!str) return;
   if (typeof str != "string") {
     str = str.toString();
@@ -162,11 +135,11 @@ export const storageDel = function (key) {
 };
 
 //数据表格
-export const columnsData = (arg) => {
+export const columnsData = arg => {
   if (!arg.show_data.length) {
     return {
       columns: [],
-      data: [],
+      data: []
     };
   }
   let columns = [],
@@ -177,7 +150,7 @@ export const columnsData = (arg) => {
     columns.push({
       title: val || "#",
       dataIndex: val || "#",
-      key: val || "#",
+      key: val || "#"
     });
   });
   arg.show_data.slice(1).forEach((val, index) => {
@@ -190,23 +163,23 @@ export const columnsData = (arg) => {
   });
   return {
     columns: columns,
-    data: data,
+    data: data
   };
 };
 
 // 表格数据(以索引为标识)
-export const columnsDataIndex = (data) => {
+export const columnsDataIndex = data => {
   let columns = [];
   let dataSource = [];
   if (data && data.length) {
-    data.forEach((item, index) => {
+    data.forEach(item => {
       let obj = {};
       item.forEach((val, i) => {
         if (columns.length !== item.length) {
           columns.push({
             title: i.toString(),
             dataIndex: i.toString(),
-            align: "center",
+            align: "center"
           });
         }
         obj[i] = val;
@@ -216,7 +189,7 @@ export const columnsDataIndex = (data) => {
   }
   return {
     columns,
-    dataSource,
+    dataSource
   };
 };
 
@@ -252,7 +225,7 @@ export const plotColor = [
   "Set1",
   "Set2",
   "Set3",
-  "Spectral",
+  "Spectral"
 ];
 //主标题字体
 export const fontFamily = ["serif", "sans", "mono"];
@@ -267,7 +240,7 @@ export const fontFamilyJS = [
   { name: "宋体", value: "SimSun" },
   { name: "仿宋", value: "FangSong" },
   { name: "楷体", value: "KaiTi" },
-  { name: "黑体", value: "SimHei" },
+  { name: "黑体", value: "SimHei" }
 ];
 // 旋转角度
 export const angle = [
@@ -282,7 +255,7 @@ export const angle = [
   "50",
   "55",
   "60",
-  "65",
+  "65"
 ];
 // 形状宽度
 export const width = ["0.2", "0.5", "1", "1.2", "1.5", "1.8", "2"];
@@ -330,7 +303,7 @@ export const fileType = {
   fastq: "fq-icon",
   fq: "fq-icon",
   directory: "directory-icon",
-  unknown: "unknown-icon",
+  unknown: "unknown-icon"
 };
 
 export const customPanelStyle = {
@@ -340,11 +313,11 @@ export const customPanelStyle = {
   fontFamily: "PingFang",
   fontWeight: "bold",
   color: "rgba(0,0,0,0.6)",
-  width: "99%",
+  width: "99%"
 };
 
 // 数组排序
-export const sort = (array) => {
+export const sort = array => {
   if (Object.prototype.toString.call(array) !== "[object Array]") return array;
   array.sort((a, b) => {
     if (a > b) {
@@ -358,58 +331,8 @@ export const sort = (array) => {
   return array;
 };
 
-// 样品信息
-export const sampleRe = /^[a-zA-Z]+([a-zA-Z_0-9]+)?$/;
-
-// 开发、正式域名
-export const baseUrlJson = {
-  development: "http://47.103.176.40:9999/api/v1/",
-  // development: "https://www.genescloud.cn:9090/api/v1/",
-  production: "https://www.genescloud.cn/api/v1/",
-};
-
-// 替换个人、公共路径头
-/**
- * @param {String|Object} obj
- */
-export const perPubPath = (obj) => {
-  if (!obj) {
-    return;
-  }
-  // 返回路径
-  let path;
-  // 默认判断的头部
-  let starts = "data/public";
-  if (Object.prototype.toString.call(obj) === "[object String]") {
-    let bool = obj.startsWith(starts);
-    path = bool ? "公共数据" : "个人数据";
-    let i = bool ? 2 : 3;
-    let arr = obj.split("/");
-    for (i; i < arr.length; i++) {
-      path += "/" + arr[i];
-    }
-  } else if (Object.prototype.toString.call(obj) === "[object Object]") {
-    // url: 路径
-    // starts：判断头部
-    // separator：分隔符
-    // type: 个人数据、公共数据
-    let { url, starts, separator } = obj;
-    separator = separator || "/";
-    if (!url) {
-      return;
-    } else if (starts && type) {
-      let arr = url.split(starts);
-      return type + arr[1];
-    } else {
-    }
-  } else {
-    path = obj;
-  }
-  return path;
-};
-
 // 获取文件后缀
-export const getFileSuffix = (name) => {
+export const getFileSuffix = name => {
   // name.txt => [".txt", index: 4, input: "name.txt", groups: undefined]
   let arr = /\.[^\.]+$/.exec(name);
   return arr[0];
@@ -537,7 +460,7 @@ export const fontTransform = {
   RectangleBoxPlot: "icon-Rectangular_box",
   RoundStackBarPlot: "icon-rounded_histogram",
   StackAreaPlot: "",
-  BackgroundBarplot: "",
+  BackgroundBarplot: ""
 };
 
 export const fontFatherArr = {
@@ -558,12 +481,12 @@ export const fontFatherArr = {
   降维分析: "icon-cca",
   韦恩图: "icon-venn",
   Circos图: "icon-circos",
-  差异分析: "icon-DF",
+  差异分析: "icon-DF"
 };
 
 export const fontFamilyImgArr = [];
 export const fontFamilyImgObj = {
-  Circos图: require("./../image/circos.svg"),
+  Circos图: require("./../image/circos.svg")
 };
 
 // 匹配h1、h2标签、属性、内容
@@ -573,33 +496,33 @@ export const getHtmlTxt = /[^><]+(?=<\/.+>)/gi;
 // export const getHtmlTxt = /[^><]+(?=<\/.+>)/gim;
 
 // 技术和运营管理项目状态转换
-export const colorStatus = (params) => {
+export const colorStatus = params => {
   let obj = {};
   if (params === "通过" || params === "释放成功") {
     obj = {
       class: "project-success",
-      icon: "check-circle",
+      icon: "check-circle"
     };
   } else if (params === "释放中") {
     obj = {
       class: "project-going",
-      icon: "",
+      icon: ""
     };
   } else if (params === "待审核" || params === "待释放") {
     obj = {
       class: "project-wait",
-      icon: "clock-circle",
+      icon: "clock-circle"
     };
   } else {
     obj = {
       class: "project-fail",
-      icon: "close-circle",
+      icon: "close-circle"
     };
   }
   return obj;
 };
 
-export const groupTranform = (params) => {
+export const groupTranform = params => {
   if (!params || !Object.keys(params).length) return;
   let arr = [];
   let key = Object.keys(params)[0];
@@ -608,16 +531,15 @@ export const groupTranform = (params) => {
     arr.push({
       group: childKey,
       status: true,
-      list: [],
+      list: []
     });
     item[childKey].forEach((val, i) => {
       arr[index].list.push({
         value: val,
-        status: true,
+        status: true
       });
     });
   });
-  // console.log(arr);
   return arr;
 };
 
@@ -635,22 +557,22 @@ export const downloadImg = (
     source: xml,
     prefix: prefix,
     type: type,
-    size: [width, height],
+    size: [width, height]
   })
-    .then((res) => {
+    .then(res => {
       if (res.data.errMsg === "ok") {
         window.location.href = res.data.file_url;
       } else {
         message.error("下载失败！");
       }
     })
-    .catch((err) => {
+    .catch(err => {
       message.error("下载失败！");
     });
 };
 
 // 单位转换
-export const unitConversion = (times) => {
+export const unitConversion = times => {
   if (times !== 0 && !times) return;
   let time = times;
   if (time >= 1000 && time < 10000) {
@@ -662,13 +584,13 @@ export const unitConversion = (times) => {
 };
 
 // 成功异步记录提示
-export const recordMsgSuccess = (rnumber) => {
+export const recordMsgSuccess = rnumber => {
   message.success(
     <span
       style={{
         display: "inline-block",
         textAlign: "left",
-        verticalAlign: "top",
+        verticalAlign: "top"
       }}
     >
       分析任务已提交，请稍后选择刷新！ <br />
@@ -678,9 +600,9 @@ export const recordMsgSuccess = (rnumber) => {
 };
 
 // 云图汇异步成功提示
-export const cloudPlotMsgSuccess = (id) => {
+export const cloudPlotMsgSuccess = id => {
   message.config({
-    top: 150,
+    top: 150
   });
   message.success(
     <span>
@@ -693,7 +615,7 @@ export const cloudPlotMsgSuccess = (id) => {
           marginLeft: 5,
           lineHeight: "22px",
           textAlign: "center",
-          background: "#f0f0f0",
+          background: "#f0f0f0"
         }}
       >
         <IconFont
@@ -727,7 +649,7 @@ export const symbolArr = [
         style={{ color: "#ccc", fontSize: 13, marginLeft: 2 }}
       />
     ),
-    value: "circle",
+    value: "circle"
   },
   {
     name: (
@@ -736,17 +658,17 @@ export const symbolArr = [
         style={{ color: "#ccc", fontSize: 12, marginLeft: 2 }}
       />
     ),
-    value: "square",
+    value: "square"
   },
   {
     name: (
       <IconFont icon="icon-triangle" style={{ color: "#ccc", fontSize: 13 }} />
     ),
-    value: "triangle",
+    value: "triangle"
   },
   {
     name: <IconFont icon="icon-symbolcross" style={{ color: "#ccc" }} />,
-    value: "cross",
+    value: "cross"
   },
   {
     name: (
@@ -755,7 +677,7 @@ export const symbolArr = [
         style={{ color: "#ccc", fontSize: 18 }}
       />
     ),
-    value: "star",
+    value: "star"
   },
   {
     name: (
@@ -764,12 +686,12 @@ export const symbolArr = [
         style={{ color: "#ccc", fontSize: 20, marginLeft: -2 }}
       />
     ),
-    value: "diamond",
+    value: "diamond"
   },
   {
     name: <IconFont icon="icon-symbolwye" style={{ color: "#ccc" }} />,
-    value: "wye",
-  },
+    value: "wye"
+  }
 ];
 
 export const symbolIcon = {
@@ -779,7 +701,7 @@ export const symbolIcon = {
   square: d3.symbolSquare,
   star: d3.symbolStar,
   triangle: d3.symbolTriangle,
-  wye: d3.symbolWye,
+  wye: d3.symbolWye
 };
 
 export const symbolR = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
@@ -795,7 +717,7 @@ export const realR = {
   7: 70,
   8: 80,
   9: 90,
-  10: 100,
+  10: 100
 };
 
 // PCA hover时的大小
@@ -809,7 +731,7 @@ export const hoverR = {
   7: 105,
   8: 120,
   9: 135,
-  10: 150,
+  10: 150
 };
 
 export const fontFamilyArr = [
@@ -820,7 +742,7 @@ export const fontFamilyArr = [
   { name: "宋体", value: "SimSun" },
   { name: "仿宋", value: "FangSong" },
   { name: "楷体", value: "KaiTi" },
-  { name: "黑体", value: "SimHei" },
+  { name: "黑体", value: "SimHei" }
 ];
 
 export const fontSizeArr = [
@@ -839,9 +761,9 @@ export const fontSizeArr = [
   "17",
   "18",
   "19",
-  "20",
+  "20"
 ];
-export const parseNewick = (a) => {
+export const parseNewick = a => {
   for (
     var e = [], r = {}, s = a.split(/\s*(;|\(|\)|,|:)\s*/), t = 0;
     t < s.length;
@@ -874,10 +796,10 @@ export const parseNewick = (a) => {
 
 const parseObj = {
   data: {},
-  error: "文件数据有问题！",
+  error: "文件数据有问题！"
 };
 
-export const parseNewickBox = (str) => {
+export const parseNewickBox = str => {
   if (!str || Object.prototype.toString.call("str") !== "[object String]") {
     return parseObj;
   } else {
@@ -889,7 +811,7 @@ export const parseNewickBox = (str) => {
       } else {
         return {
           data: data,
-          error: "",
+          error: ""
         };
       }
     } catch (err) {
@@ -898,266 +820,19 @@ export const parseNewickBox = (str) => {
   }
 };
 
-export const homeScreen = () => {
-  !(function () {
-    "use strict";
-    // ===== pointer library =====
-    var screen = {};
-    (function () {
-      (this.elem = document.getElementById("home-screen")), (this.width = 0);
-      this.height = 0;
-      this.resize = function () {
-        this.width = +this.elem.offsetWidth;
-        this.height = +this.elem.offsetHeight;
-      };
-      this.elem.onselectstart = function () {
-        return false;
-      };
-      this.elem.ondragstart = function () {
-        return false;
-      };
-      window.addEventListener("resize", this.resize.bind(this), false);
-      this.resize();
-      this.pointer = {
-        x: 0,
-        y: 0,
-        dx: 0,
-        dy: 0,
-        touchMode: false,
-        center: function (s) {
-          this.dx *= s;
-          this.dy *= s;
-          endX = endY = 0;
-        },
-      };
-      var started = false,
-        startX = 0,
-        startY = 0,
-        endX = 0,
-        endY = 0;
-      this.addEvent = function (e, fn) {
-        for (var i = 0, events = e.split(","); i < events.length; i++) {
-          this.elem.addEventListener(events[i], fn.bind(this.pointer), false);
-        }
-      };
-      this.addEvent("mousemove,touchmove", function (e) {
-        e.preventDefault();
-        this.touchMode = e.targetTouches;
-        var pointer = this.touchMode ? this.touchMode[0] : e;
-        this.x = pointer.clientX;
-        this.y = pointer.clientY;
-        if (started) {
-          this.dx = endX - (this.x - startX);
-          this.dy = endY - (this.y - startY);
-        }
-      });
-      this.addEvent("mousedown,touchstart", function (e) {
-        e.preventDefault();
-        this.touchMode = e.targetTouches;
-        var pointer = this.touchMode ? this.touchMode[0] : e;
-        startX = this.x = pointer.clientX;
-        startY = this.y = pointer.clientY;
-        started = true;
-        setTimeout(
-          function () {
-            if (
-              !started &&
-              Math.abs(startX - this.x) < 11 &&
-              Math.abs(startY - this.y) < 11
-            ) {
-              if (this.tap) this.tap(e);
-            }
-          }.bind(this),
-          200
-        );
-      });
-      this.addEvent("mouseup,touchend,touchcancel", function (e) {
-        e.preventDefault();
-        endX = this.dx;
-        endY = this.dy;
-        started = false;
-      });
-    }.apply(screen));
-    var pointer = screen.pointer;
-    var transform =
-      typeof document.body.style.webkitTransform != "undefined"
-        ? "-webkit-transform"
-        : "transform";
-    //
-    // ===== tweens engine =====
-    //
-    var tweens = {};
-    (function () {
-      var tweens = [];
-      var proto = {
-        normalPI: function () {
-          if (Math.abs(this.target - this.value) > Math.PI) {
-            if (this.target < this.value) this.value -= 2 * Math.PI;
-            else this.value += 2 * Math.PI;
-          }
-        },
-        setTarget: function (target, speedMod) {
-          this.speedMod = speedMod ? speedMod : 1;
-          this.target = target;
-          if (this.isAngle) {
-            this.target = this.target % (2 * Math.PI);
-            this.normalPI();
-          }
-          if (this.running && this.oldTarget === target) return;
-          this.oldTarget = target;
-          this.running = true;
-          this.prog = 0;
-          this.from = this.value;
-          this.dist = -(this.target - this.from) * 0.5;
-        },
-        ease: function () {
-          if (!this.running) return;
-          var s = this.speedMod * this.steps * 1.2;
-          if (this.prog++ < s) {
-            this.value =
-              this.dist * (Math.cos(Math.PI * (this.prog / s)) - 1) + this.from;
-            if (this.isAngle) this.normalPI();
-          } else {
-            this.running = false;
-            this.value = this.target;
-          }
-        },
-      };
-      this.add = function (steps, initValue, initValueTarget, isAngle) {
-        var tween = Object.create(proto);
-        tween.target = initValueTarget || 0;
-        tween.value = initValue || 0;
-        tween.steps = steps;
-        tween.isAngle = isAngle || false;
-        tween.speedMod = 1;
-        tween.setTarget(tween.target);
-        tweens.push(tween);
-        return tween;
-      };
-      this.iterate = function () {
-        for (var i = 0, len = tweens.length; i < len; i++) {
-          tweens[i].ease();
-        }
-      };
-    }.apply(tweens));
-    //
-    // ===== css3D engine =====
-    //
-    var cube = document.getElementById("home-screen-cube");
-    var faces = document.querySelectorAll(".hs-cube-face");
-    // ---- read computed matrix ----
-    var getComputedMatrix = function (elem) {
-      var computedStyle = getComputedStyle(elem, null);
-      var val = computedStyle.transform || computedStyle.webkitTransform;
-      return val.split(/\s*[(),]\s*/).slice(1, -1);
-    };
-    // ---- initial transformation ----
-    for (var i = 0, len = faces.length; i < len; i++) {
-      var face = faces[i];
-      face.style.transform = face.getAttribute("data-transform");
-      // face.style[transform] = face.getAttribute("data-transform");
-    }
-    // ---- target photo ----
-    pointer.tap = function (e) {
-      if (e.target.className.indexOf("hsc-face-img") >= 0) {
-        camera.setTarget(e.target.parentNode);
-      } else if (e.target.className.indexOf("hs-cube-face") >= 0) {
-        var t =
-          e.target.alt == "" ? e.target : document.getElementById(e.target.alt);
-        camera.setTarget(t);
-      }
-    };
-    // ---- set camera -----
-    var camera = {
-      globalRX: 0,
-      globalRY: 0,
-      z: tweens.add(100, 0, 0),
-      rx: tweens.add(100, 0, 0, true),
-      ry: tweens.add(100, 0, 0, true),
-      targeted: null,
-      setTarget: function (elem) {
-        // read transformation matrix
-        var matrix = getComputedMatrix(elem);
-        // determine target angles
-        var rotateY = Math.asin(-matrix[2]);
-        var rotateX = Math.atan2(+matrix[6], +matrix[10]);
-        if (rotateY) rotateY -= Math.PI;
-        if (rotateX) rotateX -= Math.PI;
-        // set target
-        if (this.targeted) {
-          this.targeted.style.outline = "rgba(255,255,255,1) solid 10px";
-        }
-        if (this.targeted != elem) {
-          this.z.setTarget(600);
-          if (elem.id == "4") {
-            document.getElementById("7").style.visibility = "hidden";
-          }
-          if (elem.id == "7") {
-            this.z.setTarget(-200);
-            document.getElementById("7").style.visibility = "visible";
-          }
-          elem.style.outline = "rgba(255,255,255,1) solid 10px";
-          this.targeted = elem;
-        } else {
-          this.z.setTarget(0);
-          if (elem.id == "7") {
-            camera.setTarget(document.getElementById("1"));
-            return;
-          }
-          this.targeted = null;
-        }
-        // set target angles
-        this.rx.setTarget(rotateX);
-        this.ry.setTarget(rotateY);
-      },
-      move: function () {
-        tweens.iterate();
-        if (pointer.touchMode) {
-          // interaction on touch mobiles
-          var x = -pointer.dy * 0.001;
-          var y = pointer.dx * 0.001;
-          pointer.center(0.98);
-        } else {
-          // interaction with mouse
-          var x = -(pointer.y - screen.height * 0.5) * 0.001;
-          var y = +(pointer.x - screen.width * 0.5) * 0.001;
-        }
-        // ease global angles
-        this.globalRX += (x - this.globalRX) * 0.1;
-        this.globalRY += (y - this.globalRY) * 0.1;
-        // cube transformation
-        cube.style[transform] =
-          "translateZ(" +
-          this.z.value +
-          "px) rotateX(" +
-          (this.rx.value + this.globalRX) +
-          "rad) rotateY(" +
-          (this.ry.value + this.globalRY) +
-          "rad)";
-      },
-    };
-    // main loop
-    var run = function () {
-      requestAnimationFrame(run);
-      camera.move();
-    };
-    run();
-  })();
-};
-
 export const downloadArr = [
   {
     type: "png",
-    txt: "下载 PNG 图片",
+    txt: "下载 PNG 图片"
   },
   {
     type: "pdf",
-    txt: "下载 PDF 图片",
+    txt: "下载 PDF 图片"
   },
   {
     type: "svg",
-    txt: "下载 SVG 图片",
-  },
+    txt: "下载 SVG 图片"
+  }
 ];
 
 export const gradienLineColors = {
@@ -1169,19 +844,15 @@ export const gradienLineColors = {
   interpolateYlOrRd: d3.interpolateYlOrRd,
   interpolateYlGnBu: d3.interpolateYlGnBu,
   interpolateSinebow: d3.interpolateSinebow,
-  interpolateRainbow: d3.interpolateRainbow,
+  interpolateRainbow: d3.interpolateRainbow
 };
 
 export const lineShapeStatic = [
   {
     value: "solid",
     name: (
-      <img
-        src={require("../image/straigh_line.png")}
-        // src={require("../../../image/straigh_line.png")}
-        style={{ width: 180 }}
-      />
-    ),
+      <img src={require("../image/straigh_line.png")} style={{ width: 180 }} />
+    )
   },
   {
     value: "dashed",
@@ -1190,22 +861,20 @@ export const lineShapeStatic = [
         src={require("../image/short_straight_line.png")}
         style={{ width: 180 }}
       />
-    ),
+    )
   },
   {
     value: "dotted",
-    name: <img src={require("../image/point.png")} style={{ width: 180 }} />,
+    name: <img src={require("../image/point.png")} style={{ width: 180 }} />
   },
   {
     value: "dashdot",
-    name: <img src={require("../image/dash_dot.png")} style={{ width: 180 }} />,
+    name: <img src={require("../image/dash_dot.png")} style={{ width: 180 }} />
   },
   {
     value: "longdashdot",
-    name: (
-      <img src={require("../image/long_dash.png")} style={{ width: 180 }} />
-    ),
-  },
+    name: <img src={require("../image/long_dash.png")} style={{ width: 180 }} />
+  }
 ];
 
 // 后端绘图字体样式
@@ -1214,25 +883,14 @@ export const familyStaticArr = [
   "Helvetica",
   "Times New Roman",
   "黑体",
-  "宋体",
+  "宋体"
 ];
 
 // 后端绘图字体大小
 export const fontSizeStaticArr = [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
 
-// 颜色名称转换
-export const colorNameObj = {
-  first_color: "AAAS",
-  second_color: "Lancet",
-  third_color: "NEJM",
-  fourth_color: "JAMA",
-  fifth_color: "report",
-  sixth_color: "DEF",
-  seventh_color: "NPG",
-};
-
 // 获取url参数
-export const GetQueryValue = (queryName) => {
+export const GetQueryValue = queryName => {
   var reg = new RegExp("(^|&)" + queryName + "=([^&]*)(&|$)", "i");
   var r = window.location.search.substr(1).match(reg);
   if (r != null) {
@@ -1245,60 +903,60 @@ export const GetQueryValue = (queryName) => {
 export const intelligentChapter = {
   expression: {
     title: "表达量分析",
-    route: "/transcriptomeProcess/expressionAnalysis/expression",
+    route: "/transcriptomeProcess/expressionAnalysis/expression"
   },
   correlation: {
     title: "相关性分析",
-    route: "/transcriptomeProcess/expressionAnalysis/correlation",
+    route: "/transcriptomeProcess/expressionAnalysis/correlation"
   },
   PCA: {
     title: "PCA分析",
-    route: "/transcriptomeProcess/expressionAnalysis/PCA",
+    route: "/transcriptomeProcess/expressionAnalysis/PCA"
   },
   diffExp: {
     title: "差异表达分析",
-    route: "/transcriptomeProcess/diffExpAnalysis/diffExp",
+    route: "/transcriptomeProcess/diffExpAnalysis/diffExp"
   },
   diffStats: {
     title: "差异表达结果统计",
-    route: "/transcriptomeProcess/diffExpAnalysis/diffStats",
+    route: "/transcriptomeProcess/diffExpAnalysis/diffStats"
   },
   volcano: {
     title: "火山图",
-    route: "/transcriptomeProcess/diffExpAnalysis/volcano",
+    route: "/transcriptomeProcess/diffExpAnalysis/volcano"
   },
   TRStaticHeatmap: {
     title: "聚类分析",
-    route: "/transcriptomeProcess/diffExpAnalysis/heatmapAnalysis",
+    route: "/transcriptomeProcess/diffExpAnalysis/heatmapAnalysis"
   },
   trend: {
     title: "趋势分析",
-    route: "/transcriptomeProcess/diffExpAnalysis/trend",
+    route: "/transcriptomeProcess/diffExpAnalysis/trend"
   },
   venn: {
     title: "差异基因韦恩图",
-    route: "/transcriptomeProcess/diffExpAnalysis/groupDiffVeen",
+    route: "/transcriptomeProcess/diffExpAnalysis/groupDiffVeen"
   },
   genomeCircos: {
     title: "基因组圈图",
-    route: "/transcriptomeProcess/diffExpAnalysis/genomeCircos",
+    route: "/transcriptomeProcess/diffExpAnalysis/genomeCircos"
   },
   PPI: {
     title: "蛋白网络互作分析",
-    route: "/transcriptomeProcess/diffExpAnalysis/PPI",
+    route: "/transcriptomeProcess/diffExpAnalysis/PPI"
   },
   goEnrichment: {
     title: "GO富集分析",
-    route: "/transcriptomeProcess/enrichment/goEnrichment",
+    route: "/transcriptomeProcess/enrichment/goEnrichment"
   },
   keggEnrichment: {
     title: "KEGG富集分析",
-    route: "/transcriptomeProcess/enrichment/keggEnrichment",
+    route: "/transcriptomeProcess/enrichment/keggEnrichment"
   },
   diffExpTf: {
     title: "差异表达转录因子分布",
-    route: "/transcriptomeProcess/tf/diffExpTf",
-  },
+    route: "/transcriptomeProcess/tf/diffExpTf"
+  }
 };
 
 // 保留有效位

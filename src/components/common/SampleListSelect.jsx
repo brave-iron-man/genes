@@ -86,8 +86,6 @@ export default class SampleListSelect extends Component {
     spin: false
   };
 
-  componentDidMount() {}
-  componentDidUpdate(prevProps, prevState) {}
   componentWillUnmount() {
     clearTimeout(this.timer);
   }
@@ -144,11 +142,11 @@ export default class SampleListSelect extends Component {
     } else if (!renameValue) {
       message.warn("请输入修改后名称！");
       return;
-    } else if (arr.findIndex((item, index) => item === renameValue) !== -1) {
+    } else if (arr.findIndex(item => item === renameValue) !== -1) {
       message.warn("该名称已经存在！");
       return;
     }
-    let index = arr.findIndex((val, i) => val === renameSelectValue);
+    let index = arr.findIndex(val => val === renameSelectValue);
     arr[index] = renameValue;
     this.props.showHideRename({
       renameVisible: false,
@@ -188,7 +186,7 @@ export default class SampleListSelect extends Component {
       <Menu>
         {exportArr &&
           !!exportArr.length &&
-          exportArr.map((item, index) => (
+          exportArr.map(item => (
             <Menu.Item key={item.value}>
               <a onClick={() => exportFile(item.type)}>{item.value}</a>
             </Menu.Item>
@@ -208,7 +206,7 @@ export default class SampleListSelect extends Component {
             >
               {selectList &&
                 !!selectList.length &&
-                selectList.map((item, index) => (
+                selectList.map(item => (
                   <Select.Option
                     value={typeof item === "object" ? item.value : item}
                     key={typeof item === "object" ? item.value : item}
@@ -324,7 +322,7 @@ export default class SampleListSelect extends Component {
             >
               {renameArr &&
                 !!renameArr.length &&
-                renameArr.map((val, index) => (
+                renameArr.map(val => (
                   <Select.Option value={val} key={val}>
                     {val}
                   </Select.Option>

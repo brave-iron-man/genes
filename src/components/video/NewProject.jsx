@@ -154,15 +154,13 @@ export default class UploadVideo extends Component {
   subjectUnique = value => {
     handleFetchPostJson(api.subject_unique, {
       sname: value
-    })
-      .then(res => {
-        if (res.data.code !== 2000) {
-          this.setState({
-            subjectErr: res.data.message
-          });
-        }
-      })
-      .catch(err => {});
+    }).then(res => {
+      if (res.data.code !== 2000) {
+        this.setState({
+          subjectErr: res.data.message
+        });
+      }
+    });
   };
 
   // 产品列表
@@ -182,16 +180,14 @@ export default class UploadVideo extends Component {
 
   // 默认封面
   defaultSurface = () => {
-    handleFetchGet(`${api.default_surface}?type=subject`)
-      .then(res => {
-        if (res.data.code === 2000) {
-          this.setState({
-            coverArr: [res.data.default1, res.data.default2, res.data.default3],
-            coverValue: res.data.default1
-          });
-        }
-      })
-      .catch(err => {});
+    handleFetchGet(`${api.default_surface}?type=subject`).then(res => {
+      if (res.data.code === 2000) {
+        this.setState({
+          coverArr: [res.data.default1, res.data.default2, res.data.default3],
+          coverValue: res.data.default1
+        });
+      }
+    });
   };
 
   // 保存

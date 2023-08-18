@@ -13,7 +13,6 @@ class regSuccess extends Component {
         tel: ""
       }
     };
-    this.goLogin = this.goLogin.bind(this);
   }
 
   componentDidMount() {
@@ -37,11 +36,12 @@ class regSuccess extends Component {
   }
 
   // 返回注册前页面(目前是回到当前页)
-  goLogin() {
+  goLogin = () => {
     history.push("/");
-  }
+  };
 
   render() {
+    const { info, gCount } = this.state;
     return (
       <div className="res-success">
         <div className="icon">
@@ -56,15 +56,11 @@ class regSuccess extends Component {
           <div className="info-item1 clear">
             <div className="name fl">
               <span className="name-item1">用户名:</span>
-              <span className="name-item2">
-                {this.state.info.name ? this.state.info.name : ""}
-              </span>
+              <span className="name-item2">{info.name ? info.name : ""}</span>
             </div>
             <div className="tel fr">
               <span className="tel-item1">手机号:</span>
-              <span className="tel-item2">
-                {this.state.info.tel ? this.state.info.tel : ""}
-              </span>
+              <span className="tel-item2">{info.tel ? info.tel : ""}</span>
             </div>
           </div>
           <div className="info-item2">
@@ -75,7 +71,7 @@ class regSuccess extends Component {
         <div onClick={this.goLogin} className="back linear-gradient-btn-hover">
           返回注册前页面
         </div>
-        <div className="go">{this.state.gCount}秒跳转到注册前页面</div>
+        <div className="go">{gCount}秒跳转到注册前页面</div>
       </div>
     );
   }

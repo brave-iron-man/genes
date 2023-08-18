@@ -1,5 +1,4 @@
-import React, { useEffect, useState } from "react";
-import { history } from "../../App";
+import React from "react";
 const style = {
   txt: {
     display: "inline-block",
@@ -15,17 +14,6 @@ const style = {
   }
 };
 const DocCenterEmpty = props => {
-  const goEditor = () => {
-    history.push({
-      pathname: "/backend/center/cloudeditor",
-      state: {
-        type: "add",
-        page: page,
-        route: route,
-        bread: newBread
-      }
-    });
-  };
   return (
     <div
       style={{

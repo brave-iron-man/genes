@@ -8,7 +8,7 @@ import ReconstructionMultipleUploadComponent from "../common/plotCommon/Reconstr
 import {
   handleFetchGet,
   handleFetchPut,
-  handleFetchPostJson,
+  handleFetchPostJson
 } from "../../request/request";
 import { storageFn, fontSizeStaticArr } from "../../utils/utils";
 
@@ -28,19 +28,19 @@ import {
   SliderIconComponent,
   FontSizeComponent,
   SelectAndColorComponent,
-  MultiCheckedIconOtherComponent,
+  MultiCheckedIconOtherComponent
 } from "../common/plotCommon/PlotComponent";
 import {
   valueRgbArr,
   InputAddonComponent,
   SelectIconColumnStyle,
-  MultiCheckboxComponent,
+  MultiCheckboxComponent
 } from "../common/analysisCommon/FormComponent";
 import {
   discreteColors_first,
   discreateColorIconSpecies,
   discreateColorSpecies,
-  vennDiscreteColorSet,
+  vennDiscreteColorSet
 } from "./../../utils/colorsSet";
 import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
 
@@ -54,7 +54,7 @@ const { TabPane } = Tabs;
 const flowerPetalArr = ["5", "10", "15", "20", "30", "40", "50", "60", "70"];
 const chartStyle = {
   0: "gridBool",
-  1: "numberBool",
+  1: "numberBool"
 };
 
 const chartSet = {
@@ -77,49 +77,49 @@ const chartSet = {
   checkedArr: [
     {
       txt: "添加网络线",
-      checked: false,
+      checked: false
     },
     {
       txt: "显示数值",
-      checked: false,
-    },
+      checked: false
+    }
   ],
   gridBool: false,
-  numberBool: false,
+  numberBool: false
 };
 const familyArr = [
   {
     name: "Arial",
-    value: "Arial",
+    value: "Arial"
   },
   {
     name: "Times New Roman",
-    value: "Times New Roman",
+    value: "Times New Roman"
   },
   {
     name: "Calibri",
-    value: "Calibri",
+    value: "Calibri"
   },
   {
     name: "verdana",
-    value: "verdana",
+    value: "verdana"
   },
   {
     name: "宋体",
-    value: "宋体",
+    value: "宋体"
   },
   {
     name: "仿宋",
-    value: "仿宋",
+    value: "仿宋"
   },
   {
     name: "楷体",
-    value: "楷体",
+    value: "楷体"
   },
   {
     name: "黑体",
-    value: "黑体",
-  },
+    value: "黑体"
+  }
 ];
 const classSet = {
   family: "Arial",
@@ -127,7 +127,7 @@ const classSet = {
   sample: "",
   sampleBg: "",
   sample_color: "",
-  sampleBg_color: "",
+  sampleBg_color: ""
 };
 
 const labelSet = {
@@ -142,22 +142,22 @@ const labelSet = {
   center_color1: "#FFFFFF",
   labelSelect: [
     {
-      checked: true,
+      checked: true
     },
     {
-      checked: true,
+      checked: true
     },
     {
-      checked: true,
-    },
-  ],
+      checked: true
+    }
+  ]
 };
 
 const themeSet = {
   main_title: "",
   main_title_font: "Arial",
   main_title_size: "13",
-  main_title_color: "#000000",
+  main_title_color: "#000000"
 };
 
 const xAxisSet = {
@@ -168,7 +168,7 @@ const xAxisSet = {
   x_text_font: "Arial",
   x_text_rotate: "0",
   x_title_color: "#333333",
-  x_text_color: "#000000",
+  x_text_color: "#000000"
 };
 const yAxisSet = {
   y_title: "",
@@ -177,7 +177,7 @@ const yAxisSet = {
   y_text_size: "12",
   y_text_font: "Arial",
   y_title_color: "#333333",
-  y_text_color: "#000000",
+  y_text_color: "#000000"
 };
 
 const axisDis = 5;
@@ -190,16 +190,16 @@ const padding = {
   top: 10,
   bottom: 20,
   left: 20,
-  right: 20,
+  right: 20
 };
 const showText = {
   TRUE: true,
-  FALSE: false,
+  FALSE: false
 };
 
 const showTextReverse = {
   true: "TRUE",
-  false: "FALSE",
+  false: "FALSE"
 };
 
 const iconSelectedArr = [
@@ -207,20 +207,20 @@ const iconSelectedArr = [
     icon: "icon-g_venn_diagram",
     iconActive: "icon-venn_diagram",
     value: "classic",
-    title: "经典韦恩图",
+    title: "经典韦恩图"
   },
   {
     icon: "icon-g_sawtooth",
     iconActive: "icon-sawtooth",
     value: "edwards",
-    title: "齿轮韦恩图",
-  },
+    title: "齿轮韦恩图"
+  }
 ];
 
 const nameObj = {
   venn: "venn_data",
   flower: "flower_data",
-  difference: "barSample",
+  difference: "barSample"
 };
 
 export default class DiffVenn extends Component {
@@ -251,7 +251,7 @@ export default class DiffVenn extends Component {
     labelColors: [],
     show_node_label: true,
     show_number_label: true,
-    show_center_label: true,
+    show_center_label: true
   };
 
   componentDidMount() {
@@ -261,12 +261,12 @@ export default class DiffVenn extends Component {
       this.sampleFn("preview");
       this.resultPreview(state.project_id);
       this.setState({
-        project_id: state.project_id,
+        project_id: state.project_id
       });
     } else if (sessionStorage.getItem("DiffVenn")) {
       this.setState(
         {
-          ...JSON.parse(sessionStorage.getItem("DiffVenn")),
+          ...JSON.parse(sessionStorage.getItem("DiffVenn"))
         },
         () => {
           if (this.state.tabChartKey === "1") {
@@ -291,27 +291,27 @@ export default class DiffVenn extends Component {
   }
 
   // 示例接口
-  sampleFn = (type) => {
+  sampleFn = type => {
     handleFetchGet(cloudApi.DiffVenn)
       .then(({ data }) => {
         if (data.code === 2000) {
           let obj = {};
           if (type === "default") {
             let selectArr = [];
-            data.plot_data.venn_data.forEach((item) => {
+            data.plot_data.venn_data.forEach(item => {
               selectArr.push(item.name);
             });
             let barCircle = [];
             data.plot_data.barCircle.forEach((item, index) => {
               barCircle.push({
                 value: item.value,
-                circle: [],
+                circle: []
               });
               item.circle.forEach((val, i) => {
                 barCircle[index].circle[i] = {
                   childrenIndex: i,
                   index,
-                  subValue: val,
+                  subValue: val
                 };
               });
             });
@@ -338,7 +338,7 @@ export default class DiffVenn extends Component {
               sample_color: vennDiscreteColorSet.AAAS[0],
               sampleBg_color: vennDiscreteColorSet.AAAS[0],
               colors: [...vennDiscreteColorSet.AAAS],
-              labelColors: [...vennDiscreteColorSet.AAAS],
+              labelColors: [...vennDiscreteColorSet.AAAS]
             };
           }
           obj.submitState = 0;
@@ -351,7 +351,7 @@ export default class DiffVenn extends Component {
           message.error(data.message);
         }
       })
-      .catch((err) => {
+      .catch(err => {
         message.error("获取数据失败！");
       });
   };
@@ -367,33 +367,33 @@ export default class DiffVenn extends Component {
     }
 
     this.setState({
-      submitState: 2,
+      submitState: 2
     });
     handleFetchPostJson(cloudApi.DiffVenn, {
       input: inputFileList,
       plot_param: {
-        ...this.saveArg(),
-      },
+        ...this.saveArg()
+      }
     })
       .then(({ data }) => {
         if (data.code === 2000) {
           history.replace(location.pathname);
           let obj = {};
           let selectArr = [];
-          data.plot_data.venn_data.forEach((item) => {
+          data.plot_data.venn_data.forEach(item => {
             selectArr.push(item.name);
           });
           let barCircle = [];
           data.plot_data.barCircle.forEach((item, index) => {
             barCircle.push({
               value: item.value,
-              circle: [],
+              circle: []
             });
             item.circle.forEach((val, i) => {
               barCircle[index].circle[i] = {
                 childrenIndex: i,
                 index,
-                subValue: val,
+                subValue: val
               };
             });
           });
@@ -408,7 +408,7 @@ export default class DiffVenn extends Component {
             barSample: data.plot_data.barSample,
             submitState: 1,
             tab: 1,
-            project_id: data.project_id,
+            project_id: data.project_id
           };
           this.setState(obj, () => {
             if (data.code === 2000) {
@@ -427,7 +427,7 @@ export default class DiffVenn extends Component {
         }
         this.setState(
           {
-            loading: false,
+            loading: false
           },
           () => {
             if (data.code === 2000) {
@@ -436,11 +436,11 @@ export default class DiffVenn extends Component {
           }
         );
       })
-      .catch((err) => {
+      .catch(err => {
         message.error("至少需要两个比较组别数据！");
         this.setState({
           submitState: 0,
-          loading: false,
+          loading: false
         });
       });
   };
@@ -452,7 +452,7 @@ export default class DiffVenn extends Component {
     let params = this.saveArg();
     handleFetchPut(cloudApi.DiffVenn, {
       project_id: project_id,
-      plot_param: params,
+      plot_param: params
     })
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -462,7 +462,7 @@ export default class DiffVenn extends Component {
         }
         this.setState(
           {
-            loading: false,
+            loading: false
           },
           () => {
             if (data.code === 2000) {
@@ -471,17 +471,17 @@ export default class DiffVenn extends Component {
           }
         );
       })
-      .catch((err) => {
+      .catch(err => {
         this.setState({
           updateState: 2,
           loading: false,
-          updateTxt: "更新绘图",
+          updateTxt: "更新绘图"
         });
         message.error("更新失败！");
       });
   };
   // 结果预览
-  resultPreview = (id) => {
+  resultPreview = id => {
     handleFetchGet(`${cloudApi.DiffVenn}/${id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -493,7 +493,7 @@ export default class DiffVenn extends Component {
               submitState: 1,
               ...data.plot_param,
               width: this.container.offsetWidth,
-              height: this.container.offsetHeight,
+              height: this.container.offsetHeight
 
               // plotImg:
               //   data.plot_data.png.preview + "?random=" + new Date().getTime(),
@@ -507,22 +507,22 @@ export default class DiffVenn extends Component {
           message.error(data.message);
         }
       })
-      .catch((err) => {
+      .catch(err => {
         message.error("获取失败！");
       });
   };
 
   // 右侧图表数据、图表调整
-  tabFn = (index) => {
+  tabFn = index => {
     this.setState({
-      tab: index,
+      tab: index
     });
   };
 
   // 图表展开折叠
-  collapseChange = (key) => {
+  collapseChange = key => {
     this.setState({
-      activeKey: key,
+      activeKey: key
     });
     if (key.includes("chartSet")) {
       this.setState({}, () => {
@@ -644,7 +644,7 @@ export default class DiffVenn extends Component {
     this.setState(
       {
         ...obj,
-        checkedArr,
+        checkedArr
       },
       () => {
         if (!barCircle.length) return;
@@ -668,7 +668,6 @@ export default class DiffVenn extends Component {
   };
 
   bindColpickMethods = (type, obj_name, name) => {
-    console.log(type, obj_name, name);
     const obj = this.state;
     let {
       selectArr,
@@ -679,7 +678,7 @@ export default class DiffVenn extends Component {
       venn_data,
       flower_data,
       barCircle,
-      tabChartKey,
+      tabChartKey
     } = this.state;
     $(type).colpick({
       layout: "rgbhex",
@@ -706,7 +705,7 @@ export default class DiffVenn extends Component {
         this.setState(
           {
             ...vennClass,
-            [name]: "#" + hex,
+            [name]: "#" + hex
           },
           () => {
             if (venn_data.length && this.state.tabChartKey === "2") {
@@ -719,12 +718,12 @@ export default class DiffVenn extends Component {
           }
         );
         $(el).colpickHide();
-      },
+      }
     });
   };
 
   // 绘图导出或打印文件
-  exportFile = (type) => {
+  exportFile = type => {
     const {
       width,
       height,
@@ -733,7 +732,7 @@ export default class DiffVenn extends Component {
       flower_data,
       chartSet,
       plot_mode,
-      tabChartKey,
+      tabChartKey
     } = this.state;
     if (
       (tabChartKey === "1" && !venn_data.length) ||
@@ -758,22 +757,21 @@ export default class DiffVenn extends Component {
         source: xml,
         prefix: tabChartKey === "1" ? "1" : "3",
         type: type,
-        size: [width, height],
+        size: [width, height]
       })
-        .then((res) => {
+        .then(res => {
           if (res.data.errMsg === "ok") {
             window.location.href = res.data.file_url;
           } else {
             message.error("下载失败！");
           }
         })
-        .catch((err) => {
+        .catch(err => {
           message.error("下载失败！");
         });
     }
   };
   selectChange = (value, name, type) => {
-    console.log(value, name, type);
     let { flower_data, venn_data, barCircle, tabChartKey, selectArr, colors } =
       this.state;
     let obj = {};
@@ -791,13 +789,13 @@ export default class DiffVenn extends Component {
       let index = selectArr.indexOf(value);
       obj = {
         [name]: value,
-        sample_color: colors[index],
+        sample_color: colors[index]
       };
     } else if (name === "sampleBg") {
       let index = selectArr.indexOf(value);
       obj = {
         [name]: value,
-        sampleBg_color: colors[index],
+        sampleBg_color: colors[index]
       };
     } else {
       obj[name] = value;
@@ -805,7 +803,7 @@ export default class DiffVenn extends Component {
 
     this.setState(
       {
-        ...obj,
+        ...obj
       },
       () => {
         if (flower_data.length && tabChartKey === "1") {
@@ -819,7 +817,7 @@ export default class DiffVenn extends Component {
     );
   };
 
-  selectClick = (index) => {
+  selectClick = index => {
     let { chartSet, venn_data } = this.state;
     if (!venn_data.length) return;
     chartSet.selected.forEach((item, i) => {
@@ -829,7 +827,7 @@ export default class DiffVenn extends Component {
     chartSet.displayMode = index ? "edwards" : "classic";
     this.setState(
       {
-        chartSet,
+        chartSet
       },
       () => {
         if (venn_data.length) this.vennFn();
@@ -842,7 +840,7 @@ export default class DiffVenn extends Component {
       this.sampleFn("default");
     } else {
       this.setState({
-        submitState: 0,
+        submitState: 0
         // [`plot_file_path${number}`]: obj.file_save_path,
       });
 
@@ -856,28 +854,28 @@ export default class DiffVenn extends Component {
           //   dataSource: obj.data,
           //   columns: obj.columns,
           upFileList,
-          inputFileList,
+          inputFileList
         });
       }
     }
   };
 
-  deleteClick = (index) => {
+  deleteClick = index => {
     let upFileList = [...this.state.upFileList];
     let inputFileList = [...this.state.inputFileList];
     upFileList.splice(index, 1);
     inputFileList.splice(index, 1);
     this.setState({
       upFileList,
-      inputFileList,
+      inputFileList
     });
   };
 
-  sliderChange = (value) => {
+  sliderChange = value => {
     let { flower_data } = this.state;
     this.setState(
       {
-        opacity: value,
+        opacity: value
       },
       () => {
         if (flower_data.length) this.flowerUpdate();
@@ -913,13 +911,13 @@ export default class DiffVenn extends Component {
       ...other
     } = this.state;
     return {
-      ...other,
+      ...other
     };
   };
 
-  tabChange = (key) => {
+  tabChange = key => {
     this.setState({
-      tabChartKey: key,
+      tabChartKey: key
     });
 
     if (key === "1") {
@@ -953,7 +951,7 @@ export default class DiffVenn extends Component {
       // chartSet,
       // labelSet,
       flower_data,
-      flower_center,
+      flower_center
     } = this.state;
     if (!flower_data.length) return;
 
@@ -1039,7 +1037,7 @@ export default class DiffVenn extends Component {
       flower_center,
       show_node_label,
       show_number_label,
-      show_center_label,
+      show_center_label
     } = this.state;
     if (!flower_data.length) return;
 
@@ -1322,7 +1320,7 @@ export default class DiffVenn extends Component {
       main_title_font,
       main_title_color,
       family,
-      size,
+      size
     } = this.state;
     if (!venn_data.length) return;
     var _this = this;
@@ -1347,14 +1345,14 @@ export default class DiffVenn extends Component {
       series: venn_data,
       fnClickCallback: function () {
         var value = "";
-        this.list.forEach((val) => {
+        this.list.forEach(val => {
           value += val + "\n";
         });
         _this.list = this.list;
         _this.setState({
-          vennValue: value,
+          vennValue: value
         });
-      },
+      }
     });
     $("#venn-container-module-export").css("visibility", "hidden");
 
@@ -1421,7 +1419,7 @@ export default class DiffVenn extends Component {
       y_text_size,
       y_text_font,
       y_text_color,
-      yAxisSet,
+      yAxisSet
     } = this.state;
     width = width - 50;
     height = height - 50;
@@ -1463,9 +1461,9 @@ export default class DiffVenn extends Component {
     this.leftWidth =
       width - padding.left - padding.right - this.sampleWidth - this.rightWidth;
 
-    let lMinX = d3.min(barSample, (d) => d.value);
-    let lMaxX = d3.max(barSample, (d) => d.value);
-    let lMedian = d3.median([0, lMaxX], (d) => d);
+    let lMinX = d3.min(barSample, d => d.value);
+    let lMaxX = d3.max(barSample, d => d.value);
+    let lMedian = d3.median([0, lMaxX], d => d);
 
     this.vxScale = d3
       .scaleLinear()
@@ -1499,8 +1497,8 @@ export default class DiffVenn extends Component {
     this.dif =
       (this.bottomHeight - bottomHeightDis) / barSample.length / 2 / 2 - this.r;
 
-    let topMinY = d3.min(barCircle, (d) => d.value);
-    let topMaxY = d3.max(barCircle, (d) => d.value);
+    let topMinY = d3.min(barCircle, d => d.value);
+    let topMaxY = d3.max(barCircle, d => d.value);
     let yDomain = [0, topMaxY + topMaxY * 0.1];
 
     this.xScale = d3
@@ -1641,7 +1639,7 @@ export default class DiffVenn extends Component {
       main_title,
       main_title_size,
       main_title_font,
-      main_title_color,
+      main_title_color
     } = this.state;
     d3.select(".theme")
       .text(main_title)
@@ -1693,7 +1691,7 @@ export default class DiffVenn extends Component {
       .select(".sample-box")
       .selectAll("text")
       .data(barSample)
-      .text((d) => d.name)
+      .text(d => d.name)
       .attr("y", (d, i) => {
         return (
           -(2 * i + 1) *
@@ -1711,7 +1709,7 @@ export default class DiffVenn extends Component {
     sampleEnter
       .append("text")
       .attr("class", "text")
-      .text((d) => d.name)
+      .text(d => d.name)
       .attr("y", (d, i) => {
         return (
           -(2 * i + 1) *
@@ -1750,19 +1748,19 @@ export default class DiffVenn extends Component {
     barRectUpdate
       .select(".bar-rect")
       .attr("width", this.rightWidth / (barCircle.length * 2))
-      .attr("height", (d) => {
+      .attr("height", d => {
         return this.topHeight - this.yScale(d.value);
       })
       .attr("fill", chartBg)
-      .attr("y", (d) => {
+      .attr("y", d => {
         return padding.top + this.themeHeight + axisDis + this.yScale(d.value);
       });
 
     barRectUpdate
       .select(".bar-text")
-      .text((d) => d.value)
+      .text(d => d.value)
       .attr("x", this.rightWidth / (barCircle.length * 2) / 2)
-      .attr("y", (d) => {
+      .attr("y", d => {
         return padding.top + this.themeHeight + axisDis + this.yScale(d.value);
       })
       .attr("font-size", 12)
@@ -1789,11 +1787,11 @@ export default class DiffVenn extends Component {
         return `bar-rect bar-rect${i}`;
       })
       .attr("width", this.rightWidth / (barCircle.length * 2))
-      .attr("height", (d) => {
+      .attr("height", d => {
         return this.topHeight - this.yScale(d.value);
       })
       .attr("fill", chartBg)
-      .attr("y", (d) => {
+      .attr("y", d => {
         return padding.top + this.themeHeight + axisDis + this.yScale(d.value);
       });
     barRectEnterEnd
@@ -1801,9 +1799,9 @@ export default class DiffVenn extends Component {
       .attr("class", (d, i) => {
         return `bar-text bar-text${i}`;
       })
-      .text((d) => d.value)
+      .text(d => d.value)
       .attr("x", this.rightWidth / (barCircle.length * 2) / 2)
-      .attr("y", (d) => {
+      .attr("y", d => {
         return padding.top + this.themeHeight + axisDis + this.yScale(d.value);
       })
       .attr("fill", "#666")
@@ -1836,16 +1834,16 @@ export default class DiffVenn extends Component {
       .select(".v-g")
       .selectAll(".v-rect")
       .data(barSample)
-      .attr("width", (d) => {
+      .attr("width", d => {
         return (
           this.leftWidth - topWidthDis - bottomWidthDis - this.vxScale(d.value)
         );
       })
-      .attr("height", (d) => {
+      .attr("height", d => {
         return (this.bottomHeight - bottomHeightDis) / barSample.length / 2;
       })
       .attr("fill", chartBg)
-      .attr("x", (d) => {
+      .attr("x", d => {
         return this.vxScale(d.value);
       })
       .attr("y", (d, i) => {
@@ -1861,16 +1859,16 @@ export default class DiffVenn extends Component {
     vEnter
       .append("rect")
       .attr("class", (d, i) => `v-rect v-rect${i}`)
-      .attr("width", (d) => {
+      .attr("width", d => {
         return (
           this.leftWidth - topWidthDis - bottomWidthDis - this.vxScale(d.value)
         );
       })
-      .attr("height", (d) => {
+      .attr("height", d => {
         return (this.bottomHeight - bottomHeightDis) / barSample.length / 2;
       })
       .attr("fill", chartBg)
-      .attr("x", (d) => {
+      .attr("x", d => {
         return this.vxScale(d.value);
       })
       .attr("y", (d, i) => {
@@ -1966,7 +1964,7 @@ export default class DiffVenn extends Component {
       })
       .attr("fill", "rgba(204, 204, 204, 0.5)")
       .attr("r", this.r)
-      .attr("cx", (d) => {
+      .attr("cx", d => {
         return (
           this.xScale(2 * d.index + 1) +
           padding.left +
@@ -1991,7 +1989,7 @@ export default class DiffVenn extends Component {
       .attr("class", "circle")
       .attr("fill", "rgba(204, 204, 204, 0.5)")
       .attr("r", this.r)
-      .attr("cx", (d) => {
+      .attr("cx", d => {
         return (
           this.xScale(2 * d.index + 1) +
           padding.left +
@@ -2018,15 +2016,13 @@ export default class DiffVenn extends Component {
       .append("g")
       .attr("class", "circle-column")
       .selectAll("circle")
-      .data((d) =>
-        d.circle.filter((item, index) => Number(item.subValue) === 0)
-      )
+      .data(d => d.circle.filter((item, index) => Number(item.subValue) === 0))
       .enter()
       .append("circle")
       .attr("class", "circle")
       .attr("fill", "rgba(204, 204, 204, 0.5)")
       .attr("r", this.r)
-      .attr("cx", (d) => {
+      .attr("cx", d => {
         return (
           this.xScale(2 * d.index + 1) +
           padding.left +
@@ -2070,7 +2066,7 @@ export default class DiffVenn extends Component {
 
     let lineChild = lineUpdate
       .selectAll("line")
-      .data((d) => {
+      .data(d => {
         let arr = d.circle.filter((item, i) => Number(item.subValue) === 1);
         let arrAxis = [];
         if (arr.length === 1) {
@@ -2084,7 +2080,7 @@ export default class DiffVenn extends Component {
                   this.sampleWidth,
                 y:
                   -arr[0].childrenIndex *
-                  ((this.bottomHeight - bottomHeightDis) / barSample.length),
+                  ((this.bottomHeight - bottomHeightDis) / barSample.length)
               },
               a2: {
                 x:
@@ -2094,15 +2090,15 @@ export default class DiffVenn extends Component {
                   this.sampleWidth,
                 y:
                   -arr[0].childrenIndex *
-                  ((this.bottomHeight - bottomHeightDis) / barSample.length),
-              },
-            },
+                  ((this.bottomHeight - bottomHeightDis) / barSample.length)
+              }
+            }
           ];
         } else if (arr.length >= 2) {
           for (let i = 0; i < arr.length - 1; i++) {
             arrAxis.push({
               a1: {},
-              a2: {},
+              a2: {}
             });
             arrAxis[i].a1 = {
               ...arr[i],
@@ -2118,7 +2114,7 @@ export default class DiffVenn extends Component {
                   barSample.length /
                   2 /
                   2 +
-                this.dif,
+                this.dif
             };
             arrAxis[i].a2 = {
               ...arr[i + 1],
@@ -2134,29 +2130,29 @@ export default class DiffVenn extends Component {
                   barSample.length /
                   2 /
                   2 -
-                this.dif,
+                this.dif
             };
           }
         }
         return arrAxis;
       })
-      .attr("class", (d) => `line line-top${d.a1.index}`)
+      .attr("class", d => `line line-top${d.a1.index}`)
       .attr("stroke", dotBg)
-      .attr("x1", (d) => d.a1.x)
-      .attr("y1", (d) => d.a1.y)
-      .attr("x2", (d) => d.a2.x)
-      .attr("y2", (d) => d.a2.y);
+      .attr("x1", d => d.a1.x)
+      .attr("y1", d => d.a1.y)
+      .attr("x2", d => d.a2.x)
+      .attr("y2", d => d.a2.y);
 
     let lineChildEnter = lineChild.enter();
     let lineChildExit = lineChild.exit();
     lineChildEnter
       .append("line")
-      .attr("class", (d) => `line line-top${d.a1.index}`)
+      .attr("class", d => `line line-top${d.a1.index}`)
       .attr("stroke", dotBg)
-      .attr("x1", (d) => d.a1.x)
-      .attr("y1", (d) => d.a1.y)
-      .attr("x2", (d) => d.a2.x)
-      .attr("y2", (d) => d.a2.y);
+      .attr("x1", d => d.a1.x)
+      .attr("y1", d => d.a1.y)
+      .attr("x2", d => d.a2.x)
+      .attr("y2", d => d.a2.y);
 
     lineChildExit.remove();
     let lineEnter = lineUpdate.enter();
@@ -2165,7 +2161,7 @@ export default class DiffVenn extends Component {
       .append("g")
       .attr("class", "line-column")
       .selectAll("line")
-      .data((d) => {
+      .data(d => {
         let arr = d.circle.filter((item, i) => Number(item.subValue) === 1);
         let arrAxis = [];
         if (arr.length === 1) {
@@ -2179,7 +2175,7 @@ export default class DiffVenn extends Component {
                   this.sampleWidth,
                 y:
                   -arr[0].childrenIndex *
-                  ((this.bottomHeight - bottomHeightDis) / barSample.length),
+                  ((this.bottomHeight - bottomHeightDis) / barSample.length)
               },
               a2: {
                 x:
@@ -2189,15 +2185,15 @@ export default class DiffVenn extends Component {
                   this.sampleWidth,
                 y:
                   -arr[0].childrenIndex *
-                  ((this.bottomHeight - bottomHeightDis) / barSample.length),
-              },
-            },
+                  ((this.bottomHeight - bottomHeightDis) / barSample.length)
+              }
+            }
           ];
         } else if (arr.length >= 2) {
           for (let i = 0; i < arr.length - 1; i++) {
             arrAxis.push({
               a1: {},
-              a2: {},
+              a2: {}
             });
             arrAxis[i].a1 = {
               ...arr[i],
@@ -2213,7 +2209,7 @@ export default class DiffVenn extends Component {
                   barSample.length /
                   2 /
                   2 +
-                this.dif,
+                this.dif
             };
             arrAxis[i].a2 = {
               ...arr[i + 1],
@@ -2229,7 +2225,7 @@ export default class DiffVenn extends Component {
                   barSample.length /
                   2 /
                   2 -
-                this.dif,
+                this.dif
             };
           }
         }
@@ -2237,12 +2233,12 @@ export default class DiffVenn extends Component {
       })
       .enter()
       .append("line")
-      .attr("class", (d) => `line line-top${d.a1.index}`)
+      .attr("class", d => `line line-top${d.a1.index}`)
       .attr("stroke", dotBg)
-      .attr("x1", (d) => d.a1.x)
-      .attr("y1", (d) => d.a1.y)
-      .attr("x2", (d) => d.a2.x)
-      .attr("y2", (d) => d.a2.y);
+      .attr("x1", d => d.a1.x)
+      .attr("y1", d => d.a1.y)
+      .attr("x2", d => d.a2.x)
+      .attr("y2", d => d.a2.y);
 
     lineExit.remove();
   };
@@ -2276,11 +2272,11 @@ export default class DiffVenn extends Component {
       })
       .attr(
         "class",
-        (d) => `circle circle-top${d.index} circle-left${d.childrenIndex}`
+        d => `circle circle-top${d.index} circle-left${d.childrenIndex}`
       )
       .attr("fill", dotBg)
       .attr("r", this.r)
-      .attr("cx", (d) => {
+      .attr("cx", d => {
         return (
           this.xScale(2 * d.index + 1) +
           padding.left +
@@ -2303,11 +2299,11 @@ export default class DiffVenn extends Component {
       .append("circle")
       .attr(
         "class",
-        (d) => `circle circle-top${d.index} circle-left${d.childrenIndex}`
+        d => `circle circle-top${d.index} circle-left${d.childrenIndex}`
       )
       .attr("fill", dotBg)
       .attr("r", this.r)
-      .attr("cx", (d) => {
+      .attr("cx", d => {
         return (
           this.xScale(2 * d.index + 1) +
           padding.left +
@@ -2329,9 +2325,7 @@ export default class DiffVenn extends Component {
       .append("g")
       .attr("class", "circle-column")
       .selectAll("circle")
-      .data((d) =>
-        d.circle.filter((item, index) => Number(item.subValue) === 1)
-      )
+      .data(d => d.circle.filter((item, index) => Number(item.subValue) === 1))
       .enter()
       .append("circle")
       .attr(
@@ -2340,7 +2334,7 @@ export default class DiffVenn extends Component {
       )
       .attr("fill", dotBg)
       .attr("r", this.r)
-      .attr("cx", (d) => {
+      .attr("cx", d => {
         return (
           this.xScale(2 * d.index + 1) +
           padding.left +
@@ -2422,7 +2416,7 @@ export default class DiffVenn extends Component {
     this.setState({
       update: true,
       width: this.container.offsetWidth,
-      height: this.container.offsetHeight,
+      height: this.container.offsetHeight
     });
     clearTimeout(this.timer);
     this.timer = setTimeout(() => {
@@ -2437,7 +2431,7 @@ export default class DiffVenn extends Component {
         }
       }
       this.setState({
-        update: false,
+        update: false
       });
     }, 1000);
   };
@@ -2448,7 +2442,7 @@ export default class DiffVenn extends Component {
     this.setState(
       {
         [name]: value,
-        ...obj,
+        ...obj
       },
       () => {
         if (flower_data.length && tabChartKey === "1") {
@@ -2536,7 +2530,7 @@ export default class DiffVenn extends Component {
       sample,
       sampleBg,
       sample_color,
-      sampleBg_color,
+      sampleBg_color
     } = this.state;
 
     return (
@@ -2565,7 +2559,7 @@ export default class DiffVenn extends Component {
                       left: "50%",
                       transform: "translateX(-50%)",
                       width: "100%",
-                      height: "100%",
+                      height: "100%"
                     }}
                   ></div>
                 </TabPane>
@@ -2577,7 +2571,7 @@ export default class DiffVenn extends Component {
                       left: "50%",
                       transform: "translateX(-50%)",
                       width: "100%",
-                      height: "100%",
+                      height: "100%"
                     }}
                   ></div>
                 </TabPane>
@@ -2589,7 +2583,7 @@ export default class DiffVenn extends Component {
                       left: "50%",
                       transform: "translateX(-50%)",
                       width: "100%",
-                      height: "100%",
+                      height: "100%"
                     }}
                   ></div>
                 </TabPane>
@@ -2617,7 +2611,7 @@ export default class DiffVenn extends Component {
                 labelName="文件列表"
                 labelNameStyle={{
                   fontSize: 14,
-                  marginBottom: 10,
+                  marginBottom: 10
                 }}
                 upFileList={upFileList}
                 deleteClick={this.deleteClick}
@@ -2630,7 +2624,7 @@ export default class DiffVenn extends Component {
                 expandIcon={({ isActive }) => (
                   <Icon type="caret-right" rotate={isActive ? 90 : 0} />
                 )}
-                onChange={(key) => this.collapseChange(key)}
+                onChange={key => this.collapseChange(key)}
                 activeKey={activeKey}
               >
                 <Panel
@@ -2642,7 +2636,7 @@ export default class DiffVenn extends Component {
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                   style={{
-                    paddingTop: 0,
+                    paddingTop: 0
                   }}
                 >
                   {/* 花瓣图 */}
@@ -2655,27 +2649,27 @@ export default class DiffVenn extends Component {
                       value={color_name1}
                       labelName="图表颜色"
                       colorsArr={discreateColorIconSpecies}
-                      selectChartChange={(value) =>
+                      selectChartChange={value =>
                         this.selectChange(value, "color_name1")
                       }
                       selectBoxStyle={{
                         marginTop: 0,
                         paddingLeft: 6,
-                        marginBottom: 25,
+                        marginBottom: 25
                       }}
                       selectStyle={{
                         width: 210,
-                        marginLeft: 16,
+                        marginLeft: 16
                       }}
                       labelNameStyle={{
-                        marginRight: 20,
+                        marginRight: 20
                       }}
                     />
                     <SelectBgComponent
                       labelName="花瓣宽度"
                       selectArr={flowerPetalArr}
                       value={flowerWidth}
-                      selectChange={(value) =>
+                      selectChange={value =>
                         this.selectChange(value, "flowerWidth")
                       }
                     />
@@ -2686,17 +2680,17 @@ export default class DiffVenn extends Component {
                       customColorStyle={{
                         marginTop: 25,
                         paddingLeft: 6,
-                        marginBottom: 25,
+                        marginBottom: 25
                       }}
                       labelNameStyle={{
                         display: "block",
                         width: 86,
-                        marginRight: 0,
+                        marginRight: 0
                       }}
                       customTemplatStyle={{
                         width: 210,
                         marginLeft: 6,
-                        background: "#fff",
+                        background: "#fff"
                       }}
                     />
                     <SliderIconComponent
@@ -2707,10 +2701,10 @@ export default class DiffVenn extends Component {
                       step={0.01}
                       onChange={this.sliderChange}
                       labelNameStyle={{
-                        paddingLeft: 6,
+                        paddingLeft: 6
                       }}
                       sliderboxStyle={{
-                        marginBottom: 20,
+                        marginBottom: 20
                       }}
                     />
                   </div>
@@ -2724,20 +2718,20 @@ export default class DiffVenn extends Component {
                       value={color_name2}
                       labelName="图表颜色"
                       colorsArr={discreteColors_first}
-                      selectChartChange={(value) =>
+                      selectChartChange={value =>
                         this.selectChange(value, "color_name2")
                       }
                       selectBoxStyle={{
                         marginTop: 5,
                         paddingLeft: 6,
-                        marginBottom: 5,
+                        marginBottom: 5
                       }}
                       selectStyle={{
                         width: 210,
-                        marginLeft: 16,
+                        marginLeft: 16
                       }}
                       labelNameStyle={{
-                        marginRight: 20,
+                        marginRight: 20
                       }}
                     />
 
@@ -2750,21 +2744,21 @@ export default class DiffVenn extends Component {
                         width: 86,
                         minWidth: 86,
                         marginRight: 7,
-                        marginTop: 10,
+                        marginTop: 10
                       }}
                       iconStyle={{
-                        fontSize: 34,
+                        fontSize: 34
                       }}
                       iconContainerStyle={{
                         marginBottom: 5,
                         marginRight: 15,
-                        marginTop: 20,
+                        marginTop: 20
                       }}
                       multiCheckedIconStyle={{
                         paddingLeft: 5,
                         marginTop: 0,
                         marginBottom: 0,
-                        alignItems: "center",
+                        alignItems: "center"
                       }}
                       multiChange={(value, index) =>
                         this.selectChange(value, "displayMode")
@@ -2777,17 +2771,17 @@ export default class DiffVenn extends Component {
                       selectValue={sampleBg}
                       labelName="组别颜色"
                       selectCStyle={{
-                        marginTop: 20,
+                        marginTop: 20
                       }}
                       selectBoxStyle={{
-                        marginLeft: 8,
+                        marginLeft: 8
                       }}
                       labelNameStyle={{
                         paddingLeft: 5,
-                        marginRight: 28,
+                        marginRight: 28
                       }}
                       colorType="bg"
-                      selectChange={(value) =>
+                      selectChange={value =>
                         this.selectChange(value, "sampleBg")
                       }
                     />
@@ -2805,17 +2799,17 @@ export default class DiffVenn extends Component {
                       customColorStyle={{
                         marginTop: 5,
                         paddingLeft: 6,
-                        marginBottom: 25,
+                        marginBottom: 25
                       }}
                       labelNameStyle={{
                         display: "block",
                         width: 86,
-                        marginRight: 0,
+                        marginRight: 0
                       }}
                       customTemplatStyle={{
                         width: 210,
                         marginLeft: 6,
-                        background: "#fff",
+                        background: "#fff"
                       }}
                     />
                     <CustomColorComponent
@@ -2825,17 +2819,17 @@ export default class DiffVenn extends Component {
                       customColorStyle={{
                         marginTop: 25,
                         paddingLeft: 6,
-                        marginBottom: 25,
+                        marginBottom: 25
                       }}
                       labelNameStyle={{
                         display: "block",
                         width: 86,
-                        marginRight: 0,
+                        marginRight: 0
                       }}
                       customTemplatStyle={{
                         width: 210,
                         marginLeft: 6,
-                        background: "#fff",
+                        background: "#fff"
                       }}
                     />
                     <MultiCheckboxComponent
@@ -2847,7 +2841,7 @@ export default class DiffVenn extends Component {
                       checkedStyle={{ marginLeft: 34 }}
                       checkboxStyle={{
                         marginBottom: 8,
-                        marginRight: 5,
+                        marginRight: 5
                       }}
                     />
                   </div>
@@ -2864,7 +2858,7 @@ export default class DiffVenn extends Component {
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                   style={{
-                    paddingTop: 0,
+                    paddingTop: 0
                   }}
                 >
                   <div className="subtitle-txt-style">文本样式</div>
@@ -2874,18 +2868,18 @@ export default class DiffVenn extends Component {
                     inputAddonStyle={{
                       paddingLeft: 15,
                       marginTop: 5,
-                      marginBottom: 24,
+                      marginBottom: 24
                     }}
                     inputStyle={{
                       width: 210,
-                      marginLeft: 5,
+                      marginLeft: 5
                     }}
                     labelNameStyle={{
                       display: "block",
-                      width: 86,
+                      width: 86
                     }}
                     placeholder="请输入标题"
-                    onChange={(e) =>
+                    onChange={e =>
                       this.inputChange(e.target.value, "main_title")
                     }
                   />
@@ -2903,7 +2897,7 @@ export default class DiffVenn extends Component {
                     }}
                     fontStyle={{
                       paddingLeft: 0,
-                      marginTop: 20,
+                      marginTop: 20
                     }}
                     labelNameOtherStyle={{
                       paddingLeft: 20,
@@ -2911,16 +2905,16 @@ export default class DiffVenn extends Component {
                       display: "block",
                       width: 70,
                       marginRight: 20,
-                      marginLeft: -5,
+                      marginLeft: -5
                     }}
                     selectFontStyle={{
                       marginLeft: 20,
                       width: 135,
                       marginRight: 10,
-                      marginBottom: 0,
+                      marginBottom: 0
                     }}
                     selectSizeStyle={{
-                      width: 65,
+                      width: 65
                     }}
                   />
                   <CustomColorComponent
@@ -2930,17 +2924,17 @@ export default class DiffVenn extends Component {
                     customColorStyle={{
                       marginTop: 20,
                       paddingLeft: 15,
-                      marginBottom: 5,
+                      marginBottom: 5
                     }}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 0,
+                      marginRight: 0
                     }}
                     customTemplatStyle={{
                       width: 210,
                       marginLeft: 6,
-                      background: "#fff",
+                      background: "#fff"
                     }}
                   />
                 </Panel>
@@ -2955,7 +2949,7 @@ export default class DiffVenn extends Component {
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                   style={{
-                    paddingTop: 0,
+                    paddingTop: 0
                   }}
                 >
                   {/* 花瓣图 */}
@@ -2969,19 +2963,19 @@ export default class DiffVenn extends Component {
                       checkedName="显示"
                       checked={show_node_label}
                       labelNameStyle={{
-                        marginRight: 20,
+                        marginRight: 20
                       }}
                       singleBoxStyle={{
                         marginTop: 10,
-                        marginBottom: 15,
+                        marginBottom: 15
                       }}
-                      checkedChange={(e) =>
+                      checkedChange={e =>
                         this.selectChange(e.target.checked, "show_node_label")
                       }
                     />
                     <div
                       style={{
-                        borderBottom: "1px solid rgba(0,0,0,0.1)",
+                        borderBottom: "1px solid rgba(0,0,0,0.1)"
                       }}
                       className={`${
                         show_node_label ? "duffvenn-label-border" : " hide"
@@ -3000,7 +2994,7 @@ export default class DiffVenn extends Component {
                         }}
                         fontStyle={{
                           paddingLeft: 0,
-                          marginTop: 20,
+                          marginTop: 20
                         }}
                         labelNameOtherStyle={{
                           paddingLeft: 20,
@@ -3008,16 +3002,16 @@ export default class DiffVenn extends Component {
                           display: "block",
                           width: 70,
                           marginRight: 10,
-                          marginLeft: -5,
+                          marginLeft: -5
                         }}
                         selectFontStyle={{
                           marginLeft: 20,
                           width: 135,
                           marginRight: 10,
-                          marginBottom: 0,
+                          marginBottom: 0
                         }}
                         selectSizeStyle={{
-                          width: 65,
+                          width: 65
                         }}
                       />
                       <CustomColorComponent
@@ -3027,18 +3021,18 @@ export default class DiffVenn extends Component {
                         customColorStyle={{
                           marginTop: 20,
                           paddingLeft: 6,
-                          marginBottom: 20,
+                          marginBottom: 20
                         }}
                         labelNameStyle={{
                           display: "block",
                           width: 86,
                           marginRight: 0,
-                          padding: 10,
+                          padding: 10
                         }}
                         customTemplatStyle={{
                           width: 210,
                           marginLeft: 6,
-                          background: "#fff",
+                          background: "#fff"
                         }}
                       />
                     </div>
@@ -3047,19 +3041,19 @@ export default class DiffVenn extends Component {
                       checkedName="显示"
                       checked={show_number_label}
                       labelNameStyle={{
-                        marginRight: 20,
+                        marginRight: 20
                       }}
                       singleBoxStyle={{
                         marginTop: 20,
-                        marginBottom: 15,
+                        marginBottom: 15
                       }}
-                      checkedChange={(e) =>
+                      checkedChange={e =>
                         this.selectChange(e.target.checked, "show_number_label")
                       }
                     />
                     <div
                       style={{
-                        borderBottom: "1px solid rgba(0,0,0,0.1)",
+                        borderBottom: "1px solid rgba(0,0,0,0.1)"
                       }}
                       className={`${show_number_label ? "" : " hide"}`}
                     >
@@ -3076,7 +3070,7 @@ export default class DiffVenn extends Component {
                         }}
                         fontStyle={{
                           paddingLeft: 0,
-                          marginTop: 20,
+                          marginTop: 20
                         }}
                         labelNameOtherStyle={{
                           paddingLeft: 20,
@@ -3084,16 +3078,16 @@ export default class DiffVenn extends Component {
                           display: "block",
                           width: 70,
                           marginRight: 10,
-                          marginLeft: -5,
+                          marginLeft: -5
                         }}
                         selectFontStyle={{
                           marginLeft: 20,
                           width: 135,
                           marginRight: 10,
-                          marginBottom: 0,
+                          marginBottom: 0
                         }}
                         selectSizeStyle={{
-                          width: 65,
+                          width: 65
                         }}
                       />
                       <CustomColorComponent
@@ -3103,18 +3097,18 @@ export default class DiffVenn extends Component {
                         customColorStyle={{
                           marginTop: 20,
                           paddingLeft: 6,
-                          marginBottom: 15,
+                          marginBottom: 15
                         }}
                         labelNameStyle={{
                           display: "block",
                           width: 86,
                           marginRight: 0,
-                          padding: 10,
+                          padding: 10
                         }}
                         customTemplatStyle={{
                           width: 210,
                           marginLeft: 6,
-                          background: "#fff",
+                          background: "#fff"
                         }}
                       />
                     </div>
@@ -3123,13 +3117,13 @@ export default class DiffVenn extends Component {
                       checkedName="显示"
                       checked={show_center_label}
                       labelNameStyle={{
-                        marginRight: 20,
+                        marginRight: 20
                       }}
                       singleBoxStyle={{
                         marginTop: 20,
-                        marginBottom: 15,
+                        marginBottom: 15
                       }}
-                      checkedChange={(e) =>
+                      checkedChange={e =>
                         this.selectChange(e.target.checked, "show_center_label")
                       }
                     />
@@ -3147,7 +3141,7 @@ export default class DiffVenn extends Component {
                         }}
                         fontStyle={{
                           paddingLeft: 0,
-                          marginTop: 20,
+                          marginTop: 20
                         }}
                         labelNameOtherStyle={{
                           paddingLeft: 20,
@@ -3155,16 +3149,16 @@ export default class DiffVenn extends Component {
                           display: "block",
                           width: 70,
                           marginRight: 10,
-                          marginLeft: -5,
+                          marginLeft: -5
                         }}
                         selectFontStyle={{
                           marginLeft: 20,
                           width: 135,
                           marginRight: 10,
-                          marginBottom: 0,
+                          marginBottom: 0
                         }}
                         selectSizeStyle={{
-                          width: 65,
+                          width: 65
                         }}
                       />
                       <CustomColorComponent
@@ -3174,18 +3168,18 @@ export default class DiffVenn extends Component {
                         customColorStyle={{
                           marginTop: 20,
                           paddingLeft: 6,
-                          marginBottom: 5,
+                          marginBottom: 5
                         }}
                         labelNameStyle={{
                           display: "block",
                           width: 86,
                           marginRight: 0,
-                          padding: 10,
+                          padding: 10
                         }}
                         customTemplatStyle={{
                           width: 210,
                           marginLeft: 6,
-                          background: "#fff",
+                          background: "#fff"
                         }}
                       />
                     </div>
@@ -3202,7 +3196,7 @@ export default class DiffVenn extends Component {
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                   style={{
-                    paddingTop: 0,
+                    paddingTop: 0
                   }}
                 >
                   {/* 韦恩图 */}
@@ -3218,7 +3212,7 @@ export default class DiffVenn extends Component {
                     }}
                     fontStyle={{
                       paddingLeft: 0,
-                      marginTop: 5,
+                      marginTop: 5
                     }}
                     labelNameOtherStyle={{
                       paddingLeft: 10,
@@ -3226,16 +3220,16 @@ export default class DiffVenn extends Component {
                       display: "block",
                       width: 70,
                       marginRight: 10,
-                      marginLeft: -5,
+                      marginLeft: -5
                     }}
                     selectFontStyle={{
                       marginLeft: 20,
                       width: 135,
                       marginRight: 10,
-                      marginBottom: 0,
+                      marginBottom: 0
                     }}
                     selectSizeStyle={{
-                      width: 65,
+                      width: 65
                     }}
                   />
                   <SelectAndColorComponent
@@ -3245,14 +3239,14 @@ export default class DiffVenn extends Component {
                     selectValue={sample}
                     labelName="字体颜色"
                     selectCStyle={{
-                      marginTop: 20,
+                      marginTop: 20
                     }}
                     labelNameStyle={{
                       paddingLeft: 5,
-                      marginRight: 28,
+                      marginRight: 28
                     }}
                     colorType="bg"
-                    selectChange={(value) => this.selectChange(value, "sample")}
+                    selectChange={value => this.selectChange(value, "sample")}
                   />
                 </Panel>
                 <Panel
@@ -3266,7 +3260,7 @@ export default class DiffVenn extends Component {
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                   style={{
-                    paddingTop: 0,
+                    paddingTop: 0
                   }}
                 >
                   <div className="subtitle-txt-style">标题样式</div>
@@ -3276,20 +3270,18 @@ export default class DiffVenn extends Component {
                     inputAddonStyle={{
                       paddingLeft: 10,
                       marginTop: 5,
-                      marginBottom: 24,
+                      marginBottom: 24
                     }}
                     inputStyle={{
                       width: 210,
-                      marginLeft: 5,
+                      marginLeft: 5
                     }}
                     labelNameStyle={{
                       display: "block",
-                      width: 86,
+                      width: 86
                     }}
                     placeholder="请输入标题"
-                    onChange={(e) =>
-                      this.inputChange(e.target.value, "x_title")
-                    }
+                    onChange={e => this.inputChange(e.target.value, "x_title")}
                   />
 
                   <FontSizeComponent
@@ -3305,7 +3297,7 @@ export default class DiffVenn extends Component {
                     }}
                     fontStyle={{
                       paddingLeft: 0,
-                      marginTop: 20,
+                      marginTop: 20
                     }}
                     labelNameOtherStyle={{
                       paddingLeft: 15,
@@ -3313,16 +3305,16 @@ export default class DiffVenn extends Component {
                       display: "block",
                       width: 70,
                       marginRight: 15,
-                      marginLeft: -5,
+                      marginLeft: -5
                     }}
                     selectFontStyle={{
                       marginLeft: 20,
                       width: 135,
                       marginRight: 10,
-                      marginBottom: 0,
+                      marginBottom: 0
                     }}
                     selectSizeStyle={{
-                      width: 65,
+                      width: 65
                     }}
                   />
                   <CustomColorComponent
@@ -3332,17 +3324,17 @@ export default class DiffVenn extends Component {
                     customColorStyle={{
                       marginTop: 20,
                       paddingLeft: 10,
-                      marginBottom: 25,
+                      marginBottom: 25
                     }}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 0,
+                      marginRight: 0
                     }}
                     customTemplatStyle={{
                       width: 210,
                       marginLeft: 6,
-                      background: "#fff",
+                      background: "#fff"
                     }}
                   />
                   <div className="subtitle-txt-style">标签样式</div>
@@ -3359,7 +3351,7 @@ export default class DiffVenn extends Component {
                     }}
                     fontStyle={{
                       paddingLeft: 5,
-                      marginTop: 20,
+                      marginTop: 20
                     }}
                     labelNameOtherStyle={{
                       paddingLeft: 10,
@@ -3367,16 +3359,16 @@ export default class DiffVenn extends Component {
                       display: "block",
                       width: 70,
                       marginRight: 10,
-                      marginLeft: -5,
+                      marginLeft: -5
                     }}
                     selectFontStyle={{
                       marginLeft: 20,
                       width: 135,
                       marginRight: 10,
-                      marginBottom: 0,
+                      marginBottom: 0
                     }}
                     selectSizeStyle={{
-                      width: 65,
+                      width: 65
                     }}
                   />
                   <CustomColorComponent
@@ -3386,17 +3378,17 @@ export default class DiffVenn extends Component {
                     customColorStyle={{
                       marginTop: 20,
                       paddingLeft: 10,
-                      marginBottom: 5,
+                      marginBottom: 5
                     }}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 0,
+                      marginRight: 0
                     }}
                     customTemplatStyle={{
                       width: 210,
                       marginLeft: 6,
-                      background: "#fff",
+                      background: "#fff"
                     }}
                   />
                 </Panel>
@@ -3411,7 +3403,7 @@ export default class DiffVenn extends Component {
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                   style={{
-                    paddingTop: 0,
+                    paddingTop: 0
                   }}
                 >
                   <div className="subtitle-txt-style">标题样式</div>
@@ -3421,20 +3413,18 @@ export default class DiffVenn extends Component {
                     inputAddonStyle={{
                       paddingLeft: 10,
                       marginTop: 5,
-                      marginBottom: 24,
+                      marginBottom: 24
                     }}
                     inputStyle={{
                       width: 210,
-                      marginLeft: 5,
+                      marginLeft: 5
                     }}
                     labelNameStyle={{
                       display: "block",
-                      width: 86,
+                      width: 86
                     }}
                     placeholder="请输入标题"
-                    onChange={(e) =>
-                      this.inputChange(e.target.value, "y_title")
-                    }
+                    onChange={e => this.inputChange(e.target.value, "y_title")}
                   />
 
                   <FontSizeComponent
@@ -3450,7 +3440,7 @@ export default class DiffVenn extends Component {
                     }}
                     fontStyle={{
                       paddingLeft: 0,
-                      marginTop: 20,
+                      marginTop: 20
                     }}
                     labelNameOtherStyle={{
                       paddingLeft: 15,
@@ -3458,16 +3448,16 @@ export default class DiffVenn extends Component {
                       display: "block",
                       width: 70,
                       marginRight: 15,
-                      marginLeft: -5,
+                      marginLeft: -5
                     }}
                     selectFontStyle={{
                       marginLeft: 20,
                       width: 135,
                       marginRight: 10,
-                      marginBottom: 0,
+                      marginBottom: 0
                     }}
                     selectSizeStyle={{
-                      width: 65,
+                      width: 65
                     }}
                   />
                   <CustomColorComponent
@@ -3477,17 +3467,17 @@ export default class DiffVenn extends Component {
                     customColorStyle={{
                       marginTop: 20,
                       paddingLeft: 10,
-                      marginBottom: 25,
+                      marginBottom: 25
                     }}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 0,
+                      marginRight: 0
                     }}
                     customTemplatStyle={{
                       width: 210,
                       marginLeft: 6,
-                      background: "#fff",
+                      background: "#fff"
                     }}
                   />
                   <div className="subtitle-txt-style">标签样式</div>
@@ -3504,7 +3494,7 @@ export default class DiffVenn extends Component {
                     }}
                     fontStyle={{
                       paddingLeft: 5,
-                      marginTop: 20,
+                      marginTop: 20
                     }}
                     labelNameOtherStyle={{
                       paddingLeft: 10,
@@ -3512,16 +3502,16 @@ export default class DiffVenn extends Component {
                       display: "block",
                       width: 70,
                       marginRight: 10,
-                      marginLeft: -5,
+                      marginLeft: -5
                     }}
                     selectFontStyle={{
                       marginLeft: 20,
                       width: 135,
                       marginRight: 10,
-                      marginBottom: 0,
+                      marginBottom: 0
                     }}
                     selectSizeStyle={{
-                      width: 65,
+                      width: 65
                     }}
                   />
                   <CustomColorComponent
@@ -3531,17 +3521,17 @@ export default class DiffVenn extends Component {
                     customColorStyle={{
                       marginTop: 20,
                       paddingLeft: 10,
-                      marginBottom: 5,
+                      marginBottom: 5
                     }}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 0,
+                      marginRight: 0
                     }}
                     customTemplatStyle={{
                       width: 210,
                       marginLeft: 6,
-                      background: "#fff",
+                      background: "#fff"
                     }}
                   />
                 </Panel>

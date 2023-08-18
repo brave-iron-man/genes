@@ -188,7 +188,5 @@ export default {
 
   achievement: "membership/achievement/", // 邀请成就
   honor: "membership/honor/", // 邀请荣誉榜
-  checkcode: "membership/checkcode/", // 验证邀请码
-
-  scb: "scb/scb_demo/"
+  checkcode: "membership/checkcode/" // 验证邀请码
 };

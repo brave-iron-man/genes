@@ -1,32 +1,16 @@
-import DataFrame from 'dataframe-js';
-import React from 'react';
-import { handleFetchPostJson } from '../request/request';
-import processApi from '../fetch/processApi';
-
-import { Select } from 'antd';
+import DataFrame from "dataframe-js";
+import React from "react";
+import { Select } from "antd";
 
 const { Option } = Select;
 
-const metacharacter = '#';
-const reorganizationRe = /[&\|\\\*^%$@\-\s*]/g;
-
-const pagingMethod = (dataSource, current, pageSize) => {
-  let dataArr = dataSource.slice(
-    current * pageSize - pageSize,
-    current * pageSize
-  );
-
-  return {
-    dataSource: dataArr,
-    current: current,
-    pageSize: pageSize,
-  };
-};
+const metacharacter = "#",
+  reorganizationRe = /[&\|\\\*^%$@\-\s*]/g;
 
 const checkBoxChangeMethod = (value, columns, new_columns) => {
   for (let i = 0; i < value.length; i++) {
     for (let j = 0; j < columns.length; j++) {
-      if (value[i] === columns[j]['title']) {
+      if (value[i] === columns[j]["title"]) {
         new_columns.push(columns[j]);
       }
     }
@@ -36,43 +20,40 @@ const checkBoxChangeMethod = (value, columns, new_columns) => {
 
 //防抖的方法
 const debounce = (func, wait = 300) => {
-  let timeout; // 定时器变量
+  let timeout;
   return function (event) {
-    clearTimeout(timeout); // 每次触发时先清除上一次的定时器,然后重新计时
-    event.persist && event.persist(); //保留对事件的引用
-    //const event = e && {...e}   //深拷贝事件对象
+    clearTimeout(timeout);
+    event.persist && event.persist();
     timeout = setTimeout(() => {
       func(event);
-    }, wait); // 指定 xx ms 后触发真正想进行的操作 handler
+    }, wait);
   };
 };
 
 //防抖的方法
 const debounceOther = (func, wait = 800) => {
-  let timeout; // 定时器变量
+  let timeout;
   return function () {
-    clearTimeout(timeout); // 每次触发时先清除上一次的定时器,然后重新计时
-    // event.persist && event.persist(); //保留对事件的引用
-    //const event = e && {...e}   //深拷贝事件对象
+    clearTimeout(timeout);
     timeout = setTimeout(() => {
       func(arguments);
-    }, wait); // 指定 xx ms 后触发真正想进行的操作 handler
+    }, wait);
   };
 };
 
 const searchMethod = (dataSource, columns, value, filterData) => {
   let columns_filter = [];
   for (let i = 0; i < columns.length; i++) {
-    columns_filter.push(columns[i]['dataIndex']);
+    columns_filter.push(columns[i]["dataIndex"]);
   }
   let df = new DataFrame(dataSource, columns_filter);
-  df.filter((row) => {
+  df.filter(row => {
     return (
       row.toArray().reduce((t, c) => {
         return t + c.toString().indexOf(value) + 1;
       }, 0) > 0
     );
-  }).map((item) => {
+  }).map(item => {
     filterData.push(item.toDict());
   });
 };
@@ -83,12 +64,12 @@ const dataReorganization = (asvOtuData, isSort) => {
   let newData = [];
   let number = [];
   const length = columnsData.length;
-  asvOtuData.forEach((item) => {
+  asvOtuData.forEach(item => {
     number.push(item.length);
   });
   let max = Math.max.apply(null, number);
   columnsData.map((item, index) => {
-    if (item === '') {
+    if (item === "") {
       columnsData[index] = metacharacter;
     }
   });
@@ -98,50 +79,50 @@ const dataReorganization = (asvOtuData, isSort) => {
         columnsData[i] = i;
       }
     }
-    columnsData.forEach((item) => {
+    columnsData.forEach(item => {
       let value = item.trim();
       columns.push({
         title:
-          Object.prototype.toString.call(item) === '[object Number]'
-            ? ''
-            : value !== ''
+          Object.prototype.toString.call(item) === "[object Number]"
+            ? ""
+            : value !== ""
             ? item
             : metacharacter,
         dataIndex:
-          Object.prototype.toString.call(item) === '[object Number]'
+          Object.prototype.toString.call(item) === "[object Number]"
             ? item
-            : value !== ''
+            : value !== ""
             ? item.replace(reorganizationRe, metacharacter)
             : metacharacter,
-        align: 'center',
+        align: "center"
       });
     });
   } else {
     if (isSort === false) {
-      columnsData.forEach((item) => {
+      columnsData.forEach(item => {
         let value = item.trim();
         columns.push({
-          title: value !== '' ? item : metacharacter,
+          title: value !== "" ? item : metacharacter,
           dataIndex:
-            value !== ''
+            value !== ""
               ? item.replace(reorganizationRe, metacharacter)
               : metacharacter,
-          align: 'center',
+          align: "center"
         });
       });
     } else {
-      columnsData.forEach((item) => {
+      columnsData.forEach(item => {
         let value = item.trim();
         columns.push({
-          title: value !== '' ? item : metacharacter,
+          title: value !== "" ? item : metacharacter,
           dataIndex:
-            value !== ''
+            value !== ""
               ? item.replace(reorganizationRe, metacharacter)
               : metacharacter,
-          align: 'center',
+          align: "center",
           sorter: (a, b) => {
             const name =
-              value !== ''
+              value !== ""
                 ? item.replace(reorganizationRe, metacharacter)
                 : metacharacter;
             if (a[name] !== undefined && b[name] !== undefined) {
@@ -152,14 +133,14 @@ const dataReorganization = (asvOtuData, isSort) => {
                 return a[name] - b[name];
               }
             }
-          },
+          }
         });
       });
     }
   }
 
   if (max > length) {
-    asvOtuData.slice(1).forEach((item) => {
+    asvOtuData.slice(1).forEach(item => {
       let obj = {};
       item.forEach((items, index) => {
         obj[columns[index].dataIndex] = items;
@@ -167,12 +148,12 @@ const dataReorganization = (asvOtuData, isSort) => {
       newData.push(obj);
     });
   } else {
-    asvOtuData.slice(1).forEach((item) => {
+    asvOtuData.slice(1).forEach(item => {
       let obj = {};
       item.forEach((items, index) => {
         obj[
           columnsData[index].replace(reorganizationRe, metacharacter).trim() !==
-          ''
+          ""
             ? columnsData[index].replace(reorganizationRe, metacharacter)
             : metacharacter
         ] = items;
@@ -184,11 +165,11 @@ const dataReorganization = (asvOtuData, isSort) => {
   return {
     columns: columns,
     data: newData,
-    plainOptions: columnsData,
+    plainOptions: columnsData
   };
 };
 
-const formatDate = (now) => {
+const formatDate = now => {
   var year = now.getFullYear();
   var month = now.getMonth() + 1;
   var date = now.getDate();
@@ -197,22 +178,22 @@ const formatDate = (now) => {
   var second = now.getSeconds();
   return (
     year +
-    '-' +
-    (month < 10 ? '0' + month : month) +
-    '-' +
-    (date < 10 ? '0' + date : date) +
-    ' ' +
-    (hour < 10 ? '0' + hour : hour) +
-    ':' +
-    (minute < 10 ? '0' + minute : minute) +
-    ':' +
-    (second < 10 ? '0' + second : second)
+    "-" +
+    (month < 10 ? "0" + month : month) +
+    "-" +
+    (date < 10 ? "0" + date : date) +
+    " " +
+    (hour < 10 ? "0" + hour : hour) +
+    ":" +
+    (minute < 10 ? "0" + minute : minute) +
+    ":" +
+    (second < 10 ? "0" + second : second)
   );
 };
 
-const splitParams = (str) => {
+const splitParams = str => {
   if (!str) return;
-  let index = str.lastIndexOf('-');
+  let index = str.lastIndexOf("-");
   return str.substr(0, index + 4);
 };
 
@@ -222,7 +203,7 @@ const renderOptionMethod = (tableOptions, isSplitParams) => {
       return (
         <Option
           key={index}
-          value={item.value || item.value === '' ? item.value : item}
+          value={item.value || item.value === "" ? item.value : item}
         >
           {item.name ? item.name : item}
         </Option>
@@ -231,13 +212,13 @@ const renderOptionMethod = (tableOptions, isSplitParams) => {
       return (
         <Option
           key={index}
-          value={item.value || item.value === '' ? item.value : item}
+          value={item.value || item.value === "" ? item.value : item}
         >
           {item.name
-            ? item.name === 'origin'
+            ? item.name === "origin"
               ? item.name
               : splitParams(item.name)
-            : item === 'origin'
+            : item === "origin"
             ? item
             : splitParams(item)}
         </Option>
@@ -246,32 +227,29 @@ const renderOptionMethod = (tableOptions, isSplitParams) => {
   });
 };
 
-const colorRgb = (sColor) => {
+const colorRgb = sColor => {
   sColor = sColor.toLowerCase();
-  //十六进制颜色值的正则表达式
   var reg = /^#([0-9a-fA-f]{3}|[0-9a-fA-f]{6})$/;
-  // 如果是16进制颜色
   if (sColor && reg.test(sColor)) {
     if (sColor.length === 4) {
-      var sColorNew = '#';
+      var sColorNew = "#";
       for (var i = 1; i < 4; i += 1) {
         sColorNew += sColor.slice(i, i + 1).concat(sColor.slice(i, i + 1));
       }
       sColor = sColorNew;
     }
-    //处理六位的颜色值
     var sColorChange = [];
     for (var i = 1; i < 7; i += 2) {
-      sColorChange.push(parseInt('0x' + sColor.slice(i, i + 2)));
+      sColorChange.push(parseInt("0x" + sColor.slice(i, i + 2)));
     }
-    return 'RGB(' + sColorChange.join(',') + ')';
+    return "RGB(" + sColorChange.join(",") + ")";
   }
   return sColor;
 };
 
 //删除颜色选择器dom方法
 const removeColPickMethod = () => {
-  const element = document.querySelectorAll('.colpick_rgbhex');
+  const element = document.querySelectorAll(".colpick_rgbhex");
   if (element.length > 0) {
     for (let item of element) {
       item.remove();
@@ -279,24 +257,9 @@ const removeColPickMethod = () => {
   }
 };
 
-const pollMethods = (callBack, code, image_url) => {
-  handleFetchPostJson(processApi.pollApi, {
-    poll_code: code,
-    img_url: image_url,
-  }).then((res) => {
-    if (res.data.code === 2000) {
-      if (res.data.state === 'finish' || res.data.state === null) {
-        callBack(res.data);
-      }
-    } else {
-      callBack('error');
-    }
-  });
-};
-
-const dataConversion = (dataSource) => {
-  let totalArr = []; //所有的和
-  let totalArr_other = []; //除了最后一项占比之和
+const dataConversion = dataSource => {
+  let totalArr = [];
+  let totalArr_other = [];
 
   for (let i = 0; i < dataSource.length; i++) {
     let total = dataSource[i].reduce((accumulator, curr) => {
@@ -343,7 +306,7 @@ const dataJsonMethod = (dataJson, grouporder) => {
       if (i == 0) {
         xLabel.push(dataArr[0][j]);
       }
-      let obj = { day: '', hour: '', value: '', id: '' };
+      let obj = { day: "", hour: "", value: "", id: "" };
       obj.day = dataArr[i][0];
       obj.hour = dataArr[0][j];
       if (i !== 0 && j !== 0) {
@@ -354,8 +317,8 @@ const dataJsonMethod = (dataJson, grouporder) => {
   }
 
   for (let i = 0; i < newArr.length; i++) {
-    if (newArr[i].value !== '') {
-      newArr[i]['id'] = i;
+    if (newArr[i].value !== "") {
+      newArr[i]["id"] = i;
       dataSource.push(newArr[i]);
     }
   }
@@ -384,7 +347,7 @@ const dataJsonMethod = (dataJson, grouporder) => {
   }
 
   const group_backup = [];
-  groupArr.forEach((item) => {
+  groupArr.forEach(item => {
     group_backup.push(item.group);
   });
 
@@ -395,8 +358,8 @@ const dataJsonMethod = (dataJson, grouporder) => {
     uniqueArr = [...new Set(group_backup)];
   }
 
-  groupArr.forEach((item) => {
-    item['groupIndex'] = uniqueArr.indexOf(item.group);
+  groupArr.forEach(item => {
+    item["groupIndex"] = uniqueArr.indexOf(item.group);
   });
 
   return {
@@ -406,11 +369,11 @@ const dataJsonMethod = (dataJson, grouporder) => {
     colJSON: colJSON,
     rowJSON: rowJSON,
     groupArr: groupArr,
-    uniqueArr: uniqueArr,
+    uniqueArr: uniqueArr
   };
 };
 
-const dataStochasticMethod = (dataJson) => {
+const dataStochasticMethod = dataJson => {
   let dataArr = dataJson.matrix,
     yLabel = [],
     xLabel = [],
@@ -424,7 +387,7 @@ const dataStochasticMethod = (dataJson) => {
       if (i == 0) {
         xLabel.push(dataArr[0][j]);
       }
-      let obj = { day: '', hour: '', value: '', id: '' };
+      let obj = { day: "", hour: "", value: "", id: "" };
       obj.day = dataArr[i][0];
       obj.hour = dataArr[0][j];
       if (i !== 0 && j !== 0) {
@@ -435,8 +398,8 @@ const dataStochasticMethod = (dataJson) => {
   }
 
   for (let i = 0; i < newArr.length; i++) {
-    if (newArr[i].value !== '') {
-      newArr[i]['id'] = i;
+    if (newArr[i].value !== "") {
+      newArr[i]["id"] = i;
       dataSource.push(newArr[i]);
     }
   }
@@ -448,35 +411,35 @@ const dataStochasticMethod = (dataJson) => {
     xLabel: xLabel,
     yLabel: yLabel,
     heatMapData: dataSource,
-    importanceData: importanceData,
+    importanceData: importanceData
   };
 };
 
-const stripscript = (s) => {
+const stripscript = s => {
   var pattern = new RegExp(
     "[`~!@#$^&*()=|{}':;',\\[\\].<>/?~！@#￥……&*（）——|{}【】‘；：”“'。，、？% *]"
   );
-  var rs = '';
+  var rs = "";
   for (var i = 0; i < s.length; i++) {
-    rs = rs + s.substr(i, 1).replace(pattern, '');
+    rs = rs + s.substr(i, 1).replace(pattern, "");
   }
   return rs;
 };
 
-const stripscript1 = (s) => {
+const stripscript1 = s => {
   var pattern = new RegExp(
     "[`~!@#$^&*()=|{}':;',\\[\\].<>/?~！@#￥……&*（）——|{}【】‘；：”“'。，、？% *]"
   );
-  var rs = '';
+  var rs = "";
   for (var i = 0; i < s.length; i++) {
-    rs = rs + s.substr(i, 1).replace(pattern, 'товарищ');
+    rs = rs + s.substr(i, 1).replace(pattern, "товарищ");
   }
   return rs;
 };
 
 const getGroupMethod = (num1, num2, marginRight, addRight) => {
   let Num = parseFloat(num1 / num2);
-  let result = '';
+  let result = "";
   //整数部分
   let a = Math.floor(Num);
   //余数部分
@@ -490,24 +453,24 @@ const getGroupMethod = (num1, num2, marginRight, addRight) => {
   let arr = [];
   for (let i = 0; i < result; i++) {
     let obj = {};
-    obj['all'] = i * num2 + num2;
-    obj['marginRight'] = addRight * i + marginRight;
+    obj["all"] = i * num2 + num2;
+    obj["marginRight"] = addRight * i + marginRight;
     arr.push(obj);
   }
   return {
     arr: arr,
-    group: result,
+    group: result
   };
 };
 
-const deepcopy = (arr) => {
+const deepcopy = arr => {
   let result,
     type = Object.prototype.toString.call(arr);
-  if (type == '[object Array]') {
+  if (type == "[object Array]") {
     result = [];
     arr.forEach((item, index) => {
       let types = Object.prototype.toString.call(item);
-      if (types == '[object Array]' || types == '[object Object]') {
+      if (types == "[object Array]" || types == "[object Object]") {
         result[index] = deepcopy(item);
       } else {
         result[index] = arr[index];
@@ -515,11 +478,11 @@ const deepcopy = (arr) => {
     });
   }
 
-  if (type == '[object Object]') {
+  if (type == "[object Object]") {
     result = {};
     for (let key in arr) {
       let types = Object.prototype.toString.call(arr[key]);
-      if (types == '[object Object]' || types == '[object Array]') {
+      if (types == "[object Object]" || types == "[object Array]") {
         result[key] = deepcopy(arr[key]);
       } else {
         result[key] = arr[key];
@@ -531,72 +494,72 @@ const deepcopy = (arr) => {
 };
 
 const font_list = [
-  { name: 'Arial', value: 'Arial' },
-  { name: 'Times New Roman', value: 'Times New Roman' },
-  { name: 'Calibri', value: 'Calibri' },
-  { name: 'verdana', value: 'verdana' },
-  { name: '宋体', value: 'SimSun' },
-  { name: '仿宋', value: 'FangSong' },
-  { name: '楷体', value: 'KaiTi' },
-  { name: '黑体', value: 'SimHei' },
+  { name: "Arial", value: "Arial" },
+  { name: "Times New Roman", value: "Times New Roman" },
+  { name: "Calibri", value: "Calibri" },
+  { name: "verdana", value: "verdana" },
+  { name: "宋体", value: "SimSun" },
+  { name: "仿宋", value: "FangSong" },
+  { name: "楷体", value: "KaiTi" },
+  { name: "黑体", value: "SimHei" }
 ];
 
 const font_list_image = [
-  { name: 'serif', value: 'serif' },
-  { name: 'sans', value: 'sans' },
-  { name: 'mono', value: 'mono' },
+  { name: "serif", value: "serif" },
+  { name: "sans", value: "sans" },
+  { name: "mono", value: "mono" }
 ];
 
 const fontsize_list = [
-  '5',
-  '6',
-  '7',
-  '8',
-  '9',
-  '10',
-  '11',
-  '12',
-  '13',
-  '14',
-  '15',
-  '16',
-  '17',
-  '18',
-  '19',
-  '20',
+  "5",
+  "6",
+  "7",
+  "8",
+  "9",
+  "10",
+  "11",
+  "12",
+  "13",
+  "14",
+  "15",
+  "16",
+  "17",
+  "18",
+  "19",
+  "20"
 ];
 
 const gradualColor = [
-  { name: 'autumn', icon: 'icon-autumn' },
-  { name: 'cool', icon: 'icon-cool' },
-  { name: 'gray', icon: 'icon-gray' },
-  { name: 'hot', icon: 'icon-hot1' },
-  { name: 'spring', icon: 'icon-spring' },
-  { name: 'OrRd', icon: 'icon-OrRd' },
-  { name: 'plasma', icon: 'icon-plasma' },
-  { name: 'summer', icon: 'icon-summer' },
-  { name: 'winter', icon: 'icon-winter' },
-  { name: 'bwr', icon: 'icon-bwr1' },
-  { name: 'BrBG', icon: 'icon-BrBG' },
-  { name: 'coolwarm', icon: 'icon-coolwarm' },
-  { name: 'PiYG', icon: 'icon-PiYG' },
-  { name: 'Spectral', icon: 'icon-spectral' },
+  { name: "autumn", icon: "icon-autumn" },
+  { name: "cool", icon: "icon-cool" },
+  { name: "gray", icon: "icon-gray" },
+  { name: "hot", icon: "icon-hot1" },
+  { name: "spring", icon: "icon-spring" },
+  { name: "OrRd", icon: "icon-OrRd" },
+  { name: "plasma", icon: "icon-plasma" },
+  { name: "summer", icon: "icon-summer" },
+  { name: "winter", icon: "icon-winter" },
+  { name: "bwr", icon: "icon-bwr1" },
+  { name: "BrBG", icon: "icon-BrBG" },
+  { name: "coolwarm", icon: "icon-coolwarm" },
+  { name: "PiYG", icon: "icon-PiYG" },
+  { name: "Spectral", icon: "icon-spectral" }
 ];
 
 const dispersedColor = [
-  { name: 'Set1', icon: 'icon-Set1' },
-  { name: 'Set2', icon: 'icon-set2' },
-  { name: 'tab10', icon: 'icon-tab10' },
-  { name: 'tab20', icon: 'icon-tab20' },
-  { name: 'brg', icon: 'icon-brg' },
-  { name: 'CMRmap', icon: 'icon-CMRmap' },
-  { name: 'gist_ncar', icon: 'icon-gist_ncar' },
-  { name: 'hsv', icon: 'icon-hsv' },
-  { name: 'gnuplot', icon: 'icon-gnuplot' },
-  { name: 'jet_r', icon: 'icon-jet' },
-  { name: 'rainbow', icon: 'icon-rainbow1' },
-  { name: 'terrain', icon: 'icon-terrain' },
-  { name: 'turbo', icon: 'icon-turbo1' },
+  { name: "Set1", icon: "icon-Set1" },
+  { name: "Set2", icon: "icon-set2" },
+  { name: "tab10", icon: "icon-tab10" },
+  { name: "tab20", icon: "icon-tab20" },
+  { name: "brg", icon: "icon-brg" },
+  { name: "CMRmap", icon: "icon-CMRmap" },
+  { name: "gist_ncar", icon: "icon-gist_ncar" },
+  { name: "hsv", icon: "icon-hsv" },
+  { name: "gnuplot", icon: "icon-gnuplot" },
+  { name: "jet_r", icon: "icon-jet" },
+  { name: "rainbow", icon: "icon-rainbow1" },
+  { name: "terrain", icon: "icon-terrain" },
+  { name: "turbo", icon: "icon-turbo1" }
 ];
 
 const getRepeatColor = (arr, colors) => {
@@ -622,7 +585,7 @@ const setItem = (key, value) => {
   return sessionStorage.setItem(key, JSON.stringify(value));
 };
 
-const getItem = (key) => {
+const getItem = key => {
   if (sessionStorage.getItem(key)) {
     return JSON.parse(sessionStorage.getItem(key));
   } else {
@@ -630,20 +593,19 @@ const getItem = (key) => {
   }
 };
 
-const removeItem = (key) => {
+const removeItem = key => {
   return sessionStorage.removeItem(key);
 };
 
 const getOldMethod = (category_color, old_obj, color_arr, color_name) => {
-  let pick_color = '';
-  category_color.forEach((item) => {
+  let pick_color = "";
+  category_color.forEach(item => {
     if (item.selected) {
       pick_color = item.color;
     }
   });
-  // if (!old_obj.pick_color) {
   let column_color = [];
-  color_arr.forEach((item) => {
+  color_arr.forEach(item => {
     let obj = {};
     obj.color = item;
     if (pick_color == item) {
@@ -658,7 +620,6 @@ const getOldMethod = (category_color, old_obj, color_arr, color_name) => {
   old_obj.checkAll = false;
   old_obj.color_name = color_name;
   old_obj.column_color = column_color;
-  // }
   return old_obj;
 };
 
@@ -666,9 +627,9 @@ const getCategoryMethod = (arr, color_arr, isCor, name) => {
   let category_color = [];
   if (isCor) {
     category_color = [
-      { name: 'lower', color: '', selected: true },
-      { name: 'middle', color: '', selected: false },
-      { name: 'high', color: '', selected: false },
+      { name: "lower", color: "", selected: true },
+      { name: "middle", color: "", selected: false },
+      { name: "high", color: "", selected: false }
     ];
     category_color.forEach((item, index) => {
       item.color = color_arr[index];
@@ -677,12 +638,12 @@ const getCategoryMethod = (arr, color_arr, isCor, name) => {
     arr.forEach((item, index) => {
       let obj = {};
       if (name) {
-        obj['name'] = item[name];
+        obj["name"] = item[name];
       } else {
-        obj['name'] = item;
+        obj["name"] = item;
       }
-      obj['color'] = color_arr[index];
-      obj['selected'] = index == 0 ? true : false;
+      obj["color"] = color_arr[index];
+      obj["selected"] = index == 0 ? true : false;
       category_color.push(obj);
     });
   }
@@ -690,7 +651,6 @@ const getCategoryMethod = (arr, color_arr, isCor, name) => {
 };
 
 export {
-  pagingMethod,
   checkBoxChangeMethod,
   searchMethod,
   dataReorganization,
@@ -699,7 +659,6 @@ export {
   renderOptionMethod,
   colorRgb,
   removeColPickMethod,
-  pollMethods,
   dataConversion,
   dataJsonMethod,
   dataStochasticMethod,
@@ -718,5 +677,5 @@ export {
   getItem,
   removeItem,
   getOldMethod,
-  getCategoryMethod,
+  getCategoryMethod
 };

@@ -80,6 +80,7 @@ const radioArr = [
     value: true
   }
 ];
+
 const supportArr =
   location.origin === "https://www.genescloud.cn"
     ? [
@@ -95,6 +96,7 @@ const supportArr =
         { name: "基因组测试技术支持", value: "gexp_support" },
         { name: "单细胞空转组测试技术支持", value: "scexp_support" }
       ];
+
 const arr = [
   {
     txt: "选择产品类别",
@@ -191,7 +193,7 @@ const arr = [
 
 const NewProject = props => {
   const state = props.location.state;
-
+  const [app_id, setId] = useState(0);
   const [click, setClick] = useState(true);
   const [group, setGroup] = useState(
     state.type === "editor" ? state.product_en_class : ""
@@ -272,17 +274,20 @@ const NewProject = props => {
   const [info, setInfo] = useState(
     state.type === "editor" ? state.operator_note : ""
   );
+
   useEffect(() => {
     handleFetchGet(api.analysis_app).then(res => {
       if (res.data.code === 2000) {
         setProArr(res.data.content);
         setGroup(res.data.content[0].en_name);
+        setId(res.data.content[0].app_id);
         if (state.type === "new") {
           setProduct(res.data.content[0].name);
         }
       }
     });
   }, []);
+
   useEffect(() => {
     if (!product) return;
     // 技术支持
@@ -293,6 +298,7 @@ const NewProject = props => {
       }
     });
   }, [product]);
+
   useEffect(() => {
     if (!name) return;
     if (userLenRe.test(name) && !reD.test(name)) {
@@ -309,6 +315,7 @@ const NewProject = props => {
       setNameErr("请输入正确的平台用户名！");
     }
   }, [name]);
+
   // 产品类别、技术、运营
   const select = (value, type) => {
     if (type === "product") {
@@ -319,6 +326,7 @@ const NewProject = props => {
         return val.name === value;
       });
       setGroup(proArr[index].en_name);
+      setId(proArr[index].app_id);
     } else if (type === "account") {
       setAccErr("");
       setAccount(value);
@@ -376,9 +384,7 @@ const NewProject = props => {
         setDescribe(e.target.value);
       }
     } else {
-      // if (e.target.value.length <= 32) {
       setInfo(e.target.value);
-      // }
     }
   };
 
@@ -482,6 +488,7 @@ const NewProject = props => {
         handleFetchPostJson(api.project, {
           ...params,
           group: group,
+          app_id: app_id,
           support_account: accEnname
         })
           .then(res => {
@@ -500,6 +507,7 @@ const NewProject = props => {
       }
     }
   };
+
   return (
     <div className="new-project">
       <div className="new-project-bread">
@@ -639,4 +647,5 @@ const NewProject = props => {
     </div>
   );
 };
+
 export default NewProject;

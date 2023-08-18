@@ -14,8 +14,6 @@ export default class UploadAvator extends Component {
     };
   }
 
-  componentDidMount() {}
-
   //判断文件类型及大小
   beforeUpload = file => {
     if (
@@ -83,7 +81,7 @@ export default class UploadAvator extends Component {
           return false;
         }
       },
-      onError(err) {
+      onError() {
         this.setState({
           value: "文件上传失败，请重新上传",
           errState: 1

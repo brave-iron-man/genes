@@ -51,21 +51,19 @@ const MailDetail = props => {
     }
     handleFetchPost(feedApi, {
       mess_id: state.id
-    })
-      .then(res => {
-        if (res.data.code === 2000) {
-          setFeed(res.data.res);
-          if (
-            localStorage.getItem("admin") !== "true" &&
-            state &&
-            state.from === "mail" &&
-            (!state.readStatus || state.readStatus === "未读")
-          ) {
-            PubSub.publish("infoCenter", "消息中心");
-          }
+    }).then(res => {
+      if (res.data.code === 2000) {
+        setFeed(res.data.res);
+        if (
+          localStorage.getItem("admin") !== "true" &&
+          state &&
+          state.from === "mail" &&
+          (!state.readStatus || state.readStatus === "未读")
+        ) {
+          PubSub.publish("infoCenter", "消息中心");
         }
-      })
-      .catch(err => {});
+      }
+    });
   };
   useEffect(() => {
     feedContent();

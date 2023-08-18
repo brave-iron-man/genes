@@ -4,6 +4,8 @@ import HeaderNavBar from "@component/common/HeaderNavBar";
 import AnalysisRouter from "../routers/AnalysisRouter";
 import { handleFetchGet } from "../request/request";
 import { AnalysisRoutes } from "../utils/routes-config.js";
+import { analysisArr } from "../components/analysis/pageConfig.js";
+import "../style/diversityAnalysis";
 
 class AnalysisContainer extends Component {
   state = {
@@ -17,9 +19,11 @@ class AnalysisContainer extends Component {
   getSample = () => {
     handleFetchGet("common/analysis/app_index/all").then(res => {
       if (res.data.code === 2000) {
-        let arr = [];
+        let arr = [],
+          analysisObj = {};
         arr.push(AnalysisRoutes[0]);
         res.data.apps_list.forEach((item, index) => {
+          analysisObj[analysisArr[index]] = item;
           if (
             item.app_name.slice(0, 3) ==
             AnalysisRoutes[index + 1].name.slice(0, 3)
@@ -27,6 +31,7 @@ class AnalysisContainer extends Component {
             arr.push(AnalysisRoutes[index + 1]);
           }
         });
+        sessionStorage.setItem("analysisObj", JSON.stringify(analysisObj));
         this.setState({
           new_AnalysisRoutes: arr
         });
@@ -39,11 +44,9 @@ class AnalysisContainer extends Component {
   render() {
     return (
       <div className="backend-container">
-        {/* 头部导航栏 */}
         <div className="backend-nav-wrap">
           <HeaderNavBar background="black" width="100%" />
         </div>
-        {/* 左侧导航栏 */}
         <div className="left-nav-box">
           <LeftNavBack
             props={this.props}
@@ -51,7 +54,6 @@ class AnalysisContainer extends Component {
             navType="analysis"
           />
         </div>
-        {/* 中间内容 */}
         <div className="backend-center">
           <AnalysisRouter />
         </div>

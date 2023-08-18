@@ -149,7 +149,7 @@ export default class ShareProject extends Component {
                   分享过的用户（*仅支持分享3个用户）
                 </div>
                 <ul className="sucl-share-ul">
-                  {usersArr.map((item, index) => (
+                  {usersArr.map(item => (
                     <li className="sucls-ul-li" key={item.username}>
                       <IconFontSymbol
                         icon={`${statusObj[item.share_state]}`}

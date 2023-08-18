@@ -364,7 +364,6 @@ export default class CylinderPlot extends Component {
     categoryAxis.renderer.labels.template.fontFamily = x_text_font;
     categoryAxis.renderer.labels.template.rotation = x_text_rotation;
     categoryAxis.renderer.labels.template.verticalCenter = "middle";
-    console.log(categoryAxis.renderer.labels.template);
 
     var valueAxis = chart.yAxes.push(new am4charts.ValueAxis());
     valueAxis.renderer.grid.template.strokeOpacity = 0;

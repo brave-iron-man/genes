@@ -154,7 +154,7 @@ class VideoInputUpload extends Component {
   };
 
   // 创建上传方法
-  createUploader = types => {
+  createUploader = () => {
     let uploader = new AliyunUpload.Vod({
       timeout: 60000,
       partSize: 1048576,
@@ -164,7 +164,7 @@ class VideoInputUpload extends Component {
       region: "cn-shanghai",
       userId: "1260213245391480",
       // 添加文件成功
-      addFileSuccess: uploadInfo => {
+      addFileSuccess: () => {
         this.props.selectFile({
           type: "local",
           path: "视频上传中"

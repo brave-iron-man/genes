@@ -1,7 +1,10 @@
-import React, { Component } from "react";
+import React from "react";
 import { Router, Route, Switch, Redirect } from "react-router-dom";
 import { message } from "antd";
 import { createBrowserHistory } from "history";
+import { Provider } from "react-redux";
+import store from "@/redux/store";
+
 import HomePage from "./containers/HomePage";
 import WxLogin from "./containers/WxLogin";
 import WxBind from "./containers/WxBind";
@@ -20,13 +23,11 @@ import ProjectManageContainer from "./containers/ProjectManageContainer";
 import VideoContainer from "./containers/VideoContainer";
 import InviteFriendsContainer from "./containers/InviteFriends";
 import Questionnaire from "./components/personalCenter/yunbei/Questionnaire";
+
 import "./style/base";
 import "./style/appendixPage";
-import store from "@/redux/store";
-import { Provider } from "react-redux";
-import { baiduTongji } from "./utils/baiduStatistics";
-
 export const history = createBrowserHistory();
+
 message.config({
   top: 100
 });
@@ -39,11 +40,7 @@ window.onbeforeunload = function () {
     var n = window.event.screenX - window.screenLeft;
     var b = n > document.documentElement.scrollWidth - 20;
     if ((b && window.event.clientY < 0) || window.event.altKey) {
-      // 这是一个关闭操作而非刷新
-      // window.event.returnValue = "";
-      //此处放你想要操作的代码
     } else {
-      // 这是一个刷新操作而非关闭
       sessionStorage.setItem(
         "template_store",
         JSON.stringify(store.getState())
@@ -52,68 +49,47 @@ window.onbeforeunload = function () {
   }
 };
 
-class App extends Component {
-  state = {
-    toolList: []
-  };
-  componentDidMount() {
-    history.listen(location => {
-      if (
-        process.env.NODE_ENV === "production" &&
-        window.location.origin === "https://www.genescloud.cn"
-      ) {
-        const _hmt = window._hmt || [];
-        _hmt.push(["_trackPageview", location.pathname]);
-        baiduTongji();
-      }
-    });
-  }
-
-  render() {
-    return (
-      <Provider store={store}>
-        <Router history={history}>
-          <Switch>
-            <Route path="/home" component={HomePage} />
-            <Route path="/dummy/web/wxlogin" component={WxLogin} />
-            <Route path="/dummy/web/wxbind" component={WxBind} />
-            <Route path="/cloudClassroom" component={CloudClassromContainer} />
-            <Route
-              path="/analysisProcess"
-              component={AnalysisProcessContainer}
-            />
-            <Route
-              path="/transcriptomeProcess"
-              component={TranscriptomeProcessContainer}
-            />
-            <Route
-              path="/bsaAnalysisProcess"
-              component={BsaAnalysisProcessContainer}
-            />
-            <Route path="/analysis" component={AnalysisContainer} />
-            <Route path="/backend" component={BackendContainer} />
-            <Route path="/chart" component={ChartOverviewContainer} />
-            <Route path="/login" component={LoginContainer} />
-            <Route
-              exact
-              path="/register/:inviteCode?"
-              component={RegisterContainer}
-            />
-            <Route
-              path="/retrievepassword"
-              component={RetrievePasswordContainer}
-            />
-            <Route path="/project" component={ProjectManageContainer} />
-            <Route path="/video" component={VideoContainer} />
-            <Route path="/sportContainer" component={SportContainer} />
-            <Route path="/invite" component={InviteFriendsContainer} />
-            <Route path="/questionnaire" component={Questionnaire} />
-            <Redirect to="/home" />
-          </Switch>
-        </Router>
-      </Provider>
-    );
-  }
-}
+const App = () => {
+  return (
+    <Provider store={store}>
+      <Router history={history}>
+        <Switch>
+          <Route path="/home" component={HomePage} />
+          <Route path="/dummy/web/wxlogin" component={WxLogin} />
+          <Route path="/dummy/web/wxbind" component={WxBind} />
+          <Route path="/cloudClassroom" component={CloudClassromContainer} />
+          <Route path="/analysisProcess" component={AnalysisProcessContainer} />
+          <Route
+            path="/transcriptomeProcess"
+            component={TranscriptomeProcessContainer}
+          />
+          <Route
+            path="/bsaAnalysisProcess"
+            component={BsaAnalysisProcessContainer}
+          />
+          <Route path="/analysis" component={AnalysisContainer} />
+          <Route path="/backend" component={BackendContainer} />
+          <Route path="/chart" component={ChartOverviewContainer} />
+          <Route path="/login" component={LoginContainer} />
+          <Route
+            exact
+            path="/register/:inviteCode?"
+            component={RegisterContainer}
+          />
+          <Route
+            path="/retrievepassword"
+            component={RetrievePasswordContainer}
+          />
+          <Route path="/project" component={ProjectManageContainer} />
+          <Route path="/video" component={VideoContainer} />
+          <Route path="/sportContainer" component={SportContainer} />
+          <Route path="/invite" component={InviteFriendsContainer} />
+          <Route path="/questionnaire" component={Questionnaire} />
+          <Redirect to="/home" />
+        </Switch>
+      </Router>
+    </Provider>
+  );
+};
 
 export default App;

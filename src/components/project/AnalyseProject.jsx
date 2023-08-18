@@ -11,16 +11,17 @@ import {
 import locale from "antd/lib/locale-provider/zh_CN";
 import "moment/locale/zh-cn";
 import ShareProject from "../common/ShareProject";
+import { history } from "../../App";
 import ExportJsonExcel from "js-export-excel";
 import FilterComponent from "../common/FilterComponent";
 import { IconFont } from "../common/IconFontComponent";
 import EditProjectName from "../common/EditProjectName";
+import api from "../../fetch/fetch";
 import {
   handleFetchGet,
   handleFetchPatch,
   handleFetchPostJson
 } from "../../request/request";
-import api from "../../fetch/fetch";
 import "../../style/itemWrapCommon";
 import "../../style/analyseProject";
 const shareStatus = {
@@ -28,16 +29,6 @@ const shareStatus = {
   fail: "分享失败",
   sharing: "分享中"
 };
-
-const contractId = [
-  "TRDEMO20200",
-  "MbDEMO20200",
-  "BSDEMO20220",
-  "SCBDEMO20220",
-  "MGDEMO20220",
-  "MIDEMO20230",
-  "DemoContractID"
-];
 
 const shareColor = {
   分享成功: "success-color",
@@ -233,8 +224,8 @@ const transformExcel = (params, filter, header) => {
     }
   ];
 
-  let toExcel = new ExportJsonExcel(option); //new
-  toExcel.saveExcel(); //保存
+  let toExcel = new ExportJsonExcel(option);
+  toExcel.saveExcel();
 };
 const DelAllComponent = props => {
   let arr = [];
@@ -368,7 +359,32 @@ const shareColumns = [
     dataIndex: "share_time"
   }
 ];
-export default class AnalyseProject extends Component {
+
+export const isMicrobiome = name => {
+  let arr = [
+      "三代全长群落组成谱分析",
+      "功能基因群落组成谱分析",
+      "菌群多样性组成谱分析"
+    ],
+    isArr = [];
+  arr.forEach(item => {
+    isArr.push(name.search(item) !== -1);
+  });
+  return isArr.indexOf(true) !== -1;
+};
+
+export const tip_obj = {
+  MD: "inner",
+  TR: "transcriptome",
+  BS: "bsaAnalysis",
+  SC: "scAnalysis",
+  MG: "metagenome",
+  MT: "macrotrans",
+  MI: "untargeted",
+  microbiome: "microbiome"
+};
+
+class AnalyseProject extends Component {
   constructor(props) {
     super(props);
     this.state = {
@@ -419,34 +435,38 @@ export default class AnalyseProject extends Component {
     });
   };
 
+  directTo = params => {
+    history.push({
+      pathname: "/project/projectList/detail",
+      state: { ...params }
+    });
+  };
+
   dataFn = (res, type) => {
     let data = [];
     res.results.forEach(val => {
-      let analysis_apply_name = val.analysis_project_class.analysis_apply_name;
       data.push({
         key: val.analysis_project_id,
         analysis_project_id: (
           <a
-            href={`/project/projectList/detail/${
-              analysis_apply_name === "真核有参转录组分析"
-                ? "transcriptome"
-                : analysis_apply_name === "BSA性状定位分析"
-                ? "bsaAnalysis"
-                : analysis_apply_name === "单细胞浏览器"
-                ? "scAnalysis"
-                : analysis_apply_name === "微生物宏基因组分析"
-                ? "metagenome"
-                : analysis_apply_name === "微生物宏转录组分析"
-                ? "macrotrans"
-                : analysis_apply_name === "非靶向代谢组分析"
-                ? "untargeted"
-                : "inner"
-            }/${val.analysis_project_id}`}
+            onClick={() => {
+              let tips = val.analysis_project_id.substr(0, 2);
+              this.directTo({
+                project_id: val.analysis_project_id,
+                type: isMicrobiome(
+                  val.analysis_project_class.analysis_apply_name
+                )
+                  ? tip_obj.microbiome
+                  : tip_obj[tips],
+                project_state: val.analysis_project_state,
+                img: val.analysis_project_class.applysis_apply_pngpath
+              });
+            }}
             className="plot-project-id"
             style={{ lineHeight: 1 }}
           >
             {val.analysis_project_id}
-            {contractId.indexOf(val.contract_id) !== -1 ? (
+            {val.contract_id === "DemoContractID" ? (
               <IconFont
                 icon="icon-tag"
                 style={{ fontSize: 16, marginLeft: 5, color: "#64B1FF" }}
@@ -543,7 +563,6 @@ export default class AnalyseProject extends Component {
       order_regulation: state[paramsObj[tab].order],
       order_fileds: state[paramsObj[tab].field]
     };
-
     return search;
   };
 
@@ -631,7 +650,6 @@ export default class AnalyseProject extends Component {
 
   // 时间选择
   rangeChange = (dates, dateStrings) => {
-    let state = this.state;
     const { tab } = this.state;
     let optional = {
       [paramsObj[tab].page]: 1,
@@ -827,26 +845,25 @@ export default class AnalyseProject extends Component {
   processShareData = arr => {
     let data = [];
     arr.forEach(item => {
-      let analysis_apply_name = item.analysis_project_class.analysis_apply_name;
       data.push({
         key: item.analysis_project_id,
         analysis_project_id: (
           <a
-            href={`/project/projectList/detail/${
-              analysis_apply_name === "微生物群落多样性组成谱分析"
-                ? "common"
-                : analysis_apply_name === "BSA性状定位分析"
-                ? "com_bsaAnalysis"
-                : analysis_apply_name === "单细胞浏览器"
-                ? "com_scAnalysis"
-                : analysis_apply_name === "微生物宏基因组分析"
-                ? "com_metagenome"
-                : analysis_apply_name === "微生物宏转录组分析"
-                ? "com_macrotrans"
-                : analysis_apply_name === "非靶向代谢组分析"
-                ? "com_untargeted"
-                : "com_transcriptome"
-            }/${item.analysis_project_id}`}
+            onClick={() => {
+              let tips = item.analysis_project_id.substr(0, 2);
+              this.directTo({
+                project_id: item.analysis_project_id,
+                type: isMicrobiome(
+                  item.analysis_project_class.analysis_apply_name
+                )
+                  ? `com_${tip_obj.microbiome}`
+                  : tips == "MD"
+                  ? "common"
+                  : `com_${tip_obj[tips]}`,
+                project_state: item.share_state,
+                img: item.analysis_project_class.applysis_apply_pngpath
+              });
+            }}
             className="plot-project-id"
           >
             {item.analysis_project_id}
@@ -914,13 +931,30 @@ export default class AnalyseProject extends Component {
   };
 
   render() {
-    const { tab, modalVisible, project_id, originName, nameVisisble } =
-      this.state;
-    // 设置rowSelection
+    const {
+      tab,
+      modalVisible,
+      project_id,
+      originName,
+      nameVisisble,
+      selectedRowKeys,
+      selectedRowKeysIn,
+      contentIn,
+      rangeIn,
+      fieldsIn,
+      dataIn,
+      loadingIn,
+      totalIn,
+      checkedIn,
+      data,
+      loading,
+      checked
+    } = this.state;
+
     const rowSelectionIn = {
       onChange: (selectedRowKeys, selectedRows) =>
         this.onSelectChange(selectedRowKeys, selectedRows, "internal"),
-      selectedRowKeys: this.state.selectedRowKeysIn
+      selectedRowKeys: selectedRowKeysIn
     };
     const rowSelectionShare = {
       onChange: (selectedRowKeys, selectedRows) =>
@@ -929,8 +963,9 @@ export default class AnalyseProject extends Component {
         disabled: record.shareState === shareStatus.sharing,
         shareState: record.share_state
       }),
-      selectedRowKeys: this.state.selectedRowKeys
+      selectedRowKeys: selectedRowKeys
     };
+
     return (
       <div className="analyse-project item-wrap-common analyse-project-table">
         <div className="top">
@@ -971,14 +1006,14 @@ export default class AnalyseProject extends Component {
               <FilterComponent
                 {...{
                   exportAll: this.exportAll,
-                  selectArr: selectArrIn,
                   selectChange: this.selectChange,
                   inputSearch: this.inputSearch,
                   searchChange: this.searchChange,
                   rangeChange: this.rangeChange,
-                  search: this.state.contentIn,
-                  range: this.state.rangeIn,
-                  select: this.state.fieldsIn,
+                  search: contentIn,
+                  range: rangeIn,
+                  select: fieldsIn,
+                  selectArr: selectArrIn,
                   columnsCheckbox: false
                 }}
               />
@@ -989,14 +1024,14 @@ export default class AnalyseProject extends Component {
               {...{
                 rowSelection: rowSelectionIn,
                 columns: columnsIn,
-                data: this.state.dataIn,
-                loading: this.state.loadingIn,
+                data: dataIn,
+                loading: loadingIn,
                 type: "internal",
+                total: totalIn,
+                checked: checkedIn,
+                selectedRowKeys: selectedRowKeysIn,
                 handleTableChange: this.handleTableChange,
-                total: this.state.totalIn,
-                selectedRowKeys: this.state.selectedRowKeysIn,
                 checkedFn: this.checkedFn,
-                checked: this.state.checkedIn,
                 delete: this.delete
               }}
             />
@@ -1006,17 +1041,17 @@ export default class AnalyseProject extends Component {
               pagination={false}
               scroll={{ x: "100%" }}
               columns={shareColumns}
-              dataSource={this.state.data}
-              loading={this.state.loading}
+              dataSource={data}
+              loading={loading}
               rowSelection={rowSelectionShare}
             />
             <div style={{ marginTop: 70, marginLeft: -9 }}>
               <DelAllComponent
                 {...{
                   type: "share",
-                  data: this.state.data,
-                  checked: this.state.checked,
-                  selectedRowKeys: this.state.selectedRowKeys,
+                  data: data,
+                  checked: checked,
+                  selectedRowKeys: selectedRowKeys,
                   delete: this.shareDel,
                   checkedFn: this.checkedFn
                 }}
@@ -1043,3 +1078,5 @@ export default class AnalyseProject extends Component {
     );
   }
 }
+
+export default AnalyseProject;
