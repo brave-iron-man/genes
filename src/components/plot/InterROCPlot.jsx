@@ -213,7 +213,9 @@ const RightComponent = (props) => {
   const plotParamChange = (value, key) => {
     const colorList =
       key === "chart_color" ? dispersedColorList[value] : plot_param.color_list;
-
+    if (key === "width_rate" && value > 20) {
+      return;
+    }
     const plotParam = {
       ...plot_param,
       color_list: colorList,
@@ -706,7 +708,7 @@ class InterROCPlot extends Component {
     }
     handleFetchPostJson("transformer/svg", {
       source: xml,
-      prefix: "折线图",
+      prefix: "交互ROC曲线",
       type: type,
       size: [width, height],
     })

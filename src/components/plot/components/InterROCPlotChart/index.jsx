@@ -48,7 +48,7 @@ const RocChart = (props) => {
   const dashLine = {
     solid: "0",
     dashed: "20 5",
-    dotted: "5",
+    dotted: "2",
     dashdot: "2 2 20 2",
   };
 
