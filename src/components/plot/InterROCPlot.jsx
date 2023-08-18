@@ -101,7 +101,7 @@ const lineShapeArr = imageArr.map((item) => {
 });
 
 const RightComponent = (props) => {
-  const { state, updateState, getFetchData, args } = props;
+  const { state, updateState, args } = props;
   const {
     tab,
     plot_file_path,
@@ -131,7 +131,8 @@ const RightComponent = (props) => {
 
   const callBackFile = (obj, type) => {
     if (type === obj) {
-      getFetchData();
+      const defaultROCPlot = getItem("defaultROCPlot");
+      updateState(defaultROCPlot);
     } else {
       updateState({
         submitState: 0,
@@ -204,20 +205,17 @@ const RightComponent = (props) => {
     handleFetchPut(cloudApi.InterROCPlot, {
       plot_param: param,
       project_id: state.project_id,
-    })
-      // .then(({ data }) => {
-      //   console.log(data);
-      // })
-      .catch((err) => {
-        console.log(err);
-      });
+    }).catch((err) => {
+      console.log(err);
+    });
   };
 
   const plotParamChange = (value, key) => {
-    console.log(value, key);
     const colorList =
       key === "chart_color" ? dispersedColorList[value] : plot_param.color_list;
-
+    if (key === "width_rate" && value > 20) {
+      return;
+    }
     const plotParam = {
       ...plot_param,
       color_list: colorList,
@@ -231,6 +229,7 @@ const RightComponent = (props) => {
       },
       (data) => {
         stateRef.current = data;
+        setItem("InterROCPlot", { cacheState: data });
         setResetColor(true);
       }
     );
@@ -283,10 +282,12 @@ const RightComponent = (props) => {
   }, [activeKey]);
 
   useEffect(() => {
-    if (!state.project_id) {
-      setActiveKey([]);
-    }
+    setActiveKey([]);
   }, [state.project_id]);
+
+  useEffect(() => {
+    stateRef.current = state;
+  }, [state]);
 
   return (
     <div className="plot-content-item2">
@@ -638,7 +639,6 @@ const RightComponent = (props) => {
     </div>
   );
 };
-
 class InterROCPlot extends Component {
   constructor(props) {
     super(props);
@@ -653,9 +653,9 @@ class InterROCPlot extends Component {
       panelState: true,
       // 提示语
       chartOpen: false,
+      width: 0,
+      height: 0,
       plot_param: {
-        width: 0,
-        height: 0,
         modalVisible: false,
         // 图表颜色
         chart_color: "NPG",
@@ -695,7 +695,6 @@ class InterROCPlot extends Component {
         y_text_color: "#000000",
       },
     };
-    this.initRef = React.createRef();
   }
 
   // 下载
@@ -709,7 +708,7 @@ class InterROCPlot extends Component {
     }
     handleFetchPostJson("transformer/svg", {
       source: xml,
-      prefix: "折线图",
+      prefix: "交互ROC曲线",
       type: type,
       size: [width, height],
     })
@@ -753,6 +752,8 @@ class InterROCPlot extends Component {
               color: plot_param.color_list[index],
             };
           });
+
+          const isExample = !this.state.project_id;
           this.setState(
             {
               ...this.state,
@@ -772,19 +773,22 @@ class InterROCPlot extends Component {
                   },
             },
             () => {
-              const isExample = !this.state.project_id;
-              this.setState({
-                tab: isExample ? 0 : 1,
-                panelState: isExample,
-                chartOpen: !isExample,
-              });
-              if (isExample) {
-                this.initRef.current = this.state;
-              }
-              setItem("InterROCPlot", { cacheState: this.state });
+              this.setState(
+                {
+                  tab: isExample ? 0 : 1,
+                  panelState: isExample,
+                  chartOpen: !isExample,
+                  submitState: isExample ? 0 : 1,
+                },
+                () => {
+                  if (isExample) {
+                    setItem("defaultROCPlot", this.state);
+                  }
+                  setItem("InterROCPlot", { cacheState: this.state });
+                }
+              );
             }
           );
-          console.log("get", res.data);
         }
       })
       .catch((err) => {
@@ -796,11 +800,8 @@ class InterROCPlot extends Component {
     const width = d3.select("#chartBox").style("width");
     const height = d3.select("#chartBox").style("height");
     this.setState({
-      plot_param: {
-        ...this.state.plot_param,
-        width: `${parseInt(width) - 10}px`,
-        height: `${parseInt(height) * 0.8}px`,
-      },
+      width: `${parseInt(width) * 0.97}px`,
+      height: `${parseInt(height) * 0.8}px`,
     });
   };
 
@@ -812,10 +813,13 @@ class InterROCPlot extends Component {
         project_id: id,
       },
       () => {
-        this.getFetchData(this.state.project_id);
-        if (value === "") {
-          this.setState(this.initRef.current);
+        if (value) {
+          this.getFetchData(this.state.project_id);
+        } else {
+          const defaultROCPlot = getItem("defaultROCPlot");
+          this.setState(defaultROCPlot);
         }
+        this.getCurrentSize();
       }
     );
   };
@@ -835,6 +839,7 @@ class InterROCPlot extends Component {
 
   componentWillUnmount() {
     removeItem("InterROCPlot");
+    removeItem("defaultROCPlot");
   }
 
   render() {
@@ -859,13 +864,17 @@ class InterROCPlot extends Component {
               }}
             />
             {/* 绘图组件 */}
-            <InterROCPlotChart chartParam={this.state.plot_param} />
+            <InterROCPlotChart
+              chartParam={this.state.plot_param}
+              width={this.state.width}
+              height={this.state.height}
+              project_id={this.state.project_id}
+            />
           </div>
           <RightComponent
             state={this.state}
             args={this.props.args}
             updateState={this.updateState}
-            getFetchData={this.getFetchData}
           />
         </div>
       </div>

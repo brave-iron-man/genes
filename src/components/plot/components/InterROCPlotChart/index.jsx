@@ -4,11 +4,9 @@ import * as d3 from "d3";
 const RocChart = (props) => {
   const svgRef = useRef();
   const initRef = useRef(0);
-  const { chartParam } = props;
+  const { chartParam, width, height, project_id } = props;
 
   const {
-    width,
-    height,
     guideLine,
     strokeWidth,
     gridLine,
@@ -50,7 +48,7 @@ const RocChart = (props) => {
   const dashLine = {
     solid: "0",
     dashed: "20 5",
-    dotted: "5",
+    dotted: "2",
     dashdot: "2 2 20 2",
   };
 
@@ -98,6 +96,7 @@ const RocChart = (props) => {
     const svg = d3
       .select(svgRef.current)
       .append("svg")
+      .attr("id", "interROCPlot-svg")
       .attr("width", WIDTH * (width_rate * 0.1 + 1))
       .attr("height", WIDTH * (width_rate * 0.1 + 1));
 
@@ -300,29 +299,19 @@ const RocChart = (props) => {
 
   useEffect(() => {
     setTimeout(() => {
-      const ynode = d3.select(".yAxisGroup").node();
       const lengedNode = d3.select(".legendGroup").node();
-      if (ynode) {
-        const left = ynode.getBoundingClientRect().width - innerWidth;
-        if (left > 0) {
-          margin.left = left + 50;
-          setMargin({ ...margin });
-        }
-      }
-
       if (lengedNode) {
         const lengWidth = lengedNode.getBoundingClientRect().width;
         if (lengWidth > 0) {
           setMargin({ ...margin, right: lengWidth + 80 });
         }
       }
-    }, 500);
-  }, [width_rate]);
+    }, 50);
+  }, [width_rate, project_id]);
 
   return (
     <div
       ref={svgRef}
-      id={"interROCPlot-svg"}
       style={{
         width: width,
         height: height,
