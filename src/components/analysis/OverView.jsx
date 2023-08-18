@@ -67,13 +67,14 @@ export const toDirect = (id, callBack) => {
           } else {
             setTimeout(() => {
               callBack();
-              history.push({
-                pathname: direct_obj[tips].url,
-                state: {
-                  type: direct_obj[tips].type,
-                  project_id: project_id
-                }
-              });
+              window.open(
+                `${direct_obj[tips].url}?project_id=${project_id}${
+                  direct_obj[tips].type !== undefined
+                    ? `&type=${direct_obj[tips].type}`
+                    : ""
+                }`,
+                "_blank"
+              );
             }, 15000);
           }
         }
