@@ -51,8 +51,21 @@ export const toDirect = (id, callBack) => {
             }, 5000);
           }
         } else if (id >= 8 && id <= 10) {
-          callBack();
-          message.warning("暂时不能跳转");
+          if (res.data.payload.data.get_demo) {
+            callBack();
+            window.open(
+              `/microbiomeProcess/overview?project_id=${project_id}&type=microbiome`,
+              "_blank"
+            );
+          } else {
+            setTimeout(() => {
+              callBack();
+              window.open(
+                `/microbiomeProcess/overview?project_id=${project_id}&type=microbiome`,
+                "_blank"
+              );
+            }, 15000);
+          }
         } else {
           if (res.data.payload.data.get_demo) {
             callBack();
