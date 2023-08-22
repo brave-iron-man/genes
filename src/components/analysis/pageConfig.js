@@ -416,7 +416,7 @@ const footer_data = {
   functional: {
     platformFeatures: [
       {
-        title: "1.灵活基因分析 内容全面丰富",
+        title: "灵活基因分析 内容全面丰富",
         children: [
           "采用vsearch进行灵活的功能基因序列处理分析和物种组成分析。接入QIIME2平台，支持目前前沿的微生物组分析方法，包含Alpha/Beta多样性分析、网络分析等数十种前沿的分析内容。同时，我们提供QIIME2原生的qzv文件在线下载，并实现在线交互分析，使分析结果呈现更形象、直观！"
         ]
@@ -443,7 +443,7 @@ const footer_data = {
   longReadSequencing: {
     platformFeatures: [
       {
-        title: "1.前沿权威性数据库 高物种分辨率到种",
+        title: "前沿权威性数据库 高物种分辨率到种",
         children: [
           "使用包含greengenes2等前沿权威数据库，使扩增子结果与宏基因组物种注释结果更加契合 ，提高注释注释精度的同时也保证了注释率。"
         ]
