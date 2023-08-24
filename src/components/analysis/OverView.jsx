@@ -65,7 +65,7 @@ export const toDirect = (id, callBack) => {
                 `/microbiomeProcess/overview?project_id=${project_id}`,
                 "_blank"
               );
-            }, 15000);
+            }, 10000);
           }
         } else {
           if (res.data.payload.data.get_demo) {
@@ -89,7 +89,7 @@ export const toDirect = (id, callBack) => {
                 }`,
                 "_blank"
               );
-            }, 15000);
+            }, 10000);
           }
         }
       } else {
