@@ -11,4 +11,17 @@ const analysisArr = [
   "longReadSequencing"
 ];
 
-export { analysisArr };
+const backgroundUrl = [
+  "bg_diversityAnalysis",
+  "bg_transcriptome",
+  "bg_bsaAnalysis",
+  "bg_unicellularAnalysis",
+  "bg_metagenome",
+  "bg_untargeted",
+  "bg_macrotrans",
+  "bg_microbial",
+  "bg_functional",
+  "bg_longReadSequencing"
+];
+
+export { analysisArr, backgroundUrl };

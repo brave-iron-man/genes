@@ -3,6 +3,7 @@ import { Tooltip, message, Modal } from "antd";
 import { handleFetchGet } from "../../request/request";
 import { storageFn } from "../../utils/utils";
 import { history } from "../../App";
+import { backgroundUrl } from "./pageConfig";
 import "../../style/overView";
 
 export const direct_obj = {
@@ -115,6 +116,9 @@ const OverView = () => {
         list_data.sort((a, b) => {
           return a.id - b.id;
         });
+        list_data.forEach(item => {
+          item.bg = backgroundUrl[item.id - 1];
+        });
         setList(list_data);
       } else {
         getSample();
@@ -150,8 +154,12 @@ const OverView = () => {
         {list_data.map((item, index) => {
           return (
             <div className="list-details" key={index}>
-              <div className={`top-img background-image${index}`}>
-                <img src={item.app_image} />
+              <div className="top-img">
+                <img
+                  src={`https://public.genescloud.cn/AnalysisDemo/backgroundImg/${item.bg}.png`}
+                  className="bg_img"
+                />
+                <img src={item.app_image} className="img-center" />
               </div>
               <div className="title">
                 {item.app_name}
