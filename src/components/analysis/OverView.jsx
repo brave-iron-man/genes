@@ -20,10 +20,6 @@ export const direct_obj = {
 };
 
 export const toDirect = (id, callBack) => {
-  if (!storageFn("token")) {
-    message.warning("请先登录！");
-    return;
-  }
   handleFetchGet(`manager/demo/${id}`)
     .then(res => {
       if (res.data.code === 2000) {
@@ -137,6 +133,10 @@ const OverView = () => {
   };
 
   const getCase = id => {
+    if (!storageFn("token")) {
+      message.warning("请先登录！");
+      return;
+    }
     setVisible(true);
     toDirect(id, () => {
       setVisible(false);

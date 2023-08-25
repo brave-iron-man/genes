@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from "react";
 import BreadcrumbOwn from "../common/BreadcrumbOwn";
-import { Tabs, Menu, Modal } from "antd";
+import { Tabs, Menu, Modal, message } from "antd";
 import { IconFont } from "../common/IconFontComponent";
 import { toDirect } from "./OverView";
+import { storageFn } from "../../utils/utils";
 import { handleFetchGet } from "@/request/request";
 
 const AnalysisPage = () => {
@@ -43,6 +44,10 @@ const AnalysisPage = () => {
   };
 
   const getCase = id => {
+    if (!storageFn("token")) {
+      message.warning("请先登录！");
+      return;
+    }
     setVisible(true);
     toDirect(id, () => {
       setVisible(false);
