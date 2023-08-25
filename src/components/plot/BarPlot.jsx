@@ -494,7 +494,6 @@ export default class Barplot extends Component {
           verticalAlign: 'middle',
         });
     };
-
     this.chartPlot = 'successed';
     this.chartInstance = Highcharts.chart('highcharts-box', {
       chart: {
@@ -1524,6 +1523,7 @@ export default class Barplot extends Component {
               <div
                 className="plot-content-img-download"
                 style={{
+                  position: 'initial',
                   width: `${width || 0}%`,
                   height: `${height || 0}%`,
                 }}
