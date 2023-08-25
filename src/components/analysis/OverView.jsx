@@ -56,14 +56,14 @@ export const toDirect = (id, callBack) => {
             callBack();
             window.open(
               `/microbiomeProcess/overview?project_id=${project_id}`,
-              "_self"
+              "_blank"
             );
           } else {
             setTimeout(() => {
               callBack();
               window.open(
                 `/microbiomeProcess/overview?project_id=${project_id}`,
-                "_self"
+                "_blank"
               );
             }, 15000);
           }
