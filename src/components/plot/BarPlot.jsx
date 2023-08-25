@@ -1,120 +1,157 @@
-import React, { Component } from "react";
-import Highcharts from "highcharts";
-import Highcharts3D from "highcharts/highcharts-3d";
-import Exporting from "highcharts/modules/exporting";
-import { Input, Select, Radio, message, Tooltip } from "antd";
+import React, { Component } from 'react';
+import Highcharts from 'highcharts';
+import Highcharts3D from 'highcharts/highcharts-3d';
+import Exporting from 'highcharts/modules/exporting';
+import { Input, Select, Radio, message, Tooltip } from 'antd';
 import {
   fontSizeArr,
   columnsData,
   storageFn,
-  colorPrefix
-} from "../../utils/utils";
-import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
-import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
-import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
+  colorPrefix,
+} from '../../utils/utils';
+import {
+  CloudTitleComponent,
+  InputAddComponent,
+} from '../common/plotCommon/PlotComponent';
+import ChartTitleComponent from '../common/plotCommon/ChartTitleComponent';
+import ReconstructionUploadComponent from '../common/plotCommon/ReconstructionUploadComponent';
 import {
   setItem,
   getItem,
   removeItem,
-  debounceOther
-} from "../../utils/tableMethods";
+  debounceOther,
+} from '../../utils/tableMethods';
 import {
   AdjustmentContainer,
-  ItemListContainer
-} from "../common/plotCommon/AdjustmentContainer";
+  ItemListContainer,
+} from '../common/plotCommon/AdjustmentContainer';
 import {
   ChartSet,
   ThemeSet,
   XaxisSet,
-  YaxisSet
-} from "../common/plotCommon/SetComponent";
+  YaxisSet,
+} from '../common/plotCommon/SetComponent';
 import {
   valueArr,
-  SelectIconColumnStyle
-} from "../common/analysisCommon/FormComponent";
+  SelectIconColumnStyle,
+} from '../common/analysisCommon/FormComponent';
 import {
   SingleCheckbox,
-  SelectComponent
-} from "../common/plotCommon/PlotComponent";
-import { IconFontSymbol } from "../common/IconFontComponent";
-import { handleFetchPostJson, handleFetchGet } from "../../request/request";
-import api from "../../fetch/fetch";
-import cloudApi from "../../fetch/newCloudPlot";
-import $ from "jquery";
-import "../../style/barplot";
+  SelectComponent,
+} from '../common/plotCommon/PlotComponent';
+import { IconFontSymbol } from '../common/IconFontComponent';
+import { handleFetchPostJson, handleFetchGet } from '../../request/request';
+import api from '../../fetch/fetch';
+import cloudApi from '../../fetch/newCloudPlot';
+import $ from 'jquery';
+import '../../style/barplot';
 
 const { Option } = Select;
 Exporting(Highcharts);
 Highcharts3D(Highcharts);
+
+const widthHeightRe = /^((0|[1-9]+[0-9]*)(\.[0-9]*)?)?$/;
+const downloadArr = [
+  {
+    type: 'png',
+    txt: '下载 PNG 图片',
+  },
+  {
+    type: 'pdf',
+    txt: '下载 PDF 文件',
+  },
+  {
+    type: 'svg',
+    txt: '下载 SVG 文件',
+  },
+];
+
 const chartType = [
   {
-    icon: "icon-g_histogram",
-    active: "icon-histogram",
-    txt: "多个垂直柱状图",
-    select: true
+    icon: 'icon-g_histogram',
+    active: 'icon-histogram',
+    txt: '多个垂直柱状图',
+    select: true,
   },
   {
-    icon: "icon-g_accumulation",
-    active: "icon-accumulation",
-    txt: "垂直堆积柱状图",
-    select: false
+    icon: 'icon-g_accumulation',
+    active: 'icon-accumulation',
+    txt: '垂直堆积柱状图',
+    select: false,
   },
   {
-    icon: "icon-g_percentage",
-    active: "icon-percentage",
-    txt: "垂直百分比堆积图",
-    select: false
+    icon: 'icon-g_percentage',
+    active: 'icon-percentage',
+    txt: '垂直百分比堆积图',
+    select: false,
   },
   {
-    icon: "icon-g_cluster",
-    active: "icon-cluster",
-    txt: "多个水平柱状图",
-    select: false
+    icon: 'icon-g_cluster',
+    active: 'icon-cluster',
+    txt: '多个水平柱状图',
+    select: false,
   },
   {
-    icon: "icon-g_percentage_accumulation",
-    active: "icon-percentage_accumulation",
-    txt: "水平堆积柱状图",
-    select: false
+    icon: 'icon-g_percentage_accumulation',
+    active: 'icon-percentage_accumulation',
+    txt: '水平堆积柱状图',
+    select: false,
   },
   {
-    icon: "icon-g_strip",
-    active: "icon-strip",
-    txt: "水平百分比堆积图",
-    select: false
+    icon: 'icon-g_strip',
+    active: 'icon-strip',
+    txt: '水平百分比堆积图',
+    select: false,
   },
   {
-    icon: "icon-g_three_clusters",
-    active: "icon-three_clusters",
-    txt: "3D柱状图",
-    select: false
+    icon: 'icon-g_three_clusters',
+    active: 'icon-three_clusters',
+    txt: '3D柱状图',
+    select: false,
   },
   {
-    icon: "icon-g_sacked_cluster",
-    active: "icon-sacked_cluster",
-    txt: "3D堆积柱状图",
-    select: false
+    icon: 'icon-g_sacked_cluster',
+    active: 'icon-sacked_cluster',
+    txt: '3D堆积柱状图',
+    select: false,
   },
   {
-    icon: "icon-g_hundred",
-    active: "icon-hundred",
-    txt: "3D百分比堆积图",
-    select: false
+    icon: 'icon-g_hundred',
+    active: 'icon-hundred',
+    txt: '3D百分比堆积图',
+    select: false,
   },
   {
-    icon: "icon-single_horizontal_histogram",
-    active: "icon-single_histogram",
-    txt: "单个垂直柱状图",
-    select: false
+    icon: 'icon-single_horizontal_histogram',
+    active: 'icon-single_histogram',
+    txt: '单个垂直柱状图',
+    select: false,
   },
   {
-    icon: "icon-g_single_horizontal_histogram",
-    active: "icon-g_single_histogram",
-    txt: "单个水平柱状图",
-    select: false
-  }
+    icon: 'icon-g_single_horizontal_histogram',
+    active: 'icon-g_single_histogram',
+    txt: '单个水平柱状图',
+    select: false,
+  },
 ];
 const barPaddingArr = [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4];
+
+const blurDefaultValue = {
+  width: 100,
+  height: 100,
+};
+
+const debounceClosure = () => {
+  let timer;
+  return function (func, delay = 500) {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      clearTimeout(timer);
+      func && func();
+    }, delay);
+  };
+};
+const debounce = debounceClosure();
 export default class Barplot extends Component {
   constructor(props) {
     super(props);
@@ -136,54 +173,56 @@ export default class Barplot extends Component {
       stacking: null, //堆叠
       enabled3d: false, //开启3d
       reversed: false, //图例显示顺序反转
-      align: "center", //legend水平方向位置
-      verticalAlign: "bottom", //legend垂直方向的位置
-      layout: "horizontal", //
-      plot_file_path: "", //文件路径
-      plot_color: "first_color", //图表颜色
-      plot_style: "0", //图表样式
+      align: 'center', //legend水平方向位置
+      verticalAlign: 'bottom', //legend垂直方向的位置
+      layout: 'horizontal', //
+      plot_file_path: '', //文件路径
+      width: 100,
+      height: 100,
+      plot_color: 'first_color', //图表颜色
+      plot_style: '0', //图表样式
       add_grid: true,
       point_padding: 0.1,
-      legend_pos: "bottom", //图注位置;默认right;
-      maintitle: "", //主标题
-      maintitle_font: "Arial", //主标题字体
-      maintitle_fontsize: "14", //主标题字体大小
-      maintitle_color: "#666666", //主标题字体颜色
-      maintitle_colorrgb: "RGB(102, 102, 102)", //主标题字体颜色rgb
-      x_axis_title: "", //
-      x_axis_font: "Arial", //X轴字体
-      x_axis_fontsize: "14", //X轴字体大小
-      x_axis_rotate: "0", //X轴文字旋转角度
-      x_axis_color: "#666666", //X轴字体颜色
-      x_axis_colorrgb: "RGB(102, 102, 102)", //X轴字体颜色rgb
-      x_label_font: "Arial",
-      x_label_fontsize: "14",
-      x_label_color: "#666666",
-      x_label_colorrgb: "RGB(102, 102, 102)",
+      legend_pos: 'bottom', //图注位置;默认right;
+      maintitle: '', //主标题
+      maintitle_font: 'Arial', //主标题字体
+      maintitle_fontsize: '14', //主标题字体大小
+      maintitle_color: '#666666', //主标题字体颜色
+      maintitle_colorrgb: 'RGB(102, 102, 102)', //主标题字体颜色rgb
+      x_axis_title: '', //
+      x_axis_font: 'Arial', //X轴字体
+      x_axis_fontsize: '14', //X轴字体大小
+      x_axis_rotate: '0', //X轴文字旋转角度
+      x_axis_color: '#666666', //X轴字体颜色
+      x_axis_colorrgb: 'RGB(102, 102, 102)', //X轴字体颜色rgb
+      x_label_font: 'Arial',
+      x_label_fontsize: '14',
+      x_label_color: '#666666',
+      x_label_colorrgb: 'RGB(102, 102, 102)',
 
-      y_axis_title: "", //
-      y_axis_font: "Arial", //Y轴字体
-      y_axis_fontsize: "14", //Y轴字体大小
-      y_axis_color: "#666666", //Y轴字体颜色
-      y_axis_colorrgb: "RGB(102, 102, 102)", //Y轴字体颜色rgb
-      y_label_font: "Arial",
-      y_label_fontsize: "14",
-      y_label_color: "#666666",
-      y_label_colorrgb: "RGB(102, 102, 102)",
-      plotColor: ["暂无颜色"], //图表颜色列表
+      y_axis_title: '', //
+      y_axis_font: 'Arial', //Y轴字体
+      y_axis_fontsize: '14', //Y轴字体大小
+      y_axis_color: '#666666', //Y轴字体颜色
+      y_axis_colorrgb: 'RGB(102, 102, 102)', //Y轴字体颜色rgb
+      y_label_font: 'Arial',
+      y_label_fontsize: '14',
+      y_label_color: '#666666',
+      y_label_colorrgb: 'RGB(102, 102, 102)',
+      plotColor: ['暂无颜色'], //图表颜色列表
       maintitleFont: [
-        { name: "Arial", value: "Arial" },
-        { name: "Times New Roman", value: "Times New Roman" },
-        { name: "Calibri", value: "Calibri" },
-        { name: "verdana", value: "verdana" },
-        { name: "宋体", value: "SimSun" },
-        { name: "仿宋", value: "FangSong" },
-        { name: "楷体", value: "KaiTi" },
-        { name: "黑体", value: "SimHei" }
+        { name: 'Arial', value: 'Arial' },
+        { name: 'Times New Roman', value: 'Times New Roman' },
+        { name: 'Calibri', value: 'Calibri' },
+        { name: 'verdana', value: 'verdana' },
+        { name: '宋体', value: 'SimSun' },
+        { name: '仿宋', value: 'FangSong' },
+        { name: '楷体', value: 'KaiTi' },
+        { name: '黑体', value: 'SimHei' },
       ], //主标题字体列表
-      maintitleFontsize: ["12", "13", "14", "15", "16"], //主标题字体大小列表
-      xaxisRotate: ["0", "45", "90"], //X轴文字旋转角度;默认0
-      project_id: "", //项目ID
+      maintitleFontsize: ['12', '13', '14', '15', '16'], //主标题字体大小列表
+      xaxisRotate: ['0', '45', '90'], //X轴文字旋转角度;默认0
+      project_id: '', //项目ID
       chartType: [...JSON.parse(JSON.stringify(chartType))],
       plotStyle: [
         {
@@ -192,23 +231,23 @@ export default class Barplot extends Component {
           lEnabled: true,
           reversed: false,
           stacking: null,
-          type: "linear"
+          type: 'linear',
         },
         {
           inverted: false,
           enabled: false,
           lEnabled: true,
           reversed: false,
-          stacking: "normal",
-          type: "linear"
+          stacking: 'normal',
+          type: 'linear',
         },
         {
           inverted: false,
           enabled: false,
           lEnabled: true,
           reversed: false,
-          stacking: "percent",
-          type: "linear"
+          stacking: 'percent',
+          type: 'linear',
         },
         {
           inverted: true,
@@ -216,23 +255,23 @@ export default class Barplot extends Component {
           lEnabled: true,
           reversed: true,
           stacking: null,
-          type: "linear"
+          type: 'linear',
         },
         {
           inverted: true,
           enabled: false,
           lEnabled: true,
           reversed: true,
-          stacking: "normal",
-          type: "linear"
+          stacking: 'normal',
+          type: 'linear',
         },
         {
           inverted: true,
           enabled: false,
           lEnabled: true,
           reversed: true,
-          stacking: "percent",
-          type: "linear"
+          stacking: 'percent',
+          type: 'linear',
         },
         {
           inverted: false,
@@ -240,23 +279,23 @@ export default class Barplot extends Component {
           lEnabled: true,
           reversed: false,
           stacking: null,
-          type: "linear"
+          type: 'linear',
         },
         {
           inverted: false,
           enabled: true,
           lEnabled: true,
           reversed: false,
-          stacking: "normal",
-          type: "linear"
+          stacking: 'normal',
+          type: 'linear',
         },
         {
           inverted: false,
           enabled: true,
           lEnabled: true,
           reversed: false,
-          stacking: "percent",
-          type: "linear"
+          stacking: 'percent',
+          type: 'linear',
         },
         {
           inverted: false,
@@ -264,7 +303,7 @@ export default class Barplot extends Component {
           reversed: false,
           lEnabled: false,
           stacking: null,
-          type: "category"
+          type: 'category',
         },
         {
           inverted: true,
@@ -272,108 +311,108 @@ export default class Barplot extends Component {
           lEnabled: false,
           reversed: false,
           stacking: null,
-          type: "category"
-        }
+          type: 'category',
+        },
       ],
       plotStyleOne: [
         {
-          chart: "chart-type-one",
-          default: "bar-base",
-          active: "bar-based",
-          absolute: "absolute-one",
-          absoluteOne: "absolute-one-item1",
-          absoluteTwo: "absolute-one-item2",
-          title: "垂直柱状图"
+          chart: 'chart-type-one',
+          default: 'bar-base',
+          active: 'bar-based',
+          absolute: 'absolute-one',
+          absoluteOne: 'absolute-one-item1',
+          absoluteTwo: 'absolute-one-item2',
+          title: '垂直柱状图',
         },
         {
-          chart: "chart-type-two",
-          default: "bar-stack",
-          active: "bar-stacked",
-          absolute: "absolute-two",
-          absoluteOne: "absolute-two-item1",
-          absoluteTwo: "absolute-two-item2",
-          title: "垂直堆积柱状图"
+          chart: 'chart-type-two',
+          default: 'bar-stack',
+          active: 'bar-stacked',
+          absolute: 'absolute-two',
+          absoluteOne: 'absolute-two-item1',
+          absoluteTwo: 'absolute-two-item2',
+          title: '垂直堆积柱状图',
         },
         {
-          chart: "chart-type-three",
-          default: "bar-stack-p",
-          active: "bar-stacked-p",
-          absolute: "absolute-three",
-          absoluteOne: "absolute-three-item1",
-          absoluteTwo: "absolute-three-item2",
-          title: "垂直百分比堆积图"
-        }
+          chart: 'chart-type-three',
+          default: 'bar-stack-p',
+          active: 'bar-stacked-p',
+          absolute: 'absolute-three',
+          absoluteOne: 'absolute-three-item1',
+          absoluteTwo: 'absolute-three-item2',
+          title: '垂直百分比堆积图',
+        },
       ],
       plotStyleTwo: [
         {
-          chart: "chart-type-four",
-          default: "bar-base-h",
-          active: "bar-based-h",
-          absolute: "absolute-four",
-          absoluteOne: "absolute-four-item1",
-          absoluteTwo: "absolute-four-item2",
-          title: "水平柱状图"
+          chart: 'chart-type-four',
+          default: 'bar-base-h',
+          active: 'bar-based-h',
+          absolute: 'absolute-four',
+          absoluteOne: 'absolute-four-item1',
+          absoluteTwo: 'absolute-four-item2',
+          title: '水平柱状图',
         },
         {
-          chart: "chart-type-five",
-          default: "bar-stack-h",
-          active: "bar-stacked-h",
-          absolute: "absolute-five",
-          absoluteOne: "absolute-five-item1",
-          absoluteTwo: "absolute-five-item2",
-          title: "水平堆积柱状图"
+          chart: 'chart-type-five',
+          default: 'bar-stack-h',
+          active: 'bar-stacked-h',
+          absolute: 'absolute-five',
+          absoluteOne: 'absolute-five-item1',
+          absoluteTwo: 'absolute-five-item2',
+          title: '水平堆积柱状图',
         },
         {
-          chart: "chart-type-six",
-          default: "bar-stack-ph",
-          active: "bar-stacked-ph",
-          absolute: "absolute-six",
-          absoluteOne: "absolute-six-item1",
-          absoluteTwo: "absolute-six-item2",
-          title: "水平百分比堆积图"
-        }
+          chart: 'chart-type-six',
+          default: 'bar-stack-ph',
+          active: 'bar-stacked-ph',
+          absolute: 'absolute-six',
+          absoluteOne: 'absolute-six-item1',
+          absoluteTwo: 'absolute-six-item2',
+          title: '水平百分比堆积图',
+        },
       ],
       plotStyleThree: [
         {
-          default: "bar-3dbase",
-          active: "bar-3dbased",
-          absolute: "absolute-seven",
-          absoluteOne: "absolute-seven-item1",
-          absoluteTwo: "absolute-seven-item2",
-          title: "3D柱状图"
+          default: 'bar-3dbase',
+          active: 'bar-3dbased',
+          absolute: 'absolute-seven',
+          absoluteOne: 'absolute-seven-item1',
+          absoluteTwo: 'absolute-seven-item2',
+          title: '3D柱状图',
         },
         {
-          default: "bar-3dstack",
-          active: "bar-3dstacked",
-          absolute: "absolute-eight",
-          absoluteOne: "absolute-eight-item1",
-          absoluteTwo: "absolute-eight-item2",
-          title: "3D堆积柱形图"
+          default: 'bar-3dstack',
+          active: 'bar-3dstacked',
+          absolute: 'absolute-eight',
+          absoluteOne: 'absolute-eight-item1',
+          absoluteTwo: 'absolute-eight-item2',
+          title: '3D堆积柱形图',
         },
         {
-          default: "bar-3dstack-p",
-          active: "bar-3dstacked-p",
-          absolute: "absolute-nine",
-          absoluteOne: "absolute-nine-item1",
-          absoluteTwo: "absolute-nine-item2",
-          title: "3D百分比堆积图"
-        }
+          default: 'bar-3dstack-p',
+          active: 'bar-3dstacked-p',
+          absolute: 'absolute-nine',
+          absoluteOne: 'absolute-nine-item1',
+          absoluteTwo: 'absolute-nine-item2',
+          title: '3D百分比堆积图',
+        },
       ],
-      chartOpen: false
+      chartOpen: false,
     };
 
     // 防止组件未挂载完就触发setState
     this.chartInstance = null; //绘图实例
-    this.chartPlot = "successed"; //绘图成功
+    this.chartPlot = 'successed'; //绘图成功
   }
 
   componentDidMount() {
     // 刷新是调用调用原来的数据
-    if (getItem("BarPlot")) {
+    if (getItem('BarPlot')) {
       this.setState(
         {
-          ...getItem("BarPlot").submit,
-          ...getItem("BarPlot").other
+          ...getItem('BarPlot').submit,
+          ...getItem('BarPlot').other,
         },
         () => {
           this.highchartsFn();
@@ -392,10 +431,10 @@ export default class Barplot extends Component {
     }
   }
 
-  previewData = project_id => {
+  previewData = (project_id) => {
     handleFetchGet(
-      `${cloudApi[location.pathname.split("/")[2]]}/${project_id}`
-    ).then(res => {
+      `${cloudApi[location.pathname.split('/')[2]]}/${project_id}`
+    ).then((res) => {
       if (res.data.code === 2000) {
         let resource = res.data.result_list[0],
           param_data = res.data.result_list[1].para_list;
@@ -407,19 +446,19 @@ export default class Barplot extends Component {
   };
 
   componentWillUnmount() {
-    removeItem("BarPlot");
+    removeItem('BarPlot');
     this.chartInstance = null;
   }
 
   colorSelectWrap = () => {
     // 主题颜色
-    this.colorSelect(".theme-color", ".theme-color-colpick");
+    this.colorSelect('.theme-color', '.theme-color-colpick');
     // X轴颜色
-    this.colorSelect(".xaxis-color", ".xaxis-color-colpick");
-    this.colorSelect(".xaxis-label-color", ".xaxis-label-color-colpick");
+    this.colorSelect('.xaxis-color', '.xaxis-color-colpick');
+    this.colorSelect('.xaxis-label-color', '.xaxis-label-color-colpick');
     // Y轴颜色
-    this.colorSelect(".yaxis-color", ".yaxis-color-colpick");
-    this.colorSelect(".yaxis-label-color", ".yaxis-label-color-colpick");
+    this.colorSelect('.yaxis-color', '.yaxis-color-colpick');
+    this.colorSelect('.yaxis-label-color', '.yaxis-label-color-colpick');
   };
 
   // 绘图方法
@@ -436,112 +475,88 @@ export default class Barplot extends Component {
       x_label_fontsize,
       y_label_font,
       y_label_color,
-      y_label_fontsize
+      y_label_fontsize,
     } = this.state;
     Highcharts.error = function () {
-      this.chartPlot = "failed";
+      this.chartPlot = 'failed';
       Highcharts.charts[0].renderer
-        .text("绘图失败，请重新绘图！")
+        .text('绘图失败，请重新绘图！')
         .attr({
-          fill: "#FF5050",
-          zIndex: 20
+          fill: '#FF5050',
+          zIndex: 20,
         })
         .css({
-          fontSize: 20
+          fontSize: 20,
         })
         .add()
         .align({
-          align: "center",
-          verticalAlign: "middle"
+          align: 'center',
+          verticalAlign: 'middle',
         });
     };
-    Highcharts.setOptions({
-      lang: {
-        noData: "暂无数据",
-        viewFullscreen: "全屏显示",
-        downloadJPEG: "下载 JPEG 图片",
-        downloadPDF: "下载 PDF 文件",
-        downloadPNG: "下载 PNG 图片",
-        downloadSVG: "下载 SVG 文件",
-        printChart: "打印图表"
-      }
-    });
-    this.chartPlot = "successed";
-    var dafaultMenuItem =
-      Highcharts.getOptions().exporting.buttons.contextButton.menuItems;
-    this.chartInstance = Highcharts.chart("highcharts-box", {
+
+    this.chartPlot = 'successed';
+    this.chartInstance = Highcharts.chart('highcharts-box', {
       chart: {
-        type: "column",
+        type: 'column',
         inverted: this.state.inverted,
         options3d: {
           enabled: this.state.enabled3d,
           alpha: 15,
           beta: 15,
           depth: 50,
-          viewDistance: 25
-        }
+          viewDistance: 25,
+        },
       },
       colors: valueArr[this.state.plot_color],
       credits: {
-        enabled: false
+        enabled: false,
       },
       title: {
         text: this.state.maintitle,
         style: {
           color: this.state.maintitle_color,
-          fontSize: this.state.maintitle_fontsize + "px",
-          fontFamily: this.state.maintitle_font
-        }
+          fontSize: this.state.maintitle_fontsize + 'px',
+          fontFamily: this.state.maintitle_font,
+        },
       },
       legend: {
         enabled: plotStyle[plot_style].lEnabled,
         reversed: this.state.reversed,
         align: this.state.align,
         verticalAlign: this.state.verticalAlign,
-        layout: this.state.layout
+        layout: this.state.layout,
       },
       exporting: {
-        filename: "barplot",
-        buttons: {
-          contextButton: {
-            menuItems: [
-              dafaultMenuItem[0],
-              dafaultMenuItem[3],
-              dafaultMenuItem[4],
-              dafaultMenuItem[5],
-              dafaultMenuItem[6],
-              dafaultMenuItem[1]
-            ]
-          }
-        }
+        enabled: false,
       },
       xAxis: {
         title: {
           text: this.state.x_axis_title,
           style: {
             color: this.state.x_axis_color,
-            fontSize: this.state.x_axis_fontsize + "px",
-            fontFamily: this.state.x_axis_font
-          }
+            fontSize: this.state.x_axis_fontsize + 'px',
+            fontFamily: this.state.x_axis_font,
+          },
         },
         labels: {
           rotation: Number(this.state.x_axis_rotate),
           style: {
             color: x_label_color,
             fontFamily: x_label_font,
-            fontSize: x_label_fontsize + "px"
-          }
+            fontSize: x_label_fontsize + 'px',
+          },
         },
         tickWidth: 1,
-        tickColor: "#999",
+        tickColor: '#999',
         lineWidth: 1,
         gridLineWidth: add_grid ? 1 : 0,
-        lineColor: "#999",
+        lineColor: '#999',
         endOnTick: true,
         tickPixelInterval: 50,
-        minorTickInterval: "auto",
+        minorTickInterval: 'auto',
         type: plotStyle[plot_style].type,
-        categories: plot_style <= 8 ? this.state.categories : null
+        categories: plot_style <= 8 ? this.state.categories : null,
       },
       yAxis: {
         min: 0,
@@ -549,52 +564,52 @@ export default class Barplot extends Component {
           text: this.state.y_axis_title,
           style: {
             color: this.state.y_axis_color,
-            fontSize: this.state.y_axis_fontsize + "px",
-            fontFamily: this.state.y_axis_font
-          }
+            fontSize: this.state.y_axis_fontsize + 'px',
+            fontFamily: this.state.y_axis_font,
+          },
         },
         labels: {
           style: {
             color: y_label_color,
             fontFamily: y_label_font,
-            fontSize: y_label_fontsize + "px"
-          }
+            fontSize: y_label_fontsize + 'px',
+          },
         },
-        minorTickInterval: "auto",
+        minorTickInterval: 'auto',
         minorGridLineWidth: 0,
         tickWidth: 1,
-        tickColor: "#999",
+        tickColor: '#999',
         lineWidth: 1,
-        lineColor: "#999",
+        lineColor: '#999',
         gridLineWidth: add_grid ? 1 : 0,
         endOnTick: true,
-        tickPixelInterval: 50
+        tickPixelInterval: 50,
       },
       plotOptions: {
         column: {
-          borderWidth: 0
+          borderWidth: 0,
         },
         series: {
           stacking: this.state.stacking,
-          pointPadding: point_padding
-        }
+          pointPadding: point_padding,
+        },
       },
       series: plot_style <= 8 ? series : singleSeries,
       noData: {
         style: {
-          fontWeight: "bold",
-          fontSize: "15px",
-          color: "#303030"
-        }
-      }
+          fontWeight: 'bold',
+          fontSize: '15px',
+          color: '#303030',
+        },
+      },
     });
   };
 
   //每次选择后颜色固定
-  fixColor = val => {
-    if (val === ".theme-color") {
+  fixColor = (val) => {
+    if (val === '.theme-color') {
       return colorPrefix(this.state.maintitle_color);
-    } else if (val === ".xaxis-color") {
+    } else if (val === '.xaxis-color') {
       return colorPrefix(this.state.x_axis_color);
     } else {
       return colorPrefix(this.state.y_axis_color);
@@ -604,80 +619,80 @@ export default class Barplot extends Component {
   // 颜色
   colorSelect = (val, el) => {
     $(val).colpick({
-      layout: "rgbhex",
+      layout: 'rgbhex',
       color: this.fixColor(val),
       livePreview: true,
       element: el,
       onSubmit: (hsb, hex, rgb, el) => {
         // 更新颜色
-        if (val === ".theme-color") {
+        if (val === '.theme-color') {
           this.setState(
             {
-              maintitle_color: "#" + hex,
+              maintitle_color: '#' + hex,
               maintitle_colorrgb:
-                "RGB(" + rgb.r + ", " + rgb.g + ", " + rgb.b + ")"
+                'RGB(' + rgb.r + ', ' + rgb.g + ', ' + rgb.b + ')',
             },
             () => {
               this.chartInstance.title.update({
                 style: {
-                  color: this.state.maintitle_color
-                }
+                  color: this.state.maintitle_color,
+                },
               });
               this.updateFn();
             }
           );
-        } else if (val === ".xaxis-color") {
+        } else if (val === '.xaxis-color') {
           this.setState(
             {
-              x_axis_color: "#" + hex,
+              x_axis_color: '#' + hex,
               x_axis_colorrgb:
-                "RGB(" + rgb.r + ", " + rgb.g + ", " + rgb.b + ")"
+                'RGB(' + rgb.r + ', ' + rgb.g + ', ' + rgb.b + ')',
             },
             () => {
               this.chartInstance.xAxis[0].setTitle({
                 style: {
-                  color: this.state.x_axis_color
-                }
+                  color: this.state.x_axis_color,
+                },
               });
               this.updateFn();
             }
           );
-        } else if (val === ".xaxis-label-color") {
+        } else if (val === '.xaxis-label-color') {
           this.setState(
             {
-              x_label_color: "#" + hex,
+              x_label_color: '#' + hex,
               x_label_colorrgb:
-                "RGB(" + rgb.r + ", " + rgb.g + ", " + rgb.b + ")"
+                'RGB(' + rgb.r + ', ' + rgb.g + ', ' + rgb.b + ')',
             },
             () => {
               this.chartInstance.update({
                 xAxis: {
                   labels: {
                     style: {
-                      color: this.state.x_label_color
-                    }
-                  }
-                }
+                      color: this.state.x_label_color,
+                    },
+                  },
+                },
               });
               this.updateFn();
             }
           );
-        } else if (val === ".yaxis-label-color") {
+        } else if (val === '.yaxis-label-color') {
           this.setState(
             {
-              y_label_color: "#" + hex,
+              y_label_color: '#' + hex,
               y_label_colorrgb:
-                "RGB(" + rgb.r + ", " + rgb.g + ", " + rgb.b + ")"
+                'RGB(' + rgb.r + ', ' + rgb.g + ', ' + rgb.b + ')',
             },
             () => {
               this.chartInstance.update({
                 yAxis: {
                   labels: {
                     style: {
-                      color: this.state.y_label_color
-                    }
-                  }
-                }
+                      color: this.state.y_label_color,
+                    },
+                  },
+                },
               });
               this.updateFn();
             }
@@ -685,81 +700,83 @@ export default class Barplot extends Component {
         } else {
           this.setState(
             {
-              y_axis_color: "#" + hex,
+              y_axis_color: '#' + hex,
               y_axis_colorrgb:
-                "RGB(" + rgb.r + ", " + rgb.g + ", " + rgb.b + ")"
+                'RGB(' + rgb.r + ', ' + rgb.g + ', ' + rgb.b + ')',
             },
             () => {
               this.chartInstance.update({
                 yAxis: {
                   title: {
                     style: {
-                      color: this.state.y_axis_color
-                    }
-                  }
-                }
+                      color: this.state.y_axis_color,
+                    },
+                  },
+                },
               });
               this.updateFn();
             }
           );
         }
         $(el).colpickHide();
-      }
+      },
     });
   };
 
   //通过路径获取数据
   barPlotYun = (path, param_data) => {
-    handleFetchPostJson(api.barplot_yun, { yun_data_path: path }).then(res => {
-      if (res.data.code === 2000) {
-        let singleSeries = [
-          {
-            data: []
-          }
-        ];
-        res.data.plot_data.serials.forEach(item => {
-          singleSeries[0].data.push([item.name, item.data[0]]);
-        });
-        var data = columnsData(res.data);
-        let params = {
-          tab: 1,
-          submitState: 1,
-          series: res.data.plot_data.serials,
-          categories: res.data.plot_data.category
-        };
-        param_data.forEach(item => {
-          params[item.en_name] = item.value;
-        });
-        this.setState(
-          {
-            ...params,
-            chartOpen: true,
-            singleSeries,
-            data: data.data,
-            columns: data.columns,
-            plot_file_path: res.data.sample_filepath,
-            otherCategories: res.data.plot_data.category,
-            otherSeries: res.data.plot_data.serials
-          },
-          () => {
-            this.colorSelectWrap();
-            this.highchartsFn();
-          }
-        );
+    handleFetchPostJson(api.barplot_yun, { yun_data_path: path }).then(
+      (res) => {
+        if (res.data.code === 2000) {
+          let singleSeries = [
+            {
+              data: [],
+            },
+          ];
+          res.data.plot_data.serials.forEach((item) => {
+            singleSeries[0].data.push([item.name, item.data[0]]);
+          });
+          var data = columnsData(res.data);
+          let params = {
+            tab: 1,
+            submitState: 1,
+            series: res.data.plot_data.serials,
+            categories: res.data.plot_data.category,
+          };
+          param_data.forEach((item) => {
+            params[item.en_name] = item.value;
+          });
+          this.setState(
+            {
+              ...params,
+              chartOpen: true,
+              singleSeries,
+              data: data.data,
+              columns: data.columns,
+              plot_file_path: res.data.sample_filepath,
+              otherCategories: res.data.plot_data.category,
+              otherSeries: res.data.plot_data.serials,
+            },
+            () => {
+              this.colorSelectWrap();
+              this.highchartsFn();
+            }
+          );
+        }
       }
-    });
+    );
   };
 
   //示例文件
   sampleFn = () => {
-    handleFetchGet(cloudApi.BarPlot).then(res => {
+    handleFetchGet(cloudApi.BarPlot).then((res) => {
       if (res.data.code === 2000) {
         let singleSeries = [
           {
-            data: []
-          }
+            data: [],
+          },
         ];
-        res.data.plot_data.serials.forEach(item => {
+        res.data.plot_data.serials.forEach((item) => {
           singleSeries[0].data.push([item.name, item.data[0]]);
         });
         var data = columnsData(res.data);
@@ -773,7 +790,7 @@ export default class Barplot extends Component {
             categories: res.data.plot_data.category,
             otherCategories: res.data.plot_data.category,
             plot_file_path: res.data.sample_filepath,
-            submitState: 0
+            submitState: 0,
           },
           () => {
             this.highchartsFn();
@@ -783,58 +800,106 @@ export default class Barplot extends Component {
     });
   };
 
+  // 下载
+  downloadButton = (type, filename = 'BarPlot') => {
+    const { series } = this.state;
+    if (!series.length) return;
+    let svg = document.querySelector('.plot-content-img-download svg');
+    let xml = new XMLSerializer().serializeToString(svg);
+
+    handleFetchPostJson('transformer/svg', {
+      source: xml,
+      prefix: filename,
+      type: type,
+      size: [svg.clientWidth, svg.clientHeight],
+    })
+      .then((res) => {
+        if (res.data.errMsg === 'ok') {
+          window.location.href = res.data.file_url;
+        } else {
+          message.error('下载失败！');
+        }
+      })
+      .catch(() => {
+        message.error('下载失败！');
+      });
+  };
+
   // 图标数据
-  tabFn = index => {
+  tabFn = (index) => {
     this.setState({
-      tab: index
+      tab: index,
+    });
+  };
+
+  // 宽高事件
+  inputChange = (value, key) => {
+    if (!widthHeightRe.test(value)) return;
+    this.setState(
+      {
+        [key]: value,
+      },
+      () => {
+        debounce(this.highchartsFn);
+      }
+    );
+  };
+
+  // 宽高输入框失焦
+  blurChange = (value, key) => {
+    if (value) return;
+    let state = this.state;
+    state[key] = blurDefaultValue[key];
+    this.setState(state, () => {
+      debounce(this.highchartsFn);
     });
   };
 
   // 图表调整切换
-  diagramFn = name => {
-    if (!storageFn("token") || !this.state.chartOpen) return;
+  diagramFn = (name) => {
+    if (!storageFn('token') || !this.state.chartOpen) return;
     switch (name) {
-      case "graph":
+      case 'graph':
         if (this.state.graphState) {
           this.setState({
-            graphState: false
+            graphState: false,
           });
         } else {
           this.setState({
-            graphState: true
+            graphState: true,
           });
         }
         break;
-      case "theme":
+      case 'theme':
         if (this.state.themeState) {
           this.setState({
-            themeState: false
+            themeState: false,
           });
         } else {
           this.setState({
-            themeState: true
+            themeState: true,
           });
         }
         break;
-      case "xaxis":
+      case 'xaxis':
         if (this.state.xaxisState) {
           this.setState({
-            xaxisState: false
+            xaxisState: false,
           });
         } else {
           this.setState({
-            xaxisState: true
+            xaxisState: true,
           });
         }
         break;
-      case "yaxis":
+      case 'yaxis':
         if (this.state.yaxisState) {
           this.setState({
-            yaxisState: false
+            yaxisState: false,
           });
         } else {
           this.setState({
-            yaxisState: true
+            yaxisState: true,
           });
         }
         break;
@@ -842,23 +907,23 @@ export default class Barplot extends Component {
   };
 
   //选择图表颜色
-  chartColorFn = value => {
+  chartColorFn = (value) => {
     this.setState({
-      plot_color: value
+      plot_color: value,
     });
   };
   selectChartChange = (value, name) => {
     this.setState({
-      [name]: value
+      [name]: value,
     });
     this.chartInstance.update({
-      colors: valueArr[value]
+      colors: valueArr[value],
     });
     this.updateFn();
   };
 
   // 切换图表类型
-  chartTypeFn = index => {
+  chartTypeFn = (index) => {
     let { chartType, plotStyle } = this.state;
     chartType.forEach((item, i) => {
       chartType[i].select = false;
@@ -871,7 +936,7 @@ export default class Barplot extends Component {
         enabled3d: plotStyle[index].enabled,
         inverted: plotStyle[index].inverted,
         reversed: plotStyle[index].reversed,
-        stacking: plotStyle[index].stacking
+        stacking: plotStyle[index].stacking,
       },
       () => {
         this.highchartsFn();
@@ -880,68 +945,68 @@ export default class Barplot extends Component {
     );
   };
 
-  checkboxChartChange = e => {
+  checkboxChartChange = (e) => {
     this.setState({
-      add_grid: e.target.checked
+      add_grid: e.target.checked,
     });
     this.chartInstance.update({
       xAxis: {
-        gridLineWidth: e.target.checked ? 1 : 0
+        gridLineWidth: e.target.checked ? 1 : 0,
       },
       yAxis: {
-        gridLineWidth: e.target.checked ? 1 : 0
-      }
+        gridLineWidth: e.target.checked ? 1 : 0,
+      },
     });
   };
 
-  pointPaddingFn = value => {
+  pointPaddingFn = (value) => {
     this.setState({
-      point_padding: value
+      point_padding: value,
     });
     this.chartInstance.update({
       plotOptions: {
         series: {
-          pointPadding: value
-        }
-      }
+          pointPadding: value,
+        },
+      },
     });
   };
   //图注位置
-  radioPosition = e => {
-    if (e.target.value === "top") {
+  radioPosition = (e) => {
+    if (e.target.value === 'top') {
       this.setState(
         {
-          align: "center",
-          layout: "horizontal",
-          verticalAlign: "top",
-          legend_pos: e.target.value
+          align: 'center',
+          layout: 'horizontal',
+          verticalAlign: 'top',
+          legend_pos: e.target.value,
         },
         () => {
           this.chartInstance.update({
             legend: {
-              align: "center",
-              layout: "horizontal",
-              verticalAlign: "top"
-            }
+              align: 'center',
+              layout: 'horizontal',
+              verticalAlign: 'top',
+            },
           });
           this.updateFn();
         }
       );
-    } else if (e.target.value === "bottom") {
+    } else if (e.target.value === 'bottom') {
       this.setState(
         {
-          align: "center",
-          layout: "horizontal",
-          verticalAlign: "bottom",
-          legend_pos: e.target.value
+          align: 'center',
+          layout: 'horizontal',
+          verticalAlign: 'bottom',
+          legend_pos: e.target.value,
         },
         () => {
           this.chartInstance.update({
             legend: {
-              align: "center",
-              layout: "horizontal",
-              verticalAlign: "bottom"
-            }
+              align: 'center',
+              layout: 'horizontal',
+              verticalAlign: 'bottom',
+            },
           });
           this.updateFn();
         }
@@ -949,18 +1014,18 @@ export default class Barplot extends Component {
     } else {
       this.setState(
         {
-          align: "right",
-          layout: "vertical",
-          verticalAlign: "middle",
-          legend_pos: e.target.value
+          align: 'right',
+          layout: 'vertical',
+          verticalAlign: 'middle',
+          legend_pos: e.target.value,
         },
         () => {
           this.chartInstance.update({
             legend: {
-              align: "right",
-              layout: "vertical",
-              verticalAlign: "middle"
-            }
+              align: 'right',
+              layout: 'vertical',
+              verticalAlign: 'middle',
+            },
           });
           this.updateFn();
         }
@@ -969,11 +1034,11 @@ export default class Barplot extends Component {
   };
 
   //主题标题
-  themeFn = e => {
+  themeFn = (e) => {
     if (e.target.value.length <= 12) {
       this.setState(
         {
-          maintitle: e.target.value
+          maintitle: e.target.value,
         },
         () => {
           this.chartInstance.title.update({
@@ -981,8 +1046,8 @@ export default class Barplot extends Component {
             style: {
               color: this.state.maintitle_color,
               fontFamily: this.state.maintitle_font,
-              fontSize: this.state.maintitle_fontsize + "px"
-            }
+              fontSize: this.state.maintitle_fontsize + 'px',
+            },
           });
           this.updateFn();
         }
@@ -991,16 +1056,16 @@ export default class Barplot extends Component {
   };
 
   //选择主题字体family
-  themeFontFn = value => {
+  themeFontFn = (value) => {
     this.setState(
       {
-        maintitle_font: value
+        maintitle_font: value,
       },
       () => {
         this.chartInstance.title.update({
           style: {
-            fontFamily: this.state.maintitle_font
-          }
+            fontFamily: this.state.maintitle_font,
+          },
         });
         this.updateFn();
       }
@@ -1008,16 +1073,16 @@ export default class Barplot extends Component {
   };
 
   //选择主题字体大小
-  themeFontsizeFn = value => {
+  themeFontsizeFn = (value) => {
     this.setState(
       {
-        maintitle_fontsize: value
+        maintitle_fontsize: value,
       },
       () => {
         this.chartInstance.title.update({
           style: {
-            fontSize: this.state.maintitle_fontsize + "px"
-          }
+            fontSize: this.state.maintitle_fontsize + 'px',
+          },
         });
         this.updateFn();
       }
@@ -1025,11 +1090,11 @@ export default class Barplot extends Component {
   };
 
   //X轴标题
-  xaxisFn = e => {
+  xaxisFn = (e) => {
     if (e.target.value.length <= 12) {
       this.setState(
         {
-          x_axis_title: e.target.value
+          x_axis_title: e.target.value,
         },
         () => {
           this.chartInstance.xAxis[0].setTitle({
@@ -1037,8 +1102,8 @@ export default class Barplot extends Component {
             style: {
               color: this.state.x_axis_color,
               fontFamily: this.state.x_axis_font,
-              fontSize: this.state.x_axis_fontsize + "px"
-            }
+              fontSize: this.state.x_axis_fontsize + 'px',
+            },
           });
           this.updateFn();
         }
@@ -1047,16 +1112,16 @@ export default class Barplot extends Component {
   };
 
   //X轴字体family
-  xaxisFontFn = value => {
+  xaxisFontFn = (value) => {
     this.setState(
       {
-        x_axis_font: value
+        x_axis_font: value,
       },
       () => {
         this.chartInstance.xAxis[0].setTitle({
           style: {
-            fontFamily: this.state.x_axis_font
-          }
+            fontFamily: this.state.x_axis_font,
+          },
         });
         this.updateFn();
       }
@@ -1064,16 +1129,16 @@ export default class Barplot extends Component {
   };
 
   //X轴字体大小
-  xaxisFontsizeFn = value => {
+  xaxisFontsizeFn = (value) => {
     this.setState(
       {
-        x_axis_fontsize: value
+        x_axis_fontsize: value,
       },
       () => {
         this.chartInstance.xAxis[0].setTitle({
           style: {
-            fontSize: this.state.x_axis_fontsize + "px"
-          }
+            fontSize: this.state.x_axis_fontsize + 'px',
+          },
         });
         this.updateFn();
       }
@@ -1081,16 +1146,16 @@ export default class Barplot extends Component {
   };
 
   //X轴文字旋转角度
-  xaxisRotateFn = value => {
+  xaxisRotateFn = (value) => {
     this.setState(
       {
-        x_axis_rotate: value
+        x_axis_rotate: value,
       },
       () => {
         this.chartInstance.xAxis[0].update({
           labels: {
-            rotation: Number(this.state.x_axis_rotate)
-          }
+            rotation: Number(this.state.x_axis_rotate),
+          },
         });
         this.updateFn();
       }
@@ -1098,20 +1163,20 @@ export default class Barplot extends Component {
   };
 
   //X轴label字体family
-  xLabelFontFn = value => {
+  xLabelFontFn = (value) => {
     this.setState(
       {
-        x_label_font: value
+        x_label_font: value,
       },
       () => {
         this.chartInstance.update({
           xAxis: {
             labels: {
               style: {
-                fontFamily: value
-              }
-            }
-          }
+                fontFamily: value,
+              },
+            },
+          },
         });
         this.updateFn();
       }
@@ -1119,20 +1184,20 @@ export default class Barplot extends Component {
   };
 
   //X轴label字体大小
-  xLabelFontSizeFn = value => {
+  xLabelFontSizeFn = (value) => {
     this.setState(
       {
-        x_label_fontsize: value
+        x_label_fontsize: value,
       },
       () => {
         this.chartInstance.update({
           xAxis: {
             labels: {
               style: {
-                fontSize: value + "px"
-              }
-            }
-          }
+                fontSize: value + 'px',
+              },
+            },
+          },
         });
         this.updateFn();
       }
@@ -1140,11 +1205,11 @@ export default class Barplot extends Component {
   };
 
   //Y轴标题
-  yaxisFn = e => {
+  yaxisFn = (e) => {
     if (e.target.value.length <= 12) {
       this.setState(
         {
-          y_axis_title: e.target.value
+          y_axis_title: e.target.value,
         },
         () => {
           this.chartInstance.yAxis[0].setTitle({
@@ -1152,8 +1217,8 @@ export default class Barplot extends Component {
             style: {
               color: this.state.y_axis_color,
               fontFamily: this.state.y_axis_font,
-              fontSize: this.state.y_axis_fontsize + "px"
-            }
+              fontSize: this.state.y_axis_fontsize + 'px',
+            },
           });
           this.updateFn();
         }
@@ -1162,16 +1227,16 @@ export default class Barplot extends Component {
   };
 
   //Y轴字体family
-  yaxisFontFn = value => {
+  yaxisFontFn = (value) => {
     this.setState(
       {
-        y_axis_font: value
+        y_axis_font: value,
       },
       () => {
         this.chartInstance.yAxis[0].setTitle({
           style: {
-            fontFamily: this.state.y_axis_font
-          }
+            fontFamily: this.state.y_axis_font,
+          },
         });
         this.updateFn();
       }
@@ -1179,16 +1244,16 @@ export default class Barplot extends Component {
   };
 
   //Y轴字体大小
-  yaxisFontsizeFn = value => {
+  yaxisFontsizeFn = (value) => {
     this.setState(
       {
-        y_axis_fontsize: value
+        y_axis_fontsize: value,
       },
       () => {
         this.chartInstance.yAxis[0].setTitle({
           style: {
-            fontSize: this.state.y_axis_fontsize + "px"
-          }
+            fontSize: this.state.y_axis_fontsize + 'px',
+          },
         });
         this.updateFn();
       }
@@ -1196,20 +1261,20 @@ export default class Barplot extends Component {
   };
 
   // Y轴字体family
-  yLabelFontFn = value => {
+  yLabelFontFn = (value) => {
     this.setState(
       {
-        y_label_font: value
+        y_label_font: value,
       },
       () => {
         this.chartInstance.update({
           yAxis: {
             labels: {
               style: {
-                fontFamily: value
-              }
-            }
-          }
+                fontFamily: value,
+              },
+            },
+          },
         });
         this.updateFn();
       }
@@ -1217,20 +1282,20 @@ export default class Barplot extends Component {
   };
 
   // Y轴label字体大小
-  yLabelFontSizeFn = value => {
+  yLabelFontSizeFn = (value) => {
     this.setState(
       {
-        y_label_fontsize: value
+        y_label_fontsize: value,
       },
       () => {
         this.chartInstance.update({
           yAxis: {
             labels: {
               style: {
-                fontSize: value + "px"
-              }
-            }
-          }
+                fontSize: value + 'px',
+              },
+            },
+          },
         });
         this.updateFn();
       }
@@ -1259,7 +1324,7 @@ export default class Barplot extends Component {
       y_axis_title: this.state.y_axis_title,
       y_axis_font: this.state.y_axis_font,
       y_axis_fontsize: this.state.y_axis_fontsize,
-      y_axis_color: this.state.y_axis_color
+      y_axis_color: this.state.y_axis_color,
     };
     return params;
   };
@@ -1297,10 +1362,10 @@ export default class Barplot extends Component {
         x_label_colorrgb: this.state.x_label_colorrgb,
         y_label_colorrgb: this.state.y_label_colorrgb,
         maintitle_colorrgb: this.state.maintitle_colorrgb,
-        chartOpen: this.state.chartOpen
-      }
+        chartOpen: this.state.chartOpen,
+      },
     };
-    setItem("BarPlot", plotparams);
+    setItem('BarPlot', plotparams);
   };
 
   //提交绘图
@@ -1309,34 +1374,34 @@ export default class Barplot extends Component {
       {
         categories: this.state.otherCategories,
         series: this.state.otherSeries,
-        submitState: 2
+        submitState: 2,
       },
       () => {
         this.highchartsFn();
-        this.updateFn("submit");
+        this.updateFn('submit');
       }
     );
   };
 
   //更新绘图
-  updateFn = debounceOther(type => {
+  updateFn = debounceOther((type) => {
     const { project_id } = this.state;
     let params;
-    if (type[0] == "submit") {
+    if (type[0] == 'submit') {
       params = this.paramsFn();
     } else {
       params = Object.assign(this.paramsFn(), {
-        project_id: project_id
+        project_id: project_id,
       });
     }
-    handleFetchPostJson(cloudApi.BarPlot, params).then(res => {
+    handleFetchPostJson(cloudApi.BarPlot, params).then((res) => {
       if (res.data.code === 2000) {
         this.setState(
           {
             project_id: res.data.project_id,
             chartOpen: true,
             submitState: 1,
-            tab: 1
+            tab: 1,
           },
           () => {
             this.saveArg();
@@ -1354,7 +1419,7 @@ export default class Barplot extends Component {
     } else {
       let plot_data = {
         category: [],
-        serials: []
+        serials: [],
       };
       originData.show_data[0].forEach((item, index) => {
         if (index > 0) {
@@ -1370,11 +1435,11 @@ export default class Barplot extends Component {
         }
       });
 
-      plot_data.serials.forEach(item => {
+      plot_data.serials.forEach((item) => {
         originData.show_data.forEach((data, index) => {
           if (index > 0) {
             if (data[0] == item.name) {
-              data.splice(1, data.length - 1).forEach(d => {
+              data.splice(1, data.length - 1).forEach((d) => {
                 item.data.push(Number(d));
               });
             }
@@ -1391,7 +1456,7 @@ export default class Barplot extends Component {
         series: plot_data.serials,
         otherSeries: plot_data.serials,
         categories: plot_data.category,
-        otherCategories: plot_data.category
+        otherCategories: plot_data.category,
       });
     }
   };
@@ -1414,6 +1479,8 @@ export default class Barplot extends Component {
       data,
       submitState,
       graphState,
+      width,
+      height,
       plot_color,
       chartType,
       legend_pos,
@@ -1438,17 +1505,29 @@ export default class Barplot extends Component {
       y_axis_font,
       y_axis_fontsize,
       y_axis_color,
-      y_axis_colorrgb
+      y_axis_colorrgb,
     } = this.state;
     return (
       <div className="plot bar-plot">
         <div className="plot-content">
           {/* 左侧内容  */}
           <div className="plot-content-item1">
-            <CloudTitleComponent helpBool={true} />
+            <CloudTitleComponent
+              helpBool={true}
+              resultBool={true}
+              downloadState={true}
+              downloadArr={downloadArr}
+              downloadButton={this.downloadButton}
+            />
             <div className="plot-content-img-box">
               {/* 展示绘图 */}
-              <div className="plot-content-img-download">
+              <div
+                className="plot-content-img-download"
+                style={{
+                  width: `${width || 0}%`,
+                  height: `${height || 0}%`,
+                }}
+              >
                 <div id="highcharts-box" className="plot-area"></div>
               </div>
             </div>
@@ -1479,12 +1558,38 @@ export default class Barplot extends Component {
                 />
 
                 <ItemListContainer tips={graphState}>
+                  <InputAddComponent
+                    addonAfter="%"
+                    labelName="图表宽度"
+                    inputValue={width}
+                    inputStyle={{ width: 235 }}
+                    labelNameStyle={{ marginRight: 41, fontSize: 14 }}
+                    inputAddonStyle={{
+                      marginTop: 30,
+                      marginBottom: 30,
+                    }}
+                    onBlur={(e) => this.blurChange(e.target.value, 'width')}
+                    onChange={(e) => this.inputChange(e.target.value, 'width')}
+                  />
+                  <InputAddComponent
+                    addonAfter="%"
+                    labelName="图表高度"
+                    inputValue={height}
+                    inputStyle={{ width: 235 }}
+                    labelNameStyle={{ marginRight: 41, fontSize: 14 }}
+                    inputAddonStyle={{
+                      marginTop: 30,
+                      marginBottom: 30,
+                    }}
+                    onBlur={(e) => this.blurChange(e.target.value, 'height')}
+                    onChange={(e) => this.inputChange(e.target.value, 'height')}
+                  />
                   {/* 图表颜色 */}
                   <SelectIconColumnStyle
                     value={plot_color}
                     labelName="图表颜色"
-                    selectChartChange={value =>
-                      this.selectChartChange(value, "plot_color")
+                    selectChartChange={(value) =>
+                      this.selectChartChange(value, 'plot_color')
                     }
                   />
                   {/* 图表类型 */}
@@ -1501,7 +1606,7 @@ export default class Barplot extends Component {
                             style={{
                               marginRight: 20,
                               marginBottom: 20,
-                              cursor: "pointer"
+                              cursor: 'pointer',
                             }}
                             onClick={() => this.chartTypeFn(index)}
                           >
@@ -1521,7 +1626,7 @@ export default class Barplot extends Component {
                     checkedChange={this.checkboxChartChange}
                     singleBoxStyle={{
                       paddingLeft: 0,
-                      marginTop: 25
+                      marginTop: 25,
                     }}
                   />
                   <SelectComponent
@@ -1531,10 +1636,10 @@ export default class Barplot extends Component {
                     selectChange={this.pointPaddingFn}
                     selectBox={{
                       paddingLeft: 0,
-                      marginTop: 25
+                      marginTop: 25,
                     }}
                     labelNameStyle={{
-                      marginRight: 49
+                      marginRight: 49,
                     }}
                   />
                   {/* 图注位置 */}
@@ -1583,7 +1688,7 @@ export default class Barplot extends Component {
                       onChange={this.themeFontFn}
                       className="family-item2"
                     >
-                      {maintitleFont.map(val => (
+                      {maintitleFont.map((val) => (
                         <Option key={val.value}>{val.name}</Option>
                       ))}
                     </Select>
@@ -1596,7 +1701,7 @@ export default class Barplot extends Component {
                       onChange={this.themeFontsizeFn}
                       className="size-item2"
                     >
-                      {fontSizeArr.map(val => (
+                      {fontSizeArr.map((val) => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -1615,7 +1720,7 @@ export default class Barplot extends Component {
                         </div>
                         <div className="theme-color color-template-icon">
                           <img
-                            src={require("../../image/color_template.png")}
+                            src={require('../../image/color_template.png')}
                           />
                         </div>
                       </div>
@@ -1650,7 +1755,7 @@ export default class Barplot extends Component {
                       onChange={this.xaxisFontFn}
                       className="family-item2"
                     >
-                      {maintitleFont.map(val => (
+                      {maintitleFont.map((val) => (
                         <Option key={val.value}>{val.name}</Option>
                       ))}
                     </Select>
@@ -1663,7 +1768,7 @@ export default class Barplot extends Component {
                       onChange={this.xaxisFontsizeFn}
                       className="size-item2"
                     >
-                      {fontSizeArr.map(val => (
+                      {fontSizeArr.map((val) => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -1676,7 +1781,7 @@ export default class Barplot extends Component {
                       onChange={this.xaxisRotateFn}
                       className="size-item2"
                     >
-                      {xaxisRotate.map(val => (
+                      {xaxisRotate.map((val) => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -1695,7 +1800,7 @@ export default class Barplot extends Component {
                         </div>
                         <div className="xaxis-color color-template-icon">
                           <img
-                            src={require("../../image/color_template.png")}
+                            src={require('../../image/color_template.png')}
                           />
                         </div>
                       </div>
@@ -1711,7 +1816,7 @@ export default class Barplot extends Component {
                       onChange={this.xLabelFontFn}
                       className="family-item2"
                     >
-                      {maintitleFont.map(val => (
+                      {maintitleFont.map((val) => (
                         <Option key={val.value}>{val.name}</Option>
                       ))}
                     </Select>
@@ -1724,7 +1829,7 @@ export default class Barplot extends Component {
                       onChange={this.xLabelFontSizeFn}
                       className="size-item2"
                     >
-                      {fontSizeArr.map(val => (
+                      {fontSizeArr.map((val) => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -1743,7 +1848,7 @@ export default class Barplot extends Component {
                         </div>
                         <div className="xaxis-label-color color-template-icon">
                           <img
-                            src={require("../../image/color_template.png")}
+                            src={require('../../image/color_template.png')}
                           />
                         </div>
                       </div>
@@ -1778,7 +1883,7 @@ export default class Barplot extends Component {
                       onChange={this.yaxisFontFn}
                       className="family-item2"
                     >
-                      {maintitleFont.map(val => (
+                      {maintitleFont.map((val) => (
                         <Option key={val.value}>{val.name}</Option>
                       ))}
                     </Select>
@@ -1791,7 +1896,7 @@ export default class Barplot extends Component {
                       onChange={this.yaxisFontsizeFn}
                       className="size-item2"
                     >
-                      {fontSizeArr.map(val => (
+                      {fontSizeArr.map((val) => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -1810,7 +1915,7 @@ export default class Barplot extends Component {
                         </div>
                         <div className="yaxis-color color-template-icon">
                           <img
-                            src={require("../../image/color_template.png")}
+                            src={require('../../image/color_template.png')}
                           />
                         </div>
                       </div>
@@ -1826,7 +1931,7 @@ export default class Barplot extends Component {
                       onChange={this.yLabelFontFn}
                       className="family-item2"
                     >
-                      {maintitleFont.map(val => (
+                      {maintitleFont.map((val) => (
                         <Option key={val.value}>{val.name}</Option>
                       ))}
                     </Select>
@@ -1839,7 +1944,7 @@ export default class Barplot extends Component {
                       onChange={this.yLabelFontSizeFn}
                       className="size-item2"
                     >
-                      {fontSizeArr.map(val => (
+                      {fontSizeArr.map((val) => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -1858,7 +1963,7 @@ export default class Barplot extends Component {
                         </div>
                         <div className="yaxis-label-color color-template-icon">
                           <img
-                            src={require("../../image/color_template.png")}
+                            src={require('../../image/color_template.png')}
                           />
                         </div>
                       </div>
