@@ -680,7 +680,7 @@ class CorrelationPlot extends Component {
         if (name == "color_name" || name == "group_color") {
           this.resizeChange(name);
         } else {
-          this.drawChart();
+          this.resizeChange(name);
         }
       }
     } else if (param == "parameterParam") {
