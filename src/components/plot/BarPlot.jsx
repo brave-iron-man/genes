@@ -840,6 +840,7 @@ export default class Barplot extends Component {
       },
       () => {
         debounce(this.highchartsFn);
+        this.updateFn();
       }
     );
   };
@@ -851,6 +852,7 @@ export default class Barplot extends Component {
     state[key] = blurDefaultValue[key];
     this.setState(state, () => {
       debounce(this.highchartsFn);
+      this.updateFn();
     });
   };
 
@@ -1304,6 +1306,8 @@ export default class Barplot extends Component {
   // 柱状图参数
   paramsFn = () => {
     var params = {
+      width: this.state.width,
+      height: this.state.height,
       plot_filepath: this.state.plot_file_path,
       project_state: this.chartPlot,
       plot_color: this.state.plot_color,
@@ -1523,7 +1527,6 @@ export default class Barplot extends Component {
               <div
                 className="plot-content-img-download"
                 style={{
-                  position: 'initial',
                   width: `${width || 0}%`,
                   height: `${height || 0}%`,
                 }}
