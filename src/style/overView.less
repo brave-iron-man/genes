@@ -29,51 +29,19 @@
         display: flex;
         align-items: center;
         justify-content: center;
-
-        img {
+        position: relative;
+        .bg_img {
+          position: absolute;
+          width: 100%;
+          height: 100%;
+          z-index: 0;
+        }
+        .img-center {
           height: 90px;
           width: 90px;
+          position: relative;
+          z-index: 1;
         }
-      }
-      .background-image0 {
-        background: url(../image/bg_microbe.png) no-repeat center;
-        background-size: cover;
-      }
-      .background-image1 {
-        background: url(../image/bg_transcriptome.png) no-repeat center;
-        background-size: cover;
-      }
-      .background-image2 {
-        background: url(../image/bg_bsa.png) no-repeat center;
-        background-size: cover;
-      }
-      .background-image3 {
-        background: url(../image/bg_unicellular.png) no-repeat center;
-        background-size: cover;
-      }
-      .background-image4 {
-        background: url(../image/mg_bg.png) no-repeat center;
-        background-size: cover;
-      }
-      .background-image5 {
-        background: url(../image/bg_untargetedProcess.png) no-repeat center;
-        background-size: cover;
-      }
-      .background-image6 {
-        background: url(../image/Macro_transcriptome.png) no-repeat center;
-        background-size: cover;
-      }
-      .background-image7 {
-        background: url(../image/microbial_community_bg.png) no-repeat center;
-        background-size: cover;
-      }
-      .background-image8 {
-        background: url(../image/functional_gene_bg.png) no-repeat center;
-        background-size: cover;
-      }
-      .background-image9 {
-        background: url(../image/long_read_sequencing_bg.png) no-repeat center;
-        background-size: cover;
       }
       .title {
         text-align: center;

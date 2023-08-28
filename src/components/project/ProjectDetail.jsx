@@ -708,7 +708,10 @@ class EditableTable extends Component {
             }
           } else {
             if (type.search("microbiome") !== -1) {
-              message.warning("暂时不跳转");
+              window.open(
+                `/microbiomeProcess/overview?project_id=${project_id}`,
+                "_blank"
+              );
             } else {
               history.push({
                 pathname: "/analysisProcess/projectOverview",

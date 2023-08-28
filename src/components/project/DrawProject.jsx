@@ -1,51 +1,63 @@
-import React, { Component } from "react";
+import React, { Component } from 'react';
 import {
   Input,
   Table,
   Checkbox,
   ConfigProvider,
   message,
-  Popconfirm
-} from "antd";
-import locale from "antd/lib/locale-provider/zh_CN";
-import "moment/locale/zh-cn";
-import { handleFetchGet, handleFetchPatch } from "../../request/request";
-import { history } from "../../App";
-import api from "../../fetch/fetch";
-import "../../style/itemWrapCommon";
-import "../../style/drawProject";
+  Popconfirm,
+  Tooltip,
+  Icon,
+} from 'antd';
+import locale from 'antd/lib/locale-provider/zh_CN';
+import 'moment/locale/zh-cn';
+import EditProjectName from '../common/EditProjectName';
+import {
+  handleFetchGet,
+  handleFetchPatch,
+  handleFetchPostJson,
+} from '../../request/request';
+import { history } from '../../App';
+import api from '../../fetch/fetch';
+import '../../style/itemWrapCommon';
+import '../../style/drawProject';
 
 let timer = null;
 const columns = [
   {
-    title: "项目编号",
-    dataIndex: "plot_project_id",
-    sorter: true
+    title: '项目编号',
+    dataIndex: 'plot_project_id',
+    sorter: true,
   },
   {
-    title: "应用名称",
-    dataIndex: "plot_name"
+    title: '项目名称',
+    dataIndex: 'plot_project_name',
   },
   {
-    title: "所属类别",
-    dataIndex: "plot_class"
+    title: '应用名称',
+    dataIndex: 'plot_name',
   },
   {
-    title: "创建时间",
-    dataIndex: "plot_project_starttime",
-    sorter: true
+    title: '所属类别',
+    dataIndex: 'plot_class',
+  },
+  {
+    title: '创建时间',
+    dataIndex: 'plot_project_starttime',
+    sorter: true,
   },
   {
     title: <span>状态</span>,
-    dataIndex: "plot_project_state"
-  }
+    dataIndex: 'plot_project_state',
+  },
 ];
 // 成功失败状态
 const status = {
   failed: <span className="fail-color">失败</span>,
   ongoing: <span className="ongoing">进行中</span>,
-  successed: "完成"
+  successed: '完成',
 };
+
 class DrawProject extends Component {
   state = {
     selectedRowKeys: [], //keys
@@ -59,7 +71,12 @@ class DrawProject extends Component {
     sort: false,
     data: [], //表格数据
     nodata: false, //无数据状态
-    searchValue: ""
+    searchValue: '',
+
+    project_id: '',
+    old_name: '',
+    new_name: '',
+    modalVisible: false,
   };
 
   componentDidMount() {
@@ -74,14 +91,14 @@ class DrawProject extends Component {
   plotprojectFn = () => {
     let query;
     this.setState({
-      loading: true
+      loading: true,
     });
     const { page, sort, order, field, pageSize, searchValue } = this.state;
-    query = sort ? `&order_regulation=${order}&order_fields=${field}` : "";
+    query = sort ? `&order_regulation=${order}&order_fields=${field}` : '';
     query = `page=${page}&page_size=${pageSize}${query}&app_name=${
       searchValue ? searchValue : null
     }`;
-    handleFetchGet(`${api.plotproject}?${query}`).then(res => {
+    handleFetchGet(`${api.plotproject}?${query}`).then((res) => {
       if (res.status === 200) {
         let data = [];
         res.data.results.forEach((val, index) => {
@@ -95,11 +112,23 @@ class DrawProject extends Component {
                 {val.plot_project_id}
               </span>
             ),
+            plot_project_name: (
+              <span className="table-project-name">
+                <span>{val.plot_project_name}</span>
+                <Tooltip title="修改名称">
+                  <Icon
+                    type="edit"
+                    className="project-name-icon"
+                    onClick={() => this.showNameModal(val)}
+                  />
+                </Tooltip>
+              </span>
+            ),
             plot_name: val.plot_type.plot_name,
             plot_class: val.plot_type.plot_class,
             plot_project_endtime: val.plot_project_endtime,
             plot_project_state: status[val.plot_project_state],
-            plot_project_starttime: val.plot_project_starttime
+            plot_project_starttime: val.plot_project_starttime,
           });
         });
 
@@ -110,20 +139,33 @@ class DrawProject extends Component {
           selectedRowKeys: [],
           total: res.data.count,
           selectData: res.data.results,
-          nodata: data.length ? false : true
+          nodata: data.length ? false : true,
         });
       } else {
-        message.error("获取数据失败");
+        message.error('获取数据失败');
       }
     });
   };
 
-  plotProjectSearch = e => {
+  // 编辑项目名称接口
+  getProjectName = (projectName) => {
+    handleFetchPostJson(api.edit_plotproname, {
+      new_name: projectName,
+      project_id: this.state.project_id,
+    }).then(({ data }) => {
+      if (data.code === 2000) {
+        this.plotprojectFn();
+      }
+      message.success(data.message);
+    });
+  };
+
+  plotProjectSearch = (e) => {
     this.setState(
       {
         page: 1,
         pageSize: 10,
-        searchValue: e.target.value
+        searchValue: e.target.value,
       },
       () => {
         clearTimeout(timer);
@@ -135,10 +177,10 @@ class DrawProject extends Component {
   };
 
   // selectedRowKeys
-  onSelectChange = selectedRowKeys => {
+  onSelectChange = (selectedRowKeys) => {
     this.setState({
       selectedRowKeys: selectedRowKeys,
-      checked: selectedRowKeys.length ? true : false
+      checked: selectedRowKeys.length ? true : false,
     });
   };
 
@@ -150,7 +192,7 @@ class DrawProject extends Component {
         field: sorter.field,
         page: pagination.current,
         pageSize: pagination.pageSize,
-        sort: sorter.order ? true : false
+        sort: sorter.order ? true : false,
       },
       () => {
         this.plotprojectFn();
@@ -159,12 +201,12 @@ class DrawProject extends Component {
   };
 
   // 选中checkbox
-  checkedFn = e => {
+  checkedFn = (e) => {
     this.setState({
       checked: e.target.checked,
       selectedRowKeys: e.target.checked
-        ? this.state.data.map(item => item.key)
-        : []
+        ? this.state.data.map((item) => item.key)
+        : [],
     });
   };
 
@@ -172,42 +214,71 @@ class DrawProject extends Component {
   delete = () => {
     if (!this.state.selectedRowKeys.length) return;
     this.setState({
-      loading: true
+      loading: true,
     });
     let params = {
-      del_project_id_list: this.state.selectedRowKeys
+      del_project_id_list: this.state.selectedRowKeys,
     };
-    handleFetchPatch(api.delplotproject, params).then(res => {
+    handleFetchPatch(api.delplotproject, params).then((res) => {
       if (res.data.code === 2000) {
         this.plotprojectFn();
       } else {
-        message.error("删除失败");
+        message.error('删除失败');
       }
     });
   };
 
   // 单元格事件
-  rowCell = val => {
+  rowCell = (val) => {
     history.push({
-      pathname: "/project/projectList/detail",
+      pathname: '/project/projectList/detail',
       state: {
-        type: "plot",
+        type: 'plot',
         project_id: val.plot_project_id,
         project_state: val.plot_project_state,
-        en_name: val.plot_type.plot_en_name
-      }
+        en_name: val.plot_type.plot_en_name,
+      },
     });
   };
 
+  // 显示编辑项目名称
+  showNameModal = ({ plot_project_id, plot_project_name }) => {
+    this.setState({
+      modalVisible: true,
+      project_id: plot_project_id,
+      old_name: plot_project_name || '',
+    });
+  };
+
+  // 编辑项目名称
+  editProjectName = (type, value) => {
+    this.setState({
+      modalVisible: false,
+    });
+    if (type === 'ok') {
+      this.getProjectName(value);
+    }
+  };
+
   render() {
-    const { data, loading, total, selectedRowKeys, checked, nodata } =
-      this.state;
+    const {
+      data,
+      loading,
+      total,
+      selectedRowKeys,
+      checked,
+      nodata,
+      modalVisible,
+      old_name,
+    } = this.state;
+
     const rowSelection = {
       onChange: this.onSelectChange,
-      selectedRowKeys: selectedRowKeys
+      selectedRowKeys: selectedRowKeys,
     };
+
     return (
-      <div className="draw-project-wrap" style={{ height: "100%" }}>
+      <div className="draw-project-wrap" style={{ height: '100%' }}>
         <div className="draw-project item-wrap-common">
           <div className="top">
             <div className="title">
@@ -217,8 +288,9 @@ class DrawProject extends Component {
             </div>
             <div className="search">
               <img
-                src={require("../../image/search_icon.png")}
+                alt="搜索icon"
                 className="search-item1"
+                src={require('../../image/search_icon.png')}
               />
               <Input
                 allowClear={true}
@@ -242,13 +314,13 @@ class DrawProject extends Component {
                   showSizeChanger: true,
                   showQuickJumper: true,
                   showTotal: (total, range) => {
-                    return "共有 " + total + " 条，每页 " + range[1] + " 条";
-                  }
+                    return '共有 ' + total + ' 条，每页 ' + range[1] + ' 条';
+                  },
                 }}
-                className={`${data.length ? " show" : " hide"}`}
+                className={`${data.length ? ' show' : ' hide'}`}
               />
             </ConfigProvider>
-            <div className={`delete${data.length ? " show-flex" : " hide"}`}>
+            <div className={`delete${data.length ? ' show-flex' : ' hide'}`}>
               <Checkbox
                 className="delete-item1"
                 indeterminate={
@@ -267,24 +339,32 @@ class DrawProject extends Component {
               >
                 <div
                   className={`delete-item2${
-                    checked ? " delete-item2--acitve" : " delete-item2--gray"
+                    checked ? ' delete-item2--acitve' : ' delete-item2--gray'
                   }`}
                 >
                   删除
                 </div>
               </Popconfirm>
             </div>
-            <div className={`nodata${nodata ? " show-flex" : " hide"}`}>
+            <div className={`nodata${nodata ? ' show-flex' : ' hide'}`}>
               <div className="nodata-item">
                 <img
-                  src={require("../../image/draw-tool.png")}
+                  alt="暂无数据"
                   className="nodata-item-img"
+                  src={require('../../image/draw-tool.png')}
                 />
                 <div className="nodata-item-txt">暂无记录</div>
               </div>
             </div>
           </div>
         </div>
+        {modalVisible ? (
+          <EditProjectName
+            value={old_name}
+            callback={this.editProjectName}
+            originDisabled={true}
+          />
+        ) : null}
       </div>
     );
   }

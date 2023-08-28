@@ -33,14 +33,14 @@ class BsaHeaderComponent extends React.Component {
           className="presentation-button"
           style={{ display: "flex", alignItems: "center", top: 8 }}
         >
-          <div style={{ position: "absolute", top: -6, right: 154 }}>
+          <div style={{ position: "absolute", top: -6, right: 100 }}>
             <BsaListenTaskComponet
               project_id={this.props.project_id}
               monitoringCallback={this.monitoringCallback}
               reSetTask={this.props.reSetTask}
             />
           </div>
-          <Popover content="结果目录">
+          {/* <Popover content="结果目录">
             <div
               className="presentation-button-result"
               onClick={() => {
@@ -61,7 +61,7 @@ class BsaHeaderComponent extends React.Component {
             >
               <IconFont icon="icon-results_data" iconClass="pb-result-icon" />
             </div>
-          </Popover>
+          </Popover> */}
           <Button type="primary" onClick={this.presentationClick}>
             生成报告
           </Button>

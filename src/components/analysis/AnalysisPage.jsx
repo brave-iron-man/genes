@@ -1,45 +1,53 @@
 import React, { useEffect, useState } from "react";
 import BreadcrumbOwn from "../common/BreadcrumbOwn";
-import { Tabs, Menu, Modal } from "antd";
+import { Tabs, Menu, Modal, message } from "antd";
 import { IconFont } from "../common/IconFontComponent";
 import { toDirect } from "./OverView";
-import { footer_data } from "./pageConfig";
+import { storageFn } from "../../utils/utils";
+import { handleFetchGet } from "@/request/request";
 
 const AnalysisPage = () => {
   const [visible, setVisible] = useState(false);
-  const [search, setSearch] = useState("");
   const [analysis, setAnalysis] = useState({});
   const [platformFeatures, setPlatformFeatures] = useState([]);
   const [exampleOfResults, setExampleOfResults] = useState([]);
   const [alanysisProcess, setAlanysisProcess] = useState({});
   const [title, setTitle] = useState("");
   const [image, setImage] = useState("");
+  const [dataSource, setDataSource] = useState({});
 
   useEffect(() => {
     let key =
         location.pathname.split("/")[location.pathname.split("/").length - 1],
-      dataSource = footer_data[key],
       analysisObj = JSON.parse(sessionStorage.getItem("analysisObj"));
-    setSearch(key);
-    setPlatformFeatures(dataSource.platformFeatures);
-    setExampleOfResults(dataSource.exampleOfResults);
-    setAlanysisProcess(dataSource.alanysisProcess);
-    setTitle(
-      dataSource.exampleOfResults[0] && dataSource.exampleOfResults[0].title
-    );
-    setImage(
-      dataSource.exampleOfResults[0] && dataSource.exampleOfResults[0].img
-    );
-    setAnalysis(analysisObj[key]);
+    handleFetchGet(
+      `https://public.genescloud.cn/AnalysisDemo/${key}/data.json`
+    ).then(res => {
+      let dataSource = res.data;
+      setDataSource(dataSource);
+      setPlatformFeatures(dataSource.platformFeatures);
+      setExampleOfResults(dataSource.exampleOfResults);
+      setAlanysisProcess(dataSource.analysisProcess);
+      setTitle(
+        dataSource.exampleOfResults[0] && dataSource.exampleOfResults[0].title
+      );
+      setImage(
+        dataSource.exampleOfResults[0] && dataSource.exampleOfResults[0].img
+      );
+      setAnalysis(analysisObj[key]);
+    });
   }, []);
 
   const selectChange = value => {
-    let dataSource = footer_data[search];
     setTitle(dataSource.exampleOfResults[value.key].title);
     setImage(dataSource.exampleOfResults[value.key].img);
   };
 
   const getCase = id => {
+    if (!storageFn("token")) {
+      message.warning("请先登录！");
+      return;
+    }
     setVisible(true);
     toDirect(id, () => {
       setVisible(false);
@@ -128,7 +136,10 @@ const AnalysisPage = () => {
                 <p className="daf-process-title">{alanysisProcess.content}</p>
               )}
               <div className="daf-process-img">
-                <img src={alanysisProcess.image} style={{ width: "60%" }} />
+                <img
+                  src={`https://public.genescloud.cn/AnalysisDemo/images/${alanysisProcess.img}`}
+                  style={{ width: "60%" }}
+                />
               </div>
             </div>
           </Tabs.TabPane>
@@ -156,7 +167,10 @@ const AnalysisPage = () => {
               </Menu>
               <div className="daf-example-img">
                 <div className="daf-example-item1">{title}</div>
-                <img src={image} className="daf-example-item2" />
+                <img
+                  src={`https://public.genescloud.cn/AnalysisDemo/images/${image}`}
+                  className="daf-example-item2"
+                />
               </div>
             </div>
           </Tabs.TabPane>

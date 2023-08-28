@@ -3,6 +3,7 @@ import { Tooltip, message, Modal } from "antd";
 import { handleFetchGet } from "../../request/request";
 import { storageFn } from "../../utils/utils";
 import { history } from "../../App";
+import { backgroundUrl } from "./pageConfig";
 import "../../style/overView";
 
 export const direct_obj = {
@@ -19,10 +20,6 @@ export const direct_obj = {
 };
 
 export const toDirect = (id, callBack) => {
-  if (!storageFn("token")) {
-    message.warning("请先登录！");
-    return;
-  }
   handleFetchGet(`manager/demo/${id}`)
     .then(res => {
       if (res.data.code === 2000) {
@@ -51,8 +48,21 @@ export const toDirect = (id, callBack) => {
             }, 5000);
           }
         } else if (id >= 8 && id <= 10) {
-          callBack();
-          message.warning("暂时不能跳转");
+          if (res.data.payload.data.get_demo) {
+            callBack();
+            window.open(
+              `/microbiomeProcess/overview?project_id=${project_id}`,
+              "_blank"
+            );
+          } else {
+            setTimeout(() => {
+              callBack();
+              window.open(
+                `/microbiomeProcess/overview?project_id=${project_id}`,
+                "_blank"
+              );
+            }, 15000);
+          }
         } else {
           if (res.data.payload.data.get_demo) {
             callBack();
@@ -102,6 +112,9 @@ const OverView = () => {
         list_data.sort((a, b) => {
           return a.id - b.id;
         });
+        list_data.forEach(item => {
+          item.bg = backgroundUrl[item.id - 1];
+        });
         setList(list_data);
       } else {
         getSample();
@@ -120,6 +133,10 @@ const OverView = () => {
   };
 
   const getCase = id => {
+    if (!storageFn("token")) {
+      message.warning("请先登录！");
+      return;
+    }
     setVisible(true);
     toDirect(id, () => {
       setVisible(false);
@@ -137,8 +154,12 @@ const OverView = () => {
         {list_data.map((item, index) => {
           return (
             <div className="list-details" key={index}>
-              <div className={`top-img background-image${index}`}>
-                <img src={item.app_image} />
+              <div className="top-img">
+                <img
+                  src={`https://public.genescloud.cn/AnalysisDemo/backgroundImg/${item.bg}.png`}
+                  className="bg_img"
+                />
+                <img src={item.app_image} className="img-center" />
               </div>
               <div className="title">
                 {item.app_name}

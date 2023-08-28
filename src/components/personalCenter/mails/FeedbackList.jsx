@@ -284,7 +284,7 @@ export default class Mail extends Component {
                     }}
                   />
                 </div>
-                <div className={`${tadmin ? " show-flex" : " hide"}`}>
+                <div className={`${admin ? " show-flex" : " hide"}`}>
                   <ButtonComponent
                     {...{
                       txt: "标记已读",
