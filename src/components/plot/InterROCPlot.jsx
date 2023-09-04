@@ -1,11 +1,10 @@
 import React, { Component, useState, useEffect, useRef } from "react";
-import { message, Collapse } from "antd";
+import { message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import {
   CloudTitleComponent,
   NodeSizeInput,
 } from "../common/plotCommon/PlotComponent";
-import ReconstructionMultipleUploadComponent from "../common/plotCommon/ReconstructionMultipleUploadComponent";
 import {
   CollapseContainer,
   AdjustmentContainer,
@@ -15,24 +14,14 @@ import {
 import { dispersedColorList, dispersedIconList } from "@/configs/colorMap";
 import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
 import ProjectSelectComponent from "../common/plotCommon/ProjectSelectComponent";
-import UpdateComponent from "../common/plotCommon/UpdateComponent";
 import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
 import {
-  heatMapColor,
-  heatMapcoloArr,
   ColorColpickComponent,
   ChartColorSelect,
-  ChartSwitchPlot,
   ChartSelectPlot,
   ChartInputPlot,
   ChartInputNumberPlot,
   ChartCheckBoxPlot,
-  ChartCheckComponent,
-  ChartRadioComponent,
-  ChartSelectIconPlot,
-  ChartSliderInputPlot,
-  getTokenFn,
-  downloadImgTableOtherArr,
 } from "../common/analysisCommon/FormComponent";
 import {
   dataReorganization,
@@ -40,7 +29,6 @@ import {
   getItem,
   removeItem,
   getOldMethod,
-  getCategoryMethod,
 } from "../../utils/tableMethods";
 import { cloudPlotMsgSuccess } from "../../utils/utils";
 import {
@@ -153,9 +141,10 @@ const RightComponent = (props) => {
     updateState({
       submitState: 1,
     });
+    const defaultROCPlot = getItem("defaultROCPlot");
     handleFetchPostJson(cloudApi.InterROCPlot, {
       data_file: state.plot_file_path,
-      plot_param: plot_param,
+      plot_param: defaultROCPlot.plot_param,
     })
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -754,6 +743,7 @@ class InterROCPlot extends Component {
           });
 
           const isExample = !this.state.project_id;
+          const paramData = param_data || {};
           this.setState(
             {
               ...this.state,
@@ -761,16 +751,12 @@ class InterROCPlot extends Component {
               columns: table.columns,
               plot_file_path: data_file.data_path,
               project_id: project_id || "",
-              plot_param: param_data
-                ? {
-                    ...plot_param,
-                    ...param_data,
-                  }
-                : {
-                    ...plot_param,
-                    chartData: plot_data.plots,
-                    category_color: category_color,
-                  },
+              plot_param: {
+                ...plot_param,
+                ...paramData,
+                chartData: plot_data.plots,
+                category_color: category_color,
+              },
             },
             () => {
               this.setState(
