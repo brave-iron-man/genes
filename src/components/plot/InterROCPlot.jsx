@@ -1,11 +1,10 @@
 import React, { Component, useState, useEffect, useRef } from "react";
-import { message, Collapse } from "antd";
+import { message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import {
   CloudTitleComponent,
   NodeSizeInput,
 } from "../common/plotCommon/PlotComponent";
-import ReconstructionMultipleUploadComponent from "../common/plotCommon/ReconstructionMultipleUploadComponent";
 import {
   CollapseContainer,
   AdjustmentContainer,
@@ -15,24 +14,14 @@ import {
 import { dispersedColorList, dispersedIconList } from "@/configs/colorMap";
 import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
 import ProjectSelectComponent from "../common/plotCommon/ProjectSelectComponent";
-import UpdateComponent from "../common/plotCommon/UpdateComponent";
 import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
 import {
-  heatMapColor,
-  heatMapcoloArr,
   ColorColpickComponent,
   ChartColorSelect,
-  ChartSwitchPlot,
   ChartSelectPlot,
   ChartInputPlot,
   ChartInputNumberPlot,
   ChartCheckBoxPlot,
-  ChartCheckComponent,
-  ChartRadioComponent,
-  ChartSelectIconPlot,
-  ChartSliderInputPlot,
-  getTokenFn,
-  downloadImgTableOtherArr,
 } from "../common/analysisCommon/FormComponent";
 import {
   dataReorganization,
@@ -40,7 +29,6 @@ import {
   getItem,
   removeItem,
   getOldMethod,
-  getCategoryMethod,
 } from "../../utils/tableMethods";
 import { cloudPlotMsgSuccess } from "../../utils/utils";
 import {
