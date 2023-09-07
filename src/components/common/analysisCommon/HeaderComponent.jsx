@@ -34,13 +34,13 @@ class HeaderComponent extends React.Component {
           className="presentation-button"
           style={{ display: "flex", alignItems: "center", top: 8 }}
         >
-          <div style={{ position: "absolute", top: -6, right: 100 }}>
+          <div style={{ position: "absolute", top: -6, right: 150 }}>
             <ListenTaskComponet
               type="diversity"
               project_id={this.props.project_id}
             />
           </div>
-          {/* <Popover content="结果目录">
+          <Popover content="结果目录">
             <div
               className="presentation-button-result"
               onClick={() => {
@@ -48,21 +48,18 @@ class HeaderComponent extends React.Component {
                   message.error("项目编号不存在！");
                   return;
                 } else {
-                  history.push({
-                    pathname: "/project/projectList/detail",
-                    state: {
-                      type: store.getState().paramData.param_data.type,
-                      project_id:
-                        store.getState().paramData.param_data.project_id,
-                      state:""
-                    }
-                  });
+                  window.open(
+                    `/project/projectList/detail?project_id=${
+                      store.getState().paramData.param_data.project_id
+                    }&type=${store.getState().paramData.param_data.type}`,
+                    "_blank"
+                  );
                 }
               }}
             >
               <IconFont icon="icon-results_data" iconClass="pb-result-icon" />
             </div>
-          </Popover> */}
+          </Popover>
           <Button type="primary" onClick={this.presentationClick}>
             生成报告
           </Button>
