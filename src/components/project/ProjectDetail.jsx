@@ -16,7 +16,7 @@ import { handleFetchGet, handleFetchPostJson } from "../../request/request";
 import { history } from "../../App";
 import { IconFont } from "../../components/common/IconFontComponent";
 import { folder, fileType, forbidFile } from "../../utils/utils";
-import { getToolIconUrl } from "@/utils/commonMethod";
+import { getToolIconUrl, getUrlParam } from "@/utils/commonMethod";
 import { direct_obj } from "../analysis/OverView";
 import "../../style/projectDetail";
 
@@ -101,18 +101,6 @@ const status = {
     txt: "完成",
     class: "",
     resultClass: "",
-    result: "结果查看"
-  },
-  waiting: {
-    txt: "待运行",
-    class: " waiting",
-    resultClass: "",
-    result: "启动分析"
-  },
-  ongoing: {
-    txt: "运行中",
-    class: " ongoing",
-    resultClass: " center-fail",
     result: "结果查看"
   },
   failed: {
@@ -226,7 +214,8 @@ class EditableTable extends Component {
         }
       ],
       selectedRowKeys: [],
-      project_state: "failed"
+      project_state: "failed",
+      applysis_apply_pngpath: ""
     };
     this.columns = [
       {
@@ -253,7 +242,12 @@ class EditableTable extends Component {
         title: "操作",
         dataIndex: "operate",
         render: (text, record) => {
-          if (this.props.location.state.type.search("tec") !== -1) {
+          if (
+            (this.props.location.state
+              ? this.props.location.state.type
+              : getUrlParam("type")
+            ).search("tec") !== -1
+          ) {
             return (
               <span
                 onClick={e => {
@@ -399,24 +393,45 @@ class EditableTable extends Component {
 
   componentDidMount() {
     const { state } = this.props.location;
-    if (state.type == "plot") {
+    if (state && state.type == "plot") {
       this.projectFile();
       this.setState({
         project_state: state.project_state
       });
     } else {
-      if (state.type.substr(0, 3) == "tec") {
-        this.projectAnalysisFile();
-        this.setState({
-          project_state: statusTec(state.project_state).alias
-        });
+      let type, project_id;
+      if (getUrlParam("project_id") != undefined) {
+        type = getUrlParam("type");
+        project_id = getUrlParam("project_id");
       } else {
-        this.setState({
-          project_state:
-            state.type.substr(0, 3) == "com"
-              ? statusTec(state.project_state).alias
-              : statusInner(state.project_state).alias
-        });
+        type = state.type;
+        project_id = state.project_id;
+      }
+
+      handleFetchGet(`manager/projectdetail/${project_id}`).then(res => {
+        if (res.data.code == 2000) {
+          const { analysis_project_state, applysis_apply_pngpath } =
+            res.data.payload;
+          this.setState({
+            project_state:
+              analysis_project_state == "完成" ? "successed" : "failed",
+            applysis_apply_pngpath: applysis_apply_pngpath
+          });
+        }
+      });
+
+      if (type.substr(0, 3) == "tec") {
+        this.projectAnalysisFile();
+        // this.setState({
+        //   project_state: statusTec(state.project_state).alias
+        // });
+      } else {
+        // this.setState({
+        //   project_state:
+        //     state.type.substr(0, 3) == "com"
+        //       ? statusTec(state.project_state).alias
+        //       : statusInner(state.project_state).alias
+        // });
         this.commonDatafile();
       }
     }
@@ -499,8 +514,12 @@ class EditableTable extends Component {
       loading: true
     });
     let { state } = this.props.location;
+    let project_id =
+      getUrlParam("project_id") !== undefined
+        ? getUrlParam("project_id")
+        : state.project_id;
     handleFetchPostJson(api.mdpro_datafile, {
-      project_id: state.project_id
+      project_id: project_id
     }).then(res => {
       if (res.data.code === 2000) {
         this.dataFn(res.data.result_list, res.data.data_path);
@@ -520,8 +539,12 @@ class EditableTable extends Component {
       loading: true
     });
     let { state } = this.props.location;
+    let project_id =
+      getUrlParam("project_id") !== undefined
+        ? getUrlParam("project_id")
+        : state.project_id;
     handleFetchPostJson(api.common_datafile, {
-      project_id: state.project_id
+      project_id: project_id
     }).then(res => {
       if (res.data.code === 2000) {
         this.dataFn(res.data.result_list, res.data.data_path);
@@ -563,12 +586,14 @@ class EditableTable extends Component {
       del_filepath_list: list || selectedRowKeys
     };
     const { state } = this.props.location;
+    let types =
+      getUrlParam("type") !== undefined ? getUrlParam("type") : state.type;
     handleFetchPostJson(api.delfile, params).then(res => {
       if (res.data.code === 2000) {
         if (this.state.type) {
           this.getFileinfo();
         } else {
-          if (state && state.type === "plot") {
+          if (types === "plot") {
             this.projectFile();
           } else {
             this.projectAnalysisFile();
@@ -615,6 +640,9 @@ class EditableTable extends Component {
   breadcrumbFn = index => {
     let { breadcrumb, loading } = this.state;
     const { state } = this.props.location;
+    let type =
+      getUrlParam("type") !== undefined ? getUrlParam("type") : state.type;
+
     if (breadcrumb.length == 1 || breadcrumb.length - 1 == index || loading) {
       return;
     }
@@ -630,7 +658,7 @@ class EditableTable extends Component {
         if (index) {
           this.getFileinfo();
         } else {
-          if (state && state.type === "plot") {
+          if (type === "plot") {
             this.projectFile();
           } else {
             this.projectAnalysisFile();
@@ -676,7 +704,14 @@ class EditableTable extends Component {
 
   // 结果预览
   resultPreview = () => {
-    const { project_id, type } = this.props.location.state;
+    const { state } = this.props.location;
+    let type =
+        getUrlParam("type") !== undefined ? getUrlParam("type") : state.type,
+      project_id =
+        getUrlParam("project_id") !== undefined
+          ? getUrlParam("project_id")
+          : state.project_id;
+
     const { project_state } = this.state;
     if (project_state === "failed" || project_state === "ongoing") {
       return false;
@@ -708,7 +743,10 @@ class EditableTable extends Component {
             }
           } else {
             if (type.search("microbiome") !== -1) {
-              message.warning("暂时不跳转");
+              window.open(
+                `/microbiomeProcess/overview?project_id=${project_id}&type=${type}`,
+                "_blank"
+              );
             } else {
               history.push({
                 pathname: "/analysisProcess/projectOverview",
@@ -719,27 +757,9 @@ class EditableTable extends Component {
               });
             }
           }
-        } else {
-          this.startFlow();
         }
       }
     }
-  };
-
-  // 启动云分析(外部项目)
-  startFlow = () => {
-    const { state } = this.props.location;
-    handleFetchPostJson(api.start_flow, {
-      project_id: state.project_id
-    }).then(res => {
-      if (res.data.code === 2000) {
-        this.setState({
-          project_state: "ongoing"
-        });
-      } else {
-        message.error("启动分析失败！");
-      }
-    });
   };
 
   //文件预览(云图汇-调用脚本的)
@@ -901,9 +921,17 @@ class EditableTable extends Component {
       tab,
       path,
       breadcrumb,
-      loading
+      loading,
+      applysis_apply_pngpath
     } = this.state;
     let { state } = this.props.location;
+    let type =
+        getUrlParam("type") !== undefined ? getUrlParam("type") : state.type,
+      project_id =
+        getUrlParam("project_id") !== undefined
+          ? getUrlParam("project_id")
+          : state.project_id;
+
     // 监听checkbox变化
     const rowSelection = {
       onChange: selectedRowKeys => {
@@ -951,7 +979,7 @@ class EditableTable extends Component {
         <div className="title">
           <BreadcrumbOwn
             breadcrumb={
-              state.type == "plot"
+              type == "plot"
                 ? ["项目概况", "云图汇", "项目详情"]
                 : ["项目概况", "云分析", "分析详情"]
             }
@@ -959,7 +987,7 @@ class EditableTable extends Component {
         </div>
         {/* 项目详情img和id */}
         <div className="center">
-          {state.type == "plot" ? (
+          {type == "plot" ? (
             <div
               className="center-item1 show"
               style={{
@@ -967,13 +995,10 @@ class EditableTable extends Component {
               }}
             ></div>
           ) : (
-            <img
-              src={state.img !== "" ? state.img : ""}
-              className="center-img show"
-            />
+            <img src={applysis_apply_pngpath} className="center-img show" />
           )}
           <div className="center-item2">
-            <div className="id">{state.project_id}</div>
+            <div className="id">{project_id}</div>
             <div className="status">
               <span className="status-item1">状态:</span>
               <span className={`status-item2${status[project_state].class}`}>
@@ -1049,7 +1074,7 @@ class EditableTable extends Component {
             </div>
             <div
               className={`btn-item3${
-                state.type.substr(0, 3) == "tec" ? " btn-upload" : " hide"
+                type.substr(0, 3) == "tec" ? " btn-upload" : " hide"
               }`}
             >
               <Upload
@@ -1140,10 +1165,8 @@ class EditableTable extends Component {
         </div>
         {/* 参数设置 */}
         <div className={`set${tab == 1 ? " show" : " hide"}`}>
-          {state.type == "plot" ? (
-            <div
-              className={`set-item${state.type === "plot" ? " show" : " hide"}`}
-            >
+          {type == "plot" ? (
+            <div className={`set-item${type === "plot" ? " show" : " hide"}`}>
               <div>暂无数据</div>
             </div>
           ) : (

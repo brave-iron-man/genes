@@ -20,10 +20,6 @@ export const direct_obj = {
 };
 
 export const toDirect = (id, callBack) => {
-  if (!storageFn("token")) {
-    message.warning("请先登录！");
-    return;
-  }
   handleFetchGet(`manager/demo/${id}`)
     .then(res => {
       if (res.data.code === 2000) {
@@ -55,14 +51,14 @@ export const toDirect = (id, callBack) => {
           if (res.data.payload.data.get_demo) {
             callBack();
             window.open(
-              `/microbiomeProcess/overview?project_id=${project_id}`,
+              `/microbiomeProcess/overview?project_id=${project_id}&type=microbiome`,
               "_blank"
             );
           } else {
             setTimeout(() => {
               callBack();
               window.open(
-                `/microbiomeProcess/overview?project_id=${project_id}`,
+                `/microbiomeProcess/overview?project_id=${project_id}&type=microbiome`,
                 "_blank"
               );
             }, 15000);
@@ -137,6 +133,10 @@ const OverView = () => {
   };
 
   const getCase = id => {
+    if (!storageFn("token")) {
+      message.warning("请先登录！");
+      return;
+    }
     setVisible(true);
     toDirect(id, () => {
       setVisible(false);
