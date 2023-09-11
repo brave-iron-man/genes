@@ -29,14 +29,13 @@ class TranscriptomeHeaderComponent extends React.Component {
           className="presentation-button"
           style={{ display: "flex", alignItems: "center", top: 8 }}
         >
-          <div style={{ position: "absolute", top: -6, right: 100 }}>
+          <div style={{ position: "absolute", top: -6, right: 150 }}>
             <ListenTaskComponet
               type="transcriptome"
               project_id={this.props.project_id}
             />
           </div>
-
-          {/* <Popover content="结果目录">
+          <Popover content="结果目录">
             <div
               className="presentation-button-result"
               onClick={() => {
@@ -45,11 +44,11 @@ class TranscriptomeHeaderComponent extends React.Component {
                   return;
                 } else {
                   window.open(
-                    `/project/projectList/detail/${
-                      store.getState().transcriptome.transcriptome_data.type
-                    }/${
+                    `/project/projectList/detail?project_id=${
                       store.getState().transcriptome.transcriptome_data
                         .project_id
+                    }&type=${
+                      store.getState().transcriptome.transcriptome_data.type
                     }`,
                     "_blank"
                   );
@@ -58,7 +57,7 @@ class TranscriptomeHeaderComponent extends React.Component {
             >
               <IconFont icon="icon-results_data" iconClass="pb-result-icon" />
             </div>
-          </Popover> */}
+          </Popover>
           <Button type="primary" onClick={this.presentationClick}>
             生成报告
           </Button>

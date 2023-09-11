@@ -47,6 +47,20 @@ const getToolIconUrl = (name, suffix = "png") => {
   }
 };
 
+const getUrlParam = key => {
+  let url = decodeURI(window.location.href),
+    arr = url.split("?");
+  if (arr.length > 1) {
+    let paramArr = arr[1].split("&");
+    for (let i = 0; i < paramArr.length; i++) {
+      let param = paramArr[i];
+      if (param.split("=")[0] == key) {
+        return param.split("=")[1];
+      }
+    }
+  }
+};
+
 export {
   setLocalStorage,
   getLocalStorage,
@@ -56,5 +70,6 @@ export {
   getSessionStorage,
   removeSessionStorage,
   clearSessionStorage,
-  getToolIconUrl
+  getToolIconUrl,
+  getUrlParam
 };

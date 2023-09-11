@@ -1,7 +1,7 @@
-import React from "react";
-import * as d3 from "d3";
-import { message } from "antd";
-import { IconFont } from "../components/common/IconFontComponent";
+import React from 'react';
+import * as d3 from 'd3';
+import { message } from 'antd';
+import { IconFont } from '../components/common/IconFontComponent';
 
 // 空字符串
 export const sRe = /\s/g;
@@ -65,60 +65,60 @@ export const forbidFile =
   /\.(php|php3|php5|phtml|asp|aspx|ascx|jsp|cfm|cfc|pl|bat|exe|dll|cgi|reg)$/i;
 
 //保留两位小数
-export const keepTwoDec = dot => {
+export const keepTwoDec = (dot) => {
   dot = dot.toString();
-  if (dot.indexOf(".") !== -1) {
+  if (dot.indexOf('.') !== -1) {
     let arr = [];
-    arr = dot.split(".");
+    arr = dot.split('.');
     if (arr[1].length >= 2) {
-      return arr[0] + "." + arr[1].substr(0, 2);
+      return arr[0] + '.' + arr[1].substr(0, 2);
     } else {
-      return arr[0] + "." + arr[1] + "0";
+      return arr[0] + '.' + arr[1] + '0';
     }
   } else {
-    return dot + ".00";
+    return dot + '.00';
   }
 };
 
 //替换手机号中间五位
-export const reReplace = str => {
+export const reReplace = (str) => {
   if (!str) return;
-  if (typeof str != "string") {
+  if (typeof str != 'string') {
     str = str.toString();
   }
-  return str.replace(/(\d{3})(\d{5})(\d{3})/, "$1*****$3");
+  return str.replace(/(\d{3})(\d{5})(\d{3})/, '$1*****$3');
 };
 
 // 截取文件链接后缀前的内容
-export const urlPrefix = str => {
+export const urlPrefix = (str) => {
   if (!str) return;
-  if (typeof str != "string") {
+  if (typeof str != 'string') {
     str = str.toString();
   }
-  return str.substr(0, str.lastIndexOf("."));
+  return str.substr(0, str.lastIndexOf('.'));
 };
 
 //去掉#
-export const colorPrefix = str => {
+export const colorPrefix = (str) => {
   if (!str) return;
-  if (typeof str != "string") {
+  if (typeof str != 'string') {
     str = str.toString();
   }
-  return str.replace(/#/, "");
+  return str.replace(/#/, '');
 };
 
 //localStorage保存和获取
 export const storageFn = function (key, value) {
   if (key && value) {
-    if (typeof key != "string") {
+    if (typeof key != 'string') {
       key = key.toString();
     }
-    if (typeof value == "object") {
+    if (typeof value == 'object') {
       value = value.toString();
     }
     localStorage.setItem(key, value);
   } else if (key && !value) {
-    if (typeof key != "string") {
+    if (typeof key != 'string') {
       key = key.toString();
     }
     return localStorage.getItem(key);
@@ -128,18 +128,18 @@ export const storageFn = function (key, value) {
 //localStorage移除
 export const storageDel = function (key) {
   if (!key) return;
-  if (typeof key != "string") {
+  if (typeof key != 'string') {
     key = key.toString();
   }
   localStorage.removeItem(key);
 };
 
 //数据表格
-export const columnsData = arg => {
+export const columnsData = (arg) => {
   if (!arg.show_data.length) {
     return {
       columns: [],
-      data: []
+      data: [],
     };
   }
   let columns = [],
@@ -148,38 +148,38 @@ export const columnsData = arg => {
 
   arg.show_data[0].forEach((val, index) => {
     columns.push({
-      title: val || "#",
-      dataIndex: val || "#",
-      key: val || "#"
+      title: val || '#',
+      dataIndex: val || '#',
+      key: val || '#',
     });
   });
   arg.show_data.slice(1).forEach((val, index) => {
     for (let i = 0; i < val.length; i++) {
-      json[arg.show_data[0][i] || "#"] = val[i];
+      json[arg.show_data[0][i] || '#'] = val[i];
     }
-    json["key"] = index;
+    json['key'] = index;
     data.push(json);
     json = {};
   });
   return {
     columns: columns,
-    data: data
+    data: data,
   };
 };
 
 // 表格数据(以索引为标识)
-export const columnsDataIndex = data => {
+export const columnsDataIndex = (data) => {
   let columns = [];
   let dataSource = [];
   if (data && data.length) {
-    data.forEach(item => {
+    data.forEach((item) => {
       let obj = {};
       item.forEach((val, i) => {
         if (columns.length !== item.length) {
           columns.push({
             title: i.toString(),
             dataIndex: i.toString(),
-            align: "center"
+            align: 'center',
           });
         }
         obj[i] = val;
@@ -189,136 +189,136 @@ export const columnsDataIndex = data => {
   }
   return {
     columns,
-    dataSource
+    dataSource,
   };
 };
 
 //uuid的生成
 export const uuid = () => {
   var s = [];
-  var hexDigits = "0123456789abcdef";
+  var hexDigits = '0123456789abcdef';
   for (var i = 0; i < 36; i++) {
     s[i] = hexDigits.substr(Math.floor(Math.random() * 0x10), 1);
   }
-  s[14] = "4"; // bits 12-15 of the time_hi_and_version field to 0010
+  s[14] = '4'; // bits 12-15 of the time_hi_and_version field to 0010
   s[19] = hexDigits.substr((s[19] & 0x3) | 0x8, 1); // bits 6-7 of the clock_seq_hi_and_reserved to 01
-  s[8] = s[13] = s[18] = s[23] = "-";
-  var uuid = s.join("");
+  s[8] = s[13] = s[18] = s[23] = '-';
+  var uuid = s.join('');
   return uuid;
 };
 
 // 图表颜色;默认brgb
 export const plotColor = [
-  "Accent",
-  "BrBG",
-  "Dark2",
-  "Paired",
-  "Pastel1",
-  "Pastel2",
-  "PiYG",
-  "PRGn",
-  "PuOr",
-  "RdBu",
-  "RdGy",
-  "RdYlBu",
-  "RdYlGn",
-  "Set1",
-  "Set2",
-  "Set3",
-  "Spectral"
+  'Accent',
+  'BrBG',
+  'Dark2',
+  'Paired',
+  'Pastel1',
+  'Pastel2',
+  'PiYG',
+  'PRGn',
+  'PuOr',
+  'RdBu',
+  'RdGy',
+  'RdYlBu',
+  'RdYlGn',
+  'Set1',
+  'Set2',
+  'Set3',
+  'Spectral',
 ];
 //主标题字体
-export const fontFamily = ["serif", "sans", "mono"];
+export const fontFamily = ['serif', 'sans', 'mono'];
 //主标题字体大小
-export const fontSize = ["12", "13", "14", "15", "16"];
+export const fontSize = ['12', '13', '14', '15', '16'];
 // 交互字体类型
 export const fontFamilyJS = [
-  { name: "Arial", value: "Arial" },
-  { name: "Times New Roman", value: "Times New Roman" },
-  { name: "Calibri", value: "Calibri" },
-  { name: "verdana", value: "verdana" },
-  { name: "宋体", value: "SimSun" },
-  { name: "仿宋", value: "FangSong" },
-  { name: "楷体", value: "KaiTi" },
-  { name: "黑体", value: "SimHei" }
+  { name: 'Arial', value: 'Arial' },
+  { name: 'Times New Roman', value: 'Times New Roman' },
+  { name: 'Calibri', value: 'Calibri' },
+  { name: 'verdana', value: 'verdana' },
+  { name: '宋体', value: 'SimSun' },
+  { name: '仿宋', value: 'FangSong' },
+  { name: '楷体', value: 'KaiTi' },
+  { name: '黑体', value: 'SimHei' },
 ];
 // 旋转角度
 export const angle = [
-  "10",
-  "15",
-  "20",
-  "25",
-  "30",
-  "35",
-  "40",
-  "45",
-  "50",
-  "55",
-  "60",
-  "65"
+  '10',
+  '15',
+  '20',
+  '25',
+  '30',
+  '35',
+  '40',
+  '45',
+  '50',
+  '55',
+  '60',
+  '65',
 ];
 // 形状宽度
-export const width = ["0.2", "0.5", "1", "1.2", "1.5", "1.8", "2"];
+export const width = ['0.2', '0.5', '1', '1.2', '1.5', '1.8', '2'];
 //形状类型
-export const border = ["1", "2", "3", "4", "5"];
+export const border = ['1', '2', '3', '4', '5'];
 // 旋转角度
-export const rotate = ["0", "45", "90"];
+export const rotate = ['0', '45', '90'];
 // 图片下载按钮
 export const download =
-  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAUCAYAAACEYr13AAABDklEQVQ4T+2TsU7DMBCG/QeEmDP5ffIEDAkDEoIB2wPyBBvDSbDRBXWIjyViqFSx9LHyAJkQgkNGtGpD0kSwdKg33/3+5Lv/Dqp1mNkrpZ7a8XgXEe+cm67nsAeoHehBCOEewF2XbUMxEXn4LiGE8AjgZujBel5EJs6521UPmDkOyPUYCICpMSYO3EYTEUJgAFcDkGdrrV1qNlwgokRrXQE474G8GGMuAUgnIAbzPD/IsmwG4LQFmdd1fUZEn1t3ISaJ6FBr/Qrg5GeJFmma5kVRfLR/9muQlgIiOtJaL+ISRpC19r2rrF5AFFdVddw0jXjv3/oauxUwytKyLC/GCLs0SZIImHllyV9A/wZ8ASlvfx7cfxlRAAAAAElFTkSuQmCC";
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAUCAYAAACEYr13AAABDklEQVQ4T+2TsU7DMBCG/QeEmDP5ffIEDAkDEoIB2wPyBBvDSbDRBXWIjyViqFSx9LHyAJkQgkNGtGpD0kSwdKg33/3+5Lv/Dqp1mNkrpZ7a8XgXEe+cm67nsAeoHehBCOEewF2XbUMxEXn4LiGE8AjgZujBel5EJs6521UPmDkOyPUYCICpMSYO3EYTEUJgAFcDkGdrrV1qNlwgokRrXQE474G8GGMuAUgnIAbzPD/IsmwG4LQFmdd1fUZEn1t3ISaJ6FBr/Qrg5GeJFmma5kVRfLR/9muQlgIiOtJaL+ISRpC19r2rrF5AFFdVddw0jXjv3/oauxUwytKyLC/GCLs0SZIImHllyV9A/wZ8ASlvfx7cfxlRAAAAAElFTkSuQmCC';
 // export const download = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAOCAYAAAAbvf3sAAAABGdBTUEAALGPC/xhBQAAAMJJREFUKBVjZEADs2bN2vr//38vkDAjI+O2tLQ0b2QlTMgcEBumGJ0NU4ehASaBix6EGhiBoZIF9OhEoJtZcLkbKv4HGGr5jCAOUJMLUNMqIFMQKolOvQcqDgMG8R6wBpAsUJMakNoM1Aii4QCo8BaQ4wtUDKIZ4BpAnKVLlwp+/fp1FVCTC1iSkXEPNzd3WHR09HsQHwRQNIAE9u/fz3L79m2QnxhUVVXzHR0d/4DYZAPGGTNmwNMOIVNAaYvUmP4PAPdeQ1bG91/LAAAAAElFTkSuQmCC';
 
 // 项目中各种文件icon
 export const fileType = {
-  gif: "img-icon",
-  svg: "img-icon",
-  jpg: "img-icon",
-  jpeg: "img-icon",
-  bmp: "img-icon",
-  png: "img-icon",
-  doc: "doc-icon",
-  docx: "doc-icon",
-  xls: "xls-icon",
-  xlsx: "xls-icon",
-  ppt: "ppt-icon",
-  pptx: "ppt-icon",
-  pdf: "pdf-icon",
-  eps: "eps-icon",
-  txt: "txt-icon",
-  csv: "txt-icon",
-  tsv: "txt-icon",
-  wmv: "video-icon",
-  mov: "video-icon",
-  mp4: "video-icon",
-  avi: "video-icon",
-  flv: "video-icon",
-  rm: "video-icon",
-  htm: "html-icon",
-  html: "html-icon",
-  zip: "compress-icon",
-  rar: "compress-icon",
-  bz2: "compress-icon",
-  gz: "compress-icon",
-  tar: "compress-icon",
-  fastq: "fq-icon",
-  fq: "fq-icon",
-  directory: "directory-icon",
-  unknown: "unknown-icon"
+  gif: 'img-icon',
+  svg: 'img-icon',
+  jpg: 'img-icon',
+  jpeg: 'img-icon',
+  bmp: 'img-icon',
+  png: 'img-icon',
+  doc: 'doc-icon',
+  docx: 'doc-icon',
+  xls: 'xls-icon',
+  xlsx: 'xls-icon',
+  ppt: 'ppt-icon',
+  pptx: 'ppt-icon',
+  pdf: 'pdf-icon',
+  eps: 'eps-icon',
+  txt: 'txt-icon',
+  csv: 'txt-icon',
+  tsv: 'txt-icon',
+  wmv: 'video-icon',
+  mov: 'video-icon',
+  mp4: 'video-icon',
+  avi: 'video-icon',
+  flv: 'video-icon',
+  rm: 'video-icon',
+  htm: 'html-icon',
+  html: 'html-icon',
+  zip: 'compress-icon',
+  rar: 'compress-icon',
+  bz2: 'compress-icon',
+  gz: 'compress-icon',
+  tar: 'compress-icon',
+  fastq: 'fq-icon',
+  fq: 'fq-icon',
+  directory: 'directory-icon',
+  unknown: 'unknown-icon',
 };
 
 export const customPanelStyle = {
   border: 0,
-  overflow: "hidden",
-  fontSize: "14px",
-  fontFamily: "PingFang",
-  fontWeight: "bold",
-  color: "rgba(0,0,0,0.6)",
-  width: "99%"
+  overflow: 'hidden',
+  fontSize: '14px',
+  fontFamily: 'PingFang',
+  fontWeight: 'bold',
+  color: 'rgba(0,0,0,0.6)',
+  width: '99%',
 };
 
 // 数组排序
-export const sort = array => {
-  if (Object.prototype.toString.call(array) !== "[object Array]") return array;
+export const sort = (array) => {
+  if (Object.prototype.toString.call(array) !== '[object Array]') return array;
   array.sort((a, b) => {
     if (a > b) {
       return 1;
@@ -332,161 +332,161 @@ export const sort = array => {
 };
 
 // 获取文件后缀
-export const getFileSuffix = name => {
+export const getFileSuffix = (name) => {
   // name.txt => [".txt", index: 4, input: "name.txt", groups: undefined]
   let arr = /\.[^\.]+$/.exec(name);
   return arr[0];
 };
 
 // 复杂icon
-export const fontIconSymbolArr = ["Circos图"];
+export const fontIconSymbolArr = ['Circos图'];
 
 // 字体库名转换
 export const fontTransform = {
-  chartOverview: "icon-chart",
-  BoxPlot: "icon-boxplot",
-  HeatMap: "icon-heatmap",
-  FlowerPlot: "icon-flowerplot",
-  TreePlot: "icon-tree",
-  BarPlot: "icon-drawing-pieplot",
-  PiePlot: "icon-pieplot",
-  VennPlot: "icon-venn",
-  ChordPlot: "icon-chord",
-  NetWorkPlot: "icon-network",
-  PCAPlot: "icon-pca",
-  PCA3DPlot: "icon-3dpca",
-  PieNetWorkPlot: "icon-pienetwork",
-  MutuBoxPlot: "icon-Interaction",
-  NMDSPlot: "icon-nmds",
-  AbundancePlot: "icon-abundance",
-  ScatterPlot: "icon-scatter_plot",
-  InteAbundancePlot: "icon-abundance",
-  InteStripBarplot: "icon-strip_chart",
-  InteHeatMap: "icon-heatmap",
-  CARD: "icon-CARD",
-  VFDB: "icon-VFDB",
-  RDA: "icon-cca",
-  CCA: "icon-cca",
-  PCoAenvfit: "icon-cca",
-  IntePCA: "icon-pca1",
-  InteCorMap: "icon-cor_pearson",
-  Volcano: "icon-ViolinPlot",
-  InteRadar: "icon-InteRadar",
-  ViolinPlot: "icon-Violin_illustration",
-  AssoNetWorkPlot: "icon-huaban86",
-  SankeyPlot: "icon-SankeyPlot",
-  GOenrich: "icon-GO",
-  KEGGenrich: "icon-KEGG",
-  NR: "icon-NR",
-  SwissProt: "icon-SW",
-  ArcDiagram: "icon-ArcDiagram",
-  StreamGraph: "icon-Streamgraph",
-  PlateletsPie: "icon-PieFlowerPlot",
-  CalendarPlot: "icon-calendarPlot",
-  CircleCorPlot: "icon-ArcDiagram1",
-  SunburstChart: "icon-SunburstChart",
-  RadarBarPlot: "icon-RadialStackedBar",
-  HexagonHeatmap: "icon-Six-sidedheatmap",
-  TreeChordDiagram: "icon-TreeChordDiagram",
-  Spiralheatmap: "icon-Spiralheatmap",
-  Sunburst: "icon-Sunburst",
-  TDBarPlot: "icon-3D_histogram",
-  SpiralHeatmap: "icon-Spiralheatmap",
-  CorPlot: "icon-static_heat_map",
-  InteWaterfallPlot: "icon-waterfall_chart",
-  circular_tree: "icon-circular_tree",
-  CirclePhyTree: "icon-circular_tree",
-  InteAreaPlot: "icon-area_chart",
-  ActiveChordPlot: "icon-Interactive_chord_diagram",
-  PolarAreaPlot: "icon-Polarcoordinates",
-  RaceBarplot: "icon-running_bar_graph",
-  InteBreakBarplot: "icon-broken_axis_column_1",
-  forest: "icon-forest",
-  InteOriHeatmap: "icon-heat_map_legend",
-  TraceSankeyPlot: "icon-raceable_sanke",
-  CylinderPlot: "icon-cylinder_gauge",
-  InteWordCloud: "icon-word_cloud_1",
-  TimeLinePlot: "icon-Gradient_line",
-  InteLayerAreaPlot: "icon-ridgeline_Plot",
-  ComDensityPlot: "icon-combination_1",
-  ErrorBarplot: "icon-error_map_1",
-  SigBoxplot: "icon-boxplot_significance",
-  CorHeatmap: "icon-corheatmap",
-  WordCloud: "icon-word_cloud",
-  CloudRain: "icon-c_yunyu",
-  InteFunnelPlot: "icon-funnel1",
-  VerticalLollipop: "icon-lollipop",
-  InteRingPlot: "icon-donut_chart",
-  MatchstickPlot: "icon-matches",
-  DumbbellPlot: "icon-dumbbel",
-  InteConfLine: "icon-confidence_line",
-  PyramidDiagram: "icon-pyramid",
-  HighBoxplot: "icon-Advanced_box_plot",
-  InteSunPlot: "icon-Sunburst1",
-  BubblePlot: "icon-Bubble_chart",
-  NtgaleRosePlot: "icon-a-Rosediagram",
-  RadialBarPlot: "icon-yu_jue",
-  SectorPlot: "icon-pie_chart1",
-  RectangleTreePlot: "icon-Rectangular_tree_diagram",
-  MultiBubblePlot: "icon-multi_bubble_chart",
-  BulletPlot: "icon-bullet",
-  LineHistPlot: "icon-folding_column",
-  ParallelPlot: "icon-parallel_lines",
-  ROCPlot: "icon-ROC",
-  PodsViolinPlot: "icon-pod",
-  Surface3DPlot: "icon-a-Curvedsurface",
-  SwarmPlot: "icon-Clustering1",
-  DensityPlot: "icon-c_density_map",
-  UniaxBubblePlot: "icon-single_axis",
-  GroupBoxPlot: "icon-a-grouped_box_plot",
-  LineRegPlot: "icon-Linear_regression",
-  RingPlot: "icon-ring_graph",
-  ErrorLinePlot: "icon-error_line",
-  PosNegBarplot: "icon-Negative_bar_graph",
-  LineChart: "icon-line_chart",
-  NonLineRegPlot: "icon-non-linear_regression_plot",
-  CircleStackPlot: "icon-circle_stacking",
-  PolarScatterPlot: "icon-polar_coordinate_scatter",
-  ColorBubblePlot: "icon-color_axis_bubbles",
-  MultiAngleRadar: "icon-multi-angle_radar-403",
-  StepPlot: "icon-ladder-406",
-  PolarBoxPlot: "icon-polar_coordinate_box_line_1",
-  GanttPlot: "icon-gantt_chart",
-  NestBarPlot: "icon-Nested_column_chart",
-  ColFacetPlot: "icon-column_facet",
-  WafflePlot: "icon-waffle_diagram",
-  ParetoPlot: "icon-pareto_chart-432",
-  PriSecPiePlot: "icon-polar_coordinate_box_line",
-  RectangleBoxPlot: "icon-Rectangular_box",
-  RoundStackBarPlot: "icon-rounded_histogram",
-  StackAreaPlot: "",
-  BackgroundBarplot: ""
+  chartOverview: 'icon-chart',
+  BoxPlot: 'icon-boxplot',
+  HeatMap: 'icon-heatmap',
+  FlowerPlot: 'icon-flowerplot',
+  TreePlot: 'icon-tree',
+  BarPlot: 'icon-drawing-pieplot',
+  PiePlot: 'icon-pieplot',
+  VennPlot: 'icon-venn',
+  ChordPlot: 'icon-chord',
+  NetWorkPlot: 'icon-network',
+  PCAPlot: 'icon-pca',
+  PCA3DPlot: 'icon-3dpca',
+  PieNetWorkPlot: 'icon-pienetwork',
+  MutuBoxPlot: 'icon-Interaction',
+  NMDSPlot: 'icon-nmds',
+  AbundancePlot: 'icon-abundance',
+  ScatterPlot: 'icon-scatter_plot',
+  InteAbundancePlot: 'icon-abundance',
+  InteStripBarplot: 'icon-strip_chart',
+  InteHeatMap: 'icon-heatmap',
+  CARD: 'icon-CARD',
+  VFDB: 'icon-VFDB',
+  RDA: 'icon-cca',
+  CCA: 'icon-cca',
+  PCoAenvfit: 'icon-cca',
+  IntePCA: 'icon-pca1',
+  InteCorMap: 'icon-cor_pearson',
+  Volcano: 'icon-ViolinPlot',
+  InteRadar: 'icon-InteRadar',
+  ViolinPlot: 'icon-Violin_illustration',
+  AssoNetWorkPlot: 'icon-huaban86',
+  SankeyPlot: 'icon-SankeyPlot',
+  GOenrich: 'icon-GO',
+  KEGGenrich: 'icon-KEGG',
+  NR: 'icon-NR',
+  SwissProt: 'icon-SW',
+  ArcDiagram: 'icon-ArcDiagram',
+  StreamGraph: 'icon-Streamgraph',
+  PlateletsPie: 'icon-PieFlowerPlot',
+  CalendarPlot: 'icon-calendarPlot',
+  CircleCorPlot: 'icon-ArcDiagram1',
+  SunburstChart: 'icon-SunburstChart',
+  RadarBarPlot: 'icon-RadialStackedBar',
+  HexagonHeatmap: 'icon-Six-sidedheatmap',
+  TreeChordDiagram: 'icon-TreeChordDiagram',
+  Spiralheatmap: 'icon-Spiralheatmap',
+  Sunburst: 'icon-Sunburst',
+  TDBarPlot: 'icon-3D_histogram',
+  SpiralHeatmap: 'icon-Spiralheatmap',
+  CorPlot: 'icon-static_heat_map',
+  InteWaterfallPlot: 'icon-waterfall_chart',
+  circular_tree: 'icon-circular_tree',
+  CirclePhyTree: 'icon-circular_tree',
+  InteAreaPlot: 'icon-area_chart',
+  ActiveChordPlot: 'icon-Interactive_chord_diagram',
+  PolarAreaPlot: 'icon-Polarcoordinates',
+  RaceBarplot: 'icon-running_bar_graph',
+  InteBreakBarplot: 'icon-broken_axis_column_1',
+  forest: 'icon-forest',
+  InteOriHeatmap: 'icon-heat_map_legend',
+  TraceSankeyPlot: 'icon-raceable_sanke',
+  CylinderPlot: 'icon-cylinder_gauge',
+  InteWordCloud: 'icon-word_cloud_1',
+  TimeLinePlot: 'icon-Gradient_line',
+  InteLayerAreaPlot: 'icon-ridgeline_Plot',
+  ComDensityPlot: 'icon-combination_1',
+  ErrorBarplot: 'icon-error_map_1',
+  SigBoxplot: 'icon-boxplot_significance',
+  CorHeatmap: 'icon-corheatmap',
+  WordCloud: 'icon-word_cloud',
+  CloudRain: 'icon-c_yunyu',
+  InteFunnelPlot: 'icon-funnel1',
+  VerticalLollipop: 'icon-lollipop',
+  InteRingPlot: 'icon-donut_chart',
+  MatchstickPlot: 'icon-matches',
+  DumbbellPlot: 'icon-dumbbel',
+  InteConfLine: 'icon-confidence_line',
+  PyramidDiagram: 'icon-pyramid',
+  HighBoxplot: 'icon-Advanced_box_plot',
+  InteSunPlot: 'icon-Sunburst1',
+  BubblePlot: 'icon-Bubble_chart',
+  NtgaleRosePlot: 'icon-a-Rosediagram',
+  RadialBarPlot: 'icon-yu_jue',
+  SectorPlot: 'icon-pie_chart1',
+  RectangleTreePlot: 'icon-Rectangular_tree_diagram',
+  MultiBubblePlot: 'icon-multi_bubble_chart',
+  BulletPlot: 'icon-bullet',
+  LineHistPlot: 'icon-folding_column',
+  ParallelPlot: 'icon-parallel_lines',
+  ROCPlot: 'icon-ROC',
+  PodsViolinPlot: 'icon-pod',
+  Surface3DPlot: 'icon-a-Curvedsurface',
+  SwarmPlot: 'icon-Clustering1',
+  DensityPlot: 'icon-c_density_map',
+  UniaxBubblePlot: 'icon-single_axis',
+  GroupBoxPlot: 'icon-a-grouped_box_plot',
+  LineRegPlot: 'icon-Linear_regression',
+  RingPlot: 'icon-ring_graph',
+  ErrorLinePlot: 'icon-error_line',
+  PosNegBarplot: 'icon-Negative_bar_graph',
+  LineChart: 'icon-line_chart',
+  NonLineRegPlot: 'icon-non-linear_regression_plot',
+  CircleStackPlot: 'icon-circle_stacking',
+  PolarScatterPlot: 'icon-polar_coordinate_scatter',
+  ColorBubblePlot: 'icon-color_axis_bubbles',
+  MultiAngleRadar: 'icon-multi-angle_radar-403',
+  StepPlot: 'icon-ladder-406',
+  PolarBoxPlot: 'icon-polar_coordinate_box_line_1',
+  GanttPlot: 'icon-gantt_chart',
+  NestBarPlot: 'icon-Nested_column_chart',
+  ColFacetPlot: 'icon-column_facet',
+  WafflePlot: 'icon-waffle_diagram',
+  ParetoPlot: 'icon-pareto_chart-432',
+  PriSecPiePlot: 'icon-polar_coordinate_box_line',
+  RectangleBoxPlot: 'icon-Rectangular_box',
+  RoundStackBarPlot: 'icon-rounded_histogram',
+  StackAreaPlot: '',
+  BackgroundBarplot: '',
 };
 
 export const fontFatherArr = {
-  散点图: "icon-scatter_plot",
-  面积图: "icon-area_chart",
-  柱状图: "icon-drawing-pieplot",
-  饼状图: "icon-pieplot",
-  箱线图: "icon-boxplot",
-  折线图: "icon-line_chart",
-  密度图: "icon-combination_1",
-  树状图: "icon-tree",
-  词云图: "icon-word_cloud",
-  热图: "icon-heatmap",
-  桑基图: "icon-SankeyPlot",
-  关系图: "icon-ArcDiagram",
-  注释类: "icon-annotation",
-  富集分析: "icon-enrichment1",
-  降维分析: "icon-cca",
-  韦恩图: "icon-venn",
-  Circos图: "icon-circos",
-  差异分析: "icon-DF"
+  散点图: 'icon-scatter_plot',
+  面积图: 'icon-area_chart',
+  柱状图: 'icon-drawing-pieplot',
+  饼状图: 'icon-pieplot',
+  箱线图: 'icon-boxplot',
+  折线图: 'icon-line_chart',
+  密度图: 'icon-combination_1',
+  树状图: 'icon-tree',
+  词云图: 'icon-word_cloud',
+  热图: 'icon-heatmap',
+  桑基图: 'icon-SankeyPlot',
+  关系图: 'icon-ArcDiagram',
+  注释类: 'icon-annotation',
+  富集分析: 'icon-enrichment1',
+  降维分析: 'icon-cca',
+  韦恩图: 'icon-venn',
+  Circos图: 'icon-circos',
+  差异分析: 'icon-DF',
 };
 
 export const fontFamilyImgArr = [];
 export const fontFamilyImgObj = {
-  Circos图: require("./../image/circos.svg")
+  Circos图: require('./../image/circos.svg'),
 };
 
 // 匹配h1、h2标签、属性、内容
@@ -496,33 +496,33 @@ export const getHtmlTxt = /[^><]+(?=<\/.+>)/gi;
 // export const getHtmlTxt = /[^><]+(?=<\/.+>)/gim;
 
 // 技术和运营管理项目状态转换
-export const colorStatus = params => {
+export const colorStatus = (params) => {
   let obj = {};
-  if (params === "通过" || params === "释放成功") {
+  if (params === '通过' || params === '释放成功') {
     obj = {
-      class: "project-success",
-      icon: "check-circle"
+      class: 'project-success',
+      icon: 'check-circle',
     };
-  } else if (params === "释放中") {
+  } else if (params === '释放中') {
     obj = {
-      class: "project-going",
-      icon: ""
+      class: 'project-going',
+      icon: '',
     };
-  } else if (params === "待审核" || params === "待释放") {
+  } else if (params === '待审核' || params === '待释放') {
     obj = {
-      class: "project-wait",
-      icon: "clock-circle"
+      class: 'project-wait',
+      icon: 'clock-circle',
     };
   } else {
     obj = {
-      class: "project-fail",
-      icon: "close-circle"
+      class: 'project-fail',
+      icon: 'close-circle',
     };
   }
   return obj;
 };
 
-export const groupTranform = params => {
+export const groupTranform = (params) => {
   if (!params || !Object.keys(params).length) return;
   let arr = [];
   let key = Object.keys(params)[0];
@@ -531,12 +531,12 @@ export const groupTranform = params => {
     arr.push({
       group: childKey,
       status: true,
-      list: []
+      list: [],
     });
     item[childKey].forEach((val, i) => {
       arr[index].list.push({
         value: val,
-        status: true
+        status: true,
       });
     });
   });
@@ -553,44 +553,44 @@ export const downloadImg = (
   message
 ) => {
   const xml = new XMLSerializer().serializeToString(el);
-  method("transformer/svg", {
+  method('transformer/svg', {
     source: xml,
     prefix: prefix,
     type: type,
-    size: [width, height]
+    size: [width, height],
   })
-    .then(res => {
-      if (res.data.errMsg === "ok") {
+    .then((res) => {
+      if (res.data.errMsg === 'ok') {
         window.location.href = res.data.file_url;
       } else {
-        message.error("下载失败！");
+        message.error('下载失败！');
       }
     })
-    .catch(err => {
-      message.error("下载失败！");
+    .catch((err) => {
+      message.error('下载失败！');
     });
 };
 
 // 单位转换
-export const unitConversion = times => {
+export const unitConversion = (times) => {
   if (times !== 0 && !times) return;
   let time = times;
   if (time >= 1000 && time < 10000) {
-    time = (time / 1000).toFixed(1) + "k";
+    time = (time / 1000).toFixed(1) + 'k';
   } else if (time >= 10000) {
-    time = (time / 10000).toFixed(1) + "w";
+    time = (time / 10000).toFixed(1) + 'w';
   }
   return time;
 };
 
 // 成功异步记录提示
-export const recordMsgSuccess = rnumber => {
+export const recordMsgSuccess = (rnumber) => {
   message.success(
     <span
       style={{
-        display: "inline-block",
-        textAlign: "left",
-        verticalAlign: "top"
+        display: 'inline-block',
+        textAlign: 'left',
+        verticalAlign: 'top',
       }}
     >
       分析任务已提交，请稍后选择刷新！ <br />
@@ -600,27 +600,27 @@ export const recordMsgSuccess = rnumber => {
 };
 
 // 云图汇异步成功提示
-export const cloudPlotMsgSuccess = id => {
+export const cloudPlotMsgSuccess = (id) => {
   message.config({
-    top: 150
+    top: 150,
   });
   message.success(
     <span>
       分析任务编号：{id}, 请稍后点击此图标
       <span
         style={{
-          display: "inline-block",
+          display: 'inline-block',
           width: 20,
           height: 24,
           marginLeft: 5,
-          lineHeight: "22px",
-          textAlign: "center",
-          background: "#f0f0f0"
+          lineHeight: '22px',
+          textAlign: 'center',
+          background: '#f0f0f0',
         }}
       >
         <IconFont
           icon="icon-reselect"
-          style={{ fontSize: 14, color: "#53a9ff" }}
+          style={{ fontSize: 14, color: '#53a9ff' }}
         />
       </span>
       "查看结果"
@@ -646,52 +646,52 @@ export const symbolArr = [
     name: (
       <IconFont
         icon="icon-round"
-        style={{ color: "#ccc", fontSize: 13, marginLeft: 2 }}
+        style={{ color: '#ccc', fontSize: 13, marginLeft: 2 }}
       />
     ),
-    value: "circle"
+    value: 'circle',
   },
   {
     name: (
       <IconFont
         icon="icon-square"
-        style={{ color: "#ccc", fontSize: 12, marginLeft: 2 }}
+        style={{ color: '#ccc', fontSize: 12, marginLeft: 2 }}
       />
     ),
-    value: "square"
+    value: 'square',
   },
   {
     name: (
-      <IconFont icon="icon-triangle" style={{ color: "#ccc", fontSize: 13 }} />
+      <IconFont icon="icon-triangle" style={{ color: '#ccc', fontSize: 13 }} />
     ),
-    value: "triangle"
+    value: 'triangle',
   },
   {
-    name: <IconFont icon="icon-symbolcross" style={{ color: "#ccc" }} />,
-    value: "cross"
+    name: <IconFont icon="icon-symbolcross" style={{ color: '#ccc' }} />,
+    value: 'cross',
   },
   {
     name: (
       <IconFont
         icon="icon-symbolstar"
-        style={{ color: "#ccc", fontSize: 18 }}
+        style={{ color: '#ccc', fontSize: 18 }}
       />
     ),
-    value: "star"
+    value: 'star',
   },
   {
     name: (
       <IconFont
         icon="icon-symboldiamond"
-        style={{ color: "#ccc", fontSize: 20, marginLeft: -2 }}
+        style={{ color: '#ccc', fontSize: 20, marginLeft: -2 }}
       />
     ),
-    value: "diamond"
+    value: 'diamond',
   },
   {
-    name: <IconFont icon="icon-symbolwye" style={{ color: "#ccc" }} />,
-    value: "wye"
-  }
+    name: <IconFont icon="icon-symbolwye" style={{ color: '#ccc' }} />,
+    value: 'wye',
+  },
 ];
 
 export const symbolIcon = {
@@ -701,7 +701,7 @@ export const symbolIcon = {
   square: d3.symbolSquare,
   star: d3.symbolStar,
   triangle: d3.symbolTriangle,
-  wye: d3.symbolWye
+  wye: d3.symbolWye,
 };
 
 export const symbolR = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
@@ -717,7 +717,7 @@ export const realR = {
   7: 70,
   8: 80,
   9: 90,
-  10: 100
+  10: 100,
 };
 
 // PCA hover时的大小
@@ -731,39 +731,39 @@ export const hoverR = {
   7: 105,
   8: 120,
   9: 135,
-  10: 150
+  10: 150,
 };
 
 export const fontFamilyArr = [
-  { name: "Arial", value: "Arial" },
-  { name: "Times New Roman", value: "Times New Roman" },
-  { name: "Calibri", value: "Calibri" },
-  { name: "verdana", value: "verdana" },
-  { name: "宋体", value: "SimSun" },
-  { name: "仿宋", value: "FangSong" },
-  { name: "楷体", value: "KaiTi" },
-  { name: "黑体", value: "SimHei" }
+  { name: 'Arial', value: 'Arial' },
+  { name: 'Times New Roman', value: 'Times New Roman' },
+  { name: 'Calibri', value: 'Calibri' },
+  { name: 'verdana', value: 'verdana' },
+  { name: '宋体', value: 'SimSun' },
+  { name: '仿宋', value: 'FangSong' },
+  { name: '楷体', value: 'KaiTi' },
+  { name: '黑体', value: 'SimHei' },
 ];
 
 export const fontSizeArr = [
-  "5",
-  "6",
-  "7",
-  "8",
-  "9",
-  "10",
-  "11",
-  "12",
-  "13",
-  "14",
-  "15",
-  "16",
-  "17",
-  "18",
-  "19",
-  "20"
+  '5',
+  '6',
+  '7',
+  '8',
+  '9',
+  '10',
+  '11',
+  '12',
+  '13',
+  '14',
+  '15',
+  '16',
+  '17',
+  '18',
+  '19',
+  '20',
 ];
-export const parseNewick = a => {
+export const parseNewick = (a) => {
   for (
     var e = [], r = {}, s = a.split(/\s*(;|\(|\)|,|:)\s*/), t = 0;
     t < s.length;
@@ -771,24 +771,24 @@ export const parseNewick = a => {
   ) {
     var n = s[t];
     switch (n) {
-      case "(":
+      case '(':
         var c = {};
         (r.branchset = [c]), e.push(r), (r = c);
         break;
-      case ",":
+      case ',':
         var c = {};
         e[e.length - 1].branchset.push(c), (r = c);
         break;
-      case ")":
+      case ')':
         r = e.pop();
         break;
-      case ":":
+      case ':':
         break;
       default:
         var h = s[t - 1];
-        ")" == h || "(" == h || "," == h
+        ')' == h || '(' == h || ',' == h
           ? (r.name = n)
-          : ":" == h && (r.length = parseFloat(n));
+          : ':' == h && (r.length = parseFloat(n));
     }
   }
   return r;
@@ -796,11 +796,11 @@ export const parseNewick = a => {
 
 const parseObj = {
   data: {},
-  error: "文件数据有问题！"
+  error: '文件数据有问题！',
 };
 
-export const parseNewickBox = str => {
-  if (!str || Object.prototype.toString.call("str") !== "[object String]") {
+export const parseNewickBox = (str) => {
+  if (!str || Object.prototype.toString.call('str') !== '[object String]') {
     return parseObj;
   } else {
     try {
@@ -811,7 +811,7 @@ export const parseNewickBox = str => {
       } else {
         return {
           data: data,
-          error: ""
+          error: '',
         };
       }
     } catch (err) {
@@ -822,17 +822,17 @@ export const parseNewickBox = str => {
 
 export const downloadArr = [
   {
-    type: "png",
-    txt: "下载 PNG 图片"
+    type: 'png',
+    txt: '下载 PNG 图片',
   },
   {
-    type: "pdf",
-    txt: "下载 PDF 图片"
+    type: 'pdf',
+    txt: '下载 PDF 图片',
   },
   {
-    type: "svg",
-    txt: "下载 SVG 图片"
-  }
+    type: 'svg',
+    txt: '下载 SVG 图片',
+  },
 ];
 
 export const gradienLineColors = {
@@ -844,54 +844,56 @@ export const gradienLineColors = {
   interpolateYlOrRd: d3.interpolateYlOrRd,
   interpolateYlGnBu: d3.interpolateYlGnBu,
   interpolateSinebow: d3.interpolateSinebow,
-  interpolateRainbow: d3.interpolateRainbow
+  interpolateRainbow: d3.interpolateRainbow,
 };
 
 export const lineShapeStatic = [
   {
-    value: "solid",
+    value: 'solid',
     name: (
-      <img src={require("../image/straigh_line.png")} style={{ width: 180 }} />
-    )
+      <img src={require('../image/straigh_line.png')} style={{ width: 180 }} />
+    ),
   },
   {
-    value: "dashed",
+    value: 'dashed',
     name: (
       <img
-        src={require("../image/short_straight_line.png")}
+        src={require('../image/short_straight_line.png')}
         style={{ width: 180 }}
       />
-    )
+    ),
   },
   {
-    value: "dotted",
-    name: <img src={require("../image/point.png")} style={{ width: 180 }} />
+    value: 'dotted',
+    name: <img src={require('../image/point.png')} style={{ width: 180 }} />,
   },
   {
-    value: "dashdot",
-    name: <img src={require("../image/dash_dot.png")} style={{ width: 180 }} />
+    value: 'dashdot',
+    name: <img src={require('../image/dash_dot.png')} style={{ width: 180 }} />,
   },
   {
-    value: "longdashdot",
-    name: <img src={require("../image/long_dash.png")} style={{ width: 180 }} />
-  }
+    value: 'longdashdot',
+    name: (
+      <img src={require('../image/long_dash.png')} style={{ width: 180 }} />
+    ),
+  },
 ];
 
 // 后端绘图字体样式
 export const familyStaticArr = [
-  "Arial",
-  "Helvetica",
-  "Times New Roman",
-  "黑体",
-  "宋体"
+  'Arial',
+  'Helvetica',
+  'Times New Roman',
+  '黑体',
+  '宋体',
 ];
 
 // 后端绘图字体大小
 export const fontSizeStaticArr = [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
 
 // 获取url参数
-export const GetQueryValue = queryName => {
-  var reg = new RegExp("(^|&)" + queryName + "=([^&]*)(&|$)", "i");
+export const GetQueryValue = (queryName) => {
+  var reg = new RegExp('(^|&)' + queryName + '=([^&]*)(&|$)', 'i');
   var r = window.location.search.substr(1).match(reg);
   if (r != null) {
     return decodeURI(r[2]);
@@ -902,90 +904,90 @@ export const GetQueryValue = queryName => {
 
 export const intelligentChapter = {
   expression: {
-    title: "表达量分析",
-    route: "/transcriptomeProcess/expressionAnalysis/expression"
+    title: '表达量分析',
+    route: '/transcriptomeProcess/expressionAnalysis/expression',
   },
   correlation: {
-    title: "相关性分析",
-    route: "/transcriptomeProcess/expressionAnalysis/correlation"
+    title: '相关性分析',
+    route: '/transcriptomeProcess/expressionAnalysis/correlation',
   },
   PCA: {
-    title: "PCA分析",
-    route: "/transcriptomeProcess/expressionAnalysis/PCA"
+    title: 'PCA分析',
+    route: '/transcriptomeProcess/expressionAnalysis/PCA',
   },
   diffExp: {
-    title: "差异表达分析",
-    route: "/transcriptomeProcess/diffExpAnalysis/diffExp"
+    title: '差异表达分析',
+    route: '/transcriptomeProcess/diffExpAnalysis/diffExp',
   },
   diffStats: {
-    title: "差异表达结果统计",
-    route: "/transcriptomeProcess/diffExpAnalysis/diffStats"
+    title: '差异表达结果统计',
+    route: '/transcriptomeProcess/diffExpAnalysis/diffStats',
   },
   volcano: {
-    title: "火山图",
-    route: "/transcriptomeProcess/diffExpAnalysis/volcano"
+    title: '火山图',
+    route: '/transcriptomeProcess/diffExpAnalysis/volcano',
   },
   TRStaticHeatmap: {
-    title: "聚类分析",
-    route: "/transcriptomeProcess/diffExpAnalysis/heatmapAnalysis"
+    title: '聚类分析',
+    route: '/transcriptomeProcess/diffExpAnalysis/heatmapAnalysis',
   },
   trend: {
-    title: "趋势分析",
-    route: "/transcriptomeProcess/diffExpAnalysis/trend"
+    title: '趋势分析',
+    route: '/transcriptomeProcess/diffExpAnalysis/trend',
   },
   venn: {
-    title: "差异基因韦恩图",
-    route: "/transcriptomeProcess/diffExpAnalysis/groupDiffVeen"
+    title: '差异基因韦恩图',
+    route: '/transcriptomeProcess/diffExpAnalysis/groupDiffVeen',
   },
   genomeCircos: {
-    title: "基因组圈图",
-    route: "/transcriptomeProcess/diffExpAnalysis/genomeCircos"
+    title: '基因组圈图',
+    route: '/transcriptomeProcess/diffExpAnalysis/genomeCircos',
   },
   PPI: {
-    title: "蛋白网络互作分析",
-    route: "/transcriptomeProcess/diffExpAnalysis/PPI"
+    title: '蛋白网络互作分析',
+    route: '/transcriptomeProcess/diffExpAnalysis/PPI',
   },
   goEnrichment: {
-    title: "GO富集分析",
-    route: "/transcriptomeProcess/enrichment/goEnrichment"
+    title: 'GO富集分析',
+    route: '/transcriptomeProcess/enrichment/goEnrichment',
   },
   keggEnrichment: {
-    title: "KEGG富集分析",
-    route: "/transcriptomeProcess/enrichment/keggEnrichment"
+    title: 'KEGG富集分析',
+    route: '/transcriptomeProcess/enrichment/keggEnrichment',
   },
   diffExpTf: {
-    title: "差异表达转录因子分布",
-    route: "/transcriptomeProcess/tf/diffExpTf"
-  }
+    title: '差异表达转录因子分布',
+    route: '/transcriptomeProcess/tf/diffExpTf',
+  },
 };
 
 // 保留有效位
 export const customToFixed = (str, n = 4) => {
   if (!str) return;
-  if (typeof str !== "string" && typeof str !== "number") return;
-  str = str + "";
-  let arr = str.split(".");
-  return `${arr[0]}.${arr.length === 1 ? "0" : arr[1].slice(0, n)}`;
+  if (typeof str !== 'string' && typeof str !== 'number') return;
+  str = str + '';
+  let arr = str.split('.');
+  return `${arr[0]}.${arr.length === 1 ? '0' : arr[1].slice(0, n)}`;
 };
 
-export const getSvgElBox = (fontSize, text, family = "Arial") => {
+export const getSvgElBox = (fontSize, text, family = 'Arial') => {
   var text;
   try {
     text = d3
-      .select("body")
-      .append("svg")
-      .attr("class", "get-fontsize-wh")
-      .append("text")
-      .attr("font-size", fontSize)
-      .attr("font-family", family)
-      .text(text || "");
+      .select('body')
+      .append('svg')
+      .attr('class', 'get-fontsize-wh')
+      .append('text')
+      .attr('font-size', fontSize)
+      .attr('font-family', family)
+      .text(text || '');
     return text.node().getBBox();
   } finally {
-    if (text) d3.select(".get-fontsize-wh").remove();
+    if (text) d3.select('.get-fontsize-wh').remove();
   }
 };
 
 export const parseIntToFixed = (value, e = 10) => {
-  if (!["number", "string"].includes(typeof value)) return;
+  if (!['number', 'string'].includes(typeof value)) return;
   return parseInt(value * e) / e;
 };
