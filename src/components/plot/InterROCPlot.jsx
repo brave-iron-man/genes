@@ -141,9 +141,10 @@ const RightComponent = (props) => {
     updateState({
       submitState: 1,
     });
+    const defaultROCPlot = getItem("defaultROCPlot");
     handleFetchPostJson(cloudApi.InterROCPlot, {
       data_file: state.plot_file_path,
-      plot_param: plot_param,
+      plot_param: defaultROCPlot.plot_param,
     })
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -742,6 +743,7 @@ class InterROCPlot extends Component {
           });
 
           const isExample = !this.state.project_id;
+          const paramData = param_data || {};
           this.setState(
             {
               ...this.state,
@@ -749,16 +751,12 @@ class InterROCPlot extends Component {
               columns: table.columns,
               plot_file_path: data_file.data_path,
               project_id: project_id || "",
-              plot_param: param_data
-                ? {
-                    ...plot_param,
-                    ...param_data,
-                  }
-                : {
-                    ...plot_param,
-                    chartData: plot_data.plots,
-                    category_color: category_color,
-                  },
+              plot_param: {
+                ...plot_param,
+                ...paramData,
+                chartData: plot_data.plots,
+                category_color: category_color,
+              },
             },
             () => {
               this.setState(

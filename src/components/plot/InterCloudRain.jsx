@@ -149,7 +149,7 @@ const symbolArr = [
         style={{ color: "#ccc", fontSize: 13, marginLeft: 2 }}
       />
     ),
-    value: 4,
+    value: "empty-square",
   },
   {
     name: (
@@ -158,7 +158,7 @@ const symbolArr = [
         style={{ color: "#ccc", fontSize: 13, marginLeft: 2 }}
       />
     ),
-    value: 5,
+    value: "empty-circle",
   },
   {
     name: (
@@ -167,34 +167,7 @@ const symbolArr = [
         style={{ color: "#ccc", fontSize: 13, marginLeft: 2 }}
       />
     ),
-    value: 6,
-  },
-  {
-    name: (
-      <IconFont
-        icon="icon-plus"
-        style={{ color: "#ccc", fontSize: 13, marginLeft: 2 }}
-      />
-    ),
-    value: 7,
-  },
-  {
-    name: (
-      <IconFont
-        icon="icon-multiplication_sign"
-        style={{ color: "#ccc", fontSize: 13, marginLeft: 2 }}
-      />
-    ),
-    value: 8,
-  },
-  {
-    name: (
-      <IconFont
-        icon="icon-asterisk"
-        style={{ color: "#ccc", fontSize: 13, marginLeft: 2 }}
-      />
-    ),
-    value: 9,
+    value: "empty-triangle",
   },
 ];
 
@@ -250,9 +223,9 @@ const RightComponent = (props) => {
     updateState({
       submitState: 1,
     });
-    handleFetchPostJson(cloudApi.InterROCPlot, {
+    handleFetchPostJson(cloudApi.InterCloudRain, {
       data_file: state.plot_file_path,
-      plot_param: plot_param,
+      plot_param: {},
     })
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -299,7 +272,7 @@ const RightComponent = (props) => {
 
   // 更新绘图
   const updateImg = (param) => {
-    handleFetchPut(cloudApi.InterROCPlot, {
+    handleFetchPut(cloudApi.InterCloudRain, {
       plot_param: param,
       project_id: state.project_id,
     }).catch((err) => {
@@ -332,7 +305,7 @@ const RightComponent = (props) => {
       },
       (data) => {
         stateRef.current = data;
-        setItem("InterROCPlot", { cacheState: data });
+        setItem("InterCloudRain", { cacheState: data });
         setResetColor(true);
       }
     );
@@ -540,7 +513,7 @@ const RightComponent = (props) => {
                       max: 20,
                       step: 1,
                       titleStyle: {
-                        paddingLeft: 10,
+                        paddingLeft: 0,
                       },
                       formValueChange: plotParamChange,
                       placeholder: "取值范围[0-20]，默认值18",
@@ -567,13 +540,13 @@ const RightComponent = (props) => {
                     }}
                     nodeSizeStyle={{
                       marginTop: 30,
-                      paddingLeft: 10,
+                      paddingLeft: 0,
                     }}
                     nodeSizeWrap={{
                       marginTop: -7,
                     }}
                     labelNameStyle={{
-                      marginRight: 7,
+                      marginRight: -3,
                       marginTop: -6,
                     }}
                     inputStyle={{ width: 62 }}
@@ -611,7 +584,7 @@ const RightComponent = (props) => {
                       max: 50,
                       step: 1,
                       titleStyle: {
-                        paddingLeft: 10,
+                        paddingLeft: 0,
                       },
                       formValueChange: plotParamChange,
                       placeholder: "取值范围[0-50]，默认值30",
@@ -625,10 +598,10 @@ const RightComponent = (props) => {
                     selectArr={symbolArr}
                     selectInputBox={{
                       paddingTop: 25,
-                      paddingLeft: 10,
+                      paddingLeft: 0,
                     }}
                     labelNameStyle={{
-                      marginRight: 11,
+                      marginRight: 7,
                     }}
                     selectStyle={{
                       width: 80,
@@ -664,13 +637,13 @@ const RightComponent = (props) => {
                     }}
                     nodeSizeStyle={{
                       marginTop: 30,
-                      paddingLeft: 10,
+                      paddingLeft: 0,
                     }}
                     nodeSizeWrap={{
                       marginTop: -7,
                     }}
                     labelNameStyle={{
-                      marginRight: 7,
+                      marginRight: -3,
                       marginTop: -6,
                     }}
                     inputStyle={{ width: 62 }}
@@ -918,7 +891,7 @@ class InterCloudRain extends Component {
       columns: [],
       plot_file_path: "",
       // 关闭
-      panelState: false,
+      panelState: true,
       // 提示语
       chartOpen: false,
       width: 0,
@@ -926,8 +899,8 @@ class InterCloudRain extends Component {
       plot_param: {
         modalVisible: false,
         // 图表颜色
-        chart_color: "NPG",
-        color_list: dispersedColorList.NPG,
+        chart_color: "Classic",
+        color_list: dispersedColorList.Classic,
         category_color: [],
         // 线条粗细
         strokeWidth: 2,
@@ -942,13 +915,13 @@ class InterCloudRain extends Component {
         // 云朵设置
         showCloud: true,
         // 云朵透明度
-        cloud_opacity: 0.5,
+        cloud_opacity: 0.7,
         // 云朵偏移量
         cloud_offset: 18,
         // 雨点设置
         showRain: true,
         // 散点透明度
-        rain_opacity: 0.8,
+        rain_opacity: 0.5,
         // 散点分布高度
         rain_spread: 30,
         // 雨点形状
@@ -989,7 +962,7 @@ class InterCloudRain extends Component {
 
   // 下载
   downloadButton = (type) => {
-    const svg = document.querySelector("#interROCPlot-svg");
+    const svg = document.querySelector("#InterCloudRain-svg");
     const { width, height } = svg.getBoundingClientRect();
     const xml = new XMLSerializer().serializeToString(svg);
     if (!svg) {
@@ -1031,7 +1004,6 @@ class InterCloudRain extends Component {
     handleFetchGet(url)
       .then((res) => {
         if (res.data.code === 2000) {
-          console.log(res.data);
           const { data_file, plot_data, param_data, project_id } = res.data;
           const { plot_param } = this.state;
           const table = dataReorganization(data_file.show_data);
@@ -1044,7 +1016,13 @@ class InterCloudRain extends Component {
             };
           });
 
-          // const isExample = !this.state.project_id;
+          const isExample = !this.state.project_id;
+
+          const defaultCloudRain = getItem("defaultCloudRain");
+          const paramData =
+            param_data && Object.keys(param_data).length > 0
+              ? param_data
+              : defaultCloudRain.plot_param;
           this.setState(
             {
               ...this.state,
@@ -1052,33 +1030,29 @@ class InterCloudRain extends Component {
               columns: table.columns,
               plot_file_path: data_file.data_path,
 
-              // project_id: project_id || "",
-              plot_param: param_data
-                ? {
-                    ...plot_param,
-                    ...param_data,
-                  }
-                : {
-                    ...plot_param,
-                    chartData: plot_data,
-                    category_color: category_color,
-                  },
+              project_id: project_id || "",
+              plot_param: {
+                ...plot_param,
+                ...paramData,
+                chartData: plot_data,
+                category_color: category_color,
+              },
             },
             () => {
-              // this.setState(
-              //   {
-              //     tab: isExample ? 0 : 1,
-              //     panelState: isExample,
-              //     chartOpen: !isExample,
-              //     submitState: isExample ? 0 : 1,
-              //   },
-              //   () => {
-              //     if (isExample) {
-              //       setItem("defaultROCPlot", this.state);
-              //     }
-              //     setItem("InterCloudRain", { cacheState: this.state });
-              //   }
-              // );
+              this.setState(
+                {
+                  tab: isExample ? 0 : 1,
+                  panelState: isExample,
+                  chartOpen: !isExample,
+                  submitState: isExample ? 0 : 1,
+                },
+                () => {
+                  if (isExample) {
+                    setItem("defaultCloudRain", this.state);
+                  }
+                  setItem("InterCloudRain", { cacheState: this.state });
+                }
+              );
             }
           );
         }
@@ -1093,7 +1067,7 @@ class InterCloudRain extends Component {
     const height = d3.select("#chartBox").style("height");
     this.setState({
       width: `${parseInt(width) * 0.97}px`,
-      height: `${parseInt(height) * 0.8}px`,
+      height: `${parseInt(height) * 0.8 - 10}px`,
     });
   };
 
@@ -1108,8 +1082,8 @@ class InterCloudRain extends Component {
         if (value) {
           this.getFetchData(this.state.project_id);
         } else {
-          const defaultROCPlot = getItem("defaultROCPlot");
-          this.setState(defaultROCPlot);
+          const defaultRainCloud = getItem("defaultCloudRain");
+          this.setState(defaultRainCloud);
         }
         this.getCurrentSize();
       }
@@ -1118,20 +1092,20 @@ class InterCloudRain extends Component {
 
   componentDidMount() {
     this.getCurrentSize();
-    // const cache = getItem("InterCloudRain");
-    // if (cache) {
-    //   this.setState(cache.cacheState);
-    // } else {
-    const { location } = this.props;
-    const id = location.state ? location.state.project_id : "";
-    this.getFetchData(id);
-    // }
+    const cache = getItem("InterCloudRain");
+    if (cache) {
+      this.setState(cache.cacheState);
+    } else {
+      const { location } = this.props;
+      const id = location.state ? location.state.project_id : "";
+      this.getFetchData(id);
+    }
     window.addEventListener("resize", this.getCurrentSize);
   }
 
   componentWillUnmount() {
     removeItem("InterCloudRain");
-    removeItem("defaultROCPlot");
+    removeItem("defaultCloudRain");
   }
 
   render() {
@@ -1156,7 +1130,10 @@ class InterCloudRain extends Component {
               }}
             />
             {/* 绘图组件 */}
-            <InterCloudRainChart plot_param={this.state.plot_param} />
+            <InterCloudRainChart
+              plot_param={this.state.plot_param}
+              chartSize={{ width: this.state.width, height: this.state.height }}
+            />
           </div>
           <RightComponent
             state={this.state}
