@@ -1,5 +1,5 @@
 import React, { Component, useState, useEffect, useRef } from "react";
-import { message, Collapse } from "antd";
+import { message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import {
   CloudTitleComponent,
@@ -80,18 +80,6 @@ const imageArr = [
   { img: "plot_dot", value: "dotted" },
   { img: "plot_dot_line", value: "dashdot" },
 ];
-
-const lineShapeArr = imageArr.map((item) => {
-  return {
-    name: (
-      <img
-        src={require(`../../image/svgFile/${item.img}.svg`)}
-        style={{ width: 180 }}
-      />
-    ),
-    value: item.value,
-  };
-});
 
 const multipleArr = [
   {
@@ -201,8 +189,8 @@ const RightComponent = (props) => {
 
   const callBackFile = (obj, type) => {
     if (type === obj) {
-      const defaultROCPlot = getItem("defaultROCPlot");
-      updateState(defaultROCPlot);
+      const defaultCloudRain = getItem("defaultCloudRain");
+      updateState(defaultCloudRain);
     } else {
       updateState({
         submitState: 0,
@@ -281,20 +269,36 @@ const RightComponent = (props) => {
   };
 
   const plotParamChange = (value, key) => {
-    const colorList =
-      key === "chart_color" ? dispersedColorList[value] : plot_param.color_list;
-    if (key === "width_rate" && value > 20) {
-      return;
+    let colorList = plot_param.color_list;
+    const rangeKeys = ["width_rate", "height_rate", "cloud_offset"];
+    let show_rain = plot_param.showRain;
+    let show_boxplot = plot_param.showBoxplot;
+    if (key === "chart_color") {
+      colorList = dispersedColorList[value];
     }
-    if (key === "cloud_offset" && value > 20) {
+    if (key === "multiple" && value === "cloud_boxplot") {
+      show_rain = false;
+    }
+    if (key === "multiple" && value === "cloud_rain") {
+      show_boxplot = false;
+    }
+    if (rangeKeys.includes(key) && value > 20) {
       return;
     }
     if (key === "rain_spread" && value > 50) {
       return;
     }
+    if (key === "rain_size" && value > 4) {
+      return;
+    }
+    if (key === "plotWidth" && value > 60) {
+      return;
+    }
     const plotParam = {
       ...plot_param,
       color_list: colorList,
+      showRain: show_rain,
+      showBoxplot: show_boxplot,
       [key]: value,
     };
     updateImg(plotParam);
@@ -656,6 +660,92 @@ const RightComponent = (props) => {
                   />
                 </>
               )}
+              <SlideSwitch
+                labelName="箱线图设置"
+                checked={plot_param.showBoxplot}
+                switchContainer={{
+                  marginTop: 20,
+                  justifyContent: "inherit",
+                }}
+                labelNameStyle={{
+                  display: "block",
+                  width: 86,
+                  marginRight: 20,
+                }}
+                switchChange={(value) => plotParamChange(value, "showBoxplot")}
+              />
+              {plot_param.showBoxplot && (
+                <>
+                  <ChartInputNumberPlot
+                    {...{
+                      name: "boxplot_offset",
+                      param: plot_param,
+                      element_name: "偏移量",
+                      min: -50,
+                      max: 50,
+                      step: 1,
+                      titleStyle: {
+                        paddingLeft: 0,
+                      },
+                      formValueChange: plotParamChange,
+                      placeholder: "取值范围[-50,50]，默认值0",
+                    }}
+                  />
+                  <ChartInputNumberPlot
+                    {...{
+                      name: "plotWidth",
+                      param: plot_param,
+                      element_name: "箱体大小",
+                      min: 0,
+                      max: 60,
+                      step: 1,
+                      titleStyle: {
+                        paddingLeft: 0,
+                      },
+                      formValueChange: plotParamChange,
+                      placeholder: "取值范围[0-60]，默认值30",
+                    }}
+                  />
+                  <NodeSizeInput
+                    endMax={1}
+                    step={0.1}
+                    sliderMax={1}
+                    labelName="透明度"
+                    sliderValue={plot_param.boxplot_opacity}
+                    sliderChange={(value) => {
+                      plotParamChange(value, "boxplot_opacity");
+                    }}
+                    inputValue={plot_param.boxplot_opacity}
+                    inputChange={(e) =>
+                      plotParamChange(e.target.value, "boxplot_opacity")
+                    }
+                    radioStyle={{
+                      display: "none",
+                    }}
+                    iconStyle={{
+                      display: "none",
+                    }}
+                    nodeSizeStyle={{
+                      marginTop: 30,
+                      paddingLeft: 0,
+                    }}
+                    nodeSizeWrap={{
+                      marginTop: -7,
+                    }}
+                    labelNameStyle={{
+                      marginRight: -3,
+                      marginTop: -6,
+                    }}
+                    inputStyle={{ width: 62 }}
+                    sliderStyle={{
+                      width: 230,
+                    }}
+                    inputWrapStyle={{
+                      width: 230,
+                    }}
+                  />
+                </>
+              )}
               <ChartCheckBoxPlot
                 {...{
                   param: plot_param,
@@ -667,6 +757,25 @@ const RightComponent = (props) => {
                       checked: plot_param.gridLine,
                     },
                   ],
+                  formValueChange: plotParamChange,
+                }}
+              />
+              <ChartRadioComponent
+                {...{
+                  element_name: "异常值",
+                  name: "abnormal",
+                  param: plot_param,
+                  radioArr: [
+                    {
+                      name: "不显示",
+                      value: false,
+                    },
+                    {
+                      name: "显示",
+                      value: true,
+                    },
+                  ],
+                  value: plot_param.abnormal,
                   formValueChange: plotParamChange,
                 }}
               />
@@ -906,8 +1015,8 @@ class InterCloudRain extends Component {
         strokeWidth: 2,
         // 网格线:
         gridLine: false,
-        width_rate: 1,
-        height_rate: 1,
+        width_rate: 3,
+        height_rate: 6,
         // 图形样式
         multiple: "cloud_rain_boxplot",
         // 图表方向
@@ -915,19 +1024,27 @@ class InterCloudRain extends Component {
         // 云朵设置
         showCloud: true,
         // 云朵透明度
-        cloud_opacity: 0.7,
+        cloud_opacity: 0.6,
         // 云朵偏移量
-        cloud_offset: 18,
+        cloud_offset: 30,
         // 雨点设置
         showRain: true,
         // 散点透明度
-        rain_opacity: 0.5,
+        rain_opacity: 1,
         // 散点分布高度
         rain_spread: 30,
         // 雨点形状
         rain_shape: "circle",
         // 雨点大小
         rain_size: 2,
+        // 箱线设置
+        showBoxplot: true,
+        // 箱线偏移量
+        boxplot_offset: 0,
+        // 箱线透明度
+        boxplot_opacity: 0.5,
+        // 箱体大小
+        plotWidth: 30,
         // 异常值
         abnormal: true,
         // 绘制数据

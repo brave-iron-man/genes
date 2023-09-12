@@ -13,8 +13,12 @@ const Index = (props) => {
     rain_spread,
     rain_shape,
     rain_size,
+    boxplot_offset,
+    boxplot_opacity,
+    plotWidth,
     gridLine,
     multiple,
+    abnormal,
     direction,
     width_rate,
     height_rate,
@@ -52,9 +56,6 @@ const Index = (props) => {
 
   const WIDTH = 850 * (1 + width_rate * 0.1);
   const HEIGHT = 500 * (1 + height_rate * 0.1);
-
-  // 箱体宽度
-  const plotWidth = 30;
 
   const margin = {
     top: 40,
@@ -95,6 +96,7 @@ const Index = (props) => {
     svgRef.current = d3
       .select(boxRef.current)
       .append("svg")
+      .attr("id", "InterCloudRain-svg")
       .attr("width", WIDTH)
       .attr("height", HEIGHT);
 
@@ -252,10 +254,10 @@ const Index = (props) => {
           })
           .join("rect")
           .attr("width", () => {
-            return type === "scatter" ? rain_size * 2 : 3;
+            return type === "scatter" ? rain_size * 2 : 6;
           })
           .attr("height", () => {
-            return type === "scatter" ? rain_size * 2 : 3;
+            return type === "scatter" ? rain_size * 2 : 6;
           })
           .attr("fill", (item) => {
             if (rain_shape === "empty-square") {
@@ -345,12 +347,19 @@ const Index = (props) => {
         })
         .attr("stroke-width", 1)
         .attr("stroke", "#333")
-        .attr("fill", "#fff")
-        .attr("x", (xScale.current.bandwidth() - plotWidth) / 2)
+        .attr("fill", (item) => colorScale.current(item.type))
+        .attr("fill-opacity", boxplot_opacity)
+        .attr("x", -plotWidth / 2)
         .attr("y", (item) => yScale.current(item.boxplot[3]))
+        .attr(
+          "transform",
+          `translate(${xScale.current.bandwidth() / 2 - boxplot_offset},0)`
+        )
         .on("mousemove", (item) => {
-          const offsetX = d3.event.x - boxRef.current.scrollLeft - 200 + "px";
-          const offsetY = d3.event.y - boxRef.current.scrollTop - 90 + "px";
+          const offsetX =
+            d3.event.offsetX - boxRef.current.scrollLeft + 70 + "px";
+          const offsetY =
+            d3.event.clientY - boxRef.current.scrollTop + 60 + "px";
 
           setCurrentPlot(item.boxplot);
           setCurrentDotColor(colorScale.current(item.type));
@@ -371,30 +380,42 @@ const Index = (props) => {
         .append("line")
         .attr("fill", "none")
         .attr("stroke", "#333")
-        .attr("x1", () => xScale.current.bandwidth() / 2)
+        .attr("x1", 0)
         .attr("y1", (item) => yScale.current(item.boxplot[4]))
-        .attr("x2", () => xScale.current.bandwidth() / 2)
-        .attr("y2", (item) => yScale.current(item.boxplot[3]));
+        .attr("x2", 0)
+        .attr("y2", (item) => yScale.current(item.boxplot[3]))
+        .attr(
+          "transform",
+          `translate(${xScale.current.bandwidth() / 2 - boxplot_offset},0)`
+        );
 
       // 下连线
       groupPlots
         .append("line")
         .attr("fill", "none")
         .attr("stroke", "#333")
-        .attr("x1", () => xScale.current.bandwidth() / 2)
+        .attr("x1", () => 0)
         .attr("y1", (item) => yScale.current(item.boxplot[0]))
-        .attr("x2", () => xScale.current.bandwidth() / 2)
-        .attr("y2", (item) => yScale.current(item.boxplot[1]));
+        .attr("x2", () => 0)
+        .attr("y2", (item) => yScale.current(item.boxplot[1]))
+        .attr(
+          "transform",
+          `translate(${xScale.current.bandwidth() / 2 - boxplot_offset},0)`
+        );
 
       // 中心线
       groupPlots
         .append("line")
         .attr("fill", "none")
         .attr("stroke", "#333")
-        .attr("x1", () => (xScale.current.bandwidth() - plotWidth) / 2)
+        .attr("x1", -plotWidth / 2)
         .attr("y1", (item) => yScale.current(item.boxplot[2]))
-        .attr("x2", () => (xScale.current.bandwidth() + plotWidth) / 2)
-        .attr("y2", (item) => yScale.current(item.boxplot[2]));
+        .attr("x2", plotWidth / 2)
+        .attr("y2", (item) => yScale.current(item.boxplot[2]))
+        .attr(
+          "transform",
+          `translate(${xScale.current.bandwidth() / 2 - boxplot_offset},0)`
+        );
     };
 
     // 绘制图例
@@ -420,6 +441,12 @@ const Index = (props) => {
         .attr("width", 20)
         .attr("height", 20)
         .attr("fill", (item) => colorScale.current(item.type))
+        .attr("stroke", (item) => {
+          if (cloud_opacity === 0) {
+            return colorScale.current(item.type);
+          }
+          return "none";
+        })
         .attr("fill-opacity", cloud_opacity)
         .attr("y", (_, index) => index * 20);
 
@@ -433,16 +460,18 @@ const Index = (props) => {
     };
     const showBoxplotArr = ["cloud_rain_boxplot", "cloud_boxplot"];
     const showRainArr = ["cloud_rain_boxplot", "cloud_rain"];
-    // 箱线显示
-    if (showBoxplotArr.includes(multiple)) {
-      drawBoxPlot();
-    }
     // 散点显示
     if (showRainArr.includes(multiple)) {
       drawScatter("scatter");
     }
-    // 异常点显示
-    drawScatter("outlier_scatter");
+    if (multiple !== "cloud_boxplot" && abnormal) {
+      // 异常点显示
+      drawScatter("outlier_scatter");
+    }
+    // 箱线显示
+    if (showBoxplotArr.includes(multiple)) {
+      drawBoxPlot();
+    }
     drawLegend();
     // 主标题
     groupRef.current
@@ -547,6 +576,7 @@ const Index = (props) => {
     svgRef.current = d3
       .select(boxRef.current)
       .append("svg")
+      .attr("id", "InterCloudRain-svg")
       .attr("width", WIDTH)
       .attr("height", HEIGHT);
 
@@ -704,10 +734,10 @@ const Index = (props) => {
           })
           .join("rect")
           .attr("width", () => {
-            return type === "scatter" ? rain_size * 2 : 3;
+            return type === "scatter" ? rain_size * 2 : 6;
           })
           .attr("height", () => {
-            return type === "scatter" ? rain_size * 2 : 3;
+            return type === "scatter" ? rain_size * 2 : 6;
           })
           .attr("fill", (item) => {
             if (rain_shape === "empty-square") {
@@ -742,9 +772,9 @@ const Index = (props) => {
           .attr("id", "san")
           .attr(
             "points",
-            `0,${2.5 * rain_size} ${5 * rain_size},${2.5 * rain_size} ${
-              2.5 * rain_size
-            },0`
+            `0,${2.5 * rain_size * 0.7} ${5 * rain_size * 0.7},${
+              2.5 * rain_size * 0.7
+            } ${2.5 * rain_size * 0.7},0`
           );
 
         scatterPlotsGroup
@@ -797,12 +827,16 @@ const Index = (props) => {
         })
         .attr("stroke-width", 1)
         .attr("stroke", "#333")
-        .attr("fill", "#fff")
+        .attr("fill", (item) => colorScale.current(item.type))
+        .attr("fill-opacity", boxplot_opacity)
         .attr("x", (item) => xScale.current(item.boxplot[1]))
         .attr("y", (yScale.current.bandwidth() - plotWidth) / 2)
+        .attr("transform", `translate(0,${boxplot_offset})`)
         .on("mousemove", (item) => {
-          const offsetX = d3.event.x - boxRef.current.scrollLeft - 200 + "px";
-          const offsetY = d3.event.y - boxRef.current.scrollTop - 90 + "px";
+          const offsetX =
+            d3.event.offsetX - boxRef.current.scrollLeft + 70 + "px";
+          const offsetY =
+            d3.event.clientY - boxRef.current.scrollTop + 60 + "px";
 
           setCurrentPlot(item.boxplot);
           setCurrentDotColor(colorScale.current(item.type));
@@ -824,29 +858,32 @@ const Index = (props) => {
         .attr("fill", "none")
         .attr("stroke", "#333")
         .attr("x1", (item) => xScale.current(item.boxplot[4]))
-        .attr("y1", () => yScale.current.bandwidth() / 2)
+        .attr("y1", yScale.current.bandwidth() / 2)
         .attr("x2", (item) => xScale.current(item.boxplot[3]))
-        .attr("y2", () => yScale.current.bandwidth() / 2);
+        .attr("y2", yScale.current.bandwidth() / 2)
+        .attr("transform", `translate(0,${boxplot_offset})`);
 
       // 下连线
       groupPlots
         .append("line")
         .attr("fill", "none")
         .attr("stroke", "#333")
-        .attr("y1", () => yScale.current.bandwidth() / 2)
+        .attr("y1", yScale.current.bandwidth() / 2)
         .attr("x1", (item) => xScale.current(item.boxplot[0]))
-        .attr("y2", () => yScale.current.bandwidth() / 2)
-        .attr("x2", (item) => xScale.current(item.boxplot[1]));
+        .attr("y2", yScale.current.bandwidth() / 2)
+        .attr("x2", (item) => xScale.current(item.boxplot[1]))
+        .attr("transform", `translate(0,${boxplot_offset})`);
 
       // 中心线
       groupPlots
         .append("line")
         .attr("fill", "none")
         .attr("stroke", "#333")
-        .attr("y1", () => (yScale.current.bandwidth() - plotWidth) / 2)
+        .attr("y1", (yScale.current.bandwidth() - plotWidth) / 2)
         .attr("x1", (item) => xScale.current(item.boxplot[2]))
-        .attr("y2", () => (yScale.current.bandwidth() + plotWidth) / 2)
-        .attr("x2", (item) => xScale.current(item.boxplot[2]));
+        .attr("y2", (yScale.current.bandwidth() + plotWidth) / 2)
+        .attr("x2", (item) => xScale.current(item.boxplot[2]))
+        .attr("transform", `translate(0,${boxplot_offset})`);
     };
 
     // 绘制图例
@@ -873,6 +910,12 @@ const Index = (props) => {
         .attr("height", 20)
         .attr("fill", (item) => colorScale.current(item.type))
         .attr("fill-opacity", cloud_opacity)
+        .attr("stroke", (item) => {
+          if (cloud_opacity === 0) {
+            return colorScale.current(item.type);
+          }
+          return "none";
+        })
         .attr("y", (_, index) => index * 20);
 
       legendIconGroup
@@ -885,16 +928,18 @@ const Index = (props) => {
     };
     const showBoxplotArr = ["cloud_rain_boxplot", "cloud_boxplot"];
     const showRainArr = ["cloud_rain_boxplot", "cloud_rain"];
-    // 箱线显示
-    if (showBoxplotArr.includes(multiple)) {
-      drawBoxPlot();
-    }
     // 散点显示
     if (showRainArr.includes(multiple)) {
       drawScatter("scatter");
     }
-    // 异常点显示
-    drawScatter("outlier_scatter");
+    if (multiple !== "cloud_boxplot" && abnormal) {
+      // 异常点显示
+      drawScatter("outlier_scatter");
+    }
+    // 箱线显示
+    if (showBoxplotArr.includes(multiple)) {
+      drawBoxPlot();
+    }
     drawLegend();
     // 主标题
     groupRef.current
@@ -1021,7 +1066,6 @@ const Index = (props) => {
       </div>
       <div
         ref={boxRef}
-        id={"InterCloudRain-svg"}
         style={{ width: width, height: height, overflow: "auto" }}
       ></div>
     </React.Fragment>
