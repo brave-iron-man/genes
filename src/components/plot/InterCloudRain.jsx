@@ -74,13 +74,6 @@ const font_list = [
 
 const correlation_arr = [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
 
-const imageArr = [
-  { img: "plot_line", value: "solid" },
-  { img: "plot_spacing", value: "dashed" },
-  { img: "plot_dot", value: "dotted" },
-  { img: "plot_dot_line", value: "dashdot" },
-];
-
 const multipleArr = [
   {
     icon: "icon-g_cloud_rain_box",
@@ -563,20 +556,22 @@ const RightComponent = (props) => {
                   />
                 </>
               )}
-              <SlideSwitch
-                labelName="雨点设置"
-                checked={plot_param.showRain}
-                switchContainer={{
-                  marginTop: 20,
-                  justifyContent: "inherit",
-                }}
-                labelNameStyle={{
-                  display: "block",
-                  width: 86,
-                  marginRight: 20,
-                }}
-                switchChange={(value) => plotParamChange(value, "showRain")}
-              />
+              {plot_param.multiple !== "cloud_boxplot" && (
+                <SlideSwitch
+                  labelName="雨点设置"
+                  checked={plot_param.showRain}
+                  switchContainer={{
+                    marginTop: 20,
+                    justifyContent: "inherit",
+                  }}
+                  labelNameStyle={{
+                    display: "block",
+                    width: 86,
+                    marginRight: 20,
+                  }}
+                  switchChange={(value) => plotParamChange(value, "showRain")}
+                />
+              )}
               {plot_param.showRain && (
                 <>
                   <ChartInputNumberPlot
@@ -660,20 +655,24 @@ const RightComponent = (props) => {
                   />
                 </>
               )}
-              <SlideSwitch
-                labelName="箱线图设置"
-                checked={plot_param.showBoxplot}
-                switchContainer={{
-                  marginTop: 20,
-                  justifyContent: "inherit",
-                }}
-                labelNameStyle={{
-                  display: "block",
-                  width: 86,
-                  marginRight: 20,
-                }}
-                switchChange={(value) => plotParamChange(value, "showBoxplot")}
-              />
+              {plot_param.multiple !== "cloud_rain" && (
+                <SlideSwitch
+                  labelName="箱线图设置"
+                  checked={plot_param.showBoxplot}
+                  switchContainer={{
+                    marginTop: 20,
+                    justifyContent: "inherit",
+                  }}
+                  labelNameStyle={{
+                    display: "block",
+                    width: 86,
+                    marginRight: 20,
+                  }}
+                  switchChange={(value) =>
+                    plotParamChange(value, "showBoxplot")
+                  }
+                />
+              )}
               {plot_param.showBoxplot && (
                 <>
                   <ChartInputNumberPlot

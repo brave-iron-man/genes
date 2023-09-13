@@ -231,6 +231,9 @@ const Index = (props) => {
           .attr("fill-opacity", () => {
             return type === "scatter" ? rain_opacity : 1;
           })
+          .attr("stroke-opacity", () => {
+            return rain_shape === "circle" ? 1 : rain_opacity;
+          })
           .attr("transform", (item) => {
             const x = scatterScale(item.offset);
             return `translate(${x},${yScale.current(item.value)})`;
@@ -276,6 +279,9 @@ const Index = (props) => {
               return rain_opacity;
             }
             return 1;
+          })
+          .attr("stroke-opacity", () => {
+            return rain_shape === "square" ? 1 : rain_opacity;
           })
           .attr("transform", (item) => {
             const x = scatterScale(item.offset);
@@ -325,6 +331,9 @@ const Index = (props) => {
           })
           .attr("fill-opacity", () => {
             return type === "scatter" ? rain_opacity : 1;
+          })
+          .attr("stroke-opacity", () => {
+            return rain_shape === "triangle" ? 1 : rain_opacity;
           })
           .attr("x", (item) => {
             const x = scatterScale(item.offset);
@@ -711,6 +720,9 @@ const Index = (props) => {
           .attr("fill-opacity", () => {
             return type === "scatter" ? rain_opacity : 1;
           })
+          .attr("stroke-opacity", () => {
+            return rain_shape === "circle" ? 1 : rain_opacity;
+          })
           .attr("transform", (item) => {
             const x = scatterScale(item.offset);
             return `translate(${xScale.current(item.value)},${x})`;
@@ -756,6 +768,9 @@ const Index = (props) => {
               return rain_opacity;
             }
             return 1;
+          })
+          .attr("stroke-opacity", () => {
+            return rain_shape === "square" ? 1 : rain_opacity;
           })
           .attr("transform", (item) => {
             const x = scatterScale(item.offset);
@@ -805,6 +820,9 @@ const Index = (props) => {
           })
           .attr("fill-opacity", () => {
             return type === "scatter" ? rain_opacity : 1;
+          })
+          .attr("stroke-opacity", () => {
+            return rain_shape === "triangle" ? 1 : rain_opacity;
           })
           .attr("y", (item) => {
             const x = scatterScale(item.offset);
