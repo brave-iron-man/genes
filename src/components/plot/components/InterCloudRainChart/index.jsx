@@ -220,13 +220,13 @@ const Index = (props) => {
             if (rain_shape === "empty-circle") {
               return "none";
             }
-            return type === "scatter" ? item.color : "#000";
+            return type === "scatter" ? item.color : "#aaa";
           })
           .attr("stroke", (item) => {
             if (rain_shape === "circle") {
               return "none";
             }
-            return type === "scatter" ? item.color : "#000";
+            return type === "scatter" ? item.color : "#aaa";
           })
           .attr("fill-opacity", () => {
             return type === "scatter" ? rain_opacity : 1;
@@ -266,13 +266,13 @@ const Index = (props) => {
             if (rain_shape === "empty-square") {
               return "none";
             }
-            return type === "scatter" ? item.color : "#000";
+            return type === "scatter" ? item.color : "#aaa";
           })
           .attr("stroke", (item) => {
             if (rain_shape === "square") {
               return "none";
             }
-            return type === "scatter" ? item.color : "#000";
+            return type === "scatter" ? item.color : "#aaa";
           })
           .attr("fill-opacity", () => {
             if (type === "scatter") {
@@ -321,13 +321,13 @@ const Index = (props) => {
             if (rain_shape === "empty-triangle") {
               return "none";
             }
-            return type === "scatter" ? item.color : "#000";
+            return type === "scatter" ? item.color : "#aaa";
           })
           .attr("stroke", (item) => {
             if (rain_shape === "triangle") {
               return "none";
             }
-            return type === "scatter" ? item.color : "#000";
+            return type === "scatter" ? item.color : "#aaa";
           })
           .attr("fill-opacity", () => {
             return type === "scatter" ? rain_opacity : 1;
@@ -709,13 +709,13 @@ const Index = (props) => {
             if (rain_shape === "empty-circle") {
               return "none";
             }
-            return type === "scatter" ? item.color : "#000";
+            return type === "scatter" ? item.color : "#aaa";
           })
           .attr("stroke", (item) => {
             if (rain_shape === "circle") {
               return "none";
             }
-            return type === "scatter" ? item.color : "#000";
+            return type === "scatter" ? item.color : "#aaa";
           })
           .attr("fill-opacity", () => {
             return type === "scatter" ? rain_opacity : 1;
@@ -755,13 +755,13 @@ const Index = (props) => {
             if (rain_shape === "empty-square") {
               return "none";
             }
-            return type === "scatter" ? item.color : "#000";
+            return type === "scatter" ? item.color : "#aaa";
           })
           .attr("stroke", (item) => {
             if (rain_shape === "square") {
               return "none";
             }
-            return type === "scatter" ? item.color : "#000";
+            return type === "scatter" ? item.color : "#aaa";
           })
           .attr("fill-opacity", () => {
             if (type === "scatter") {
@@ -810,13 +810,13 @@ const Index = (props) => {
             if (rain_shape === "empty-triangle") {
               return "none";
             }
-            return type === "scatter" ? item.color : "#000";
+            return type === "scatter" ? item.color : "#aaa";
           })
           .attr("stroke", (item) => {
             if (rain_shape === "triangle") {
               return "none";
             }
-            return type === "scatter" ? item.color : "#000";
+            return type === "scatter" ? item.color : "#aaa";
           })
           .attr("fill-opacity", () => {
             return type === "scatter" ? rain_opacity : 1;
