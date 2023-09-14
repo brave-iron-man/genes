@@ -1045,7 +1045,7 @@ class InterCloudRain extends Component {
         // 箱体大小
         plotWidth: 30,
         // 异常值
-        abnormal: true,
+        abnormal: false,
         // 绘制数据
         chartData: [],
         // 线条样式
