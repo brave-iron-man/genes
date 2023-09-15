@@ -4,7 +4,7 @@ import {
   columnsData,
   storageFn,
   urlPrefix,
-  colorPrefix
+  colorPrefix,
 } from "../../utils/utils";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import DownloadComponent from "../common/plotCommon/DownloadComponent";
@@ -14,24 +14,24 @@ import {
   setItem,
   getItem,
   removeItem,
-  dataReorganization
+  dataReorganization,
 } from "../../utils/tableMethods";
 import {
   AdjustmentContainer,
-  ItemListContainer
+  ItemListContainer,
 } from "../common/plotCommon/AdjustmentContainer";
 import {
   ChartSet,
   ThemeSet,
   XaxisSet,
-  YaxisSet
+  YaxisSet,
 } from "../common/plotCommon/SetComponent";
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
 import { SelectIconColumnStyle } from "../common/analysisCommon/FormComponent";
 import {
   handleFetchPostJson,
   handleFetchGet,
-  handleFetchPut
+  handleFetchPut,
 } from "../../request/request";
 import cloudApi from "../../fetch/newCloudPlot";
 import { history } from "../../App";
@@ -55,7 +55,7 @@ const bpColor = {
   twelfth_color: "gnbu",
   thirteenth_color: "Gwr",
   fourteenth_color: "matlablike",
-  fifteenth_color: "Bwr"
+  fifteenth_color: "Bwr",
 };
 
 export default class Boxplot extends Component {
@@ -96,7 +96,7 @@ export default class Boxplot extends Component {
         ["violinplot", "v"],
         ["boxplot", "h"],
         ["dotboxplot", "h"],
-        ["violinplot", "h"]
+        ["violinplot", "h"],
       ], //图表类型;默认boxplot图表类型方向;默认v
       bpLegendPos: ["top", "bottom", "right", "left"], //图注位置;默认right;
       bp_maintitle: "Boxplot", //主标题
@@ -117,24 +117,24 @@ export default class Boxplot extends Component {
         {
           suffix: ".pdf",
           name: "boxplot.pdf",
-          type: "application/pdf"
+          type: "application/pdf",
         },
         {
           suffix: ".png",
           name: "boxplot.png",
-          type: "image/png"
+          type: "image/png",
         },
         {
           suffix: ".svg",
           name: "boxplot.svg",
-          type: "image/svg+xml"
+          type: "image/svg+xml",
         },
         {
           suffix: ".eps",
           name: "boxplot.eps",
-          type: "application/postscript"
-        }
-      ]
+          type: "application/postscript",
+        },
+      ],
     };
   }
 
@@ -144,7 +144,7 @@ export default class Boxplot extends Component {
       this.setState({
         updateState: 2,
         ...getItem("BoxPlot").submit,
-        ...getItem("BoxPlot").other
+        ...getItem("BoxPlot").other,
       });
     } else {
       if (this.props.location.state) {
@@ -157,16 +157,16 @@ export default class Boxplot extends Component {
     }
   }
 
-  previewData = project_id => {
+  previewData = (project_id) => {
     handleFetchGet(
       `${cloudApi[location.pathname.split("/")[2]]}/${project_id}`
-    ).then(res => {
+    ).then((res) => {
       if (res.data.code === 2000) {
         let params = {},
           param_data = res.data.result_list[2].para_list;
         let resource = res.data.result_list[1],
           table = dataReorganization(resource.show_data);
-        param_data.forEach(item => {
+        param_data.forEach((item) => {
           params[item.en_name] = item.value;
         });
         for (let key in bpColor) {
@@ -186,7 +186,7 @@ export default class Boxplot extends Component {
             ...params,
             submitState: 1,
             updateState: 2,
-            tab: 1
+            tab: 1,
           },
           () => {
             this.saveArg();
@@ -212,7 +212,7 @@ export default class Boxplot extends Component {
   };
 
   //每次选择后颜色固定
-  fixColor = val => {
+  fixColor = (val) => {
     if (val === ".theme-color") {
       return colorPrefix(this.state.bp_maintitle_color);
     } else if (val === ".xaxis-color") {
@@ -235,36 +235,36 @@ export default class Boxplot extends Component {
           this.setState({
             bp_maintitle_color: "#" + hex,
             bp_maintitle_colorrgb:
-              "RGB(" + rgb.r + ", " + rgb.g + ", " + rgb.b + ")"
+              "RGB(" + rgb.r + ", " + rgb.g + ", " + rgb.b + ")",
           });
         } else if (val === ".xaxis-color") {
           this.setState({
             x_axis_color: "#" + hex,
-            x_axis_colorrgb: "RGB(" + rgb.r + ", " + rgb.g + ", " + rgb.b + ")"
+            x_axis_colorrgb: "RGB(" + rgb.r + ", " + rgb.g + ", " + rgb.b + ")",
           });
         } else {
           this.setState({
             y_axis_color: "#" + hex,
-            y_axis_colorrgb: "RGB(" + rgb.r + ", " + rgb.g + ", " + rgb.b + ")"
+            y_axis_colorrgb: "RGB(" + rgb.r + ", " + rgb.g + ", " + rgb.b + ")",
           });
         }
         $(el).colpickHide();
-      }
+      },
     });
   };
 
   // 显示隐藏下载下拉
   downloadFn = () => {
     this.setState({
-      downloadState: !this.state.downloadState
+      downloadState: !this.state.downloadState,
     });
   };
 
   // 选择下载文件类型
-  downloadFile = index => {
+  downloadFile = (index) => {
     this.setState({
       fileIndex: index,
-      downloadState: false
+      downloadState: false,
     });
     window.location.href =
       urlPrefix(this.state.project_path) + this.state.downloadArr[index].suffix;
@@ -272,7 +272,7 @@ export default class Boxplot extends Component {
 
   //示例文件
   sampleFn = () => {
-    handleFetchGet(cloudApi.BoxPlot).then(res => {
+    handleFetchGet(cloudApi.BoxPlot).then((res) => {
       if (res.data.code === 2000) {
         var data = columnsData(res.data);
         this.setState({
@@ -280,64 +280,64 @@ export default class Boxplot extends Component {
           columns: data.columns,
           data: data.data,
           submitState: 0,
-          project_path: res.data.sample_png_path
+          project_path: res.data.sample_png_path,
         });
       }
     });
   };
 
   // 图标数据
-  tabFn = index => {
+  tabFn = (index) => {
     this.setState({
-      tab: index
+      tab: index,
     });
   };
 
   // 图表调整切换
-  diagramFn = name => {
+  diagramFn = (name) => {
     if (!storageFn("token")) return;
     switch (name) {
       case "graph":
         if (this.state.graphState) {
           this.setState({
-            graphState: false
+            graphState: false,
           });
         } else {
           this.setState({
-            graphState: true
+            graphState: true,
           });
         }
         break;
       case "theme":
         if (this.state.themeState) {
           this.setState({
-            themeState: false
+            themeState: false,
           });
         } else {
           this.setState({
-            themeState: true
+            themeState: true,
           });
         }
         break;
       case "xaxis":
         if (this.state.xaxisState) {
           this.setState({
-            xaxisState: false
+            xaxisState: false,
           });
         } else {
           this.setState({
-            xaxisState: true
+            xaxisState: true,
           });
         }
         break;
       case "yaxis":
         if (this.state.yaxisState) {
           this.setState({
-            yaxisState: false
+            yaxisState: false,
           });
         } else {
           this.setState({
-            yaxisState: true
+            yaxisState: true,
           });
         }
         break;
@@ -345,114 +345,114 @@ export default class Boxplot extends Component {
   };
 
   //选择图表颜色
-  chartColorFn = value => {
+  chartColorFn = (value) => {
     this.setState({
-      bp_color1: value
+      bp_color1: value,
     });
   };
   selectChartChange = (value, name) => {
     if (value === "gradient_color" || value === "disperse_color") return;
     this.setState({
-      [name]: value
+      [name]: value,
     });
   };
 
   // 切换图表类型
-  chartTypeFn = index => {
+  chartTypeFn = (index) => {
     this.setState({
       chartState: index,
       bp_type: this.state.bpType[index][0],
-      bp_fig_direction: this.state.bpType[index][1]
+      bp_fig_direction: this.state.bpType[index][1],
     });
   };
 
   //主题标题
-  themeFn = e => {
+  themeFn = (e) => {
     if (e.target.value.length <= 12) {
       this.setState({
-        bp_maintitle: e.target.value
+        bp_maintitle: e.target.value,
       });
     }
   };
 
   //选择主题字体family
-  themeFontFn = value => {
+  themeFontFn = (value) => {
     this.setState({
-      bp_maintitle_font: value
+      bp_maintitle_font: value,
     });
   };
 
   //选择主题字体大小
-  themeFontsizeFn = value => {
+  themeFontsizeFn = (value) => {
     this.setState({
-      bp_maintitle_fontsize: value
+      bp_maintitle_fontsize: value,
     });
   };
 
   // 显示异常值
-  outlineFn = e => {
+  outlineFn = (e) => {
     this.setState({
-      outline: e.target.value
+      outline: e.target.value,
     });
   };
 
   //X轴标题
-  xaxisFn = e => {
+  xaxisFn = (e) => {
     if (e.target.value.length <= 12) {
       this.setState({
-        x_axis_title: e.target.value
+        x_axis_title: e.target.value,
       });
     }
   };
 
   //X轴字体family
-  xaxisFontFn = value => {
+  xaxisFontFn = (value) => {
     this.setState({
-      x_axis_font: value
+      x_axis_font: value,
     });
   };
 
   //X轴字体大小
-  xaxisFontsizeFn = value => {
+  xaxisFontsizeFn = (value) => {
     this.setState({
-      x_axis_fontsize: value
+      x_axis_fontsize: value,
     });
   };
 
   //X轴文字旋转角度
-  xaxisRotateFn = value => {
+  xaxisRotateFn = (value) => {
     this.setState({
-      x_axis_rotate: value
+      x_axis_rotate: value,
     });
   };
 
   //Y轴数值转换
-  yaxisTransformFn = e => {
+  yaxisTransformFn = (e) => {
     this.setState({
-      y_axis_transform: e.target.value
+      y_axis_transform: e.target.value,
     });
   };
 
   //Y轴标题
-  yaxisFn = e => {
+  yaxisFn = (e) => {
     if (e.target.value.length <= 12) {
       this.setState({
-        y_axis_title: e.target.value
+        y_axis_title: e.target.value,
       });
     }
   };
 
   //Y轴字体family
-  yaxisFontFn = value => {
+  yaxisFontFn = (value) => {
     this.setState({
-      y_axis_font: value
+      y_axis_font: value,
     });
   };
 
   //Y轴字体大小
-  yaxisFontsizeFn = value => {
+  yaxisFontsizeFn = (value) => {
     this.setState({
-      y_axis_fontsize: value
+      y_axis_fontsize: value,
     });
   };
 
@@ -477,7 +477,7 @@ export default class Boxplot extends Component {
       y_axis_font: this.state.y_axis_font,
       y_axis_fontsize: this.state.y_axis_fontsize,
       y_axis_color: this.state.y_axis_color,
-      y_axis_transform: this.state.y_axis_transform
+      y_axis_transform: this.state.y_axis_transform,
     };
     return params;
   };
@@ -500,8 +500,8 @@ export default class Boxplot extends Component {
         project_path: this.state.project_path,
         x_axis_colorrgb: this.state.x_axis_colorrgb,
         y_axis_colorrgb: this.state.y_axis_colorrgb,
-        bp_maintitle_colorrgb: this.state.bp_maintitle_colorrgb
-      }
+        bp_maintitle_colorrgb: this.state.bp_maintitle_colorrgb,
+      },
     };
     setItem("BoxPlot", plotparams);
   };
@@ -513,16 +513,16 @@ export default class Boxplot extends Component {
   //提交绘图
   submitImg = () => {
     this.setState({
-      submitState: 2
+      submitState: 2,
     });
     handleFetchPostJson(cloudApi.BoxPlot, {
       ...this.paramsFn(),
-      bp_color: bpColor[this.state.bp_color1]
-    }).then(res => {
+      bp_color: bpColor[this.state.bp_color1],
+    }).then((res) => {
       if (res.data.code !== 2000) {
         this.setState({
           submitState: 0,
-          updateState: 0
+          updateState: 0,
         });
       } else {
         var d = new Date();
@@ -532,7 +532,7 @@ export default class Boxplot extends Component {
               res.data.output_filepath + "?random=" + d.toUTCString(),
             tab: 1,
             submitState: 1,
-            updateState: 2
+            updateState: 2,
           },
           () => {
             this.saveArg();
@@ -547,16 +547,16 @@ export default class Boxplot extends Component {
     if (!this.state.updateState) return;
     this.setState({
       updateState: 1,
-      updateTxt: "更新中..."
+      updateTxt: "更新中...",
     });
     var params = Object.assign(
       { project_path: this.state.project_path },
       this.paramsFn(),
       {
-        bp_color: bpColor[this.state.bp_color1]
+        bp_color: bpColor[this.state.bp_color1],
       }
     );
-    handleFetchPut(cloudApi.BoxPlot, params).then(res => {
+    handleFetchPut(cloudApi.BoxPlot, params).then((res) => {
       if (res.data.code === 2000) {
         var d = new Date();
         this.setState(
@@ -564,7 +564,7 @@ export default class Boxplot extends Component {
             updateState: 2,
             updateTxt: "更新绘图",
             project_path:
-              res.data.output_filepath + "?random=" + d.toUTCString()
+              res.data.output_filepath + "?random=" + d.toUTCString(),
           },
           () => {
             this.saveArg();
@@ -573,7 +573,7 @@ export default class Boxplot extends Component {
       } else {
         this.setState({
           updateState: 2,
-          updateTxt: "更新绘图"
+          updateTxt: "更新绘图",
         });
       }
     });
@@ -587,7 +587,7 @@ export default class Boxplot extends Component {
         submitState: 0,
         data: obj.data,
         columns: obj.columns,
-        plot_file_path: obj.file_save_path
+        plot_file_path: obj.file_save_path,
       });
     }
   };
@@ -631,7 +631,7 @@ export default class Boxplot extends Component {
       xaxisFont,
       y_axis_fontsize,
       y_axis_color,
-      y_axis_colorrgb
+      y_axis_colorrgb,
     } = this.state;
     return (
       <div className="plot box-plot">
@@ -652,7 +652,7 @@ export default class Boxplot extends Component {
                     width: "60%",
                     left: "50%",
                     top: "50%",
-                    transform: "translate(-50%, -50%)"
+                    transform: "translate(-50%, -50%)",
                   }}
                   className={`${updateState ? "cursor" : ""}`}
                   src={project_path}
@@ -675,7 +675,10 @@ export default class Boxplot extends Component {
           {/* 右侧内容 */}
           <div className="plot-content-item2">
             {/* 图表头部切换 */}
-            <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
+            <ChartTitleComponent
+              tabFn={this.tabFn}
+              tab={tab}
+            />
 
             {/* 文件上传 */}
             <ReconstructionUploadComponent
@@ -694,14 +697,17 @@ export default class Boxplot extends Component {
                 {/* 
                   图表设置与详情
                 */}
-                <ChartSet graphState={graphState} diagramFn={this.diagramFn} />
+                <ChartSet
+                  graphState={graphState}
+                  diagramFn={this.diagramFn}
+                />
                 <ItemListContainer tips={graphState}>
                   {/* 图表颜色 */}
                   <SelectIconColumnStyle
                     value={bp_color1}
                     labelName="图表颜色"
                     colorBool={true}
-                    selectChartChange={value =>
+                    selectChartChange={(value) =>
                       this.selectChartChange(value, "bp_color1")
                     }
                   />
@@ -851,7 +857,10 @@ export default class Boxplot extends Component {
                   <div className="outlier">
                     <div className="outlier-item1">显示异常值</div>
                     <div className="outlier-item2">
-                      <Radio.Group onChange={this.outlineFn} value={outline}>
+                      <Radio.Group
+                        onChange={this.outlineFn}
+                        value={outline}
+                      >
                         <Radio value="TRUE">
                           <span className="outlier-span">是</span>
                         </Radio>
@@ -864,16 +873,28 @@ export default class Boxplot extends Component {
                     <div className="legend-item1">图注位置</div>
                     <div className="legend-item2">
                       <Radio.Group>
-                        <Radio disabled={true} value="top">
+                        <Radio
+                          disabled={true}
+                          value="top"
+                        >
                           <span className="span-right">上</span>
                         </Radio>
-                        <Radio disabled={true} value="bottom">
+                        <Radio
+                          disabled={true}
+                          value="bottom"
+                        >
                           <span className="span-right">下</span>
                         </Radio>
-                        <Radio disabled={true} value="left">
+                        <Radio
+                          disabled={true}
+                          value="left"
+                        >
                           <span className="span-right">左</span>
                         </Radio>
-                        <Radio value="right" checked={true}>
+                        <Radio
+                          value="right"
+                          checked={true}
+                        >
                           右
                         </Radio>
                       </Radio.Group>
@@ -884,7 +905,10 @@ export default class Boxplot extends Component {
                 {/* 
                   主题设置与详情
                 */}
-                <ThemeSet themeState={themeState} diagramFn={this.diagramFn} />
+                <ThemeSet
+                  themeState={themeState}
+                  diagramFn={this.diagramFn}
+                />
                 <ItemListContainer tips={themeState}>
                   <div className="third-title">文本样式</div>
                   {/* 标题 */}
@@ -905,7 +929,7 @@ export default class Boxplot extends Component {
                       onChange={this.themeFontFn}
                       className="family-item2"
                     >
-                      {bpMaintitleFont.map(val => (
+                      {bpMaintitleFont.map((val) => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -918,7 +942,7 @@ export default class Boxplot extends Component {
                       onChange={this.themeFontsizeFn}
                       className="size-item2"
                     >
-                      {bpMaintitleFontsize.map(val => (
+                      {bpMaintitleFontsize.map((val) => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -949,7 +973,10 @@ export default class Boxplot extends Component {
                 {/* 
                   X轴设置与详情
                 */}
-                <XaxisSet xaxisState={xaxisState} diagramFn={this.diagramFn} />
+                <XaxisSet
+                  xaxisState={xaxisState}
+                  diagramFn={this.diagramFn}
+                />
                 <ItemListContainer tips={xaxisState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
@@ -970,7 +997,7 @@ export default class Boxplot extends Component {
                       onChange={this.xaxisFontFn}
                       className="family-item2"
                     >
-                      {xaxisFont.map(val => (
+                      {xaxisFont.map((val) => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -983,7 +1010,7 @@ export default class Boxplot extends Component {
                       onChange={this.xaxisFontsizeFn}
                       className="size-item2"
                     >
-                      {bpMaintitleFontsize.map(val => (
+                      {bpMaintitleFontsize.map((val) => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -996,7 +1023,7 @@ export default class Boxplot extends Component {
                       onChange={this.xaxisRotateFn}
                       className="size-item2"
                     >
-                      {xaxisRotate.map(val => (
+                      {xaxisRotate.map((val) => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -1027,7 +1054,10 @@ export default class Boxplot extends Component {
                 {/* 
                   Y轴设置与详情
                 */}
-                <YaxisSet yaxisState={yaxisState} diagramFn={this.diagramFn} />
+                <YaxisSet
+                  yaxisState={yaxisState}
+                  diagramFn={this.diagramFn}
+                />
                 <ItemListContainer tips={yaxisState}>
                   <div className="number">
                     <div className="number-item1">数值转换</div>
@@ -1063,7 +1093,7 @@ export default class Boxplot extends Component {
                       onChange={this.yaxisFontFn}
                       className="family-item2"
                     >
-                      {xaxisFont.map(val => (
+                      {xaxisFont.map((val) => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -1076,7 +1106,7 @@ export default class Boxplot extends Component {
                       onChange={this.yaxisFontsizeFn}
                       className="size-item2"
                     >
-                      {bpMaintitleFontsize.map(val => (
+                      {bpMaintitleFontsize.map((val) => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
