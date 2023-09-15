@@ -4,7 +4,7 @@ import {
   columnsData,
   storageFn,
   urlPrefix,
-  colorPrefix
+  colorPrefix,
 } from "../../utils/utils";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import DownloadComponent from "../common/plotCommon/DownloadComponent";
@@ -12,30 +12,31 @@ import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
 import {
   AdjustmentContainer,
-  ItemListContainer
+  ItemListContainer,
 } from "../common/plotCommon/AdjustmentContainer";
 import {
   ChartSet,
   ThemeSet,
   XaxisSet,
-  YaxisSet
+  YaxisSet,
 } from "../common/plotCommon/SetComponent";
 import {
   setItem,
   getItem,
   removeItem,
-  dataReorganization
+  dataReorganization,
 } from "../../utils/tableMethods";
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
 import { SelectIconStyleComponent } from "../common/analysisCommon/FormComponent";
 import {
   handleFetchPostJson,
   handleFetchGet,
-  handleFetchPut
+  handleFetchPut,
 } from "../../request/request";
 import cloudApi from "../../fetch/newCloudPlot";
 import Zmage from "react-zmage";
 import $ from "jquery";
+import { history } from "../../App";
 
 const { Option } = Select;
 const hpColor = {
@@ -46,7 +47,7 @@ const hpColor = {
   fifth_color: "gnbu",
   sixth_color: "Gwr",
   seventh_color: "matlablike",
-  eighth_color: "Bwr"
+  eighth_color: "Bwr",
 };
 export default class Heatmap extends Component {
   constructor(props) {
@@ -98,7 +99,7 @@ export default class Heatmap extends Component {
         "Set1",
         "Set2",
         "Set3",
-        "Spectral"
+        "Spectral",
       ], //图表颜色;默认brgb
       hpScale: ["row", "column", "none"], //归一化列表，默认值row
       hpCluster: ["row", "column", "both", "none"], //聚类方式，默认值是both
@@ -120,24 +121,24 @@ export default class Heatmap extends Component {
         {
           suffix: ".pdf",
           name: "heatmap.pdf",
-          type: "application/pdf"
+          type: "application/pdf",
         },
         {
           suffix: ".png",
           name: "heatmap.png",
-          type: "image/png"
+          type: "image/png",
         },
         {
           suffix: ".svg",
           name: "heatmap.svg",
-          type: "image/svg+xml"
+          type: "image/svg+xml",
         },
         {
           suffix: ".eps",
           name: "heatmap.eps",
-          type: "application/postscript"
-        }
-      ]
+          type: "application/postscript",
+        },
+      ],
     };
   }
 
@@ -147,7 +148,7 @@ export default class Heatmap extends Component {
       this.setState({
         updateState: 2,
         ...getItem("HeatMap").submit,
-        ...getItem("HeatMap").other
+        ...getItem("HeatMap").other,
       });
     } else {
       if (this.props.location.state) {
@@ -160,16 +161,16 @@ export default class Heatmap extends Component {
     this.colorSelectWrap();
   }
 
-  previewData = project_id => {
+  previewData = (project_id) => {
     handleFetchGet(
       `${cloudApi[location.pathname.split("/")[2]]}/${project_id}`
-    ).then(res => {
+    ).then((res) => {
       if (res.data.code === 2000) {
         let params = {},
           param_data = res.data.result_list[2].para_list;
         let resource = res.data.result_list[1],
           table = dataReorganization(resource.show_data);
-        param_data.forEach(item => {
+        param_data.forEach((item) => {
           params[item.en_name] = item.value;
         });
 
@@ -190,7 +191,7 @@ export default class Heatmap extends Component {
             ...params,
             submitState: 1,
             updateState: 2,
-            tab: 1
+            tab: 1,
           },
           () => {
             this.saveArg();
@@ -215,7 +216,7 @@ export default class Heatmap extends Component {
     this.colorSelect(".yaxis-color", ".yaxis-color-colpick");
   };
   //每次选择后颜色固定
-  fixColor = val => {
+  fixColor = (val) => {
     if (val === ".theme-color") {
       return colorPrefix(this.state.hp_maintitle_color);
     } else if (val === ".xaxis-color") {
@@ -239,7 +240,7 @@ export default class Heatmap extends Component {
             {
               hp_maintitle_color: "#" + hex,
               hp_maintitle_colorrgb:
-                "RGB(" + rgb.r + ", " + rgb.g + ", " + rgb.b + ")"
+                "RGB(" + rgb.r + ", " + rgb.g + ", " + rgb.b + ")",
             },
             () => {}
           );
@@ -248,18 +249,18 @@ export default class Heatmap extends Component {
             {
               x_axis_color: "#" + hex,
               x_axis_colorrgb:
-                "RGB(" + rgb.r + ", " + rgb.g + ", " + rgb.b + ")"
+                "RGB(" + rgb.r + ", " + rgb.g + ", " + rgb.b + ")",
             },
             () => {}
           );
         } else {
           this.setState({
             y_axis_color: "#" + hex,
-            y_axis_colorrgb: "RGB(" + rgb.r + ", " + rgb.g + ", " + rgb.b + ")"
+            y_axis_colorrgb: "RGB(" + rgb.r + ", " + rgb.g + ", " + rgb.b + ")",
           });
         }
         $(el).colpickHide();
-      }
+      },
     });
   };
 
@@ -267,20 +268,20 @@ export default class Heatmap extends Component {
   downloadFn = () => {
     if (this.state.downloadState) {
       this.setState({
-        downloadState: false
+        downloadState: false,
       });
     } else {
       this.setState({
-        downloadState: true
+        downloadState: true,
       });
     }
   };
 
   // 选择下载文件类型
-  downloadFile = index => {
+  downloadFile = (index) => {
     this.setState({
       fileIndex: index,
-      downloadState: false
+      downloadState: false,
     });
     window.location.href =
       urlPrefix(this.state.project_path) + this.state.downloadArr[index].suffix;
@@ -288,7 +289,7 @@ export default class Heatmap extends Component {
 
   //示例文件
   sampleFn = () => {
-    handleFetchGet(cloudApi.HeatMap).then(res => {
+    handleFetchGet(cloudApi.HeatMap).then((res) => {
       if (res.data.code === 2000) {
         var data = columnsData(res.data);
         this.setState({
@@ -296,64 +297,64 @@ export default class Heatmap extends Component {
           columns: data.columns,
           data: data.data,
           submitState: 0,
-          project_path: res.data.sample_png_path
+          project_path: res.data.sample_png_path,
         });
       }
     });
   };
 
   // 图标数据
-  tabFn = index => {
+  tabFn = (index) => {
     this.setState({
-      tab: index
+      tab: index,
     });
   };
 
   // 图表调整切换
-  diagramFn = name => {
+  diagramFn = (name) => {
     if (!storageFn("token")) return;
     switch (name) {
       case "graph":
         if (this.state.graphState) {
           this.setState({
-            graphState: false
+            graphState: false,
           });
         } else {
           this.setState({
-            graphState: true
+            graphState: true,
           });
         }
         break;
       case "theme":
         if (this.state.themeState) {
           this.setState({
-            themeState: false
+            themeState: false,
           });
         } else {
           this.setState({
-            themeState: true
+            themeState: true,
           });
         }
         break;
       case "xaxis":
         if (this.state.xaxisState) {
           this.setState({
-            xaxisState: false
+            xaxisState: false,
           });
         } else {
           this.setState({
-            xaxisState: true
+            xaxisState: true,
           });
         }
         break;
       case "yaxis":
         if (this.state.yaxisState) {
           this.setState({
-            yaxisState: false
+            yaxisState: false,
           });
         } else {
           this.setState({
-            yaxisState: true
+            yaxisState: true,
           });
         }
         break;
@@ -361,14 +362,14 @@ export default class Heatmap extends Component {
   };
 
   //选择图表颜色
-  chartColorFn = value => {
+  chartColorFn = (value) => {
     this.setState({
-      hp_color1: value
+      hp_color1: value,
     });
   };
   selectChartChange = (value, name) => {
     this.setState({
-      [name]: value
+      [name]: value,
     });
   };
 
@@ -376,19 +377,19 @@ export default class Heatmap extends Component {
   hpStyleState = () => {
     if (this.state.hp_styleleft && this.state.hp_styleright) {
       this.setState({
-        hp_style: "3"
+        hp_style: "3",
       });
     } else if (!this.state.hp_styleleft && this.state.hp_styleright) {
       this.setState({
-        hp_style: "2"
+        hp_style: "2",
       });
     } else if (this.state.hp_styleleft && !this.state.hp_styleright) {
       this.setState({
-        hp_style: "1"
+        hp_style: "1",
       });
     } else {
       this.setState({
-        hp_style: "0"
+        hp_style: "0",
       });
     }
   };
@@ -398,7 +399,7 @@ export default class Heatmap extends Component {
     if (index === 1) {
       this.setState(
         {
-          hp_styleleft: e.target.checked
+          hp_styleleft: e.target.checked,
         },
         () => {
           this.hpStyleState();
@@ -407,7 +408,7 @@ export default class Heatmap extends Component {
     } else {
       this.setState(
         {
-          hp_styleright: e.target.checked
+          hp_styleright: e.target.checked,
         },
         () => {
           this.hpStyleState();
@@ -417,106 +418,106 @@ export default class Heatmap extends Component {
   };
 
   // 归一化
-  hpScaleFn = value => {
+  hpScaleFn = (value) => {
     this.setState({
-      hp_scale: value
+      hp_scale: value,
     });
   };
 
   //聚类方式
-  hpClusterFn = value => {
+  hpClusterFn = (value) => {
     this.setState({
-      hp_cluster: value
+      hp_cluster: value,
     });
   };
 
   // 图注位置
-  hpLegendPos = e => {
+  hpLegendPos = (e) => {
     this.setState({
-      hp_legend_pos: e.target.value
+      hp_legend_pos: e.target.value,
     });
   };
 
   //主题标题
-  themeFn = e => {
+  themeFn = (e) => {
     if (e.target.value.length <= 12) {
       this.setState({
-        hp_maintitle: e.target.value
+        hp_maintitle: e.target.value,
       });
     }
   };
 
   //选择主题字体family
-  themeFontFn = value => {
+  themeFontFn = (value) => {
     this.setState({
-      hp_maintitle_font: value
+      hp_maintitle_font: value,
     });
   };
 
   //选择主题字体大小
-  themeFontsizeFn = value => {
+  themeFontsizeFn = (value) => {
     this.setState({
-      hp_maintitle_fontsize: value
+      hp_maintitle_fontsize: value,
     });
   };
 
   //X轴标题
-  xaxisFn = e => {
+  xaxisFn = (e) => {
     if (e.target.value.length <= 12) {
       this.setState({
-        x_axis_title: e.target.value
+        x_axis_title: e.target.value,
       });
     }
   };
 
   //X轴字体family
-  xaxisFontFn = value => {
+  xaxisFontFn = (value) => {
     this.setState({
-      x_axis_font: value
+      x_axis_font: value,
     });
   };
 
   //X轴字体大小
-  xaxisFontsizeFn = value => {
+  xaxisFontsizeFn = (value) => {
     this.setState({
-      x_axis_fontsize: value
+      x_axis_fontsize: value,
     });
   };
 
   //X轴文字旋转角度
-  xaxisRotateFn = value => {
+  xaxisRotateFn = (value) => {
     this.setState({
-      x_axis_rotate: value
+      x_axis_rotate: value,
     });
   };
 
   //Y轴数值转换
-  yaxisTransformFn = e => {
+  yaxisTransformFn = (e) => {
     this.setState({
-      y_axis_transform: e.target.value
+      y_axis_transform: e.target.value,
     });
   };
 
   //Y轴标题
-  yaxisFn = e => {
+  yaxisFn = (e) => {
     if (e.target.value.length <= 12) {
       this.setState({
-        y_axis_title: e.target.value
+        y_axis_title: e.target.value,
       });
     }
   };
 
   //Y轴字体family
-  yaxisFontFn = value => {
+  yaxisFontFn = (value) => {
     this.setState({
-      y_axis_font: value
+      y_axis_font: value,
     });
   };
 
   //Y轴字体大小
-  yaxisFontsizeFn = value => {
+  yaxisFontsizeFn = (value) => {
     this.setState({
-      y_axis_fontsize: value
+      y_axis_fontsize: value,
     });
   };
 
@@ -542,7 +543,7 @@ export default class Heatmap extends Component {
       y_axis_font: this.state.y_axis_font,
       y_axis_fontsize: this.state.y_axis_fontsize,
       y_axis_color: this.state.y_axis_color,
-      y_axis_transform: this.state.y_axis_transform
+      y_axis_transform: this.state.y_axis_transform,
     };
     return params;
   };
@@ -568,8 +569,8 @@ export default class Heatmap extends Component {
         hp_styleright: this.state.hp_styleright,
         x_axis_colorrgb: this.state.x_axis_colorrgb,
         y_axis_colorrgb: this.state.y_axis_colorrgb,
-        hp_maintitle_colorrgb: this.state.hp_maintitle_colorrgb
-      }
+        hp_maintitle_colorrgb: this.state.hp_maintitle_colorrgb,
+      },
     };
     setItem("HeatMap", plotparams);
   };
@@ -577,17 +578,17 @@ export default class Heatmap extends Component {
   //提交绘图
   submitImg = () => {
     this.setState({
-      submitState: 2
+      submitState: 2,
     });
     handleFetchPostJson(cloudApi.HeatMap, {
       ...this.paramsFn(),
-      hp_color: hpColor[this.state.hp_color1]
+      hp_color: hpColor[this.state.hp_color1],
     })
-      .then(res => {
+      .then((res) => {
         if (res.data.code !== 2000) {
           this.setState({
             submitState: 0,
-            updateState: 0
+            updateState: 0,
           });
           if (res.data.code === 4011) {
             message.warning(res.data.message);
@@ -603,7 +604,7 @@ export default class Heatmap extends Component {
                 new Date().toUTCString(),
               tab: 1,
               submitState: 1,
-              updateState: 2
+              updateState: 2,
             },
             () => {
               this.saveArg();
@@ -613,7 +614,7 @@ export default class Heatmap extends Component {
       })
       .catch(() => {
         this.setState({
-          submitState: 0
+          submitState: 0,
         });
       });
   };
@@ -623,17 +624,17 @@ export default class Heatmap extends Component {
     if (!this.state.updateState) return;
     this.setState({
       updateState: 1,
-      updateTxt: "更新中..."
+      updateTxt: "更新中...",
     });
     var params = Object.assign(
       { project_path: this.state.project_path },
       this.paramsFn(),
       {
-        hp_color: hpColor[this.state.hp_color1]
+        hp_color: hpColor[this.state.hp_color1],
       }
     );
 
-    handleFetchPut(cloudApi.HeatMap, params).then(res => {
+    handleFetchPut(cloudApi.HeatMap, params).then((res) => {
       if (res.data.code === 2000) {
         var d = new Date();
         this.setState(
@@ -641,7 +642,7 @@ export default class Heatmap extends Component {
             updateState: 2,
             updateTxt: "更新绘图",
             project_path:
-              res.data.output_filepath + "?random=" + new Date().toUTCString()
+              res.data.output_filepath + "?random=" + new Date().toUTCString(),
           },
           () => {
             this.saveArg();
@@ -650,7 +651,7 @@ export default class Heatmap extends Component {
       } else {
         this.setState({
           updateState: 2,
-          updateTxt: "更新绘图"
+          updateTxt: "更新绘图",
         });
       }
     });
@@ -664,9 +665,13 @@ export default class Heatmap extends Component {
         submitState: 0,
         data: obj.data,
         columns: obj.columns,
-        plot_file_path: obj.file_save_path
+        plot_file_path: obj.file_save_path,
       });
     }
+  };
+
+  linkBtn = () => {
+    history.push("/chart/InteHeatMap");
   };
 
   render() {
@@ -712,14 +717,19 @@ export default class Heatmap extends Component {
       y_axis_font,
       y_axis_fontsize,
       y_axis_color,
-      y_axis_colorrgb
+      y_axis_colorrgb,
     } = this.state;
     return (
       <div className="plot">
         <div className="plot-content">
           {/* 左侧内容 */}
           <div className="plot-content-item1">
-            <CloudTitleComponent helpBool={true} />
+            <CloudTitleComponent
+              helpBool={true}
+              linkStatus={true}
+              linkBtn={this.linkBtn}
+              lintTxt={"体验交互热图"}
+            />
             <div className="plot-content-img-box">
               {/* 展示绘图 */}
               <div className="plot-content-img-download">
@@ -729,7 +739,7 @@ export default class Heatmap extends Component {
                     width: "60%",
                     left: "50%",
                     top: "50%",
-                    transform: "translate(-50%, -50%)"
+                    transform: "translate(-50%, -50%)",
                   }}
                   className={`${updateState ? "cursor" : ""}`}
                   src={project_path}
@@ -752,7 +762,10 @@ export default class Heatmap extends Component {
           {/* 右侧内容 */}
           <div className="plot-content-item2">
             {/* 图表头部切换 */}
-            <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
+            <ChartTitleComponent
+              tabFn={this.tabFn}
+              tab={tab}
+            />
 
             {/* 文件上传 */}
             <ReconstructionUploadComponent
@@ -771,13 +784,16 @@ export default class Heatmap extends Component {
                 {/* 
                   图表设置与详情
                 */}
-                <ChartSet graphState={graphState} diagramFn={this.diagramFn} />
+                <ChartSet
+                  graphState={graphState}
+                  diagramFn={this.diagramFn}
+                />
                 <ItemListContainer tips={graphState}>
                   {/* 图表颜色 */}
                   <SelectIconStyleComponent
                     value={hp_color1}
                     labelName="图表颜色"
-                    selectChartChange={value =>
+                    selectChartChange={(value) =>
                       this.selectChartChange(value, "hp_color1")
                     }
                   />
@@ -787,13 +803,13 @@ export default class Heatmap extends Component {
                     <div className="chart-style-item2">
                       <Checkbox
                         checked={hp_styleleft}
-                        onChange={e => this.hpStyle(e, 1)}
+                        onChange={(e) => this.hpStyle(e, 1)}
                       >
                         <span className="check-val">显示数值</span>
                       </Checkbox>
                       <Checkbox
                         checked={hp_styleright}
-                        onChange={e => this.hpStyle(e, 2)}
+                        onChange={(e) => this.hpStyle(e, 2)}
                       >
                         <span className="check-val">添加网格线</span>
                       </Checkbox>
@@ -807,7 +823,7 @@ export default class Heatmap extends Component {
                       onChange={this.hpScaleFn}
                       className="family-item2"
                     >
-                      {hpScale.map(val => (
+                      {hpScale.map((val) => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -820,7 +836,7 @@ export default class Heatmap extends Component {
                       onChange={this.hpClusterFn}
                       className="family-item2"
                     >
-                      {hpCluster.map(val => (
+                      {hpCluster.map((val) => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -830,16 +846,28 @@ export default class Heatmap extends Component {
                     <div className="legend-item1">图注位置</div>
                     <div className="legend-item2">
                       <Radio.Group>
-                        <Radio disabled={true} value="top">
+                        <Radio
+                          disabled={true}
+                          value="top"
+                        >
                           <span className="span-right">上</span>
                         </Radio>
-                        <Radio disabled={true} value="bottom">
+                        <Radio
+                          disabled={true}
+                          value="bottom"
+                        >
                           <span className="span-right">下</span>
                         </Radio>
-                        <Radio disabled={true} value="left">
+                        <Radio
+                          disabled={true}
+                          value="left"
+                        >
                           <span className="span-right">左</span>
                         </Radio>
-                        <Radio checked={true} value="right">
+                        <Radio
+                          checked={true}
+                          value="right"
+                        >
                           <span>右</span>
                         </Radio>
                       </Radio.Group>
@@ -848,7 +876,10 @@ export default class Heatmap extends Component {
                 </ItemListContainer>
 
                 {/* 主标题设置 */}
-                <ThemeSet themeState={themeState} diagramFn={this.diagramFn} />
+                <ThemeSet
+                  themeState={themeState}
+                  diagramFn={this.diagramFn}
+                />
                 <ItemListContainer tips={themeState}>
                   <div className="third-title">文本样式</div>
                   {/* 标题 */}
@@ -869,7 +900,7 @@ export default class Heatmap extends Component {
                       onChange={this.themeFontFn}
                       className="family-item2"
                     >
-                      {hpMaintitleFont.map(val => (
+                      {hpMaintitleFont.map((val) => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -882,7 +913,7 @@ export default class Heatmap extends Component {
                       onChange={this.themeFontsizeFn}
                       className="size-item2"
                     >
-                      {hpMaintitleFontsize.map(val => (
+                      {hpMaintitleFontsize.map((val) => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -911,7 +942,10 @@ export default class Heatmap extends Component {
                 </ItemListContainer>
 
                 {/* X轴设置 */}
-                <XaxisSet xaxisState={xaxisState} diagramFn={this.diagramFn} />
+                <XaxisSet
+                  xaxisState={xaxisState}
+                  diagramFn={this.diagramFn}
+                />
                 <ItemListContainer tips={xaxisState}>
                   <div className="third-title">文本样式</div>
                   <div className="caption">
@@ -932,7 +966,7 @@ export default class Heatmap extends Component {
                       onChange={this.xaxisFontFn}
                       className="family-item2"
                     >
-                      {xaxisFont.map(val => (
+                      {xaxisFont.map((val) => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -945,7 +979,7 @@ export default class Heatmap extends Component {
                       onChange={this.xaxisFontsizeFn}
                       className="size-item2"
                     >
-                      {hpMaintitleFontsize.map(val => (
+                      {hpMaintitleFontsize.map((val) => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -958,7 +992,7 @@ export default class Heatmap extends Component {
                       onChange={this.xaxisRotateFn}
                       className="size-item2"
                     >
-                      {xaxisRotate.map(val => (
+                      {xaxisRotate.map((val) => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -987,7 +1021,10 @@ export default class Heatmap extends Component {
                 </ItemListContainer>
 
                 {/* Y轴设置 */}
-                <YaxisSet yaxisState={yaxisState} diagramFn={this.diagramFn} />
+                <YaxisSet
+                  yaxisState={yaxisState}
+                  diagramFn={this.diagramFn}
+                />
                 <ItemListContainer tips={yaxisState}>
                   {/* 数值转换 */}
                   <div className="number">
@@ -1024,7 +1061,7 @@ export default class Heatmap extends Component {
                       onChange={this.yaxisFontFn}
                       className="family-item2"
                     >
-                      {xaxisFont.map(val => (
+                      {xaxisFont.map((val) => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -1037,7 +1074,7 @@ export default class Heatmap extends Component {
                       onChange={this.yaxisFontsizeFn}
                       className="size-item2"
                     >
-                      {hpMaintitleFontsize.map(val => (
+                      {hpMaintitleFontsize.map((val) => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>

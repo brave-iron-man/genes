@@ -7,7 +7,7 @@ import $ from "jquery";
 import {
   handleFetchGet,
   handleFetchPut,
-  handleFetchPostJson
+  handleFetchPostJson,
 } from "../../request/request";
 import cloudApi from "../../fetch/newCloudPlot";
 import api from "../../fetch/fetch";
@@ -16,7 +16,7 @@ import { cloudPlotMsgSuccess, storageFn, columnsData } from "../../utils/utils";
 import {
   discreteColors_first,
   discreateColorIconSpecies,
-  gradientColor_second
+  gradientColor_second,
 } from "../../utils/colorsSet";
 import { markersArr } from "../../utils/commonData";
 import { IconFont } from "../common/IconFontComponent";
@@ -35,12 +35,12 @@ import {
   SingleCheckbox,
   BlankComponent,
   SelectComponent,
-  LineStyleComponent
+  LineStyleComponent,
 } from "../common/plotCommon/PlotComponent";
 import {
   RadioWordwrap,
   InputAddonComponent,
-  SelectIconColumnStyle
+  SelectIconColumnStyle,
 } from "../common/analysisCommon/FormComponent";
 import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
 
@@ -62,54 +62,54 @@ const chartColorsArr = [...discreteColors_first, ...discreateColorIconSpecies];
 const downloadArr = [
   {
     type: "png",
-    txt: "下载 PNG 图片"
+    txt: "下载 PNG 图片",
   },
   {
     type: "pdf",
-    txt: "下载 PDF 文件"
-  }
+    txt: "下载 PDF 文件",
+  },
 ];
 const typeArr = [
   {
     icon: "icon-g_manhattan",
     iconActive: "icon-manhattan",
     value: "manhattan",
-    title: "普通曼哈顿图"
+    title: "普通曼哈顿图",
   },
   {
     icon: "icon-g_ring_manhattan",
     iconActive: "icon-ring_manhattan",
     value: "circular",
-    title: "环形曼哈顿图"
+    title: "环形曼哈顿图",
   },
   {
     icon: "icon-g_snp",
     iconActive: "icon-snp",
     value: "density",
-    title: "snp密度图"
-  }
+    title: "snp密度图",
+  },
 ];
 const collapseChangeArr = [
   {
     type: "assistSet",
     id: "#manhattan-threshold-color",
-    classColor: "threshold_col"
+    classColor: "threshold_col",
   },
   {
     type: "assistSet",
     id: "#manhattan-signal_col-color",
-    classColor: "signal_col"
+    classColor: "signal_col",
   },
   {
     type: "assistSet",
     id: "#manhattan-highlight_col-color",
-    classColor: "highlight_col"
+    classColor: "highlight_col",
   },
   {
     type: "assistSet",
     id: "#manhattan-highlight_text_col-color",
-    classColor: "highlight_text_col"
-  }
+    classColor: "highlight_text_col",
+  },
 ];
 
 const imageArr = [
@@ -117,10 +117,10 @@ const imageArr = [
   { img: "short_straight_line", value: "dashed" },
   { img: "point", value: "dotted" },
   { img: "dash_dot", value: "dotdash" },
-  { img: "long_dash", value: "longdash" }
+  { img: "long_dash", value: "longdash" },
 ];
 const lineShapeArr = [];
-imageArr.forEach(item => {
+imageArr.forEach((item) => {
   let obj = {};
   obj.img = require(`../../image/${item.img}.png`);
   obj.value = item.value;
@@ -129,19 +129,19 @@ imageArr.forEach(item => {
 
 const LOG10Arr = [
   { name: "-log10", value: true },
-  { name: "无处理", value: false }
+  { name: "无处理", value: false },
 ];
 
 const addhighlightArr = [
   { name: "手动添加", value: "text" },
   { name: "粘贴", value: "textArea" },
-  { name: "文件", value: "file" }
+  { name: "文件", value: "file" },
 ];
 
 const titlefontdArr = [
   { name: "normal", value: "normal" },
   { name: "bold", value: "bold" },
-  { name: "italic", value: "italic" }
+  { name: "italic", value: "italic" },
 ];
 
 const blurValueObj = {
@@ -153,7 +153,7 @@ const blurValueObj = {
   highlight_text_cex: 2,
   main_title_fontsize: 3,
   y_title_fontsize: 2,
-  axislabel_fontsize: 1.5
+  axislabel_fontsize: 1.5,
 };
 
 const stateObj = {
@@ -189,7 +189,7 @@ const stateObj = {
   main_title_font: "normal",
   y_title: "-log10(Pvalue)",
   y_title_fontsize: 2,
-  axislabel_fontsize: 1.5
+  axislabel_fontsize: 1.5,
 };
 export default class ManhattanPlot extends Component {
   state = {
@@ -206,7 +206,7 @@ export default class ManhattanPlot extends Component {
     groupDataSource: [],
     plot_data: [],
     activeKey: [],
-    ...JSON.parse(JSON.stringify(stateObj))
+    ...JSON.parse(JSON.stringify(stateObj)),
   };
 
   componentDidMount() {
@@ -216,13 +216,13 @@ export default class ManhattanPlot extends Component {
       this.sampleFn("preview");
       this.resultPreview(state.project_id);
       this.setState({
-        project_id: state.project_id
+        project_id: state.project_id,
       });
     } else if (storageState) {
       this.setState(
         {
           loading: false,
-          ...JSON.parse(storageState)
+          ...JSON.parse(storageState),
         },
         () => {
           this.collapseChange(this.state.activeKey);
@@ -239,7 +239,7 @@ export default class ManhattanPlot extends Component {
   }
 
   // 示例接口
-  sampleFn = type => {
+  sampleFn = (type) => {
     handleFetchGet(cloudApi.ManhattanPlot)
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -248,13 +248,15 @@ export default class ManhattanPlot extends Component {
             const tableObj1 = columnsData(data.data);
             obj = {
               downloadUrl: {
-                ...data.sample_data
+                ...data.sample_data,
               },
               columns: tableObj1.columns,
               dataSource: tableObj1.data,
               plot_file_path: data.data.data_path,
               plotImg:
-                data.sample_data.png.preview + "?random=" + new Date().getTime()
+                data.sample_data.png.preview +
+                "?random=" +
+                new Date().getTime(),
             };
           }
           obj.submitState = 0;
@@ -263,7 +265,7 @@ export default class ManhattanPlot extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch((err) => {
         message.error("获取数据失败！");
       });
   };
@@ -281,28 +283,28 @@ export default class ManhattanPlot extends Component {
     let params = this.saveArg();
 
     this.setState({
-      submitState: 2
+      submitState: 2,
     });
     handleFetchPostJson(cloudApi.ManhattanPlot, {
       data: plot_file_path,
       plot_param: {
         ...params,
-        highlight: highlight.toString()
-      }
+        highlight: highlight.toString(),
+      },
     })
       .then(({ data }) => {
         if (data.code === 2000) {
           history.replace(location.pathname);
           cloudPlotMsgSuccess(data.project_id);
           this.setState({
-            submitState: 1
+            submitState: 1,
           });
         } else {
           message.error(data.message);
         }
         this.setState(
           {
-            loading: false
+            loading: false,
           },
           () => {
             if (data.code === 2000) {
@@ -311,11 +313,11 @@ export default class ManhattanPlot extends Component {
           }
         );
       })
-      .catch(err => {
+      .catch((err) => {
         message.error("提交失败！");
         this.setState({
           submitState: 0,
-          loading: false
+          loading: false,
         });
       });
   };
@@ -330,14 +332,14 @@ export default class ManhattanPlot extends Component {
       add_method,
       highlight,
       plot_type,
-      draw_density
+      draw_density,
     } = this.state;
     if (!project_id || loading) return;
     let params = this.saveArg();
 
     this.setState({
       updateState: 1,
-      updateTxt: "更新中..."
+      updateTxt: "更新中...",
     });
     handleFetchPut(cloudApi.ManhattanPlot, {
       project_id: project_id,
@@ -346,8 +348,8 @@ export default class ManhattanPlot extends Component {
         // highlight: highlight_str,
         highlight: add_method === "file" ? highlight_str : highlight.toString(),
         threshold: threshold.map(Number),
-        draw_density: plot_type === "density" ? true : draw_density
-      }
+        draw_density: plot_type === "density" ? true : draw_density,
+      },
     })
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -360,7 +362,7 @@ export default class ManhattanPlot extends Component {
           {
             loading: false,
             updateState: 2,
-            updateTxt: "更新绘图"
+            updateTxt: "更新绘图",
           },
           () => {
             if (data.code === 2000) {
@@ -369,18 +371,18 @@ export default class ManhattanPlot extends Component {
           }
         );
       })
-      .catch(err => {
+      .catch((err) => {
         this.setState({
           updateState: 2,
           loading: false,
-          updateTxt: "更新绘图"
+          updateTxt: "更新绘图",
         });
         message.error("更新失败！");
       });
   };
 
   // 结果预览
-  resultPreview = id => {
+  resultPreview = (id) => {
     handleFetchGet(`${cloudApi.ManhattanPlot}/${id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -404,7 +406,7 @@ export default class ManhattanPlot extends Component {
               updateState: 2,
               submitState: 1,
               downloadUrl: {
-                ...data.plot_data
+                ...data.plot_data,
               },
               ...data.param_data,
               // highlight: highlightArr,
@@ -417,7 +419,7 @@ export default class ManhattanPlot extends Component {
               dataSource: dataObj.data,
               plot_file_path: data.data.path,
               plotImg:
-                data.plot_data.png.preview + "?random=" + new Date().getTime()
+                data.plot_data.png.preview + "?random=" + new Date().getTime(),
             },
             () => {
               this.storageSetItem();
@@ -427,13 +429,13 @@ export default class ManhattanPlot extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch((err) => {
         message.error("获取失败！");
       });
   };
 
   // 下载
-  downloadButton = type => {
+  downloadButton = (type) => {
     let { downloadUrl } = this.state;
 
     if (!downloadUrl[type] || !downloadUrl[type].down_url) {
@@ -450,30 +452,30 @@ export default class ManhattanPlot extends Component {
       if (value == "") {
         this.stateChange({
           project_id: "",
-          ...JSON.parse(JSON.stringify(stateObj))
+          ...JSON.parse(JSON.stringify(stateObj)),
         });
       } else {
         this.resultPreview(value);
       }
     } else if (value) {
       this.stateChange({
-        project_id: ""
+        project_id: "",
       });
     }
   };
-  stateChange = params => {
+  stateChange = (params) => {
     this.setState({
       ...params,
       updateState: 0,
-      activeKey: []
+      activeKey: [],
     });
     this.sampleFn("default");
   };
 
   // 右侧图表数据、图表调整
-  tabFn = index => {
+  tabFn = (index) => {
     this.setState({
-      tab: index
+      tab: index,
     });
   };
 
@@ -486,18 +488,18 @@ export default class ManhattanPlot extends Component {
         submitState: 0,
         dataSource: obj.data,
         columns: obj.columns,
-        plot_file_path: obj.file_save_path
+        plot_file_path: obj.file_save_path,
       });
     }
   };
 
   // 图表展开折叠
-  collapseChange = key => {
+  collapseChange = (key) => {
     this.setState({
-      activeKey: key
+      activeKey: key,
     });
 
-    collapseChangeArr.forEach(item => {
+    collapseChangeArr.forEach((item) => {
       if (key.includes(item.type)) {
         this.setState({}, () => {
           this.bindColpickMethods(item.id, item.type, item.classColor);
@@ -518,10 +520,10 @@ export default class ManhattanPlot extends Component {
           return;
         }
         this.setState({
-          [name]: "#" + hex
+          [name]: "#" + hex,
         });
         $(el).colpickHide();
-      }
+      },
     });
   };
 
@@ -550,12 +552,12 @@ export default class ManhattanPlot extends Component {
     }
 
     this.setState({
-      [name]: value
+      [name]: value,
     });
   };
-  onChange = e => {
+  onChange = (e) => {
     this.setState({
-      value: e.target.value
+      value: e.target.value,
     });
   };
 
@@ -588,7 +590,7 @@ export default class ManhattanPlot extends Component {
     }
 
     this.setState({
-      [key]: value
+      [key]: value,
     });
   };
 
@@ -615,21 +617,21 @@ export default class ManhattanPlot extends Component {
 
     this.setState({
       threshold,
-      thresholdDetails: ""
+      thresholdDetails: "",
     });
   };
 
   // 高亮点 手动添加输入框
-  inputScatter = e => {
+  inputScatter = (e) => {
     this.setState({
-      highlightDetails: e.target.value
+      highlightDetails: e.target.value,
     });
   };
-  inputChangeScatter = e => {
+  inputChangeScatter = (e) => {
     let { highlight } = this.state;
     highlight = e.target.value;
     this.setState({
-      highlight
+      highlight,
     });
   };
 
@@ -643,25 +645,25 @@ export default class ManhattanPlot extends Component {
     }
     this.setState({
       highlight,
-      highlightDetails: ""
+      highlightDetails: "",
     });
   };
 
-  deleteClick = index => {
+  deleteClick = (index) => {
     let { threshold } = this.state;
 
     threshold.splice(index, 1);
     this.setState({
-      threshold
+      threshold,
     });
   };
 
-  highDeleteClick = index => {
+  highDeleteClick = (index) => {
     let { highlight } = this.state;
     highlight.splice(index, 1);
 
     this.setState({
-      highlight
+      highlight,
     });
   };
   // 选择类
@@ -673,12 +675,12 @@ export default class ManhattanPlot extends Component {
       obj.highlight_str = "";
     } else if (name === "plot_type") {
       this.setState({
-        ...JSON.parse(JSON.stringify(stateObj))
+        ...JSON.parse(JSON.stringify(stateObj)),
       });
     }
     this.setState({
       ...obj,
-      [name]: value
+      [name]: value,
     });
   };
 
@@ -718,16 +720,20 @@ export default class ManhattanPlot extends Component {
       "highlight_text_cex",
       "main_title_fontsize",
       "y_title_fontsize",
-      "axislabel_fontsize"
+      "axislabel_fontsize",
     ];
-    keys.forEach(item => {
+    keys.forEach((item) => {
       obj[item] = Number(other[item]);
     });
 
     return {
       ...other,
-      ...obj
+      ...obj,
     };
+  };
+
+  linkBtn = () => {
+    history.push("/chart/InterManhattanPlot");
   };
 
   render() {
@@ -776,13 +782,13 @@ export default class ManhattanPlot extends Component {
       main_title_font,
       y_title,
       y_title_fontsize,
-      axislabel_fontsize
+      axislabel_fontsize,
     } = this.state;
 
     const uploadProps = {
       showUploadList: false,
       accept: ".txt, .csv, .tsv",
-      beforeUpload: file => {
+      beforeUpload: (file) => {
         var arr = [".txt", ".tsv", ".csv"];
         var name = file.name.substr(file.name.length - 4);
         if (arr.indexOf(name) === -1) {
@@ -798,7 +804,7 @@ export default class ManhattanPlot extends Component {
       },
       customRequest: ({ file, onError }) => {
         handleFetchGet(api.storage)
-          .then(res => {
+          .then((res) => {
             if (res.data.code === 2000) {
               let storage =
                 res.data.storage.indexOf("M") !== -1
@@ -812,12 +818,12 @@ export default class ManhattanPlot extends Component {
                 const formData = new FormData();
                 formData.append("localfile", file);
                 handleFetchPostJson("plot/uploadlocal/", formData)
-                  .then(res => {
+                  .then((res) => {
                     if (res.data.code === 2000) {
                       let highlight_str = this.state.highlight_str;
                       highlight_str = res.data.file_save_path;
                       this.setState({
-                        highlight_str
+                        highlight_str,
                       });
                       message.success("文件上传成功");
                     } else {
@@ -833,11 +839,12 @@ export default class ManhattanPlot extends Component {
               }
             }
           })
-          .catch(err => {
+          .catch((err) => {
             message.error(err);
           });
-      }
+      },
     };
+
     return (
       <div className="plot">
         <div className="plot-content">
@@ -849,12 +856,15 @@ export default class ManhattanPlot extends Component {
               downloadState={true}
               downloadButton={this.downloadButton}
               downloadArr={downloadArr}
+              linkStatus={true}
+              linkBtn={this.linkBtn}
+              lintTxt={"体验交互曼哈顿图"}
             />
 
             <ProjectSelectComponent
               {...{
                 project_id: project_id,
-                projectCallBack: this.projectCallBack
+                projectCallBack: this.projectCallBack,
               }}
             />
             {/* 表格数据 */}
@@ -867,7 +877,7 @@ export default class ManhattanPlot extends Component {
                   width: "100%",
                   textAlign: "center",
                   height: "calc(100% - 44px)",
-                  overflow: "hidden"
+                  overflow: "hidden",
                 }}
               >
                 <div
@@ -876,14 +886,17 @@ export default class ManhattanPlot extends Component {
                     display: "grid",
                     placeItems: "center",
                     height: "100%",
-                    overflow: "auto"
+                    overflow: "auto",
                   }}
                 >
-                  <Spin tip="正在加载中..." spinning={loading}>
+                  <Spin
+                    tip="正在加载中..."
+                    spinning={loading}
+                  >
                     <Zmage
                       src={plotImg}
                       style={{
-                        width: "74%"
+                        width: "74%",
                       }}
                       className="pcii-diagram-zmage"
                     />
@@ -894,7 +907,10 @@ export default class ManhattanPlot extends Component {
           </div>
           <div className="plot-content-item2">
             {/* 表头 */}
-            <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
+            <ChartTitleComponent
+              tabFn={this.tabFn}
+              tab={tab}
+            />
             {/* 文件上传 */}
 
             <ReconstructionUploadComponent
@@ -912,9 +928,12 @@ export default class ManhattanPlot extends Component {
               <Collapse
                 className="chart-adjust-collapse-style"
                 expandIcon={({ isActive }) => (
-                  <Icon type="caret-right" rotate={isActive ? 90 : 0} />
+                  <Icon
+                    type="caret-right"
+                    rotate={isActive ? 90 : 0}
+                  />
                 )}
-                onChange={key => this.collapseChange(key)}
+                onChange={(key) => this.collapseChange(key)}
                 activeKey={activeKey}
               >
                 <Panel
@@ -922,11 +941,14 @@ export default class ManhattanPlot extends Component {
                   key="chartSet"
                   forceRender={true}
                   header={
-                    <TooltipComponent content="图表设置" status={updateState} />
+                    <TooltipComponent
+                      content="图表设置"
+                      status={updateState}
+                    />
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                   style={{
-                    paddingTop: 0
+                    paddingTop: 0,
                   }}
                 >
                   <MultiCheckedIconOtherComponent
@@ -938,21 +960,21 @@ export default class ManhattanPlot extends Component {
                       width: 86,
                       minWidth: 86,
                       marginRight: 15,
-                      marginBottom: 20
+                      marginBottom: 20,
                     }}
                     iconStyle={{
-                      fontSize: 34
+                      fontSize: 34,
                     }}
                     iconContainerStyle={{
                       marginBottom: 25,
                       marginRight: 15,
-                      marginTop: 5
+                      marginTop: 5,
                     }}
                     multiCheckedIconStyle={{
                       paddingLeft: 5,
                       marginTop: 0,
                       marginBottom: 0,
-                      alignItems: "center"
+                      alignItems: "center",
                     }}
                     multiChange={(value, index) =>
                       this.selectChange(value, "plot_type")
@@ -967,20 +989,20 @@ export default class ManhattanPlot extends Component {
                       value={color_name}
                       labelName="图表颜色"
                       colorsArr={chartColorsArr}
-                      selectChartChange={value =>
+                      selectChartChange={(value) =>
                         this.selectChange(value, "color_name")
                       }
                       selectBoxStyle={{
                         marginTop: 0,
                         paddingLeft: 5,
-                        marginBottom: 24
+                        marginBottom: 24,
                       }}
                       selectStyle={{
                         width: 210,
-                        marginLeft: 16
+                        marginLeft: 16,
                       }}
                       labelNameStyle={{
-                        marginRight: 30
+                        marginRight: 30,
                       }}
                     />
                   </div>
@@ -998,20 +1020,22 @@ export default class ManhattanPlot extends Component {
                       selectArr={markersArr}
                       selectInputBox={{
                         paddingLeft: 5,
-                        marginBottom: 25
+                        marginBottom: 25,
                       }}
                       labelNameStyle={{
-                        marginRight: 15
+                        marginRight: 15,
                       }}
                       selectStyle={{
-                        width: 75
+                        width: 75,
                       }}
                       inputStyle={{
-                        width: 122
+                        width: 122,
                       }}
-                      selectChange={value => this.selectChange(value, "pch")}
-                      inputChange={e => this.inputChange(e.target.value, "cex")}
-                      onBlur={e => this.blurChange(e.target.value, "cex")}
+                      selectChange={(value) => this.selectChange(value, "pch")}
+                      inputChange={(e) =>
+                        this.inputChange(e.target.value, "cex")
+                      }
+                      onBlur={(e) => this.blurChange(e.target.value, "cex")}
                     />
                   </div>
                   <div
@@ -1026,19 +1050,19 @@ export default class ManhattanPlot extends Component {
                       inputAddonStyle={{
                         paddingLeft: 5,
                         marginTop: 10,
-                        marginBottom: 20
+                        marginBottom: 20,
                       }}
                       inputStyle={{
                         width: 210,
-                        marginLeft: 2
+                        marginLeft: 2,
                       }}
                       labelNameStyle={{
                         marginRight: 15,
                         display: "block",
-                        width: 86
+                        width: 86,
                       }}
-                      onChange={e => this.inputChange(e.target.value, "cex")}
-                      onBlur={e => this.blurChange(e.target.value, "cex")}
+                      onChange={(e) => this.inputChange(e.target.value, "cex")}
+                      onBlur={(e) => this.blurChange(e.target.value, "cex")}
                     />
                   </div>
                   <div
@@ -1052,13 +1076,13 @@ export default class ManhattanPlot extends Component {
                       checked={draw_density}
                       labelNameStyle={{
                         marginRight: 18,
-                        paddingLeft: 0
+                        paddingLeft: 0,
                       }}
                       singleBoxStyle={{
                         marginTop: 10,
-                        marginBottom: 25
+                        marginBottom: 25,
                       }}
-                      checkedChange={e =>
+                      checkedChange={(e) =>
                         this.selectChange(e.target.checked, "draw_density")
                       }
                     />
@@ -1073,20 +1097,20 @@ export default class ManhattanPlot extends Component {
                         value={chr_density_color}
                         labelName="密度图颜色"
                         colorsArr={gradientColor_second}
-                        selectChartChange={value =>
+                        selectChartChange={(value) =>
                           this.selectChange(value, "chr_density_color")
                         }
                         selectBoxStyle={{
                           marginTop: 10,
                           paddingLeft: 5,
-                          marginBottom: 24
+                          marginBottom: 24,
                         }}
                         selectStyle={{
                           width: 210,
-                          marginLeft: 12
+                          marginLeft: 12,
                         }}
                         labelNameStyle={{
-                          marginRight: 20
+                          marginRight: 20,
                         }}
                       />
                       <InputAddonComponent
@@ -1095,22 +1119,22 @@ export default class ManhattanPlot extends Component {
                         inputAddonStyle={{
                           paddingLeft: 5,
                           marginTop: 10,
-                          marginBottom: 20
+                          marginBottom: 20,
                         }}
                         inputStyle={{
                           width: 210,
-                          marginLeft: 2
+                          marginLeft: 2,
                         }}
                         labelNameStyle={{
                           marginRight: 15,
                           display: "block",
-                          width: 86
+                          width: 86,
                         }}
                         placeholder="取值范围[50000-10000000],默认值1000000"
-                        onChange={e =>
+                        onChange={(e) =>
                           this.inputChange(e.target.value, "window_size")
                         }
-                        onBlur={e =>
+                        onBlur={(e) =>
                           this.blurChange(e.target.value, "window_size")
                         }
                       />
@@ -1125,20 +1149,20 @@ export default class ManhattanPlot extends Component {
                       value={chr_density_color}
                       labelName="密度图颜色"
                       colorsArr={gradientColor_second}
-                      selectChartChange={value =>
+                      selectChartChange={(value) =>
                         this.selectChange(value, "chr_density_color")
                       }
                       selectBoxStyle={{
                         marginTop: 10,
                         paddingLeft: 5,
-                        marginBottom: 24
+                        marginBottom: 24,
                       }}
                       selectStyle={{
                         width: 210,
-                        marginLeft: 12
+                        marginLeft: 12,
                       }}
                       labelNameStyle={{
-                        marginRight: 20
+                        marginRight: 20,
                       }}
                     />
                     <InputAddonComponent
@@ -1147,22 +1171,22 @@ export default class ManhattanPlot extends Component {
                       inputAddonStyle={{
                         paddingLeft: 5,
                         marginTop: 10,
-                        marginBottom: 20
+                        marginBottom: 20,
                       }}
                       inputStyle={{
                         width: 210,
-                        marginLeft: 2
+                        marginLeft: 2,
                       }}
                       labelNameStyle={{
                         marginRight: 15,
                         display: "block",
-                        width: 86
+                        width: 86,
                       }}
                       placeholder="取值范围[50000-10000000],默认值1000000"
-                      onChange={e =>
+                      onChange={(e) =>
                         this.inputChange(e.target.value, "window_size")
                       }
-                      onBlur={e =>
+                      onBlur={(e) =>
                         this.blurChange(e.target.value, "window_size")
                       }
                     />
@@ -1181,17 +1205,17 @@ export default class ManhattanPlot extends Component {
                       radioStyle={{
                         paddingLeft: 5,
                         marginTop: 0,
-                        marginBottom: 15
+                        marginBottom: 15,
                       }}
                       radioGroupSubStyle={{
-                        marginBottom: 10
+                        marginBottom: 10,
                       }}
                       labelNameStyle={{
                         display: "block",
                         width: 86,
-                        marginRight: 20
+                        marginRight: 20,
                       }}
-                      radioChange={value => this.selectChange(value, "LOG10")}
+                      radioChange={(value) => this.selectChange(value, "LOG10")}
                     />
                   </div>
                 </Panel>
@@ -1204,11 +1228,14 @@ export default class ManhattanPlot extends Component {
                   key="assistSet"
                   forceRender={true}
                   header={
-                    <TooltipComponent content="辅助设置" status={updateState} />
+                    <TooltipComponent
+                      content="辅助设置"
+                      status={updateState}
+                    />
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                   style={{
-                    paddingTop: 0
+                    paddingTop: 0,
                   }}
                 >
                   <div
@@ -1217,7 +1244,7 @@ export default class ManhattanPlot extends Component {
                       color: "rgba(0, 0, 0, 0.6)",
                       marginBottom: 18,
                       marginLeft: 5,
-                      marginTop: 5
+                      marginTop: 5,
                     }}
                   >
                     阈值线
@@ -1231,19 +1258,19 @@ export default class ManhattanPlot extends Component {
                     inputAddonStyle={{
                       paddingLeft: 5,
                       marginTop: 25,
-                      marginBottom: 25
+                      marginBottom: 25,
                     }}
                     inputStyle={{
                       width: 180,
-                      marginLeft: 15
+                      marginLeft: 15,
                     }}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 0
+                      marginRight: 0,
                     }}
                     disabled={threshold.length >= 5 ? true : false}
-                    onChange={e =>
+                    onChange={(e) =>
                       this.inputChange(e.target.value, "thresholdDetails")
                     }
                     onPlusClick={this.addLine}
@@ -1251,10 +1278,10 @@ export default class ManhattanPlot extends Component {
                   <BlankComponent
                     labelName="阈值线"
                     labelNameStyle={{
-                      marginRight: 62
+                      marginRight: 62,
                     }}
                     blackArr={threshold}
-                    deleteClick={index => this.deleteClick(index)}
+                    deleteClick={(index) => this.deleteClick(index)}
                   />
                   <CustomColorComponent
                     colorBg={threshold_col}
@@ -1263,17 +1290,17 @@ export default class ManhattanPlot extends Component {
                     customColorStyle={{
                       marginTop: 25,
                       paddingLeft: 5,
-                      marginBottom: 10
+                      marginBottom: 10,
                     }}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 15
+                      marginRight: 15,
                     }}
                     customTemplatStyle={{
                       width: 210,
                       marginLeft: 0,
-                      background: "#fff"
+                      background: "#fff",
                     }}
                   />
                   <InputAddonComponent
@@ -1282,22 +1309,22 @@ export default class ManhattanPlot extends Component {
                     inputAddonStyle={{
                       paddingLeft: 5,
                       marginTop: 25,
-                      marginBottom: 20
+                      marginBottom: 20,
                     }}
                     inputStyle={{
                       width: 210,
-                      marginLeft: 2
+                      marginLeft: 2,
                     }}
                     labelNameStyle={{
                       marginRight: 15,
                       display: "block",
-                      width: 86
+                      width: 86,
                     }}
                     placeholder="取值范围[1-10],默认值2"
-                    onChange={e =>
+                    onChange={(e) =>
                       this.inputChange(e.target.value, "threshold_lwd")
                     }
-                    onBlur={e =>
+                    onBlur={(e) =>
                       this.blurChange(e.target.value, "threshold_lwd")
                     }
                   />
@@ -1306,13 +1333,13 @@ export default class ManhattanPlot extends Component {
                     value={threshold_lty}
                     lineStyleBox={{ paddingLeft: 5, marginBottom: 20 }}
                     labelNameStyle={{
-                      marginRight: 45
+                      marginRight: 45,
                     }}
                     selectStyle={{
-                      width: 210
+                      width: 210,
                     }}
                     selectImgStyle={{ width: 180 }}
-                    selectChange={value =>
+                    selectChange={(value) =>
                       this.selectChange(value, "threshold_lty")
                     }
                   />
@@ -1322,7 +1349,7 @@ export default class ManhattanPlot extends Component {
                       color: "rgba(0, 0, 0, 0.6)",
                       marginBottom: 18,
                       marginLeft: 5,
-                      marginTop: 5
+                      marginTop: 5,
                     }}
                   >
                     显著点
@@ -1333,13 +1360,13 @@ export default class ManhattanPlot extends Component {
                     checked={amplify}
                     labelNameStyle={{
                       marginRight: 18,
-                      paddingLeft: 0
+                      paddingLeft: 0,
                     }}
                     singleBoxStyle={{
                       marginTop: 10,
-                      marginBottom: 25
+                      marginBottom: 25,
                     }}
-                    checkedChange={e =>
+                    checkedChange={(e) =>
                       this.selectChange(e.target.checked, "amplify")
                     }
                   />
@@ -1352,24 +1379,24 @@ export default class ManhattanPlot extends Component {
                       selectArr={markersArr}
                       selectInputBox={{
                         paddingLeft: 5,
-                        marginBottom: 25
+                        marginBottom: 25,
                       }}
                       labelNameStyle={{
-                        marginRight: 15
+                        marginRight: 15,
                       }}
                       selectStyle={{
-                        width: 75
+                        width: 75,
                       }}
                       inputStyle={{
-                        width: 122
+                        width: 122,
                       }}
-                      selectChange={value =>
+                      selectChange={(value) =>
                         this.selectChange(value, "signal_pch")
                       }
-                      inputChange={e =>
+                      inputChange={(e) =>
                         this.inputChange(e.target.value, "signal_cex")
                       }
-                      onBlur={e =>
+                      onBlur={(e) =>
                         this.blurChange(e.target.value, "signal_cex")
                       }
                     />
@@ -1380,17 +1407,17 @@ export default class ManhattanPlot extends Component {
                       customColorStyle={{
                         marginTop: 25,
                         paddingLeft: 5,
-                        marginBottom: 20
+                        marginBottom: 20,
                       }}
                       labelNameStyle={{
                         display: "block",
                         width: 86,
-                        marginRight: 15
+                        marginRight: 15,
                       }}
                       customTemplatStyle={{
                         width: 210,
                         marginLeft: 0,
-                        background: "#fff"
+                        background: "#fff",
                       }}
                     />
                   </div>
@@ -1400,7 +1427,7 @@ export default class ManhattanPlot extends Component {
                       color: "rgba(0, 0, 0, 0.6)",
                       marginBottom: 18,
                       marginLeft: 5,
-                      marginTop: 5
+                      marginTop: 5,
                     }}
                   >
                     高亮点
@@ -1412,17 +1439,17 @@ export default class ManhattanPlot extends Component {
                     radioStyle={{
                       paddingLeft: 5,
                       marginTop: 0,
-                      marginBottom: 15
+                      marginBottom: 15,
                     }}
                     radioGroupSubStyle={{
-                      marginBottom: 10
+                      marginBottom: 10,
                     }}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 20
+                      marginRight: 20,
                     }}
-                    radioChange={value =>
+                    radioChange={(value) =>
                       this.selectChange(value, "add_method")
                     }
                   />
@@ -1445,7 +1472,7 @@ export default class ManhattanPlot extends Component {
                             style={{
                               fontSize: "25px",
                               marginLeft: "7px",
-                              cursor: "pointer"
+                              cursor: "pointer",
                             }}
                           />
                         </div>
@@ -1456,7 +1483,10 @@ export default class ManhattanPlot extends Component {
                           {highlight.length > 0 &&
                             highlight.map((item, index) => {
                               return (
-                                <div className="highlight-list-box" key={item}>
+                                <div
+                                  className="highlight-list-box"
+                                  key={item}
+                                >
                                   <div className="highlight-list">{item}</div>
                                   <div
                                     onClick={() => {
@@ -1503,7 +1533,7 @@ export default class ManhattanPlot extends Component {
                           style={{
                             width: "210px",
                             marginLeft: "110px",
-                            marginTop: "20px"
+                            marginTop: "20px",
                           }}
                           placeholder="文件路径"
                         />
@@ -1520,24 +1550,24 @@ export default class ManhattanPlot extends Component {
                     selectInputBox={{
                       paddingLeft: 5,
                       marginBottom: 25,
-                      marginTop: 20
+                      marginTop: 20,
                     }}
                     labelNameStyle={{
-                      marginRight: 15
+                      marginRight: 15,
                     }}
                     selectStyle={{
-                      width: 75
+                      width: 75,
                     }}
                     inputStyle={{
-                      width: 122
+                      width: 122,
                     }}
-                    selectChange={value =>
+                    selectChange={(value) =>
                       this.selectChange(value, "highlight_pch")
                     }
-                    inputChange={e =>
+                    inputChange={(e) =>
                       this.inputChange(e.target.value, "highlight_cex")
                     }
-                    onBlur={e =>
+                    onBlur={(e) =>
                       this.blurChange(e.target.value, "highlight_cex")
                     }
                   />
@@ -1548,17 +1578,17 @@ export default class ManhattanPlot extends Component {
                     customColorStyle={{
                       marginTop: 25,
                       paddingLeft: 5,
-                      marginBottom: 20
+                      marginBottom: 20,
                     }}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 15
+                      marginRight: 15,
                     }}
                     customTemplatStyle={{
                       width: 210,
                       marginLeft: 0,
-                      background: "#fff"
+                      background: "#fff",
                     }}
                   />
                   <div
@@ -1572,13 +1602,13 @@ export default class ManhattanPlot extends Component {
                       checked={show_highlight_text}
                       labelNameStyle={{
                         marginRight: 18,
-                        paddingLeft: 0
+                        paddingLeft: 0,
                       }}
                       singleBoxStyle={{
                         marginTop: 10,
-                        marginBottom: 20
+                        marginBottom: 20,
                       }}
-                      checkedChange={e =>
+                      checkedChange={(e) =>
                         this.selectChange(
                           e.target.checked,
                           "show_highlight_text"
@@ -1594,22 +1624,22 @@ export default class ManhattanPlot extends Component {
                         inputAddonStyle={{
                           paddingLeft: 5,
                           marginTop: 10,
-                          marginBottom: 10
+                          marginBottom: 10,
                         }}
                         inputStyle={{
                           width: 210,
-                          marginLeft: 2
+                          marginLeft: 2,
                         }}
                         labelNameStyle={{
                           marginRight: 15,
                           display: "block",
-                          width: 86
+                          width: 86,
                         }}
                         placeholder="取值范围[0.5-5],默认值2"
-                        onChange={e =>
+                        onChange={(e) =>
                           this.inputChange(e.target.value, "highlight_text_cex")
                         }
-                        onBlur={e =>
+                        onBlur={(e) =>
                           this.blurChange(e.target.value, "highlight_text_cex")
                         }
                       />
@@ -1620,17 +1650,17 @@ export default class ManhattanPlot extends Component {
                         customColorStyle={{
                           marginTop: 25,
                           paddingLeft: 5,
-                          marginBottom: 20
+                          marginBottom: 20,
                         }}
                         labelNameStyle={{
                           display: "block",
                           width: 86,
-                          marginRight: 15
+                          marginRight: 15,
                         }}
                         customTemplatStyle={{
                           width: 210,
                           marginLeft: 0,
-                          background: "#fff"
+                          background: "#fff",
                         }}
                       />
                     </div>
@@ -1654,7 +1684,7 @@ export default class ManhattanPlot extends Component {
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                   style={{
-                    paddingTop: 0
+                    paddingTop: 0,
                   }}
                 >
                   <div
@@ -1663,7 +1693,7 @@ export default class ManhattanPlot extends Component {
                       color: "rgba(0, 0, 0, 0.6)",
                       marginBottom: 18,
                       marginLeft: 5,
-                      marginTop: 5
+                      marginTop: 5,
                     }}
                   >
                     文本样式
@@ -1674,19 +1704,19 @@ export default class ManhattanPlot extends Component {
                     inputAddonStyle={{
                       paddingLeft: 5,
                       marginTop: 10,
-                      marginBottom: 24
+                      marginBottom: 24,
                     }}
                     inputStyle={{
                       width: 210,
-                      marginLeft: 2
+                      marginLeft: 2,
                     }}
                     labelNameStyle={{
                       marginRight: 15,
                       display: "block",
-                      width: 86
+                      width: 86,
                     }}
                     placeholder="请输入图表的主标题"
-                    onChange={e =>
+                    onChange={(e) =>
                       this.inputChange(e.target.value, "main_title")
                     }
                   />
@@ -1694,18 +1724,18 @@ export default class ManhattanPlot extends Component {
                     labelName="样式"
                     value={main_title_font}
                     selectArr={titlefontdArr}
-                    selectChange={value =>
+                    selectChange={(value) =>
                       this.selectChange(value, "main_title_font")
                     }
                     selectStyle={{
                       marginLeft: 15,
-                      width: 210
+                      width: 210,
                     }}
                     selectBox={{
-                      paddingLeft: 5
+                      paddingLeft: 5,
                     }}
                     labelNameStyle={{
-                      marginRight: 60
+                      marginRight: 60,
                     }}
                   />
                   <InputAddonComponent
@@ -1714,22 +1744,22 @@ export default class ManhattanPlot extends Component {
                     inputAddonStyle={{
                       paddingLeft: 5,
                       marginTop: 20,
-                      marginBottom: 10
+                      marginBottom: 10,
                     }}
                     inputStyle={{
                       width: 210,
-                      marginLeft: 2
+                      marginLeft: 2,
                     }}
                     labelNameStyle={{
                       marginRight: 15,
                       display: "block",
-                      width: 86
+                      width: 86,
                     }}
                     placeholder="取值范围[0.5-5],默认值3"
-                    onChange={e =>
+                    onChange={(e) =>
                       this.inputChange(e.target.value, "main_title_fontsize")
                     }
-                    onBlur={e =>
+                    onBlur={(e) =>
                       this.blurChange(e.target.value, "main_title_fontsize")
                     }
                   />
@@ -1744,11 +1774,14 @@ export default class ManhattanPlot extends Component {
                   key="YSet"
                   forceRender={true}
                   header={
-                    <TooltipComponent content="Y轴设置" status={updateState} />
+                    <TooltipComponent
+                      content="Y轴设置"
+                      status={updateState}
+                    />
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                   style={{
-                    paddingTop: 0
+                    paddingTop: 0,
                   }}
                 >
                   <div
@@ -1762,19 +1795,19 @@ export default class ManhattanPlot extends Component {
                       inputAddonStyle={{
                         paddingLeft: 5,
                         marginTop: 10,
-                        marginBottom: 24
+                        marginBottom: 24,
                       }}
                       inputStyle={{
                         width: 210,
-                        marginLeft: 2
+                        marginLeft: 2,
                       }}
                       labelNameStyle={{
                         marginRight: 15,
                         display: "block",
-                        width: 86
+                        width: 86,
                       }}
                       placeholder="请输入图表的主标题"
-                      onChange={e =>
+                      onChange={(e) =>
                         this.inputChange(e.target.value, "y_title")
                       }
                     />
@@ -1784,22 +1817,22 @@ export default class ManhattanPlot extends Component {
                       inputAddonStyle={{
                         paddingLeft: 5,
                         marginTop: 20,
-                        marginBottom: 10
+                        marginBottom: 10,
                       }}
                       inputStyle={{
                         width: 210,
-                        marginLeft: 2
+                        marginLeft: 2,
                       }}
                       labelNameStyle={{
                         marginRight: 15,
                         display: "block",
-                        width: 86
+                        width: 86,
                       }}
                       placeholder="取值范围[0.5-5],默认值2"
-                      onChange={e =>
+                      onChange={(e) =>
                         this.inputChange(e.target.value, "y_title_fontsize")
                       }
-                      onBlur={e =>
+                      onBlur={(e) =>
                         this.blurChange(e.target.value, "y_title_fontsize")
                       }
                     />
@@ -1811,22 +1844,22 @@ export default class ManhattanPlot extends Component {
                     inputAddonStyle={{
                       paddingLeft: 5,
                       marginTop: 20,
-                      marginBottom: 10
+                      marginBottom: 10,
                     }}
                     inputStyle={{
                       width: 210,
-                      marginLeft: 2
+                      marginLeft: 2,
                     }}
                     labelNameStyle={{
                       marginRight: 15,
                       display: "block",
-                      width: 86
+                      width: 86,
                     }}
                     placeholder="取值范围[0.5-5],默认值1.5"
-                    onChange={e =>
+                    onChange={(e) =>
                       this.inputChange(e.target.value, "axislabel_fontsize")
                     }
-                    onBlur={e =>
+                    onBlur={(e) =>
                       this.blurChange(e.target.value, "axislabel_fontsize")
                     }
                   />
