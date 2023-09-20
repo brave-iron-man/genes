@@ -38,6 +38,7 @@ import {
 import cloudApi from "../../fetch/newCloudPlot";
 import $ from "jquery";
 import Zmage from "react-zmage";
+import { history } from "../../App";
 const colorsList = heatMapcoloArr;
 const plot_arr = [
   { name: "circle", value: "circle", icon: "icon-circle1" },
@@ -416,6 +417,10 @@ class CorHeatmap extends Component {
     );
   };
 
+  linkBtn = () => {
+    history.push("/chart/InterCorHeatmap");
+  };
+
   render() {
     const {
       tab,
@@ -444,6 +449,9 @@ class CorHeatmap extends Component {
             <CloudTitleComponent
               helpBool={true}
               downloadState={true}
+              linkStatus={true}
+              linkBtn={this.linkBtn}
+              lintTxt={"体验交互关联热图"}
               downloadArr={downloadImgTableOtherArr}
               downloadButton={this.downloadButton}
             />
