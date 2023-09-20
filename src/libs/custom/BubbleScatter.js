@@ -713,7 +713,6 @@ const BubbleScatter = (options = {}) => {
       .select(".svg-legend")
       .node()
       .getBoundingClientRect();
-    console.log(legendSumheight);
 
     // 画点
     let group = svg

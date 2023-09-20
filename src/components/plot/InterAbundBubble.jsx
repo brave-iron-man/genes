@@ -129,7 +129,7 @@ const collapseChangeArr = [
   }
 ];
 
-export default class InterRDA extends Component {
+export default class InterAbundBubble extends Component {
   state = {
     plots: [],
     tab: 0,
@@ -202,9 +202,10 @@ export default class InterRDA extends Component {
 
   componentDidMount() {
     const { state } = this.props.location;
+
     let storageState = sessionStorage.getItem("InterAbundBubble");
     if (state && state.project_id) {
-      this.sampleFn("preview");
+      this.sampleFn();
       this.resultPreview(state.project_id);
     } else if (storageState) {
       this.setState(
@@ -217,7 +218,7 @@ export default class InterRDA extends Component {
         }
       );
     } else {
-      this.sampleFn("default");
+      this.sampleFn();
     }
     $(window).bind("resize", this.resizeFn);
   }
@@ -226,10 +227,6 @@ export default class InterRDA extends Component {
     $(window).unbind("resize", this.resizeFn);
     sessionStorage.removeItem("InterAbundBubble");
   }
-
-  storageSetItem = () => {
-    sessionStorage.setItem("InterAbundBubble", JSON.stringify(this.state));
-  };
 
   // 示例接口
   sampleFn = () => {
@@ -438,16 +435,16 @@ export default class InterRDA extends Component {
 
     this.setState(state, () => {
       if (!this.state.project_id) {
-        setSessionStorage("InterRDA", this.state);
+        setSessionStorage("InterAbundBubble", this.state);
       }
       if (!(type === "delete" && !value)) {
-        this.getResultFn(this.state.project_id);
+        this.resultPreview(this.state.project_id);
       }
     });
   };
 
   // 下载
-  downloadButton = (type, filename = "InterRDA") => {
+  downloadButton = (type, filename = "InterAbundBubble") => {
     const { plot_data } = this.state;
     if (!plot_data.plots.groups || !plot_data.plots.groups.length) return;
     if (type === "result_zip") {
@@ -540,6 +537,9 @@ export default class InterRDA extends Component {
     });
   };
 
+  storageSetItem = () => {
+    sessionStorage.setItem("InterAbundBubble", JSON.stringify(this.state));
+  };
   // 选择类
   selectChange = (value, name, key) => {
     let state = this.state;
@@ -704,7 +704,8 @@ export default class InterRDA extends Component {
       xaxisParam,
       yaxisParam,
       legendSet,
-      modalVisible
+      modalVisible,
+      project_id
     } = this.state;
     return (
       <div className="plot">
@@ -723,17 +724,23 @@ export default class InterRDA extends Component {
             {/* 绘图标题 */}
             <CloudTitleComponent
               helpBool={true}
-              resultBool={false}
+              resultBool={true}
               downloadState={true}
               downloadButton={this.downloadButton}
             />
 
+            <ProjectSelectComponent
+              {...{
+                project_id,
+                projectCallBack: this.projectCallBack
+              }}
+            />
             <div
               className="pc-item1-img"
               style={{
                 minHeight: 300,
                 minWidth: 300,
-                height: "calc(100% - 59px)"
+                height: "calc(100% - 105px)"
               }}
             >
               <div
