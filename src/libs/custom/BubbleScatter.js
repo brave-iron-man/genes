@@ -399,7 +399,7 @@ const BubbleScatter = (options = {}) => {
       legendTotalw +
       20;
 
-    // 再创建svg
+    // 创建svg
     const svg = d3
       .select(container)
       .append("svg")
