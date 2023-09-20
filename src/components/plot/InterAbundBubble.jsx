@@ -2,57 +2,30 @@ import React, { Component, memo } from "react";
 import { Collapse, Icon, message, Spin, Input, Upload, Button } from "antd";
 import $ from "jquery";
 
-import UpdateComponent from "../common/plotCommon/UpdateComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import ProjectSelectComponent from "../common/plotCommon/ProjectSelectComponent";
 import ColorModalOtherComponent from "../common/plotCommon/ColorModalOtherComponent";
-import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
 import ReconstructionMultipleUploadComponent from "../common/plotCommon/ReconstructionMultipleUploadComponent";
 import {
   TooltipComponent,
   CloudTitleComponent,
   CustomColorComponent,
-  MultiCheckedIconOtherComponent,
   InputAddComponent,
-  SelectInputComponent,
-  SingleCheckbox,
-  BlankComponent,
-  SelectComponent,
-  LineStyleComponent,
-  ThemeSetComponent,
-  ThemeSetRotateComponent,
   discreteColorsCollection,
-  CheckboxGroupList,
   ChartColorsComponent,
   FontSizeComponent,
   NodeSizeInput
 } from "../common/plotCommon/PlotComponent";
-import {
-  Transparency,
-  CheckedGroup,
-  RadioWordwrap,
-  ShowGroupName,
-  InputAddonComponent,
-  SelectIconColumnStyle,
-  MultiSelectComponent,
-  MultiCheckboxComponent
-} from "../common/analysisCommon/FormComponent";
+import { InputAddonComponent } from "../common/analysisCommon/FormComponent";
 import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
 
 import {
   discreteColors_first,
   discreateColorIconSpecies,
-  gradientColor_second,
-  heatMapGradientColors,
   discreateColorSpecies
 } from "../../utils/colorsSet";
-import { font_list_image, fontRange_list } from "../../utils/commonData";
 import { storageFn, columnsData, fontSizeStaticArr } from "../../utils/utils";
-import {
-  setSessionStorage,
-  removeSessionStorage,
-  getSessionStorage
-} from "@util/commonMethod";
+import { setSessionStorage } from "@util/commonMethod";
 import {
   handleFetchGet,
   handleFetchPut,
