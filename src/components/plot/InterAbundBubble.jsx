@@ -14,9 +14,15 @@ import {
   discreteColorsCollection,
   ChartColorsComponent,
   FontSizeComponent,
-  NodeSizeInput
+  NodeSizeInput,
+  SelectComponent,
+  SingleCheckbox
 } from "../common/plotCommon/PlotComponent";
-import { InputAddonComponent } from "../common/analysisCommon/FormComponent";
+import {
+  InputAddonComponent,
+  RadioWordwrap
+} from "../common/analysisCommon/FormComponent";
+import { cloudPlotMsgSuccess } from "../../utils/utils";
 import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
 
 import {
@@ -102,6 +108,28 @@ const collapseChangeArr = [
   }
 ];
 
+const classArr = [
+  "phylum",
+  "class",
+  "order",
+  "family",
+  "genus",
+  "species",
+  "otu"
+];
+const YArr = ["class", "order", "family", "genus", "species", "otu"];
+
+const othersArr = [
+  { name: "是", value: true },
+  { name: "否", value: false }
+];
+
+const calculationArr = [
+  { name: "无", value: "none" },
+  { name: "组内均值", value: "sample" },
+  { name: "总平均值", value: "group" }
+];
+
 export default class InterAbundBubble extends Component {
   state = {
     plots: [],
@@ -115,13 +143,23 @@ export default class InterAbundBubble extends Component {
     plot_file_path: "",
     updateTxt: "更新绘图",
     activeKey: [],
+
+    taxonomy_clade: "phylum",
+    taxonomy: "family",
+    abund_top: 10,
+    show_others: false,
+    calculation: "sample",
+
     chartParam: {
       width: 100,
       height: 100,
       color_name: "NPG",
       isDisperse: true,
+      grid_enabled: true,
       maxRadius: 10,
-      minRadius: 1
+      minRadius: 1,
+      topPadding: 0.2,
+      leftPadding: 0.2
     },
 
     themeParam: {
@@ -154,7 +192,7 @@ export default class InterAbundBubble extends Component {
     },
 
     legendSet: {
-      legend_title: "Group",
+      legend_title: "Taxonomic clade",
       legend_title_font: "Arial",
       legend_title_size: 14,
       legend_title_color: "#000000",
@@ -162,7 +200,7 @@ export default class InterAbundBubble extends Component {
       legend_text_font: "Arial",
       legend_text_color: "#000000",
 
-      legend_title2: "Size",
+      legend_title2: "Relatlve abundance",
       legend_title_color2: "#000",
       legend_title_size2: 14,
       legend_title_font2: "Arial",
@@ -177,8 +215,8 @@ export default class InterAbundBubble extends Component {
     const { state } = this.props.location;
 
     let storageState = sessionStorage.getItem("InterAbundBubble");
+
     if (state && state.project_id) {
-      this.sampleFn();
       this.resultPreview(state.project_id);
     } else if (storageState) {
       this.setState(
@@ -237,7 +275,16 @@ export default class InterAbundBubble extends Component {
 
   // 提交分析
   submitImg = () => {
-    const { loading, plot_file_path, plot_file_path2 } = this.state;
+    const {
+      loading,
+      plot_file_path,
+      plot_file_path2,
+      taxonomy_clade,
+      taxonomy,
+      abund_top,
+      show_others,
+      calculation
+    } = this.state;
     if (loading) {
       return;
     } else if (!plot_file_path) {
@@ -247,6 +294,18 @@ export default class InterAbundBubble extends Component {
       message.warning("请上传分组文件！");
       return;
     }
+
+    let index = classArr.findIndex((item) => item === taxonomy_clade);
+    let index2 = YArr.findIndex((item) => item === taxonomy);
+    if (index2 < index) {
+      message.warning("Y轴分类水平必须低于颜色分类水平！");
+      return;
+    }
+    if (abund_top < 1 || abund_top > 200) {
+      message.warning("丰度topN物种取值范围是[1,200]！");
+      return;
+    }
+
     let params = this.saveArg();
     this.setState({
       submitState: 2
@@ -254,17 +313,25 @@ export default class InterAbundBubble extends Component {
     handleFetchPostJson(cloudApi.InterAbundBubble, {
       data_file: plot_file_path,
       group_file: plot_file_path2,
-      plot_param: params
+      plot_param: {
+        taxonomy_clade,
+        taxonomy,
+        abund_top: Number(abund_top),
+        show_others,
+        calculation,
+        params
+      }
     })
       .then(({ data }) => {
         if (data.code === 2000) {
           history.replace(location.pathname);
+          cloudPlotMsgSuccess(data.project_id);
           let obj = {};
           obj = {
             updateState: 2,
             submitState: 1,
-            tab: 1,
-            project_id: data.project_id
+            tab: 1
+            // project_id: data.project_id
           };
           this.setState(obj);
         } else {
@@ -292,14 +359,30 @@ export default class InterAbundBubble extends Component {
 
   // 更新
   updateFn = () => {
-    const { project_id } = this.state;
+    const {
+      project_id,
+      taxonomy_clade,
+      taxonomy,
+      abund_top,
+      show_others,
+      calculation
+    } = this.state;
     if (!project_id) return;
+    let params = this.saveArg();
     handleFetchPut(cloudApi.InterAbundBubble, {
       project_id: project_id,
-      plot_param: this.saveArg()
+      plot_param: {
+        taxonomy_clade,
+        taxonomy,
+        abund_top: Number(abund_top),
+        show_others,
+        calculation,
+        params
+      }
     })
       .then(({ data }) => {
         if (data.code === 2000) {
+          this.storageSetItem();
           history.replace(location.pathname);
           this.storageSetItem();
         } else {
@@ -316,26 +399,42 @@ export default class InterAbundBubble extends Component {
     handleFetchGet(`${cloudApi.InterAbundBubble}/${id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
+          const {
+            params,
+            abund_top,
+            calculation,
+            show_others,
+            taxonomy,
+            taxonomy_clade
+          } = data.param_data;
           const tableObj = columnsData(data.data_file);
           const tableObj2 = columnsData(data.group_file);
+
           this.setState(
             {
+              ...params,
+
+              abund_top,
+              calculation,
+              show_others,
+              taxonomy,
+              taxonomy_clade,
+
               tab: 1,
               project_id: id,
               updateState: 2,
               submitState: 1,
-              ...data.param_data,
               columns: tableObj.columns,
               dataSource: tableObj.data,
               columns2: tableObj2.columns,
               dataSource2: tableObj2.data,
-              ...this.speciesFactor(data.plot_data.plots),
+              plots: data.plot_data.plots,
               plot_file_path: data.data_file.data_path,
               plot_file_path2: data.group_file.data_path
             },
             () => {
               this.storageSetItem();
-              this.drawFlower();
+              this.draw();
             }
           );
         } else {
@@ -366,8 +465,16 @@ export default class InterAbundBubble extends Component {
   };
 
   draw = () => {
-    let { plots, chartParam, themeParam, xaxisParam, yaxisParam, legendSet } =
-      this.state;
+    let {
+      plots,
+      chartParam,
+      themeParam,
+      xaxisParam,
+      yaxisParam,
+      legendSet,
+      taxonomy,
+      taxonomy_clade
+    } = this.state;
     let colors = [];
     chartParam.category_color.forEach((item) => {
       colors.push(item.color);
@@ -380,7 +487,9 @@ export default class InterAbundBubble extends Component {
       ...themeParam,
       ...xaxisParam,
       ...yaxisParam,
-      ...legendSet
+      ...legendSet,
+      taxonomy,
+      taxonomy_clade
     });
   };
 
@@ -399,21 +508,31 @@ export default class InterAbundBubble extends Component {
 
   // 项目id回调
   projectCallBack = (value, type) => {
-    let state = {};
-    if (type === "change") {
-      state = value ? { project_id: value } : { project_id: "" };
+    history.replace(location.pathname);
+    if (type == "change") {
+      this.setState({
+        project_id: value
+      });
+      if (value == "") {
+        this.stateChange();
+      } else {
+        this.resultPreview(value);
+      }
     } else {
-      state = value ? { project_id: "" } : {};
+      if (value) {
+        this.setState({
+          project_id: ""
+        });
+        this.stateChange();
+      }
     }
-
-    this.setState(state, () => {
-      if (!this.state.project_id) {
-        setSessionStorage("InterAbundBubble", this.state);
-      }
-      if (!(type === "delete" && !value)) {
-        this.resultPreview(this.state.project_id);
-      }
+  };
+  stateChange = () => {
+    this.setState({
+      updateState: 0,
+      activeKey: []
     });
+    this.sampleFn("default");
   };
 
   // 下载
@@ -453,15 +572,30 @@ export default class InterAbundBubble extends Component {
   };
 
   // 上传文件回调
-  callBackFile = (complex, type, index) => {
-    if (type === complex) {
-      this.getResultFn();
+  callBackFile = (obj, type, index, originData) => {
+    let number = index >= 1 ? index : "";
+    if (type == obj) {
+      this.sampleFn("default");
     } else {
+      let states = {};
+
+      if (index == 0) {
+        states = {
+          dataSource: obj.data,
+          columns: obj.columns
+        };
+      }
+      if (index == 1) {
+        states = {
+          dataSource2: obj.data,
+          columns2: obj.columns
+        };
+      }
+
       this.setState({
+        ...states,
         submitState: 0,
-        [tableDataKeys[index].data]: complex.data,
-        [tableDataKeys[index].columns]: complex.columns,
-        [tableDataKeys[index].path]: complex.file_save_path
+        [`plot_file_path${number}`]: obj.file_save_path
       });
     }
   };
@@ -503,6 +637,7 @@ export default class InterAbundBubble extends Component {
           },
           () => {
             this.draw();
+            this.updateFn();
           }
         );
         $(el).colpickHide();
@@ -513,6 +648,7 @@ export default class InterAbundBubble extends Component {
   storageSetItem = () => {
     sessionStorage.setItem("InterAbundBubble", JSON.stringify(this.state));
   };
+
   // 选择类
   selectChange = (value, name, key) => {
     let state = this.state;
@@ -528,10 +664,11 @@ export default class InterAbundBubble extends Component {
     this.setState(
       {
         ...obj,
-        state
+        ...state
       },
       () => {
         this.draw();
+        this.updateFn();
       }
     );
   };
@@ -542,7 +679,7 @@ export default class InterAbundBubble extends Component {
     state[key][name] = value;
 
     this.setState({
-      state,
+      ...state,
       update: true
     });
     clearTimeout(this.timer);
@@ -550,7 +687,27 @@ export default class InterAbundBubble extends Component {
       clearTimeout(this.timer);
       if (this.state.update) {
         this.draw();
+        this.updateFn();
       }
+      this.setState({
+        update: false
+      });
+    }, 1000);
+  };
+
+  subInputChange = (value, name) => {
+    let state = this.state;
+    state[name] = value;
+
+    this.setState({
+      ...state,
+      update: true,
+      submitState: 0
+    });
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => {
+      clearTimeout(this.timer);
+
       this.setState({
         update: false
       });
@@ -563,6 +720,7 @@ export default class InterAbundBubble extends Component {
 
     this.setState(state, () => {
       this.draw();
+      this.updateFn();
     });
   };
 
@@ -576,6 +734,7 @@ export default class InterAbundBubble extends Component {
       clearTimeout(this.timer);
       if (this.state.update) {
         this.draw();
+        this.updateFn();
       }
       this.setState({
         update: false
@@ -636,6 +795,30 @@ export default class InterAbundBubble extends Component {
       this.resizeChange();
     });
   };
+  subBlurChange = (value, key) => {
+    if (value) return;
+    let state = this.state;
+    state[key] = 10;
+    this.setState(state, () => {
+      this.resizeChange();
+    });
+  };
+  // 选择类
+  subSelectChange = (value, name) => {
+    this.setState({
+      [name]: value,
+      submitState: 0
+    });
+  };
+
+  commonChange = (value, key, name) => {
+    let state = this.state;
+    state[name][key] = value;
+    this.setState(state, () => {
+      this.draw();
+      this.updateFn();
+    });
+  };
 
   // 保存参数
   saveArg = () => {
@@ -649,15 +832,22 @@ export default class InterAbundBubble extends Component {
       updateState,
       columns,
       dataSource,
+      columns2,
+      dataSource2,
       project_id,
       updateTxt,
       activeKey,
-      plot_data,
-      barCircle,
-      barSample,
+      plots,
+      taxonomy_clade,
+      taxonomy,
+      abund_top,
+      show_others,
+      calculation,
+      update,
 
       ...other
     } = this.state;
+
     return other;
   };
   render() {
@@ -678,8 +868,14 @@ export default class InterAbundBubble extends Component {
       yaxisParam,
       legendSet,
       modalVisible,
-      project_id
+      project_id,
+      taxonomy_clade,
+      taxonomy,
+      abund_top,
+      show_others,
+      calculation
     } = this.state;
+
     return (
       <div className="plot">
         <ColorModalOtherComponent
@@ -744,7 +940,101 @@ export default class InterAbundBubble extends Component {
               columns2={groupColumns}
               plot_file_path={plot_file_path}
               plot_file_path2={plot_file_path2}
-            />
+            >
+              <div
+                style={{
+                  marginBottom: 16,
+                  fontSize: 14,
+                  fontWeight: "bold",
+                  color: "#292423"
+                }}
+              >
+                分析参数
+              </div>
+              <SelectComponent
+                labelName="颜色分类水平"
+                value={taxonomy_clade}
+                selectArr={classArr}
+                selectChange={(name) => this.dataChange(name, "taxonomy_clade")}
+                selectStyle={{
+                  width: 210
+                }}
+                selectBox={{
+                  paddingLeft: 5,
+                  marginBottom: 25
+                }}
+                labelNameStyle={{
+                  marginRight: 41
+                }}
+              />
+              <SelectComponent
+                labelName="Y轴分类水平"
+                value={taxonomy}
+                selectArr={YArr}
+                selectChange={(name) => this.dataChange(name, "taxonomy")}
+                selectStyle={{
+                  width: 210
+                }}
+                selectBox={{
+                  paddingLeft: 5,
+                  marginBottom: 25
+                }}
+                labelNameStyle={{
+                  marginRight: 46
+                }}
+              />
+              <InputAddComponent
+                labelName="丰度topN物种"
+                addonBefore="top"
+                inputValue={abund_top}
+                inputStyle={{ width: 215 }}
+                labelNameStyle={{ marginLeft: 5, marginRight: 38 }}
+                inputAddonStyle={{
+                  marginBottom: 30
+                }}
+                onBlur={(e) => this.subBlurChange(e.target.value, "abund_top")}
+                onChange={(e) =>
+                  this.subInputChange(e.target.value, "abund_top")
+                }
+              />
+              <RadioWordwrap
+                value={show_others}
+                labelName="显示others"
+                radioArr={othersArr}
+                radioStyle={{
+                  paddingLeft: 5,
+                  marginTop: 15,
+                  marginBottom: 10
+                }}
+                radioGroupSubStyle={{
+                  marginBottom: 10
+                }}
+                labelNameStyle={{
+                  display: "block",
+                  width: 86,
+                  marginRight: 35
+                }}
+                radioChange={(value) =>
+                  this.subSelectChange(value, "show_others")
+                }
+              />
+              <SelectComponent
+                labelName="数据处理"
+                value={calculation}
+                selectArr={calculationArr}
+                selectChange={(value) => this.dataChange(value, "calculation")}
+                selectStyle={{
+                  width: 210
+                }}
+                selectBox={{
+                  paddingLeft: 5,
+                  marginBottom: 25
+                }}
+                labelNameStyle={{
+                  marginRight: 66
+                }}
+              />
+            </ReconstructionMultipleUploadComponent>
 
             <AdjustmentContainer tab={tab}>
               <Collapse
@@ -888,6 +1178,110 @@ export default class InterAbundBubble extends Component {
                       marginTop: 3
                     }}
                   />
+                  <NodeSizeInput
+                    iconType="none"
+                    labelName="上下样本边距"
+                    inputDisabled={true}
+                    startMin={0}
+                    sliderMin={0}
+                    sliderMax={5}
+                    endMax={5}
+                    step={0.1}
+                    sliderValue={Number(chartParam.topPadding)}
+                    sliderChange={(value) =>
+                      this.sliderChange(value, "topPadding", "chartParam")
+                    }
+                    inputValue={chartParam.topPadding}
+                    inputChange={(e) =>
+                      this.selectChange(e.target.value, "topPadding", "input")
+                    }
+                    iconStyle={{
+                      display: "none"
+                    }}
+                    labelNameStyle={{
+                      marginRight: 0
+                    }}
+                    nodeSizeStyle={{
+                      marginTop: 20
+                    }}
+                    radioStyle={{
+                      display: "none"
+                    }}
+                    nodeSizeWrap={{
+                      marginTop: 3
+                    }}
+                  />
+                  <NodeSizeInput
+                    iconType="none"
+                    labelName="左右样本边距"
+                    inputDisabled={true}
+                    startMin={0}
+                    sliderMin={0}
+                    sliderMax={5}
+                    endMax={5}
+                    step={0.1}
+                    sliderValue={Number(chartParam.leftPadding)}
+                    sliderChange={(value) =>
+                      this.sliderChange(value, "leftPadding", "chartParam")
+                    }
+                    inputValue={chartParam.leftPadding}
+                    inputChange={(e) =>
+                      this.selectChange(e.target.value, "leftPadding", "input")
+                    }
+                    iconStyle={{
+                      display: "none"
+                    }}
+                    labelNameStyle={{
+                      marginRight: 0
+                    }}
+                    nodeSizeStyle={{
+                      marginTop: 20
+                    }}
+                    radioStyle={{
+                      display: "none"
+                    }}
+                    nodeSizeWrap={{
+                      marginTop: 3
+                    }}
+                  />
+                  <RadioWordwrap
+                    value={chartParam.isDisperse}
+                    labelName="是否显示前缀"
+                    radioArr={othersArr}
+                    radioStyle={{
+                      paddingLeft: 5,
+                      marginTop: 15,
+                      marginBottom: 10
+                    }}
+                    radioGroupSubStyle={{
+                      marginBottom: 10
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 15
+                    }}
+                    radioChange={(value) =>
+                      this.selectChange(value, "isDisperse", "chartParam")
+                    }
+                  />
+                  <SingleCheckbox
+                    labelName="网格线"
+                    checkedName="显示"
+                    checked={chartParam.grid_enabled}
+                    checkedChange={(e) =>
+                      this.commonChange(
+                        e.target.checked,
+                        "grid_enabled",
+                        "chartParam"
+                      )
+                    }
+                    singleBoxStyle={{
+                      marginTop: 24,
+                      marginLeft: -5
+                    }}
+                    labelNameStyle={{ marginRight: 18, marginLeft: 5 }}
+                  />
                 </Panel>
                 <Panel
                   className="header-new-location-set"
@@ -906,7 +1300,7 @@ export default class InterAbundBubble extends Component {
                 >
                   <InputAddonComponent
                     labelName="标题"
-                    value={themeParam.main_title}
+                    inputValue={themeParam.main_title}
                     inputAddonStyle={{
                       paddingLeft: 5,
                       marginTop: 5,
@@ -999,7 +1393,7 @@ export default class InterAbundBubble extends Component {
                   <div className="subtitle-txt-style">标题样式</div>
                   <InputAddonComponent
                     labelName="标题"
-                    value={xaxisParam.x_title}
+                    inputValue={xaxisParam.x_title}
                     inputAddonStyle={{
                       paddingLeft: 10,
                       marginTop: 5,
@@ -1162,7 +1556,7 @@ export default class InterAbundBubble extends Component {
                   <div className="subtitle-txt-style">标题样式</div>
                   <InputAddonComponent
                     labelName="标题"
-                    value={yaxisParam.y_title}
+                    inputValue={yaxisParam.y_title}
                     inputAddonStyle={{
                       paddingLeft: 10,
                       marginTop: 5,
@@ -1269,26 +1663,26 @@ export default class InterAbundBubble extends Component {
                       width: 65
                     }}
                   />
-                  {/* <SelectComponent
+                  <SelectComponent
                     labelName="旋转角度"
                     value={yaxisParam.y_text_rotate}
-                    selectArr={[-30, -60, -90, 0, 30, 60, 90]}
+                    selectArr={[0, -20, -10, 10, 20]}
                     selectChange={(value) =>
                       this.selectChange(value, "y_text_rotate", "yaxisParam")
                     }
                     selectStyle={{
-                      marginLeft: 0,
-                      marginTop: 24,
                       width: 210
                     }}
                     selectBox={{
-                      paddingLeft: 10,
-                      marginBottom: 24
+                      paddingLeft: 5,
+                      marginBottom: 25,
+                      marginTop: 24
                     }}
                     labelNameStyle={{
+                      marginLeft: 5,
                       marginRight: 35
                     }}
-                  /> */}
+                  />
                   <CustomColorComponent
                     colorBg={yaxisParam.y_text_color}
                     labelName="颜色"
@@ -1335,7 +1729,7 @@ export default class InterAbundBubble extends Component {
                   </div>
                   <InputAddonComponent
                     labelName="标题"
-                    value={legendSet.legend_title}
+                    inputValue={legendSet.legend_title}
                     inputAddonStyle={{
                       paddingLeft: 5,
                       marginTop: 10,
@@ -1489,7 +1883,7 @@ export default class InterAbundBubble extends Component {
                   </div>
                   <InputAddonComponent
                     labelName="标题"
-                    value={legendSet.legend_title2}
+                    inputValue={legendSet.legend_title2}
                     inputAddonStyle={{
                       paddingLeft: 5,
                       marginTop: 10,

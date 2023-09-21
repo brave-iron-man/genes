@@ -105,7 +105,9 @@ const BubbleScatter = (options = {}) => {
     };
   }
 
-  const {
+  const strokeDasharray = "5 5";
+
+  let {
     container = "#bubble-scatter",
 
     top = 40,
@@ -116,9 +118,16 @@ const BubbleScatter = (options = {}) => {
 
     colors = ["blue", "green", "red", "yellow"],
     border_enabled = true,
+    grid_enabled = true,
     isDisperse = false,
+    isPrefix = false,
     maxRadius = 10,
     minRadius = 1,
+    topPadding = 0.2,
+    leftPadding = 0.2,
+
+    taxonomy = "",
+    taxonomy_clade = "",
 
     main_title = "",
     main_title_color = "#000",
@@ -167,6 +176,7 @@ const BubbleScatter = (options = {}) => {
   if (!box || !data || !data.length) return;
   const width = box.offsetWidth;
   const height = box.offsetHeight;
+  data = JSON.parse(JSON.stringify(data));
 
   // 数据num值-自定义最大值/数据最大值-自定义最大值*（自定义最大值-自定义最小值）+自定义最小值
   // 求数据最大值
@@ -195,20 +205,30 @@ const BubbleScatter = (options = {}) => {
   });
 
   // 数据处理;
-  let newRdata = JSON.parse(JSON.stringify(data));
+  let yPrefix = taxonomy.charAt(0);
+  let legendPrefix = taxonomy_clade.charAt(0);
 
-  newRdata.map((item) => {
-    if (item.data.length != 0) {
-      let sizeValues = new Set(item.data.map((item) => item.size));
-      let sizeValuesArray = Array.from(sizeValues);
-      item.data.map((itemdata) => {
-        sizeValuesArray.map((sizeValues, index) => {
-          if (itemdata.size == sizeValues) {
-            itemdata.size = rData[index];
-          }
-        });
-      });
-    }
+  let prefixGroup = [];
+  let prefixY = [];
+  data.map((item) => {
+    let group = item.group;
+    item.group = isDisperse
+      ? group === "others"
+        ? group
+        : `${legendPrefix}__` + group
+      : group;
+    prefixGroup.push(item.group);
+
+    item.data.map((subItem) => {
+      let value = isDisperse
+        ? subItem.y === "others"
+          ? subItem.y
+          : `${yPrefix}__` + subItem.y
+        : subItem.y;
+
+      subItem.y = value;
+      prefixY.push(value);
+    });
   });
 
   // 颜色数组
@@ -220,543 +240,517 @@ const BubbleScatter = (options = {}) => {
   });
 
   // 离散型
-  if (isDisperse) {
-    d3.select(container).select("svg").remove();
+  d3.select(container).select("svg").remove();
 
-    let xAxisData = [];
-    let yAxisData = [];
+  let xAxisData = [];
+  let yAxisData = [];
 
-    data.forEach((item) => {
-      item.data.forEach((subItem) => {
-        xAxisData.push(subItem.x);
-        yAxisData.push(subItem.y);
-      });
+  data.forEach((item) => {
+    item.data.forEach((subItem) => {
+      xAxisData.push(subItem.x);
+      yAxisData.push(subItem.y);
     });
+  });
 
-    xAxisData = [...new Set(xAxisData)];
-    yAxisData = [...new Set(yAxisData)];
+  xAxisData = [...new Set(xAxisData)];
+  yAxisData = [...new Set(yAxisData)];
 
-    yAxisData = yAxisData.reverse();
+  yAxisData = yAxisData.reverse();
 
-    // 主标题高度
-    const titleSpace = 10;
-    const titleH = getSvgTextStyle({
-      text: main_title,
-      fontSize: main_title_size,
-      fontFamily: main_title_font
-    }).height;
-    const titleTotalH = main_title ? titleH + titleSpace : 0;
+  // 主标题高度
+  const titleSpace = 10;
+  const titleH = getSvgTextStyle({
+    text: main_title,
+    fontSize: main_title_size,
+    fontFamily: main_title_font
+  }).height;
+  const titleTotalH = main_title ? titleH + titleSpace : 0;
 
-    // X轴及标题高度
-    const xTitleSpace = 10;
-    const xTitleH = getSvgTextStyle({
-      text: x_title,
-      fontSize: x_title_size,
-      fontFamily: x_title_font
-    }).height;
+  // X轴及标题高度
+  const xTitleSpace = 10;
+  const xTitleH = getSvgTextStyle({
+    text: x_title,
+    fontSize: x_title_size,
+    fontFamily: x_title_font
+  }).height;
 
-    const xTitleTotalH = xTitleH ? +xTitleH + xTitleSpace : 0;
-    const xAxisH = getSvgBandAxisStyle({
-      fontSize: x_text_size,
-      fontFamily: x_text_font,
-      rotate: x_text_rotate,
-      domain: xAxisData
-    }).height;
+  const xTitleTotalH = xTitleH ? +xTitleH + xTitleSpace : 0;
+  const xAxisH = getSvgBandAxisStyle({
+    fontSize: x_text_size,
+    fontFamily: x_text_font,
+    rotate: x_text_rotate,
+    domain: xAxisData
+  }).height;
 
-    const xAxisAllWidth = xTitleTotalH + xAxisH;
+  const xAxisAllWidth = xTitleTotalH + xAxisH;
 
-    // Y轴及标题高度
-    const yTitleSpace = 10;
-    const yTitleW = getSvgTextStyle({
-      text: y_title,
-      fontSize: y_title_size,
-      fontFamily: y_title_font
-    }).height;
+  // Y轴及标题高度
+  const yTitleSpace = 10;
+  const yTitleW = getSvgTextStyle({
+    text: y_title,
+    fontSize: y_title_size,
+    fontFamily: y_title_font
+  }).height;
 
-    const yTitleTotalW = yTitleW ? yTitleW + yTitleSpace : 0;
-    const yAxisW = getSvgBandAxisStyle({
-      fontSize: y_text_size,
-      fontFamily: y_text_font,
-      domain: yAxisData,
-      orient: "left"
-    }).width;
+  const yTitleTotalW = yTitleW ? yTitleW + yTitleSpace : 0;
+  const yAxisW = getSvgBandAxisStyle({
+    fontSize: y_text_size,
+    fontFamily: y_text_font,
+    domain: yAxisData,
+    orient: "left"
+  }).width;
 
-    const yAxisAllWidth = yTitleTotalW + yAxisW;
+  const yAxisAllWidth = yTitleTotalW + yAxisW;
 
-    // 分组图例标题
-    const legendTitleSpace = 10;
-    const legendTitleStyle = getSvgTextStyle({
-      text: legend_title,
-      fontSize: legend_title_size,
-      fontFamily: legend_title_font
+  // 分组图例标题
+  const legendTitleSpace = 10;
+  const legendTitleStyle = getSvgTextStyle({
+    text: legend_title,
+    fontSize: legend_title_size,
+    fontFamily: legend_title_font
+  });
+  const legendTitleW = legendTitleStyle.width;
+  const legendTitleH = legendTitleStyle.height;
+  const legendTitleTotalH = legendTitleH ? legendTitleH + legendTitleSpace : 0;
+
+  // 大小图例标题
+  const legendTitleStyle2 = getSvgTextStyle({
+    text: legend_title2,
+    fontSize: legend_title_size2,
+    fontFamily: legend_title_font2
+  });
+  const legendTitleW2 = legendTitleStyle2.width;
+  const legendTitleH2 = legendTitleStyle2.height;
+
+  const legend2TitleTotalH = legendTitleH2
+    ? legendTitleH2 + legendTitleSpace
+    : 0;
+
+  // 分组图例宽、高、间距等
+  const legendList = [];
+  data.map((item) => {
+    legendList.push({
+      label: item.group,
+      ...getSvgTextStyle({
+        text: item.group,
+        fontSize: legend_text_size,
+        fontFamily: legend_text_font
+      })
     });
-    const legendTitleW = legendTitleStyle.width;
-    const legendTitleH = legendTitleStyle.height;
-    const legendTitleTotalH = legendTitleH
-      ? legendTitleH + legendTitleSpace
-      : 0;
+  });
 
-    // 大小图例标题
-    const legendTitleStyle2 = getSvgTextStyle({
-      text: legend_title2,
-      fontSize: legend_title_size2,
-      fontFamily: legend_title_font2
-    });
-    const legendTitleW2 = legendTitleStyle2.width;
-    const legendTitleH2 = legendTitleStyle2.height;
+  let legendtextArr = [];
+  let legendtextWArr = [];
 
-    const legend2TitleTotalH = legendTitleH2
-      ? legendTitleH2 + legendTitleSpace
-      : 0;
+  legendList.map((item) => {
+    legendtextArr.push(item.height);
+    legendtextWArr.push(item.width);
+  });
 
-    // 分组图例宽、高、间距等
-    const legendList = [];
-    data.map((item) => {
-      legendList.push({
-        label: item.group,
+  // 大小图例宽、高、间距等
+  const legendList2 = [];
+  data.map((item) => {
+    item.data.map((item2) => {
+      legendList2.push({
+        label: item2.size,
         ...getSvgTextStyle({
-          text: item.group,
-          fontSize: legend_text_size,
-          fontFamily: legend_text_font
+          text: item2.size,
+          fontSize: legend_text_size2,
+          fontFamily: legend_text_font2
         })
       });
     });
+  });
+  let sizeLegend = [{ label: 1 }, { label: 5 }, { label: 10 }, { label: 15 }];
 
-    let legendtextArr = [];
-    let legendtextWArr = [];
+  const legendLabelSpace = 5;
+  const legendBottomSpace = 8;
+  const legendRightSpace = 10;
+  const legendLeftSpace = 20;
 
-    legendList.map((item) => {
-      legendtextArr.push(item.height);
-      legendtextWArr.push(item.width);
+  const legendLabelH = legendList.length
+    ? Math.max(legendList[0].height, legend_size * 2)
+    : 0;
+  const legendLabelW = d3.max(legendList, (d) => d.width) + 70 || 0;
+
+  const legendEachH = legendLabelH + legendBottomSpace;
+  const legendEachW =
+    legendLabelW + legend_size * 2 + legendLabelSpace + legendRightSpace;
+
+  const chartHeight = height - top - bottom - titleTotalH - xAxisAllWidth;
+  const legendStep = Math.floor(chartHeight / legendEachH);
+  const legendColumn = Math.ceil(legendList.length / legendStep);
+
+  const legendTotalNum =
+    height - top - bottom - titleTotalH - xAxisAllWidth - 150; //能画图例总高度
+  const iconR = 4;
+  const lableH = 14;
+  const lableSpace = 10;
+  const labelR = 4;
+  const cSpace = 15; //列间距
+  const labelMaxW = Math.max(...legendtextWArr); //标签最大宽度
+
+  const lMaxH = 2 * iconR > lableH ? 2 * iconR : lableH;
+  const c = Math.floor(legendTotalNum / (lMaxH + lableSpace)); //每列可画几个
+  console.log(c);
+  console.log(legendList.length);
+  const legendTotal =
+    legendList.length > c
+      ? Math.ceil(legendList.length / c) *
+        (labelMaxW + lableSpace + iconR * 2 + cSpace - 30)
+      : labelMaxW + lableSpace + iconR * 2 + cSpace - 30;
+
+  console.log(legendTotal);
+
+  const legendTotalw =
+    legendTotal - (legend2TitleTotalH - (lableH + lableSpace) * 4);
+  console.log(legendTotalw);
+
+  const chartWidth =
+    width - left - right - yAxisAllWidth - legendLeftSpace - legendTotalw + 30;
+
+  // 创建svg
+  const svg = d3
+    .select(container)
+    .append("svg")
+    .attr("width", width)
+    .attr("height", height)
+    .attr("id", "pca-svg-container");
+
+  // 离散 X Y轴映射
+  const tmpX = d3
+    .scaleBand()
+    .domain(xAxisData)
+    .range([0, chartWidth])
+    .padding(leftPadding);
+
+  let xClassWidth = tmpX.bandwidth();
+
+  const tmpY = d3
+    .scaleBand()
+    .domain(yAxisData)
+    .range([chartHeight, 0])
+    .padding(topPadding);
+
+  let yClassWidth = tmpY.bandwidth();
+
+  //离散  X Y轴
+  const xAxis2 = d3
+    .axisBottom(tmpX)
+    .tickSizeOuter(border_enabled ? -chartHeight : 0);
+  const yAxis2 = d3
+    .axisLeft(tmpY)
+    .tickSizeOuter(border_enabled ? -chartWidth : 0);
+  //  离散 创建X轴
+  svg
+    .append("g")
+    .attr("class", "svg-x-axis")
+    .attr(
+      "transform",
+      `translate(${left + yAxisAllWidth}, ${height - bottom - xAxisAllWidth})`
+    )
+    .call(xAxis2)
+    .call((g) => {
+      g.selectAll("text")
+        .attr("fill", x_text_color)
+        .attr("font-size", x_text_size)
+        .attr("font-family", x_text_font)
+        .attr(
+          "tmpY",
+          g.select("text").attr("tmpY") || g.select("text").attr("dy")
+        )
+        .attr(
+          "dy",
+          x_text_rotate > 70 && x_text_rotate <= 90
+            ? "0.35em"
+            : x_text_rotate >= -90 && x_text_rotate < -70
+            ? "0.4em"
+            : g.select("text").attr("tmpY")
+        )
+        .attr(
+          "text-anchor",
+          x_text_rotate ? (x_text_rotate > 0 ? "start" : "end") : "middle"
+        )
+        .attr(
+          "transform",
+          `translate(0, 0) ${
+            x_text_rotate
+              ? `rotate(${x_text_rotate} 0 ${g.select("text").attr("y")})`
+              : ""
+          }`
+        );
     });
 
-    // 求图例标签总高
-    function sum(arr) {
-      return eval(arr.join("+"));
-    }
-    let legendNumH = sum(legendtextArr) + (legendtextArr.length - 1) * 10;
-
-    // 大小图例宽、高、间距等
-    const legendList2 = [];
-    data.map((item) => {
-      item.data.map((item2) => {
-        legendList2.push({
-          label: item2.size,
-          ...getSvgTextStyle({
-            text: item2.size,
-            fontSize: legend_text_size2,
-            fontFamily: legend_text_font2
-          })
-        });
-      });
+  // 离散 创建Y轴
+  svg
+    .append("g")
+    .attr("class", "svg-y-axis")
+    .attr(
+      "transform",
+      `translate(${left + yAxisAllWidth}, ${top + titleTotalH})`
+    )
+    .call(yAxis2)
+    .call((g) => {
+      g.selectAll("text")
+        .attr("fill", y_text_color)
+        .attr("font-size", y_text_size)
+        .attr("font-family", y_text_font)
+        .attr("transform", `rotate(${y_text_rotate})`);
     });
-    let sizeLegend = [{ label: 1 }, { label: 5 }, { label: 10 }, { label: 15 }];
 
-    const legendLabelSpace = 5;
-    const legendBottomSpace = 8;
-    const legendRightSpace = 10;
-    const legendLeftSpace = 20;
+  if (grid_enabled) {
+    // 网格线Y轴
+    d3.selectAll(".svg-x-axis .tick")
+      .append("line")
+      .attr("x1", 0)
+      .attr("y1", 0)
+      .attr("x2", 0)
+      .attr("y2", -chartHeight)
+      .attr("stroke-width", 1)
+      .attr("stroke", "rgba(0, 0, 0, 0.2)")
+      .style("stroke-dasharray", strokeDasharray);
 
-    const legendLabelH = legendList.length
-      ? Math.max(legendList[0].height, legend_size * 2)
-      : 0;
-    const legendLabelW = d3.max(legendList, (d) => d.width) + 70 || 0;
+    d3.selectAll(".svg-y-axis .tick")
+      .append("line")
+      .attr("x1", 0)
+      .attr("y1", 0)
+      .attr("x2", chartWidth)
+      .attr("y2", 0)
+      .attr("stroke-width", 1)
+      .attr("stroke", "rgba(0, 0, 0, 0.2)")
+      .style("stroke-dasharray", strokeDasharray);
+  }
 
-    const legendEachH = legendLabelH + legendBottomSpace;
-    const legendEachW =
-      legendLabelW + legend_size * 2 + legendLabelSpace + legendRightSpace;
+  // 主标题
+  svg
+    .append("g")
+    .attr("class", "svg-main-title")
+    .append("text")
+    .text(main_title)
+    .attr("fill", main_title_color)
+    .attr("font-family", main_title_font)
+    .attr("font-size", main_title_size)
+    .attr("text-anchor", "middle")
+    .attr("dominant-baseline", "ideographic")
+    .attr(
+      "transform",
+      `translate(${left + yAxisAllWidth + chartWidth / 2}, ${
+        main_title ? top + titleH : 0
+      })`
+    );
 
-    const chartHeight = height - top - bottom - titleTotalH - xAxisAllWidth;
-    const legendStep = Math.floor(chartHeight / legendEachH);
-    const legendColumn = Math.ceil(legendList.length / legendStep);
+  // X轴标题
+  svg
+    .append("g")
+    .attr("class", "svg-x-title")
+    .append("text")
+    .text(x_title)
+    .attr("fill", x_title_color)
+    .attr("font-family", x_title_font)
+    .attr("font-size", x_title_size)
+    .attr("text-anchor", "middle")
+    .attr("dominant-baseline", "hanging")
+    .attr(
+      "transform",
+      `translate(${left + yAxisAllWidth + chartWidth / 2}, ${
+        height - bottom - xTitleH
+      })`
+    );
 
-    const legendTotalNum = height - top - bottom - titleTotalH - xAxisAllWidth; //能画图例总宽度
-    const iconR = 4;
-    const lableH = 14;
-    const lableSpace = 10;
-    const labelR = 4;
-    const cSpace = 15; //列间距
-    const labelMaxW = Math.max(...legendtextWArr); //标签最大宽度
+  // Y轴标题
+  svg
+    .append("g")
+    .attr("class", "svg-y-title")
+    .append("text")
+    .text(y_title)
+    .attr("fill", y_title_color)
+    .attr("font-family", y_title_font)
+    .attr("font-size", y_title_size)
+    .attr("text-anchor", "middle")
+    .attr("dominant-baseline", "hanging")
+    .attr(
+      "transform",
+      `translate(${left}, ${top + titleH + chartHeight / 2}) rotate(-90)`
+    );
 
-    const lMaxH = 2 * iconR > lableH ? 2 * iconR : lableH;
-    const c = Math.floor(legendTotalNum / (lMaxH + lableSpace)); //每列可画几个
+  // 分组图例
+  const legendEl = svg
+    .append("g")
+    .attr("class", "svg-legend")
+    .attr(
+      "transform",
+      `translate(${width - right - legendTotalw + 25}, ${top + titleTotalH})`
+    );
 
-    const legendTotal =
-      c > legendList.length
-        ? Math.ceil(legendList.length / c) *
-          (labelMaxW + lableSpace + iconR * 2 + cSpace + 30)
-        : labelMaxW + lableSpace + iconR * 2 + cSpace + 30;
+  // 图例标题
+  legendEl
+    .append("g")
+    .attr("class", "svg-legend-title")
+    .append("text")
+    .text(legend_title)
+    .attr("fill", legend_title_color)
+    .attr("font-family", legend_title_font)
+    .attr("font-size", legend_title_size + "px")
+    .attr("dominant-baseline", "text-after-edge");
 
-    const legendTotalw =
-      legendTotal - (legend2TitleTotalH - (lableH + lableSpace) * 4);
-
-    const chartWidth =
-      width -
-      left -
-      right -
-      yAxisAllWidth -
-      legendLeftSpace -
-      legendTotalw +
-      20;
-
-    // 创建svg
-    const svg = d3
-      .select(container)
-      .append("svg")
-      .attr("width", width)
-      .attr("height", height)
-      .attr("id", "pca-svg-container");
-
-    // 离散 X Y轴映射
-    const tmpX = d3
-      .scaleBand()
-      .domain(xAxisData)
-      .range([0, chartWidth])
-      .padding(0.2);
-
-    let xClassWidth = tmpX.bandwidth();
-
-    const tmpY = d3
-      .scaleBand()
-      .domain(yAxisData)
-      .range([chartHeight, 0])
-      .padding(0.2);
-
-    let yClassWidth = tmpY.bandwidth();
-    // let newYdata = [];
-
-    // yAxisData.map((item) => {
-    //   newYdata.push(tmpY(item) + yCoor / 2);
-    // });
-
-    // let newData = JSON.parse(JSON.stringify(data));
-
-    // newData.map((item) => {
-    //   if (item.data.length != 0) {
-    //     let xValues = new Set(item.data.map((itemx) => itemx.x));
-    //     let yValues = new Set(item.data.map((itemx) => itemx.y));
-    //     let xValuesArray = Array.from(xValues);
-    //     let yValuesArray = Array.from(yValues);
-    //     item.data.map((itemdata) => {
-    //       xValuesArray.map((xvalue, index) => {
-    //         if (itemdata.x == xvalue) {
-    //           itemdata.x = newXdata[index];
-    //         }
-    //       });
-    //       yValuesArray.map((xvalue, index) => {
-    //         if (itemdata.y == xvalue) {
-    //           itemdata.y = newYdata[index];
-    //         }
-    //       });
-    //     });
-    //   }
-    // });
-    //
-    //离散  X Y轴
-    const xAxis2 = d3
-      .axisBottom(tmpX)
-      .tickSizeOuter(border_enabled ? -chartHeight : 0);
-    const yAxis2 = d3
-      .axisLeft(tmpY)
-      .tickSizeOuter(border_enabled ? -chartWidth : 0);
-    //  离散 创建X轴
-    svg
-      .append("g")
-      .attr("class", "svg-x-axis")
-      .attr(
-        "transform",
-        `translate(${left + yAxisAllWidth}, ${height - bottom - xAxisAllWidth})`
-      )
-      .call(xAxis2)
-      .call((g) => {
-        g.selectAll("text")
-          .attr("fill", x_text_color)
-          .attr("font-size", x_text_size)
-          .attr("font-family", x_text_font)
-          .attr(
-            "tmpY",
-            g.select("text").attr("tmpY") || g.select("text").attr("dy")
-          )
-          .attr(
-            "dy",
-            x_text_rotate > 70 && x_text_rotate <= 90
-              ? "0.35em"
-              : x_text_rotate >= -90 && x_text_rotate < -70
-              ? "0.4em"
-              : g.select("text").attr("tmpY")
-          )
-          .attr(
-            "text-anchor",
-            x_text_rotate ? (x_text_rotate > 0 ? "start" : "end") : "middle"
-          )
-          .attr(
-            "transform",
-            `translate(0, 0) ${
-              x_text_rotate
-                ? `rotate(${x_text_rotate} 0 ${g.select("text").attr("y")})`
-                : ""
-            }`
-          );
-      });
-
-    // 离散 创建Y轴
-    svg
-      .append("g")
-      .attr("class", "svg-y-axis")
-      .attr(
-        "transform",
-        `translate(${left + yAxisAllWidth}, ${top + titleTotalH})`
-      )
-      .call(yAxis2)
-      .call((g) => {
-        g.selectAll("text")
-          .attr("fill", y_text_color)
-          .attr("font-size", y_text_size)
-          .attr("font-family", y_text_font);
-      });
-
-    // 主标题
-    svg
-      .append("g")
-      .attr("class", "svg-main-title")
-      .append("text")
-      .text(main_title)
-      .attr("fill", main_title_color)
-      .attr("font-family", main_title_font)
-      .attr("font-size", main_title_size)
-      .attr("text-anchor", "middle")
-      .attr("dominant-baseline", "ideographic")
-      .attr(
-        "transform",
-        `translate(${left + yAxisAllWidth + chartWidth / 2}, ${
-          main_title ? top + titleH : 0
-        })`
+  // 图例icon
+  legendEl
+    .append("g")
+    .selectAll(".legend-circle-detail")
+    .data(legendList)
+    .enter()
+    .append("circle")
+    // .attr("cx", 10)
+    .attr("cx", (d, i) => {
+      let tmpI = Math.floor(i / c);
+      return (
+        10 + (iconR + labelR + cSpace + labelMaxW + lableSpace + iconR) * tmpI
       );
+    })
+    .attr("cy", (d, i) => {
+      let tmpI = i % c;
 
-    // X轴标题
-    svg
-      .append("g")
-      .attr("class", "svg-x-title")
-      .append("text")
-      .text(x_title)
-      .attr("fill", x_title_color)
-      .attr("font-family", x_title_font)
-      .attr("font-size", x_title_size)
-      .attr("text-anchor", "middle")
-      .attr("dominant-baseline", "hanging")
-      .attr(
-        "transform",
-        `translate(${left + yAxisAllWidth + chartWidth / 2}, ${
-          height - bottom - xTitleH
-        })`
+      return legendTitleSpace + lMaxH / 2 + (lMaxH + lableSpace) * tmpI;
+    })
+    .attr("r", 4)
+    .attr("fill", (d, i) => colors[i % colors.length]);
+
+  // 分组图例标签
+  legendEl
+    .append("g")
+    .selectAll(".legend-text")
+    .data(legendList)
+    .enter()
+    .append("text")
+    .attr("class", "legend-text")
+    .text((d) => d.label)
+    .attr("dominant-baseline", "central")
+    .attr("fill", legend_text_color)
+    .attr("font-size", legend_text_size)
+    .attr("font-family", legend_text_font)
+    .attr("x", (d, i) => {
+      let tmpI = Math.floor(i / c);
+      return (
+        10 +
+        (iconR + labelR + cSpace + labelMaxW + lableSpace + iconR) * tmpI +
+        iconR +
+        lableSpace
       );
+    })
+    .attr("y", (d, i) => {
+      let tmpI = i % c;
+      return legendTitleSpace + lMaxH / 2 + (lMaxH + lableSpace) * tmpI;
+    });
 
-    // Y轴标题
-    svg
-      .append("g")
-      .attr("class", "svg-y-title")
-      .append("text")
-      .text(y_title)
-      .attr("fill", y_title_color)
-      .attr("font-family", y_title_font)
-      .attr("font-size", y_title_size)
-      .attr("text-anchor", "middle")
-      .attr("dominant-baseline", "hanging")
-      .attr(
-        "transform",
-        `translate(${left}, ${top + titleH + chartHeight / 2}) rotate(-90)`
+  // 大小图例
+  const legendEl2 = svg
+    .append("g")
+    .attr("class", "svg-legend2")
+    .attr(
+      "transform",
+      `translate(${width - right - legendTotalw}, ${top + titleTotalH})`
+    );
+
+  // 大小图例标题
+  legendEl
+    .append("g")
+    .attr("class", "svg-legend-title2")
+    .append("text")
+    .text(legend_title2)
+    .attr("fill", legend_title_color2)
+    .attr("font-family", legend_title_font2)
+    .attr("font-size", legend_title_size2 + "px")
+    .attr("dominant-baseline", "text-after-edge")
+    .attr("transform", `translate(0,${legendTotalNum})`);
+
+  // 大小图例icon
+  legendEl2
+    .append("g")
+    .selectAll(".legend-circle-detail")
+    .data(sizeLegend)
+    .enter()
+    .append("circle")
+    .attr("cx", 35)
+    .attr("cy", (d, i) => {
+      return (
+        legendTitleSpace +
+        (legendLabelH + legendBottomSpace) * (i % legendStep) +
+        legendTotalNum
       );
+    })
+    .attr("r", (d) => d.label / 2)
+    .attr("fill", (d, i) => colors[i % colors.length])
+    .attr("fill-opacity", 0)
+    .attr("stroke", "black");
 
-    // 分组图例
-    const legendEl = svg
-      .append("g")
-      .attr("class", "svg-legend")
-      .attr(
-        "transform",
-        `translate(${width - right - legendTotalw + 25}, ${top + titleTotalH})`
+  // 大小图例标签
+  legendEl
+    .append("g")
+    .selectAll(".legend-text")
+    .data(sizeLegend)
+    .enter()
+    .append("text")
+    .attr("class", "legend-text")
+    .text((d) => d.label)
+    .attr("dominant-baseline", "central")
+    .attr("fill", legend_text_color2)
+    .attr("font-size", legend_text_size2)
+    .attr("font-family", legend_text_font2)
+    .attr("x", 22)
+    .attr("y", (d, i) => {
+      return (
+        legendTitleSpace +
+        (legendLabelH + legendBottomSpace) * (i % legendStep) +
+        legendTotalNum
       );
+    });
 
-    // 图例标题
-    legendEl
-      .append("g")
-      .attr("class", "svg-legend-title")
-      .append("text")
-      .text(legend_title)
-      .attr("fill", legend_title_color)
-      .attr("font-family", legend_title_font)
-      .attr("font-size", legend_title_size + "px")
-      .attr("dominant-baseline", "text-after-edge");
+  // 获取两例整体宽高
+  let legendSumheight = d3.select(".svg-legend").node().getBoundingClientRect();
 
-    // 图例icon
-    legendEl
-      .append("g")
-      .selectAll(".legend-circle-detail")
-      .data(legendList)
-      .enter()
-      .append("circle")
-      // .attr("cx", 10)
-      .attr("cx", (d, i) => {
-        let tmpI = Math.floor(i / c);
-        return (
-          10 + (iconR + labelR + cSpace + labelMaxW + lableSpace + iconR) * tmpI
-        );
-      })
-      .attr("cy", (d, i) => {
-        let tmpI = i % c;
+  // 画点
+  let group = svg
+    .append("g")
+    .attr("class", "circle-container")
+    .selectAll(".circle-group")
+    .data(data)
+    .enter()
+    .append("g")
+    .attr("class", (d, i) => `circle-group circle-group${i}`)
+    .attr("fill", (d, i) => colors[i % colors.length])
+    .attr("fill-opacity", 1);
 
-        return legendTitleSpace + lMaxH / 2 + (lMaxH + lableSpace) * tmpI;
-        // return (
-        //   legendTitleSpace +
-        //   (legendLabelH + legendBottomSpace) * (i % legendStep) +
-        //   5
-        // );
-      })
-      .attr("r", 4)
-      .attr("fill", (d, i) => colors[i % colors.length]);
+  let circleY = main_title ? titleTotalH : 0;
 
-    // 分组图例标签
-    legendEl
-      .append("g")
-      .selectAll(".legend-text")
-      .data(legendList)
-      .enter()
-      .append("text")
-      .attr("class", "legend-text")
-      .text((d) => d.label)
-      .attr("dominant-baseline", "central")
-      .attr("fill", legend_text_color)
-      .attr("font-size", legend_text_size)
-      .attr("font-family", legend_text_font)
-      .attr("x", (d, i) => {
-        let tmpI = Math.floor(i / c);
-        return (
-          10 +
-          (iconR + labelR + cSpace + labelMaxW + lableSpace + iconR) * tmpI +
-          iconR +
-          lableSpace
-        );
-      })
-      .attr("y", (d, i) => {
-        let tmpI = i % c;
-        return legendTitleSpace + lMaxH / 2 + (lMaxH + lableSpace) * tmpI;
-      });
-
-    // 大小图例
-    const legendEl2 = svg
-      .append("g")
-      .attr("class", "svg-legend2")
-      .attr(
-        "transform",
-        `translate(${width - right - legendTotalw}, ${top + titleTotalH})`
+  // 分组;
+  group
+    .selectAll("circle")
+    .data((d) => d.data)
+    .enter()
+    .append("circle")
+    .attr("r", (d, i) => {
+      return (
+        ((d.size - maxRadius) / (maxValue - minValue)) *
+          (maxRadius - minRadius) +
+        minRadius
       );
-
-    // 大小图例标题
-    legendEl
-      .append("g")
-      .attr("class", "svg-legend-title2")
-      .append("text")
-      .text(legend_title2)
-      .attr("fill", legend_title_color2)
-      .attr("font-family", legend_title_font2)
-      .attr("font-size", legend_title_size2 + "px")
-      .attr("dominant-baseline", "text-after-edge")
-      .attr("transform", `translate(0,${legendTitleTotalH + legendNumH + 10})`);
-
-    // 大小图例icon
-    legendEl2
-      .append("g")
-      .selectAll(".legend-circle-detail")
-      .data(sizeLegend)
-      .enter()
-      .append("circle")
-      .attr("cx", 35)
-      .attr("cy", (d, i) => {
-        return (
-          legendTitleSpace +
-          (legendLabelH + legendBottomSpace) * (i % legendStep) +
-          legendNumH +
-          legend2TitleTotalH +
-          15
-        );
-      })
-      .attr("r", (d) => d.label / 2)
-      .attr("fill", (d, i) => colors[i % colors.length])
-      .attr("fill-opacity", 0)
-      .attr("stroke", "black");
-
-    // 大小图例标签
-    legendEl
-      .append("g")
-      .selectAll(".legend-text")
-      .data(sizeLegend)
-      .enter()
-      .append("text")
-      .attr("class", "legend-text")
-      .text((d) => d.label)
-      .attr("dominant-baseline", "central")
-      .attr("fill", legend_text_color2)
-      .attr("font-size", legend_text_size2)
-      .attr("font-family", legend_text_font2)
-      .attr("x", 22)
-      .attr("y", (d, i) => {
-        return (
-          legendTitleSpace +
-          (legendLabelH + legendBottomSpace) * (i % legendStep) +
-          legendNumH +
-          legend2TitleTotalH +
-          15
-        );
-      });
-
-    // 获取两例整体宽高
-    let legendSumheight = d3
-      .select(".svg-legend")
-      .node()
-      .getBoundingClientRect();
-
-    // 画点
-    let group = svg
-      .append("g")
-      .attr("class", "circle-container")
-      .selectAll(".circle-group")
-      .data(data)
-      .enter()
-      .append("g")
-      .attr("class", (d, i) => `circle-group circle-group${i}`)
-      .attr("fill", (d, i) => colors[i % colors.length])
-      .attr("fill-opacity", 1);
-
-    let circleY = main_title ? titleTotalH : 0;
-
-    // 分组;
-    group
-      .selectAll("circle")
-      .data((d) => d.data)
-      .enter()
-      .append("circle")
-      .attr("r", (d, i) => {
-        return (
-          ((d.size - maxRadius) / (maxValue - minValue)) *
-            (maxRadius - minRadius) +
-          minRadius
-        );
-      })
-      .attr("cursor", "pointer")
-      .attr("cx", (d) => {
-        const x = tmpX(d.x) + xClassWidth / 2;
-        return x + left + yAxisAllWidth;
-      })
-      .attr("cy", (d) => {
-        const y = tmpY(d.y) + yClassWidth / 2;
-        return y + top + circleY;
-      })
-      .attr("stroke", "black")
-      .on("mouseover", (e) => {
-        d3.select("body")
-          .append("div")
-          .attr("class", "scatter-tooltip")
-          .html(
-            `
+    })
+    .attr("cursor", "pointer")
+    .attr("cx", (d) => {
+      const x = tmpX(d.x) + xClassWidth / 2;
+      return x + left + yAxisAllWidth;
+    })
+    .attr("cy", (d) => {
+      const y = tmpY(d.y) + yClassWidth / 2;
+      return y + top + circleY;
+    })
+    .attr("stroke", "black")
+    .on("mouseover", (e) => {
+      d3.select("body")
+        .append("div")
+        .attr("class", "scatter-tooltip")
+        .html(
+          `
               <div>
                 size: ${e.size}
               </div>
@@ -767,21 +761,20 @@ const BubbleScatter = (options = {}) => {
                 Y轴：${e.y}
               </div>
               `
-          )
-          .style("position", "fixed")
-          .style("left", `${d3.event.x + 15}px`)
-          .style("top", `${d3.event.y - 27}px`)
-          .style("padding", "8px 5px")
-          .style("border-radius", "4px")
-          .style("font-size", "12px")
-          .style("color", "#555")
-          .style("background", "rgba(255, 255,  255, .8)")
-          .style("border", `1px solid rgba(0, 0,  0, .5)`);
-      })
-      .on("mouseout", () => {
-        d3.select(".scatter-tooltip").remove();
-      });
-  }
+        )
+        .style("position", "fixed")
+        .style("left", `${d3.event.x + 15}px`)
+        .style("top", `${d3.event.y - 27}px`)
+        .style("padding", "8px 5px")
+        .style("border-radius", "4px")
+        .style("font-size", "12px")
+        .style("color", "#555")
+        .style("background", "rgba(255, 255,  255, .8)")
+        .style("border", `1px solid rgba(0, 0,  0, .5)`);
+    })
+    .on("mouseout", () => {
+      d3.select(".scatter-tooltip").remove();
+    });
 };
 
 export default BubbleScatter;
