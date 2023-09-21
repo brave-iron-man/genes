@@ -1,20 +1,20 @@
-import React, { Component } from "react";
-import HeaderNavBar from "@/components/common/HeaderNavBar";
-import LeftNavChart from "../components/common/LeftNavChart";
-import CloudFile from "../components/common/CloudFile";
-import Loginpopup from "../components/common/Loginpopup";
-import ChartRouter from "../routers/ChartRouter";
-import { methodsContext } from "./methodsContext";
-import { connect } from "react-redux";
-import { showPlotTool } from "@redux/actions";
-import { bindActionCreators } from "redux";
-import { storageFn } from "../utils/utils";
-import { HomeConsult } from "../components/common/plotCommon/PlotComponent";
-import { handleFetchGet } from "../request/request";
-import "../style/colpick.less";
-import "jquery-colpick";
-import "../style/backendContainer";
-import "../style/plotCommon";
+import React, { Component } from 'react';
+import HeaderNavBar from '@/components/common/HeaderNavBar';
+import LeftNavChart from '../components/common/LeftNavChart';
+import CloudFile from '../components/common/CloudFile';
+import Loginpopup from '../components/common/Loginpopup';
+import ChartRouter from '../routers/ChartRouter';
+import { methodsContext } from './methodsContext';
+import { connect } from 'react-redux';
+import { showPlotTool } from '@redux/actions';
+import { bindActionCreators } from 'redux';
+import { storageFn } from '../utils/utils';
+import { HomeConsult } from '../components/common/plotCommon/PlotComponent';
+import { handleFetchGet } from '../request/request';
+import '../style/colpick.less';
+import 'jquery-colpick';
+import '../style/backendContainer';
+import '../style/plotCommon';
 
 class ChartOverviewContainer extends Component {
   constructor(props) {
@@ -23,44 +23,44 @@ class ChartOverviewContainer extends Component {
       plotData: [],
       cloudState: false,
       visibleState: false,
-      plotImg: "",
+      plotImg: '',
       zoomIn: false,
-      fileType: "",
+      fileType: '',
       backTop: false,
-      floatState: false
+      floatState: false,
     };
   }
 
   componentDidMount() {
     this.getAllChart();
-    this.props.history.listen(route => {
+    this.props.history.listen((route) => {
       this.floatReload(route.pathname);
     });
     this.floatReload(location.pathname);
   }
 
-  floatReload = pathname => {
+  floatReload = (pathname) => {
     this.setState({
-      floatState: pathname === "/chart/ChartOverview" ? false : true
+      floatState: pathname === '/chart/ChartOverview' ? false : true,
     });
   };
 
   getAllChart = () => {
-    handleFetchGet("/plottool/plottool_overview").then(res => {
+    handleFetchGet('/plottool/plottool_overview').then((res) => {
       if (res.data.code == 2000) {
         this.setState({
-          plotData: res.data.plottools
+          plotData: res.data.plottools,
         });
 
         let data = [
           {
-            activity_name: "限时免费",
-            plot_en_name: "InterRDAPlot",
-            plot_name: "交互冗余分析",
-            tool_type: "降维分析",
-            yunbei: 0
+            activity_name: '限时免费',
+            plot_en_name: 'InterRDAPlot',
+            plot_name: '交互冗余分析',
+            tool_type: '降维分析',
+            yunbei: 0,
           },
-          ...res.data.plottools
+          ...res.data.plottools,
         ];
         this.props.showPlotToolAction(data);
       }
@@ -69,17 +69,17 @@ class ChartOverviewContainer extends Component {
 
   //显示隐藏云端文件
   cloudFn = (index, type) => {
-    if (!storageFn("token")) return;
+    if (!storageFn('token')) return;
     this.setState(() => ({
-      fileType: type ? type : "",
-      cloudState: index ? true : false
+      fileType: type ? type : '',
+      cloudState: index ? true : false,
     }));
   };
 
   // 显示隐藏弹出框
-  showPopupFn = index => {
+  showPopupFn = (index) => {
     this.setState({
-      visibleState: index ? true : false
+      visibleState: index ? true : false,
     });
   };
 
@@ -87,11 +87,11 @@ class ChartOverviewContainer extends Component {
   zoomInFn = (index, img) => {
     if (index === 1) {
       this.setState({
-        plotImg: img
+        plotImg: img,
       });
     } else {
       this.setState({
-        zoomIn: true
+        zoomIn: true,
       });
     }
   };
@@ -99,7 +99,7 @@ class ChartOverviewContainer extends Component {
   // 图片缩小
   zoomOut = () => {
     this.setState({
-      zoomIn: false
+      zoomIn: false,
     });
   };
 
@@ -111,15 +111,15 @@ class ChartOverviewContainer extends Component {
       plotData,
       cloudState,
       visibleState,
-      floatState
+      floatState,
     } = this.state;
     return (
       <div
-        style={{ background: "rgba(245, 245, 245, 1)" }}
+        style={{ background: 'rgba(245, 245, 245, 1)' }}
         className="chart-overview-wrap"
       >
         <HomeConsult
-          consultBox={{ right: 0, zIndex: 11, top: floatState ? "80%" : "70%" }}
+          consultBox={{ right: 0, zIndex: 11, top: floatState ? '80%' : '70%' }}
           qrcode={floatState}
           telphone={floatState}
         />
@@ -135,8 +135,8 @@ class ChartOverviewContainer extends Component {
               cloudFile: this.cloudFn,
               showPopup: this.showPopupFn,
               zoomInFn: this.zoomInFn,
-              path: fileType
-            }
+              path: fileType,
+            },
           }}
         >
           <ChartRouter />
@@ -147,7 +147,7 @@ class ChartOverviewContainer extends Component {
         {visibleState ? <Loginpopup showPopup={this.showPopupFn} /> : null}
         <div
           onClick={this.zoomOut}
-          className={`zoom-in${zoomIn ? " show" : " hide"}`}
+          className={`zoom-in${zoomIn ? ' show' : ' hide'}`}
         >
           <img src={plotImg} />
         </div>
@@ -156,15 +156,15 @@ class ChartOverviewContainer extends Component {
   }
 }
 
-const mapStateToProps = state => {
+const mapStateToProps = (state) => {
   return {
-    data: state.menuData.data || []
+    data: state.menuData.data || [],
   };
 };
 
-const mapDispatchToProps = dispatch => {
+const mapDispatchToProps = (dispatch) => {
   return {
-    showPlotToolAction: bindActionCreators(showPlotTool, dispatch)
+    showPlotToolAction: bindActionCreators(showPlotTool, dispatch),
   };
 };
 
