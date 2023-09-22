@@ -153,6 +153,7 @@ const BubbleScatter = (options = {}) => {
     y_text_font = "Arial",
     y_text_size = 12,
     y_text_rotate = 0,
+    y_text_style = "normal",
 
     legend_title = "",
     legend_title_color = "#000",
@@ -161,6 +162,7 @@ const BubbleScatter = (options = {}) => {
     legend_text_color = "#000",
     legend_text_font = "Arial",
     legend_text_size = 12,
+    legend_text_style = "normal",
     legend_size = 7,
     legend_title2 = "",
     legend_title_color2 = "#000",
@@ -361,7 +363,24 @@ const BubbleScatter = (options = {}) => {
       });
     });
   });
-  let sizeLegend = [{ label: 1 }, { label: 5 }, { label: 10 }, { label: 15 }];
+
+  // 按label排序
+  legendList2.sort((a, b) => a.label - b.label);
+
+  // 大小图例数组存放最小值、中间值、最大值
+  let sizeLegend = [];
+  sizeLegend.push(legendList2[0]);
+
+  // 计算中间值索引
+  let middleIndex = Math.floor(legendList2.length / 2);
+
+  sizeLegend.push({
+    label: legendList2[middleIndex].label,
+    width: legendList2[middleIndex].width,
+    height: legendList2[middleIndex].height
+  });
+
+  sizeLegend.push(legendList2[legendList2.length - 1]);
 
   const legendLabelSpace = 5;
   const legendBottomSpace = 8;
@@ -491,6 +510,7 @@ const BubbleScatter = (options = {}) => {
         .attr("fill", y_text_color)
         .attr("font-size", y_text_size)
         .attr("font-family", y_text_font)
+        .style("font-style", y_text_style)
         .attr("transform", `rotate(${y_text_rotate})`);
     });
 
@@ -624,6 +644,7 @@ const BubbleScatter = (options = {}) => {
     .attr("fill", legend_text_color)
     .attr("font-size", legend_text_size)
     .attr("font-family", legend_text_font)
+    .style("font-style", legend_text_style)
     .attr("x", (d, i) => {
       let tmpI = Math.floor(i / c);
       return (
@@ -668,14 +689,24 @@ const BubbleScatter = (options = {}) => {
     .append("circle")
     .attr("cx", 35)
     .attr("cy", (d, i) => {
+      let r =
+        ((d.label - maxRadius) / (maxValue - minValue)) *
+          (maxRadius - minRadius) +
+        minRadius;
       return (
         legendTitleSpace +
-        (legendLabelH + legendBottomSpace) * (i % legendStep) +
+        (legendLabelH + r / 2 + legendBottomSpace) * (i % legendStep) +
         legendTotalNum +
         25
       );
     })
-    .attr("r", (d) => d.label / 2)
+    .attr("r", (d, i) => {
+      return (
+        ((d.label - maxRadius) / (maxValue - minValue)) *
+          (maxRadius - minRadius) +
+        minRadius
+      );
+    })
     .attr("fill", (d, i) => colors[i % colors.length])
     .attr("fill-opacity", 0)
     .attr("stroke", "black");
@@ -688,16 +719,20 @@ const BubbleScatter = (options = {}) => {
     .enter()
     .append("text")
     .attr("class", "legend-text")
-    .text((d) => d.label)
+    .text((d) => Math.floor(d.label))
     .attr("dominant-baseline", "central")
     .attr("fill", legend_text_color2)
     .attr("font-size", legend_text_size2)
     .attr("font-family", legend_text_font2)
-    .attr("x", 22)
+    .attr("x", 32)
     .attr("y", (d, i) => {
+      let r =
+        ((d.label - maxRadius) / (maxValue - minValue)) *
+          (maxRadius - minRadius) +
+        minRadius;
       return (
         legendTitleSpace +
-        (legendLabelH + legendBottomSpace) * (i % legendStep) +
+        (legendLabelH + r / 2 + legendBottomSpace) * (i % legendStep) +
         legendTotalNum +
         25
       );

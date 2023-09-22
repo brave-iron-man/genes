@@ -109,7 +109,7 @@ const collapseChangeArr = [
 ];
 
 const classArr = ["phylum", "class", "order", "family", "genus", "species"];
-const YArr = ["class", "order", "family", "genus", "species", "otu"];
+let YArr = ["class", "order", "family", "genus", "species", "otu"];
 
 const othersArr = [
   { name: "是", value: true },
@@ -128,13 +128,17 @@ export default class InterAbundBubble extends Component {
     tab: 0,
     columns: [],
     dataSource: [],
+    columns2: [],
+    dataSource2: [],
 
     loading: false,
     project_id: "",
     submitState: 0,
     plot_file_path: "",
+    plot_file_path2: "",
     activeKey: [],
 
+    YclassArr: ["class", "order", "family", "genus", "species", "otu"],
     taxonomy_clade: "phylum",
     taxonomy: "family",
     abund_top: 10,
@@ -179,7 +183,8 @@ export default class InterAbundBubble extends Component {
       y_text_font: "Arial",
       y_title_color: "#333333",
       y_text_color: "#000000",
-      y_text_rotate: 0
+      y_text_rotate: 0,
+      y_text_style: "normal"
     },
 
     legendSet: {
@@ -190,6 +195,7 @@ export default class InterAbundBubble extends Component {
       legend_text_size: 12,
       legend_text_font: "Arial",
       legend_text_color: "#000000",
+      legend_text_style: "normal",
 
       legend_title2: "Relatlve abundance",
       legend_title_color2: "#000",
@@ -287,12 +293,12 @@ export default class InterAbundBubble extends Component {
       return;
     }
 
-    let index = classArr.findIndex((item) => item === taxonomy_clade);
-    let index2 = YArr.findIndex((item) => item === taxonomy);
-    if (index2 < index) {
-      message.warning("Y轴分类水平必须低于颜色分类水平！");
-      return;
-    }
+    // let index = classArr.findIndex((item) => item === taxonomy_clade);
+    // let index2 = YArr.findIndex((item) => item === taxonomy);
+    // if (index2 < index) {
+    //   message.warning("Y轴分类水平必须低于颜色分类水平！");
+    //   return;
+    // }
     if (abund_top < 1 || abund_top > 200) {
       message.warning("丰度topN物种取值范围是[1,200]！");
       return;
@@ -579,7 +585,26 @@ export default class InterAbundBubble extends Component {
 
   // 图表数据事件
   dataChange = (value, key) => {
+    let { YclassArr } = this.state;
+
+    if (key == "taxonomy_clade") {
+      if (value == "phylum") {
+        YclassArr = ["class", "order", "family", "genus", "species", "otu"];
+      } else if (value == "class") {
+        YclassArr = ["order", "family", "genus", "species", "otu"];
+      } else if (value == "order") {
+        YclassArr = ["family", "genus", "species", "otu"];
+      } else if (value == "family") {
+        YclassArr = ["genus", "species", "otu"];
+      } else if (value == "genus") {
+        YclassArr = ["species", "otu"];
+      } else if (value == "species") {
+        YclassArr = ["otu"];
+      }
+    }
+
     this.setState({
+      YclassArr,
       [key]: value,
       submitState: 0
     });
@@ -861,7 +886,8 @@ export default class InterAbundBubble extends Component {
       taxonomy,
       abund_top,
       show_others,
-      calculation
+      calculation,
+      YclassArr
     } = this.state;
 
     return (
@@ -957,8 +983,8 @@ export default class InterAbundBubble extends Component {
               />
               <SelectComponent
                 labelName="Y轴分类水平"
-                value={taxonomy}
-                selectArr={YArr}
+                value={YclassArr[0]}
+                selectArr={YclassArr}
                 selectChange={(name) => this.dataChange(name, "taxonomy")}
                 selectStyle={{
                   width: 210
@@ -1619,6 +1645,28 @@ export default class InterAbundBubble extends Component {
                     }}
                   />
                   <div className="subtitle-txt-style">标签样式</div>
+                  <RadioWordwrap
+                    value={yaxisParam.y_text_style}
+                    labelName="文字样式"
+                    radioArr={[
+                      { name: "正常", value: "normal" },
+                      { name: "倾斜", value: "italic" }
+                    ]}
+                    radioStyle={{
+                      paddingLeft: 5,
+                      marginTop: 15,
+                      marginBottom: 10
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 7,
+                      marginLeft: 5
+                    }}
+                    radioChange={(value) =>
+                      this.selectChange(value, "y_text_style", "yaxisParam")
+                    }
+                  />
                   <FontSizeComponent
                     labeltitle="字体"
                     sizeValue={yaxisParam.y_text_size}
@@ -1716,6 +1764,30 @@ export default class InterAbundBubble extends Component {
                   >
                     分组图例
                   </div>
+                  <RadioWordwrap
+                    value={legendSet.legend_text_style}
+                    labelName="文字样式"
+                    radioArr={[
+                      { name: "正常", value: "normal" },
+                      { name: "倾斜", value: "italic" }
+                    ]}
+                    radioStyle={{
+                      marginTop: 15,
+                      marginBottom: 10
+                    }}
+                    radioGroupSubStyle={{
+                      marginBottom: 10
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginRight: 15,
+                      marginLeft: 5
+                    }}
+                    radioChange={(value) =>
+                      this.selectChange(value, "legend_text_style", "legendSet")
+                    }
+                  />
                   <InputAddonComponent
                     labelName="标题"
                     inputValue={legendSet.legend_title}
