@@ -661,7 +661,7 @@ const BubbleScatter = (options = {}) => {
     .attr("font-family", legend_title_font2)
     .attr("font-size", legend_title_size2 + "px")
     .attr("dominant-baseline", "text-after-edge")
-    .attr("transform", `translate(0,${legendTotalNum})`);
+    .attr("transform", `translate(0,${legendTotalNum + 20})`);
 
   // 大小图例icon
   legendEl2
@@ -675,7 +675,8 @@ const BubbleScatter = (options = {}) => {
       return (
         legendTitleSpace +
         (legendLabelH + legendBottomSpace) * (i % legendStep) +
-        legendTotalNum
+        legendTotalNum +
+        25
       );
     })
     .attr("r", (d) => d.label / 2)
@@ -701,7 +702,8 @@ const BubbleScatter = (options = {}) => {
       return (
         legendTitleSpace +
         (legendLabelH + legendBottomSpace) * (i % legendStep) +
-        legendTotalNum
+        legendTotalNum +
+        25
       );
     });
 

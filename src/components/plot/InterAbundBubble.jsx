@@ -251,8 +251,8 @@ export default class InterAbundBubble extends Component {
             plots: data.plot_data.plots,
             columns: tableObj.columns,
             dataSource: tableObj.data,
-            columns: tableObj2.columns,
-            dataSource: tableObj2.data,
+            columns2: tableObj2.columns,
+            dataSource2: tableObj2.data,
             ...this.speciesFactor(data.plot_data.plots),
             plot_file_path: data.data_file.data_path,
             plot_file_path2: data.group_file.data_path
@@ -853,12 +853,12 @@ export default class InterAbundBubble extends Component {
   render() {
     const {
       tab,
-      data,
-      groupData,
+      dataSource,
+      dataSource2,
       updateState,
       submitState,
       columns,
-      groupColumns,
+      columns2,
       plot_file_path,
       plot_file_path2,
       activeKey,
@@ -934,10 +934,10 @@ export default class InterAbundBubble extends Component {
               args={this.props.args}
               submitImg={this.submitImg}
               callBackFile={this.callBackFile}
-              data={data}
-              data2={groupData}
+              data={dataSource}
+              data2={dataSource2}
               columns={columns}
-              columns2={groupColumns}
+              columns2={columns2}
               plot_file_path={plot_file_path}
               plot_file_path2={plot_file_path2}
             >
