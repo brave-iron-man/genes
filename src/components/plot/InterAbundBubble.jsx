@@ -536,32 +536,17 @@ export default class InterAbundBubble extends Component {
   };
 
   // 下载
-  downloadButton = (type, filename = "InterAbundBubble") => {
-    const { plot_data } = this.state;
-    if (!plot_data.plots.groups || !plot_data.plots.groups.length) return;
-    if (type === "result_zip") {
-      window.location.href = plot_data.result_zip;
-      return;
-    }
-    let svg = document.querySelector("#rda-svg-container");
-    let xml = new XMLSerializer().serializeToString(svg);
-
+  downloadButton = (value) => {
+    const svg = document.querySelector("#bubble-scatter svg");
+    const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,
-      prefix: filename,
-      type: type,
+      prefix: "InterAbundBubble",
+      type: value,
       size: [svg.clientWidth, svg.clientHeight]
-    })
-      .then((res) => {
-        if (res.data.errMsg === "ok") {
-          window.location.href = res.data.file_url;
-        } else {
-          message.error("下载失败！");
-        }
-      })
-      .catch(() => {
-        message.error("下载失败！");
-      });
+    }).then((res) => {
+      window.location.href = res.data.file_url;
+    });
   };
 
   // 右侧图表数据、图表调整
@@ -718,10 +703,22 @@ export default class InterAbundBubble extends Component {
     let state = this.state;
     state[key][name] = value;
 
-    this.setState(state, () => {
-      this.draw();
-      this.updateFn();
-    });
+    this.setState(state);
+
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => {
+      clearTimeout(this.timer);
+
+      this.setState(
+        {
+          update: false
+        },
+        () => {
+          this.draw();
+          this.updateFn();
+        }
+      );
+    }, 800);
   };
 
   // 窗口变化
@@ -985,6 +982,7 @@ export default class InterAbundBubble extends Component {
               <InputAddComponent
                 labelName="丰度topN物种"
                 addonBefore="top"
+                placeholder="取值范围1-200"
                 inputValue={abund_top}
                 inputStyle={{ width: 215 }}
                 labelNameStyle={{ marginLeft: 5, marginRight: 38 }}
