@@ -528,7 +528,51 @@ export default class InterAbundBubble extends Component {
     }
   };
   stateChange = () => {
+    let state = this.state;
+    state.chartParam.width = 100;
+    state.chartParam.height = 100;
+    state.chartParam.color_name = "NPG";
+    state.chartParam.isDisperse = true;
+    state.chartParam.grid_enabled = true;
+    state.chartParam.minRadius = 1;
+    state.chartParam.maxRadius = 10;
+    state.chartParam.topPadding = 0.2;
+    state.chartParam.leftPadding = 0.2;
+    (state.themeParam.main_title = ""),
+      (state.themeParam.main_title_color = "#333333"),
+      (state.themeParam.main_title_size = 12),
+      (state.themeParam.main_title_font = "Arial"),
+      (state.chartParam.x_title = ""),
+      (state.xaxisParam.x_title_font = "Arial"),
+      (state.xaxisParam.x_title_size = 12),
+      (state.xaxisParam.x_text_size = 12),
+      (state.xaxisParam.x_text_font = "Arial"),
+      (state.xaxisParam.x_title_color = "#333333"),
+      (state.xaxisParam.x_text_color = "#333333"),
+      (state.yaxisParam.y_title_font = "Arial"),
+      (state.yaxisParam.y_title_size = 12),
+      (state.yaxisParam.y_text_size = 12),
+      (state.yaxisParam.y_text_font = "Arial"),
+      (state.yaxisParam.y_title_color = "#333333"),
+      (state.yaxisParam.y_text_color = "#333333"),
+      (state.yaxisParam.y_text_rotate = 0),
+      (state.legendSet.legend_title = "Taxonomic clade"),
+      (state.legendSet.legend_title_font = "Arial"),
+      (state.legendSet.legend_title_size = 14),
+      (state.legendSet.legend_title_color = "#000000"),
+      (state.legendSet.legend_text_size = 12),
+      (state.legendSet.legend_text_font = "Arial"),
+      (state.legendSet.legend_text_color = "#000000"),
+      (state.legendSet.legend_title2 = "Relatlve abundance"),
+      (state.legendSet.legend_title_color2 = "#000"),
+      (state.legendSet.legend_title_size2 = 14),
+      (state.legendSet.legend_title_font2 = "Arial"),
+      (state.legendSet.legend_text_color2 = "#000"),
+      (state.legendSet.legend_text_font2 = "Arial"),
+      (state.legendSet.legend_text_size2 = 12),
+      (state.legendSet.legend_size2 = 7);
     this.setState({
+      ...state,
       updateState: 0,
       activeKey: []
     });

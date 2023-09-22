@@ -392,19 +392,15 @@ const BubbleScatter = (options = {}) => {
 
   const lMaxH = 2 * iconR > lableH ? 2 * iconR : lableH;
   const c = Math.floor(legendTotalNum / (lMaxH + lableSpace)); //每列可画几个
-  console.log(c);
-  console.log(legendList.length);
+
   const legendTotal =
     legendList.length > c
       ? Math.ceil(legendList.length / c) *
         (labelMaxW + lableSpace + iconR * 2 + cSpace - 30)
       : labelMaxW + lableSpace + iconR * 2 + cSpace - 30;
 
-  console.log(legendTotal);
-
   const legendTotalw =
     legendTotal - (legend2TitleTotalH - (lableH + lableSpace) * 4);
-  console.log(legendTotalw);
 
   const chartWidth =
     width - left - right - yAxisAllWidth - legendLeftSpace - legendTotalw + 30;
