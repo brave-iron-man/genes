@@ -108,15 +108,7 @@ const collapseChangeArr = [
   }
 ];
 
-const classArr = [
-  "phylum",
-  "class",
-  "order",
-  "family",
-  "genus",
-  "species",
-  "otu"
-];
+const classArr = ["phylum", "class", "order", "family", "genus", "species"];
 const YArr = ["class", "order", "family", "genus", "species", "otu"];
 
 const othersArr = [
