@@ -1498,6 +1498,7 @@ export default class InterRDA extends Component {
                   />
                   <CheckboxGroupList
                     labelName="显示因子"
+                    checkboxGroupTitle="全部因子"
                     checkedList={paramSet.factors}
                     checkedOptions={paramSet.factorsAll}
                     checkedChange={(value) =>
