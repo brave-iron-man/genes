@@ -293,12 +293,6 @@ export default class InterAbundBubble extends Component {
       return;
     }
 
-    // let index = classArr.findIndex((item) => item === taxonomy_clade);
-    // let index2 = YArr.findIndex((item) => item === taxonomy);
-    // if (index2 < index) {
-    //   message.warning("Y轴分类水平必须低于颜色分类水平！");
-    //   return;
-    // }
     if (abund_top < 1 || abund_top > 200) {
       message.warning("丰度topN物种取值范围是[1,200]！");
       return;
@@ -327,9 +321,7 @@ export default class InterAbundBubble extends Component {
           let obj = {};
           obj = {
             updateState: 2,
-            submitState: 1,
-            tab: 1
-            // project_id: data.project_id
+            submitState: 1
           };
           this.setState(obj);
         } else {
