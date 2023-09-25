@@ -1253,7 +1253,7 @@ export default class InterAbundBubble extends Component {
                   />
                   <RadioWordwrap
                     value={chartParam.isDisperse}
-                    labelName="是否显示前缀"
+                    labelName="显示分类前缀"
                     radioArr={othersArr}
                     radioStyle={{
                       paddingLeft: 5,
