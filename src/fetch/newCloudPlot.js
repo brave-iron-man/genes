@@ -272,6 +272,7 @@ export default {
   ManhattanPlot: "plottool/ManhattanPlot",
   HclustBarplot: "plottool/HclustBarplot",
   InterFlowerPlot: "plottool/InterFlowerPlot",
+  InterAbundBubble: "plottool/InterAbundBubble",
   GOEnrichFactor: "plottool/GOEnrichFactor",
   DiffExp: "plottool/DiffExp",
   StaticVolcano: "plottool/StaticVolcano",
@@ -282,5 +283,5 @@ export default {
   InterManhattanPlot: "plottool/InterManhattanPlot",
   InterRDA: "plottool/InterRDA",
   InterROCPlot: "plottool/InterROCPlot",
-  InterCloudRain: "plottool/InterCloudRain",
+  InterCloudRain: "plottool/InterCloudRain"
 };
