@@ -117,7 +117,7 @@ const BubbleScatter = (options = {}) => {
     data = {},
 
     colors = ["blue", "green", "red", "yellow"],
-    border_enabled = true,
+    border_enabled = false,
     grid_enabled = true,
     isDisperse = false,
     isPrefix = false,
@@ -366,21 +366,26 @@ const BubbleScatter = (options = {}) => {
 
   // 按label排序
   legendList2.sort((a, b) => a.label - b.label);
+  let sizeLegendArr = legendList2.filter((item) => {
+    return item.label !== 0;
+  });
 
   // 大小图例数组存放最小值、中间值、最大值
   let sizeLegend = [];
-  sizeLegend.push(legendList2[0]);
+  sizeLegend.push(sizeLegendArr[0]);
 
   // 计算中间值索引
-  let middleIndex = Math.floor(legendList2.length / 2);
+  let maxSize = Math.max(...sizeLegendArr.map((item) => item.label));
+  let minSize = Math.min(...sizeLegendArr.map((item) => item.label));
+  let middle = Math.floor((maxSize + minSize) / 2);
 
   sizeLegend.push({
-    label: legendList2[middleIndex].label,
-    width: legendList2[middleIndex].width,
-    height: legendList2[middleIndex].height
+    label: middle,
+    width: 40,
+    height: 14
   });
 
-  sizeLegend.push(legendList2[legendList2.length - 1]);
+  sizeLegend.push(sizeLegendArr[sizeLegendArr.length - 1]);
 
   const legendLabelSpace = 5;
   const legendBottomSpace = 8;
@@ -778,6 +783,9 @@ const BubbleScatter = (options = {}) => {
       return y + top + circleY;
     })
     .attr("stroke", "black")
+    .attr("visibility", (d) => {
+      return d.size === 0 ? "hidden" : "visible";
+    })
     .on("mouseover", (e) => {
       d3.select("body")
         .append("div")

@@ -149,8 +149,9 @@ export default class InterAbundBubble extends Component {
       width: 100,
       height: 100,
       color_name: "NPG",
-      isDisperse: true,
-      grid_enabled: true,
+      isDisperse: false,
+      grid_enabled: false,
+      border_enabled: false,
       maxRadius: 10,
       minRadius: 1,
       topPadding: 0.2,
@@ -1271,6 +1272,23 @@ export default class InterAbundBubble extends Component {
                     radioChange={(value) =>
                       this.selectChange(value, "isDisperse", "chartParam")
                     }
+                  />
+                  <SingleCheckbox
+                    labelName="是否显示边框"
+                    checkedName="显示"
+                    checked={chartParam.border_enabled}
+                    checkedChange={(e) =>
+                      this.commonChange(
+                        e.target.checked,
+                        "border_enabled",
+                        "chartParam"
+                      )
+                    }
+                    singleBoxStyle={{
+                      marginTop: 24,
+                      marginLeft: -5
+                    }}
+                    labelNameStyle={{ marginRight: 18, marginLeft: 5 }}
                   />
                   <SingleCheckbox
                     labelName="网格线"
