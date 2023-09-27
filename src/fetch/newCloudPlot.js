@@ -283,9 +283,5 @@ export default {
   InterManhattanPlot: "plottool/InterManhattanPlot",
   InterRDA: "plottool/InterRDA",
   InterROCPlot: "plottool/InterROCPlot",
-<<<<<<< HEAD
-  InterCloudRain: "plottool/InterCloudRain",
-=======
   InterCloudRain: "plottool/InterCloudRain"
->>>>>>> dev
 };
