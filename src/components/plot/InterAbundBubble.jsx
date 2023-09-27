@@ -20,7 +20,8 @@ import {
 } from "../common/plotCommon/PlotComponent";
 import {
   InputAddonComponent,
-  RadioWordwrap
+  RadioWordwrap,
+  MultiCheckboxComponent
 } from "../common/analysisCommon/FormComponent";
 import { cloudPlotMsgSuccess } from "../../utils/utils";
 import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
@@ -140,18 +141,28 @@ export default class InterAbundBubble extends Component {
 
     YclassArr: ["class", "order", "family", "genus", "species", "otu"],
     taxonomy_clade: "phylum",
-    taxonomy: "family",
+    taxonomy: "otu",
     abund_top: 10,
     show_others: false,
     calculation: "sample",
+    checkedArr: [
+      {
+        txt: "添加网络线",
+        checked: false
+      },
+      {
+        txt: "显示边框",
+        checked: false
+      }
+    ],
 
     chartParam: {
       width: 100,
       height: 100,
       color_name: "NPG",
       isDisperse: false,
-      grid_enabled: false,
-      border_enabled: false,
+      // grid_enabled: false,
+      // border_enabled: false,
       maxRadius: 10,
       minRadius: 1,
       topPadding: 0.2,
@@ -464,7 +475,8 @@ export default class InterAbundBubble extends Component {
       yaxisParam,
       legendSet,
       taxonomy,
-      taxonomy_clade
+      taxonomy_clade,
+      checkedArr
     } = this.state;
     let colors = [];
     chartParam.category_color.forEach((item) => {
@@ -480,7 +492,8 @@ export default class InterAbundBubble extends Component {
       ...yaxisParam,
       ...legendSet,
       taxonomy,
-      taxonomy_clade
+      taxonomy_clade,
+      checkedArr
     });
   };
 
@@ -827,6 +840,24 @@ export default class InterAbundBubble extends Component {
     });
   };
 
+  // 图表样式
+  checkboxChartChange = (value, index) => {
+    const { checkedArr } = this.state;
+    checkedArr[index].checked = value;
+
+    this.setState(
+      {
+        checkedArr,
+        grid_enabled: checkedArr[0].checked,
+        border_enabled: checkedArr[1].checked
+      },
+      () => {
+        this.draw();
+        this.updateFn();
+      }
+    );
+  };
+
   // 保存参数
   saveArg = () => {
     const {
@@ -880,7 +911,8 @@ export default class InterAbundBubble extends Component {
       abund_top,
       show_others,
       calculation,
-      YclassArr
+      YclassArr,
+      checkedArr
     } = this.state;
 
     return (
@@ -976,7 +1008,7 @@ export default class InterAbundBubble extends Component {
               />
               <SelectComponent
                 labelName="Y轴分类水平"
-                value={YclassArr[0]}
+                value={taxonomy}
                 selectArr={YclassArr}
                 selectChange={(name) => this.dataChange(name, "taxonomy")}
                 selectStyle={{
@@ -1252,57 +1284,28 @@ export default class InterAbundBubble extends Component {
                       marginTop: 3
                     }}
                   />
-                  <RadioWordwrap
-                    value={chartParam.isDisperse}
-                    labelName="显示分类前缀"
-                    radioArr={othersArr}
-                    radioStyle={{
-                      paddingLeft: 5,
-                      marginTop: 15,
-                      marginBottom: 10
-                    }}
-                    radioGroupSubStyle={{
-                      marginBottom: 10
-                    }}
-                    labelNameStyle={{
-                      display: "block",
-                      width: 86,
-                      marginRight: 15
-                    }}
-                    radioChange={(value) =>
-                      this.selectChange(value, "isDisperse", "chartParam")
-                    }
+                  <MultiCheckboxComponent
+                    labelName="图表样式"
+                    checkedArr={checkedArr}
+                    checkboxChartChange={this.checkboxChartChange}
+                    checkedContainer={{ marginTop: 20, marginLeft: 5 }}
+                    checkedStyle={{ marginLeft: 34 }}
+                    checkboxStyle={{ marginBottom: 8, marginRight: 5 }}
+                    labelNameStyle={{ marginRight: 15 }}
                   />
                   <SingleCheckbox
-                    labelName="是否显示边框"
+                    labelName="分类前缀"
                     checkedName="显示"
-                    checked={chartParam.border_enabled}
+                    checked={chartParam.isDisperse}
                     checkedChange={(e) =>
                       this.commonChange(
                         e.target.checked,
-                        "border_enabled",
+                        "isDisperse",
                         "chartParam"
                       )
                     }
                     singleBoxStyle={{
-                      marginTop: 24,
-                      marginLeft: -5
-                    }}
-                    labelNameStyle={{ marginRight: 18, marginLeft: 5 }}
-                  />
-                  <SingleCheckbox
-                    labelName="网格线"
-                    checkedName="显示"
-                    checked={chartParam.grid_enabled}
-                    checkedChange={(e) =>
-                      this.commonChange(
-                        e.target.checked,
-                        "grid_enabled",
-                        "chartParam"
-                      )
-                    }
-                    singleBoxStyle={{
-                      marginTop: 24,
+                      marginTop: 20,
                       marginLeft: -5
                     }}
                     labelNameStyle={{ marginRight: 18, marginLeft: 5 }}

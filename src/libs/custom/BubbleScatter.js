@@ -117,6 +117,7 @@ const BubbleScatter = (options = {}) => {
     data = {},
 
     colors = ["blue", "green", "red", "yellow"],
+    checkedArr = [],
     border_enabled = false,
     grid_enabled = true,
     isDisperse = false,
@@ -173,6 +174,7 @@ const BubbleScatter = (options = {}) => {
     legend_text_size2 = 12,
     legend_size2 = 7
   } = options;
+
 
   const box = document.querySelector(container);
   if (!box || !data || !data.length) return;
@@ -457,10 +459,10 @@ const BubbleScatter = (options = {}) => {
   //离散  X Y轴
   const xAxis2 = d3
     .axisBottom(tmpX)
-    .tickSizeOuter(border_enabled ? -chartHeight : 0);
+    .tickSizeOuter(checkedArr[1].checked ? -chartHeight : 0);
   const yAxis2 = d3
     .axisLeft(tmpY)
-    .tickSizeOuter(border_enabled ? -chartWidth : 0);
+    .tickSizeOuter(checkedArr[1].checked ? -chartWidth : 0);
   //  离散 创建X轴
   svg
     .append("g")
@@ -519,7 +521,7 @@ const BubbleScatter = (options = {}) => {
         .attr("transform", `rotate(${y_text_rotate})`);
     });
 
-  if (grid_enabled) {
+  if (checkedArr[0].checked) {
     // 网格线Y轴
     d3.selectAll(".svg-x-axis .tick")
       .append("line")
