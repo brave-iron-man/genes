@@ -7,7 +7,7 @@ import { Collapse, Icon, message } from "antd";
 import {
   handleFetchGet,
   handleFetchPut,
-  handleFetchPostJson,
+  handleFetchPostJson
 } from "../../request/request";
 import cloudApi from "../../fetch/newCloudPlot";
 
@@ -15,7 +15,7 @@ import { storageFn, columnsData, fontSizeStaticArr } from "../../utils/utils";
 import {
   discreteColors_first,
   discreateColorIconSpecies,
-  discreateColorSpecies,
+  discreateColorSpecies
 } from "../../utils/colorsSet";
 import { font_list } from "../../utils/commonData";
 import "./../../style/diffVenn.less";
@@ -30,12 +30,12 @@ import {
   CustomColorComponent,
   FontSizeComponent,
   discreteColorsCollection,
-  SelectComponent,
+  SelectComponent
 } from "../common/plotCommon/PlotComponent";
 import {
   InputAddonComponent,
   MultiCheckboxComponent,
-  SelectIconColumnStyle,
+  SelectIconColumnStyle
 } from "../common/analysisCommon/FormComponent";
 
 import { history } from "../../App";
@@ -45,35 +45,35 @@ VariwideLib(Highcharts);
 const chartColorArrs = [...discreteColors_first, ...discreateColorIconSpecies];
 const discreteColors = {
   ...discreteColorsCollection,
-  ...discreateColorSpecies,
+  ...discreateColorSpecies
 };
 
 const collapseChangeArr = [
   {
     type: "subtitleSet",
     id: "#chartSet-main-title-color",
-    classColor: "main_title_color",
+    classColor: "main_title_color"
   },
   {
     type: "XSet",
     id: "#chartSet-x-title-color",
-    classColor: "x_title_color",
+    classColor: "x_title_color"
   },
   {
     type: "XSet",
     id: "#chartSet-xset-color",
-    classColor: "x_text_color",
+    classColor: "x_text_color"
   },
   {
     type: "YSet",
     id: "#chartSet-y-title-color",
-    classColor: "y_title_color",
+    classColor: "y_title_color"
   },
   {
     type: "YSet",
     id: "#chartSet-yset-color",
-    classColor: "y_text_color",
-  },
+    classColor: "y_text_color"
+  }
 ];
 export default class VariWidthBarplot extends Component {
   state = {
@@ -94,12 +94,12 @@ export default class VariWidthBarplot extends Component {
     checkedArr: [
       {
         txt: "添加网络线",
-        checked: true,
+        checked: true
       },
       {
         txt: "显示数值",
-        checked: false,
-      },
+        checked: false
+      }
     ],
 
     main_title: "",
@@ -122,7 +122,7 @@ export default class VariWidthBarplot extends Component {
     y_text_size: 12,
     y_text_font: "Arial",
     y_title_color: "#333333",
-    y_text_color: "#000000",
+    y_text_color: "#000000"
   };
 
   componentDidMount() {
@@ -134,7 +134,7 @@ export default class VariWidthBarplot extends Component {
     } else if (storageState) {
       this.setState(
         {
-          ...JSON.parse(storageState),
+          ...JSON.parse(storageState)
         },
         () => {
           this.drawVariwide("storage");
@@ -163,7 +163,7 @@ export default class VariWidthBarplot extends Component {
               columns: tableObj.columns,
               dataSource: tableObj.data,
               plot_file_path: data.input.data_path,
-              barData: data.plot_data.barData,
+              barData: data.plot_data.barData
             };
           }
           obj.submitState = 0;
@@ -192,11 +192,11 @@ export default class VariWidthBarplot extends Component {
     }
     let params = this.saveArg();
     this.setState({
-      submitState: 2,
+      submitState: 2
     });
     handleFetchPostJson(cloudApi.VariWidthBarplot, {
       input: plot_file_path,
-      plot_param: params,
+      plot_param: params
     })
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -207,7 +207,7 @@ export default class VariWidthBarplot extends Component {
             barData: data.plot_data.bardata,
             submitState: 1,
             tab: 1,
-            project_id: data.project_id,
+            project_id: data.project_id
           };
           this.setState(obj);
         } else {
@@ -215,7 +215,7 @@ export default class VariWidthBarplot extends Component {
         }
         this.setState(
           {
-            loading: false,
+            loading: false
           },
           () => {
             if (data.code === 2000) {
@@ -228,7 +228,7 @@ export default class VariWidthBarplot extends Component {
       .catch((err) => {
         this.setState({
           submitState: 0,
-          loading: false,
+          loading: false
         });
       });
   };
@@ -239,7 +239,7 @@ export default class VariWidthBarplot extends Component {
     if (!project_id) return;
     handleFetchPut(cloudApi.VariWidthBarplot, {
       project_id: project_id,
-      plot_param: this.saveArg(),
+      plot_param: this.saveArg()
     })
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -269,7 +269,7 @@ export default class VariWidthBarplot extends Component {
               columns: tableObj.columns,
               dataSource: tableObj.data,
               plot_file_path: data.input.path,
-              barData: data.plot_data.bardata,
+              barData: data.plot_data.bardata
             },
             () => {
               this.storageSetItem();
@@ -316,12 +316,12 @@ export default class VariWidthBarplot extends Component {
       y_title_color,
       y_text_color,
 
-      barData,
+      barData
     } = this.state;
     if (!barData.length) return;
     Highcharts.chart("plot-variwide", {
       chart: {
-        type: chartType,
+        type: chartType
       },
       colors: discreteColors[chartColor],
       title: {
@@ -329,11 +329,11 @@ export default class VariWidthBarplot extends Component {
         style: {
           color: main_title_color,
           fontSize: main_title_size,
-          fontFamily: main_title_font,
-        },
+          fontFamily: main_title_font
+        }
       },
       tooltip: {
-        pointFormat: "<b>{point.y}</b><br>" + "<b>{point.z}</b><br>",
+        pointFormat: "<b>{point.y}</b><br>" + "<b>{point.z}</b><br>"
       },
       xAxis: {
         type: "category",
@@ -342,23 +342,23 @@ export default class VariWidthBarplot extends Component {
           style: {
             color: x_title_color,
             fontSize: x_title_size,
-            fontFamily: x_title_font,
-          },
+            fontFamily: x_title_font
+          }
         },
         labels: {
           rotation: Number(x_text_rotate),
           style: {
             color: x_text_color,
             fontSize: x_text_size,
-            fontFamily: x_text_font,
-          },
+            fontFamily: x_text_font
+          }
         },
         lineWidth: 1,
         gridLineColor: "#e6e6e6",
         gridLineWidth: add_grid ? 1 : 0,
         tickWidth: 1,
         lineColor: "#666",
-        tickColor: "#666",
+        tickColor: "#666"
       },
 
       yAxis: {
@@ -367,25 +367,25 @@ export default class VariWidthBarplot extends Component {
           style: {
             color: y_title_color,
             fontSize: y_title_size,
-            fontFamily: y_title_font,
-          },
+            fontFamily: y_title_font
+          }
         },
         labels: {
           style: {
             color: y_text_color,
             fontSize: y_text_size,
-            fontFamily: y_text_font,
-          },
+            fontFamily: y_text_font
+          }
         },
         lineWidth: 1,
         gridLineColor: "#e6e6e6",
         gridLineWidth: add_grid ? 1 : 0,
         tickWidth: 1,
         lineColor: "#666",
-        tickColor: "#666",
+        tickColor: "#666"
       },
       legend: {
-        enabled: false,
+        enabled: false
       },
 
       plotOptions: {
@@ -399,22 +399,22 @@ export default class VariWidthBarplot extends Component {
             style: {
               fontWeight: 0,
               fontSize: "10px",
-              color: "#000000",
-            },
-          },
+              color: "#000000"
+            }
+          }
         },
         series: {
-          colorByPoint: true,
-        },
+          colorByPoint: true
+        }
       },
       series: [
         {
-          data: barData,
-        },
+          data: barData
+        }
       ],
       credits: {
-        enabled: false,
-      },
+        enabled: false
+      }
     });
 
     if (!type) {
@@ -430,7 +430,7 @@ export default class VariWidthBarplot extends Component {
       source: xml,
       prefix: "VariWidthBarplot",
       type: value,
-      size: [svg.clientWidth, svg.clientHeight],
+      size: [svg.clientWidth, svg.clientHeight]
     }).then((res) => {
       window.location.href = res.data.file_url;
     });
@@ -439,7 +439,7 @@ export default class VariWidthBarplot extends Component {
   // 右侧图表数据、图表调整
   tabFn = (index) => {
     this.setState({
-      tab: index,
+      tab: index
     });
   };
 
@@ -452,7 +452,7 @@ export default class VariWidthBarplot extends Component {
         submitState: 0,
         dataSource: obj.data,
         columns: obj.columns,
-        plot_file_path: obj.file_save_path,
+        plot_file_path: obj.file_save_path
       });
     }
   };
@@ -460,7 +460,7 @@ export default class VariWidthBarplot extends Component {
   // 图表展开折叠
   collapseChange = (key) => {
     this.setState({
-      activeKey: key,
+      activeKey: key
     });
 
     collapseChangeArr.forEach((item) => {
@@ -486,14 +486,14 @@ export default class VariWidthBarplot extends Component {
 
         this.setState(
           {
-            [name]: "#" + hex,
+            [name]: "#" + hex
           },
           () => {
             this.drawVariwide();
           }
         );
         $(el).colpickHide();
-      },
+      }
     });
   };
 
@@ -509,7 +509,7 @@ export default class VariWidthBarplot extends Component {
       {
         checkedArr,
         add_grid: checkedArr[0].checked,
-        numberVisible: checkedArr[1].checked,
+        numberVisible: checkedArr[1].checked
       },
       () => {
         this.drawVariwide();
@@ -523,7 +523,7 @@ export default class VariWidthBarplot extends Component {
     }
     this.setState(
       {
-        [name]: value,
+        [name]: value
       },
       () => {
         this.drawVariwide();
@@ -535,7 +535,7 @@ export default class VariWidthBarplot extends Component {
   inputChange = (value, name) => {
     this.setState({
       [name]: value,
-      update: true,
+      update: true
     });
     clearTimeout(this.timer);
     this.timer = setTimeout(() => {
@@ -544,7 +544,7 @@ export default class VariWidthBarplot extends Component {
         this.drawVariwide();
       }
       this.setState({
-        update: false,
+        update: false
       });
     }, 1000);
   };
@@ -601,7 +601,7 @@ export default class VariWidthBarplot extends Component {
       y_text_size,
       y_text_font,
       y_title_color,
-      y_text_color,
+      y_text_color
     } = this.state;
     return (
       <div className="plot">
@@ -619,7 +619,7 @@ export default class VariWidthBarplot extends Component {
               style={{
                 position: "relative",
                 height: "calc(100% - 118px)",
-                margin: 30,
+                margin: 30
               }}
             ></div>
           </div>
@@ -656,7 +656,7 @@ export default class VariWidthBarplot extends Component {
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                   style={{
-                    paddingTop: 0,
+                    paddingTop: 0
                   }}
                 >
                   <SelectIconColumnStyle
@@ -669,14 +669,14 @@ export default class VariWidthBarplot extends Component {
                     selectBoxStyle={{
                       marginTop: 0,
                       paddingLeft: 5,
-                      marginBottom: 24,
+                      marginBottom: 24
                     }}
                     selectStyle={{
                       width: 210,
-                      marginLeft: 28,
+                      marginLeft: 28
                     }}
                     labelNameStyle={{
-                      marginRight: 15,
+                      marginRight: 15
                     }}
                   />
                   <MultiCheckboxComponent
@@ -701,7 +701,7 @@ export default class VariWidthBarplot extends Component {
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                   style={{
-                    paddingTop: 0,
+                    paddingTop: 0
                   }}
                 >
                   <div className="subtitle-txt-style">文本样式</div>
@@ -711,15 +711,15 @@ export default class VariWidthBarplot extends Component {
                     inputAddonStyle={{
                       paddingLeft: 15,
                       marginTop: 5,
-                      marginBottom: 24,
+                      marginBottom: 24
                     }}
                     inputStyle={{
                       width: 210,
-                      marginLeft: 5,
+                      marginLeft: 5
                     }}
                     labelNameStyle={{
                       display: "block",
-                      width: 86,
+                      width: 86
                     }}
                     placeholder="请输入标题"
                     onChange={(e) =>
@@ -739,7 +739,7 @@ export default class VariWidthBarplot extends Component {
                     }}
                     fontStyle={{
                       paddingLeft: 0,
-                      marginTop: 20,
+                      marginTop: 20
                     }}
                     labelNameOtherStyle={{
                       paddingLeft: 20,
@@ -747,16 +747,16 @@ export default class VariWidthBarplot extends Component {
                       display: "block",
                       width: 70,
                       marginRight: 20,
-                      marginLeft: -5,
+                      marginLeft: -5
                     }}
                     selectFontStyle={{
                       marginLeft: 20,
                       width: 135,
                       marginRight: 10,
-                      marginBottom: 0,
+                      marginBottom: 0
                     }}
                     selectSizeStyle={{
-                      width: 65,
+                      width: 65
                     }}
                   />
                   <CustomColorComponent
@@ -766,17 +766,17 @@ export default class VariWidthBarplot extends Component {
                     customColorStyle={{
                       marginTop: 20,
                       paddingLeft: 15,
-                      marginBottom: 5,
+                      marginBottom: 5
                     }}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 0,
+                      marginRight: 0
                     }}
                     customTemplatStyle={{
                       width: 210,
                       marginLeft: 6,
-                      background: "#fff",
+                      background: "#fff"
                     }}
                   />
                 </Panel>
@@ -789,7 +789,7 @@ export default class VariWidthBarplot extends Component {
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                   style={{
-                    paddingTop: 0,
+                    paddingTop: 0
                   }}
                 >
                   <div className="subtitle-txt-style">标题样式</div>
@@ -799,15 +799,15 @@ export default class VariWidthBarplot extends Component {
                     inputAddonStyle={{
                       paddingLeft: 10,
                       marginTop: 5,
-                      marginBottom: 24,
+                      marginBottom: 24
                     }}
                     inputStyle={{
                       width: 210,
-                      marginLeft: 5,
+                      marginLeft: 5
                     }}
                     labelNameStyle={{
                       display: "block",
-                      width: 86,
+                      width: 86
                     }}
                     placeholder="请输入标题"
                     onChange={(e) =>
@@ -828,7 +828,7 @@ export default class VariWidthBarplot extends Component {
                     }}
                     fontStyle={{
                       paddingLeft: 0,
-                      marginTop: 20,
+                      marginTop: 20
                     }}
                     labelNameOtherStyle={{
                       paddingLeft: 15,
@@ -836,16 +836,16 @@ export default class VariWidthBarplot extends Component {
                       display: "block",
                       width: 70,
                       marginRight: 15,
-                      marginLeft: -5,
+                      marginLeft: -5
                     }}
                     selectFontStyle={{
                       marginLeft: 20,
                       width: 135,
                       marginRight: 10,
-                      marginBottom: 0,
+                      marginBottom: 0
                     }}
                     selectSizeStyle={{
-                      width: 65,
+                      width: 65
                     }}
                   />
                   <CustomColorComponent
@@ -855,17 +855,17 @@ export default class VariWidthBarplot extends Component {
                     customColorStyle={{
                       marginTop: 20,
                       paddingLeft: 10,
-                      marginBottom: 25,
+                      marginBottom: 25
                     }}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 0,
+                      marginRight: 0
                     }}
                     customTemplatStyle={{
                       width: 210,
                       marginLeft: 6,
-                      background: "#fff",
+                      background: "#fff"
                     }}
                   />
                   <div className="subtitle-txt-style">标签样式</div>
@@ -882,7 +882,7 @@ export default class VariWidthBarplot extends Component {
                     }}
                     fontStyle={{
                       paddingLeft: 5,
-                      marginTop: 20,
+                      marginTop: 20
                     }}
                     labelNameOtherStyle={{
                       paddingLeft: 10,
@@ -890,16 +890,16 @@ export default class VariWidthBarplot extends Component {
                       display: "block",
                       width: 70,
                       marginRight: 10,
-                      marginLeft: -5,
+                      marginLeft: -5
                     }}
                     selectFontStyle={{
                       marginLeft: 20,
                       width: 135,
                       marginRight: 10,
-                      marginBottom: 0,
+                      marginBottom: 0
                     }}
                     selectSizeStyle={{
-                      width: 65,
+                      width: 65
                     }}
                   />
                   <CustomColorComponent
@@ -909,17 +909,17 @@ export default class VariWidthBarplot extends Component {
                     customColorStyle={{
                       marginTop: 20,
                       paddingLeft: 10,
-                      marginBottom: 5,
+                      marginBottom: 5
                     }}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 0,
+                      marginRight: 0
                     }}
                     customTemplatStyle={{
                       width: 210,
                       marginLeft: 6,
-                      background: "#fff",
+                      background: "#fff"
                     }}
                   />
                   <SelectComponent
@@ -931,14 +931,14 @@ export default class VariWidthBarplot extends Component {
                     }
                     selectStyle={{
                       marginLeft: 32,
-                      width: 210,
+                      width: 210
                     }}
                     selectBox={{
                       paddingLeft: 10,
-                      marginTop: 20,
+                      marginTop: 20
                     }}
                     labelNameStyle={{
-                      marginRight: 30,
+                      marginRight: 30
                     }}
                   />
                 </Panel>
@@ -951,7 +951,7 @@ export default class VariWidthBarplot extends Component {
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                   style={{
-                    paddingTop: 0,
+                    paddingTop: 0
                   }}
                 >
                   <div className="subtitle-txt-style">标题样式</div>
@@ -961,15 +961,15 @@ export default class VariWidthBarplot extends Component {
                     inputAddonStyle={{
                       paddingLeft: 10,
                       marginTop: 5,
-                      marginBottom: 24,
+                      marginBottom: 24
                     }}
                     inputStyle={{
                       width: 210,
-                      marginLeft: 5,
+                      marginLeft: 5
                     }}
                     labelNameStyle={{
                       display: "block",
-                      width: 86,
+                      width: 86
                     }}
                     placeholder="请输入标题"
                     onChange={(e) =>
@@ -990,7 +990,7 @@ export default class VariWidthBarplot extends Component {
                     }}
                     fontStyle={{
                       paddingLeft: 0,
-                      marginTop: 20,
+                      marginTop: 20
                     }}
                     labelNameOtherStyle={{
                       paddingLeft: 15,
@@ -998,16 +998,16 @@ export default class VariWidthBarplot extends Component {
                       display: "block",
                       width: 70,
                       marginRight: 15,
-                      marginLeft: -5,
+                      marginLeft: -5
                     }}
                     selectFontStyle={{
                       marginLeft: 20,
                       width: 135,
                       marginRight: 10,
-                      marginBottom: 0,
+                      marginBottom: 0
                     }}
                     selectSizeStyle={{
-                      width: 65,
+                      width: 65
                     }}
                   />
                   <CustomColorComponent
@@ -1017,17 +1017,17 @@ export default class VariWidthBarplot extends Component {
                     customColorStyle={{
                       marginTop: 20,
                       paddingLeft: 10,
-                      marginBottom: 25,
+                      marginBottom: 25
                     }}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 0,
+                      marginRight: 0
                     }}
                     customTemplatStyle={{
                       width: 210,
                       marginLeft: 6,
-                      background: "#fff",
+                      background: "#fff"
                     }}
                   />
                   <div className="subtitle-txt-style">标签样式</div>
@@ -1044,7 +1044,7 @@ export default class VariWidthBarplot extends Component {
                     }}
                     fontStyle={{
                       paddingLeft: 5,
-                      marginTop: 20,
+                      marginTop: 20
                     }}
                     labelNameOtherStyle={{
                       paddingLeft: 10,
@@ -1052,16 +1052,16 @@ export default class VariWidthBarplot extends Component {
                       display: "block",
                       width: 70,
                       marginRight: 10,
-                      marginLeft: -5,
+                      marginLeft: -5
                     }}
                     selectFontStyle={{
                       marginLeft: 20,
                       width: 135,
                       marginRight: 10,
-                      marginBottom: 0,
+                      marginBottom: 0
                     }}
                     selectSizeStyle={{
-                      width: 65,
+                      width: 65
                     }}
                   />
                   <CustomColorComponent
@@ -1071,17 +1071,17 @@ export default class VariWidthBarplot extends Component {
                     customColorStyle={{
                       marginTop: 20,
                       paddingLeft: 10,
-                      marginBottom: 5,
+                      marginBottom: 5
                     }}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 0,
+                      marginRight: 0
                     }}
                     customTemplatStyle={{
                       width: 210,
                       marginLeft: 6,
-                      background: "#fff",
+                      background: "#fff"
                     }}
                   />
                 </Panel>

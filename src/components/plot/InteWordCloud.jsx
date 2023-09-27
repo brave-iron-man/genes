@@ -117,12 +117,12 @@ class WordCloud extends Component {
     }
   }
 
-  previewData = project_id => {
+  previewData = (project_id) => {
     let { chartParam } = this.state;
     let param = {
       chartParam: chartParam
     };
-    handleFetchGet(`${cloudApi.InteWordCloud}/${project_id}`).then(res => {
+    handleFetchGet(`${cloudApi.InteWordCloud}/${project_id}`).then((res) => {
       if (res.data.code === 2000) {
         let param_data = res.data.param_data,
           chartData = res.data.plot_data.plot_data || "",
@@ -180,7 +180,7 @@ class WordCloud extends Component {
   }
 
   sampleFn = () => {
-    handleFetchGet(cloudApi.InteWordCloud).then(res => {
+    handleFetchGet(cloudApi.InteWordCloud).then((res) => {
       if (res.data.code === 2000) {
         const data = res.data;
         this.setState(
@@ -198,7 +198,7 @@ class WordCloud extends Component {
     });
   };
 
-  tabFn = index => {
+  tabFn = (index) => {
     this.setState({
       tab: index
     });
@@ -219,6 +219,7 @@ class WordCloud extends Component {
   createChart = () => {
     const { chartParam, chartData } = this.state;
 
+    console.log(am4plugins_wordCloud);
     am4core.useTheme(colorsName[chartParam.color_name]);
     let chart = am4core.create("chartdiv", am4plugins_wordCloud.WordCloud);
     let series = chart.series.push(new am4plugins_wordCloud.WordCloudSeries());
@@ -237,7 +238,7 @@ class WordCloud extends Component {
     series.angles = [0, -90];
     series.fontWeight = "700";
     let eles = document.querySelectorAll("[aria-labelledby$=-title]");
-    eles.forEach(ele => {
+    eles.forEach((ele) => {
       ele.style.visibility = "hidden";
     });
   };
@@ -247,7 +248,7 @@ class WordCloud extends Component {
       submitState: 2
     });
     handleFetchPostJson(cloudApi.InteWordCloud, this.paramsFn(true)).then(
-      res => {
+      (res) => {
         if (res.data.code === 2000) {
           this.setState(
             {
@@ -272,7 +273,7 @@ class WordCloud extends Component {
     );
   };
 
-  paramsFn = submit => {
+  paramsFn = (submit) => {
     const params = {};
     const { chartParam, plot_file_path, project_id } = this.state;
     params.plot_param = Object.assign({}, chartParam);
@@ -301,7 +302,7 @@ class WordCloud extends Component {
   };
 
   updateFn = debounceOther(() => {
-    handleFetchPut(cloudApi.InteWordCloud, this.paramsFn(false)).then(res => {
+    handleFetchPut(cloudApi.InteWordCloud, this.paramsFn(false)).then((res) => {
       if (res.data.code === 2000) {
         this.setState(
           {
@@ -319,7 +320,7 @@ class WordCloud extends Component {
     });
   });
 
-  downloadButton = value => {
+  downloadButton = (value) => {
     const { width, height } = this.state;
     const svg = document.querySelector("#chartdiv").querySelector("svg");
     const xml = new XMLSerializer().serializeToString(svg);
@@ -328,7 +329,7 @@ class WordCloud extends Component {
       prefix: "交互词云图",
       type: value,
       size: [width, height]
-    }).then(res => {
+    }).then((res) => {
       window.location.href = res.data.file_url;
     });
   };
@@ -345,7 +346,7 @@ class WordCloud extends Component {
     }
   };
 
-  collapseChange = value => {
+  collapseChange = (value) => {
     this.setState({
       activeKey: value
     });
@@ -441,7 +442,7 @@ class WordCloud extends Component {
                         <Input
                           addonBefore="TOP"
                           value={chartParam.word_number}
-                          onChange={e =>
+                          onChange={(e) =>
                             this.formValueChange(
                               e.target.value,
                               "word_number",
