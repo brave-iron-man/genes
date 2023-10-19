@@ -16,7 +16,8 @@ export const direct_obj = {
   SC: { url: "/scbrowser" },
   MG: { url: "/metagenomeProcess/overview", type: "metagenome" },
   MI: { url: "/untargetedProcess/overview", type: "untargeted" },
-  MT: { url: "/metagenomeProcess/overview", type: "macrotrans" }
+  MT: { url: "/metagenomeProcess/overview", type: "macrotrans" },
+  MR: { url: "/metagenomeProcess/overview", type: "metagene" }
 };
 
 export const toDirect = (id, callBack) => {
