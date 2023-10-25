@@ -16,7 +16,8 @@ export const direct_obj = {
   SC: { url: "/scbrowser" },
   MG: { url: "/metagenomeProcess/overview", type: "metagenome" },
   MI: { url: "/untargetedProcess/overview", type: "untargeted" },
-  MT: { url: "/metagenomeProcess/overview", type: "macrotrans" }
+  MT: { url: "/metagenomeProcess/overview", type: "macrotrans" },
+  MR: { url: "/metagenomeProcess/overview", type: "metagene" }
 };
 
 export const toDirect = (id, callBack) => {
@@ -61,7 +62,7 @@ export const toDirect = (id, callBack) => {
                 `/microbiomeProcess/overview?project_id=${project_id}&type=microbiome`,
                 "_blank"
               );
-            }, 15000);
+            }, 20000);
           }
         } else {
           if (res.data.payload.data.get_demo) {
@@ -85,7 +86,7 @@ export const toDirect = (id, callBack) => {
                 }`,
                 "_blank"
               );
-            }, 15000);
+            }, 20000);
           }
         }
       } else {

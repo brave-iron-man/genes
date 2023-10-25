@@ -8,7 +8,8 @@ const analysisArr = [
   "macrotrans",
   "microbial",
   "functional",
-  "longReadSequencing"
+  "longReadSequencing",
+  "metagene"
 ];
 
 const backgroundUrl = [
@@ -21,7 +22,8 @@ const backgroundUrl = [
   "bg_macrotrans",
   "bg_microbial",
   "bg_functional",
-  "bg_longReadSequencing"
+  "bg_longReadSequencing",
+  "bg_metagene"
 ];
 
 export { analysisArr, backgroundUrl };

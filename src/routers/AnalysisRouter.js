@@ -35,6 +35,9 @@ const AsyncFunctional = asyncAnalysisComponent(() =>
 const AsyncLongReadSequencing = asyncAnalysisComponent(() =>
   import("../components/analysis/AnalysisPage")
 );
+const AsyncMetagene = asyncAnalysisComponent(() =>
+  import("../components/analysis/AnalysisPage")
+);
 
 class AnalysisRouter extends React.Component {
   render() {
@@ -71,6 +74,7 @@ class AnalysisRouter extends React.Component {
           exact
           component={AsyncLongReadSequencing}
         />
+        <Route path="/analysis/metagene" exact component={AsyncMetagene} />
       </Switch>
     );
   }

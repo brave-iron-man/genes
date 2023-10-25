@@ -381,7 +381,8 @@ export const tip_obj = {
   MG: "metagenome",
   MT: "macrotrans",
   MI: "untargeted",
-  microbiome: "microbiome"
+  microbiome: "microbiome",
+  MR: "metagene"
 };
 
 class AnalyseProject extends Component {
