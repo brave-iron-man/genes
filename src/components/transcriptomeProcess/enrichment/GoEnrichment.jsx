@@ -751,21 +751,6 @@ class GoEnrichment extends Component {
       point_data.push(obj);
     });
 
-    let legendArray = [];
-    point_data.sort((a, b) => a.number - b.number);
-
-    const maxNumber = point_data[point_data.length - 1].number;
-    const minNumber = point_data[0].number;
-    const middleNumber = point_data[Math.floor(point_data.length / 2)].number;
-    let minItem = point_data.find((item) => item.number === minNumber);
-    let middleItem = point_data.find((item) => item.number === middleNumber);
-    let maxItem = point_data.find((item) => item.number === maxNumber);
-    legendArray = [minItem, middleItem, maxItem];
-
-    legendArray.forEach((item) => {
-      item.number = item.number.toFixed(2);
-    });
-
     const xAxis = d3
       .axisBottom(xScale)
       .ticks(6)
@@ -1007,7 +992,7 @@ class GoEnrichment extends Component {
 
     number_container
       .selectAll(".circle-legend-details")
-      .data(legendArray)
+      .data(number_tip)
       .enter()
       .append("circle")
       .attr("cx", (d) => {
@@ -1025,14 +1010,13 @@ class GoEnrichment extends Component {
         }
       })
       .attr("r", (d, i) => {
-        // if (i == 0) {
-        //   return point_size / 3;
-        // } else if (i == 1) {
-        //   return point_size * (2 / 3);
-        // } else {
-        //   return point_size;
-        // }
-        return d.number;
+        if (i == 0) {
+          return point_size / 3;
+        } else if (i == 1) {
+          return point_size * (2 / 3);
+        } else {
+          return point_size;
+        }
       })
       .attr("fill", "#000000");
 
@@ -1041,16 +1025,16 @@ class GoEnrichment extends Component {
       .attr("class", "number-container")
       .attr("transform", `translate(18,205)`)
       .selectAll(".circle-legend-details")
-      .data(legendArray)
+      .data(number_tip)
       .enter()
       .append("text")
       .text((d, i) => {
         if (i == 0) {
-          return legendArray[0].number;
+          return number_tip[0];
         } else if (i == 1) {
-          return legendArray[1].number;
+          return number_tip[1];
         } else {
-          return legendArray[2].number;
+          return number_tip[2];
         }
       })
       .attr("x", (d) => {
