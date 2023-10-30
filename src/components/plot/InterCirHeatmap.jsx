@@ -192,7 +192,7 @@ export default class InterCirHeatmap extends Component {
       category_color: [],
       heatmap_border: '#fff',
       heatmap_radius: 100,
-      heatmap_gap: 60,
+      heatmap_gap: 45,
       heatmap_direction: true,
       tree_enabled: true,
       tree_color: '#555',

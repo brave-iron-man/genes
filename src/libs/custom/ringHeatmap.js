@@ -9,7 +9,7 @@ const ringHeatmap = (options = {}) => {
     heatmap_color = ['red', 'white', 'blue'],
     heatmap_border = '#fff',
     heatmap_radius = 150,
-    heatmap_gap = 60,
+    heatmap_gap = 45,
     heatmap_direction = true,
     tree_enabled = true,
     tree_color = '#000',
@@ -129,7 +129,7 @@ const ringHeatmap = (options = {}) => {
     fontFamily: main_title_font,
     fontSize: main_title_size,
   }).height;
-  const titleSpace = 20;
+  const titleSpace = 15;
   const titleTotalH = titleH ? titleH + titleSpace : 0;
 
   // 列标签
@@ -603,25 +603,34 @@ const ringHeatmap = (options = {}) => {
       .attr('width', legendRectW)
       .attr('height', legendRectH)
       .attr('y', legendTitleSpace)
-      // .attr('y', legendTitleH ? legendTitleH : 0)
       .attr('fill', `url(#svg-legend-linear)`);
 
     // 图例刻度
     legend
       .append('g')
-      .attr(
-        'transform',
-        `translate(${legendRectW}, ${legendTitleSpace})`
-        // `translate(${legendRectW}, ${legendTitleH ? legendTitleH : 0})`
-      )
+      .attr('transform', `translate(${legendRectW}, ${legendTitleSpace})`)
       .selectAll('line')
       .data(legendLabelList)
       .enter()
       .append('line')
       .attr('x1', 0)
-      .attr('y1', (d, i) => (legendRectH / 2) * i)
+      .attr('y1', (d, i) => {
+        const y = i
+          ? (legendRectH / 2) * i +
+            (i === legendLabelList.length - 1 ? -0.5 : 1)
+          : 0.5;
+        return y;
+        // return  (legendRectH / 2) * i;
+      })
       .attr('x2', legendRectTick)
-      .attr('y2', (d, i) => (legendRectH / 2) * i)
+      .attr('y2', (d, i) => {
+        const y = i
+          ? (legendRectH / 2) * i +
+            (i === legendLabelList.length - 1 ? -0.5 : 1)
+          : 0.5;
+        return y;
+        // return  (legendRectH / 2) * i;
+      })
       .attr('stroke', '#000');
 
     // 图例标签
@@ -629,10 +638,9 @@ const ringHeatmap = (options = {}) => {
       .append('g')
       .attr(
         'transform',
-        `translate(${legendRectW + legendRectTick + legendLabelSpace}, ${
-          legendTitleSpace
-          // legendTitleH ? legendTitleH : 0
-        })`
+        `translate(${
+          legendRectW + legendRectTick + legendLabelSpace
+        }, ${legendTitleSpace})`
       )
       .selectAll('text')
       .data(legendLabelList)
