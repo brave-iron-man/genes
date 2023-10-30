@@ -558,7 +558,6 @@ export default class InterCirHeatmap extends Component {
   chartSetChange = (value, key, name) => {
     let state = this.state;
     if (key === 'color_name') {
-      state.chartSet.category_color = [];
       let colors = heatMapGradientColors[value];
       state.chartSet.category_color.forEach((item, index) => {
         item.color = colors[index % colors.length];

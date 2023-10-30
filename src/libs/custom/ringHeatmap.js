@@ -303,6 +303,12 @@ const ringHeatmap = (options = {}) => {
     .domain(legendLabelList)
     .range(heatmap_color);
 
+  // 图例坐标轴
+  const legendNoniusAxis = d3
+    .scaleLinear()
+    .domain([legendLabelList[0], legendLabelList[legendLabelList.length - 1]])
+    .range([0, legendRectH]);
+
   const clusterSize = 360 - gapAngle;
   const cluster = d3
     .cluster()
@@ -421,9 +427,18 @@ const ringHeatmap = (options = {}) => {
       d3.select('.heatmap-tooltip-column').text(`colName: ${d.colName}`);
       d3.select('.heatmap-tooltip-row').text(`rowName: ${d.rowName}`);
       d3.select('.heatmap-tooltip-value').text(`colName: ${d.value}`);
+      d3.select('.svg-legend-nonius')
+        .attr('visibility', 'visible')
+        .attr(
+          'transform',
+          `translate(${-legendNoniusW}, ${
+            legendNoniusH / 2 + legendNoniusAxis(d.value)
+          })`
+        );
     })
     .on('mouseout', function (d) {
       d3.select('.ring-heatmap-tooltip').style('display', 'none');
+      d3.select('.svg-legend-nonius').attr('visibility', 'hidden');
     });
 
   // 列标签
@@ -617,6 +632,15 @@ const ringHeatmap = (options = {}) => {
       .attr('fill', legend_text_color)
       .attr('font-family', legend_text_font)
       .attr('font-size', legend_text_size + 'px');
+
+    // 图例游标
+    legend
+      .append('path')
+      .attr('fill', 'blue')
+      .attr('visibility', 'hidden')
+      .attr('class', 'svg-legend-nonius')
+      .attr('d', 'M0  0 L5 0 L10 5 L5 10 L 0 10 Z')
+      .attr('transform', `translate(${-legendNoniusW}, ${legendNoniusH / 2})`);
   }
 
   // 聚类树
