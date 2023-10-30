@@ -5,7 +5,6 @@ import { bindActionCreators } from "redux";
 import { IconFont } from "../IconFontComponent";
 import { modifyModal } from "@redux/actions";
 import ListenTaskComponet from "../../common/ListenTaskComponent";
-import { history } from "../../../App";
 import "../../../style/headerComponent";
 import store from "@/redux/store";
 
@@ -16,9 +15,6 @@ class HeaderComponent extends React.Component {
       `/report/MdReport?project_id=${
         store.getState().paramData.param_data &&
         store.getState().paramData.param_data.project_id
-      }&type=${
-        store.getState().paramData.param_data &&
-        store.getState().paramData.param_data.type
       }`,
       "_blank"
     );
