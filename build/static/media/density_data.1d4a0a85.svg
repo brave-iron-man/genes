@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="335px" height="387px" viewBox="0 0 335 387" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>density_data</title>
+    <g id="页面-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="密度示例数据" transform="translate(-812.000000, -370.000000)">
+            <g id="density_data" transform="translate(660.000000, 285.000000)">
+                <g transform="translate(153.000000, 85.000000)">
+                    <g id="编组-4">
+                        <g id="分组" transform="translate(0.000000, 44.000000)">
+                            <g id="表格">
+                                <rect id="矩形" fill="#F1F2F3" x="0" y="195" width="171" height="50"></rect>
+                                <rect id="矩形" fill="#F1F2F3" x="0" y="293" width="171" height="49"></rect>
+                                <line x1="0.25" y1="244.75" x2="171.25" y2="245.25" id="直线备份" stroke="#DFDFDF" stroke-linecap="square"></line>
+                                <line x1="0.25" y1="341.75" x2="171.25" y2="342.25" id="直线备份-3" stroke="#DFDFDF" stroke-linecap="square"></line>
+                                <line x1="0.25" y1="292.75" x2="171.25" y2="293.25" id="直线备份-2" stroke="#DFDFDF" stroke-linecap="square"></line>
+                                <rect id="矩形" fill="#F1F2F3" x="0" y="98" width="171" height="48"></rect>
+                                <line x1="0.25" y1="97.75" x2="171.25" y2="98.25" id="直线备份" stroke="#DFDFDF" stroke-linecap="square"></line>
+                                <line x1="0.25" y1="194.75" x2="171.25" y2="195.25" id="直线备份-3" stroke="#DFDFDF" stroke-linecap="square"></line>
+                                <line x1="0.248359181" y1="145.75" x2="171.25" y2="146.25" id="直线备份-2" stroke="#DFDFDF" stroke-linecap="square"></line>
+                                <line x1="0.25" y1="48.75" x2="171.25" y2="48.5" id="直线" stroke="#B7C0C6" stroke-linecap="square"></line>
+                                <line x1="82.6489057" y1="0" x2="82.6489057" y2="341" id="路径" stroke="#DFDFDF"></line>
+                                <line x1="171.25" y1="0" x2="171.25" y2="341" id="路径备份" stroke="#DFDFDF"></line>
+                                <rect id="矩形" stroke="#DFDFDF" x="0.25" y="0" width="171" height="342"></rect>
+                            </g>
+                            <g id="编组-18" transform="translate(104.735870, 15.000000)" fill="#000000" fill-opacity="0.6" font-size="14">
+                                <text id="10" font-family="Helvetica" font-weight="normal">
+                                    <tspan x="14" y="211">10</tspan>
+                                </text>
+                                <text id="7" font-family="Helvetica" font-weight="normal">
+                                    <tspan x="18" y="260">7</tspan>
+                                </text>
+                                <text id="25" font-family="Helvetica" font-weight="normal">
+                                    <tspan x="14" y="308">25</tspan>
+                                </text>
+                                <text id="26" font-family="Helvetica" font-weight="normal">
+                                    <tspan x="14" y="64">26</tspan>
+                                </text>
+                                <text id="24" font-family="Helvetica" font-weight="normal">
+                                    <tspan x="14" y="112">24</tspan>
+                                </text>
+                                <text id="25" font-family="Helvetica" font-weight="normal">
+                                    <tspan x="14" y="161">25</tspan>
+                                </text>
+                                <text id="Values" font-family="Helvetica-Bold, Helvetica" font-weight="bold">
+                                    <tspan x="0" y="14">Values</tspan>
+                                </text>
+                            </g>
+                            <g id="组" transform="translate(20.000000, 15.000000)" fill="#000000" fill-opacity="0.6" font-size="14">
+                                <text id="B" font-family="Helvetica" font-weight="normal">
+                                    <tspan x="16.6621094" y="211">B</tspan>
+                                </text>
+                                <text id="B" font-family="Helvetica" font-weight="normal">
+                                    <tspan x="16.6621094" y="309">B</tspan>
+                                </text>
+                                <text id="B" font-family="Helvetica" font-weight="normal">
+                                    <tspan x="16.6621094" y="261">B</tspan>
+                                </text>
+                                <text id="A" font-family="Helvetica" font-weight="normal">
+                                    <tspan x="16.6621094" y="64">A</tspan>
+                                </text>
+                                <text id="A" font-family="Helvetica" font-weight="normal">
+                                    <tspan x="16.6621094" y="161">A</tspan>
+                                </text>
+                                <text id="A" font-family="Helvetica" font-weight="normal">
+                                    <tspan x="16.6621094" y="114">A</tspan>
+                                </text>
+                                <text id="Group" font-family="Helvetica-Bold, Helvetica" font-weight="bold">
+                                    <tspan x="0.0068359375" y="14">Group</tspan>
+                                </text>
+                            </g>
+                        </g>
+                        <text id="示例1：分组+一列数值" font-family="PingFang-SC-Medium, PingFang SC" font-size="16" font-weight="400" fill="#000000" fill-opacity="0.6">
+                            <tspan x="4" y="17">示例1：分组+一列数值</tspan>
+                        </text>
+                    </g>
+                    <g id="编组-6" transform="translate(212.000000, 0.000000)">
+                        <g id="分组备份" transform="translate(19.000000, 44.000000)">
+                            <g id="编组-33">
+                                <rect id="矩形" fill="#F1F2F3" x="0" y="195" width="83" height="50"></rect>
+                                <rect id="矩形" fill="#F1F2F3" x="0" y="293" width="83" height="49"></rect>
+                                <line x1="0.25" y1="244.75" x2="83" y2="245.25" id="直线备份" stroke="#DFDFDF" stroke-linecap="square"></line>
+                                <line x1="0" y1="341.75" x2="83" y2="342.25" id="直线备份-3" stroke="#DFDFDF" stroke-linecap="square"></line>
+                                <line x1="0" y1="292.75" x2="83" y2="293.25" id="直线备份-2" stroke="#DFDFDF" stroke-linecap="square"></line>
+                                <rect id="矩形" fill="#F1F2F3" x="0" y="98" width="83" height="48"></rect>
+                                <line x1="0" y1="97.75" x2="83" y2="98.25" id="直线备份" stroke="#DFDFDF" stroke-linecap="square"></line>
+                                <line x1="-5.10190405e-14" y1="194.75" x2="83" y2="195.25" id="直线备份-3" stroke="#DFDFDF" stroke-linecap="square"></line>
+                                <line x1="0.25" y1="145.710094" x2="83" y2="146.25" id="直线备份-2" stroke="#DFDFDF" stroke-linecap="square"></line>
+                                <line x1="0.25" y1="48.75" x2="83.25" y2="48.5" id="直线" stroke="#B7C0C6" stroke-linecap="square"></line>
+                                <rect id="矩形" stroke="#DFDFDF" x="0.25" y="0" width="83" height="342"></rect>
+                            </g>
+                            <g id="编组-18" transform="translate(20.000000, 15.000000)" fill="#000000" fill-opacity="0.6" font-size="14">
+                                <text id="10" font-family="Helvetica" font-weight="normal">
+                                    <tspan x="14" y="211">10</tspan>
+                                </text>
+                                <text id="7" font-family="Helvetica" font-weight="normal">
+                                    <tspan x="18" y="260">7</tspan>
+                                </text>
+                                <text id="25" font-family="Helvetica" font-weight="normal">
+                                    <tspan x="14" y="308">25</tspan>
+                                </text>
+                                <text id="26" font-family="Helvetica" font-weight="normal">
+                                    <tspan x="14" y="64">26</tspan>
+                                </text>
+                                <text id="24" font-family="Helvetica" font-weight="normal">
+                                    <tspan x="14" y="112">24</tspan>
+                                </text>
+                                <text id="25" font-family="Helvetica" font-weight="normal">
+                                    <tspan x="14" y="161">25</tspan>
+                                </text>
+                                <text id="Values" font-family="Helvetica-Bold, Helvetica" font-weight="bold">
+                                    <tspan x="0" y="14">Values</tspan>
+                                </text>
+                            </g>
+                        </g>
+                        <g id="no_data_packet" fill="#000000" fill-opacity="0.6" font-family="PingFang-SC-Medium, PingFang SC" font-size="16" font-weight="400">
+                            <text id="示例2：一列数值">
+                                <tspan x="0" y="17">示例2：一列数值</tspan>
+                            </text>
+                        </g>
+                    </g>
+                </g>
+            </g>
+        </g>
+    </g>
+</svg>

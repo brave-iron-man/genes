@@ -201,7 +201,7 @@ const AnalysisRoutes = [
     path: "/metagene",
     name: "基于reads的宏基因组分析",
     key: "metagene",
-    icon: "icon-smrt",
+    icon: "icon-reads",
     selected: false
   }
 ];
