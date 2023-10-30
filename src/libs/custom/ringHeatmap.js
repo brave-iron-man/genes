@@ -10,6 +10,7 @@ const ringHeatmap = (options = {}) => {
     heatmap_border = '#fff',
     heatmap_radius = 150,
     heatmap_gap = 60,
+    heatmap_direction = true,
     tree_enabled = true,
     tree_color = '#000',
 
@@ -120,6 +121,7 @@ const ringHeatmap = (options = {}) => {
   const bottomSpace = 20;
   const leftSpace = 20;
   const rightSpace = 20;
+  const heatmapDirection = heatmap_direction ? 1 : -1;
 
   // 标题
   const titleH = getSvgTextStyle({
@@ -277,8 +279,8 @@ const ringHeatmap = (options = {}) => {
       .arc()
       .innerRadius(inner)
       .outerRadius(outer)
-      .startAngle(start)
-      .endAngle(end);
+      .startAngle(start * heatmapDirection)
+      .endAngle(end * heatmapDirection);
     return arc;
   };
 
@@ -309,7 +311,7 @@ const ringHeatmap = (options = {}) => {
     .domain([legendLabelList[0], legendLabelList[legendLabelList.length - 1]])
     .range([0, legendRectH]);
 
-  const clusterSize = 360 - gapAngle;
+  const clusterSize = (360 - gapAngle) * heatmapDirection;
   const cluster = d3
     .cluster()
     .size([clusterSize, innerRadius])
@@ -457,13 +459,20 @@ const ringHeatmap = (options = {}) => {
       .enter()
       .append('text')
       .text((d) => d)
+      .attr('dominant-baseline', 'central')
       .attr('fill', column_text_color)
       .attr('font-family', column_text_font)
       .attr('font-size', column_text_size + 'px')
       .attr('text-anchor', (d, i) => {
         const { inner, outer, start, end } = getArcArgs(i);
         const center = start + (end - start) / 2;
-        return center > Math.PI ? 'end' : 'start';
+        return center > Math.PI
+          ? heatmap_direction
+            ? 'end'
+            : 'start'
+          : heatmap_direction
+          ? 'start'
+          : 'end';
       })
       .attr('x', (d, i) => {
         const { inner, outer, start, end } = getArcArgs(i);
@@ -484,7 +493,9 @@ const ringHeatmap = (options = {}) => {
         const tmpRotate = gapAngle + columnAngle * i + columnAngle / 2 - 90;
         const rotate = center > Math.PI ? tmpRotate - 180 : tmpRotate;
 
-        return `rotate(${rotate},${centroid[0]},${centroid[1]})`;
+        return `rotate(${rotate * heatmapDirection},${centroid[0]},${
+          centroid[1]
+        })`;
       });
   }
 
@@ -496,9 +507,10 @@ const ringHeatmap = (options = {}) => {
       .attr(
         'transform',
         `translate(
-       ${centerX + rowLabelSpace},
+       ${centerX + rowLabelSpace * heatmapDirection},
        ${centerY})`
       )
+      .attr('text-anchor', heatmap_direction ? 'start' : 'end')
       .selectAll('text')
       .data(rowData)
       .enter()
@@ -636,7 +648,7 @@ const ringHeatmap = (options = {}) => {
     // 图例游标
     legend
       .append('path')
-      .attr('fill', 'blue')
+      .attr('fill', '#00a6fb')
       .attr('visibility', 'hidden')
       .attr('class', 'svg-legend-nonius')
       .attr('d', 'M0  0 L5 0 L10 5 L5 10 L 0 10 Z')
@@ -650,7 +662,9 @@ const ringHeatmap = (options = {}) => {
       .attr('class', 'heatmap-svg-tree')
       .attr(
         'transform',
-        `rotate(${gapAngle}, ${centerX}, ${centerY}) translate(
+        `rotate(${
+          gapAngle * heatmapDirection
+        }, ${centerX}, ${centerY}) translate(
         ${centerX},
         ${centerY})`
       )

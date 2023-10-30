@@ -25,6 +25,7 @@ import {
   CheckboxGroupList,
   ChartColorsComponent,
   NodeSizeInput,
+  CustomRadioComponent,
 } from '../common/plotCommon/PlotComponent';
 import {
   Transparency,
@@ -192,6 +193,7 @@ export default class InterCirHeatmap extends Component {
       heatmap_border: '#fff',
       heatmap_radius: 100,
       heatmap_gap: 60,
+      heatmap_direction: true,
       tree_enabled: true,
       tree_color: '#555',
     },
@@ -549,6 +551,7 @@ export default class InterCirHeatmap extends Component {
 
   // 图表调整事件
   commonChange = (value, key, name) => {
+    console.log(value, key);
     let state = this.state;
     state[name][key] = value;
     this.setState(state, this.setStateCallback);
@@ -907,7 +910,18 @@ export default class InterCirHeatmap extends Component {
                       marginTop: -7,
                     }}
                   />
-
+                  <RadioWordwrap
+                    labelName="圆环方向"
+                    value={chartSet.heatmap_direction}
+                    radioArr={[
+                      { name: '正向', value: true },
+                      { name: '反向', value: false },
+                    ]}
+                    labelNameStyle={{ marginRight: 51 }}
+                    radioChange={(value) =>
+                      this.commonChange(value, 'heatmap_direction', 'chartSet')
+                    }
+                  />
                   <SingleCheckbox
                     labelName="聚类树"
                     checkedName="显示"
