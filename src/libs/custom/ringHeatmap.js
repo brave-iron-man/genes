@@ -157,6 +157,9 @@ const ringHeatmap = (options = {}) => {
   const legendLabelSpace = 4;
   const legendLeftSpace = 15;
 
+  const legendNoniusW = 10;
+  const legendNoniusH = 10;
+
   const rowData = [];
   const columnData = [];
   const ringData = [];
@@ -572,7 +575,8 @@ const ringHeatmap = (options = {}) => {
       .append('rect')
       .attr('width', legendRectW)
       .attr('height', legendRectH)
-      .attr('y', legendTitleH ? legendTitleH : 0)
+      .attr('y', legendTitleSpace)
+      // .attr('y', legendTitleH ? legendTitleH : 0)
       .attr('fill', `url(#svg-legend-linear)`);
 
     // 图例刻度
@@ -580,7 +584,8 @@ const ringHeatmap = (options = {}) => {
       .append('g')
       .attr(
         'transform',
-        `translate(${legendRectW}, ${legendTitleH ? legendTitleH : 0})`
+        `translate(${legendRectW}, ${legendTitleSpace})`
+        // `translate(${legendRectW}, ${legendTitleH ? legendTitleH : 0})`
       )
       .selectAll('line')
       .data(legendLabelList)
@@ -598,7 +603,8 @@ const ringHeatmap = (options = {}) => {
       .attr(
         'transform',
         `translate(${legendRectW + legendRectTick + legendLabelSpace}, ${
-          legendTitleH ? legendTitleH : 0
+          legendTitleSpace
+          // legendTitleH ? legendTitleH : 0
         })`
       )
       .selectAll('text')

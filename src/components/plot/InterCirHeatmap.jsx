@@ -134,11 +134,6 @@ const tableDataKeys = {
     columns: 'columns',
     path: 'data_file',
   },
-  1: {
-    data: 'groupData',
-    columns: 'groupColumns',
-    path: 'group_file',
-  },
 };
 
 // 标准化
@@ -179,10 +174,7 @@ export default class InterCirHeatmap extends Component {
     submitState: 0,
     columns: [],
     data: [],
-    groupColumns: [],
-    groupData: [],
     data_file: '',
-    group_file: '',
     plot_data: {},
 
     // 分析参数
@@ -198,7 +190,7 @@ export default class InterCirHeatmap extends Component {
       color_name: 'PiYG',
       category_color: [],
       heatmap_border: '#fff',
-      heatmap_radius: 150,
+      heatmap_radius: 100,
       heatmap_gap: 60,
       tree_enabled: true,
       tree_color: '#555',
@@ -263,12 +255,11 @@ export default class InterCirHeatmap extends Component {
       submitState,
 
       data_file,
-      group_file,
       scale,
       rowClusterMethod,
       colClusterMethod,
     } = this.state;
-    if (!data_file || !group_file) {
+    if (!data_file) {
       let msg = !data_file ? '请上传数据文件！' : '请上传分组文件！';
       message.warning(msg);
       return;
@@ -278,7 +269,6 @@ export default class InterCirHeatmap extends Component {
     });
     handleFetchPostJson(cloudApi.InterCirHeatmap, {
       data_file,
-      group_file,
       plot_param: {
         scale,
         rowClusterMethod,
@@ -340,11 +330,11 @@ export default class InterCirHeatmap extends Component {
           let tab = id ? 1 : 0;
           let submitState = id ? 1 : 0;
           const dataTable = columnsData(data.data_file);
-          const groupTable = columnsData(data.group_file);
 
           this.setState(
             {
-              ...this.getState(data.param_data),
+              ...this.initialState(data.param_data),
+              ...this.initialCategoryColor(data.param_data),
 
               tab,
               submitState,
@@ -353,11 +343,8 @@ export default class InterCirHeatmap extends Component {
               plot_data: data.plot_data,
 
               data: dataTable.data,
-              groupData: groupTable.data,
               columns: dataTable.columns,
-              groupColumns: groupTable.columns,
               data_file: data.data_file.data_path,
-              group_file: data.group_file.data_path,
             },
             () => {
               this.resizeChange();
@@ -373,46 +360,51 @@ export default class InterCirHeatmap extends Component {
       });
   };
 
-  getState = (data) => {
-    if (data) {
-      let states = getChartParams(chartFields, this.state);
-      let {
-        scale,
-        rowClusterMethod,
-        colClusterMethod,
+  // 初始化状态
+  initialState = (data) => {
+    if (!data) return;
+    let states = getChartParams(chartFields, this.state);
+    let {
+      scale,
+      rowClusterMethod,
+      colClusterMethod,
 
-        ...other
-      } = data;
+      ...other
+    } = data;
 
-      for (let key in other) {
-        let value = other[key];
-        for (let name in states) {
-          if (states[name].hasOwnProperty(key)) {
-            states[name][key] = value;
-          }
+    for (let key in other) {
+      let value = other[key];
+      for (let name in states) {
+        if (states[name].hasOwnProperty(key)) {
+          states[name][key] = value;
         }
       }
-
-      return {
-        scale,
-        rowClusterMethod,
-        colClusterMethod,
-        ...states,
-      };
-    } else {
-      const { chartSet } = this.state;
-      const colors = heatMapGradientColors[chartSet.color_name];
-      colors.forEach((item, index) => {
-        chartSet.category_color.push({
-          selected: !index,
-          name: colorNameList[index],
-          color: colors[index % colors.length],
-        });
-      });
-      return {
-        chartSet,
-      };
     }
+
+    return {
+      scale,
+      rowClusterMethod,
+      colClusterMethod,
+      ...states,
+    };
+  };
+
+  // 图表颜色
+  initialCategoryColor = (data) => {
+    if (data) return;
+    const { chartSet } = this.state;
+    chartSet.category_color = [];
+    const colors = heatMapGradientColors[chartSet.color_name];
+    colors.forEach((item, index) => {
+      chartSet.category_color.push({
+        selected: !index,
+        name: colorNameList[index],
+        color: colors[index % colors.length],
+      });
+    });
+    return {
+      chartSet,
+    };
   };
 
   draw = (isSaveArg) => {
@@ -432,9 +424,9 @@ export default class InterCirHeatmap extends Component {
       ...legendSet,
     });
 
-    // if (isSaveArg) {
-    //   this.updateFn();
-    // }
+    if (isSaveArg) {
+      this.updateFn();
+    }
   };
 
   resizeChange = (event) => {
@@ -472,7 +464,7 @@ export default class InterCirHeatmap extends Component {
   // 下载
   downloadButton = (type, filename = 'InterCirHeatmap') => {
     const { plot_data } = this.state;
-    if (!plot_data.plots.matrix || !plot_data.plots.matrix.length) return;
+    if (!plot_data.matrix || !plot_data.matrix.length) return;
     let svg = document.querySelector('#ring-heatmap-container svg');
     let xml = new XMLSerializer().serializeToString(svg);
 
@@ -566,6 +558,7 @@ export default class InterCirHeatmap extends Component {
   chartSetChange = (value, key, name) => {
     let state = this.state;
     if (key === 'color_name') {
+      state.chartSet.category_color = [];
       let colors = heatMapGradientColors[value];
       state.chartSet.category_color.forEach((item, index) => {
         item.color = colors[index % colors.length];
@@ -616,11 +609,8 @@ export default class InterCirHeatmap extends Component {
     let {
       tab,
       data,
-      groupData,
       columns,
-      groupColumns,
       data_file,
-      group_file,
       submitState,
       project_id,
 
@@ -635,7 +625,6 @@ export default class InterCirHeatmap extends Component {
       labelSet,
       legendSet,
     } = this.state;
-
     return (
       <div className="plot">
         <ColorModalOtherComponent
@@ -691,16 +680,13 @@ export default class InterCirHeatmap extends Component {
             <ReconstructionMultipleUploadComponent
               tab={tab}
               submitState={submitState}
-              uploadFileTile={['数据文件', '分组文件']}
+              uploadFileTile={['数据文件']}
               args={this.props.args}
               submitImg={this.submitFn}
               callBackFile={this.callBackFile}
               data={data}
-              data2={groupData}
               columns={columns}
-              columns2={groupColumns}
               plot_file_path={data_file}
-              plot_file_path2={group_file}
             >
               <div
                 style={{
@@ -871,8 +857,8 @@ export default class InterCirHeatmap extends Component {
                     inputDisabled={true}
                     startMin={1}
                     sliderMin={1}
-                    sliderMax={150}
-                    endMax={150}
+                    sliderMax={100}
+                    endMax={100}
                     iconLeft="icon-small_diameter"
                     iconRight="icon-large_diameter"
                     sliderValue={Number(chartSet.heatmap_radius)}
@@ -945,6 +931,7 @@ export default class InterCirHeatmap extends Component {
                     labelName="聚类树颜色"
                     colorClass="chartSet-tree-color"
                     customColorStyle={{
+                      display: chartSet.tree_enabled ? 'flex' : 'none',
                       marginTop: 25,
                       paddingLeft: 0,
                     }}
@@ -957,7 +944,6 @@ export default class InterCirHeatmap extends Component {
                       width: 210,
                       background: '#fff',
                     }}
-                    colorDisabled={!chartSet.tree_enabled}
                   />
                 </Panel>
                 <Panel
@@ -1037,9 +1023,6 @@ export default class InterCirHeatmap extends Component {
                   <ThemeSetRotateComponent
                     rotateHide={true}
                     labelNumber="行标签"
-                    fontDisabled={!labelSet.row_text_enabled}
-                    sizeDisabled={!labelSet.row_text_enabled}
-                    colorDisabled={!labelSet.row_text_enabled}
                     checkedValue={labelSet.row_text_enabled}
                     colorBg={labelSet.row_text_color}
                     sizeValue={labelSet.row_text_size}
@@ -1061,12 +1044,13 @@ export default class InterCirHeatmap extends Component {
                         'labelSet'
                       )
                     }
+                    colorHide={!labelSet.row_text_enabled}
                     fontStyle={{
+                      display: labelSet.row_text_enabled ? 'flex' : 'none',
                       paddingLeft: 10,
                     }}
                     labelNameStyle={{
                       display: 'none',
-                      // marginLeft: -5,
                     }}
                     labelNumberStyle={{
                       display: 'flex',
@@ -1101,9 +1085,6 @@ export default class InterCirHeatmap extends Component {
                   <ThemeSetRotateComponent
                     rotateHide={true}
                     labelNumber="列标签"
-                    fontDisabled={!labelSet.column_text_enabled}
-                    sizeDisabled={!labelSet.column_text_enabled}
-                    colorDisabled={!labelSet.column_text_enabled}
                     checkedValue={labelSet.column_text_enabled}
                     colorBg={labelSet.column_text_color}
                     sizeValue={labelSet.column_text_size}
@@ -1125,12 +1106,13 @@ export default class InterCirHeatmap extends Component {
                         'labelSet'
                       )
                     }
+                    colorHide={!labelSet.column_text_enabled}
                     fontStyle={{
+                      display: labelSet.column_text_enabled ? 'flex' : 'none',
                       paddingLeft: 10,
                     }}
                     labelNameStyle={{
                       display: 'none',
-                      // marginLeft: -5,
                     }}
                     labelNumberStyle={{
                       display: 'flex',
@@ -1214,6 +1196,7 @@ export default class InterCirHeatmap extends Component {
                       this.commonChange(value, font, 'legendSet');
                     }}
                     themeBox={{
+                      display: legendSet.legend_enabled ? 'block' : 'none',
                       paddingLeft: 10,
                     }}
                     titleStyle={{
@@ -1282,6 +1265,7 @@ export default class InterCirHeatmap extends Component {
                       paddingLeft: 10,
                     }}
                     themeBox={{
+                      display: legendSet.legend_enabled ? 'block' : 'none',
                       marginTop: 20,
                       paddingLeft: 10,
                     }}

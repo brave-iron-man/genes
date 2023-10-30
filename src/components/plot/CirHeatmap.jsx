@@ -1,18 +1,18 @@
-import React, { Component } from "react";
-import { Collapse, Icon, message, Spin } from "antd";
-import Zmage from "react-zmage";
-import UpdateComponent from "../common/plotCommon/UpdateComponent";
-import { cloudPlotMsgSuccess } from "../../utils/utils";
-import ProjectSelectComponent from "../common/plotCommon/ProjectSelectComponent";
-import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
-import { gradientColor_second } from "./../../utils/colorsSet";
-import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
+import React, { Component } from 'react';
+import { Collapse, Icon, message, Spin } from 'antd';
+import Zmage from 'react-zmage';
+import UpdateComponent from '../common/plotCommon/UpdateComponent';
+import { cloudPlotMsgSuccess } from '../../utils/utils';
+import ProjectSelectComponent from '../common/plotCommon/ProjectSelectComponent';
+import ReconstructionUploadComponent from '../common/plotCommon/ReconstructionUploadComponent';
+import { gradientColor_second } from './../../utils/colorsSet';
+import ChartTitleComponent from '../common/plotCommon/ChartTitleComponent';
 import {
   handleFetchGet,
   handleFetchPut,
-  handleFetchPostJson
-} from "../../request/request";
-import { storageFn, columnsData } from "../../utils/utils";
+  handleFetchPostJson,
+} from '../../request/request';
+import { storageFn, columnsData } from '../../utils/utils';
 import {
   SingleCheckbox,
   CloudTitleComponent,
@@ -20,17 +20,17 @@ import {
   CustomColorComponent,
   NodeSizeInput,
   SelectComponent,
-  ChartColorsOtherComponent
-} from "../common/plotCommon/PlotComponent";
+  ChartColorsOtherComponent,
+} from '../common/plotCommon/PlotComponent';
 import {
   RadioWordwrap,
   InputAddonComponent,
-  SelectIconColumnStyle
-} from "../common/analysisCommon/FormComponent";
-import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
-import cloudApi from "../../fetch/newCloudPlot";
-import { history } from "../../App";
-import $ from "jquery";
+  SelectIconColumnStyle,
+} from '../common/analysisCommon/FormComponent';
+import { AdjustmentContainer } from '../common/plotCommon/AdjustmentContainer';
+import cloudApi from '../../fetch/newCloudPlot';
+import { history } from '../../App';
+import $ from 'jquery';
 
 const { Panel } = Collapse;
 const fontSizeRe = /^(([1-3][0-9]?)?|[1-9]|40)$/;
@@ -41,14 +41,14 @@ let timerInput = null;
 
 const cirHeatColorarrs = [...gradientColor_second];
 const imageArr = [
-  { img: "straigh_line", value: "0" },
-  { img: "short_straight_line", value: "10 10" },
-  { img: "point", value: "2 2" },
-  { img: "dash_dot", value: "10 10 2 2" },
-  { img: "long_dash", value: "2 10 2 2" }
+  { img: 'straigh_line', value: '0' },
+  { img: 'short_straight_line', value: '10 10' },
+  { img: 'point', value: '2 2' },
+  { img: 'dash_dot', value: '10 10 2 2' },
+  { img: 'long_dash', value: '2 10 2 2' },
 ];
 const lineShapeArr = [];
-imageArr.forEach(item => {
+imageArr.forEach((item) => {
   let obj = {};
   obj.name = (
     <img src={require(`../../image/${item.img}.png`)} style={{ width: 180 }} />
@@ -60,161 +60,161 @@ imageArr.forEach(item => {
 // 是否标准化
 const scaleArr = [
   {
-    name: "是",
-    value: true
+    name: '是',
+    value: true,
   },
   {
-    name: "否",
-    value: false
-  }
+    name: '否',
+    value: false,
+  },
 ];
 const showText = {
   TRUE: true,
-  FALSE: false
+  FALSE: false,
 };
 
 const showTextReverse = {
-  true: "TRUE",
-  false: "FALSE"
+  true: 'TRUE',
+  false: 'FALSE',
 };
 
 const clusterMethods = [
   {
-    name: "row",
-    value: "row"
+    name: 'row',
+    value: 'row',
   },
   {
-    name: "column",
-    value: "col"
+    name: 'column',
+    value: 'col',
   },
   {
-    name: "none",
-    value: "none"
-  }
+    name: 'none',
+    value: 'none',
+  },
 ];
 
 const clusterWays = [
-  "single",
-  "complete",
-  "ward.D",
-  "ward.D2",
-  "average",
-  "centroid",
-  "median"
+  'single',
+  'complete',
+  'ward.D',
+  'ward.D2',
+  'average',
+  'centroid',
+  'median',
 ];
 
 const distanceArrs = [
-  "euclidean",
-  "maximum",
-  "manhattan",
-  "canberra",
-  "minkowski"
+  'euclidean',
+  'maximum',
+  'manhattan',
+  'canberra',
+  'minkowski',
 ];
 
 const colorWayModel = [
   {
-    name: "单色",
-    value: "1"
+    name: '单色',
+    value: '1',
   },
   {
-    name: "主题色",
-    value: "0"
-  }
+    name: '主题色',
+    value: '0',
+  },
 ];
 // 聚类树设置 颜色
 const trackColorDisplay = {
-  1: ["flex", "none"],
-  0: ["none", "flex"]
+  1: ['flex', 'none'],
+  0: ['none', 'flex'],
 };
 // 聚类树设置 方向
 const dirArr = [
   {
-    name: "外侧",
-    value: "outside"
+    name: '外侧',
+    value: 'outside',
   },
   {
-    name: "内侧",
-    value: "inside"
-  }
+    name: '内侧',
+    value: 'inside',
+  },
 ];
 
 const legendDirectiontArr = [
   {
-    name: "垂直",
-    value: "vertical"
+    name: '垂直',
+    value: 'vertical',
   },
   {
-    name: "水平",
-    value: "horizontal"
-  }
+    name: '水平',
+    value: 'horizontal',
+  },
 ];
 
 const legendLocatArr = [
   {
-    name: "中心",
-    value: "center"
+    name: '中心',
+    value: 'center',
   },
   {
-    name: "左下",
-    value: "left-bottom"
+    name: '左下',
+    value: 'left-bottom',
   },
   {
-    name: "右下",
-    value: "right-bottom"
-  }
+    name: '右下',
+    value: 'right-bottom',
+  },
 ];
 
 const blurValueObj = {
   rownames_fontsize: 8,
   colnames_fontsize: 8,
   rowtree_height: 10,
-  legend_height: 30
+  legend_height: 30,
 };
 
 let states = {
   columns: [],
   dataSource: [],
-  plotImg: "",
+  plotImg: '',
   downloadUrl: {},
 
-  heatmap_color: "PiYG", //图表颜色
-  heatmap_border: "#FFFFFF", //边框颜色
+  heatmap_color: 'PiYG', //图表颜色
+  heatmap_border: '#FFFFFF', //边框颜色
   gap: 45, //圆环缺口
   heatmap_height: 45, //圆环半径 热图高度
-  cluster: "row", //聚类方式
-  cluster_method: "complete", //聚类方法
-  distance_method: "euclidean", //距离计算
+  cluster: 'row', //聚类方式
+  cluster_method: 'complete', //聚类方法
+  distance_method: 'euclidean', //距离计算
   scale: false, //是否标准化
-  rowtree_color: "#000000", //聚类树颜色
-  rowtree_side: "inside", //聚类树位置
+  rowtree_color: '#000000', //聚类树颜色
+  rowtree_side: 'inside', //聚类树位置
   rowtree_height: 10, //聚类树高度
-  show_rownames: "TRUE", //是否显示行名
-  rownames_fontcolor: "#000000", //行标签颜色
+  show_rownames: 'TRUE', //是否显示行名
+  rownames_fontcolor: '#000000', //行标签颜色
   rownames_fontsize: 8, //行名字号
-  rownames_side: "outside", //行名位置
-  show_colnames: "TRUE", //是否显示列名
-  colnames_fontcolor: "#000000", //列标签颜色
+  rownames_side: 'outside', //行名位置
+  show_colnames: 'TRUE', //是否显示列名
+  colnames_fontcolor: '#000000', //列标签颜色
   colnames_fontsize: 8, //列名字号
-  show_legend: "TRUE", //是否显示图例
-  legend_title: "", //图例标题
-  legend_direction: "vertical", //图例方向
+  show_legend: 'TRUE', //是否显示图例
+  legend_title: '', //图例标题
+  legend_direction: 'vertical', //图例方向
   legend_height: 30, //图例高度
-  legend_location: "center", //图例位置
+  legend_location: 'center', //图例位置
   activeKey: [], //控制图表调整分组的开关
-  shading_model: "1"
+  shading_model: '1',
 };
 export default class CirHeatmap extends Component {
   state = {
     tab: 0,
     updateState: 0,
     loading: false,
-    project_id: "",
+    project_id: '',
     submitState: 0,
     cloudFile: false,
-    plot_file_path: "",
-    updateTxt: "更新绘图",
+    plot_file_path: '',
+    updateTxt: '更新绘图',
 
-    ...JSON.parse(JSON.stringify(states))
+    ...JSON.parse(JSON.stringify(states)),
   };
 
   componentDidMount() {
@@ -223,78 +223,78 @@ export default class CirHeatmap extends Component {
       // this.sampleFn("preview");
       this.resultPreview(state.project_id);
       this.setState({
-        project_id: state.project_id
+        project_id: state.project_id,
       });
-    } else if (sessionStorage.getItem("CirHeatmap")) {
+    } else if (sessionStorage.getItem('CirHeatmap')) {
       this.setState({
         loading: false,
-        ...JSON.parse(sessionStorage.getItem("CirHeatmap"))
+        ...JSON.parse(sessionStorage.getItem('CirHeatmap')),
       });
     } else {
-      this.sampleFn("default");
+      this.sampleFn('default');
     }
   }
 
   componentWillUnmount() {
     clearTimeout(timerInput);
-    sessionStorage.removeItem("CirHeatmap");
+    sessionStorage.removeItem('CirHeatmap');
   }
 
   // 右侧图表数据、图表调整
-  tabFn = index => {
+  tabFn = (index) => {
     this.setState({
-      tab: index
+      tab: index,
     });
   };
 
   // 图表展开折叠
-  collapseChange = key => {
+  collapseChange = (key) => {
     this.setState({
-      activeKey: key
+      activeKey: key,
     });
-    if (key.includes("chartSet")) {
+    if (key.includes('chartSet')) {
       this.setState({}, () => {
         this.bindColpickMethods(
-          "#chartSet-heatmap-border-color",
-          "chartSet",
-          "heatmap_border"
+          '#chartSet-heatmap-border-color',
+          'chartSet',
+          'heatmap_border'
         );
       });
     }
-    if (key.includes("dataSet")) {
+    if (key.includes('dataSet')) {
       this.setState({}, () => {
-        this.bindColpickMethods("dataSet");
+        this.bindColpickMethods('dataSet');
       });
     }
-    if (key.includes("clusterTreeSet")) {
+    if (key.includes('clusterTreeSet')) {
       this.setState({}, () => {
         this.bindColpickMethods(
-          "#cluster-tree-color",
-          "clusterTreeSet",
-          "rowtree_color"
+          '#cluster-tree-color',
+          'clusterTreeSet',
+          'rowtree_color'
         );
       });
     }
-    if (key.includes("labelSet")) {
+    if (key.includes('labelSet')) {
       this.setState({}, () => {
         this.bindColpickMethods(
-          "#rlabelSet-title-color",
-          "labelSet",
-          "rownames_fontcolor"
+          '#rlabelSet-title-color',
+          'labelSet',
+          'rownames_fontcolor'
         );
         this.bindColpickMethods(
-          "#clabelSet-title-color",
-          "labelSet",
-          "colnames_fontcolor" //行列的class不可相同 会影响
+          '#clabelSet-title-color',
+          'labelSet',
+          'colnames_fontcolor' //行列的class不可相同 会影响
         );
       });
     }
-    if (key.includes("legendSet")) {
+    if (key.includes('legendSet')) {
       this.setState({}, () => {
         this.bindColpickMethods(
-          "#legendSet-text-color",
-          "legendSet",
-          "legend_label_color"
+          '#legendSet-text-color',
+          'legendSet',
+          'legend_label_color'
         );
       });
     }
@@ -303,39 +303,41 @@ export default class CirHeatmap extends Component {
   bindColpickMethods = (type, obj_name, name) => {
     const obj = this.state;
     $(type).colpick({
-      layout: "rgbhex",
+      layout: 'rgbhex',
       livePreview: true,
       color: obj[name],
       onSubmit: (hsb, hex, rgb, el) => {
         if (this.state.loading) {
-          message.warning("正在加载中，请稍后再试！");
+          message.warning('正在加载中，请稍后再试！');
           return;
         }
         this.setState({
-          [name]: "#" + hex
+          [name]: '#' + hex,
         });
         $(el).colpickHide();
-      }
+      },
     });
   };
 
   // 示例接口
-  sampleFn = type => {
+  sampleFn = (type) => {
     handleFetchGet(cloudApi.CirHeatmap)
       .then(({ data }) => {
         if (data.code === 2000) {
           let obj = {};
-          if (type === "default") {
+          if (type === 'default') {
             const tableObj = columnsData(data.data);
             obj = {
               downloadUrl: {
-                ...data.sample_data
+                ...data.sample_data,
               },
               columns: tableObj.columns,
               dataSource: tableObj.data,
               plot_file_path: data.data.data_path,
               plotImg:
-                data.sample_data.png.preview + "?random=" + new Date().getTime()
+                data.sample_data.png.preview +
+                '?random=' +
+                new Date().getTime(),
             };
           }
           obj.submitState = 0;
@@ -345,13 +347,13 @@ export default class CirHeatmap extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
-        message.error("获取数据失败！");
+      .catch((err) => {
+        message.error('获取数据失败！');
       });
   };
 
   // 结果预览
-  resultPreview = id => {
+  resultPreview = (id) => {
     handleFetchGet(`${cloudApi.CirHeatmap}/${id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -363,25 +365,25 @@ export default class CirHeatmap extends Component {
               updateState: 2,
               submitState: 1,
               downloadUrl: {
-                ...data.plot_data
+                ...data.plot_data,
               },
               ...data.param_data,
               columns: dataObj.columns,
               dataSource: dataObj.data,
               plot_file_path: data.data_file.path,
               plotImg:
-                data.plot_data.png.preview + "?random=" + new Date().getTime()
+                data.plot_data.png.preview + '?random=' + new Date().getTime(),
             },
             () => {
-              sessionStorage.setItem("CirHeatmap", JSON.stringify(this.state));
+              sessionStorage.setItem('CirHeatmap', JSON.stringify(this.state));
             }
           );
         } else {
           message.error(data.message);
         }
       })
-      .catch(err => {
-        message.error("获取失败！");
+      .catch((err) => {
+        message.error('获取失败！');
       });
   };
 
@@ -391,18 +393,18 @@ export default class CirHeatmap extends Component {
     if (loading) {
       return;
     } else if (!plot_file_path) {
-      message.warning("请上传数据文件！");
+      message.warning('请上传数据文件！');
       return;
     }
 
     this.setState({
-      submitState: 2
+      submitState: 2,
     });
     handleFetchPostJson(cloudApi.CirHeatmap, {
       data_file: plot_file_path,
       plot_param: {
-        ...this.saveArg()
-      }
+        ...this.saveArg(),
+      },
     })
       .then(({ data }) => {
         let obj = {};
@@ -410,7 +412,7 @@ export default class CirHeatmap extends Component {
           history.replace(location.pathname);
           cloudPlotMsgSuccess(data.project_id);
           obj = {
-            updateState: 0
+            updateState: 0,
             // project_id: data.project_id,
           };
         } else {
@@ -420,21 +422,21 @@ export default class CirHeatmap extends Component {
           {
             ...obj,
             loading: false,
-            submitState: data.code === 2000 ? 1 : 0
+            submitState: data.code === 2000 ? 1 : 0,
           },
           () => {
             if (data.code === 2000) {
-              sessionStorage.setItem("CirHeatmap", JSON.stringify(this.state));
+              sessionStorage.setItem('CirHeatmap', JSON.stringify(this.state));
             }
           }
         );
       })
-      .catch(err => {
-        message.error("提交失败！");
+      .catch((err) => {
+        message.error('提交失败！');
         this.setState({
           submitState: 0,
           loading: false,
-          submitTxt: "提交绘图"
+          submitTxt: '提交绘图',
         });
       });
   };
@@ -446,11 +448,11 @@ export default class CirHeatmap extends Component {
     let params = this.saveArg();
     this.setState({
       updateState: 1,
-      updateTxt: "更新中..."
+      updateTxt: '更新中...',
     });
     handleFetchPut(cloudApi.CirHeatmap, {
       project_id: project_id,
-      plot_param: params
+      plot_param: params,
     })
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -464,35 +466,35 @@ export default class CirHeatmap extends Component {
           {
             loading: false,
             updateState: 2,
-            updateTxt: "更新绘图"
+            updateTxt: '更新绘图',
           },
           () => {
             if (data.code === 2000) {
-              sessionStorage.setItem("CirHeatmap", JSON.stringify(this.state));
+              sessionStorage.setItem('CirHeatmap', JSON.stringify(this.state));
             }
           }
         );
       })
-      .catch(err => {
+      .catch((err) => {
         this.setState({
-          loading: false
+          loading: false,
         });
-        message.error("更新失败！");
+        message.error('更新失败！');
       });
   };
 
   // 下载
-  downloadButton = type => {
+  downloadButton = (type) => {
     let { downloadUrl } = this.state;
     if (!downloadUrl[type]) {
-      message.warning("暂无数据！");
+      message.warning('暂无数据！');
       return;
     }
     location.href = downloadUrl[type].down_url;
   };
-  onChange = e => {
+  onChange = (e) => {
     this.setState({
-      value: e.target.value
+      value: e.target.value,
     });
   };
 
@@ -500,13 +502,13 @@ export default class CirHeatmap extends Component {
   selectChange = (value, name, type) => {
     let obj = {};
 
-    if (name === "shading_model") {
+    if (name === 'shading_model') {
       obj[name] = value;
-      obj.rowtree_color = value === "1" ? "#000000" : "NPG";
+      obj.rowtree_color = value === '1' ? '#000000' : 'NPG';
     } else if (
-      name === "show_rownames" ||
-      name === "show_colnames" ||
-      name === "show_legend"
+      name === 'show_rownames' ||
+      name === 'show_colnames' ||
+      name === 'show_legend'
     ) {
       obj[name] = showTextReverse[value];
     } else {
@@ -514,40 +516,40 @@ export default class CirHeatmap extends Component {
     }
 
     this.setState({
-      ...obj
+      ...obj,
     });
   };
 
   inputChange = (value, name) => {
-    if (name === "rownames_fontsize" || name === "colnames_fontsize") {
+    if (name === 'rownames_fontsize' || name === 'colnames_fontsize') {
       if (!fontSizeRe.test(value)) return;
-    } else if (name === "rowtree_height") {
+    } else if (name === 'rowtree_height') {
       if (!rowtreeHeightRe.test(value)) return;
-    } else if (name === "legend_height") {
+    } else if (name === 'legend_height') {
       if (!legendHeightRe.test(value)) return;
     }
     this.setState({
-      [name]: value
+      [name]: value,
     });
   };
 
   blurChange = (value, key) => {
-    if (key === "rownames_fontsize" || key === "colnames_fontsize") {
+    if (key === 'rownames_fontsize' || key === 'colnames_fontsize') {
       if (!(value && fontSizeRe.test(value) && value > 4)) {
         value = blurValueObj[key];
       }
     } else if (
-      key === "rowtree_height" &&
+      key === 'rowtree_height' &&
       !(value && rowtreeHeightRe.test(value))
     ) {
       value = blurValueObj[key];
-    } else if (key === "legend_height") {
+    } else if (key === 'legend_height') {
       if (!(value && legendHeightRe.test(value) && value > 29)) {
         value = blurValueObj[key];
       }
     }
     this.setState({
-      [key]: value
+      [key]: value,
     });
   };
 
@@ -555,17 +557,17 @@ export default class CirHeatmap extends Component {
     this.setState({
       ...JSON.parse(JSON.stringify(states)),
       updateState: 0,
-      activeKey: []
+      activeKey: [],
     });
-    this.sampleFn("default");
+    this.sampleFn('default');
   };
 
   projectCallBack = (value, type) => {
-    if (type == "change") {
+    if (type == 'change') {
       this.setState({
-        project_id: value
+        project_id: value,
       });
-      if (value == "") {
+      if (value == '') {
         this.stateChange();
       } else {
         this.resultPreview(value);
@@ -573,7 +575,7 @@ export default class CirHeatmap extends Component {
     } else {
       if (value) {
         this.setState({
-          project_id: ""
+          project_id: '',
         });
         this.stateChange();
       }
@@ -597,21 +599,26 @@ export default class CirHeatmap extends Component {
       ...other
     } = this.state;
     return {
-      ...other
+      ...other,
     };
   };
 
   callBackFile = (obj, type) => {
     if (type == obj) {
-      this.sampleFn("default");
+      this.sampleFn('default');
     } else {
       this.setState({
         submitState: 0,
         dataSource: obj.data,
         columns: obj.columns,
-        plot_file_path: obj.file_save_path
+        plot_file_path: obj.file_save_path,
       });
     }
+  };
+
+  // 跳转到交互环形热图
+  linkBtn = () => {
+    history.push('/chart/InterCirHeatmap');
   };
 
   render() {
@@ -651,7 +658,7 @@ export default class CirHeatmap extends Component {
       legend_height,
       legend_location,
       project_id,
-      activeKey
+      activeKey,
     } = this.state;
 
     return (
@@ -660,21 +667,24 @@ export default class CirHeatmap extends Component {
           <div
             className="plot-content-item1"
             style={{
-              paddingBottom: 0
+              paddingBottom: 0,
             }}
           >
             {/* 绘图标题 */}
             <CloudTitleComponent
               helpBool={true}
-              helpTitle="查看帮助"
               resultBool={true}
+              linkStatus={true}
               downloadState={true}
+              helpTitle="查看帮助"
+              lintTxt="体验交互环形热图"
+              linkBtn={this.linkBtn}
               downloadButton={this.downloadButton}
             />
             <ProjectSelectComponent
               {...{
                 project_id: project_id,
-                projectCallBack: this.projectCallBack
+                projectCallBack: this.projectCallBack,
               }}
             />
             {/* 表格数据 */}
@@ -683,11 +693,11 @@ export default class CirHeatmap extends Component {
                 id="pci-img-diagram"
                 className="pci-img-diagram"
                 style={{
-                  position: "absolute",
-                  width: "100%",
-                  textAlign: "center",
-                  height: "calc(100% - 51px)",
-                  overflow: "hidden"
+                  position: 'absolute',
+                  width: '100%',
+                  textAlign: 'center',
+                  height: 'calc(100% - 51px)',
+                  overflow: 'hidden',
                 }}
               >
                 <Spin
@@ -698,7 +708,7 @@ export default class CirHeatmap extends Component {
                   <Zmage
                     src={plotImg}
                     style={{
-                      width: "56%"
+                      width: '56%',
                     }}
                     className="pcii-diagram-zmage"
                   />
@@ -727,7 +737,7 @@ export default class CirHeatmap extends Component {
                 expandIcon={({ isActive }) => (
                   <Icon type="caret-right" rotate={isActive ? 90 : 0} />
                 )}
-                onChange={key => this.collapseChange(key)}
+                onChange={(key) => this.collapseChange(key)}
                 activeKey={activeKey}
               >
                 <Panel
@@ -736,28 +746,28 @@ export default class CirHeatmap extends Component {
                   header={
                     <TooltipComponent content="热图设置" status={updateState} />
                   }
-                  disabled={storageFn("token") && updateState ? false : true}
+                  disabled={storageFn('token') && updateState ? false : true}
                   style={{
-                    paddingTop: 0
+                    paddingTop: 0,
                   }}
                 >
                   <SelectIconColumnStyle
                     value={heatmap_color}
                     labelName="热图颜色"
                     colorsArr={cirHeatColorarrs}
-                    selectChartChange={value =>
-                      this.selectChange(value, "heatmap_color")
+                    selectChartChange={(value) =>
+                      this.selectChange(value, 'heatmap_color')
                     }
                     selectBoxStyle={{
                       marginTop: 24,
-                      paddingLeft: 25
+                      paddingLeft: 25,
                     }}
                     selectStyle={{
                       width: 210,
-                      marginLeft: 16
+                      marginLeft: 16,
                     }}
                     labelNameStyle={{
-                      marginRight: 15
+                      marginRight: 15,
                     }}
                   />
                   <CustomColorComponent
@@ -767,16 +777,16 @@ export default class CirHeatmap extends Component {
                     customColorStyle={{
                       marginTop: 25,
                       paddingLeft: 25,
-                      marginBottom: 25
+                      marginBottom: 25,
                     }}
                     labelNameStyle={{
-                      display: "block",
+                      display: 'block',
                       width: 86,
-                      marginRight: 0
+                      marginRight: 0,
                     }}
                     customTemplatStyle={{
                       width: 210,
-                      background: "#fff"
+                      background: '#fff',
                     }}
                   />
                   <NodeSizeInput
@@ -790,28 +800,28 @@ export default class CirHeatmap extends Component {
                     iconLeft="icon-small_diameter"
                     iconRight="icon-large_diameter"
                     sliderValue={Number(heatmap_height)}
-                    sliderChange={value =>
-                      this.selectChange(value, "heatmap_height", "slider")
+                    sliderChange={(value) =>
+                      this.selectChange(value, 'heatmap_height', 'slider')
                     }
                     inputValue={heatmap_height.toString()}
-                    inputChange={e =>
+                    inputChange={(e) =>
                       this.selectChange(
                         e.target.value,
-                        "heatmap_height",
-                        "input"
+                        'heatmap_height',
+                        'input'
                       )
                     }
                     labelNameStyle={{
-                      marginRight: 0
+                      marginRight: 0,
                     }}
                     nodeSizeStyle={{
-                      marginTop: 25
+                      marginTop: 25,
                     }}
                     radioStyle={{
-                      display: "none"
+                      display: 'none',
                     }}
                     nodeSizeWrap={{
-                      marginTop: -7
+                      marginTop: -7,
                     }}
                   />
                   <NodeSizeInput
@@ -823,25 +833,25 @@ export default class CirHeatmap extends Component {
                     iconLeft="icon-small_diameter"
                     iconRight="icon-big_gap"
                     sliderValue={Number(gap)}
-                    sliderChange={value =>
-                      this.selectChange(value, "gap", "slider")
+                    sliderChange={(value) =>
+                      this.selectChange(value, 'gap', 'slider')
                     }
                     inputValue={gap.toString()}
-                    inputChange={e =>
-                      this.selectChange(e.target.value, "gap", "input")
+                    inputChange={(e) =>
+                      this.selectChange(e.target.value, 'gap', 'input')
                     }
                     labelNameStyle={{
-                      marginRight: 0
+                      marginRight: 0,
                     }}
                     nodeSizeStyle={{
                       marginTop: 25,
-                      marginBottom: 25
+                      marginBottom: 25,
                     }}
                     radioStyle={{
-                      display: "none"
+                      display: 'none',
                     }}
                     nodeSizeWrap={{
-                      marginTop: -7
+                      marginTop: -7,
                     }}
                   />
                 </Panel>
@@ -851,9 +861,9 @@ export default class CirHeatmap extends Component {
                   header={
                     <TooltipComponent content="数据处理" status={updateState} />
                   }
-                  disabled={storageFn("token") && updateState ? false : true}
+                  disabled={storageFn('token') && updateState ? false : true}
                   style={{
-                    paddingTop: 0
+                    paddingTop: 0,
                   }}
                 >
                   <RadioWordwrap
@@ -863,14 +873,14 @@ export default class CirHeatmap extends Component {
                     radioStyle={{
                       paddingLeft: 25,
                       marginTop: 25,
-                      marginBottom: 25
+                      marginBottom: 25,
                     }}
                     labelNameStyle={{
-                      display: "block",
+                      display: 'block',
                       width: 86,
-                      marginRight: 0
+                      marginRight: 0,
                     }}
-                    radioChange={value => this.selectChange(value, "scale")}
+                    radioChange={(value) => this.selectChange(value, 'scale')}
                   />
 
                   <SelectComponent
@@ -878,41 +888,43 @@ export default class CirHeatmap extends Component {
                     value={cluster}
                     selectArr={clusterMethods}
                     selectBox={{
-                      paddingLeft: 25
+                      paddingLeft: 25,
                     }}
                     selectStyle={{
                       width: 230,
                       height: 32,
-                      marginBottom: 24
+                      marginBottom: 24,
                     }}
                     labelNameStyle={{
-                      display: "block",
+                      display: 'block',
                       width: 86,
                       marginBottom: 28,
-                      marginRight: 0
+                      marginRight: 0,
                     }}
-                    selectChange={value => this.selectChange(value, "cluster")}
+                    selectChange={(value) =>
+                      this.selectChange(value, 'cluster')
+                    }
                   />
                   <SelectComponent
                     labelName="聚类方法"
                     value={cluster_method}
                     selectArr={clusterWays}
                     selectBox={{
-                      paddingLeft: 25
+                      paddingLeft: 25,
                     }}
                     selectStyle={{
                       width: 230,
                       height: 32,
-                      marginBottom: 24
+                      marginBottom: 24,
                     }}
                     labelNameStyle={{
-                      display: "block",
+                      display: 'block',
                       width: 86,
                       marginBottom: 28,
-                      marginRight: 0
+                      marginRight: 0,
                     }}
-                    selectChange={value =>
-                      this.selectChange(value, "cluster_method")
+                    selectChange={(value) =>
+                      this.selectChange(value, 'cluster_method')
                     }
                   />
                   <SelectComponent
@@ -920,21 +932,21 @@ export default class CirHeatmap extends Component {
                     value={distance_method}
                     selectArr={distanceArrs}
                     selectBox={{
-                      paddingLeft: 25
+                      paddingLeft: 25,
                     }}
                     selectStyle={{
                       width: 230,
                       height: 32,
-                      marginBottom: 24
+                      marginBottom: 24,
                     }}
                     labelNameStyle={{
-                      display: "block",
+                      display: 'block',
                       width: 86,
                       marginBottom: 28,
-                      marginRight: 0
+                      marginRight: 0,
                     }}
-                    selectChange={value =>
-                      this.selectChange(value, "distance_method")
+                    selectChange={(value) =>
+                      this.selectChange(value, 'distance_method')
                     }
                   />
                 </Panel>
@@ -947,9 +959,9 @@ export default class CirHeatmap extends Component {
                       status={updateState}
                     />
                   }
-                  disabled={storageFn("token") && updateState ? false : true}
+                  disabled={storageFn('token') && updateState ? false : true}
                   style={{
-                    paddingTop: 0
+                    paddingTop: 0,
                   }}
                 >
                   <RadioWordwrap
@@ -959,15 +971,15 @@ export default class CirHeatmap extends Component {
                     radioStyle={{
                       paddingLeft: 25,
                       marginBottom: 25,
-                      marginTop: 25
+                      marginTop: 25,
                     }}
                     labelNameStyle={{
-                      display: "block",
+                      display: 'block',
                       width: 86,
-                      marginRight: 0
+                      marginRight: 0,
                     }}
-                    radioChange={value =>
-                      this.selectChange(value, "shading_model")
+                    radioChange={(value) =>
+                      this.selectChange(value, 'shading_model')
                     }
                   />
                   <CustomColorComponent
@@ -978,16 +990,16 @@ export default class CirHeatmap extends Component {
                       display: trackColorDisplay[shading_model][0],
                       marginTop: 25,
                       paddingLeft: 25,
-                      marginBottom: 25
+                      marginBottom: 25,
                     }}
                     labelNameStyle={{
-                      display: "block",
+                      display: 'block',
                       width: 86,
-                      marginRight: 0
+                      marginRight: 0,
                     }}
                     customTemplatStyle={{
                       width: 210,
-                      background: "#fff"
+                      background: '#fff',
                     }}
                   />
 
@@ -995,18 +1007,18 @@ export default class CirHeatmap extends Component {
                     selectValue={rowtree_color}
                     // selectValue={colorIcon[rowtree_color]}
                     labelName=" "
-                    selectChange={value =>
-                      this.selectChange(value, "rowtree_color")
+                    selectChange={(value) =>
+                      this.selectChange(value, 'rowtree_color')
                     }
                     labelNameStyle={{
-                      whiteSpace: "nowrap"
+                      whiteSpace: 'nowrap',
                     }}
                     selectStyle={{
                       width: 190,
-                      marginLeft: 70
+                      marginLeft: 70,
                     }}
                     chartColorsBox={{
-                      display: trackColorDisplay[shading_model][1]
+                      display: trackColorDisplay[shading_model][1],
                     }}
                   />
 
@@ -1017,15 +1029,15 @@ export default class CirHeatmap extends Component {
                     radioStyle={{
                       paddingLeft: 25,
                       marginTop: 25,
-                      marginBottom: 25
+                      marginBottom: 25,
                     }}
                     labelNameStyle={{
-                      display: "block",
+                      display: 'block',
                       width: 86,
-                      marginRight: 0
+                      marginRight: 0,
                     }}
-                    radioChange={value =>
-                      this.selectChange(value, "rowtree_side")
+                    radioChange={(value) =>
+                      this.selectChange(value, 'rowtree_side')
                     }
                   />
                   <InputAddonComponent
@@ -1034,22 +1046,22 @@ export default class CirHeatmap extends Component {
                     inputAddonStyle={{
                       paddingLeft: 25,
                       marginTop: 25,
-                      marginBottom: 25
+                      marginBottom: 25,
                     }}
                     inputStyle={{
                       width: 210,
-                      marginLeft: 0
+                      marginLeft: 0,
                     }}
                     labelNameStyle={{
-                      display: "block",
-                      width: 86
+                      display: 'block',
+                      width: 86,
                     }}
                     placeholder="取值范围[1-15]，默认值10"
-                    onChange={e =>
-                      this.inputChange(e.target.value, "rowtree_height")
+                    onChange={(e) =>
+                      this.inputChange(e.target.value, 'rowtree_height')
                     }
-                    onBlur={e =>
-                      this.blurChange(e.target.value, "rowtree_height")
+                    onBlur={(e) =>
+                      this.blurChange(e.target.value, 'rowtree_height')
                     }
                   />
                 </Panel>
@@ -1059,9 +1071,9 @@ export default class CirHeatmap extends Component {
                   header={
                     <TooltipComponent content="标签设置" status={updateState} />
                   }
-                  disabled={storageFn("token") && updateState ? false : true}
+                  disabled={storageFn('token') && updateState ? false : true}
                   style={{
-                    paddingTop: 0
+                    paddingTop: 0,
                   }}
                 >
                   <SingleCheckbox
@@ -1069,33 +1081,33 @@ export default class CirHeatmap extends Component {
                     checkedName="显示"
                     checked={showText[show_rownames]}
                     labelNameStyle={{
-                      marginRight: 10
+                      marginRight: 10,
                     }}
                     singleBoxStyle={{
                       marginTop: 25,
-                      marginBottom: 25
+                      marginBottom: 25,
                     }}
-                    checkedChange={e =>
-                      this.selectChange(e.target.checked, "show_rownames")
+                    checkedChange={(e) =>
+                      this.selectChange(e.target.checked, 'show_rownames')
                     }
                   />
-                  <div className={`${showText[show_rownames] ? "" : " hide"}`}>
+                  <div className={`${showText[show_rownames] ? '' : ' hide'}`}>
                     <CustomColorComponent
                       colorBg={rownames_fontcolor}
                       labelName="颜色"
                       colorClass="rlabelSet-title-color"
                       customColorStyle={{
                         marginTop: 25,
-                        paddingLeft: 25
+                        paddingLeft: 25,
                       }}
                       labelNameStyle={{
-                        display: "block",
+                        display: 'block',
                         width: 86,
-                        marginRight: 0
+                        marginRight: 0,
                       }}
                       customTemplatStyle={{
                         width: 210,
-                        background: "#fff"
+                        background: '#fff',
                       }}
                     />
                     <InputAddonComponent
@@ -1104,22 +1116,22 @@ export default class CirHeatmap extends Component {
                       inputAddonStyle={{
                         paddingLeft: 25,
                         marginTop: 25,
-                        marginBottom: 25
+                        marginBottom: 25,
                       }}
                       inputStyle={{
                         width: 210,
-                        marginLeft: 0
+                        marginLeft: 0,
                       }}
                       labelNameStyle={{
-                        display: "block",
-                        width: 86
+                        display: 'block',
+                        width: 86,
                       }}
                       placeholder="取值范围[5-40]，默认值8"
-                      onChange={e =>
-                        this.inputChange(e.target.value, "rownames_fontsize")
+                      onChange={(e) =>
+                        this.inputChange(e.target.value, 'rownames_fontsize')
                       }
-                      onBlur={e =>
-                        this.blurChange(e.target.value, "rownames_fontsize")
+                      onBlur={(e) =>
+                        this.blurChange(e.target.value, 'rownames_fontsize')
                       }
                     />
                   </div>
@@ -1129,35 +1141,35 @@ export default class CirHeatmap extends Component {
                     checkedName="显示"
                     checked={showText[show_colnames]}
                     labelNameStyle={{
-                      marginRight: 10
+                      marginRight: 10,
                     }}
                     singleBoxStyle={{
                       marginTop: 25,
                       marginBottom: 25,
-                      borderTop: "1px solid rgba(0, 0, 0, 0.1)",
-                      paddingTop: 25
+                      borderTop: '1px solid rgba(0, 0, 0, 0.1)',
+                      paddingTop: 25,
                     }}
-                    checkedChange={e =>
-                      this.selectChange(e.target.checked, "show_colnames")
+                    checkedChange={(e) =>
+                      this.selectChange(e.target.checked, 'show_colnames')
                     }
                   />
-                  <div className={`${showText[show_colnames] ? "" : " hide"}`}>
+                  <div className={`${showText[show_colnames] ? '' : ' hide'}`}>
                     <CustomColorComponent
                       colorBg={colnames_fontcolor}
                       labelName="颜色"
                       colorClass="clabelSet-title-color"
                       customColorStyle={{
                         marginTop: 25,
-                        paddingLeft: 25
+                        paddingLeft: 25,
                       }}
                       labelNameStyle={{
-                        display: "block",
+                        display: 'block',
                         width: 86,
-                        marginRight: 0
+                        marginRight: 0,
                       }}
                       customTemplatStyle={{
                         width: 210,
-                        background: "#fff"
+                        background: '#fff',
                       }}
                     />
                     <InputAddonComponent
@@ -1166,22 +1178,22 @@ export default class CirHeatmap extends Component {
                       inputAddonStyle={{
                         paddingLeft: 25,
                         marginTop: 25,
-                        marginBottom: 25
+                        marginBottom: 25,
                       }}
                       inputStyle={{
                         width: 210,
-                        marginLeft: 0
+                        marginLeft: 0,
                       }}
                       labelNameStyle={{
-                        display: "block",
-                        width: 86
+                        display: 'block',
+                        width: 86,
                       }}
                       placeholder="取值范围[5-40]，默认值8"
-                      onChange={e =>
-                        this.inputChange(e.target.value, "colnames_fontsize")
+                      onChange={(e) =>
+                        this.inputChange(e.target.value, 'colnames_fontsize')
                       }
-                      onBlur={e =>
-                        this.blurChange(e.target.value, "colnames_fontsize")
+                      onBlur={(e) =>
+                        this.blurChange(e.target.value, 'colnames_fontsize')
                       }
                     />
                   </div>
@@ -1192,9 +1204,9 @@ export default class CirHeatmap extends Component {
                   header={
                     <TooltipComponent content="图例设置" status={updateState} />
                   }
-                  disabled={storageFn("token") && updateState ? false : true}
+                  disabled={storageFn('token') && updateState ? false : true}
                   style={{
-                    paddingTop: 0
+                    paddingTop: 0,
                   }}
                 >
                   <SingleCheckbox
@@ -1202,36 +1214,36 @@ export default class CirHeatmap extends Component {
                     checkedName="显示"
                     checked={showText[show_legend]}
                     labelNameStyle={{
-                      marginRight: 10
+                      marginRight: 10,
                     }}
                     singleBoxStyle={{
                       marginTop: 25,
-                      marginBottom: 25
+                      marginBottom: 25,
                     }}
-                    checkedChange={e =>
-                      this.selectChange(e.target.checked, "show_legend")
+                    checkedChange={(e) =>
+                      this.selectChange(e.target.checked, 'show_legend')
                     }
                   />
-                  <div className={`${showText[show_legend] ? "" : " hide"}`}>
+                  <div className={`${showText[show_legend] ? '' : ' hide'}`}>
                     <InputAddonComponent
                       labelName="标题"
                       value={legend_title}
                       inputAddonStyle={{
                         paddingLeft: 25,
                         marginTop: 25,
-                        marginBottom: 25
+                        marginBottom: 25,
                       }}
                       inputStyle={{
                         width: 210,
-                        marginLeft: 0
+                        marginLeft: 0,
                       }}
                       labelNameStyle={{
-                        display: "block",
-                        width: 86
+                        display: 'block',
+                        width: 86,
                       }}
                       placeholder="请输入图例的标题"
-                      onChange={e =>
-                        this.inputChange(e.target.value, "legend_title")
+                      onChange={(e) =>
+                        this.inputChange(e.target.value, 'legend_title')
                       }
                     />
                     <InputAddonComponent
@@ -1240,22 +1252,22 @@ export default class CirHeatmap extends Component {
                       inputAddonStyle={{
                         paddingLeft: 25,
                         marginTop: 25,
-                        marginBottom: 25
+                        marginBottom: 25,
                       }}
                       inputStyle={{
                         width: 210,
-                        marginLeft: 0
+                        marginLeft: 0,
                       }}
                       labelNameStyle={{
-                        display: "block",
-                        width: 86
+                        display: 'block',
+                        width: 86,
                       }}
                       placeholder="取值范围[30-60]，默认值30"
-                      onChange={e =>
-                        this.inputChange(e.target.value, "legend_height")
+                      onChange={(e) =>
+                        this.inputChange(e.target.value, 'legend_height')
                       }
-                      onBlur={e =>
-                        this.blurChange(e.target.value, "legend_height")
+                      onBlur={(e) =>
+                        this.blurChange(e.target.value, 'legend_height')
                       }
                     />
                     <RadioWordwrap
@@ -1265,15 +1277,15 @@ export default class CirHeatmap extends Component {
                       radioStyle={{
                         paddingLeft: 25,
                         marginTop: 25,
-                        marginBottom: 25
+                        marginBottom: 25,
                       }}
                       labelNameStyle={{
-                        display: "block",
+                        display: 'block',
                         width: 86,
-                        marginRight: 0
+                        marginRight: 0,
                       }}
-                      radioChange={value =>
-                        this.selectChange(value, "legend_direction")
+                      radioChange={(value) =>
+                        this.selectChange(value, 'legend_direction')
                       }
                     />
                     <RadioWordwrap
@@ -1283,15 +1295,15 @@ export default class CirHeatmap extends Component {
                       radioStyle={{
                         paddingLeft: 25,
                         marginTop: 25,
-                        marginBottom: 25
+                        marginBottom: 25,
                       }}
                       labelNameStyle={{
-                        display: "block",
+                        display: 'block',
                         width: 86,
-                        marginRight: 0
+                        marginRight: 0,
                       }}
-                      radioChange={value =>
-                        this.selectChange(value, "legend_location")
+                      radioChange={(value) =>
+                        this.selectChange(value, 'legend_location')
                       }
                     />
                   </div>
