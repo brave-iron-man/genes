@@ -209,8 +209,8 @@ const ringHeatmap = (options = {}) => {
   const legendMax = Math.max(...ringValueData);
   const legendIntMin = Math.floor(legendMin);
   const legendIntMax = Math.ceil(legendMax);
-  const legendMinError = legendIntMin >= 0 ? -0.5 : 0.5;
-  const legendMaxError = legendIntMax >= 0 ? -0.5 : 0.5;
+  const legendMinError = legendIntMin ? (legendIntMin > 0 ? -0.5 : 0.5) : 0;
+  const legendMaxError = legendIntMax ? (legendIntMax > 0 ? -0.5 : 0.5) : 0;
   const legendFinalMin =
     Math.abs(legendIntMin + legendMinError) > Math.abs(legendMin)
       ? legendIntMin + legendMaxError
