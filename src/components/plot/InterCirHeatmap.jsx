@@ -180,7 +180,6 @@ export default class InterCirHeatmap extends Component {
 
     // 分析参数
     scale: 'log10',
-
     rowClusterMethod: 'average',
     colClusterMethod: 'average',
 
@@ -528,7 +527,7 @@ export default class InterCirHeatmap extends Component {
     });
   };
 
-  // 出发颜色事件
+  // 颜色事件
   bindColpickMethods = (selector, name, key) => {
     const state = this.state;
     $(selector).colpick({
@@ -536,8 +535,8 @@ export default class InterCirHeatmap extends Component {
       livePreview: true,
       color: state[name][key],
       onSubmit: (hsb, hex, rgb, el) => {
-        state[name][key] = '#' + hex;
-        this.setState({ ...state }, () => {
+        this.state[name][key] = '#' + hex;
+        this.setState({ ...this.state }, () => {
           this.resizeChange();
         });
         $(el).colpickHide();
@@ -545,16 +544,12 @@ export default class InterCirHeatmap extends Component {
     });
   };
 
-  setStateCallback = () => {
-    this.resizeChange();
-  };
-
   // 图表调整事件
   commonChange = (value, key, name) => {
     console.log(value, key);
     let state = this.state;
     state[name][key] = value;
-    this.setState(state, this.setStateCallback);
+    this.setState(state, this.resizeChange);
   };
 
   // 图表设置事件-需要判断
@@ -569,7 +564,7 @@ export default class InterCirHeatmap extends Component {
       if (!widthRe.test(value)) return;
     }
     state[name][key] = value;
-    this.setState(state, this.setStateCallback);
+    this.setState(state, this.resizeChange);
   };
 
   // 输入框失焦
