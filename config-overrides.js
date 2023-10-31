@@ -54,7 +54,7 @@ module.exports = override(
         ...lastUse,
       ];
     }
-    if (process.env.REACT_APP_ENV === "production") {
+    if (webpackConfig.mode === "production") {
       webpackConfig.devtool = "none";
     } else {
       webpackConfig.devtool = "cheap-module-source-map";

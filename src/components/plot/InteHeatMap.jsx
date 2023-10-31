@@ -2390,7 +2390,9 @@ class HeatMapPlot extends Component {
       activeKey,
     } = this.state;
     const panelState = getTokenFn() !== null && chartOpen ? false : true;
-
+    console.log(category_color);
+    console.log(heatMapColor);
+    console.log(heatMapcoloArr);
     return (
       <div className="plot">
         <ColorModalComponent
