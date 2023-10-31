@@ -418,7 +418,7 @@ export default class SpeciesCircos extends Component {
     }
     handleFetchPostJson("transformer/svg", {
       source: xml,
-      prefix: "交互ROC曲线",
+      prefix: "交互物种关系Circos图",
       type: type,
       size: [width, height],
     })
