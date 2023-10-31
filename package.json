@@ -44,7 +44,7 @@
   },
   "scripts": {
     "start": "react-app-rewired start",
-    "build": "cross-env REACT_APP_ENV=production react-app-rewired build"
+    "build": "react-app-rewired build --mode production"
   },
   "eslintConfig": {
     "extends": "react-app"

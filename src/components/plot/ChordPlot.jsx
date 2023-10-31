@@ -1,39 +1,39 @@
-import React, { Component } from "react";
-import Highcharts from "highcharts";
-import Dependencywheel from "highcharts/modules/dependency-wheel";
-import Sankey from "highcharts/modules/sankey";
-import Oldie from "highcharts/modules/oldie";
-import Exporting from "highcharts/modules/exporting";
-import { Input, Select } from "antd";
+import React, { Component } from 'react';
+import Highcharts from 'highcharts';
+import Dependencywheel from 'highcharts/modules/dependency-wheel';
+import Sankey from 'highcharts/modules/sankey';
+import Oldie from 'highcharts/modules/oldie';
+import Exporting from 'highcharts/modules/exporting';
+import { Input, Select } from 'antd';
 import {
   columnsData,
   storageFn,
   colorPrefix,
-  fontSizeArr
-} from "../../utils/utils";
+  fontSizeArr,
+} from '../../utils/utils';
 import {
   setItem,
   getItem,
   removeItem,
-  debounceOther
-} from "../../utils/tableMethods";
+  debounceOther,
+} from '../../utils/tableMethods';
 import {
   discreteColorsArr,
   CloudTitleComponent,
   ChartColorsComponent,
-  discreteColorsCollection
-} from "../common/plotCommon/PlotComponent";
-import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
-import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
+  discreteColorsCollection,
+} from '../common/plotCommon/PlotComponent';
+import ChartTitleComponent from '../common/plotCommon/ChartTitleComponent';
+import ReconstructionUploadComponent from '../common/plotCommon/ReconstructionUploadComponent';
 import {
   AdjustmentContainer,
-  ItemListContainer
-} from "../common/plotCommon/AdjustmentContainer";
-import { ChartSet, TagSet, ThemeSet } from "../common/plotCommon/SetComponent";
-import { handleFetchPostJson, handleFetchGet } from "../../request/request";
-import api from "../../fetch/fetch";
-import cloudApi from "../../fetch/newCloudPlot";
-import $ from "jquery";
+  ItemListContainer,
+} from '../common/plotCommon/AdjustmentContainer';
+import { ChartSet, TagSet, ThemeSet } from '../common/plotCommon/SetComponent';
+import { handleFetchPostJson, handleFetchGet } from '../../request/request';
+import api from '../../fetch/fetch';
+import cloudApi from '../../fetch/newCloudPlot';
+import $ from 'jquery';
 
 const { Option } = Select;
 Exporting(Highcharts);
@@ -54,54 +54,54 @@ export default class Chordplot extends Component {
       data: [], //表格内容
       series: [], //
       otherSeries: [], //
-      plot_file_path: "", //文件路径
-      color_name: "JAMA",
-      maintitle: "", //主标题
-      maintitle_font: "Arial", //主标题字体;默认arial
-      maintitle_fontsize: "14", //主标题字体大小;默认12
-      maintitle_color: "#666666", //主标题颜色支持hex、rgba
-      maintitle_colorrgb: "RGB(102, 102, 102)",
-      class_font: "Arial", //类别字体;默认
-      class_fontsize: "12", //类别字号;默认12
-      class_fontcolor: "#666666", //类别字体颜色
-      class_fontcolorrgb: "RGB(102, 102, 102)",
-      project_id: "", //项目ID
+      plot_file_path: '', //文件路径
+      color_name: 'JAMA',
+      maintitle: '', //主标题
+      maintitle_font: 'Arial', //主标题字体;默认arial
+      maintitle_fontsize: '14', //主标题字体大小;默认12
+      maintitle_color: '#666666', //主标题颜色支持hex、rgba
+      maintitle_colorrgb: 'RGB(102, 102, 102)',
+      class_font: 'Arial', //类别字体;默认
+      class_fontsize: '12', //类别字号;默认12
+      class_fontcolor: '#666666', //类别字体颜色
+      class_fontcolorrgb: 'RGB(102, 102, 102)',
+      project_id: '', //项目ID
       maintitleFont: [
-        { name: "Arial", value: "Arial" },
-        { name: "Times New Roman", value: "Times New Roman" },
-        { name: "Calibri", value: "Calibri" },
-        { name: "verdana", value: "verdana" },
-        { name: "宋体", value: "SimSun" },
-        { name: "仿宋", value: "FangSong" },
-        { name: "楷体", value: "KaiTi" },
-        { name: "黑体", value: "SimHei" }
+        { name: 'Arial', value: 'Arial' },
+        { name: 'Times New Roman', value: 'Times New Roman' },
+        { name: 'Calibri', value: 'Calibri' },
+        { name: 'verdana', value: 'verdana' },
+        { name: '宋体', value: 'SimSun' },
+        { name: '仿宋', value: 'FangSong' },
+        { name: '楷体', value: 'KaiTi' },
+        { name: '黑体', value: 'SimHei' },
       ],
       maintitleFontsize: [
-        "6",
-        "7",
-        "8",
-        "9",
-        "10",
-        "11",
-        "12",
-        "13",
-        "14",
-        "15",
-        "16"
+        '6',
+        '7',
+        '8',
+        '9',
+        '10',
+        '11',
+        '12',
+        '13',
+        '14',
+        '15',
+        '16',
       ],
-      chartOpen: false //主标题字体大小;默认14
+      chartOpen: false, //主标题字体大小;默认14
     };
     this.chartInstance = null; //绘图实例
-    this.project_state = "successed"; //绘图成功
+    this.project_state = 'successed'; //绘图成功
   }
 
   componentDidMount() {
-    if (getItem("ChordPlot")) {
+    if (getItem('ChordPlot')) {
       this.setState(
         {
           updateState: 2,
-          ...getItem("ChordPlot").submit,
-          ...getItem("ChordPlot").other
+          ...getItem('ChordPlot').submit,
+          ...getItem('ChordPlot').other,
         },
         () => {
           this.highchartsFn();
@@ -111,7 +111,7 @@ export default class Chordplot extends Component {
       if (this.props.location.state) {
         let project_id = this.props.location.state.project_id;
         this.setState({
-          project_id: project_id
+          project_id: project_id,
         });
         this.previewData(project_id);
       } else {
@@ -121,10 +121,10 @@ export default class Chordplot extends Component {
     this.colorSelectWrap();
   }
 
-  previewData = project_id => {
+  previewData = (project_id) => {
     handleFetchGet(
-      `${cloudApi[location.pathname.split("/")[2]]}/${project_id}`
-    ).then(res => {
+      `${cloudApi[location.pathname.split('/')[2]]}/${project_id}`
+    ).then((res) => {
       if (res.data.code === 2000) {
         let resource = res.data.result_list[0],
           param_data = res.data.result_list[1].para_list;
@@ -137,39 +137,41 @@ export default class Chordplot extends Component {
 
   //通过路径获取数据
   barPlotYun = (path, param_data) => {
-    handleFetchPostJson(api.chorplot_yun, { yun_data_path: path }).then(res => {
-      var data = columnsData(res.data);
-      let params = {
-        submitState: 1,
-        series: res.data.plot_data.serials,
-        categories: res.data.plot_data.category
-      };
-      param_data.forEach(item => {
-        params[item.en_name] = item.value;
-      });
-      this.setState(
-        {
-          ...params,
-          tab: 1,
-          data: data.data,
-          columns: data.columns,
-          series: res.data.plot_data,
-          otherSeries: res.data.plot_data,
-          plot_file_path: res.data.sample_filepath,
-          chartOpen: true
-        },
-        () => {
-          this.saveArg();
-          this.highchartsFn();
-          this.updateFn();
-          this.colorSelectWrap();
-        }
-      );
-    });
+    handleFetchPostJson(api.chorplot_yun, { yun_data_path: path }).then(
+      (res) => {
+        var data = columnsData(res.data);
+        let params = {
+          submitState: 1,
+          series: res.data.plot_data.serials,
+          categories: res.data.plot_data.category,
+        };
+        param_data.forEach((item) => {
+          params[item.en_name] = item.value;
+        });
+        this.setState(
+          {
+            ...params,
+            tab: 1,
+            data: data.data,
+            columns: data.columns,
+            series: res.data.plot_data,
+            otherSeries: res.data.plot_data,
+            plot_file_path: res.data.sample_filepath,
+            chartOpen: true,
+          },
+          () => {
+            this.saveArg();
+            this.highchartsFn();
+            this.updateFn();
+            this.colorSelectWrap();
+          }
+        );
+      }
+    );
   };
 
   componentWillUnmount() {
-    removeItem("ChordPlot");
+    removeItem('ChordPlot');
     this.chartInstance = null;
   }
 
@@ -177,54 +179,54 @@ export default class Chordplot extends Component {
   highchartsFn = () => {
     let { color_name } = this.state;
     Highcharts.error = function () {
-      this.project_state = "failed";
+      this.project_state = 'failed';
       Highcharts.charts[0].renderer
-        .text("绘图失败，请重新绘图！")
+        .text('绘图失败，请重新绘图！')
         .attr({
-          fill: "#FF5050",
-          zIndex: 20
+          fill: '#FF5050',
+          zIndex: 20,
         })
         .css({
-          fontSize: 20
+          fontSize: 20,
         })
         .add()
         .align({
-          align: "center",
-          verticalAlign: "middle"
+          align: 'center',
+          verticalAlign: 'middle',
         });
     };
     Highcharts.setOptions({
       lang: {
-        noData: "暂无数据",
-        viewFullscreen: "全屏显示",
-        downloadJPEG: "下载 JPEG 图片",
-        downloadPDF: "下载 PDF 文件",
-        downloadPNG: "下载 PNG 图片",
-        downloadSVG: "下载 SVG 文件",
-        printChart: "打印图表"
-      }
+        noData: '暂无数据',
+        viewFullscreen: '全屏显示',
+        downloadJPEG: '下载 JPEG 图片',
+        downloadPDF: '下载 PDF 文件',
+        downloadPNG: '下载 PNG 图片',
+        downloadSVG: '下载 SVG 文件',
+        printChart: '打印图表',
+      },
     });
-    this.project_state = "successed";
+    this.project_state = 'successed';
     var dafaultMenuItem =
       Highcharts.getOptions().exporting.buttons.contextButton.menuItems;
-    this.chartInstance = Highcharts.chart("highcharts-chord", {
+    this.chartInstance = Highcharts.chart('highcharts-chord', {
       chart: {
-        type: "dependencywheel"
+        type: 'dependencywheel',
       },
       credits: {
-        enabled: false
+        enabled: false,
       },
       title: {
         text: this.state.maintitle,
         style: {
           color: this.state.maintitle_color,
           fontFamily: this.state.maintitle_font,
-          fontSize: this.state.maintitle_fontsize + "px"
-        }
+          fontSize: this.state.maintitle_fontsize + 'px',
+        },
       },
       colors: discreteColorsCollection[color_name],
       exporting: {
-        filename: "chord",
+        filename: 'chord',
         buttons: {
           contextButton: {
             menuItems: [
@@ -233,58 +235,58 @@ export default class Chordplot extends Component {
               dafaultMenuItem[4],
               dafaultMenuItem[5],
               dafaultMenuItem[6],
-              dafaultMenuItem[1]
-            ]
-          }
-        }
+              dafaultMenuItem[1],
+            ],
+          },
+        },
       },
       plotOptions: {
         dependencywheel: {
-          keys: ["from", "to", "weight"],
+          keys: ['from', 'to', 'weight'],
           dataLabels: {
             enabled: true,
             color: this.state.class_fontcolor,
             style: {
               fontFamily: this.state.class_font,
-              fontSize: this.state.class_fontsize + "px"
+              fontSize: this.state.class_fontsize + 'px',
             },
             textPath: {
               enabled: true,
               attributes: {
-                dy: 5
-              }
+                dy: 5,
+              },
             },
-            distance: 20
+            distance: 20,
           },
-          size: "60%"
-        }
+          size: '60%',
+        },
       },
       series: [
         {
-          data: this.state.series
-        }
+          data: this.state.series,
+        },
       ],
       noData: {
         style: {
-          fontWeight: "bold",
-          fontSize: "15px",
-          color: "#303030"
-        }
-      }
+          fontWeight: 'bold',
+          fontSize: '15px',
+          color: '#303030',
+        },
+      },
     });
   };
 
   colorSelectWrap = () => {
     // 主题颜色
-    this.colorSelect(".theme-color", ".theme-color-colpick");
+    this.colorSelect('.theme-color', '.theme-color-colpick');
     // 显示类别设置
-    this.colorSelect(".tag-class-color", ".tag-class-color-colpick");
+    this.colorSelect('.tag-class-color', '.tag-class-color-colpick');
   };
   //每次选择后颜色固定
-  fixColor = val => {
-    if (val === ".theme-color") {
+  fixColor = (val) => {
+    if (val === '.theme-color') {
       return colorPrefix(this.state.maintitle_color);
-    } else if (val === ".tag-class-color") {
+    } else if (val === '.tag-class-color') {
       return colorPrefix(this.state.class_fontcolor);
     }
   };
@@ -292,34 +294,34 @@ export default class Chordplot extends Component {
   // 颜色
   colorSelect = (val, el) => {
     $(val).colpick({
-      layout: "rgbhex",
+      layout: 'rgbhex',
       color: this.fixColor(val),
       livePreview: true,
       element: el,
       onSubmit: (hsb, hex, rgb, el) => {
         // 更新颜色
-        if (val === ".theme-color") {
+        if (val === '.theme-color') {
           this.setState(
             {
-              maintitle_color: "#" + hex,
+              maintitle_color: '#' + hex,
               maintitle_colorrgb:
-                "RGB(" + rgb.r + ", " + rgb.g + ", " + rgb.b + ")"
+                'RGB(' + rgb.r + ', ' + rgb.g + ', ' + rgb.b + ')',
             },
             () => {
               this.chartInstance.title.update({
                 style: {
-                  color: this.state.maintitle_color
-                }
+                  color: this.state.maintitle_color,
+                },
               });
               this.updateFn();
             }
           );
-        } else if (val === ".tag-class-color") {
+        } else if (val === '.tag-class-color') {
           this.setState(
             {
-              class_fontcolor: "#" + hex,
+              class_fontcolor: '#' + hex,
               class_fontcolorgb:
-                "RGB(" + rgb.r + ", " + rgb.g + ", " + rgb.b + ")"
+                'RGB(' + rgb.r + ', ' + rgb.g + ', ' + rgb.b + ')',
             },
             () => {
               this.highchartsFn();
@@ -328,13 +330,13 @@ export default class Chordplot extends Component {
           );
         }
         $(el).colpickHide();
-      }
+      },
     });
   };
 
   //示例文件
   sampleFn = () => {
-    handleFetchGet(cloudApi.ChordPlot).then(res => {
+    handleFetchGet(cloudApi.ChordPlot).then((res) => {
       var data = columnsData(res.data);
       this.setState(
         {
@@ -343,7 +345,7 @@ export default class Chordplot extends Component {
           columns: data.columns,
           series: res.data.plot_data,
           otherSeries: res.data.plot_data,
-          plot_file_path: res.data.sample_filepath
+          plot_file_path: res.data.sample_filepath,
         },
         () => {
           this.highchartsFn();
@@ -353,40 +355,40 @@ export default class Chordplot extends Component {
   };
 
   // 图标数据
-  tabFn = index => {
+  tabFn = (index) => {
     this.setState({
-      tab: index
+      tab: index,
     });
   };
 
   // 图表调整切换
-  diagramFn = name => {
-    if (!storageFn("token") || !this.state.chartOpen) return;
+  diagramFn = (name) => {
+    if (!storageFn('token') || !this.state.chartOpen) return;
     switch (name) {
-      case "graph":
+      case 'graph':
         this.setState({
-          chartState: !this.state.chartState
+          chartState: !this.state.chartState,
         });
         break;
-      case "theme":
+      case 'theme':
         if (this.state.themeState) {
           this.setState({
-            themeState: false
+            themeState: false,
           });
         } else {
           this.setState({
-            themeState: true
+            themeState: true,
           });
         }
         break;
-      case "tag":
+      case 'tag':
         if (this.state.tagState) {
           this.setState({
-            tagState: false
+            tagState: false,
           });
         } else {
           this.setState({
-            tagState: true
+            tagState: true,
           });
         }
         break;
@@ -396,7 +398,7 @@ export default class Chordplot extends Component {
   selectChange = (value, type) => {
     this.setState(
       {
-        [type]: value
+        [type]: value,
       },
       () => {
         this.highchartsFn();
@@ -406,11 +408,11 @@ export default class Chordplot extends Component {
   };
 
   //主题标题
-  themeFn = e => {
+  themeFn = (e) => {
     if (e.target.value.length <= 12) {
       this.setState(
         {
-          maintitle: e.target.value
+          maintitle: e.target.value,
         },
         () => {
           this.chartInstance.title.update({
@@ -418,8 +420,8 @@ export default class Chordplot extends Component {
             style: {
               color: this.state.maintitle_color,
               fontFamily: this.state.maintitle_font,
-              fontSize: this.state.maintitle_fontsize + "px"
-            }
+              fontSize: this.state.maintitle_fontsize + 'px',
+            },
           });
           this.updateFn();
         }
@@ -428,16 +430,16 @@ export default class Chordplot extends Component {
   };
 
   //选择主题字体family
-  themeFontFn = value => {
+  themeFontFn = (value) => {
     this.setState(
       {
-        maintitle_font: value
+        maintitle_font: value,
       },
       () => {
         this.chartInstance.title.update({
           style: {
-            fontFamily: this.state.maintitle_font
-          }
+            fontFamily: this.state.maintitle_font,
+          },
         });
         this.updateFn();
       }
@@ -445,16 +447,16 @@ export default class Chordplot extends Component {
   };
 
   //选择主题字体大小
-  themeFontsizeFn = value => {
+  themeFontsizeFn = (value) => {
     this.setState(
       {
-        maintitle_fontsize: value
+        maintitle_fontsize: value,
       },
       () => {
         this.chartInstance.title.update({
           style: {
-            fontSize: this.state.maintitle_fontsize + "px"
-          }
+            fontSize: this.state.maintitle_fontsize + 'px',
+          },
         });
         this.updateFn();
       }
@@ -462,10 +464,10 @@ export default class Chordplot extends Component {
   };
 
   //类别字体
-  classFontFn = value => {
+  classFontFn = (value) => {
     this.setState(
       {
-        class_font: value
+        class_font: value,
       },
       () => {
         this.highchartsFn();
@@ -475,10 +477,10 @@ export default class Chordplot extends Component {
   };
 
   //类别字号
-  classFontsizeFn = value => {
+  classFontsizeFn = (value) => {
     this.setState(
       {
-        class_fontsize: value
+        class_fontsize: value,
       },
       () => {
         this.chartInstance.update({
@@ -486,11 +488,11 @@ export default class Chordplot extends Component {
             {
               dataLabels: {
                 style: {
-                  fontSize: value
-                }
-              }
-            }
-          ]
+                  fontSize: value,
+                },
+              },
+            },
+          ],
         });
         this.updateFn();
       }
@@ -508,7 +510,7 @@ export default class Chordplot extends Component {
       maintitle_color: this.state.maintitle_color,
       class_font: this.state.class_font,
       class_fontsize: this.state.class_fontsize,
-      class_fontcolor: this.state.class_fontcolor
+      class_fontcolor: this.state.class_fontcolor,
     };
     return params;
   };
@@ -531,10 +533,10 @@ export default class Chordplot extends Component {
         maintitle_colorrgb: this.state.maintitle_colorrgb,
         class_fontcolorrgb: this.state.class_fontcolorrgb,
         plot_file_path: this.state.plot_file_path,
-        chartOpen: this.state.chartOpen
-      }
+        chartOpen: this.state.chartOpen,
+      },
     };
-    setItem("ChordPlot", plotparams);
+    setItem('ChordPlot', plotparams);
   };
 
   //提交绘图
@@ -544,31 +546,31 @@ export default class Chordplot extends Component {
         series: this.state.otherSeries,
         submitState: 2,
         tab: 1,
-        chartOpen: true
+        chartOpen: true,
       },
       () => {
         this.highchartsFn();
-        this.updateFn("submit");
+        this.updateFn('submit');
       }
     );
   };
 
   //更新绘图
-  updateFn = debounceOther(type => {
+  updateFn = debounceOther((type) => {
     let params;
-    if (type[0] == "submit") {
+    if (type[0] == 'submit') {
       params = this.paramsFn();
     } else {
       params = Object.assign(this.paramsFn(), {
-        project_id: this.state.project_id
+        project_id: this.state.project_id,
       });
     }
 
-    handleFetchPostJson(cloudApi.ChordPlot, params).then(res => {
+    handleFetchPostJson(cloudApi.ChordPlot, params).then((res) => {
       this.setState(
         {
           project_id: res.data.project_id,
-          submitState: 1
+          submitState: 1,
         },
         () => {
           this.saveArg();
@@ -595,6 +597,7 @@ export default class Chordplot extends Component {
           });
         }
       });
+      console.log(plot_data);
       this.setState({
         submitState: 0,
         data: obj.data,
@@ -602,7 +605,7 @@ export default class Chordplot extends Component {
         plot_file_path: obj.file_save_path,
 
         series: plot_data,
-        otherSeries: plot_data
+        otherSeries: plot_data,
       });
     }
   };
@@ -628,7 +631,7 @@ export default class Chordplot extends Component {
       maintitle_color,
       maintitle_colorrgb,
       maintitle_font,
-      maintitle_fontsize
+      maintitle_fontsize,
     } = this.state;
 
     return (
@@ -675,21 +678,21 @@ export default class Chordplot extends Component {
                     customColor={false}
                     selectValue={color_name}
                     colorArrIcon={discreteColorsArr}
-                    selectChange={value =>
-                      this.selectChange(value, "color_name")
+                    selectChange={(value) =>
+                      this.selectChange(value, 'color_name')
                     }
                     selectStyle={{
                       width: 210,
-                      background: "#fff"
+                      background: '#fff',
                     }}
                     labelNameStyle={{
-                      display: "block",
+                      display: 'block',
                       width: 86,
-                      marginRight: 10
+                      marginRight: 10,
                     }}
                     chartColorsBox={{
                       paddingLeft: 0,
-                      marginTop: 25
+                      marginTop: 25,
                     }}
                   />
                 </ItemListContainer>
@@ -719,7 +722,7 @@ export default class Chordplot extends Component {
                       onChange={this.themeFontFn}
                       className="family-item2"
                     >
-                      {maintitleFont.map(val => (
+                      {maintitleFont.map((val) => (
                         <Option key={val.value}>{val.name}</Option>
                       ))}
                     </Select>
@@ -732,7 +735,7 @@ export default class Chordplot extends Component {
                       onChange={this.themeFontsizeFn}
                       className="size-item2"
                     >
-                      {fontSizeArr.map(val => (
+                      {fontSizeArr.map((val) => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -751,7 +754,7 @@ export default class Chordplot extends Component {
                         </div>
                         <div className="theme-color color-template-icon">
                           <img
-                            src={require("../../image/color_template.png")}
+                            src={require('../../image/color_template.png')}
                           />
                         </div>
                       </div>
@@ -777,7 +780,7 @@ export default class Chordplot extends Component {
                       onChange={this.classFontFn}
                       className="family-item2"
                     >
-                      {maintitleFont.map(val => (
+                      {maintitleFont.map((val) => (
                         <Option key={val.value}>{val.name}</Option>
                       ))}
                     </Select>
@@ -790,7 +793,7 @@ export default class Chordplot extends Component {
                       onChange={this.classFontsizeFn}
                       className="size-item2"
                     >
-                      {fontSizeArr.map(val => (
+                      {fontSizeArr.map((val) => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -809,7 +812,7 @@ export default class Chordplot extends Component {
                         </div>
                         <div className="tag-class-color color-template-icon">
                           <img
-                            src={require("../../image/color_template.png")}
+                            src={require('../../image/color_template.png')}
                           />
                         </div>
                       </div>

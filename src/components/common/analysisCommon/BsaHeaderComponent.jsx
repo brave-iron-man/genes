@@ -11,9 +11,6 @@ class BsaHeaderComponent extends React.Component {
       `/report/BsReport?project_id=${
         store.getState().bsaAnalysis.bsaAnalysis_data &&
         store.getState().bsaAnalysis.bsaAnalysis_data.project_id
-      }&type=${
-        store.getState().bsaAnalysis.bsaAnalysis_data &&
-        store.getState().bsaAnalysis.bsaAnalysis_data.type
       }`,
       "_blank"
     );
