@@ -103,6 +103,7 @@ const Index = (props) => {
     const svg = d3
       .select(wrapRef.current)
       .append("svg")
+      .attr("id", "ipc-svg")
       .attr("width", WIDTH)
       .attr("height", HEIGHT)
       .attr("viewBox", [-WIDTH / 2, -HEIGHT / 2, WIDTH, HEIGHT]);
@@ -243,12 +244,7 @@ const Index = (props) => {
     }
   }, [props]);
 
-  return (
-    <div
-      ref={wrapRef}
-      // style={{ width: `${width}px`, height: `${height}px`, overflow: "auto" }}
-    ></div>
-  );
+  return <div ref={wrapRef}></div>;
 };
 
 export default Index;
