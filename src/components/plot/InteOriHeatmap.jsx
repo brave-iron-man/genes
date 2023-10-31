@@ -454,11 +454,11 @@ class RadarHeatMap extends Component {
       yAxis.dataFields.category = "y";
 
       xAxis.renderer.grid.template.disabled = true;
-      xAxis.renderer.minGridDistance = 10;
+      xAxis.renderer.minGridDistance = 5;
 
       yAxis.renderer.grid.template.disabled = true;
       yAxis.renderer.inversed = true;
-      yAxis.renderer.minGridDistance = 30;
+      yAxis.renderer.minGridDistance = 5;
 
       var series = chart.series.push(new am4charts.ColumnSeries());
       series.dataFields.categoryX = "x";

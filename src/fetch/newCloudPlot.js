@@ -284,5 +284,6 @@ export default {
   InterRDA: "plottool/InterRDA",
   InterROCPlot: "plottool/InterROCPlot",
   InterCloudRain: "plottool/InterCloudRain",
+  InterCirHeatmap: "plottool/InterCirHeatmap",
   InterSpeciesCircos: "plottool/InterSpeciesCircos",
 };

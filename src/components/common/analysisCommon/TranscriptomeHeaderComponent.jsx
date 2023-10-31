@@ -12,9 +12,6 @@ class TranscriptomeHeaderComponent extends React.Component {
       `/report/TrReport?project_id=${
         store.getState().transcriptome.transcriptome_data &&
         store.getState().transcriptome.transcriptome_data.project_id
-      }&type=${
-        store.getState().transcriptome.transcriptome_data &&
-        store.getState().transcriptome.transcriptome_data.type
       }`,
       "_blank"
     );
