@@ -108,6 +108,12 @@ const status = {
     class: " fail-color",
     resultClass: " center-fail",
     result: "结果查看"
+  },
+  ongoing: {
+    txt: "运行中",
+    class: " fail-color",
+    resultClass: " center-fail",
+    result: "结果查看"
   }
 };
 

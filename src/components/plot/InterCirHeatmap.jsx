@@ -546,7 +546,6 @@ export default class InterCirHeatmap extends Component {
 
   // 图表调整事件
   commonChange = (value, key, name) => {
-    console.log(value, key);
     let state = this.state;
     state[name][key] = value;
     this.setState(state, this.resizeChange);
