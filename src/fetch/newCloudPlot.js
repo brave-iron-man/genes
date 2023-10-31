@@ -283,5 +283,6 @@ export default {
   InterManhattanPlot: "plottool/InterManhattanPlot",
   InterRDA: "plottool/InterRDA",
   InterROCPlot: "plottool/InterROCPlot",
-  InterCloudRain: "plottool/InterCloudRain"
+  InterCloudRain: "plottool/InterCloudRain",
+  InterSpeciesCircos: "plottool/InterSpeciesCircos",
 };

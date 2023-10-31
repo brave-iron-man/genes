@@ -117,7 +117,8 @@ const BubbleScatter = (options = {}) => {
     data = {},
 
     colors = ["blue", "green", "red", "yellow"],
-    border_enabled = true,
+    checkedArr = [],
+    border_enabled = false,
     grid_enabled = true,
     isDisperse = false,
     isPrefix = false,
@@ -173,6 +174,7 @@ const BubbleScatter = (options = {}) => {
     legend_text_size2 = 12,
     legend_size2 = 7
   } = options;
+
 
   const box = document.querySelector(container);
   if (!box || !data || !data.length) return;
@@ -366,21 +368,26 @@ const BubbleScatter = (options = {}) => {
 
   // 按label排序
   legendList2.sort((a, b) => a.label - b.label);
+  let sizeLegendArr = legendList2.filter((item) => {
+    return item.label !== 0;
+  });
 
   // 大小图例数组存放最小值、中间值、最大值
   let sizeLegend = [];
-  sizeLegend.push(legendList2[0]);
+  sizeLegend.push(sizeLegendArr[0]);
 
   // 计算中间值索引
-  let middleIndex = Math.floor(legendList2.length / 2);
+  let maxSize = Math.max(...sizeLegendArr.map((item) => item.label));
+  let minSize = Math.min(...sizeLegendArr.map((item) => item.label));
+  let middle = Math.floor((maxSize + minSize) / 2);
 
   sizeLegend.push({
-    label: legendList2[middleIndex].label,
-    width: legendList2[middleIndex].width,
-    height: legendList2[middleIndex].height
+    label: middle,
+    width: 40,
+    height: 14
   });
 
-  sizeLegend.push(legendList2[legendList2.length - 1]);
+  sizeLegend.push(sizeLegendArr[sizeLegendArr.length - 1]);
 
   const legendLabelSpace = 5;
   const legendBottomSpace = 8;
@@ -452,10 +459,10 @@ const BubbleScatter = (options = {}) => {
   //离散  X Y轴
   const xAxis2 = d3
     .axisBottom(tmpX)
-    .tickSizeOuter(border_enabled ? -chartHeight : 0);
+    .tickSizeOuter(checkedArr[1].checked ? -chartHeight : 0);
   const yAxis2 = d3
     .axisLeft(tmpY)
-    .tickSizeOuter(border_enabled ? -chartWidth : 0);
+    .tickSizeOuter(checkedArr[1].checked ? -chartWidth : 0);
   //  离散 创建X轴
   svg
     .append("g")
@@ -514,7 +521,7 @@ const BubbleScatter = (options = {}) => {
         .attr("transform", `rotate(${y_text_rotate})`);
     });
 
-  if (grid_enabled) {
+  if (checkedArr[0].checked) {
     // 网格线Y轴
     d3.selectAll(".svg-x-axis .tick")
       .append("line")
@@ -778,6 +785,9 @@ const BubbleScatter = (options = {}) => {
       return y + top + circleY;
     })
     .attr("stroke", "black")
+    .attr("visibility", (d) => {
+      return d.size === 0 ? "hidden" : "visible";
+    })
     .on("mouseover", (e) => {
       d3.select("body")
         .append("div")
