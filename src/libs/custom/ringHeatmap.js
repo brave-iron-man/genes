@@ -205,11 +205,27 @@ const ringHeatmap = (options = {}) => {
     : 0;
 
   const ringValueData = ringData.map((item) => item.value);
-  const legendMin = Math.floor(Math.min(...ringValueData));
-  const legendMax = Math.ceil(Math.max(...ringValueData));
+  const legendMin = Math.min(...ringValueData);
+  const legendMax = Math.max(...ringValueData);
+  const legendIntMin = Math.floor(legendMin);
+  const legendIntMax = Math.ceil(legendMax);
+  const legendMinError = legendIntMin >= 0 ? -0.5 : 0.5;
+  const legendMaxError = legendIntMax >= 0 ? -0.5 : 0.5;
+  const legendFinalMin =
+    Math.abs(legendIntMin + legendMinError) > Math.abs(legendMin)
+      ? legendIntMin + legendMaxError
+      : legendIntMin;
+  const legendFinalMax =
+    Math.abs(legendIntMax + legendMaxError) > Math.abs(legendMax)
+      ? legendIntMax + legendMaxError
+      : legendIntMax;
 
   const legendLabelStyleList = [];
-  const legendLabelList = [legendMax, (legendMin + legendMax) / 2, legendMin];
+  const legendLabelList = [
+    legendFinalMax,
+    (legendFinalMin + legendFinalMax) / 2,
+    legendFinalMin,
+  ];
 
   legendLabelList.forEach((item) => {
     legendLabelStyleList.push(

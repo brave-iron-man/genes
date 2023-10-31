@@ -66,7 +66,6 @@ import '../../style/manhattanPlot.less';
 const { Panel } = Collapse;
 
 let timerInput = null;
-const groupCountRe = /^(\d*)$/;
 const widthRe = /^((0|[1-9]+[0-9]*)(\.[0-9]*)?)?$/;
 
 const downloadArr = [
@@ -187,7 +186,7 @@ export default class InterCirHeatmap extends Component {
     chartSet: {
       width: 100,
       height: 100,
-      color_name: 'PiYG',
+      color_name: 'Gwr',
       category_color: [],
       heatmap_border: '#fff',
       heatmap_radius: 100,
@@ -654,6 +653,9 @@ export default class InterCirHeatmap extends Component {
             <div
               className="pc-item1-img"
               style={{
+                display: 'grid',
+                justifyItems: chartSet.width >= 100 ? 'inherit' : 'center',
+                alignItems: chartSet.height >= 100 ? 'inherit' : 'center',
                 minHeight: 400,
                 height: 'calc(100% - 110px)',
               }}
