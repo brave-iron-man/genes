@@ -408,7 +408,31 @@ export default class SpeciesCircos extends Component {
   };
 
   // 下载
-  downloadButton = (type) => {};
+  downloadButton = (type) => {
+    const svg = document.querySelector("#ipc-svg");
+    const { width, height } = svg.getBoundingClientRect();
+    const xml = new XMLSerializer().serializeToString(svg);
+    if (!svg) {
+      message.info("绘图失败，暂不支持下载！");
+      return;
+    }
+    handleFetchPostJson("transformer/svg", {
+      source: xml,
+      prefix: "交互物种关系Circos图",
+      type: type,
+      size: [width, height],
+    })
+      .then((res) => {
+        if (res.data.errMsg === "ok") {
+          window.location.href = window.location.origin + res.data.file_url;
+        } else {
+          message.error("下载失败！");
+        }
+      })
+      .catch(() => {
+        message.error("下载失败！");
+      });
+  };
 
   // 选择类
   selectChange = (value, name, type) => {
