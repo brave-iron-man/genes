@@ -25,6 +25,7 @@ import { setItem, getItem, removeItem } from "@/utils/tableMethods";
 import {
   RadioWordwrap,
   InputAddonComponent,
+  ChartInputNumberPlot,
 } from "../common/analysisCommon/FormComponent";
 import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
 import cloudApi from "../../fetch/newCloudPlot";
@@ -98,7 +99,7 @@ export default class SpeciesCircos extends Component {
       sample_color: "Vitality", //样本主题配色
       tax_color_list: dispersedColorList.Classic,
       sample_color_list: dispersedColorList.Vitality,
-
+      width_rate: 0,
       link_opacity: 0.5, //透明度
       show_percent_axis: true, //相对丰度
       axis_fontsize: 8, //刻度标签字号
@@ -270,6 +271,7 @@ export default class SpeciesCircos extends Component {
               chart_data: data.param_data.chart_data,
               tax_color: data.param_data.tax_color,
               sample_color: data.param_data.sample_color,
+              width_rate: data.param_data.width_rate,
               tax_color_list: data.param_data.tax_color_list,
               sample_color_list: data.param_data.sample_color_list,
               link_opacity: data.param_data.link_opacity,
@@ -395,7 +397,6 @@ export default class SpeciesCircos extends Component {
       plot_param: params,
     })
       .then(({ data }) => {
-        console.log("putdata", data);
         if (data.code === 2000) {
           history.replace(location.pathname);
         } else {
@@ -474,6 +475,10 @@ export default class SpeciesCircos extends Component {
           });
         }
       );
+      return;
+    }
+
+    if (name === "width_rate" && value > 20) {
       return;
     }
 
@@ -643,6 +648,7 @@ export default class SpeciesCircos extends Component {
     const {
       tax_color,
       sample_color,
+      width_rate,
       link_opacity,
       show_percent_axis,
       axis_fontsize,
@@ -819,7 +825,7 @@ export default class SpeciesCircos extends Component {
                   forceRender={true}
                   header={
                     <TooltipComponent
-                      content="颜色设置"
+                      content="图表设置"
                       status={updateState}
                     />
                   }
@@ -858,6 +864,31 @@ export default class SpeciesCircos extends Component {
                       width: 210,
                       marginLeft: 30,
                       marginTop: 25,
+                    }}
+                  />
+                  <ChartInputNumberPlot
+                    {...{
+                      name: "width_rate",
+                      param: this.state.chart_param,
+                      element_name: "宽度/高度",
+                      min: 0,
+                      max: 20,
+                      step: 1,
+                      style: {
+                        display: "flex",
+                        alignItems: "center",
+                        margin: "20px 0 10px 6px",
+                      },
+                      titleStyle: {
+                        whiteSpace: "nowrap",
+                      },
+                      inputStyle: {
+                        marginLeft: "5px",
+                      },
+                      formValueChange: (value) => {
+                        this.selectChange(value, "width_rate", "chart_param");
+                      },
+                      placeholder: "取值范围[0-20]，默认值1",
                     }}
                   />
                 </Panel>
