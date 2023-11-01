@@ -13,6 +13,7 @@ const Index = (props) => {
     show_percent_axis,
     axis_fontsize,
     chart_data,
+    width_rate,
   } = chart_param;
 
   const wrapRef = useRef();
@@ -20,8 +21,8 @@ const Index = (props) => {
   const sampleColorScale = useRef();
 
   const drawChart = () => {
-    const WIDTH = width;
-    const HEIGHT = height;
+    const WIDTH = width * (1 + 0.1 * width_rate);
+    const HEIGHT = height * (1 + 0.1 * width_rate);
     const { data, classification } = chart_data;
     // 外圈半径
     const outerRadius = Math.min(WIDTH, HEIGHT) * 0.2;
@@ -244,7 +245,16 @@ const Index = (props) => {
     }
   }, [props]);
 
-  return <div ref={wrapRef}></div>;
+  return (
+    <div
+      ref={wrapRef}
+      style={{
+        width: `${width * 1.01}px`,
+        height: `${height * 1.01}px`,
+        overflow: "auto",
+      }}
+    ></div>
+  );
 };
 
 export default Index;
