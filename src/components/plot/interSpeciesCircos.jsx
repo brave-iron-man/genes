@@ -116,7 +116,7 @@ const defaultState = {
     caculationStatus: true,
   },
 };
-export default class SpeciesCircos extends Component {
+export default class InterSpeciesCircos extends Component {
   state = defaultState;
 
   getCurrentSize = () => {
