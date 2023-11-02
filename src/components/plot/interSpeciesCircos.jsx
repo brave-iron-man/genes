@@ -36,14 +36,14 @@ import * as d3 from "d3";
 
 const { Panel } = Collapse;
 
-const axisFontsizeRe = /^([1-9]|10)?$/;
-const fontSizeRe = /^(([1-3][0-9]?)?|[1-9]|20)$/;
+const axisFontsizeRe = /^(?:[5-9]|1[0-9]|20)$/;
+const fontSizeRe = /^(?:[5-9]|1[0-9]|20)$/;
 const abundTopRe = /^([1-9]|[1-9]\d|1\d{2}|200)?$/;
 
 let timerInput = null;
 
 const blurValueObj = {
-  axis_fontsize: 8,
+  axis_fontsize: 10,
   label_fontsize: 10,
   abund_top: 10,
 };
@@ -77,46 +77,47 @@ const showothersArr = [
   },
 ];
 
-export default class SpeciesCircos extends Component {
-  state = {
-    width: 0,
-    height: 0,
-    tab: 0,
-    updateState: 0,
-    loading: false,
-    project_id: "",
-    submitState: 0,
-    plot_file_path: "",
-    plot_file_path1: "",
-    columns: [],
-    groupColumns: [],
-    dataSource: [],
-    groupDataSource: [],
-    activeKey: [], //控制图表调整分组的开关
-    chart_param: {
-      chart_data: [],
-      tax_color: "Classic", //物种主题配色
-      sample_color: "Vitality", //样本主题配色
-      tax_color_list: dispersedColorList.Classic,
-      sample_color_list: dispersedColorList.Vitality,
-      width_rate: 0,
-      link_opacity: 0.5, //透明度
-      show_percent_axis: true, //相对丰度
-      axis_fontsize: 8, //刻度标签字号
+const defaultState = {
+  width: 0,
+  height: 0,
+  tab: 0,
+  updateState: 0,
+  loading: false,
+  project_id: "",
+  submitState: 0,
+  plot_file_path: "",
+  plot_file_path1: "",
+  columns: [],
+  groupColumns: [],
+  dataSource: [],
+  groupDataSource: [],
+  activeKey: [], //控制图表调整分组的开关
+  chart_param: {
+    chart_data: [],
+    tax_color: "Classic", //物种主题配色
+    sample_color: "Vitality", //样本主题配色
+    tax_color_list: dispersedColorList.Classic,
+    sample_color_list: dispersedColorList.Vitality,
+    width_rate: 0,
+    link_opacity: 0.5, //透明度
+    show_percent_axis: true, //相对丰度
+    axis_fontsize: 10, //刻度标签字号
 
-      show_tax_label: true, //外圈标签
-      label_fontcolor: "#000000", //标签颜色
-      label_fontsize: 10, //字号
-    },
-    plot_param: {
-      taxonomyArr: [],
-      taxonomy: "", //分类水平
-      abund_top: 10, //丰度数目
-      show_others: false, //数据过滤
-      caculation: "sample", //均值计算
-      caculationStatus: true,
-    },
-  };
+    show_tax_label: true, //外圈标签
+    label_fontcolor: "#000000", //标签颜色
+    label_fontsize: 10, //字号
+  },
+  plot_param: {
+    taxonomyArr: [],
+    taxonomy: "", //分类水平
+    abund_top: 10, //丰度数目
+    show_others: false, //数据过滤
+    caculation: "sample", //均值计算
+    caculationStatus: true,
+  },
+};
+export default class SpeciesCircos extends Component {
+  state = defaultState;
 
   getCurrentSize = () => {
     const width = d3.select("#chartBox").style("width");
@@ -249,7 +250,7 @@ export default class SpeciesCircos extends Component {
         const taxData = await this.getTax(data.data_file.data_path);
 
         const cacheState = getItem("IPC_defaultState");
-        const cacheParams = cacheState ? cacheState : this.state;
+        const cacheParams = cacheState ? cacheState : defaultState;
 
         const plotParam = data.param_data
           ? {
@@ -541,23 +542,17 @@ export default class SpeciesCircos extends Component {
 
   // 项目编号切换
   projectCallBack = (value, type) => {
-    console.log(value, type);
     this.setState(
       {
         project_id: typeof value === "boolean" ? "" : value,
       },
       () => {
-        const cacheState = getItem("IPC_defaultState");
-        if (this.state.project_id) {
-          this.setState({
-            ...this.state,
-            updateState: this.state.project_id ? 1 : 0,
-            activeKey: this.state.project_id ? this.state.activeKey : [],
-          });
-          this.sampleFn(value);
-        } else {
-          this.setState(cacheState);
-        }
+        this.setState({
+          ...this.state,
+          updateState: this.state.project_id ? 1 : 0,
+          activeKey: this.state.project_id ? this.state.activeKey : [],
+        });
+        this.sampleFn(value);
       }
     );
   };
@@ -1003,7 +998,7 @@ export default class SpeciesCircos extends Component {
                       display: "block",
                       width: 86,
                     }}
-                    placeholder="取值范围[5-10]，默认值8"
+                    placeholder="取值范围[5-20]，默认值10"
                     onChange={(e) =>
                       this.inputChange(
                         e.target.value,
