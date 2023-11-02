@@ -15,7 +15,7 @@ import {
 } from "antd";
 import { history } from "./../../../App";
 import { IconFont, IconFontSymbol } from "../../common/IconFontComponent";
-import { customPanelStyle } from "../../../utils/utils";
+import { customPanelStyle, width } from "../../../utils/utils";
 import ColorModalComponent from "../../common/plotCommon/ColorModalComponent";
 import {
   SelectIconColumnComponent,
@@ -27,8 +27,10 @@ import {
   IconFoldComponent,
   RadioComponent,
   SelectComponent,
-  coloArr
+  coloArr,
+  MultiCheckboxComponent
 } from "../../common/analysisCommon/FormComponent";
+import { NodeSizeInput } from "../../common/plotCommon/PlotComponent";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import {
   removeColPickMethod,
@@ -150,8 +152,20 @@ class GoEnrichment extends Component {
       },
       chartSetSecond: {
         color_name: "first_color",
-        isPvalue: "Pvalue"
+        isPvalue: "Pvalue",
+        minRadius: 2,
+        maxRadius: 8
       },
+      checkedArr: [
+        {
+          txt: "添加网络线",
+          checked: false
+        },
+        {
+          txt: "显示边框",
+          checked: true
+        }
+      ],
       themeSetSecond: {
         main_title: "GO Enrichment",
         main_title_font: "Arial",
@@ -685,7 +699,8 @@ class GoEnrichment extends Component {
       second_x_max,
       number,
       rich,
-      middleRect
+      middleRect,
+      checkedArr
     } = this.state;
 
     //基准大小为4
@@ -738,6 +753,7 @@ class GoEnrichment extends Component {
         .scaleBand()
         .domain(term)
         .rangeRound([margin.top, height - margin.bottom]);
+
     term.forEach((item, index) => {
       let obj = {};
       obj.y = yScale(item);
@@ -751,17 +767,44 @@ class GoEnrichment extends Component {
       point_data.push(obj);
     });
 
+    let maxValue = d3.max(point_data, function (d) {
+      return Number(d.number).toFixed(2);
+    });
+    let minValue = d3.min(point_data, function (d) {
+      return Number(d.number).toFixed(2);
+    });
+
+    // number图例
+    let legendArray = [];
+    point_data.sort((a, b) => a.number - b.number);
+
+    const maxNumber = point_data[point_data.length - 1].number;
+    const minNumber = point_data[0].number;
+    const middleNumber = point_data[Math.floor(point_data.length / 2)].number;
+    let minItem = point_data.find((item) => item.number === minNumber);
+    let middleItem = point_data.find((item) => item.number === middleNumber);
+    let maxItem = point_data.find((item) => item.number === maxNumber);
+    legendArray = [minItem, middleItem, maxItem];
+
+    legendArray.forEach((item) => {
+      item.number = Number(item.number).toFixed(2);
+    });
+
     const xAxis = d3
       .axisBottom(xScale)
       .ticks(6)
       .tickSize(5)
-      .tickSizeOuter(-(height - margin.top - margin.bottom));
+      .tickSizeOuter(
+        checkedArr[1].checked ? -(height - margin.top - margin.bottom) : 0
+      );
 
     const yAxis = d3
       .axisLeft(yScale)
       .ticks(6)
       .tickSize(5)
-      .tickSizeOuter(-(widthSecond - margin.left - margin.right));
+      .tickSizeOuter(
+        checkedArr[1].checked ? -(widthSecond - margin.left - margin.right) : 0
+      );
 
     svg
       .append("g")
@@ -853,7 +896,20 @@ class GoEnrichment extends Component {
         return d.y + yScale.bandwidth() / 2;
       })
       .attr("r", (d) => {
-        return d.number;
+        return (
+          ((d.number - chartSetSecond.minRadius) / (maxValue - minValue)) *
+            (chartSetSecond.maxRadius - chartSetSecond.minRadius) +
+          chartSetSecond.minRadius
+        );
+        // if (d.number < 1) {
+        //   d.number = 1.5;
+        // } else if (d.number > 8) {
+        //   d.number = 8;
+        // } else {
+        //   d.number;
+        // }
+        // return d.number;
+        // return d.number < 2 ? d.number * chartSetSecond.minRadius : d.number;
       })
       .attr("fill", (d) => {
         return d.color;
@@ -992,7 +1048,7 @@ class GoEnrichment extends Component {
 
     number_container
       .selectAll(".circle-legend-details")
-      .data(number_tip)
+      .data(legendArray)
       .enter()
       .append("circle")
       .attr("cx", (d) => {
@@ -1011,12 +1067,16 @@ class GoEnrichment extends Component {
       })
       .attr("r", (d, i) => {
         if (i == 0) {
-          return point_size / 3;
+          return legendArray[0].number;
         } else if (i == 1) {
-          return point_size * (2 / 3);
+          return legendArray[1].number;
         } else {
-          return point_size;
+          return legendArray[2].number;
         }
+        //  else {
+        //   return point_size;
+        // }
+        // return d.number < 2 ? d.number * chartSetSecond.minRadius : d.number;
       })
       .attr("fill", "#000000");
 
@@ -1025,16 +1085,16 @@ class GoEnrichment extends Component {
       .attr("class", "number-container")
       .attr("transform", `translate(18,205)`)
       .selectAll(".circle-legend-details")
-      .data(number_tip)
+      .data(legendArray)
       .enter()
       .append("text")
       .text((d, i) => {
         if (i == 0) {
-          return number_tip[0];
+          return legendArray[0].number;
         } else if (i == 1) {
-          return number_tip[1];
+          return legendArray[1].number;
         } else {
-          return number_tip[2];
+          return legendArray[2].number;
         }
       })
       .attr("x", (d) => {
@@ -1055,6 +1115,29 @@ class GoEnrichment extends Component {
       .attr("fill", "#000000")
       .attr("font-size", "12px")
       .attr("font-family", "Arial");
+
+    if (checkedArr[0].checked) {
+      // 网格线
+      d3.selectAll(".xAxis-container .tick")
+        .append("line")
+        .attr("x1", 0)
+        .attr("y1", 0)
+        .attr("x2", 0)
+        .attr("y2", -(height - margin.top - margin.bottom))
+        .attr("stroke-width", 1)
+        .attr("stroke", "rgba(0, 0, 0, 0.2)")
+        .style("stroke-dasharray", "5 5");
+
+      d3.selectAll(".yAxis-container .tick")
+        .append("line")
+        .attr("x1", 0)
+        .attr("y1", 0)
+        .attr("x2", middleRect)
+        .attr("y2", 0)
+        .attr("stroke-width", 1)
+        .attr("stroke", "rgba(0, 0, 0, 0.2)")
+        .style("stroke-dasharray", "5 5");
+    }
   };
 
   dataMethod = (plot_data) => {
@@ -2093,6 +2176,59 @@ class GoEnrichment extends Component {
     );
   };
 
+  sliderChange = (value, name, key) => {
+    let state = this.state;
+    state[key][name] = value;
+
+    this.setState(state);
+
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => {
+      clearTimeout(this.timer);
+
+      this.setState(
+        {
+          update: false
+        },
+        () => {
+          this.drawEnrichmentSecond();
+        }
+      );
+    }, 800);
+  };
+
+  sliderInputChange = (value, name, key) => {
+    let state = this.state;
+
+    state[key][name] = value;
+
+    this.setState(
+      {
+        ...state
+      },
+      () => {
+        this.drawEnrichmentSecond();
+      }
+    );
+  };
+
+  // 图表样式
+  checkboxChartChange = (value, index) => {
+    const { checkedArr } = this.state;
+    checkedArr[index].checked = value;
+
+    this.setState(
+      {
+        checkedArr,
+        grid_enabled: checkedArr[0].checked,
+        border_enabled: checkedArr[1].checked
+      },
+      () => {
+        this.drawEnrichmentSecond();
+      }
+    );
+  };
+
   render() {
     const {
       width,
@@ -2129,7 +2265,8 @@ class GoEnrichment extends Component {
       old_obj,
       modalVisible,
       resetColor,
-      category_color
+      category_color,
+      checkedArr
     } = this.state;
 
     const menuChart = (
@@ -2627,6 +2764,104 @@ class GoEnrichment extends Component {
                               radioChartChange={(value) => {
                                 this.radioChartChange(value, "isPvalue");
                               }}
+                            />
+                            <NodeSizeInput
+                              iconType="none"
+                              labelName="最小半径比例"
+                              inputDisabled={true}
+                              startMin={1}
+                              sliderMin={1}
+                              sliderMax={6}
+                              endMax={6}
+                              sliderValue={Number(chartSetSecond.minRadius)}
+                              sliderChange={(value) =>
+                                this.sliderChange(
+                                  value,
+                                  "minRadius",
+                                  "chartSetSecond"
+                                )
+                              }
+                              inputValue={chartSetSecond.minRadius}
+                              inputChange={(e) =>
+                                this.sliderInputChange(
+                                  e.target.value,
+                                  "minRadius",
+                                  "input"
+                                )
+                              }
+                              iconStyle={{
+                                display: "none"
+                              }}
+                              labelNameStyle={{
+                                marginRight: 0,
+                                fontWeight: 500
+                              }}
+                              nodeSizeStyle={{
+                                marginTop: 20,
+                                paddingLeft: 0
+                              }}
+                              radioStyle={{
+                                display: "none"
+                              }}
+                              nodeSizeWrap={{
+                                marginTop: 3
+                              }}
+                            />
+                            <NodeSizeInput
+                              iconType="none"
+                              labelName="最大半径比例"
+                              inputDisabled={true}
+                              startMin={7}
+                              sliderMin={7}
+                              sliderMax={12}
+                              endMax={12}
+                              sliderValue={Number(chartSetSecond.maxRadius)}
+                              sliderChange={(value) =>
+                                this.sliderChange(
+                                  value,
+                                  "maxRadius",
+                                  "chartSetSecond"
+                                )
+                              }
+                              inputValue={chartSetSecond.maxRadius}
+                              inputChange={(e) =>
+                                this.sliderInputChange(
+                                  e.target.value,
+                                  "maxRadius",
+                                  "input"
+                                )
+                              }
+                              iconStyle={{
+                                display: "none"
+                              }}
+                              labelNameStyle={{
+                                marginRight: 0,
+                                fontWeight: 500
+                              }}
+                              nodeSizeStyle={{
+                                marginTop: 20,
+                                paddingLeft: 0
+                              }}
+                              radioStyle={{
+                                display: "none"
+                              }}
+                              nodeSizeWrap={{
+                                marginTop: 3
+                              }}
+                            />
+
+                            <MultiCheckboxComponent
+                              labelName="图表样式"
+                              checkedArr={checkedArr}
+                              checkboxChartChange={this.checkboxChartChange}
+                              checkedContainer={{
+                                marginTop: 20
+                              }}
+                              checkedStyle={{ marginLeft: 24 }}
+                              checkboxStyle={{
+                                marginBottom: 8
+                              }}
+                              labelNameStyle={{ marginRight: 15 }}
                             />
                           </div>
                         )}

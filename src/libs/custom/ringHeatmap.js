@@ -138,7 +138,6 @@ const ringHeatmap = (options = {}) => {
 
   // 行标签
   const rowLabelSpace = 5;
-  const rowLabelStyleList = [];
 
   // 图例
   const legendTitle = getSvgTextStyle({
@@ -169,6 +168,7 @@ const ringHeatmap = (options = {}) => {
 
   data.matrix.forEach((item, i) => {
     if (i) {
+      // 列标签
       const colName = item[0];
       columnData.push(colName);
       let styles = getSvgTextStyle({
@@ -178,6 +178,7 @@ const ringHeatmap = (options = {}) => {
       });
       columnLabelStyleList.push(styles.width);
 
+      // 圆环数据
       const arr = item.slice(1);
       arr.forEach((subItem, j) => {
         ringData.push({
@@ -187,38 +188,33 @@ const ringHeatmap = (options = {}) => {
         });
       });
     } else {
+      // 行标签
       rowData.push(...item.slice(1));
-      rowData.forEach((subItem) => {
-        let styles = getSvgTextStyle({
-          text: subItem,
-          fontSize: row_text_size,
-          fontFamily: row_text_font,
-        });
-        rowLabelStyleList.push(styles.height);
-      });
     }
   });
 
+  // 列标签总宽度
   const columnLabelMaxW = Math.max(...columnLabelStyleList);
   const columnTotalW = column_text_enabled
     ? columnLabelMaxW + columnLabelSpace
     : 0;
 
+  // 图例标签列表
   const ringValueData = ringData.map((item) => item.value);
   const legendMin = Math.min(...ringValueData);
   const legendMax = Math.max(...ringValueData);
-  const legendIntMin = Math.floor(legendMin);
-  const legendIntMax = Math.ceil(legendMax);
-  const legendMinError = legendIntMin ? (legendIntMin > 0 ? -0.5 : 0.5) : 0;
-  const legendMaxError = legendIntMax ? (legendIntMax > 0 ? -0.5 : 0.5) : 0;
+  const legendMinFloor = Math.floor(legendMin);
+  const legendMaxCeil = Math.ceil(legendMax);
+  const legendMinError = legendMinFloor ? (legendMinFloor > 0 ? -0.5 : 0.5) : 0;
+  const legendMaxError = legendMaxCeil ? (legendMaxCeil > 0 ? -0.5 : 0.5) : 0;
   const legendFinalMin =
-    Math.abs(legendIntMin + legendMinError) > Math.abs(legendMin)
-      ? legendIntMin + legendMaxError
-      : legendIntMin;
+    Math.abs(legendMinFloor + legendMinError) > Math.abs(legendMin)
+      ? legendMinFloor + legendMaxError
+      : legendMinFloor;
   const legendFinalMax =
-    Math.abs(legendIntMax + legendMaxError) > Math.abs(legendMax)
-      ? legendIntMax + legendMaxError
-      : legendIntMax;
+    Math.abs(legendMaxCeil + legendMaxError) > Math.abs(legendMax)
+      ? legendMaxCeil + legendMaxError
+      : legendMaxCeil;
 
   const legendLabelStyleList = [];
   const legendLabelList = [
@@ -241,6 +237,7 @@ const ringHeatmap = (options = {}) => {
     ...legendLabelStyleList.map((item) => item.width)
   );
 
+  // 图例总宽高
   const legendW = legend_enabled
     ? Math.max(
         legendTitleTotalW,
@@ -253,6 +250,7 @@ const ringHeatmap = (options = {}) => {
     : 0;
   const legendH = legend_enabled ? legendTitleTotalH + legendRectH : 0;
 
+  // 圆环半径
   const radiusW = width - leftSpace - rightSpace - legendW - columnTotalW * 2;
   const radiusH =
     height - topSpace - bottomSpace - titleTotalH - columnTotalW * 2;
@@ -327,6 +325,7 @@ const ringHeatmap = (options = {}) => {
     .domain([legendLabelList[0], legendLabelList[legendLabelList.length - 1]])
     .range([0, legendRectH]);
 
+  // 聚类树
   const clusterSize = (360 - gapAngle) * heatmapDirection;
   const cluster = d3
     .cluster()
@@ -636,7 +635,6 @@ const ringHeatmap = (options = {}) => {
             (i === legendLabelList.length - 1 ? -0.5 : 1)
           : 0.5;
         return y;
-        // return  (legendRectH / 2) * i;
       })
       .attr('x2', legendRectTick)
       .attr('y2', (d, i) => {
@@ -645,7 +643,6 @@ const ringHeatmap = (options = {}) => {
             (i === legendLabelList.length - 1 ? -0.5 : 1)
           : 0.5;
         return y;
-        // return  (legendRectH / 2) * i;
       })
       .attr('stroke', '#000');
 
