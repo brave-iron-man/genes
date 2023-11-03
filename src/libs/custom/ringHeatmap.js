@@ -138,7 +138,6 @@ const ringHeatmap = (options = {}) => {
 
   // 行标签
   const rowLabelSpace = 5;
-  const rowLabelStyleList = [];
 
   // 图例
   const legendTitle = getSvgTextStyle({
@@ -326,6 +325,7 @@ const ringHeatmap = (options = {}) => {
     .domain([legendLabelList[0], legendLabelList[legendLabelList.length - 1]])
     .range([0, legendRectH]);
 
+  // 聚类树
   const clusterSize = (360 - gapAngle) * heatmapDirection;
   const cluster = d3
     .cluster()
