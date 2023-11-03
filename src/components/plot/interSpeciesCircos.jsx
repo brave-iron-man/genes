@@ -252,7 +252,7 @@ export default class InterSpeciesCircos extends Component {
         const cacheState = getItem("IPC_defaultState");
         const cacheParams = cacheState ? cacheState : defaultState;
 
-        const plotParam = data.param_data
+        const plotParam = id
           ? {
               taxonomyArr: data.param_data.taxonomyArr,
               taxonomy: data.param_data.taxonomy,
@@ -267,9 +267,9 @@ export default class InterSpeciesCircos extends Component {
               taxonomy: taxData.taxonomy,
             };
 
-        const chartParam = data.param_data
+        const chartParam = id
           ? {
-              chart_data: data.param_data.chart_data,
+              chart_data: data.plot_data,
               tax_color: data.param_data.tax_color,
               sample_color: data.param_data.sample_color,
               width_rate: data.param_data.width_rate,
@@ -366,7 +366,6 @@ export default class InterSpeciesCircos extends Component {
     })
       .then(({ data }) => {
         if (data.code === 2000) {
-          console.log(data);
           history.replace(location.pathname);
           cloudPlotMsgSuccess(data.project_id);
           this.setState({
@@ -438,7 +437,7 @@ export default class InterSpeciesCircos extends Component {
 
   // 选择类
   selectChange = (value, name, type) => {
-    console.log(value, name, type);
+    // console.log(value, name, type);
     if (name === "tax_color") {
       this.setState(
         {
@@ -512,7 +511,7 @@ export default class InterSpeciesCircos extends Component {
       ...this.state,
       [type]: {
         ...this.state[type],
-        [name]: value,
+        [name]: parseInt(value),
       },
     });
   };
@@ -535,7 +534,7 @@ export default class InterSpeciesCircos extends Component {
       ...this.state,
       [type]: {
         ...this.state[type],
-        [key]: value,
+        [key]: parseInt(value),
       },
     });
   };
@@ -552,7 +551,7 @@ export default class InterSpeciesCircos extends Component {
           updateState: this.state.project_id ? 1 : 0,
           activeKey: this.state.project_id ? this.state.activeKey : [],
         });
-        this.sampleFn(value);
+        this.sampleFn(this.state.project_id);
       }
     );
   };
