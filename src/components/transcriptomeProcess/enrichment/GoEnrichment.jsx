@@ -768,6 +768,54 @@ class GoEnrichment extends Component {
       point_data.push(obj);
     });
 
+    let maxValue = d3.max(point_data, function (d) {
+      return Number(d.number).toFixed(2);
+    });
+    let minValue = d3.min(point_data, function (d) {
+      return Number(d.number).toFixed(2);
+    });
+
+    // number图例
+    let legendArray = [];
+    point_data.sort((a, b) => a.number - b.number);
+
+    const maxNumber = point_data[point_data.length - 1].number;
+    const minNumber = point_data[0].number;
+    const middleNumber = point_data[Math.floor(point_data.length / 2)].number;
+    let minItem = point_data.find((item) => item.number === minNumber);
+    let middleItem = point_data.find((item) => item.number === middleNumber);
+    let maxItem = point_data.find((item) => item.number === maxNumber);
+    legendArray = [minItem, middleItem, maxItem];
+
+    legendArray.forEach((item) => {
+      item.number = Number(item.number).toFixed(2);
+    });
+
+    let numberTextArr = [];
+
+    let minVnumber = Math.min(...value);
+
+    let sortedArr = value.slice().sort((a, b) => a - b);
+    let middle = Math.floor(sortedArr.length / 2);
+    let middleVnumber;
+    if (sortedArr.length % 2 === 1) {
+      middleVnumber = sortedArr[middle];
+    } else {
+      middleVnumber = (sortedArr[middle - 1] + sortedArr[middle]) / 2;
+    }
+
+    let maxVnumber = Math.max(...value);
+
+    numberTextArr.push(
+      minVnumber.toFixed(8),
+      middleVnumber.toFixed(8),
+      maxVnumber.toFixed(8)
+    );
+
+    numberTextArr = numberTextArr.map((str) => {
+      return parseFloat(str).toExponential();
+    });
+
     const xAxis = d3
       .axisBottom(xScale)
       .ticks(6)
