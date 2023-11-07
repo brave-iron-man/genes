@@ -1,20 +1,24 @@
 .analysis-container {
   height: 100%;
+
   .analysis-content {
     background: #fff;
     margin-top: 20px;
     padding: 24px;
     height: calc(100% - 70px);
   }
+
   .tabs-modify {
     .ant-tabs-bar {
       width: 330px;
     }
   }
+
   .tabs-transcriptome {
     .ant-tabs-bar {
       position: relative;
-      width: 42%;
+      // width: 42%;
+      width: 70%;
       z-index: 99;
     }
   }
@@ -22,6 +26,7 @@
   .analysis-process-content1 {
     margin-top: 20px;
     height: calc(~"100% - 90px");
+
     .iframe-container {
       height: 200%;
       background: #fff;
@@ -35,6 +40,7 @@
       font: 11px sans-serif;
       color: rgb(0, 0, 0);
     }
+
     .select-krona-container-other {
       position: absolute;
       top: 30px;
@@ -56,10 +62,12 @@
         height: calc(~"100% - 65px");
       }
     }
+
     .ant-tabs-nav {
       font-size: 16px;
       font-family: "PingFang";
     }
+
     .left-process-content {
       position: relative;
       background: #fff;
@@ -67,17 +75,20 @@
       padding: 0 20px;
       height: 100%;
       width: calc(~"100% - 465px");
+
       .ant-tabs-nav {
         .ant-tabs-tab {
           margin: 0 16px 0 0;
           padding: 12px 10px;
         }
       }
+
       .storage-report-container {
         position: absolute;
         right: 19px;
         top: 8px;
         z-index: 1;
+
         .storage-button {
           width: 96px;
           height: 32px;
@@ -97,12 +108,15 @@
           border: 1px solid #53a9ff;
         }
       }
+
       .lp-content-center {
         height: 100%;
+
         .ant-tabs-content {
           height: calc(~"100% - 63px");
         }
       }
+
       .krona-content {
         .picrust-other {
           display: none !important;
@@ -164,6 +178,7 @@
         font-weight: 500;
         font-size: 10px;
       }
+
       .tips-threshold {
         position: fixed;
         display: none;
@@ -190,6 +205,7 @@
       padding: 0 20px;
       padding-bottom: 20px;
       position: relative;
+
       .ant-tabs-nav {
         .ant-tabs-tab {
           margin: 0 16px 0 0;
@@ -203,6 +219,7 @@
         justify-content: flex-end;
         padding-right: 30px;
         margin-top: 20px;
+
         .form-content-button-disabled {
           cursor: not-allowed;
           width: 86px;
@@ -216,15 +233,14 @@
           color: rgba(255, 255, 255, 1);
           line-height: 36px;
         }
+
         .form-content-button {
           cursor: pointer;
           width: 86px;
           height: 36px;
-          background: linear-gradient(
-            270deg,
-            rgba(0, 92, 255, 1) 0%,
-            rgba(20, 191, 255, 1) 100%
-          );
+          background: linear-gradient(270deg,
+              rgba(0, 92, 255, 1) 0%,
+              rgba(20, 191, 255, 1) 100%);
           border-radius: 2px;
           text-align: center;
           font-size: 14px;
@@ -233,15 +249,14 @@
           color: rgba(255, 255, 255, 1);
           line-height: 36px;
         }
+
         .button-container-custom {
           cursor: pointer;
           width: 86px;
           height: 36px;
-          background: linear-gradient(
-            270deg,
-            rgba(0, 92, 255, 1) 0%,
-            rgba(20, 191, 255, 1) 100%
-          );
+          background: linear-gradient(270deg,
+              rgba(0, 92, 255, 1) 0%,
+              rgba(20, 191, 255, 1) 100%);
           border-radius: 2px;
           text-align: center;
           font-size: 14px;
@@ -252,10 +267,12 @@
           border: none;
         }
       }
+
       .right-process-overview {
         // max-height: 405px;
         max-height: calc(100vh - 320px);
         overflow-y: auto;
+
         .ant-collapse-header {
           color: rgba(0, 0, 0, 0.6) !important;
         }
@@ -269,6 +286,7 @@
             .ascs-content-group {
               display: none !important;
             }
+
             .ascs-content-download {
               display: none !important;
             }
@@ -277,13 +295,17 @@
           .element-detail {
             margin-bottom: 20px;
           }
+
           .checkbox-element {
             display: flex;
           }
+
           .venn-select-element {
             display: flex;
+
             .image-container1 {
               display: flex;
+
               .image-details {
                 width: 30px;
                 height: 30px;
@@ -293,18 +315,22 @@
               }
             }
           }
+
           .other-radio-style {
             .form-content-label {
               position: relative;
               top: -30px;
             }
+
             .ant-radio-group {
               width: 270px;
+
               .ant-radio-wrapper {
                 margin-bottom: 10px;
               }
             }
           }
+
           .form-content-label {
             font-size: 14px;
             font-family: "PingFang";
@@ -314,6 +340,7 @@
             width: 100px;
             display: inline-block;
           }
+
           .checkbox-group-label {
             position: relative;
             top: -65px;
@@ -321,11 +348,14 @@
 
           .check-box-group-detail {
             width: 280px !important;
+
             .ant-checkbox-group-item {
               margin-right: 5px;
             }
+
             .ant-checkbox-wrapper {
               width: 135px;
+
               span:nth-child(2) {
                 font-size: 13px;
                 margin-right: 0px;
@@ -333,6 +363,7 @@
               }
             }
           }
+
           .check-box-group-label {
             .ant-checkbox-group-item {
               margin-bottom: 5px;
@@ -350,6 +381,7 @@
             margin-right: 10px;
             color: rgba(83, 169, 255, 1);
             cursor: pointer;
+
             .iconfont {
               position: relative;
               top: 2px;
@@ -368,6 +400,7 @@
             margin-right: 10px;
             color: rgba(0, 0, 0, 0.6);
             cursor: pointer;
+
             .iconfont {
               position: relative;
               top: 2px;
@@ -391,23 +424,29 @@
             position: relative;
             top: 5px;
           }
+
           .radio-label {
             position: relative;
             top: -40px;
           }
+
           .radio-label1 {
             position: relative;
             top: -19px;
           }
+
           .radio-container {
             width: 100px;
           }
+
           .checkbox-all-container {
             width: 65px;
           }
+
           .checkbox-all-container1 {
             width: 80px;
           }
+
           .other-select {
             .ant-select {
               width: 110px !important;
@@ -415,6 +454,7 @@
               border-radius: 2px !important;
             }
           }
+
           .ant-select {
             width: 180px !important;
             height: 34px !important;
@@ -424,6 +464,7 @@
           .metagen-select {
             width: 100px !important;
           }
+
           .metagen-input {
             margin-left: 15px;
             width: 65px !important;
@@ -434,12 +475,14 @@
             height: 34px;
             border-radius: 2px;
           }
+
           .ant-input-group-wrapper,
           .input-analysis {
             width: 180px;
             height: 34px;
             border-radius: 2px;
           }
+
           .ant-checkbox-group {
             width: 260px;
           }
@@ -452,6 +495,7 @@
           font-weight: 500;
           color: rgba(0, 0, 0, 0.6);
           line-height: 22px;
+
           .text-tips {
             display: inline-block;
             height: 14px;
@@ -469,13 +513,16 @@
       }
     }
   }
+
   .chartSet-collapse {
     .ant-collapse-item:after {
       border-bottom: none !important;
     }
+
     .anticon-right {
       left: 0 !important;
     }
+
     .ant-collapse-header {
       padding-left: 20px !important;
     }
@@ -502,6 +549,7 @@
     border-top: 1px solid rgba(0, 0, 0, 0.1);
     padding-top: 10px;
     padding-left: 25px;
+
     .modal-container {
       .modal-title {
         font-family: "PingFang";
@@ -509,6 +557,7 @@
         color: rgba(0, 0, 0, 0.6);
       }
     }
+
     .modal-top-border {
       margin-top: 20px;
     }
@@ -517,6 +566,7 @@
       .form-details {
         padding-top: 15px;
         padding-bottom: 15px;
+
         .form-label,
         .form-label-width {
           display: inline-block;
@@ -530,36 +580,45 @@
         .form-label-width {
           width: 100px;
         }
+
         .form-label-addon {
           position: relative;
           top: 6px;
         }
+
         .form-element {
           display: inline-block;
+
           .ant-select {
             font-family: "PingFang";
             font-weight: 500;
             color: rgba(0, 0, 0, 0.8);
             width: 220px;
           }
+
           .ant-input-other {
             width: 220px;
           }
+
           .addon-ant-input-other {
             width: 220px;
           }
+
           .ant-checkbox-wrapper {
             font-family: "PingFang";
             font-weight: 500;
             color: rgba(0, 0, 0, 0.4);
           }
+
           .ant-radio-group {
             font-family: "PingFang";
             font-weight: 500;
             color: rgba(0, 0, 0, 0.4);
           }
+
           .image-container1 {
             display: flex;
+
             .image-details {
               width: 30px;
               height: 30px;
@@ -568,6 +627,7 @@
               margin-bottom: 10px;
             }
           }
+
           .form-element-color-container {
             width: 220px;
             height: 34px;
@@ -578,12 +638,14 @@
             position: relative;
             padding-top: 8px;
             padding-bottom: 8px;
+
             .color-sample {
               height: 18px;
               width: 18px;
               margin-right: 15px;
               float: left;
             }
+
             .color-rgba {
               border-right: 1px solid rgba(0, 0, 0, 0.1);
               font-family: Helvetica;
@@ -595,6 +657,7 @@
               position: relative;
               top: -1px;
             }
+
             .color-button {
               float: right;
               position: relative;
@@ -625,6 +688,7 @@
   margin-top: 20px;
   text-align: right;
   padding-right: 10px;
+
   .button-element {
     display: inline-block;
     width: 86px;
@@ -632,11 +696,9 @@
     text-align: center;
     line-height: 36px;
     color: #fff;
-    background: linear-gradient(
-      270deg,
-      rgba(0, 92, 255, 1) 0%,
-      rgba(20, 191, 255, 1) 100%
-    );
+    background: linear-gradient(270deg,
+        rgba(0, 92, 255, 1) 0%,
+        rgba(20, 191, 255, 1) 100%);
     box-shadow: 0px 2px 4px 0px rgba(44, 51, 59, 0.1);
     border-radius: 2px;
     cursor: pointer;
@@ -650,9 +712,11 @@
       border-left-color: #53a9ff !important;
     }
   }
+
   .ant-popover-inner {
     background-color: #53a9ff;
   }
+
   .ant-popover-inner-content {
     padding: 5px 11px;
     font-size: 12px;
@@ -661,6 +725,7 @@
     color: rgba(255, 255, 255, 1);
   }
 }
+
 .chart-switch-popover {
   .ant-popover-content {
     .ant-popover-arrow {
@@ -669,10 +734,12 @@
       border-left-color: #53a9ff !important;
     }
   }
+
   .ant-popover-inner {
     margin-top: -5px;
     background-color: #53a9ff;
   }
+
   .ant-popover-inner-content {
     padding: 5px 11px;
     font-size: 12px;
@@ -685,11 +752,13 @@
 .ant-tabs {
   color: rgba(0, 0, 0, 0.6) !important;
 }
+
 .analysis-record-component {
   .ar-component-delete {
     display: none !important;
   }
 }
+
 .transcriptome-process-container {
   position: inherit;
   overflow: inherit;
@@ -697,6 +766,7 @@
   height: 100%;
   z-index: 1;
   background: #ececec;
+
   .backend-center {
     width: 100%;
     height: 100%;
@@ -746,6 +816,7 @@
   height: calc(~"100% - 20px");
   background: rgb(245, 245, 245);
 }
+
 .picrust2 {
   .analysis-record-component {
     .picrust-other {
@@ -763,7 +834,7 @@
   margin-bottom: 20px !important;
 }
 
-.fpkm-other .analysis-record-component > div div:nth-child(1) {
+.fpkm-other .analysis-record-component>div div:nth-child(1) {
   visibility: hidden;
 }
 
@@ -793,6 +864,7 @@
   overflow: auto;
   padding-top: 5px;
   padding-bottom: 5px;
+
   p {
     padding-left: 10px;
     padding-bottom: 10px;
@@ -805,6 +877,7 @@
       margin-bottom: 24px;
       display: flex;
       align-items: center;
+
       .left-label {
         width: 115px;
         font-size: 14px;
@@ -818,11 +891,13 @@
   .bottom-container {
     padding-left: 115px;
     position: relative;
+
     .other-label {
       position: absolute;
       top: 8px;
       left: 0px;
     }
+
     .top-select {
       .left-label {
         display: inline-block;
@@ -835,9 +910,11 @@
         top: 1px;
         border-right: none;
       }
+
       .ant-select-selection {
         border-radius: 0px;
       }
+
       .middle-tips {
         margin-left: 10px;
         margin-right: 10px;
@@ -845,6 +922,7 @@
         cursor: pointer;
       }
     }
+
     .bottom-details {
       margin-top: 20px;
       border-radius: 2px;
@@ -852,11 +930,13 @@
       height: 120px;
       width: 398px;
       overflow: auto;
+
       p {
         padding-left: 20px;
         padding-top: 6px;
         padding-bottom: 6px;
         position: relative;
+
         span {
           position: absolute;
           right: 10px;
@@ -864,12 +944,15 @@
           display: none;
         }
       }
+
       p:hover {
         background: rgba(240, 240, 240, 1);
         cursor: pointer;
+
         span {
           display: inline-block;
         }
+
         span:hover {
           color: rgb(81, 174, 251);
         }
@@ -888,6 +971,7 @@
 .result-file-download {
   position: relative;
   top: -100px;
+
   .top-title {
     .title-tips {
       font-size: 14px;
@@ -896,6 +980,7 @@
       color: rgba(0, 0, 0, 0.6);
     }
   }
+
   .bottom-detail {
     margin-top: 10px;
   }
@@ -905,6 +990,7 @@
   position: absolute;
   top: 0px;
   left: 240px;
+
   span:nth-child(1) {
     margin-right: 0px;
     font-size: 15px;

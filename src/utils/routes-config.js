@@ -196,6 +196,13 @@ const AnalysisRoutes = [
     key: "longReadSequencing",
     icon: "icon-smrt",
     selected: false
+  },
+  {
+    path: "/metagene",
+    name: "基于reads的宏基因组分析",
+    key: "metagene",
+    icon: "icon-reads",
+    selected: false
   }
 ];
 

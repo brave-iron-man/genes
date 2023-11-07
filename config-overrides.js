@@ -7,20 +7,23 @@ const {
   disableEsLint,
   addWebpackModuleRule,
   addWebpackAlias,
-  addWebpackExternals
+  addWebpackPlugin,
+  addWebpackExternals,
 } = require("customize-cra");
+const ProgressBarPlugin = require("progress-bar-webpack-plugin");
 
+const cupNum = Math.max(1, require("os").cpus().length - 1);
 module.exports = override(
   fixBabelImports("import", {
     libraryName: "antd",
     libraryDirectory: "es",
-    style: true
+    style: true,
   }),
   addLessLoader({
-    javascriptEnabled: true
+    javascriptEnabled: true,
   }),
   addWebpackResolve({
-    extensions: [".js", ".jsx", ".json", ".less", ".css", ".scss"]
+    extensions: [".js", ".jsx", ".json", ".less", ".css", ".scss"],
   }),
   addWebpackModuleRule({
     test: /\.(gif|png|jpg)$/,
@@ -29,11 +32,35 @@ module.exports = override(
         loader: "url-loader",
         options: {
           limit: 0,
-          name: "static/media/[name].[hash:16].[ext]"
-        }
-      }
-    ]
+          name: "static/media/[name].[hash:16].[ext]",
+        },
+      },
+    ],
   }),
+  addWebpackPlugin(new ProgressBarPlugin()),
+  (webpackConfig) => {
+    const targetLoaderConfig = webpackConfig.module.rules.find((rule) => {
+      return rule.test && rule.test.toString().includes("js");
+    });
+    if (targetLoaderConfig) {
+      const lastUse = targetLoaderConfig.use;
+      targetLoaderConfig.use = [
+        {
+          loader: "thread-loader",
+          options: {
+            workers: cupNum,
+          },
+        },
+        ...lastUse,
+      ];
+    }
+    if (webpackConfig.mode === "production") {
+      webpackConfig.devtool = "none";
+    } else {
+      webpackConfig.devtool = "cheap-module-source-map";
+    }
+    return webpackConfig;
+  },
   disableEsLint(),
   addWebpackAlias({
     "@": path.resolve(__dirname, "src"),
@@ -43,12 +70,12 @@ module.exports = override(
     "@redux": path.resolve(__dirname, "src/redux"),
     "@style": path.resolve(__dirname, "src/style"),
     "@router": path.resolve(__dirname, "src/router"),
-    "@component": path.resolve(__dirname, "src/components")
+    "@component": path.resolve(__dirname, "src/components"),
   }),
   addWebpackExternals({
     canvg: "canvg",
     html2canvas: "html2canvas",
     dompurify: "dompurify",
-    worker_threads: "worker_threads"
+    worker_threads: "worker_threads",
   })
 );
