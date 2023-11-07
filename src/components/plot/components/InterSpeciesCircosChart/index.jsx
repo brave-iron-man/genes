@@ -208,7 +208,7 @@ const Index = (props) => {
       .style("cursor", "pointer");
 
     if (show_tax_label) {
-      const radius = outerRadius + 30;
+      const radius = outerRadius + 40;
       // 物种名标签
       const tagGroup = svg
         .selectAll(".tags")
