@@ -714,6 +714,7 @@ class GoEnrichment extends Component {
         d3.max(value, (d) => {
           return d;
         }) / 2;
+
     const data_tip = [
       0,
       median_value < 0.009
@@ -788,6 +789,31 @@ class GoEnrichment extends Component {
 
     legendArray.forEach((item) => {
       item.number = Number(item.number).toFixed(2);
+    });
+
+    let numberTextArr = [];
+
+    let minVnumber = Math.min(...value);
+
+    let sortedArr = value.slice().sort((a, b) => a - b);
+    let middle = Math.floor(sortedArr.length / 2);
+    let middleVnumber;
+    if (sortedArr.length % 2 === 1) {
+      middleVnumber = sortedArr[middle];
+    } else {
+      middleVnumber = (sortedArr[middle - 1] + sortedArr[middle]) / 2;
+    }
+
+    let maxVnumber = Math.max(...value);
+
+    numberTextArr.push(
+      minVnumber.toFixed(8),
+      middleVnumber.toFixed(8),
+      maxVnumber.toFixed(8)
+    );
+
+    numberTextArr = numberTextArr.map((str) => {
+      return parseFloat(str).toExponential();
     });
 
     const xAxis = d3
@@ -1048,7 +1074,7 @@ class GoEnrichment extends Component {
 
     number_container
       .selectAll(".circle-legend-details")
-      .data(legendArray)
+      .data(point_data)
       .enter()
       .append("circle")
       .attr("cx", (d) => {
@@ -1066,17 +1092,18 @@ class GoEnrichment extends Component {
         }
       })
       .attr("r", (d, i) => {
-        if (i == 0) {
-          return legendArray[0].number;
-        } else if (i == 1) {
-          return legendArray[1].number;
-        } else {
-          return legendArray[2].number;
-        }
-        //  else {
-        //   return point_size;
+        // if (i == 0) {
+        //   return numberTextArr[0];
+        // } else if (i == 1) {
+        //   return numberTextArr[1];
+        // } else {
+        //   return numberTextArr[2];
         // }
-        // return d.number < 2 ? d.number * chartSetSecond.minRadius : d.number;
+        return (
+          ((d.number - chartSetSecond.minRadius) / (maxValue - minValue)) *
+            (chartSetSecond.maxRadius - chartSetSecond.minRadius) +
+          chartSetSecond.minRadius
+        );
       })
       .attr("fill", "#000000");
 
@@ -1085,16 +1112,16 @@ class GoEnrichment extends Component {
       .attr("class", "number-container")
       .attr("transform", `translate(18,205)`)
       .selectAll(".circle-legend-details")
-      .data(legendArray)
+      .data(numberTextArr)
       .enter()
       .append("text")
       .text((d, i) => {
         if (i == 0) {
-          return legendArray[0].number;
+          return numberTextArr[0];
         } else if (i == 1) {
-          return legendArray[1].number;
+          return numberTextArr[1];
         } else {
-          return legendArray[2].number;
+          return numberTextArr[2];
         }
       })
       .attr("x", (d) => {
