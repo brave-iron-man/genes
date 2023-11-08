@@ -107,7 +107,7 @@ const defaultState = {
     sample_color: "Vitality", //样本主题配色
     tax_color_list: dispersedColorList.Classic,
     sample_color_list: dispersedColorList.Vitality,
-    width_rate: 0,
+    width_rate: 1,
     link_opacity: 0.5, //透明度
     show_percent_axis: true, //相对丰度
     axis_fontsize: 10, //刻度标签字号
@@ -569,10 +569,10 @@ export default class InterSpeciesCircos extends Component {
   blurChange = (value, key, type) => {
     if (key === "axis_fontsize") {
       if (!axisFontsizeRe.test(value)) {
-        value = 5;
+        value = this.state.chart_param.axis_fontsize;
       }
     } else if (key === "label_fontsize" && !(value && fontSizeRe.test(value))) {
-      value = 5;
+      value = this.state.chart_param.label_fontsize;
     } else if (key === "abund_top" && !(value && abundTopRe.test(value))) {
       value = blurValueObj[key];
     }
