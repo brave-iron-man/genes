@@ -21,8 +21,8 @@ const Index = (props) => {
   const sampleColorScale = useRef();
 
   const drawChart = () => {
-    const WIDTH = width * (1 + 0.1 * width_rate);
-    const HEIGHT = height * (1 + 0.1 * width_rate);
+    const WIDTH = width * (1 + 0.1 * (width_rate - 1));
+    const HEIGHT = height * (1 + 0.1 * (width_rate - 1));
 
     const { data, classification } = chart_data;
     // 外圈半径
