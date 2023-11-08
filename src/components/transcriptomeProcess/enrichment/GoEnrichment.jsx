@@ -791,6 +791,7 @@ class GoEnrichment extends Component {
       item.number = Number(item.number).toFixed(2);
     });
 
+    let numberText = [];
     let numberTextArr = [];
 
     let minVnumber = Math.min(...number);
@@ -806,7 +807,11 @@ class GoEnrichment extends Component {
 
     let maxVnumber = Math.max(...number);
 
-    numberTextArr.push(minVnumber, middleVnumber, maxVnumber);
+    numberText.push(minVnumber, middleVnumber, maxVnumber);
+
+    numberTextArr = numberText.map(function (num) {
+      return Math.floor(num);
+    });
 
     const xAxis = d3
       .axisBottom(xScale)

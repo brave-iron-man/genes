@@ -568,14 +568,11 @@ export default class InterSpeciesCircos extends Component {
 
   blurChange = (value, key, type) => {
     if (key === "axis_fontsize") {
-      if (!(value && axisFontsizeRe.test(value) && value > 4)) {
-        value = blurValueObj[key];
+      if (!axisFontsizeRe.test(value)) {
+        value = 5;
       }
-    } else if (
-      key === "label_fontsize" &&
-      !(value && fontSizeRe.test(value) && value > 4)
-    ) {
-      value = blurValueObj[key];
+    } else if (key === "label_fontsize" && !(value && fontSizeRe.test(value))) {
+      value = 5;
     } else if (key === "abund_top" && !(value && abundTopRe.test(value))) {
       value = blurValueObj[key];
     }
