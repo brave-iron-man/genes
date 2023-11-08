@@ -596,6 +596,7 @@ export default class InterSpeciesCircos extends Component {
         this.setState({
           ...this.state,
           updateState: this.state.project_id ? 1 : 0,
+          tab: this.state.project_id ? 1 : 0,
           activeKey: this.state.project_id ? this.state.activeKey : [],
         });
         this.sampleFn(this.state.project_id);
