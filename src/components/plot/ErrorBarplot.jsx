@@ -152,7 +152,7 @@ export default class ErrorBarplot extends Component {
 
     draw_params_alpha: 0.75,
     settings_bar_pad: 0.2,
-    width: 0.8,
+    draw_params_width: 0.8,
 
     barSwitch: true,
     draw_params_ls: "solid",
@@ -615,7 +615,7 @@ export default class ErrorBarplot extends Component {
       draw_params_errwidth,
       draw_params_capsize,
       draw_params_hue_order,
-      width,
+      draw_params_width,
 
       ...other
     } = this.state;
@@ -630,7 +630,7 @@ export default class ErrorBarplot extends Component {
       chartColor,
       settings_group: true,
       draw_params_hue_order: arr,
-      width: Number(width),
+      draw_params_width: Number(draw_params_width),
       draw_params_alpha: Number(draw_params_alpha),
       draw_params_lw: Number(draw_params_lw),
       grid_params_lw: Number(grid_params_lw),
@@ -790,7 +790,7 @@ export default class ErrorBarplot extends Component {
       checkedAll,
       indeterminate,
       draw_params_hue_order,
-      width,
+      draw_params_width,
 
       x_label_params_title,
       x_label_params_font,
@@ -995,8 +995,10 @@ export default class ErrorBarplot extends Component {
                   <InputAddonComponent
                     labelName="柱形宽度"
                     placeholder="取值范围 0.2-0.8"
-                    inputValue={width}
-                    onChange={e => this.selectChange(e.target.value, "width")}
+                    inputValue={draw_params_width}
+                    onChange={e =>
+                      this.selectChange(e.target.value, "draw_params_width")
+                    }
                     inputAddonStyle={{
                       marginTop: 25
                     }}
