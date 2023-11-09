@@ -631,6 +631,7 @@ export default class ErrorBarplot extends Component {
       chartColor,
       settings_group: true,
       draw_params_hue_order: arr,
+      draw_params_width: Number(draw_params_width),
       draw_params_alpha: Number(draw_params_alpha),
       draw_params_lw: Number(draw_params_lw),
       grid_params_lw: Number(grid_params_lw),
