@@ -152,6 +152,7 @@ export default class ErrorBarplot extends Component {
 
     draw_params_alpha: 0.75,
     settings_bar_pad: 0.2,
+    draw_params_width: 0.8,
 
     barSwitch: true,
     draw_params_ls: "solid",
@@ -614,6 +615,7 @@ export default class ErrorBarplot extends Component {
       draw_params_errwidth,
       draw_params_capsize,
       draw_params_hue_order,
+      draw_params_width,
 
       ...other
     } = this.state;
@@ -628,6 +630,7 @@ export default class ErrorBarplot extends Component {
       chartColor,
       settings_group: true,
       draw_params_hue_order: arr,
+      draw_params_width: Number(draw_params_width),
       draw_params_alpha: Number(draw_params_alpha),
       draw_params_lw: Number(draw_params_lw),
       grid_params_lw: Number(grid_params_lw),
@@ -698,6 +701,10 @@ export default class ErrorBarplot extends Component {
     const { project_id } = this.state;
     if (!project_id) return;
     let params = this.saveArg();
+    if (params.draw_params_width < 0.2 || params.draw_params_width > 0.8) {
+      message.warning("柱形宽度的范围为0.2-0.8");
+      return;
+    }
     if (!params.draw_params_hue_order.length) {
       message.warning("分组或样品不能为空！");
       return;
@@ -787,6 +794,7 @@ export default class ErrorBarplot extends Component {
       checkedAll,
       indeterminate,
       draw_params_hue_order,
+      draw_params_width,
 
       x_label_params_title,
       x_label_params_font,
@@ -985,6 +993,28 @@ export default class ErrorBarplot extends Component {
                     }}
                     selectBoxStyle={{
                       marginTop: 25
+                    }}
+                  />
+
+                  <InputAddonComponent
+                    labelName="柱形宽度"
+                    placeholder="取值范围 0.2-0.8"
+                    inputValue={draw_params_width}
+                    onChange={e =>
+                      this.selectChange(e.target.value, "draw_params_width")
+                    }
+                    inputAddonStyle={{
+                      marginTop: 25
+                    }}
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginLeft: 25,
+                      marginRight: 20
+                    }}
+                    inputStyle={{
+                      width: 210,
+                      marginLeft: 0
                     }}
                   />
 
