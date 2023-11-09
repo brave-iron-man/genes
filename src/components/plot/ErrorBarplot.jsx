@@ -701,6 +701,10 @@ export default class ErrorBarplot extends Component {
     const { project_id } = this.state;
     if (!project_id) return;
     let params = this.saveArg();
+    if (params.draw_params_width < 0.2 || params.draw_params_width > 0.8) {
+      message.warning("柱形宽度的范围为0.2-0.8");
+      return;
+    }
     if (!params.draw_params_hue_order.length) {
       message.warning("分组或样品不能为空！");
       return;
