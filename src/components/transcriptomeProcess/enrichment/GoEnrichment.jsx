@@ -764,7 +764,10 @@ class GoEnrichment extends Component {
           ? Pvalue[index]
           : adjustPvalue[index]
       );
-      obj.number = (number[index] * point_size) / number_tip[2];
+      // obj.number = (number[index] * point_size) / number_tip[2];
+      obj.number = Number(
+        ((number[index] * point_size) / number_tip[2]).toFixed(2)
+      );
       point_data.push(obj);
     });
 
@@ -788,7 +791,7 @@ class GoEnrichment extends Component {
     legendArray = [minItem, middleItem, maxItem];
 
     legendArray.forEach((item) => {
-      item.number = Number(item.number).toFixed(2);
+      item.number = Number(item.number.toFixed(2));
     });
 
     let numberText = [];
