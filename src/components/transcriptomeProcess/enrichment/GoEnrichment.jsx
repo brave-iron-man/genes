@@ -1169,12 +1169,22 @@ class GoEnrichment extends Component {
       .enter()
       .append("text")
       .text((d, i) => {
-        if (i == 0) {
-          return numberTextArr[0];
-        } else if (i == 1) {
-          return numberTextArr[1];
+        if (maxValue - minValue == 0) {
+          if (i == 0) {
+            return Number(numberTextArr[0]) - Number(0.5);
+          } else if (i == 1) {
+            return Number(numberTextArr[0]);
+          } else {
+            return Number(numberTextArr[0]) + Number(0.5);
+          }
         } else {
-          return numberTextArr[2];
+          if (i == 0) {
+            return numberTextArr[0];
+          } else if (i == 1) {
+            return numberTextArr[1];
+          } else {
+            return numberTextArr[2];
+          }
         }
       })
       .attr("x", (d) => {
