@@ -462,6 +462,7 @@ class KeggEnrichment extends Component {
     handleFetchPostJson("trans/keggenrich_record/", params).then((res) => {
       if (res.data && res.data.code === 2000) {
         const resource = res.data;
+
         const plot_data = resource.res.json_data[params.compare_group];
         const table_data = resource.res.kegg_file.show_data || [];
         const originalResponse = dataReorganization(table_data);
@@ -713,7 +714,6 @@ class KeggEnrichment extends Component {
       middleRect,
       checkedArr
     } = this.state;
-
     //基准大小为4
     const point_size = 8;
     const colors = heatMapColor[chartSetSecond.color_name];
@@ -725,6 +725,7 @@ class KeggEnrichment extends Component {
         d3.max(value, (d) => {
           return d;
         }) / 2;
+
     const data_tip = [
       0,
       median_value < 0.009
@@ -734,7 +735,9 @@ class KeggEnrichment extends Component {
         ? this.math_method(max_value)
         : Number(max_value).toFixed(3)
     ];
+
     const colorScale = d3.scaleLinear().domain(data_tip).range(colors);
+
     const point_data = [];
     let max = d3.max(number, (d) => {
       return d;
@@ -936,11 +939,22 @@ class KeggEnrichment extends Component {
       })
       .attr("r", (d) => {
         // return d.number;
-        return (
-          ((d.number - chartSetSecond.minRadius) / (maxValue - minValue)) *
-            (chartSetSecond.maxRadius - chartSetSecond.minRadius) +
-          chartSetSecond.minRadius
-        );
+        // console.log(
+        //   (d.number - chartSetSecond.minRadius) / (maxValue - minValue)
+        // );
+        if (maxValue - minValue == 0) {
+          return (
+            ((d.number - chartSetSecond.minRadius) / minValue) *
+              (chartSetSecond.maxRadius - chartSetSecond.minRadius) +
+            chartSetSecond.minRadius
+          );
+        } else {
+          return (
+            ((d.number - chartSetSecond.minRadius) / (maxValue - minValue)) *
+              (chartSetSecond.maxRadius - chartSetSecond.minRadius) +
+            chartSetSecond.minRadius
+          );
+        }
       })
       .attr("fill", (d) => {
         return d.color;
@@ -1077,41 +1091,78 @@ class KeggEnrichment extends Component {
       .attr("font-family", legendSetSecond.legend_title_font)
       .attr("font-size", legendSetSecond.legend_title_size);
 
-    number_container
-      .selectAll(".circle-legend-details")
-      .data(point_data)
-      .enter()
-      .append("circle")
-      .attr("cx", (d) => {
-        return 5;
-      })
-      .attr("cy", (d, i) => {
-        if (i == 0) {
-          return 0;
-        } else if (i == 1) {
-          return point_size / 2 + 10 + point_size * (2 / 3);
-        } else {
-          return (
-            point_size / 2 + 10 + point_size * (2 / 3) * 2 + point_size + 10
-          );
-        }
-      })
-      .attr("r", (d, i) => {
-        // if (i == 0) {
-        //   return point_size / 2;
-        // } else if (i == 1) {
-        //   return point_size * (2 / 3);
-        // } else {
-        //   return point_size;
-        // }
+    if (maxValue - minValue == 0) {
+      let point_data2 = [];
+      let differ = 0.5;
+      point_data2 = point_data.map((obj, index) => {
+        obj.number = [
+          Number(maxValue) - Number(differ),
+          Number(maxValue),
+          Number(maxValue) + Number(differ)
+        ][index];
+        return obj;
+      });
 
-        return (
-          ((d.number - chartSetSecond.minRadius) / (maxValue - minValue)) *
-            (chartSetSecond.maxRadius - chartSetSecond.minRadius) +
-          chartSetSecond.minRadius
-        );
-      })
-      .attr("fill", "#000000");
+      number_container
+        .selectAll(".circle-legend-details")
+        .data(point_data2)
+        .enter()
+        .append("circle")
+        .attr("cx", (d) => {
+          return 5;
+        })
+        .attr("cy", (d, i) => {
+          if (i == 0) {
+            return 0;
+          } else if (i == 1) {
+            return point_size / 2 + 10 + point_size * (2 / 3);
+          } else {
+            return (
+              point_size / 2 + 10 + point_size * (2 / 3) * 2 + point_size + 10
+            );
+          }
+        })
+        .attr("r", (d, i) => {
+          return d.number;
+        })
+        .attr("fill", "#000000");
+    } else {
+      number_container
+        .selectAll(".circle-legend-details")
+        .data(point_data)
+        .enter()
+        .append("circle")
+        .attr("cx", (d) => {
+          return 5;
+        })
+        .attr("cy", (d, i) => {
+          if (i == 0) {
+            return 0;
+          } else if (i == 1) {
+            return point_size / 2 + 10 + point_size * (2 / 3);
+          } else {
+            return (
+              point_size / 2 + 10 + point_size * (2 / 3) * 2 + point_size + 10
+            );
+          }
+        })
+        .attr("r", (d, i) => {
+          // if (i == 0) {
+          //   return point_size / 2;
+          // } else if (i == 1) {
+          //   return point_size * (2 / 3);
+          // } else {
+          //   return point_size;
+          // }
+
+          return (
+            ((d.number - chartSetSecond.minRadius) / (maxValue - minValue)) *
+              (chartSetSecond.maxRadius - chartSetSecond.minRadius) +
+            chartSetSecond.minRadius
+          );
+        })
+        .attr("fill", "#000000");
+    }
 
     legend_container
       .append("g")
@@ -1122,12 +1173,22 @@ class KeggEnrichment extends Component {
       .enter()
       .append("text")
       .text((d, i) => {
-        if (i == 0) {
-          return numberTextArr[0];
-        } else if (i == 1) {
-          return numberTextArr[1];
+        if (maxValue - minValue == 0) {
+          if (i == 0) {
+            return Number(maxValue) - Number(0.5);
+          } else if (i == 1) {
+            return Number(maxValue);
+          } else {
+            return Number(maxValue) + Number(0.5);
+          }
         } else {
-          return numberTextArr[2];
+          if (i == 0) {
+            return numberTextArr[0];
+          } else if (i == 1) {
+            return numberTextArr[1];
+          } else {
+            return numberTextArr[2];
+          }
         }
       })
       .attr("x", (d) => {
