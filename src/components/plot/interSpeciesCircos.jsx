@@ -27,6 +27,7 @@ import {
   InputAddonComponent,
   ChartInputNumberPlot,
   ChartColorSelect,
+  ChartSelectPlot,
 } from "../common/analysisCommon/FormComponent";
 import { getOldMethod } from "../../utils/tableMethods";
 import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
@@ -39,8 +40,6 @@ import * as d3 from "d3";
 
 const { Panel } = Collapse;
 
-const axisFontsizeRe = /^(?:[5-9]|1[0-9]|20)$/;
-const fontSizeRe = /^(?:[5-9]|1[0-9]|20)$/;
 const abundTopRe = /^([1-9]|[1-9]\d|1\d{2}|200)?$/;
 
 let timerInput = null;
@@ -50,6 +49,8 @@ const blurValueObj = {
   label_fontsize: 10,
   abund_top: 10,
 };
+
+const fontSizeArr = [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
 
 const caculationSample = [
   {
@@ -107,7 +108,7 @@ const defaultState = {
     sample_color: "Vitality", //样本主题配色
     tax_color_list: dispersedColorList.Classic,
     sample_color_list: dispersedColorList.Vitality,
-    width_rate: 0,
+    width_rate: 1,
     link_opacity: 0.5, //透明度
     show_percent_axis: true, //相对丰度
     axis_fontsize: 10, //刻度标签字号
@@ -550,11 +551,7 @@ export default class InterSpeciesCircos extends Component {
   };
 
   inputChange = (value, name, type) => {
-    if (name === "axis_fontsize") {
-      if (!axisFontsizeRe.test(value)) return;
-    } else if (name === "label_fontsize") {
-      if (!fontSizeRe.test(value)) return;
-    } else if (name === "abund_top") {
+    if (name === "abund_top") {
       if (!abundTopRe.test(value)) return;
     }
     this.setState({
@@ -567,13 +564,7 @@ export default class InterSpeciesCircos extends Component {
   };
 
   blurChange = (value, key, type) => {
-    if (key === "axis_fontsize") {
-      if (!axisFontsizeRe.test(value)) {
-        value = 5;
-      }
-    } else if (key === "label_fontsize" && !(value && fontSizeRe.test(value))) {
-      value = 5;
-    } else if (key === "abund_top" && !(value && abundTopRe.test(value))) {
+    if (key === "abund_top" && !(value && abundTopRe.test(value))) {
       value = blurValueObj[key];
     }
 
@@ -596,6 +587,7 @@ export default class InterSpeciesCircos extends Component {
         this.setState({
           ...this.state,
           updateState: this.state.project_id ? 1 : 0,
+          tab: this.state.project_id ? 1 : 0,
           activeKey: this.state.project_id ? this.state.activeKey : [],
         });
         this.sampleFn(this.state.project_id);
@@ -1115,37 +1107,25 @@ export default class InterSpeciesCircos extends Component {
                       )
                     }
                   />
-                  <InputAddonComponent
-                    labelName="标签字号"
-                    value={axis_fontsize}
-                    inputAddonStyle={{
-                      paddingLeft: 5,
-                      marginTop: 25,
-                      marginBottom: 25,
+                  <ChartSelectPlot
+                    {...{
+                      param: this.state.chart_param,
+                      name: "axis_fontsize",
+                      formValueChange: (value, key) => {
+                        this.selectChange(value, key, "chart_param");
+                      },
+                      selectArr: fontSizeArr,
+                      style: {
+                        display: "flex",
+                        alignItems: "center",
+                        marginLeft: "5px",
+                      },
+                      styleSelect: {
+                        marginLeft: "10px",
+                        width: "200px",
+                      },
+                      element_name: "标签字号",
                     }}
-                    inputStyle={{
-                      width: 210,
-                      marginLeft: 20,
-                    }}
-                    labelNameStyle={{
-                      display: "block",
-                      width: 86,
-                    }}
-                    placeholder="取值范围[5-20]，默认值10"
-                    onChange={(e) =>
-                      this.inputChange(
-                        e.target.value,
-                        "axis_fontsize",
-                        "chart_param"
-                      )
-                    }
-                    onBlur={(e) =>
-                      this.blurChange(
-                        e.target.value,
-                        "axis_fontsize",
-                        "chart_param"
-                      )
-                    }
                   />
                 </Panel>
                 <Panel
@@ -1202,37 +1182,25 @@ export default class InterSpeciesCircos extends Component {
                         background: "#fff",
                       }}
                     />
-                    <InputAddonComponent
-                      labelName="字号"
-                      value={label_fontsize}
-                      inputAddonStyle={{
-                        paddingLeft: 5,
-                        marginTop: 25,
-                        marginBottom: 25,
+                    <ChartSelectPlot
+                      {...{
+                        param: this.state.chart_param,
+                        name: "label_fontsize",
+                        formValueChange: (value, key) => {
+                          this.selectChange(value, key, "chart_param");
+                        },
+                        selectArr: fontSizeArr,
+                        style: {
+                          display: "flex",
+                          alignItems: "center",
+                          marginLeft: "5px",
+                        },
+                        styleSelect: {
+                          marginLeft: "3px",
+                          width: "210px",
+                        },
+                        element_name: "字号",
                       }}
-                      inputStyle={{
-                        width: 210,
-                        marginLeft: 10,
-                      }}
-                      labelNameStyle={{
-                        display: "block",
-                        width: 86,
-                      }}
-                      placeholder="取值范围[5-20]，默认值10"
-                      onChange={(e) =>
-                        this.inputChange(
-                          e.target.value,
-                          "label_fontsize",
-                          "chart_param"
-                        )
-                      }
-                      onBlur={(e) =>
-                        this.blurChange(
-                          e.target.value,
-                          "label_fontsize",
-                          "chart_param"
-                        )
-                      }
                     />
                   </div>
                 </Panel>

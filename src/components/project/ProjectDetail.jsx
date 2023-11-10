@@ -428,16 +428,7 @@ class EditableTable extends Component {
 
       if (type.substr(0, 3) == "tec") {
         this.projectAnalysisFile();
-        // this.setState({
-        //   project_state: statusTec(state.project_state).alias
-        // });
       } else {
-        // this.setState({
-        //   project_state:
-        //     state.type.substr(0, 3) == "com"
-        //       ? statusTec(state.project_state).alias
-        //       : statusInner(state.project_state).alias
-        // });
         this.commonDatafile();
       }
     }
