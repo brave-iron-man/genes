@@ -1175,11 +1175,11 @@ class KeggEnrichment extends Component {
       .text((d, i) => {
         if (maxValue - minValue == 0) {
           if (i == 0) {
-            return Number(maxValue) - Number(0.5);
+            return Number(numberTextArr[0]) - Number(0.5);
           } else if (i == 1) {
-            return Number(maxValue);
+            return Number(numberTextArr[0]);
           } else {
-            return Number(maxValue) + Number(0.5);
+            return Number(numberTextArr[0]) + Number(0.5);
           }
         } else {
           if (i == 0) {
