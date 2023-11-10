@@ -774,7 +774,10 @@ class KeggEnrichment extends Component {
           ? Pvalue[index]
           : adjustPvalue[index]
       );
-      obj.number = (number[index] * point_size) / number_tip[2];
+      // obj.number = (number[index] * point_size) / number_tip[2];
+      obj.number = Number(
+        ((number[index] * point_size) / number_tip[2]).toFixed(2)
+      );
       point_data.push(obj);
     });
 
@@ -798,7 +801,7 @@ class KeggEnrichment extends Component {
     legendArray = [minItem, middleItem, maxItem];
 
     legendArray.forEach((item) => {
-      item.number = Number(item.number).toFixed(2);
+      item.number = Number(item.number.toFixed(2));
     });
 
     let numberText = [];
@@ -1101,6 +1104,7 @@ class KeggEnrichment extends Component {
         // } else {
         //   return point_size;
         // }
+
         return (
           ((d.number - chartSetSecond.minRadius) / (maxValue - minValue)) *
             (chartSetSecond.maxRadius - chartSetSecond.minRadius) +
