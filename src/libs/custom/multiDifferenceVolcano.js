@@ -228,6 +228,19 @@ const multiDifferenceVolcano = (options = {}) => {
     };
   }
 
+  // 获取标记基因数据
+  function getGenData(d = { data: [] }, geneLabelData = []) {
+    let data = [];
+    d.data.forEach((item) => {
+      if (geneLabelData.indexOf(item.label) !== -1) {
+        data.push({
+          ...item,
+          group: d.group,
+        });
+      }
+    });
+    return data;
+  }
   // 上下左右间距
   const topSpace = 20;
   const bottomSpace = 20;
@@ -678,12 +691,10 @@ const multiDifferenceVolcano = (options = {}) => {
     .call((g) => {
       // 连线
       g.selectAll('line')
-        .data((d) =>
-          d.data.filter((item) => gene_labels.indexOf(item.label) !== -1)
-        )
+        .data((d) => getGenData(d, gene_labels))
         .enter()
         .append('line')
-        .attr('class', (d) => d.label)
+        .attr('class', (d) => d.group + d.label)
         .attr('stroke', scatter_line_color)
         .attr('stroke-width', scatter_line_width)
         .attr('x1', (d) => d.x * barWidth)
@@ -720,14 +731,11 @@ const multiDifferenceVolcano = (options = {}) => {
         })
         .attr('fill', (d, i) => {
           return d.regulation === 'Up' ? scatter_up_color : scatter_down_color;
-          // return d.y > 0 ? scatter_up_color : scatter_down_color;
         });
 
       // 标签
       g.selectAll('text')
-        .data((d) =>
-          d.data.filter((item) => gene_labels.indexOf(item.label) !== -1)
-        )
+        .data((d) => getGenData(d, gene_labels))
         .enter()
         .append('text')
         .text((d) => d.label)
@@ -768,7 +776,9 @@ const multiDifferenceVolcano = (options = {}) => {
               let lineY =
                 y > yScale(d.y) + scatterLegendSymbolR * 2 ? y - labelH / 2 : y;
               d3.select(this).attr('x', x).attr('y', y);
-              d3.select(`.${d.label}`).attr('x2', x).attr('y2', lineY);
+              d3.select(`.${d.group + d.label}`)
+                .attr('x2', x)
+                .attr('y2', lineY);
               d.labelX = xScaleReverse(x);
               d.labelY = yScaleReverse(lineY);
             })

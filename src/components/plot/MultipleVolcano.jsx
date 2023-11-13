@@ -516,7 +516,6 @@ export default class MultipleVolcano extends Component {
     compareSet.category_color.forEach((item) => {
       compare_colors.push(item.color);
     });
-    console.log(gene_labels);
 
     multiDifferenceVolcano({
       selector: '#multi-difference-volcano',
