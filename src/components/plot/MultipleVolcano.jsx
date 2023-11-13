@@ -696,6 +696,7 @@ export default class MultipleVolcano extends Component {
   compareSetChange = (value, key, name) => {
     let state = this.state;
     let colors = chartColors[value];
+    state[name][key] = value;
     state.compareSet.category_color.forEach((item, index) => {
       item.color = colors[index % colors.length];
     });
