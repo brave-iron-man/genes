@@ -245,6 +245,70 @@ const legendKeys = {
   size: 'legend_group_text_size',
 };
 
+const analysis = {
+  FC: 2,
+  sigLevel: 0.05,
+};
+
+const chart = {
+  // 绘图参数
+  chartSet: {
+    width: 100,
+    height: 100,
+
+    scatter_up_color: '#f44336',
+    scatter_down_color: '#2196f3',
+    scatter_size: 5,
+    scatter_symbol: 'circle',
+    bar_enabled: true,
+    bar_color: '#ddd',
+    bar_opacity: 0.4,
+    bar_space: 10,
+  },
+  geneSet: {
+    gene_label: '',
+    gene_label_size: 12,
+    gene_label_font: 'Arial',
+    gene_label_color: '#000',
+  },
+  compareSet: {
+    category_color: [],
+    compare_color: 'NPG',
+    compare_opacity: 1,
+    compare_label_enabled: true,
+    compare_label_size: 12,
+    compare_label_color: '#fff',
+    compare_label_font: 'Arial',
+  },
+  themeSet: {
+    main_title: '',
+    main_title_font: 'Arial',
+    main_title_size: 14,
+    main_title_color: '#000000',
+  },
+  xAxisSet: {
+    x_title: '',
+    x_title_size: 14,
+    x_title_font: 'Arial',
+    x_title_color: '#000000',
+  },
+  yAxisSet: {
+    y_title: 'Average log2FoldChange',
+    y_title_size: 14,
+    y_title_font: 'Arial',
+    y_title_color: '#000000',
+    y_text_size: 12,
+    y_text_font: 'Arial',
+    y_text_color: '#000000',
+  },
+  legendSet: {
+    legend_group_enabled: true,
+    legend_group_text_size: 12,
+    legend_group_text_font: 'Arial',
+    legend_group_text_color: '#000000',
+  },
+};
+
 export default class MultipleVolcano extends Component {
   state = {
     tab: 0,
@@ -255,76 +319,15 @@ export default class MultipleVolcano extends Component {
     data_file: '',
     plot_data: [],
 
-    FC: 2,
-    sigLevel: 0.05,
-    no_diff_value: 2,
+    ...analysis,
+    no_diff_value: analysis.FC,
 
-    scale: 'log10',
-    rowClusterMethod: 'average',
-    colClusterMethod: 'average',
-
-    // 绘图参数
-    chartSet: {
-      width: 100,
-      height: 100,
-
-      scatter_up_color: '#f44336',
-      scatter_down_color: '#2196f3',
-      scatter_size: 5,
-      scatter_symbol: 'circle',
-      bar_enabled: true,
-      bar_color: '#ddd',
-      bar_opacity: 0.4,
-      bar_space: 10,
-    },
-    geneSet: {
-      gene_label: '',
-      gene_label_size: 12,
-      gene_label_font: 'Arial',
-      gene_label_color: '#000',
-    },
-    compareSet: {
-      category_color: [],
-      compare_color: 'NPG',
-      compare_opacity: 1,
-      compare_label_enabled: true,
-      compare_label_size: 12,
-      compare_label_color: '#fff',
-      compare_label_font: 'Arial',
-    },
-    themeSet: {
-      main_title: '',
-      main_title_font: 'Arial',
-      main_title_size: 14,
-      main_title_color: '#000000',
-    },
-    xAxisSet: {
-      x_title: '',
-      x_title_size: 14,
-      x_title_font: 'Arial',
-      x_title_color: '#000000',
-    },
-    yAxisSet: {
-      y_title: 'Average log2FoldChange',
-      y_title_size: 14,
-      y_title_font: 'Arial',
-      y_title_color: '#000000',
-      y_text_size: 12,
-      y_text_font: 'Arial',
-      y_text_color: '#000000',
-    },
-    legendSet: {
-      legend_group_enabled: true,
-      legend_group_text_size: 12,
-      legend_group_text_font: 'Arial',
-      legend_group_text_color: '#000000',
-    },
+    ...JSON.parse(JSON.stringify(chart)),
   };
 
   componentDidMount() {
     const { state } = this.props.location;
     if (getSessionStorage('MultipleVolcano')) {
-      console.log(111);
       // 从本地获取数据
       this.setState(
         {
@@ -428,8 +431,8 @@ export default class MultipleVolcano extends Component {
 
           this.setState(
             {
-              ...this.initialState(data.param_data),
-              ...this.initialCategoryColor(data.param_data),
+              ...this.restoreState(data.param_data),
+              ...this.initialState(data.plot_data, data.param_data),
               tab,
               submitState,
               project_id: id,
@@ -453,15 +456,30 @@ export default class MultipleVolcano extends Component {
   };
 
   // 初始化状态
-  initialState = (data) => {
+  initialState = (data = [], params) => {
+    if (params) return;
+    let state = JSON.parse(JSON.stringify(chart));
+    state.compareSet.category_color = [];
+    const colors = chartColors[state.compareSet.compare_color];
+    data.forEach((item, index) => {
+      state.compareSet.category_color.push({
+        selected: !index,
+        name: item.group,
+        color: colors[index % colors.length],
+      });
+    });
+    return {
+      ...state,
+      ...analysis,
+      no_diff_value: analysis.FC,
+    };
+  };
+
+  // 还原状态
+  restoreState = (data) => {
     if (!data) return;
     let states = getChartParams(chartFields, this.state);
-    let {
-      FC,
-      sigLevel,
-
-      ...other
-    } = data;
+    let { FC, sigLevel, ...other } = data;
 
     for (let key in other) {
       let value = other[key];
@@ -477,25 +495,6 @@ export default class MultipleVolcano extends Component {
       sigLevel,
       ...states,
       no_diff_value: FC,
-    };
-  };
-
-  // 图表颜色
-  initialCategoryColor = (data) => {
-    if (data) return;
-    const { compareSet } = this.state;
-    compareSet.category_color = [];
-    const colors = chartColors[compareSet.compare_color];
-    colors.forEach((item, index) => {
-      compareSet.category_color.push({
-        selected: !index,
-        name: item.group,
-        color: colors[index % colors.length],
-      });
-    });
-    return {
-      compareSet,
-      no_diff_value: 2,
     };
   };
 
