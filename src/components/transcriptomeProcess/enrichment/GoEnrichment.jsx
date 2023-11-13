@@ -714,6 +714,7 @@ class GoEnrichment extends Component {
         d3.max(value, (d) => {
           return d;
         }) / 2;
+
     const data_tip = [
       0,
       median_value < 0.009
@@ -763,7 +764,10 @@ class GoEnrichment extends Component {
           ? Pvalue[index]
           : adjustPvalue[index]
       );
-      obj.number = (number[index] * point_size) / number_tip[2];
+      // obj.number = (number[index] * point_size) / number_tip[2];
+      obj.number = Number(
+        ((number[index] * point_size) / number_tip[2]).toFixed(2)
+      );
       point_data.push(obj);
     });
 
@@ -787,7 +791,29 @@ class GoEnrichment extends Component {
     legendArray = [minItem, middleItem, maxItem];
 
     legendArray.forEach((item) => {
-      item.number = Number(item.number).toFixed(2);
+      item.number = Number(item.number.toFixed(2));
+    });
+
+    let numberText = [];
+    let numberTextArr = [];
+
+    let minVnumber = Math.min(...number);
+
+    let sortedArr = number.slice().sort((a, b) => a - b);
+    let middle = Math.floor(sortedArr.length / 2);
+    let middleVnumber;
+    if (sortedArr.length % 2 === 1) {
+      middleVnumber = sortedArr[middle];
+    } else {
+      middleVnumber = (sortedArr[middle - 1] + sortedArr[middle]) / 2;
+    }
+
+    let maxVnumber = Math.max(...number);
+
+    numberText.push(minVnumber, middleVnumber, maxVnumber);
+
+    numberTextArr = numberText.map(function (num) {
+      return Math.floor(num);
     });
 
     const xAxis = d3
@@ -896,20 +922,24 @@ class GoEnrichment extends Component {
         return d.y + yScale.bandwidth() / 2;
       })
       .attr("r", (d) => {
-        return (
-          ((d.number - chartSetSecond.minRadius) / (maxValue - minValue)) *
-            (chartSetSecond.maxRadius - chartSetSecond.minRadius) +
-          chartSetSecond.minRadius
-        );
-        // if (d.number < 1) {
-        //   d.number = 1.5;
-        // } else if (d.number > 8) {
-        //   d.number = 8;
-        // } else {
-        //   d.number;
-        // }
-        // return d.number;
-        // return d.number < 2 ? d.number * chartSetSecond.minRadius : d.number;
+        // return (
+        //   ((d.number - chartSetSecond.minRadius) / (maxValue - minValue)) *
+        //     (chartSetSecond.maxRadius - chartSetSecond.minRadius) +
+        //   chartSetSecond.minRadius
+        // );
+        if (maxValue - minValue == 0) {
+          return (
+            ((d.number - chartSetSecond.minRadius) / minValue) *
+              (chartSetSecond.maxRadius - chartSetSecond.minRadius) +
+            chartSetSecond.minRadius
+          );
+        } else {
+          return (
+            ((d.number - chartSetSecond.minRadius) / (maxValue - minValue)) *
+              (chartSetSecond.maxRadius - chartSetSecond.minRadius) +
+            chartSetSecond.minRadius
+          );
+        }
       })
       .attr("fill", (d) => {
         return d.color;
@@ -1046,55 +1076,115 @@ class GoEnrichment extends Component {
       .attr("font-family", legendSetSecond.legend_title_font)
       .attr("font-size", legendSetSecond.legend_title_size);
 
-    number_container
-      .selectAll(".circle-legend-details")
-      .data(legendArray)
-      .enter()
-      .append("circle")
-      .attr("cx", (d) => {
-        return 5;
-      })
-      .attr("cy", (d, i) => {
-        if (i == 0) {
-          return 0;
-        } else if (i == 1) {
-          return point_size / 2 + 10 + point_size * (2 / 3);
-        } else {
+    if (maxValue - minValue == 0) {
+      let point_data2 = [];
+      let differ = 0.5;
+      point_data2 = point_data.map((obj, index) => {
+        obj.number = [
+          Number(maxValue) - Number(differ),
+          Number(maxValue),
+          Number(maxValue) + Number(differ)
+        ][index];
+        return obj;
+      });
+
+      number_container
+        .selectAll(".circle-legend-details")
+        .data(point_data)
+        .enter()
+        .append("circle")
+        .attr("cx", (d) => {
+          return 5;
+        })
+        .attr("cy", (d, i) => {
+          if (i == 0) {
+            return 0;
+          } else if (i == 1) {
+            return point_size / 2 + 10 + point_size * (2 / 3);
+          } else {
+            return (
+              point_size / 2 + 10 + point_size * (2 / 3) * 2 + point_size + 10
+            );
+          }
+        })
+        .attr("r", (d, i) => {
+          // if (i == 0) {
+          //   return numberTextArr[0];
+          // } else if (i == 1) {
+          //   return numberTextArr[1];
+          // } else {
+          //   return numberTextArr[2];
+          // }
+          // return (
+          //   ((d.number - chartSetSecond.minRadius) / (maxValue - minValue)) *
+          //     (chartSetSecond.maxRadius - chartSetSecond.minRadius) +
+          //   chartSetSecond.minRadius
+          // );
+          return d.number;
+        })
+        .attr("fill", "#000000");
+    } else {
+      number_container
+        .selectAll(".circle-legend-details")
+        .data(point_data)
+        .enter()
+        .append("circle")
+        .attr("cx", (d) => {
+          return 5;
+        })
+        .attr("cy", (d, i) => {
+          if (i == 0) {
+            return 0;
+          } else if (i == 1) {
+            return point_size / 2 + 10 + point_size * (2 / 3);
+          } else {
+            return (
+              point_size / 2 + 10 + point_size * (2 / 3) * 2 + point_size + 10
+            );
+          }
+        })
+        .attr("r", (d, i) => {
+          // if (i == 0) {
+          //   return numberTextArr[0];
+          // } else if (i == 1) {
+          //   return numberTextArr[1];
+          // } else {
+          //   return numberTextArr[2];
+          // }
           return (
-            point_size / 2 + 10 + point_size * (2 / 3) * 2 + point_size + 10
+            ((d.number - chartSetSecond.minRadius) / (maxValue - minValue)) *
+              (chartSetSecond.maxRadius - chartSetSecond.minRadius) +
+            chartSetSecond.minRadius
           );
-        }
-      })
-      .attr("r", (d, i) => {
-        if (i == 0) {
-          return legendArray[0].number;
-        } else if (i == 1) {
-          return legendArray[1].number;
-        } else {
-          return legendArray[2].number;
-        }
-        //  else {
-        //   return point_size;
-        // }
-        // return d.number < 2 ? d.number * chartSetSecond.minRadius : d.number;
-      })
-      .attr("fill", "#000000");
+        })
+        .attr("fill", "#000000");
+    }
 
     legend_container
       .append("g")
       .attr("class", "number-container")
       .attr("transform", `translate(18,205)`)
       .selectAll(".circle-legend-details")
-      .data(legendArray)
+      .data(numberTextArr)
       .enter()
       .append("text")
       .text((d, i) => {
-        if (i == 0) {
-          return legendArray[0].number;
-        } else if (i == 1) {
-          return legendArray[1].number;
+        if (maxValue - minValue == 0) {
+          if (i == 0) {
+            return Number(numberTextArr[0]) - Number(0.5);
+          } else if (i == 1) {
+            return Number(numberTextArr[0]);
+          } else {
+            return Number(numberTextArr[0]) + Number(0.5);
+          }
         } else {
-          return legendArray[2].number;
+          if (i == 0) {
+            return numberTextArr[0];
+          } else if (i == 1) {
+            return numberTextArr[1];
+          } else {
+            return numberTextArr[2];
+          }
         }
       })
       .attr("x", (d) => {

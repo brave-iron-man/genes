@@ -26,7 +26,11 @@ import {
   RadioWordwrap,
   InputAddonComponent,
   ChartInputNumberPlot,
+  ChartColorSelect,
+  ChartSelectPlot,
 } from "../common/analysisCommon/FormComponent";
+import { getOldMethod } from "../../utils/tableMethods";
+import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
 import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
 import cloudApi from "../../fetch/newCloudPlot";
 import InterSpeciesCircosChart from "./components/InterSpeciesCircosChart";
@@ -36,8 +40,6 @@ import * as d3 from "d3";
 
 const { Panel } = Collapse;
 
-const axisFontsizeRe = /^(?:[5-9]|1[0-9]|20)$/;
-const fontSizeRe = /^(?:[5-9]|1[0-9]|20)$/;
 const abundTopRe = /^([1-9]|[1-9]\d|1\d{2}|200)?$/;
 
 let timerInput = null;
@@ -47,6 +49,8 @@ const blurValueObj = {
   label_fontsize: 10,
   abund_top: 10,
 };
+
+const fontSizeArr = [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
 
 const caculationSample = [
   {
@@ -92,13 +96,19 @@ const defaultState = {
   dataSource: [],
   groupDataSource: [],
   activeKey: [], //控制图表调整分组的开关
+  modalVisible: false,
+  resetColor: true,
+  old_obj1: {},
+  modalVisible2: false,
+  resetColor2: true,
+  old_obj2: {},
   chart_param: {
     chart_data: [],
     tax_color: "Classic", //物种主题配色
     sample_color: "Vitality", //样本主题配色
     tax_color_list: dispersedColorList.Classic,
     sample_color_list: dispersedColorList.Vitality,
-    width_rate: 0,
+    width_rate: 1,
     link_opacity: 0.5, //透明度
     show_percent_axis: true, //相对丰度
     axis_fontsize: 10, //刻度标签字号
@@ -252,7 +262,7 @@ export default class InterSpeciesCircos extends Component {
         const cacheState = getItem("IPC_defaultState");
         const cacheParams = cacheState ? cacheState : defaultState;
 
-        const plotParam = data.param_data
+        const plotParam = id
           ? {
               taxonomyArr: data.param_data.taxonomyArr,
               taxonomy: data.param_data.taxonomy,
@@ -267,9 +277,9 @@ export default class InterSpeciesCircos extends Component {
               taxonomy: taxData.taxonomy,
             };
 
-        const chartParam = data.param_data
+        const chartParam = id
           ? {
-              chart_data: data.param_data.chart_data,
+              chart_data: data.plot_data,
               tax_color: data.param_data.tax_color,
               sample_color: data.param_data.sample_color,
               width_rate: data.param_data.width_rate,
@@ -287,12 +297,52 @@ export default class InterSpeciesCircos extends Component {
               chart_data: data.plot_data,
             };
 
+        const tax_list = chartParam.chart_data.classification.filter(
+          (item) => item.type === "species"
+        );
+
+        const sample_list = chartParam.chart_data.classification.filter(
+          (item) => item.type === "sample"
+        );
+
+        const category_tax = tax_list.map((item, index) => {
+          return {
+            name: item.name,
+            selected: !index,
+            color: chartParam.tax_color_list[index],
+          };
+        });
+
+        const category_sample = sample_list.map((item, index) => {
+          return {
+            name: item.name,
+            selected: !index,
+            color: chartParam.tax_color_list[index],
+          };
+        });
+
+        const old_data1 = getOldMethod(
+          category_tax,
+          this.state.old_obj1,
+          chartParam.tax_color_list,
+          chartParam.tax_color
+        );
+
+        const old_data2 = getOldMethod(
+          category_sample,
+          this.state.old_obj2,
+          chartParam.sample_color_list,
+          chartParam.sample_color
+        );
+
         this.setState(
           {
             ...this.state,
             project_id: id,
             submitState: id ? 1 : 0,
             updateState: id ? 1 : 0,
+            old_obj1: old_data1,
+            old_obj2: old_data2,
             columns: tableObj1.columns,
             dataSource: tableObj1.data,
             groupColumns: tableObj2.columns,
@@ -314,6 +364,7 @@ export default class InterSpeciesCircos extends Component {
         message.error(data.message);
       }
     } catch (err) {
+      console.log(err);
       message.error("获取数据失败！");
     }
   };
@@ -366,7 +417,6 @@ export default class InterSpeciesCircos extends Component {
     })
       .then(({ data }) => {
         if (data.code === 2000) {
-          console.log(data);
           history.replace(location.pathname);
           cloudPlotMsgSuccess(data.project_id);
           this.setState({
@@ -438,7 +488,7 @@ export default class InterSpeciesCircos extends Component {
 
   // 选择类
   selectChange = (value, name, type) => {
-    console.log(value, name, type);
+    // console.log(value, name, type);
     if (name === "tax_color") {
       this.setState(
         {
@@ -501,33 +551,20 @@ export default class InterSpeciesCircos extends Component {
   };
 
   inputChange = (value, name, type) => {
-    if (name === "axis_fontsize") {
-      if (!axisFontsizeRe.test(value)) return;
-    } else if (name === "label_fontsize") {
-      if (!fontSizeRe.test(value)) return;
-    } else if (name === "abund_top") {
+    if (name === "abund_top") {
       if (!abundTopRe.test(value)) return;
     }
     this.setState({
       ...this.state,
       [type]: {
         ...this.state[type],
-        [name]: value,
+        [name]: parseInt(value),
       },
     });
   };
 
   blurChange = (value, key, type) => {
-    if (key === "axis_fontsize") {
-      if (!(value && axisFontsizeRe.test(value) && value > 4)) {
-        value = blurValueObj[key];
-      }
-    } else if (
-      key === "label_fontsize" &&
-      !(value && fontSizeRe.test(value) && value > 4)
-    ) {
-      value = blurValueObj[key];
-    } else if (key === "abund_top" && !(value && abundTopRe.test(value))) {
+    if (key === "abund_top" && !(value && abundTopRe.test(value))) {
       value = blurValueObj[key];
     }
 
@@ -535,7 +572,7 @@ export default class InterSpeciesCircos extends Component {
       ...this.state,
       [type]: {
         ...this.state[type],
-        [key]: value,
+        [key]: parseInt(value),
       },
     });
   };
@@ -550,9 +587,10 @@ export default class InterSpeciesCircos extends Component {
         this.setState({
           ...this.state,
           updateState: this.state.project_id ? 1 : 0,
+          tab: this.state.project_id ? 1 : 0,
           activeKey: this.state.project_id ? this.state.activeKey : [],
         });
-        this.sampleFn(value);
+        this.sampleFn(this.state.project_id);
       }
     );
   };
@@ -626,7 +664,6 @@ export default class InterSpeciesCircos extends Component {
       groupColumns,
       dataSource,
       groupDataSource,
-
       project_id,
       activeKey,
     } = this.state;
@@ -641,9 +678,6 @@ export default class InterSpeciesCircos extends Component {
     } = this.state.plot_param;
 
     const {
-      tax_color,
-      sample_color,
-      width_rate,
       link_opacity,
       show_percent_axis,
       axis_fontsize,
@@ -801,6 +835,84 @@ export default class InterSpeciesCircos extends Component {
               />
             </ReconstructionMultipleUploadComponent>
 
+            <ColorModalComponent
+              {...{
+                modalVisible: this.state.modalVisible,
+                handleCancel: (value) => {
+                  this.setState({
+                    modalVisible: value,
+                  });
+                },
+                handleOk: (colorValue) => {
+                  const list = colorValue.category_color.map(
+                    (item) => item.color
+                  );
+                  this.setState(
+                    {
+                      ...this.state,
+                      old_obj1: colorValue,
+                      modalVisible: false,
+                      chart_param: {
+                        ...this.state.chart_param,
+                        tax_color_list: list,
+                        tax_color: colorValue.color_name,
+                      },
+                    },
+                    () => {
+                      this.updateFn({
+                        ...this.state.chart_param,
+                        ...this.state.plot_param,
+                      });
+                    }
+                  );
+                },
+                category_color: this.state.old_obj1.category_color || [],
+                coloArr: dispersedIconList,
+                valueArr: dispersedColorList,
+                color_name: this.state.chart_param.tax_color,
+                reset: this.state.resetColor,
+                old_obj: this.state.old_obj1,
+              }}
+            />
+            <ColorModalComponent
+              {...{
+                modalVisible: this.state.modalVisible2,
+                handleCancel: (value) => {
+                  this.setState({
+                    modalVisible2: value,
+                  });
+                },
+                handleOk: (colorValue) => {
+                  const list = colorValue.category_color.map(
+                    (item) => item.color
+                  );
+                  this.setState(
+                    {
+                      ...this.state,
+                      old_obj2: colorValue,
+                      modalVisible2: false,
+                      chart_param: {
+                        ...this.state.chart_param,
+                        sample_color_list: list,
+                        sample_color: colorValue.color_name,
+                      },
+                    },
+                    () => {
+                      this.updateFn({
+                        ...this.state.chart_param,
+                        ...this.state.plot_param,
+                      });
+                    }
+                  );
+                },
+                category_color: this.state.old_obj2.category_color || [],
+                coloArr: dispersedIconList,
+                valueArr: dispersedColorList,
+                color_name: this.state.chart_param.sample_color,
+                reset: this.state.resetColor2,
+                old_obj: this.state.old_obj2,
+              }}
+            />
             {/* 图表调整 */}
             <AdjustmentContainer tab={tab}>
               <Collapse
@@ -829,36 +941,49 @@ export default class InterSpeciesCircos extends Component {
                     paddingTop: 0,
                   }}
                 >
-                  <ChartColorsOtherComponent
-                    selectValue={tax_color}
-                    labelName="物种颜色"
-                    selectArr={dispersedIconList}
-                    selectChange={(value) =>
-                      this.selectChange(value, "tax_color", "chart_param")
-                    }
-                    labelNameStyle={{
-                      whiteSpace: "nowrap",
-                    }}
-                    selectStyle={{
-                      width: 210,
-                      marginLeft: 30,
+                  <ChartColorSelect
+                    {...{
+                      param: this.state.chart_param,
+                      name: "tax_color",
+                      element_name: "物种颜色",
+                      formValueChange: (value) => {
+                        this.selectChange(value, "tax_color", "chart_param");
+                      },
+                      boxStyle: {
+                        display: "flex",
+                        alignItems: "center",
+                        marginBottom: "20px",
+                      },
+                      selectList: dispersedIconList,
+                      isModal: true,
+                      modalContent: () => {
+                        this.setState({
+                          resetColor: false,
+                          modalVisible: true,
+                        });
+                      },
                     }}
                   />
-                  <ChartColorsOtherComponent
-                    selectValue={sample_color}
-                    labelName="样本颜色"
-                    selectArr={dispersedIconList}
-                    selectChange={(value) =>
-                      this.selectChange(value, "sample_color", "chart_param")
-                    }
-                    labelNameStyle={{
-                      whiteSpace: "nowrap",
-                      marginTop: 20,
-                    }}
-                    selectStyle={{
-                      width: 210,
-                      marginLeft: 30,
-                      marginTop: 25,
+                  <ChartColorSelect
+                    {...{
+                      param: this.state.chart_param,
+                      name: "sample_color",
+                      element_name: "样本颜色",
+                      formValueChange: (value) => {
+                        this.selectChange(value, "sample_color", "chart_param");
+                      },
+                      boxStyle: {
+                        display: "flex",
+                        alignItems: "center",
+                      },
+                      selectList: dispersedIconList,
+                      isModal: true,
+                      modalContent: () => {
+                        this.setState({
+                          resetColor2: false,
+                          modalVisible2: true,
+                        });
+                      },
                     }}
                   />
                   <ChartInputNumberPlot
@@ -872,13 +997,13 @@ export default class InterSpeciesCircos extends Component {
                       style: {
                         display: "flex",
                         alignItems: "center",
-                        margin: "20px 0 10px 6px",
+                        margin: "20px 0 10px 0",
                       },
                       titleStyle: {
                         whiteSpace: "nowrap",
                       },
                       inputStyle: {
-                        marginLeft: "5px",
+                        marginLeft: "0",
                       },
                       formValueChange: (value) => {
                         this.selectChange(value, "width_rate", "chart_param");
@@ -982,37 +1107,25 @@ export default class InterSpeciesCircos extends Component {
                       )
                     }
                   />
-                  <InputAddonComponent
-                    labelName="标签字号"
-                    value={axis_fontsize}
-                    inputAddonStyle={{
-                      paddingLeft: 5,
-                      marginTop: 25,
-                      marginBottom: 25,
+                  <ChartSelectPlot
+                    {...{
+                      param: this.state.chart_param,
+                      name: "axis_fontsize",
+                      formValueChange: (value, key) => {
+                        this.selectChange(value, key, "chart_param");
+                      },
+                      selectArr: fontSizeArr,
+                      style: {
+                        display: "flex",
+                        alignItems: "center",
+                        marginLeft: "5px",
+                      },
+                      styleSelect: {
+                        marginLeft: "10px",
+                        width: "200px",
+                      },
+                      element_name: "标签字号",
                     }}
-                    inputStyle={{
-                      width: 210,
-                      marginLeft: 20,
-                    }}
-                    labelNameStyle={{
-                      display: "block",
-                      width: 86,
-                    }}
-                    placeholder="取值范围[5-20]，默认值10"
-                    onChange={(e) =>
-                      this.inputChange(
-                        e.target.value,
-                        "axis_fontsize",
-                        "chart_param"
-                      )
-                    }
-                    onBlur={(e) =>
-                      this.blurChange(
-                        e.target.value,
-                        "axis_fontsize",
-                        "chart_param"
-                      )
-                    }
                   />
                 </Panel>
                 <Panel
@@ -1069,37 +1182,25 @@ export default class InterSpeciesCircos extends Component {
                         background: "#fff",
                       }}
                     />
-                    <InputAddonComponent
-                      labelName="字号"
-                      value={label_fontsize}
-                      inputAddonStyle={{
-                        paddingLeft: 5,
-                        marginTop: 25,
-                        marginBottom: 25,
+                    <ChartSelectPlot
+                      {...{
+                        param: this.state.chart_param,
+                        name: "label_fontsize",
+                        formValueChange: (value, key) => {
+                          this.selectChange(value, key, "chart_param");
+                        },
+                        selectArr: fontSizeArr,
+                        style: {
+                          display: "flex",
+                          alignItems: "center",
+                          marginLeft: "5px",
+                        },
+                        styleSelect: {
+                          marginLeft: "3px",
+                          width: "210px",
+                        },
+                        element_name: "字号",
                       }}
-                      inputStyle={{
-                        width: 210,
-                        marginLeft: 10,
-                      }}
-                      labelNameStyle={{
-                        display: "block",
-                        width: 86,
-                      }}
-                      placeholder="取值范围[5-20]，默认值10"
-                      onChange={(e) =>
-                        this.inputChange(
-                          e.target.value,
-                          "label_fontsize",
-                          "chart_param"
-                        )
-                      }
-                      onBlur={(e) =>
-                        this.blurChange(
-                          e.target.value,
-                          "label_fontsize",
-                          "chart_param"
-                        )
-                      }
                     />
                   </div>
                 </Panel>

@@ -21,8 +21,9 @@ const Index = (props) => {
   const sampleColorScale = useRef();
 
   const drawChart = () => {
-    const WIDTH = width * (1 + 0.1 * width_rate);
-    const HEIGHT = height * (1 + 0.1 * width_rate);
+    const WIDTH = width * (1 + 0.1 * (width_rate - 1));
+    const HEIGHT = height * (1 + 0.1 * (width_rate - 1));
+
     const { data, classification } = chart_data;
     // 外圈半径
     const outerRadius = Math.min(WIDTH, HEIGHT) * 0.2;
@@ -168,7 +169,7 @@ const Index = (props) => {
       groupTick
         .filter((d) => {
           const value = chord_data.groups[d.index];
-          if (value.endAngle - value.startAngle > 0.25) {
+          if (value.endAngle - value.startAngle > 0.1) {
             return d.rate % 20 === 0 || d.rate === value.rate;
           }
         })
@@ -207,7 +208,7 @@ const Index = (props) => {
       .style("cursor", "pointer");
 
     if (show_tax_label) {
-      const radius = outerRadius + 30;
+      const radius = outerRadius + 40;
       // 物种名标签
       const tagGroup = svg
         .selectAll(".tags")
