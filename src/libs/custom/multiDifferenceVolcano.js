@@ -228,19 +228,6 @@ const multiDifferenceVolcano = (options = {}) => {
     };
   }
 
-  // 获取标记基因数据
-  function getGenData(d = { data: [] }, geneLabelData = []) {
-    let data = [];
-    d.data.forEach((item) => {
-      if (geneLabelData.indexOf(item.label) !== -1) {
-        data.push({
-          ...item,
-          group: d.group,
-        });
-      }
-    });
-    return data;
-  }
   // 上下左右间距
   const topSpace = 20;
   const bottomSpace = 20;
@@ -691,7 +678,12 @@ const multiDifferenceVolcano = (options = {}) => {
     .call((g) => {
       // 连线
       g.selectAll('line')
-        .data((d) => getGenData(d, gene_labels))
+        .data((d) =>
+          d.data.filter((item) => {
+            item.group = d.group;
+            return gene_labels.indexOf(item.label) !== -1;
+          })
+        )
         .enter()
         .append('line')
         .attr('class', (d) => d.group + d.label)
@@ -735,7 +727,12 @@ const multiDifferenceVolcano = (options = {}) => {
 
       // 标签
       g.selectAll('text')
-        .data((d) => getGenData(d, gene_labels))
+        .data((d) =>
+          d.data.filter((item) => {
+            item.group = d.group;
+            return gene_labels.indexOf(item.label) !== -1;
+          })
+        )
         .enter()
         .append('text')
         .text((d) => d.label)

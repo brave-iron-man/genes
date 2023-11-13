@@ -324,6 +324,7 @@ export default class MultipleVolcano extends Component {
   componentDidMount() {
     const { state } = this.props.location;
     if (getSessionStorage('MultipleVolcano')) {
+      console.log(111);
       // 从本地获取数据
       this.setState(
         {
@@ -334,6 +335,7 @@ export default class MultipleVolcano extends Component {
         }
       );
     } else {
+      console.log(222);
       // 获取已有项目数据
       let project_id = (state && state.project_id) || this.state.project_id;
       this.getResultFn(project_id);
