@@ -7,7 +7,8 @@ import {
   Tree,
   Checkbox,
   Modal,
-  Switch
+  Switch,
+  Input
 } from "antd";
 import $ from "jquery";
 import PubSub from "pubsub-js";
@@ -1143,22 +1144,58 @@ export default class IntelligentAnalysis extends Component {
                       selectBoxStyle={{ marginTop: 20, marginBottom: 20 }}
                       selectStyle={{ width: 242, marginLeft: 40 }}
                     />
-                    <InputAddonComponent
-                      disabled={true}
-                      labelName="显著性水平"
-                      inputValue={sigLevel_params}
-                      placeholder="[0, 1] 最多三位小数"
-                      inputAddonStyle={{ marginTop: 20 }}
-                      inputStyle={{ width: 242, marginLeft: 40 }}
-                    />
-                    <InputAddonComponent
-                      disabled={true}
-                      labelName="差异倍数"
-                      inputValue={FC_params}
-                      placeholder="范围上下限制1-100"
-                      inputAddonStyle={{ marginTop: 20 }}
-                      inputStyle={{ width: 242, marginLeft: 54 }}
-                    />
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        marginTop: 20
+                      }}
+                    >
+                      <span
+                        style={{
+                          color: "rgba(0, 0, 0, 0.6)",
+                          fontWeight: 500
+                        }}
+                      >
+                        显著性水平
+                      </span>
+                      <Input
+                        value={sigLevel_params}
+                        disabled={true}
+                        style={{
+                          width: 218,
+                          marginLeft: 10,
+                          width: 242,
+                          marginLeft: 40
+                        }}
+                      />
+                    </div>
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        marginTop: 20
+                      }}
+                    >
+                      <span
+                        style={{
+                          color: "rgba(0, 0, 0, 0.6)",
+                          fontWeight: 500
+                        }}
+                      >
+                        差异倍数
+                      </span>
+                      <Input
+                        value={FC_params}
+                        disabled={true}
+                        style={{
+                          width: 218,
+                          marginLeft: 10,
+                          width: 242,
+                          marginLeft: 54
+                        }}
+                      />
+                    </div>
                   </li>
                 </ul>
                 <div className="iapctv-box-record">
