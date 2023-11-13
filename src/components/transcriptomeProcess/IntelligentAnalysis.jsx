@@ -437,8 +437,6 @@ export default class IntelligentAnalysis extends Component {
   record_info = record => {
     handleFetchGet(api.record_info + "?record=" + record).then(({ data }) => {
       if (data.code === 2000) {
-        console.log(data.record_info.FC);
-        console.log(data.record_info.sigLevel);
         this.setState({
           jmap_params: data.record_info.map_detail,
           treat_params: data.record_info.map,
