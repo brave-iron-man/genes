@@ -227,10 +227,6 @@ const xTitleKeys = {
   family: 'x_title_font',
   size: 'x_title_size',
 };
-const xTextKeys = {
-  family: 'x_text_font',
-  size: 'x_text_size',
-};
 const yTitleKeys = {
   family: 'y_title_font',
   size: 'y_title_size',
@@ -338,7 +334,6 @@ export default class MultipleVolcano extends Component {
         }
       );
     } else {
-      console.log(222);
       // 获取已有项目数据
       let project_id = (state && state.project_id) || this.state.project_id;
       this.getResultFn(project_id);
@@ -353,13 +348,7 @@ export default class MultipleVolcano extends Component {
 
   // 提交分析
   submitFn = () => {
-    let {
-      submitState,
-
-      data_file,
-      FC,
-      sigLevel,
-    } = this.state;
+    let { submitState, data_file, FC, sigLevel } = this.state;
     if (!data_file) {
       let msg = !data_file ? '请上传数据文件！' : '请上传分组文件！';
       message.warning(msg);
@@ -368,12 +357,28 @@ export default class MultipleVolcano extends Component {
     this.setState({
       submitState: 2,
     });
+    let {
+      chartSet,
+      geneSet,
+      compareSet,
+      themeSet,
+      xAxisSet,
+      yAxisSet,
+      legendSet,
+    } = this.initialState();
     handleFetchPostJson(cloudApi.MultipleVolcano, {
       data_file,
       plot_param: {
         FC,
         sigLevel,
-        ...assignChartParams(chartFields, this.state),
+
+        ...chartSet,
+        ...geneSet,
+        ...compareSet,
+        ...themeSet,
+        ...xAxisSet,
+        ...yAxisSet,
+        ...legendSet,
       },
     })
       .then(({ data }) => {
@@ -431,7 +436,7 @@ export default class MultipleVolcano extends Component {
 
           this.setState(
             {
-              ...this.restoreState(data.param_data),
+              ...this.restoreState(data.plot_data, data.param_data),
               ...this.initialState(data.plot_data, data.param_data),
               tab,
               submitState,
@@ -455,31 +460,43 @@ export default class MultipleVolcano extends Component {
       });
   };
 
+  // 获取颜色值
+  getCategoryColor = (data, states) => {
+    let category_color = [];
+    let tmpCategoryColor = states.compareSet.category_color;
+    const colors = chartColors[states.compareSet.compare_color];
+    data.forEach((item, index) => {
+      category_color.push({
+        name: item.group,
+        selected: tmpCategoryColor[index]
+          ? tmpCategoryColor[index].selected
+          : !index,
+        color: tmpCategoryColor[index]
+          ? tmpCategoryColor[index].color
+          : colors[index % colors.length],
+      });
+    });
+    states.compareSet.category_color = category_color;
+    return states;
+  };
+
   // 初始化状态
   initialState = (data = [], params) => {
     if (params) return;
-    let state = JSON.parse(JSON.stringify(chart));
-    state.compareSet.category_color = [];
-    const colors = chartColors[state.compareSet.compare_color];
-    data.forEach((item, index) => {
-      state.compareSet.category_color.push({
-        selected: !index,
-        name: item.group,
-        color: colors[index % colors.length],
-      });
-    });
+    let states = JSON.parse(JSON.stringify(chart));
+
     return {
-      ...state,
       ...analysis,
+      ...this.getCategoryColor(data, states),
       no_diff_value: analysis.FC,
     };
   };
 
   // 还原状态
-  restoreState = (data) => {
-    if (!data) return;
+  restoreState = (data = [], params) => {
+    if (!params) return;
     let states = getChartParams(chartFields, this.state);
-    let { FC, sigLevel, ...other } = data;
+    let { FC, sigLevel, ...other } = params;
 
     for (let key in other) {
       let value = other[key];
@@ -493,14 +510,13 @@ export default class MultipleVolcano extends Component {
     return {
       FC,
       sigLevel,
-      ...states,
+      ...this.getCategoryColor(data, states),
       no_diff_value: FC,
     };
   };
 
   draw = (isSaveArg) => {
     let {
-      FC,
       no_diff_value,
       plot_data,
       chartSet,
@@ -607,7 +623,7 @@ export default class MultipleVolcano extends Component {
   };
 
   // 上传文件回调
-  callBackFile = (complex, type, index) => {
+  callBackFile = (complex, type, index, data) => {
     if (type === complex) {
       this.getResultFn();
     } else {
