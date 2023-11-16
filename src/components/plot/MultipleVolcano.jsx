@@ -96,8 +96,9 @@ const tableDataKeys = {
 
 const chartFields = [
   'chartSet',
-  'compareSet',
+  'scatterSet',
   'geneSet',
+  'compareSet',
   'themeSet',
   'xAxisSet',
   'yAxisSet',
@@ -116,9 +117,9 @@ const collapseArr = [
     id: '#chartSet-scatter-down-color',
   },
   {
-    type: 'chartSet',
+    type: 'scatterSet',
     colorKey: 'bar_color',
-    id: '#chartSet-bar-color',
+    id: '#scatterSet-bar-color',
   },
   {
     type: 'compareSet',
@@ -254,9 +255,13 @@ const chart = {
 
     scatter_up_color: '#f44336',
     scatter_down_color: '#2196f3',
-    scatter_size: 5,
+  },
+  scatterSet: {
+    scatter_type: 'manual',
+    scatter_size: 3,
+    scatter_minradius: 3,
+    scatter_maxradius: 20,
     scatter_symbol: 'circle',
-    bar_enabled: true,
     bar_color: '#ddd',
     bar_opacity: 0.4,
     bar_space: 10,
@@ -269,10 +274,10 @@ const chart = {
   },
   compareSet: {
     category_color: [],
-    compare_color: 'NPG',
+    compare_color: 'Refresh',
     compare_opacity: 1,
     compare_label_enabled: true,
-    compare_label_size: 12,
+    compare_label_size: 14,
     compare_label_color: '#fff',
     compare_label_font: 'Arial',
   },
@@ -289,7 +294,7 @@ const chart = {
     x_title_color: '#000000',
   },
   yAxisSet: {
-    y_title: 'Average log2FoldChange',
+    y_title: 'Log2FoldChange',
     y_title_size: 14,
     y_title_font: 'Arial',
     y_title_color: '#000000',
@@ -359,6 +364,7 @@ export default class MultipleVolcano extends Component {
     });
     let {
       chartSet,
+      scatterSet,
       geneSet,
       compareSet,
       themeSet,
@@ -373,6 +379,7 @@ export default class MultipleVolcano extends Component {
         sigLevel,
 
         ...chartSet,
+        ...scatterSet,
         ...geneSet,
         ...compareSet,
         ...themeSet,
@@ -520,6 +527,7 @@ export default class MultipleVolcano extends Component {
       no_diff_value,
       plot_data,
       chartSet,
+      scatterSet,
       geneSet,
       compareSet,
       themeSet,
@@ -527,9 +535,8 @@ export default class MultipleVolcano extends Component {
       yAxisSet,
       legendSet,
     } = this.state;
-    let gene_labels = [];
     let compare_colors = [];
-    gene_labels = geneSet.gene_label.split('\n');
+    let gene_labels = geneSet.gene_label.split('\n');
     compareSet.category_color.forEach((item) => {
       compare_colors.push(item.color);
     });
@@ -543,6 +550,7 @@ export default class MultipleVolcano extends Component {
       compare_colors,
 
       ...chartSet,
+      ...scatterSet,
       ...geneSet,
       ...compareSet,
       ...themeSet,
@@ -766,9 +774,10 @@ export default class MultipleVolcano extends Component {
       sigLevel,
 
       chartSet,
-      themeSet,
-      compareSet,
+      scatterSet,
       geneSet,
+      compareSet,
+      themeSet,
       xAxisSet,
       yAxisSet,
       legendSet,
@@ -852,7 +861,7 @@ export default class MultipleVolcano extends Component {
               <InputAddComponent
                 labelName="差异倍数"
                 inputValue={FC}
-                labelNameStyle={{ marginRight: 30 }}
+                labelNameStyle={{ marginRight: 32, fontSize: 14 }}
                 inputAddonStyle={{
                   marginTop: 30,
                   marginBottom: 30,
@@ -865,7 +874,7 @@ export default class MultipleVolcano extends Component {
               <InputAddComponent
                 labelName="显著性水平"
                 inputValue={sigLevel}
-                labelNameStyle={{ marginRight: 18 }}
+                labelNameStyle={{ marginRight: 18, fontSize: 14 }}
                 inputAddonStyle={{
                   marginTop: 30,
                   marginBottom: 30,
@@ -969,55 +978,138 @@ export default class MultipleVolcano extends Component {
                       background: '#fff',
                     }}
                   />
+                </Panel>
+                <Panel
+                  key="scatterSet"
+                  forceRender={true}
+                  className="header-new-location-set"
+                  header={
+                    <TooltipComponent
+                      content="散点设置"
+                      status={!!project_id}
+                    />
+                  }
+                  disabled={!project_id}
+                >
+                  <RadioWordwrap
+                    labelName="散点大小"
+                    value={scatterSet.scatter_type}
+                    radioArr={[
+                      { name: '手动选择', value: 'manual' },
+                      { name: '-log10pvalue', value: 'pvalue' },
+                    ]}
+                    labelNameStyle={{ marginRight: 51 }}
+                    radioStyle={{ marginBottom: 24 }}
+                    radioChange={(value) =>
+                      this.commonChange(value, 'scatter_type', 'scatterSet')
+                    }
+                  />
                   <SelectComponent
                     labelName="散点大小"
-                    value={chartSet.scatter_size}
+                    value={scatterSet.scatter_size}
                     selectArr={scatterSizeList}
                     selectBox={{
+                      display:
+                        scatterSet.scatter_type === 'manual' ? 'flex' : 'none',
                       paddingLeft: 0,
                       marginBottom: 30,
                     }}
                     labelNameStyle={{ marginRight: 50 }}
                     selectChange={(value) =>
-                      this.commonChange(value, 'scatter_size', 'chartSet')
+                      this.commonChange(value, 'scatter_size', 'scatterSet')
                     }
+                  />
+                  <NodeSizeInput
+                    iconType="none"
+                    labelName="最小半径比例"
+                    inputDisabled={true}
+                    startMin={1}
+                    sliderMin={1}
+                    sliderMax={15}
+                    endMax={15}
+                    sliderValue={Number(scatterSet.scatter_minradius)}
+                    sliderChange={(value) =>
+                      this.chartSetChange(
+                        value,
+                        'scatter_minradius',
+                        'scatterSet'
+                      )
+                    }
+                    inputValue={scatterSet.scatter_minradius}
+                    iconStyle={{
+                      display: 'none',
+                    }}
+                    labelNameStyle={{
+                      marginRight: 12,
+                    }}
+                    nodeSizeStyle={{
+                      display:
+                        scatterSet.scatter_type === 'manual' ? 'none' : 'flex',
+                      marginTop: 20,
+                    }}
+                    radioStyle={{
+                      display: 'none',
+                    }}
+                    nodeSizeWrap={{
+                      marginTop: 3,
+                    }}
+                    sliderStyle={{ width: 250 }}
+                  />
+                  <NodeSizeInput
+                    iconType="none"
+                    labelName="最大半径比例"
+                    inputDisabled={true}
+                    startMin={16}
+                    sliderMin={16}
+                    sliderMax={60}
+                    endMax={60}
+                    sliderValue={Number(scatterSet.scatter_maxradius)}
+                    sliderChange={(value) =>
+                      this.chartSetChange(
+                        value,
+                        'scatter_maxradius',
+                        'scatterSet'
+                      )
+                    }
+                    inputValue={scatterSet.scatter_maxradius}
+                    iconStyle={{
+                      display: 'none',
+                    }}
+                    labelNameStyle={{
+                      marginRight: 12,
+                    }}
+                    nodeSizeStyle={{
+                      display:
+                        scatterSet.scatter_type === 'manual' ? 'none' : 'flex',
+                      marginTop: 20,
+                      marginBottom: 24,
+                    }}
+                    radioStyle={{
+                      display: 'none',
+                    }}
+                    nodeSizeWrap={{
+                      marginTop: 3,
+                    }}
+                    sliderStyle={{ width: 250 }}
                   />
                   <SelectComponent
                     labelName="散点形状"
                     selectArr={symbolArr}
-                    value={chartSet.scatter_symbol}
+                    value={scatterSet.scatter_symbol}
                     selectBox={{
                       paddingLeft: 0,
                       marginBottom: 30,
                     }}
                     labelNameStyle={{ marginRight: 50 }}
                     selectChange={(value) =>
-                      this.commonChange(value, 'scatter_symbol', 'chartSet')
+                      this.commonChange(value, 'scatter_symbol', 'scatterSet')
                     }
-                  />
-                  <SingleCheckbox
-                    labelName="阴影"
-                    checkedName="显示"
-                    checked={chartSet.bar_enabled}
-                    checkedChange={(e) =>
-                      this.commonChange(
-                        e.target.checked,
-                        'bar_enabled',
-                        'chartSet'
-                      )
-                    }
-                    singleBoxStyle={{
-                      marginTop: 24,
-                      marginLeft: -5,
-                    }}
-                    labelNameStyle={{ marginRight: 21 }}
                   />
                   <CustomColorComponent
-                    colorBg={chartSet.bar_color}
-                    labelName="阴影颜色"
-                    colorClass="chartSet-bar-color"
+                    colorBg={scatterSet.bar_color}
+                    labelName="背景颜色"
+                    colorClass="scatterSet-bar-color"
                     customColorStyle={{
-                      display: chartSet.bar_enabled ? 'flex' : 'none',
                       marginTop: 25,
                       paddingLeft: 0,
                     }}
@@ -1036,8 +1128,8 @@ export default class MultipleVolcano extends Component {
                       min: 0,
                       max: 1,
                       step: 0.01,
-                      labelName: '阴影透明度',
-                      value: chartSet.bar_opacity,
+                      labelName: '背景透明度',
+                      value: scatterSet.bar_opacity,
                       iconStyle: {
                         marginLeft: 37,
                       },
@@ -1045,25 +1137,23 @@ export default class MultipleVolcano extends Component {
                         width: 200,
                       },
                       transparencyStyle: {
-                        display: chartSet.bar_enabled ? 'flex' : 'none',
                         marginTop: 25,
                       },
                       onChange: (value) =>
-                        this.chartSetChange(value, 'bar_opacity', 'chartSet'),
+                        this.chartSetChange(value, 'bar_opacity', 'scatterSet'),
                     }}
                   />
                   <SelectComponent
-                    labelName="阴影间距"
-                    value={chartSet.bar_space}
+                    labelName="背景间距"
+                    value={scatterSet.bar_space}
                     selectArr={barSpaceList}
                     selectBox={{
-                      display: chartSet.bar_enabled ? 'flex' : 'none',
                       paddingLeft: 0,
                       marginTop: 24,
                     }}
                     labelNameStyle={{ marginRight: 50 }}
                     selectChange={(value) =>
-                      this.commonChange(value, 'bar_space', 'chartSet')
+                      this.commonChange(value, 'bar_space', 'scatterSet')
                     }
                   />
                 </Panel>
@@ -1300,10 +1390,7 @@ export default class MultipleVolcano extends Component {
                   forceRender={true}
                   className="header-new-location-set"
                   header={
-                    <TooltipComponent
-                      content="X轴标题设置"
-                      status={!!project_id}
-                    />
+                    <TooltipComponent content="X轴设置" status={!!project_id} />
                   }
                   disabled={!project_id}
                 >
@@ -1356,10 +1443,7 @@ export default class MultipleVolcano extends Component {
                   forceRender={true}
                   className="header-new-location-set"
                   header={
-                    <TooltipComponent
-                      content="Y轴标题设置"
-                      status={!!project_id}
-                    />
+                    <TooltipComponent content="Y轴设置" status={!!project_id} />
                   }
                   disabled={!project_id}
                 >

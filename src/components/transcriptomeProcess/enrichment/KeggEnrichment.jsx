@@ -1,6 +1,6 @@
-import React, { Component } from "react";
-import * as d3 from "d3";
-import PubSub from "pubsub-js";
+import React, { Component } from 'react';
+import * as d3 from 'd3';
+import PubSub from 'pubsub-js';
 import {
   Tabs,
   Icon,
@@ -11,12 +11,12 @@ import {
   Menu,
   Select,
   Spin,
-  Slider
-} from "antd";
-import { history } from "./../../../App";
-import { IconFont, IconFontSymbol } from "../../common/IconFontComponent";
-import { customPanelStyle } from "../../../utils/utils";
-import ColorModalComponent from "../../common/plotCommon/ColorModalComponent";
+  Slider,
+} from 'antd';
+import { history } from './../../../App';
+import { IconFont, IconFontSymbol } from '../../common/IconFontComponent';
+import { customPanelStyle } from '../../../utils/utils';
+import ColorModalComponent from '../../common/plotCommon/ColorModalComponent';
 import {
   SelectIconColumnComponent,
   valueArr,
@@ -28,10 +28,10 @@ import {
   RadioComponent,
   SelectComponent,
   coloArr,
-  MultiCheckboxComponent
-} from "../../common/analysisCommon/FormComponent";
-import { NodeSizeInput } from "../../common/plotCommon/PlotComponent";
-import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
+  MultiCheckboxComponent,
+} from '../../common/analysisCommon/FormComponent';
+import { NodeSizeInput } from '../../common/plotCommon/PlotComponent';
+import AnalysisRecordComponent from '../../common/AnalysisRecordComponent';
 import {
   removeColPickMethod,
   checkBoxChangeMethod,
@@ -39,68 +39,68 @@ import {
   debounce,
   dataReorganization,
   renderOptionMethod,
-  getOldMethod
-} from "../../../utils/tableMethods";
-import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent";
-import SelectedIcon from "../../common/analysisCommon/SelectedIconComponent";
-import { keggEnrichment_data } from "../../../utils/collapseData";
-import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
-import TranscriptomeHeaderComponent from "../../common/analysisCommon/TranscriptomeHeaderComponent";
-import { handleFetchPostJson } from "../../../request/request";
-import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
-import TableComponent from "../../common/analysisCommon/TableComponent";
-import store from "@/redux/store";
+  getOldMethod,
+} from '../../../utils/tableMethods';
+import TitleModalComponent from '../../common/analysisCommon/TitleModalComponent';
+import SelectedIcon from '../../common/analysisCommon/SelectedIconComponent';
+import { keggEnrichment_data } from '../../../utils/collapseData';
+import CollapseComponent from '../../common/analysisCommon/CollapseComponent';
+import TranscriptomeHeaderComponent from '../../common/analysisCommon/TranscriptomeHeaderComponent';
+import { handleFetchPostJson } from '../../../request/request';
+import TableTitleComponent from '../../common/analysisCommon/TableTitleComponent';
+import TableComponent from '../../common/analysisCommon/TableComponent';
+import store from '@/redux/store';
 import {
   StorageReport,
-  storageRequest
-} from "../../common/analysisCommon/StorageReport";
-import AnalysisSetComponentNotDiff from "../../common/AnalysisSetComponentNotDiff";
-import "../../../style/goEnrichmentPlot";
-import $ from "jquery";
+  storageRequest,
+} from '../../common/analysisCommon/StorageReport';
+import AnalysisSetComponentNotDiff from '../../common/AnalysisSetComponentNotDiff';
+import '../../../style/goEnrichmentPlot';
+import $ from 'jquery';
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
 
-const long_chapter = "6_enrichment/6.2_keggEnrichment";
-const chapter = "keggEnrichment";
+const long_chapter = '6_enrichment/6.2_keggEnrichment';
+const chapter = 'keggEnrichment';
 
 const chartList = [
   {
-    value: "first-image",
-    name: "柱状图"
+    value: 'first-image',
+    name: '柱状图',
   },
   {
-    value: "second-image",
-    name: "因子图"
-  }
+    value: 'second-image',
+    name: '因子图',
+  },
 ];
 
 const exportArr = [
   {
-    value: "下载 png",
-    type: "png"
+    value: '下载 png',
+    type: 'png',
   },
   {
-    value: "下载 pdf",
-    type: "pdf"
+    value: '下载 pdf',
+    type: 'pdf',
   },
   {
-    value: "下载 svg",
-    type: "svg"
-  }
+    value: '下载 svg',
+    type: 'svg',
+  },
 ];
 
 const iconSelectedArr = [
   {
-    icon: "icon-g_histogram",
-    iconActive: "icon-histogram",
-    name: "垂直柱状图"
+    icon: 'icon-g_histogram',
+    iconActive: 'icon-histogram',
+    name: '垂直柱状图',
   },
   {
-    icon: "icon-g_cluster",
-    iconActive: "icon-cluster",
-    name: "水平柱状图"
-  }
+    icon: 'icon-g_cluster',
+    iconActive: 'icon-cluster',
+    name: '水平柱状图',
+  },
 ];
 
 class KeggEnrichment extends Component {
@@ -112,98 +112,98 @@ class KeggEnrichment extends Component {
       project_id:
         store.getState().transcriptome.transcriptome_data &&
         store.getState().transcriptome.transcriptome_data.project_id,
-      activeKey: "1",
-      selectValue: "first-image",
+      activeKey: '1',
+      selectValue: 'first-image',
       selected: [false, true],
-      selectedValue: ["v", "h"],
+      selectedValue: ['v', 'h'],
       chartSet: {
-        color_name: "first_color",
-        type: "h",
+        color_name: 'first_color',
+        type: 'h',
         number: false,
-        bar_width: "0.4",
+        bar_width: '0.4',
         coefficient: 7,
         coefficient2: 0.75,
-        bar_padding: 0.2
+        bar_padding: 0.2,
       },
       themeSet: {
-        main_title: "KEGG Enrichment",
-        main_title_font: "Arial",
+        main_title: 'KEGG Enrichment',
+        main_title_font: 'Arial',
         main_title_size: 12,
-        main_title_color: "#000000"
+        main_title_color: '#000000',
       },
       xAxisSet: {
-        x_title: "KEGG Pathway",
-        x_title_font: "Arial",
+        x_title: 'KEGG Pathway',
+        x_title_font: 'Arial',
         x_title_size: 12,
-        x_title_color: "#000000",
+        x_title_color: '#000000',
         x_text_size: 12,
-        x_text_font: "Arial",
-        x_text_color: "#000000"
+        x_text_font: 'Arial',
+        x_text_color: '#000000',
       },
       yAxisSet: {
-        y_title: "-log10(P value)",
-        y_title_font: "Arial",
+        y_title: '-log10(P value)',
+        y_title_font: 'Arial',
         y_title_size: 12,
-        y_title_color: "#000000",
+        y_title_color: '#000000',
         y_text_size: 12,
-        y_text_font: "Arial",
-        y_text_color: "#000000"
+        y_text_font: 'Arial',
+        y_text_color: '#000000',
       },
       chartSetSecond: {
-        color_name: "first_color",
-        isPvalue: "Pvalue",
+        color_name: 'first_color',
+        isPvalue: 'Pvalue',
         minRadius: 2,
-        maxRadius: 8
+        maxRadius: 8,
       },
       checkedArr: [
         {
-          txt: "添加网络线",
-          checked: false
+          txt: '添加网络线',
+          checked: false,
         },
         {
-          txt: "显示边框",
-          checked: true
-        }
+          txt: '显示边框',
+          checked: true,
+        },
       ],
       themeSetSecond: {
-        main_title: "KEGG Enrichment",
-        main_title_font: "Arial",
+        main_title: 'KEGG Enrichment',
+        main_title_font: 'Arial',
         main_title_size: 12,
-        main_title_color: "#000000"
+        main_title_color: '#000000',
       },
       xAxisSetSecond: {
-        x_title: "Rich  factor",
-        x_title_font: "Arial",
+        x_title: 'Rich  factor',
+        x_title_font: 'Arial',
         x_title_size: 12,
-        x_title_color: "#000000",
+        x_title_color: '#000000',
         x_text_size: 12,
-        x_text_font: "Arial",
-        x_text_rotate: "-60",
-        x_text_color: "#000000"
+        x_text_font: 'Arial',
+        x_text_rotate: '-60',
+        x_text_color: '#000000',
       },
       yAxisSetSecond: {
-        y_title: "KEGG Pathway",
-        y_title_font: "Arial",
+        y_title: 'KEGG Pathway',
+        y_title_font: 'Arial',
         y_title_size: 12,
-        y_title_color: "#000000",
+        y_title_color: '#000000',
         y_text_size: 12,
-        y_text_font: "Arial",
-        y_text_color: "#000000"
+        y_text_font: 'Arial',
+        y_text_color: '#000000',
       },
       legendSetSecond: {
-        legend_title: "FDR",
-        legend_title_font: "Arial",
+        legend_title: 'FDR',
+        legend_title_font: 'Arial',
         legend_title_size: 15,
-        legend_title_color: "#000000",
-        legend_text_font: "Arial",
+        legend_title_color: '#000000',
+        legend_text_font: 'Arial',
         legend_text_size: 12,
-        legend_text_color: "#000000"
+        legend_text_color: '#000000',
       },
       margin: {
         top: 40,
         right: 120,
         bottom: 50,
-        left: 80
+        left: 80,
       },
       middleRect: 180,
       width: 0,
@@ -215,7 +215,7 @@ class KeggEnrichment extends Component {
         top: 0,
         right: 0,
         bottom: 0,
-        left: 0
+        left: 0,
       },
       Pathway: [],
       chart_data: [],
@@ -225,13 +225,13 @@ class KeggEnrichment extends Component {
       adjustPvalue: [],
       number: [],
       rich: [],
-      recordValue: "origin",
+      recordValue: 'origin',
       newPlan: true,
       refresh: true,
-      compare_name: "",
+      compare_name: '',
       compare_detail: [],
-      xls_url: "",
-      searchValue: "",
+      xls_url: '',
+      searchValue: '',
       plainOptions: [],
       columns: [],
       dataSource: [],
@@ -239,20 +239,20 @@ class KeggEnrichment extends Component {
       originalData: [],
       loading: false,
       reSet: false,
-      base_record: "",
+      base_record: '',
       recordArr: [],
-      padjustMethod_method: "BH",
-      padjustMethod_method_option: ["BH", "Bonferroni", "Holm"],
-      geneSet: "DEG",
-      geneSet_option: ["DEG", "up", "down"],
-      topN: "20",
-      compare_group: "",
+      padjustMethod_method: 'BH',
+      padjustMethod_method_option: ['BH', 'Bonferroni', 'Holm'],
+      geneSet: 'DEG',
+      geneSet_option: ['DEG', 'up', 'down'],
+      topN: '20',
+      compare_group: '',
       compare_group_arr: [],
       updateing: false,
       plot_data: {},
       category_color: [],
       modalVisible: false,
-      old_obj: {}
+      old_obj: {},
     };
   }
 
@@ -262,43 +262,43 @@ class KeggEnrichment extends Component {
     if (!state) {
       this.getCompareDetail({
         record: null,
-        project_id: this.state.project_id
+        project_id: this.state.project_id,
       });
     }
     this.keggEnrichmentPubSub = PubSub.subscribe(
-      "delRecordTask",
+      'delRecordTask',
       (type, data) => {
         let requestParams = {};
-        let recordParams = "origin";
+        let recordParams = 'origin';
         let { state } = this.props.location;
         if (data.route !== location.pathname) return;
         if (
-          data.operateType === "recordDelete" ||
-          data.operateType === "setDelete"
+          data.operateType === 'recordDelete' ||
+          data.operateType === 'setDelete'
         ) {
           if (state) {
             history.push(location.pathname);
           }
           return;
-        } else if (data.operateType === "taskRoute") {
+        } else if (data.operateType === 'taskRoute') {
           requestParams =
-            data.state === "successful"
+            data.state === 'successful'
               ? {
-                  record: data.name
+                  record: data.name,
                 }
               : { record: null };
-          recordParams = data.state === "successful" ? data.name : "origin";
+          recordParams = data.state === 'successful' ? data.name : 'origin';
         }
         this.setState((preState) => ({
           recordValue: recordParams,
           activeKey:
-            data.operateType === "taskRoute" && data.state === "successful"
-              ? "2"
-              : preState.activeKey
+            data.operateType === 'taskRoute' && data.state === 'successful'
+              ? '2'
+              : preState.activeKey,
         }));
         this.getDetailList({
           ...requestParams,
-          project_id: this.state.project_id
+          project_id: this.state.project_id,
         });
       }
     );
@@ -306,15 +306,15 @@ class KeggEnrichment extends Component {
 
   foldCallBack = (value) => {
     this.setState({
-      isFold: value
+      isFold: value,
     });
     this.resizeChange();
   };
 
   getDetailList = (params) => {
     let { state } = this.props.location;
-    handleFetchPostJson("trans/stats_rlist/", {
-      project_id: this.state.project_id
+    handleFetchPostJson('trans/stats_rlist/', {
+      project_id: this.state.project_id,
     }).then((res) => {
       if (res.data && res.data.code === 2000) {
         let recordArr = [];
@@ -327,19 +327,19 @@ class KeggEnrichment extends Component {
           base_record: recordArr[0],
           record_list: res.data.record_list,
           compare_name: res.data.record_list[0].compare_name,
-          compare_detail: res.data.record_list[0].compare_detail
+          compare_detail: res.data.record_list[0].compare_detail,
         });
 
         if (params) {
           this.getCompareDetail(params);
-        } else if (state && state.state !== "failed") {
+        } else if (state && state.state !== 'failed') {
           this.getCompareDetail({
             record: state.record || state.name,
-            project_id: this.state.project_id
+            project_id: this.state.project_id,
           });
           this.setState({
-            activeKey: "2",
-            recordValue: state.record || state.name
+            activeKey: '2',
+            recordValue: state.record || state.name,
           });
           history.push(location.pathname);
         }
@@ -351,25 +351,25 @@ class KeggEnrichment extends Component {
 
   getCompareDetail = (param) => {
     param.chapter = chapter;
-    handleFetchPostJson("trans/PPI_group/", param).then((res) => {
+    handleFetchPostJson('trans/PPI_group/', param).then((res) => {
       if (res.data && res.data.code === 2000) {
         const compare_detail = res.data.compare_detail;
         this.setState(
           {
             compare_group_arr: compare_detail,
-            compare_group: compare_detail[0]
+            compare_group: compare_detail[0],
           },
           () => {
             if (param.record === null) {
               this.sequence({
                 project_id: this.state.project_id,
-                compare_group: compare_detail[0]
+                compare_group: compare_detail[0],
               });
             } else {
               this.sequence({
                 project_id: this.state.project_id,
                 compare_group: compare_detail[0],
-                record: param.record
+                record: param.record,
               });
             }
           }
@@ -384,19 +384,19 @@ class KeggEnrichment extends Component {
     this.setState(
       {
         compare_group: value,
-        category_color: []
+        category_color: [],
       },
       () => {
-        if (this.state.recordValue === "origin") {
+        if (this.state.recordValue === 'origin') {
           this.sequence({
             project_id: this.state.project_id,
-            compare_group: value
+            compare_group: value,
           });
         } else {
           this.sequence({
             project_id: this.state.project_id,
             compare_group: value,
-            record: this.state.recordValue
+            record: this.state.recordValue,
           });
         }
       }
@@ -411,27 +411,27 @@ class KeggEnrichment extends Component {
       compare_detail,
       padjustMethod,
       geneSet,
-      topN
+      topN,
     } = this.state;
 
     this.setState({
-      updateing: true
+      updateing: true,
     });
-    handleFetchPostJson("trans/keggenrich/", {
+    handleFetchPostJson('trans/keggenrich/', {
       project_id: project_id,
       compare_name: compare_name,
       compare_detail: compare_detail,
       padjustMethod: padjustMethod,
       geneSet: geneSet,
       topN: topN,
-      base_record: base_record === "origin" ? null : base_record
+      base_record: base_record === 'origin' ? null : base_record,
     }).then((res) => {
       if (res && res.data.code === 2000) {
-        PubSub.publish("delRecordAnalysis", {
-          analysisType: "transcriptome"
+        PubSub.publish('delRecordAnalysis', {
+          analysisType: 'transcriptome',
         });
         this.setState({
-          updateing: false
+          updateing: false,
         });
         if (res.data.is_async) {
           message.success(
@@ -442,12 +442,12 @@ class KeggEnrichment extends Component {
           message.success(`分析成功，记录号为：${res.data.rnumber}`);
           this.getCompareDetail({
             record: res.data.rnumber,
-            project_id: this.state.project_id
+            project_id: this.state.project_id,
           });
         }
       } else {
         this.setState({
-          updateing: false
+          updateing: false,
         });
         message.error(res.data.message);
       }
@@ -457,9 +457,9 @@ class KeggEnrichment extends Component {
   sequence = (params) => {
     this.setState({
       loading: true,
-      isSpin: true
+      isSpin: true,
     });
-    handleFetchPostJson("trans/keggenrich_record/", params).then((res) => {
+    handleFetchPostJson('trans/keggenrich_record/', params).then((res) => {
       if (res.data && res.data.code === 2000) {
         const resource = res.data;
 
@@ -495,25 +495,25 @@ class KeggEnrichment extends Component {
             rich: rich,
             isSpin: false,
             base_record:
-              resource.base_record !== null ? resource.base_record : "origin",
+              resource.base_record !== null ? resource.base_record : 'origin',
             compare_name: resource.compare_name,
             compare_detail: resource.compare_detail,
             geneSet: resource.geneSet,
             padjustMethod: resource.padjustMethod,
             topN: resource.topN,
-            xls_url: res.data.res.kegg_file.down_link || "",
+            xls_url: res.data.res.kegg_file.down_link || '',
             loading: false,
             reSet: true,
             columns: originalResponse.columns,
             originalData: originalResponse.data,
             columns_backend: originalResponse.columns,
             plainOptions: originalResponse.plainOptions,
-            dataSource: originalResponse.data
+            dataSource: originalResponse.data,
           },
           () => {
-            this.resizeChange("color_name");
+            this.resizeChange('color_name');
             this.setState({
-              reSet: false
+              reSet: false,
             });
           }
         );
@@ -525,20 +525,20 @@ class KeggEnrichment extends Component {
 
   recordSelect = (value, type) => {
     let params = {
-      project_id: this.state.project_id
+      project_id: this.state.project_id,
     };
-    if (value !== "origin") {
+    if (value !== 'origin') {
       params.record = value;
     }
     if (type) {
-      PubSub.publish("intelligentRecord", {
-        type: "intelligentRecordDel",
-        record: this.state.recordValue
+      PubSub.publish('intelligentRecord', {
+        type: 'intelligentRecordDel',
+        record: this.state.recordValue,
       });
     }
     this.setState({
-      activeKey: "2",
-      recordValue: value
+      activeKey: '2',
+      recordValue: value,
     });
     this.getCompareDetail(params);
   };
@@ -552,9 +552,9 @@ class KeggEnrichment extends Component {
       bar_margin,
       chartSet,
       category_color,
-      old_obj
+      old_obj,
     } = this.state;
-    const resize_node = document.getElementById("left-process-content-stats");
+    const resize_node = document.getElementById('left-process-content-stats');
 
     const maxLength = d3.max(plot_data.Pathway, (d) => {
       return d.length;
@@ -567,7 +567,7 @@ class KeggEnrichment extends Component {
     });
 
     let category_color1 = [];
-    if (category_color.length == 0 || name == "color_name") {
+    if (category_color.length == 0 || name == 'color_name') {
       let new_color_arr = [...valueArr[chartSet.color_name]].splice(
         0,
         [...new Set([...plot_data.category])].length
@@ -593,11 +593,11 @@ class KeggEnrichment extends Component {
         {
           category_color: category_color1,
           resetColor: true,
-          old_obj: old_data
+          old_obj: old_data,
         },
         () => {
           this.setState({
-            resetColor: false
+            resetColor: false,
           });
         }
       );
@@ -616,11 +616,11 @@ class KeggEnrichment extends Component {
             width: clientWidth * 0.9,
             widthSecond:
               second_y_max_length * 8 + middleRect + this.state.margin.right,
-            height: clientHeight * 0.75
+            height: clientHeight * 0.75,
           },
           () => {
-            if (selectValue === "first-image") {
-              if (chartSet.type === "h") {
+            if (selectValue === 'first-image') {
+              if (chartSet.type === 'h') {
                 bar_margin.left = maxWidth;
                 bar_margin.right = maxCategoryWidth + 100;
                 bar_margin.top = 50;
@@ -630,7 +630,7 @@ class KeggEnrichment extends Component {
                     bar_width: bar_margin.left + rectWidth + bar_margin.right,
                     bar_height: clientHeight * chartSet.coefficient2,
                     rectWidth: rectWidth,
-                    maxlogPvalue: maxlogPvalue
+                    maxlogPvalue: maxlogPvalue,
                   },
                   () => {
                     this.drawEnrichment();
@@ -646,7 +646,7 @@ class KeggEnrichment extends Component {
                     bar_width: clientWidth * chartSet.coefficient2,
                     bar_height: bar_margin.top + rectHeight + bar_margin.bottom,
                     rectHeight: rectHeight,
-                    maxlogPvalue: maxlogPvalue
+                    maxlogPvalue: maxlogPvalue,
                   },
                   () => {
                     this.drawEnrichment();
@@ -671,7 +671,7 @@ class KeggEnrichment extends Component {
     searchMethod(this.state.originalData, this.state.columns, value, arr);
     this.setState({
       searchValue: value,
-      dataSource: arr
+      dataSource: arr,
     });
   };
 
@@ -681,7 +681,7 @@ class KeggEnrichment extends Component {
     checkBoxChangeMethod(value, columns_backend, new_columns);
     this.setState(
       {
-        columns: new_columns
+        columns: new_columns,
       },
       () => {
         this.searchChange(this.state.searchValue);
@@ -692,7 +692,7 @@ class KeggEnrichment extends Component {
   math_method = (value) => {
     let p = Math.floor(Math.log(value) / Math.LN10);
     let n = value * Math.pow(10, -p);
-    return n + "e" + p;
+    return n + 'e' + p;
   };
 
   drawEnrichmentSecond = () => {
@@ -712,12 +712,12 @@ class KeggEnrichment extends Component {
       number,
       rich,
       middleRect,
-      checkedArr
+      checkedArr,
     } = this.state;
     //基准大小为4
     const point_size = 8;
     const colors = heatMapColor[chartSetSecond.color_name];
-    let value = chartSetSecond.isPvalue == "Pvalue" ? Pvalue : adjustPvalue,
+    let value = chartSetSecond.isPvalue == 'Pvalue' ? Pvalue : adjustPvalue,
       max_value = d3.max(value, (d) => {
         return d;
       }),
@@ -733,7 +733,7 @@ class KeggEnrichment extends Component {
         : Number(median_value).toFixed(3),
       max_value < 0.009
         ? this.math_method(max_value)
-        : Number(max_value).toFixed(3)
+        : Number(max_value).toFixed(3),
     ];
 
     const colorScale = d3.scaleLinear().domain(data_tip).range(colors);
@@ -747,17 +747,17 @@ class KeggEnrichment extends Component {
         ? [
             (max * (1 / 3)).toFixed(0),
             (max * (2 / 3)).toFixed(0),
-            max.toFixed(0)
+            max.toFixed(0),
           ]
         : [0, 1, 2];
 
-    d3.selectAll(".charts").select("svg").remove();
+    d3.selectAll('.charts').select('svg').remove();
     const svg = d3
-      .select(".charts")
-      .append("svg")
-      .attr("id", "chart-second")
-      .attr("width", widthSecond)
-      .attr("height", height);
+      .select('.charts')
+      .append('svg')
+      .attr('id', 'chart-second')
+      .attr('width', widthSecond)
+      .attr('height', height);
 
     let xScale = d3
         .scaleLinear()
@@ -773,7 +773,7 @@ class KeggEnrichment extends Component {
       obj.y = yScale(item);
       obj.x = xScale(rich[index]);
       obj.color = colorScale(
-        chartSetSecond.isPvalue == "Pvalue"
+        chartSetSecond.isPvalue == 'Pvalue'
           ? Pvalue[index]
           : adjustPvalue[index]
       );
@@ -824,7 +824,6 @@ class KeggEnrichment extends Component {
     let maxVnumber = Math.max(...number);
 
     numberText.push(minVnumber, middleVnumber, maxVnumber);
-
     numberTextArr = numberText.map(function (num) {
       return Math.floor(num);
     });
@@ -846,98 +845,98 @@ class KeggEnrichment extends Component {
       );
 
     svg
-      .append("g")
-      .attr("transform", `translate(0,${height - margin.bottom})`)
-      .attr("class", "xAxis-container")
+      .append('g')
+      .attr('transform', `translate(0,${height - margin.bottom})`)
+      .attr('class', 'xAxis-container')
       .call(xAxis)
       .call((g) => {
-        g.selectAll("text")
-          .attr("class", "xAxis-text")
-          .attr("fill", xAxisSetSecond.x_text_color)
-          .attr("font-size", xAxisSetSecond.x_text_size)
-          .attr("font-family", xAxisSetSecond.x_text_font);
+        g.selectAll('text')
+          .attr('class', 'xAxis-text')
+          .attr('fill', xAxisSetSecond.x_text_color)
+          .attr('font-size', xAxisSetSecond.x_text_size)
+          .attr('font-family', xAxisSetSecond.x_text_font);
       });
     svg
-      .append("g")
-      .attr("transform", `translate(${margin.left},0)`)
-      .attr("class", "yAxis-container")
+      .append('g')
+      .attr('transform', `translate(${margin.left},0)`)
+      .attr('class', 'yAxis-container')
       .call(yAxis)
       .call((g) => {
-        g.selectAll("text")
-          .attr("class", "yAxis-text")
-          .attr("fill", yAxisSetSecond.y_text_color)
-          .attr("font-size", yAxisSetSecond.y_text_size)
-          .attr("font-family", yAxisSetSecond.y_text_font);
+        g.selectAll('text')
+          .attr('class', 'yAxis-text')
+          .attr('fill', yAxisSetSecond.y_text_color)
+          .attr('font-size', yAxisSetSecond.y_text_size)
+          .attr('font-family', yAxisSetSecond.y_text_font);
       });
 
     svg
-      .append("g")
-      .attr("class", "main-title-container")
+      .append('g')
+      .attr('class', 'main-title-container')
       .attr(
-        "transform",
+        'transform',
         `translate(${
           (widthSecond - margin.left - margin.right) / 2 + margin.left
         },${margin.top / 2})`
       )
-      .append("text")
+      .append('text')
       .text(themeSetSecond.main_title)
-      .attr("class", "main-title-text")
-      .attr("text-anchor", "middle")
-      .attr("fill", themeSetSecond.main_title_color)
-      .attr("font-size", themeSetSecond.main_title_size)
-      .attr("font-family", themeSetSecond.main_title_font);
+      .attr('class', 'main-title-text')
+      .attr('text-anchor', 'middle')
+      .attr('fill', themeSetSecond.main_title_color)
+      .attr('font-size', themeSetSecond.main_title_size)
+      .attr('font-family', themeSetSecond.main_title_font);
 
     svg
-      .append("g")
-      .attr("class", "xAxis-title-container")
+      .append('g')
+      .attr('class', 'xAxis-title-container')
       .attr(
-        "transform",
+        'transform',
         `translate(${(widthSecond - margin.right) / 2 + margin.left / 2},${
           height - margin.bottom / 2 + 20
         })`
       )
-      .append("text")
+      .append('text')
       .text(xAxisSetSecond.x_title)
-      .attr("class", "xAxis-title-text")
-      .attr("text-anchor", "middle")
-      .attr("fill", xAxisSetSecond.x_title_color)
-      .attr("font-size", xAxisSetSecond.x_title_size)
-      .attr("font-family", xAxisSetSecond.x_title_font);
+      .attr('class', 'xAxis-title-text')
+      .attr('text-anchor', 'middle')
+      .attr('fill', xAxisSetSecond.x_title_color)
+      .attr('font-size', xAxisSetSecond.x_title_size)
+      .attr('font-family', xAxisSetSecond.x_title_font);
 
     svg
-      .append("g")
-      .attr("class", "yAxis-title-container")
+      .append('g')
+      .attr('class', 'yAxis-title-container')
       .attr(
-        "transform",
+        'transform',
         `translate(10,${
           (height - margin.top - margin.bottom) / 2 + margin.top
         }) rotate(-90)`
       )
-      .append("text")
+      .append('text')
       .text(yAxisSetSecond.y_title)
-      .attr("class", "yAxis-title-text")
-      .attr("text-anchor", "middle")
-      .attr("fill", yAxisSetSecond.y_title_color)
-      .attr("font-size", yAxisSetSecond.y_title_size)
-      .attr("font-family", yAxisSetSecond.y_title_font);
+      .attr('class', 'yAxis-title-text')
+      .attr('text-anchor', 'middle')
+      .attr('fill', yAxisSetSecond.y_title_color)
+      .attr('font-size', yAxisSetSecond.y_title_size)
+      .attr('font-family', yAxisSetSecond.y_title_font);
 
     svg
-      .append("g")
-      .attr("class", "circle-container")
-      .selectAll(".circle-details")
+      .append('g')
+      .attr('class', 'circle-container')
+      .selectAll('.circle-details')
       .data(point_data)
       .enter()
-      .append("circle")
+      .append('circle')
       // .attr("class", d => {
       //   return `circle-details-${stripscript(d.Regu)}`;
       // })
-      .attr("cx", (d) => {
+      .attr('cx', (d) => {
         return d.x;
       })
-      .attr("cy", (d) => {
+      .attr('cy', (d) => {
         return d.y + yScale.bandwidth() / 2;
       })
-      .attr("r", (d) => {
+      .attr('r', (d) => {
         // return d.number;
         // console.log(
         //   (d.number - chartSetSecond.minRadius) / (maxValue - minValue)
@@ -956,11 +955,11 @@ class KeggEnrichment extends Component {
           );
         }
       })
-      .attr("fill", (d) => {
+      .attr('fill', (d) => {
         return d.color;
       })
-      .attr("cursor", "pointer")
-      .on("mouseover", function (e) {
+      .attr('cursor', 'pointer')
+      .on('mouseover', function (e) {
         // d3.select(".tips-content1")
         //   .style("display", "block")
         //   .style(
@@ -980,87 +979,87 @@ class KeggEnrichment extends Component {
         // );
         // d3.select(".group-tips1").text(e.name);
       })
-      .on("mouseout", function () {
+      .on('mouseout', function () {
         // d3.select(".tips-content1").style("display", "none");
       });
 
     const legend_container = svg
-      .append("g")
-      .attr("class", "legend-container")
+      .append('g')
+      .attr('class', 'legend-container')
       .attr(
-        "transform",
+        'transform',
         `translate(${widthSecond - margin.right + 30},${margin.top + 20})`
       );
 
     legend_container
-      .append("g")
-      .attr("class", "legend-title-container")
-      .append("text")
-      .attr("x", 0)
-      .attr("y", 0)
-      .attr("class", "legend-title")
+      .append('g')
+      .attr('class', 'legend-title-container')
+      .append('text')
+      .attr('x', 0)
+      .attr('y', 0)
+      .attr('class', 'legend-title')
       .text(chartSetSecond.isPvalue)
-      .attr("fill", legendSetSecond.legend_title_color)
-      .attr("font-family", legendSetSecond.legend_title_font)
-      .attr("font-size", legendSetSecond.legend_title_size);
+      .attr('fill', legendSetSecond.legend_title_color)
+      .attr('font-family', legendSetSecond.legend_title_font)
+      .attr('font-size', legendSetSecond.legend_title_size);
 
-    const defs = legend_container.append("defs");
+    const defs = legend_container.append('defs');
 
     const linearGradient = defs
-      .append("linearGradient")
-      .attr("id", "linearColor")
-      .attr("x1", "0%")
-      .attr("y1", "0%")
-      .attr("x2", "0%")
-      .attr("y2", "100%");
+      .append('linearGradient')
+      .attr('id', 'linearColor')
+      .attr('x1', '0%')
+      .attr('y1', '0%')
+      .attr('x2', '0%')
+      .attr('y2', '100%');
 
     linearGradient
-      .append("stop")
-      .attr("offset", "0%")
-      .style("stop-color", colors[2]);
+      .append('stop')
+      .attr('offset', '0%')
+      .style('stop-color', colors[2]);
 
     linearGradient
-      .append("stop")
-      .attr("offset", "50%")
-      .style("stop-color", colors[1]);
+      .append('stop')
+      .attr('offset', '50%')
+      .style('stop-color', colors[1]);
 
     linearGradient
-      .append("stop")
-      .attr("offset", "100%")
-      .style("stop-color", colors[0]);
+      .append('stop')
+      .attr('offset', '100%')
+      .style('stop-color', colors[0]);
 
     legend_container
-      .append("rect")
-      .attr("x", 0)
-      .attr("y", 10)
-      .attr("width", 10)
-      .attr("height", 100)
-      .style("fill", "url(#" + linearGradient.attr("id") + ")");
+      .append('rect')
+      .attr('x', 0)
+      .attr('y', 10)
+      .attr('width', 10)
+      .attr('height', 100)
+      .style('fill', 'url(#' + linearGradient.attr('id') + ')');
 
     let data_tip1 = [];
     data_tip.forEach((item, index) => {
-      if (item.toString().indexOf("e") !== -1) {
+      if (item.toString().indexOf('e') !== -1) {
         data_tip1[index] =
-          Number(item.toString().split("e")[0]).toFixed(0) +
-          "e" +
-          item.toString().split("e")[1];
+          Number(item.toString().split('e')[0]).toFixed(0) +
+          'e' +
+          item.toString().split('e')[1];
       } else {
         data_tip1[index] = item;
       }
     });
 
     legend_container
-      .append("g")
-      .selectAll(".ledend-text")
+      .append('g')
+      .selectAll('.ledend-text')
       .data(data_tip1)
       .enter()
-      .append("text")
-      .attr("class", "legend-text")
+      .append('text')
+      .attr('class', 'legend-text')
       .text((d) => {
         return d;
       })
-      .attr("x", 15)
-      .attr("y", (d, i) => {
+      .attr('x', 15)
+      .attr('y', (d, i) => {
         if (i === 0) {
           return 110;
         } else if (i === 1) {
@@ -1069,27 +1068,27 @@ class KeggEnrichment extends Component {
           return 20;
         }
       })
-      .attr("text-anchor", "start")
-      .attr("fill", legendSetSecond.legend_text_color)
-      .attr("font-size", legendSetSecond.legend_text_size)
-      .attr("font-family", legendSetSecond.legend_text_font);
+      .attr('text-anchor', 'start')
+      .attr('fill', legendSetSecond.legend_text_color)
+      .attr('font-size', legendSetSecond.legend_text_size)
+      .attr('font-family', legendSetSecond.legend_text_font);
 
     const number_container = legend_container
-      .append("g")
-      .attr("class", "number-container")
-      .attr("transform", `translate(0,200)`);
+      .append('g')
+      .attr('class', 'number-container')
+      .attr('transform', `translate(0,200)`);
 
     number_container
-      .append("g")
-      .attr("class", "legend-title-number-container")
-      .append("text")
-      .attr("x", 0)
-      .attr("y", -13)
-      .attr("class", "legend-title-number")
-      .text("Number")
-      .attr("fill", legendSetSecond.legend_title_color)
-      .attr("font-family", legendSetSecond.legend_title_font)
-      .attr("font-size", legendSetSecond.legend_title_size);
+      .append('g')
+      .attr('class', 'legend-title-number-container')
+      .append('text')
+      .attr('x', 0)
+      .attr('y', -13)
+      .attr('class', 'legend-title-number')
+      .text('Number')
+      .attr('fill', legendSetSecond.legend_title_color)
+      .attr('font-family', legendSetSecond.legend_title_font)
+      .attr('font-size', legendSetSecond.legend_title_size);
 
     if (maxValue - minValue == 0) {
       let point_data2 = [];
@@ -1098,20 +1097,20 @@ class KeggEnrichment extends Component {
         obj.number = [
           Number(maxValue) - Number(differ),
           Number(maxValue),
-          Number(maxValue) + Number(differ)
+          Number(maxValue) + Number(differ),
         ][index];
         return obj;
       });
 
       number_container
-        .selectAll(".circle-legend-details")
+        .selectAll('.circle-legend-details')
         .data(point_data2)
         .enter()
-        .append("circle")
-        .attr("cx", (d) => {
+        .append('circle')
+        .attr('cx', (d) => {
           return 5;
         })
-        .attr("cy", (d, i) => {
+        .attr('cy', (d, i) => {
           if (i == 0) {
             return 0;
           } else if (i == 1) {
@@ -1122,20 +1121,20 @@ class KeggEnrichment extends Component {
             );
           }
         })
-        .attr("r", (d, i) => {
+        .attr('r', (d, i) => {
           return d.number;
         })
-        .attr("fill", "#000000");
+        .attr('fill', '#000000');
     } else {
       number_container
-        .selectAll(".circle-legend-details")
+        .selectAll('.circle-legend-details')
         .data(point_data)
         .enter()
-        .append("circle")
-        .attr("cx", (d) => {
+        .append('circle')
+        .attr('cx', (d) => {
           return 5;
         })
-        .attr("cy", (d, i) => {
+        .attr('cy', (d, i) => {
           if (i == 0) {
             return 0;
           } else if (i == 1) {
@@ -1146,7 +1145,7 @@ class KeggEnrichment extends Component {
             );
           }
         })
-        .attr("r", (d, i) => {
+        .attr('r', (d, i) => {
           // if (i == 0) {
           //   return point_size / 2;
           // } else if (i == 1) {
@@ -1161,17 +1160,17 @@ class KeggEnrichment extends Component {
             chartSetSecond.minRadius
           );
         })
-        .attr("fill", "#000000");
+        .attr('fill', '#000000');
     }
 
     legend_container
-      .append("g")
-      .attr("class", "number-container")
-      .attr("transform", `translate(18,205)`)
-      .selectAll(".circle-legend-details")
+      .append('g')
+      .attr('class', 'number-container')
+      .attr('transform', `translate(18,205)`)
+      .selectAll('.circle-legend-details')
       .data(numberTextArr)
       .enter()
-      .append("text")
+      .append('text')
       .text((d, i) => {
         if (maxValue - minValue == 0) {
           if (i == 0) {
@@ -1191,10 +1190,10 @@ class KeggEnrichment extends Component {
           }
         }
       })
-      .attr("x", (d) => {
+      .attr('x', (d) => {
         return 0;
       })
-      .attr("y", (d, i) => {
+      .attr('y', (d, i) => {
         if (i == 0) {
           return 0;
         } else if (i == 1) {
@@ -1205,32 +1204,32 @@ class KeggEnrichment extends Component {
           );
         }
       })
-      .attr("text-anchor", "start")
-      .attr("fill", "#000000")
-      .attr("font-size", "12px")
-      .attr("font-family", "Arial");
+      .attr('text-anchor', 'start')
+      .attr('fill', '#000000')
+      .attr('font-size', '12px')
+      .attr('font-family', 'Arial');
 
     if (checkedArr[0].checked) {
       // 网格线
-      d3.selectAll(".xAxis-container .tick")
-        .append("line")
-        .attr("x1", 0)
-        .attr("y1", 0)
-        .attr("x2", 0)
-        .attr("y2", -(height - margin.top - margin.bottom))
-        .attr("stroke-width", 1)
-        .attr("stroke", "rgba(0, 0, 0, 0.2)")
-        .style("stroke-dasharray", "5 5");
+      d3.selectAll('.xAxis-container .tick')
+        .append('line')
+        .attr('x1', 0)
+        .attr('y1', 0)
+        .attr('x2', 0)
+        .attr('y2', -(height - margin.top - margin.bottom))
+        .attr('stroke-width', 1)
+        .attr('stroke', 'rgba(0, 0, 0, 0.2)')
+        .style('stroke-dasharray', '5 5');
 
-      d3.selectAll(".yAxis-container .tick")
-        .append("line")
-        .attr("x1", 0)
-        .attr("y1", 0)
-        .attr("x2", middleRect)
-        .attr("y2", 0)
-        .attr("stroke-width", 1)
-        .attr("stroke", "rgba(0, 0, 0, 0.2)")
-        .style("stroke-dasharray", "5 5");
+      d3.selectAll('.yAxis-container .tick')
+        .append('line')
+        .attr('x1', 0)
+        .attr('y1', 0)
+        .attr('x2', middleRect)
+        .attr('y2', 0)
+        .attr('stroke-width', 1)
+        .attr('stroke', 'rgba(0, 0, 0, 0.2)')
+        .style('stroke-dasharray', '5 5');
     }
   };
 
@@ -1281,55 +1280,55 @@ class KeggEnrichment extends Component {
       rectWidth,
       rectHeight,
       maxlogPvalue,
-      category_color
+      category_color,
     } = this.state;
 
     let data = this.dataMethod(plot_data);
-    d3.selectAll(".charts-bar").select("svg").remove();
+    d3.selectAll('.charts-bar').select('svg').remove();
     const svg = d3
-      .select(".charts-bar")
-      .append("svg")
-      .attr("id", "goenrich")
-      .attr("width", bar_width)
-      .attr("height", bar_height);
+      .select('.charts-bar')
+      .append('svg')
+      .attr('id', 'goenrich')
+      .attr('width', bar_width)
+      .attr('height', bar_height);
 
     const legend_container = svg
-      .append("g")
+      .append('g')
       .attr(
-        "transform",
+        'transform',
         `translate(${bar_width - bar_margin.right + 40},${bar_margin.top})`
       )
-      .attr("class", "legend-container");
+      .attr('class', 'legend-container');
 
     legend_container
-      .selectAll(".legend-rect-detail")
+      .selectAll('.legend-rect-detail')
       .data(data.category)
       .enter()
-      .append("rect")
-      .attr("x", 0)
-      .attr("y", (d, index) => {
+      .append('rect')
+      .attr('x', 0)
+      .attr('y', (d, index) => {
         return 25 * index + 10;
       })
-      .attr("width", 15)
-      .attr("height", 15)
-      .attr("fill", (d, index) => {
+      .attr('width', 15)
+      .attr('height', 15)
+      .attr('fill', (d, index) => {
         return category_color[index].color;
       });
 
     legend_container
-      .selectAll(".legend-text-detail")
+      .selectAll('.legend-text-detail')
       .data(data.category)
       .enter()
-      .append("text")
+      .append('text')
       .text((d) => {
         return d;
       })
-      .attr("x", 20)
-      .attr("y", (d, index) => {
+      .attr('x', 20)
+      .attr('y', (d, index) => {
         return 25 * index + 22;
       });
 
-    if (chartSet.type == "h") {
+    if (chartSet.type == 'h') {
       const xScale = d3
         .scaleBand()
         .domain(data.Pathway)
@@ -1350,138 +1349,138 @@ class KeggEnrichment extends Component {
       const xAxis = d3.axisLeft(xScale);
 
       svg
-        .append("g")
-        .attr("transform", `translate(${bar_margin.left},0)`)
-        .attr("class", "bar-xAxis-container")
+        .append('g')
+        .attr('transform', `translate(${bar_margin.left},0)`)
+        .attr('class', 'bar-xAxis-container')
         .call(xAxis)
         .call((g) => {
-          g.selectAll("text")
-            .attr("class", "bar-xAxis-text")
-            .attr("fill", xAxisSet.x_text_color)
-            .attr("font-size", xAxisSet.x_text_size)
-            .attr("font-family", xAxisSet.x_text_font);
+          g.selectAll('text')
+            .attr('class', 'bar-xAxis-text')
+            .attr('fill', xAxisSet.x_text_color)
+            .attr('font-size', xAxisSet.x_text_size)
+            .attr('font-family', xAxisSet.x_text_font);
         });
 
       svg
-        .append("g")
-        .attr("transform", `translate(0,${bar_height - bar_margin.bottom})`)
-        .attr("class", "bar-yAxis-container")
+        .append('g')
+        .attr('transform', `translate(0,${bar_height - bar_margin.bottom})`)
+        .attr('class', 'bar-yAxis-container')
         .call(yAxis)
         .call((g) => {
-          g.selectAll("text")
-            .attr("class", "bar-yAxis-text")
-            .attr("fill", yAxisSet.y_text_color)
-            .attr("font-size", yAxisSet.y_text_size)
-            .attr("font-family", yAxisSet.y_text_font);
+          g.selectAll('text')
+            .attr('class', 'bar-yAxis-text')
+            .attr('fill', yAxisSet.y_text_color)
+            .attr('font-size', yAxisSet.y_text_size)
+            .attr('font-family', yAxisSet.y_text_font);
         });
 
       svg
-        .append("g")
-        .attr("transform", `translate(${bar_margin.left},${0})`)
-        .attr("class", "bar-text-container")
-        .selectAll(".bar-text-details")
+        .append('g')
+        .attr('transform', `translate(${bar_margin.left},${0})`)
+        .attr('class', 'bar-text-container')
+        .selectAll('.bar-text-details')
         .data(data.series)
         .enter()
-        .append("text")
+        .append('text')
         .text((d) => {
           return d.logPvalue;
         })
-        .attr("text-anchor", "middle")
-        .attr("x", (d) => {
+        .attr('text-anchor', 'middle')
+        .attr('x', (d) => {
           return yScale(d.logPvalue) - yScale(0) + 20;
         })
-        .attr("y", (d) => {
+        .attr('y', (d) => {
           return xScale(d.Pathway) + xScale.bandwidth() / 2 + 5;
         })
-        .attr("display", chartSet.number ? "block" : "none")
-        .attr("font-size", 12);
+        .attr('display', chartSet.number ? 'block' : 'none')
+        .attr('font-size', 12);
 
       svg
-        .append("g")
-        .attr("transform", `translate(${bar_margin.left},${0})`)
-        .attr("class", "bar-container")
-        .selectAll(".bar-detail")
+        .append('g')
+        .attr('transform', `translate(${bar_margin.left},${0})`)
+        .attr('class', 'bar-container')
+        .selectAll('.bar-detail')
         .data(data.series)
         .enter()
-        .append("rect")
-        .attr("x", 0)
-        .attr("y", (d) => {
+        .append('rect')
+        .attr('x', 0)
+        .attr('y', (d) => {
           return xScale(d.Pathway);
         })
-        .attr("height", xScale.bandwidth())
-        .attr("cursor", "pointer")
-        .on("mousemove", function (e) {
+        .attr('height', xScale.bandwidth())
+        .attr('cursor', 'pointer')
+        .on('mousemove', function (e) {
           let x_offset = d3.mouse(this)[0];
           let y_offset = d3.mouse(this)[1];
-          d3.select(".tool-tips-container")
-            .style("display", "block")
-            .style("left", x_offset + bar_margin.left + 20 + "px")
-            .style("top", y_offset + "px")
-            .style("border-color", d3.select(this).attr("fill"));
-          d3.select(".name").text(e.Pathway);
-          d3.select(".category-name").text(`category: ${e.category_tips}`);
-          d3.select(".value").text(`Pvalue: ${e.Pvalue}`);
+          d3.select('.tool-tips-container')
+            .style('display', 'block')
+            .style('left', x_offset + bar_margin.left + 20 + 'px')
+            .style('top', y_offset + 'px')
+            .style('border-color', d3.select(this).attr('fill'));
+          d3.select('.name').text(e.Pathway);
+          d3.select('.category-name').text(`category: ${e.category_tips}`);
+          d3.select('.value').text(`Pvalue: ${e.Pvalue}`);
         })
-        .on("mouseout", () => {
-          d3.select(".tool-tips-container").style("display", "none");
+        .on('mouseout', () => {
+          d3.select('.tool-tips-container').style('display', 'none');
         })
-        .attr("fill", (d) => {
+        .attr('fill', (d) => {
           return category_color[data.category.indexOf(d.category_tips)].color;
         })
         .transition()
         .duration(1000)
-        .attr("width", (d) => {
+        .attr('width', (d) => {
           return yScale(d.logPvalue) - yScale(0);
         });
 
       svg
-        .append("g")
+        .append('g')
         .attr(
-          "transform",
+          'transform',
           `translate(${bar_margin.left + rectWidth / 2},${bar_margin.top / 2})`
         )
-        .attr("class", "bar-main-title-container")
-        .append("text")
+        .attr('class', 'bar-main-title-container')
+        .append('text')
         .text(themeSet.main_title)
-        .attr("text-anchor", "middle")
-        .attr("font-size", themeSet.main_title_size)
-        .attr("font-family", themeSet.main_title_font)
-        .attr("color", themeSet.main_title_color);
+        .attr('text-anchor', 'middle')
+        .attr('font-size', themeSet.main_title_size)
+        .attr('font-family', themeSet.main_title_font)
+        .attr('color', themeSet.main_title_color);
 
       svg
-        .append("g")
-        .attr("class", "bar-xAxis-title-container")
+        .append('g')
+        .attr('class', 'bar-xAxis-title-container')
         .attr(
-          "transform",
+          'transform',
           `translate(${20},${
             bar_margin.top +
             (bar_height - bar_margin.top - bar_margin.bottom) / 2
           }) rotate(-90)`
         )
-        .append("text")
+        .append('text')
         .text(xAxisSet.x_title)
-        .attr("class", "bar-xAxis-title-text")
-        .attr("text-anchor", "middle")
-        .attr("fill", xAxisSet.x_title_color)
-        .attr("font-size", xAxisSet.x_title_size)
-        .attr("font-family", xAxisSet.x_title_font);
+        .attr('class', 'bar-xAxis-title-text')
+        .attr('text-anchor', 'middle')
+        .attr('fill', xAxisSet.x_title_color)
+        .attr('font-size', xAxisSet.x_title_size)
+        .attr('font-family', xAxisSet.x_title_font);
 
       svg
-        .append("g")
-        .attr("class", "bar-yAxis-title-container")
+        .append('g')
+        .attr('class', 'bar-yAxis-title-container')
         .attr(
-          "transform",
+          'transform',
           `translate(${bar_margin.left + rectWidth / 2},${
             bar_height - bar_margin.bottom + 40
           })`
         )
-        .append("text")
+        .append('text')
         .text(yAxisSet.y_title)
-        .attr("class", "bar-yAxis-title-text")
-        .attr("text-anchor", "middle")
-        .attr("fill", yAxisSet.y_title_color)
-        .attr("font-size", yAxisSet.y_title_size)
-        .attr("font-family", yAxisSet.y_title_font);
+        .attr('class', 'bar-yAxis-title-text')
+        .attr('text-anchor', 'middle')
+        .attr('fill', yAxisSet.y_title_color)
+        .attr('font-size', yAxisSet.y_title_size)
+        .attr('font-family', yAxisSet.y_title_font);
     } else {
       const xScale = d3
         .scaleBand()
@@ -1503,155 +1502,155 @@ class KeggEnrichment extends Component {
       const xAxis = d3.axisBottom(xScale);
 
       svg
-        .append("g")
-        .attr("transform", `translate(${0},${bar_margin.top + rectHeight})`)
-        .attr("class", "bar-xAxis-container")
+        .append('g')
+        .attr('transform', `translate(${0},${bar_margin.top + rectHeight})`)
+        .attr('class', 'bar-xAxis-container')
         .call(xAxis)
         .call((g) => {
-          g.selectAll("text")
-            .attr("class", "bar-xAxis-text")
-            .attr("transform", `rotate(90 1 13)`)
-            .attr("text-anchor", "start")
-            .attr("fill", xAxisSet.x_text_color)
-            .attr("font-size", xAxisSet.x_text_size)
-            .attr("font-family", xAxisSet.x_text_font);
+          g.selectAll('text')
+            .attr('class', 'bar-xAxis-text')
+            .attr('transform', `rotate(90 1 13)`)
+            .attr('text-anchor', 'start')
+            .attr('fill', xAxisSet.x_text_color)
+            .attr('font-size', xAxisSet.x_text_size)
+            .attr('font-family', xAxisSet.x_text_font);
         });
 
       svg
-        .append("g")
-        .attr("transform", `translate(${bar_margin.left},${0})`)
-        .attr("class", "bar-yAxis-container")
+        .append('g')
+        .attr('transform', `translate(${bar_margin.left},${0})`)
+        .attr('class', 'bar-yAxis-container')
         .call(yAxis)
         .call((g) => {
-          g.selectAll("text")
-            .attr("class", "bar-yAxis-text")
-            .attr("fill", yAxisSet.y_text_color)
-            .attr("font-size", yAxisSet.y_text_size)
-            .attr("font-family", yAxisSet.y_text_font);
+          g.selectAll('text')
+            .attr('class', 'bar-yAxis-text')
+            .attr('fill', yAxisSet.y_text_color)
+            .attr('font-size', yAxisSet.y_text_size)
+            .attr('font-family', yAxisSet.y_text_font);
         });
 
       svg
-        .append("g")
-        .attr("transform", `translate(${0},${0})`)
-        .attr("class", "bar-text-container")
-        .selectAll(".bar-text-details")
+        .append('g')
+        .attr('transform', `translate(${0},${0})`)
+        .attr('class', 'bar-text-container')
+        .selectAll('.bar-text-details')
         .data(data.series)
         .enter()
-        .append("text")
+        .append('text')
         .text((d) => {
           return d.logPvalue;
         })
-        .attr("text-anchor", "middle")
-        .attr("x", (d) => {
+        .attr('text-anchor', 'middle')
+        .attr('x', (d) => {
           return xScale(d.Pathway) + xScale.bandwidth() / 2;
         })
-        .attr("y", (d) => {
+        .attr('y', (d) => {
           return (
             bar_margin.top + rectHeight - (-yScale(d.logPvalue) + yScale(0)) - 5
           );
         })
-        .attr("display", chartSet.number ? "block" : "none")
-        .attr("font-size", 12);
+        .attr('display', chartSet.number ? 'block' : 'none')
+        .attr('font-size', 12);
 
       svg
-        .append("g")
-        .attr("transform", `translate(${0},${0})`)
-        .attr("class", "bar-container")
-        .selectAll(".bar-detail")
+        .append('g')
+        .attr('transform', `translate(${0},${0})`)
+        .attr('class', 'bar-container')
+        .selectAll('.bar-detail')
         .data(data.series)
         .enter()
-        .append("rect")
-        .attr("x", (d) => {
+        .append('rect')
+        .attr('x', (d) => {
           return xScale(d.Pathway);
         })
 
-        .attr("width", xScale.bandwidth())
-        .on("mousemove", function (e) {
+        .attr('width', xScale.bandwidth())
+        .on('mousemove', function (e) {
           let x_offset = d3.mouse(this)[0];
           let y_offset = d3.mouse(this)[1];
-          d3.select(".tool-tips-container")
-            .style("display", "block")
-            .style("left", x_offset + 20 + "px")
-            .style("top", y_offset + "px")
-            .style("border-color", d3.select(this).attr("fill"));
-          d3.select(".name").text(e.Pathway);
-          d3.select(".category-name").text(`category: ${e.category_tips}`);
-          d3.select(".value").text(`Pvalue: ${e.Pvalue}`);
+          d3.select('.tool-tips-container')
+            .style('display', 'block')
+            .style('left', x_offset + 20 + 'px')
+            .style('top', y_offset + 'px')
+            .style('border-color', d3.select(this).attr('fill'));
+          d3.select('.name').text(e.Pathway);
+          d3.select('.category-name').text(`category: ${e.category_tips}`);
+          d3.select('.value').text(`Pvalue: ${e.Pvalue}`);
         })
-        .on("mouseout", () => {
-          d3.select(".tool-tips-container").style("display", "none");
+        .on('mouseout', () => {
+          d3.select('.tool-tips-container').style('display', 'none');
         })
-        .attr("fill", (d) => {
+        .attr('fill', (d) => {
           return category_color[data.category.indexOf(d.category_tips)].color;
         })
-        .attr("y", yScale(0))
+        .attr('y', yScale(0))
         .transition()
         .duration(1000)
-        .attr("y", (d) => {
+        .attr('y', (d) => {
           return (
             bar_margin.top + rectHeight - (-yScale(d.logPvalue) + yScale(0))
           );
         })
-        .attr("height", (d) => {
+        .attr('height', (d) => {
           return -yScale(d.logPvalue) + yScale(0);
         });
 
       svg
-        .append("g")
+        .append('g')
         .attr(
-          "transform",
+          'transform',
           `translate(${
             (bar_width - bar_margin.left - bar_margin.right) / 2 +
             bar_margin.left
           },${bar_margin.top / 2})`
         )
-        .attr("class", "bar-main-title-container")
-        .append("text")
+        .attr('class', 'bar-main-title-container')
+        .append('text')
         .text(themeSet.main_title)
-        .attr("text-anchor", "middle")
-        .attr("font-size", themeSet.main_title_size)
-        .attr("font-family", themeSet.main_title_font)
-        .attr("color", themeSet.main_title_color);
+        .attr('text-anchor', 'middle')
+        .attr('font-size', themeSet.main_title_size)
+        .attr('font-family', themeSet.main_title_font)
+        .attr('color', themeSet.main_title_color);
 
       svg
-        .append("g")
-        .attr("class", "bar-xAxis-title-container")
+        .append('g')
+        .attr('class', 'bar-xAxis-title-container')
         .attr(
-          "transform",
+          'transform',
           `translate(${
             (bar_width - bar_margin.left - bar_margin.right) / 2 +
             bar_margin.left
           },${bar_margin.top + rectHeight + bar_margin.bottom - 40})`
         )
-        .append("text")
+        .append('text')
         .text(xAxisSet.x_title)
-        .attr("class", "bar-xAxis-title-text")
-        .attr("text-anchor", "middle")
-        .attr("fill", xAxisSet.x_title_color)
-        .attr("font-size", xAxisSet.x_title_size)
-        .attr("font-family", xAxisSet.x_title_font);
+        .attr('class', 'bar-xAxis-title-text')
+        .attr('text-anchor', 'middle')
+        .attr('fill', xAxisSet.x_title_color)
+        .attr('font-size', xAxisSet.x_title_size)
+        .attr('font-family', xAxisSet.x_title_font);
 
       svg
-        .append("g")
-        .attr("class", "bar-yAxis-title-container")
+        .append('g')
+        .attr('class', 'bar-yAxis-title-container')
         .attr(
-          "transform",
+          'transform',
           `translate(20,${bar_margin.top + rectHeight / 2}) rotate(-90)`
         )
-        .append("text")
+        .append('text')
         .text(yAxisSet.y_title)
-        .attr("class", "bar-yAxis-title-text")
-        .attr("text-anchor", "middle")
-        .attr("fill", yAxisSet.y_title_color)
-        .attr("font-size", yAxisSet.y_title_size)
-        .attr("font-family", yAxisSet.y_title_font);
+        .attr('class', 'bar-yAxis-title-text')
+        .attr('text-anchor', 'middle')
+        .attr('fill', yAxisSet.y_title_color)
+        .attr('font-size', yAxisSet.y_title_size)
+        .attr('font-family', yAxisSet.y_title_font);
     }
   };
 
   chartTypeChange = (e, value) => {
     this.setState(
       {
-        selectValue: value
+        selectValue: value,
       },
       () => {
         this.resizeChange();
@@ -1664,7 +1663,7 @@ class KeggEnrichment extends Component {
     chartSet[key] = value;
     this.setState(
       {
-        chartSet: chartSet
+        chartSet: chartSet,
       },
       () => {
         this.resizeChange();
@@ -1680,11 +1679,11 @@ class KeggEnrichment extends Component {
     selected[index] = true;
     chartSet.type = selectedValue[selected.indexOf(true)];
     chartSet.coefficient2 =
-      selectedValue[selected.indexOf(true)] === "h" ? 0.75 : 0.9;
+      selectedValue[selected.indexOf(true)] === 'h' ? 0.75 : 0.9;
     this.setState(
       {
         selected,
-        chartSet
+        chartSet,
       },
       () => {
         this.resizeChange();
@@ -1700,50 +1699,50 @@ class KeggEnrichment extends Component {
       yAxisSet,
       themeSetSecond,
       xAxisSetSecond,
-      yAxisSetSecond
+      yAxisSetSecond,
     } = this.state;
-    if (selectValue === "first-image") {
-      if (obj_name === "themeSet") {
+    if (selectValue === 'first-image') {
+      if (obj_name === 'themeSet') {
         themeSet[name] = value;
-        d3.select(".bar-main-title-container").selectAll("text").text(value);
-      } else if (obj_name === "xAxisSet") {
+        d3.select('.bar-main-title-container').selectAll('text').text(value);
+      } else if (obj_name === 'xAxisSet') {
         xAxisSet[name] = value;
-        d3.select(".bar-xAxis-title-container").selectAll("text").text(value);
+        d3.select('.bar-xAxis-title-container').selectAll('text').text(value);
       } else {
         yAxisSet[name] = value;
-        d3.select(".bar-yAxis-title-container").selectAll("text").text(value);
+        d3.select('.bar-yAxis-title-container').selectAll('text').text(value);
       }
       this.setState({
         themeSet: themeSet,
         xAxisSet: xAxisSet,
-        yAxisSet: yAxisSet
+        yAxisSet: yAxisSet,
       });
     } else {
-      if (obj_name === "themeSetSecond") {
+      if (obj_name === 'themeSetSecond') {
         themeSetSecond[name] = value;
-        d3.select(".main-title-text").text(value);
-      } else if (obj_name === "xAxisSetSecond") {
+        d3.select('.main-title-text').text(value);
+      } else if (obj_name === 'xAxisSetSecond') {
         xAxisSetSecond[name] = value;
-        d3.select(".xAxis-title-text").text(value);
+        d3.select('.xAxis-title-text').text(value);
       } else {
         yAxisSetSecond[name] = value;
-        d3.select(".yAxis-title-text").text(value);
+        d3.select('.yAxis-title-text').text(value);
       }
       this.setState({
         xAxisSetSecond: xAxisSetSecond,
         yAxisSetSecond: yAxisSetSecond,
-        themeSetSecond: themeSetSecond
+        themeSetSecond: themeSetSecond,
       });
     }
   };
 
   selectChartChange = (value, obj_name, name) => {
     this.state[obj_name][name] = value;
-    if (this.state.selectValue === "first-image") {
+    if (this.state.selectValue === 'first-image') {
       const chartSet = this.state.chartSet;
       chartSet[name] = value;
       this.setState({
-        chartSet: chartSet
+        chartSet: chartSet,
       });
       this.resizeChange(name);
     } else {
@@ -1756,7 +1755,7 @@ class KeggEnrichment extends Component {
     chartSet[name] = value;
     this.setState(
       {
-        chartSet: chartSet
+        chartSet: chartSet,
       },
       () => {
         this.resizeChange();
@@ -1769,7 +1768,7 @@ class KeggEnrichment extends Component {
     chartSetSecond[name] = value;
     this.setState(
       {
-        chartSetSecond: chartSetSecond
+        chartSetSecond: chartSetSecond,
       },
       () => {
         this.drawEnrichmentSecond();
@@ -1786,137 +1785,137 @@ class KeggEnrichment extends Component {
       xAxisSetSecond,
       yAxisSetSecond,
       legendSetSecond,
-      selectValue
+      selectValue,
     } = this.state;
-    if (selectValue === "first-image") {
-      if (obj_name === "themeSet") {
-        if (style === "title") {
+    if (selectValue === 'first-image') {
+      if (obj_name === 'themeSet') {
+        if (style === 'title') {
           const bar_main_title_text = d3
-            .select(".bar-main-title-container")
-            .selectAll("text");
-          if (type === "font") {
+            .select('.bar-main-title-container')
+            .selectAll('text');
+          if (type === 'font') {
             themeSet.main_title_font = value;
-            bar_main_title_text.attr("font-family", value);
+            bar_main_title_text.attr('font-family', value);
           } else {
             themeSet.main_title_size = value;
-            bar_main_title_text.attr("font-size", value);
+            bar_main_title_text.attr('font-size', value);
           }
         }
-      } else if (obj_name === "xAxisSet") {
-        if (style === "title") {
+      } else if (obj_name === 'xAxisSet') {
+        if (style === 'title') {
           const bar_xAxis_title = d3
-            .select(".bar-xAxis-title-container")
-            .selectAll("text");
-          if (type === "font") {
+            .select('.bar-xAxis-title-container')
+            .selectAll('text');
+          if (type === 'font') {
             xAxisSet.x_title_font = value;
-            bar_xAxis_title.attr("font-family", value);
+            bar_xAxis_title.attr('font-family', value);
           } else {
             xAxisSet.x_title_size = value;
-            bar_xAxis_title.attr("font-size", value);
+            bar_xAxis_title.attr('font-size', value);
           }
         } else {
           const bar_xAxis_text = d3
-            .select(".bar-xAxis-container")
-            .selectAll("text");
-          if (type === "font") {
+            .select('.bar-xAxis-container')
+            .selectAll('text');
+          if (type === 'font') {
             xAxisSet.x_text_font = value;
-            bar_xAxis_text.attr("font-family", value);
+            bar_xAxis_text.attr('font-family', value);
           } else {
             xAxisSet.x_text_size = value;
-            bar_xAxis_text.attr("font-size", value);
+            bar_xAxis_text.attr('font-size', value);
           }
         }
-      } else if (obj_name === "yAxisSet") {
-        if (style === "title") {
+      } else if (obj_name === 'yAxisSet') {
+        if (style === 'title') {
           const bar_yAxis_title = d3
-            .select(".bar-yAxis-title-container")
-            .selectAll("text");
-          if (type === "font") {
+            .select('.bar-yAxis-title-container')
+            .selectAll('text');
+          if (type === 'font') {
             yAxisSet.y_title_font = value;
-            bar_yAxis_title.attr("font-family", value);
+            bar_yAxis_title.attr('font-family', value);
           } else {
             yAxisSet.y_title_size = value;
-            bar_yAxis_title.attr("font-size", value);
+            bar_yAxis_title.attr('font-size', value);
           }
         } else {
           const bar_yAxis_text = d3
-            .select(".bar-yAxis-container")
-            .selectAll("text");
-          if (type === "font") {
+            .select('.bar-yAxis-container')
+            .selectAll('text');
+          if (type === 'font') {
             yAxisSet.y_text_font = value;
-            bar_yAxis_text.attr("font-family", value);
+            bar_yAxis_text.attr('font-family', value);
           } else {
             yAxisSet.y_text_size = value;
-            bar_yAxis_text.attr("font-size", value);
+            bar_yAxis_text.attr('font-size', value);
           }
         }
       }
     } else {
-      if (obj_name === "themeSetSecond") {
-        let main_title_text = d3.select(".main-title-text");
-        if (type === "font") {
+      if (obj_name === 'themeSetSecond') {
+        let main_title_text = d3.select('.main-title-text');
+        if (type === 'font') {
           themeSetSecond.main_title_font = value;
-          main_title_text.attr("font-family", value);
+          main_title_text.attr('font-family', value);
         } else {
           themeSetSecond.main_title_size = value;
-          main_title_text.attr("font-size", value);
+          main_title_text.attr('font-size', value);
         }
-      } else if (obj_name === "xAxisSetSecond") {
-        if (style === "title") {
-          let xAxis_title_text = d3.select(".xAxis-title-text");
-          if (type === "font") {
+      } else if (obj_name === 'xAxisSetSecond') {
+        if (style === 'title') {
+          let xAxis_title_text = d3.select('.xAxis-title-text');
+          if (type === 'font') {
             xAxisSetSecond.x_title_font = value;
-            xAxis_title_text.attr("font-family", value);
+            xAxis_title_text.attr('font-family', value);
           } else {
             xAxisSetSecond.x_title_size = value;
-            xAxis_title_text.attr("font-size", value);
+            xAxis_title_text.attr('font-size', value);
           }
         } else {
-          let xAxis_text = d3.selectAll(".xAxis-text");
-          if (type === "font") {
+          let xAxis_text = d3.selectAll('.xAxis-text');
+          if (type === 'font') {
             xAxisSetSecond.x_text_font = value;
-            xAxis_text.attr("font-family", value);
+            xAxis_text.attr('font-family', value);
           } else {
             xAxisSetSecond.x_text_size = value;
-            xAxis_text.attr("font-size", value);
+            xAxis_text.attr('font-size', value);
           }
         }
-      } else if (obj_name === "yAxisSetSecond") {
-        if (style === "title") {
-          let yAxis_title_text = d3.select(".yAxis-title-text");
-          if (type === "font") {
+      } else if (obj_name === 'yAxisSetSecond') {
+        if (style === 'title') {
+          let yAxis_title_text = d3.select('.yAxis-title-text');
+          if (type === 'font') {
             yAxisSetSecond.y_title_font = value;
-            yAxis_title_text.attr("font-family", value);
+            yAxis_title_text.attr('font-family', value);
           } else {
             yAxisSetSecond.y_title_size = value;
-            yAxis_title_text.attr("font-size", value);
+            yAxis_title_text.attr('font-size', value);
           }
         } else {
-          let yAxis_text = d3.selectAll(".yAxis-text");
-          if (type === "font") {
+          let yAxis_text = d3.selectAll('.yAxis-text');
+          if (type === 'font') {
             yAxisSetSecond.y_text_font = value;
-            yAxis_text.attr("font-family", value);
+            yAxis_text.attr('font-family', value);
           } else {
             yAxisSetSecond.y_text_size = value;
-            yAxis_text.attr("font-size", value);
+            yAxis_text.attr('font-size', value);
           }
         }
       } else {
-        if (style === "title") {
-          if (type === "font") {
+        if (style === 'title') {
+          if (type === 'font') {
             legendSetSecond.legend_title_font = value;
-            d3.select(".legend-title").attr("font-family", value);
+            d3.select('.legend-title').attr('font-family', value);
           } else {
             legendSetSecond.legend_title_size = value;
-            d3.select(".legend-title").attr("font-size", value);
+            d3.select('.legend-title').attr('font-size', value);
           }
         } else {
-          if (type === "font") {
+          if (type === 'font') {
             legendSetSecond.legend_text_font = value;
-            d3.selectAll(".legend-text").attr("font-family", value);
+            d3.selectAll('.legend-text').attr('font-family', value);
           } else {
             legendSetSecond.legend_text_size = value;
-            d3.selectAll(".legend-text").attr("font-size", value);
+            d3.selectAll('.legend-text').attr('font-size', value);
           }
         }
       }
@@ -1933,162 +1932,162 @@ class KeggEnrichment extends Component {
       xAxisSetSecond,
       yAxisSetSecond,
       legendSetSecond,
-      selectValue
+      selectValue,
     } = this.state;
     $(type).colpick({
-      layout: "rgbhex",
+      layout: 'rgbhex',
       livePreview: true,
-      color: name == "pick_color" ? pick_color : obj[obj_name][name],
+      color: name == 'pick_color' ? pick_color : obj[obj_name][name],
       onSubmit: (hsb, hex, rgb, el) => {
-        if (selectValue === "first-image") {
-          if (obj_name === "themeSet") {
+        if (selectValue === 'first-image') {
+          if (obj_name === 'themeSet') {
             themeSet[name] = `#${hex}`;
-            d3.select(".bar-main-title-container")
-              .selectAll("text")
-              .attr("fill", `#${hex}`);
-          } else if (obj_name === "xAxisSet") {
+            d3.select('.bar-main-title-container')
+              .selectAll('text')
+              .attr('fill', `#${hex}`);
+          } else if (obj_name === 'xAxisSet') {
             xAxisSet[name] = `#${hex}`;
-            if (name == "x_title_color") {
-              d3.select(".bar-xAxis-title-container")
-                .selectAll("text")
-                .attr("fill", `#${hex}`);
+            if (name == 'x_title_color') {
+              d3.select('.bar-xAxis-title-container')
+                .selectAll('text')
+                .attr('fill', `#${hex}`);
             } else {
-              d3.select(".bar-xAxis-container")
-                .selectAll("text")
-                .attr("fill", `#${hex}`);
+              d3.select('.bar-xAxis-container')
+                .selectAll('text')
+                .attr('fill', `#${hex}`);
             }
-          } else if (obj_name === "yAxisSet") {
+          } else if (obj_name === 'yAxisSet') {
             yAxisSet[name] = `#${hex}`;
-            if (name == "y_title_color") {
-              d3.select(".bar-yAxis-title-container")
-                .selectAll("text")
-                .attr("fill", `#${hex}`);
+            if (name == 'y_title_color') {
+              d3.select('.bar-yAxis-title-container')
+                .selectAll('text')
+                .attr('fill', `#${hex}`);
             } else {
-              d3.select(".bar-yAxis-container")
-                .selectAll("text")
-                .attr("fill", `#${hex}`);
+              d3.select('.bar-yAxis-container')
+                .selectAll('text')
+                .attr('fill', `#${hex}`);
             }
           }
 
           this.setState({
             themeSet: themeSet,
             xAxisSet: xAxisSet,
-            yAxisSet: yAxisSet
+            yAxisSet: yAxisSet,
           });
           $(el).colpickHide();
         } else {
-          if (obj_name === "themeSetSecond") {
+          if (obj_name === 'themeSetSecond') {
             themeSetSecond[name] = `#${hex}`;
-            d3.select(".main-title-text").attr("fill", `#${hex}`);
-          } else if (obj_name === "xAxisSetSecond") {
+            d3.select('.main-title-text').attr('fill', `#${hex}`);
+          } else if (obj_name === 'xAxisSetSecond') {
             xAxisSetSecond[name] = `#${hex}`;
-            if (name === "x_title_color") {
-              d3.select(".xAxis-title-text").attr("fill", `#${hex}`);
+            if (name === 'x_title_color') {
+              d3.select('.xAxis-title-text').attr('fill', `#${hex}`);
             } else {
-              d3.selectAll(".xAxis-text").attr("fill", `#${hex}`);
+              d3.selectAll('.xAxis-text').attr('fill', `#${hex}`);
             }
-          } else if (obj_name === "yAxisSetSecond") {
+          } else if (obj_name === 'yAxisSetSecond') {
             yAxisSetSecond[name] = `#${hex}`;
-            if (name === "y_title_color") {
-              d3.select(".yAxis-title-text").attr("fill", `#${hex}`);
+            if (name === 'y_title_color') {
+              d3.select('.yAxis-title-text').attr('fill', `#${hex}`);
             } else {
-              d3.selectAll(".yAxis-text").attr("fill", `#${hex}`);
+              d3.selectAll('.yAxis-text').attr('fill', `#${hex}`);
             }
           } else {
             legendSetSecond[name] = `#${hex}`;
-            if (name === "legend_title_color") {
-              d3.select(".legend-title").attr("fill", `#${hex}`);
+            if (name === 'legend_title_color') {
+              d3.select('.legend-title').attr('fill', `#${hex}`);
             } else {
-              d3.selectAll(".legend-text").attr("fill", `#${hex}`);
+              d3.selectAll('.legend-text').attr('fill', `#${hex}`);
             }
           }
           this.setState({
             themeSetSecond: themeSetSecond,
             xAxisSetSecond: xAxisSetSecond,
             yAxisSetSecond: yAxisSetSecond,
-            legendSetSecond: legendSetSecond
+            legendSetSecond: legendSetSecond,
           });
           $(el).colpickHide();
         }
-      }
+      },
     });
   };
 
   collapseChange = (key) => {
     const { selectValue } = this.state;
-    if (selectValue === "first-image") {
-      if (key.includes("themeSet")) {
+    if (selectValue === 'first-image') {
+      if (key.includes('themeSet')) {
         this.setState({}, () => {
           this.bindColpickMethods(
-            "#color-button",
-            "themeSet",
-            "main_title_color"
+            '#color-button',
+            'themeSet',
+            'main_title_color'
           );
         });
       }
-      if (key.includes("xAxisSet")) {
+      if (key.includes('xAxisSet')) {
         this.setState({}, () => {
           this.bindColpickMethods(
-            "#color-button-xAxis-title",
-            "xAxisSet",
-            "x_title_color"
+            '#color-button-xAxis-title',
+            'xAxisSet',
+            'x_title_color'
           );
           this.bindColpickMethods(
-            "#color-button-xAxis-text",
-            "xAxisSet",
-            "x_text_color"
+            '#color-button-xAxis-text',
+            'xAxisSet',
+            'x_text_color'
           );
         });
       }
-      if (key.includes("yAxisSet")) {
+      if (key.includes('yAxisSet')) {
         this.setState({}, () => {
           this.bindColpickMethods(
-            "#color-button-yAxis-title",
-            "yAxisSet",
-            "y_title_color"
+            '#color-button-yAxis-title',
+            'yAxisSet',
+            'y_title_color'
           );
           this.bindColpickMethods(
-            "#color-button-yAxis-text",
-            "yAxisSet",
-            "y_text_color"
+            '#color-button-yAxis-text',
+            'yAxisSet',
+            'y_text_color'
           );
         });
       }
     } else {
-      if (key.includes("themeSet")) {
+      if (key.includes('themeSet')) {
         this.setState({}, () => {
           this.bindColpickMethods(
-            "#color-button-second",
-            "themeSetSecond",
-            "main_title_color"
+            '#color-button-second',
+            'themeSetSecond',
+            'main_title_color'
           );
         });
       }
-      if (key.includes("xAxisSet")) {
+      if (key.includes('xAxisSet')) {
         this.setState({}, () => {
           this.bindColpickMethods(
-            "#color-button-xAxis-title-second",
-            "xAxisSetSecond",
-            "x_title_color"
+            '#color-button-xAxis-title-second',
+            'xAxisSetSecond',
+            'x_title_color'
           );
           this.bindColpickMethods(
-            "#color-button-xAxis-text-second",
-            "xAxisSetSecond",
-            "x_text_color"
+            '#color-button-xAxis-text-second',
+            'xAxisSetSecond',
+            'x_text_color'
           );
         });
       }
-      if (key.includes("yAxisSet")) {
+      if (key.includes('yAxisSet')) {
         this.setState({}, () => {
           this.bindColpickMethods(
-            "#color-button-yAxis-title-second",
-            "yAxisSetSecond",
-            "y_title_color"
+            '#color-button-yAxis-title-second',
+            'yAxisSetSecond',
+            'y_title_color'
           );
           this.bindColpickMethods(
-            "#color-button-yAxis-text-second",
-            "yAxisSetSecond",
-            "y_text_color"
+            '#color-button-yAxis-text-second',
+            'yAxisSetSecond',
+            'y_text_color'
           );
         });
       }
@@ -2104,9 +2103,9 @@ class KeggEnrichment extends Component {
     let svg, width, height;
     const { bar_margin, rectWidth, rectHeight, bar_height, bar_width } =
       this.state;
-    if (this.state.selectValue === "first-image") {
-      svg = document.querySelector("#goenrich");
-      if (this.state.chartSet.type === "h") {
+    if (this.state.selectValue === 'first-image') {
+      svg = document.querySelector('#goenrich');
+      if (this.state.chartSet.type === 'h') {
         width = bar_margin.left + rectWidth + bar_margin.right + 30;
         height = bar_height;
       } else {
@@ -2114,40 +2113,40 @@ class KeggEnrichment extends Component {
         height = bar_margin.top + rectHeight + bar_margin.bottom;
       }
     } else {
-      svg = document.querySelector("#chart-second");
+      svg = document.querySelector('#chart-second');
       width = this.state.widthSecond;
       height = this.state.height;
     }
 
     if (svg == null) {
-      message.info("绘图失败，暂不支持下载！");
+      message.info('绘图失败，暂不支持下载！');
       return;
     }
     const xml = new XMLSerializer().serializeToString(svg);
-    handleFetchPostJson("transformer/svg", {
+    handleFetchPostJson('transformer/svg', {
       source: xml,
       prefix:
-        this.state.selectValue === "first-image"
-          ? this.state.compare_group + "-柱状图"
-          : this.state.compare_group + "-因子图",
-      legend: "",
+        this.state.selectValue === 'first-image'
+          ? this.state.compare_group + '-柱状图'
+          : this.state.compare_group + '-因子图',
+      legend: '',
       type: type,
-      size: [width, height]
+      size: [width, height],
     })
       .then((res) => {
-        if (res.data.errMsg === "ok") {
+        if (res.data.errMsg === 'ok') {
           window.location.href = res.data.file_url;
         } else {
-          message.error("下载失败！");
+          message.error('下载失败！');
         }
       })
       .catch(() => {
-        message.error("下载失败！");
+        message.error('下载失败！');
       });
   };
 
   selectChange = (name, value) => {
-    if (name === "base_record") {
+    if (name === 'base_record') {
       let { record_list, compare_detail, compare_name } = this.state;
       record_list.forEach((item) => {
         if (value === item.record) {
@@ -2158,18 +2157,18 @@ class KeggEnrichment extends Component {
       this.setState({
         compare_detail: compare_detail,
         compare_name: compare_name,
-        [name]: value
+        [name]: value,
       });
     } else {
       this.setState({
-        [name]: value
+        [name]: value,
       });
     }
   };
 
   inputAnalysisChange = (value, name) => {
     this.setState({
-      [name]: value
+      [name]: value,
     });
   };
 
@@ -2183,27 +2182,27 @@ class KeggEnrichment extends Component {
       rectWidth,
       rectHeight,
       bar_height,
-      bar_width
+      bar_width,
     } = this.state;
     let svg, width, height, image_name;
-    if (selectValue === "first-image") {
-      svg = document.querySelector("#goenrich");
-      if (this.state.chartSet.type === "h") {
+    if (selectValue === 'first-image') {
+      svg = document.querySelector('#goenrich');
+      if (this.state.chartSet.type === 'h') {
         width = bar_margin.left + rectWidth + bar_margin.right;
         height = bar_height;
       } else {
         width = bar_width;
         height = bar_margin.top + rectHeight + bar_margin.bottom;
       }
-      image_name = "柱状图";
+      image_name = '柱状图';
     } else {
-      svg = document.querySelector("#chart-second");
+      svg = document.querySelector('#chart-second');
       width = this.state.widthSecond;
       height = this.state.height;
-      image_name = "因子图";
+      image_name = '因子图';
     }
     if (svg == null) {
-      message.info("存入报告失败");
+      message.info('存入报告失败');
       return;
     }
     const xml = new XMLSerializer().serializeToString(svg);
@@ -2212,24 +2211,24 @@ class KeggEnrichment extends Component {
       project_info: {
         project_id: project_id,
         record_id: recordValue,
-        chapter: long_chapter
+        chapter: long_chapter,
       },
-      comparison: compare_group + ".KEGG_enrichment.xls",
-      analysis_type: "trans",
+      comparison: compare_group + '.KEGG_enrichment.xls',
+      analysis_type: 'trans',
       args_info: {
         source: xml,
-        legend: "",
-        prefix: image_name + "_" + compare_group,
-        size: [width, height]
+        legend: '',
+        prefix: image_name + '_' + compare_group,
+        size: [width, height],
       },
-      method: "add_svg"
+      method: 'add_svg',
     };
     storageRequest(params);
   };
 
   modalContent = (value) => {
     this.setState({
-      modalVisible: value
+      modalVisible: value,
     });
   };
 
@@ -2241,7 +2240,7 @@ class KeggEnrichment extends Component {
         chartSet: chartSet,
         modalVisible: false,
         category_color: old_obj.category_color,
-        old_obj: old_obj
+        old_obj: old_obj,
       },
       () => {
         this.resizeChange();
@@ -2261,7 +2260,7 @@ class KeggEnrichment extends Component {
 
       this.setState(
         {
-          update: false
+          update: false,
         },
         () => {
           this.drawEnrichmentSecond();
@@ -2277,7 +2276,7 @@ class KeggEnrichment extends Component {
 
     this.setState(
       {
-        ...state
+        ...state,
       },
       () => {
         this.drawEnrichmentSecond();
@@ -2294,7 +2293,7 @@ class KeggEnrichment extends Component {
       {
         checkedArr,
         grid_enabled: checkedArr[0].checked,
-        border_enabled: checkedArr[1].checked
+        border_enabled: checkedArr[1].checked,
       },
       () => {
         this.drawEnrichmentSecond();
@@ -2337,7 +2336,7 @@ class KeggEnrichment extends Component {
       modalVisible,
       resetColor,
       category_color,
-      checkedArr
+      checkedArr,
     } = this.state;
 
     const menuChart = (
@@ -2347,8 +2346,8 @@ class KeggEnrichment extends Component {
             <Menu.Item key={item.value}>
               <div
                 style={{
-                  textAlign: "center",
-                  color: selectValue === item.value ? "#1d6af2" : "inherit"
+                  textAlign: 'center',
+                  color: selectValue === item.value ? '#1d6af2' : 'inherit',
                 }}
                 onClick={(e) => {
                   this.chartTypeChange(e, item.value);
@@ -2372,7 +2371,7 @@ class KeggEnrichment extends Component {
             valueArr: valueArr,
             color_name: chartSet.color_name,
             reset: resetColor,
-            old_obj: old_obj
+            old_obj: old_obj,
           }}
         />
         <TranscriptomeHeaderComponent
@@ -2383,7 +2382,7 @@ class KeggEnrichment extends Component {
           <div className="left-process-content" id="left-process-content-stats">
             <StorageReport
               {...{
-                storageButton: this.storageButton
+                storageButton: this.storageButton,
               }}
             />
             <Tabs defaultActiveKey="firstTab" onChange={this.callback}>
@@ -2392,14 +2391,14 @@ class KeggEnrichment extends Component {
                   <span>
                     <IconFont
                       icon="icon-image"
-                      style={{ marginRight: "5px" }}
+                      style={{ marginRight: '5px' }}
                     />
                     图(Figures)
                   </span>
                 }
                 key="firstTab"
               >
-                <div style={{ position: "relative", marginBottom: 20 }}>
+                <div style={{ position: 'relative', marginBottom: 20 }}>
                   <AnalysisRecordComponent
                     {...{
                       refresh: refresh,
@@ -2419,43 +2418,43 @@ class KeggEnrichment extends Component {
                           {
                             project_id: this.state.project_id,
                             record:
-                              recordValue === "origin" ? null : recordValue
+                              recordValue === 'origin' ? null : recordValue,
                           },
-                          "reload"
+                          'reload'
                         );
-                      }
+                      },
                     }}
                   />
                   <Dropdown
-                    trigger={["click"]}
+                    trigger={['click']}
                     overlay={menuChart}
                     placement="bottomCenter"
                     getPopupContainer={() => {
-                      return document.getElementById("asvOtu-chart");
+                      return document.getElementById('asvOtu-chart');
                     }}
                   >
                     <div
                       id="asvOtu-chart"
                       style={{
-                        position: "absolute",
+                        position: 'absolute',
                         top: 0,
                         right: refresh ? 106 : 43,
                         borderRadius: 2,
-                        background: "rgb(240, 240, 240)",
-                        display: "flex",
-                        alignItems: "center",
+                        background: 'rgb(240, 240, 240)',
+                        display: 'flex',
+                        alignItems: 'center',
                         height: 32,
                         width: 100,
-                        justifyContent: "center",
-                        cursor: "pointer"
+                        justifyContent: 'center',
+                        cursor: 'pointer',
                       }}
                     >
                       <IconFont
                         icon="icon-image"
-                        style={{ marginRight: "5px" }}
+                        style={{ marginRight: '5px' }}
                       />
                       <span>
-                        {selectValue === "first-image" ? "柱状图" : "因子图"}
+                        {selectValue === 'first-image' ? '柱状图' : '因子图'}
                       </span>
                       <Icon
                         type="down"
@@ -2467,7 +2466,7 @@ class KeggEnrichment extends Component {
                   <div className="compare-select">
                     <span>比较方案：</span>
                     <Select
-                      style={{ width: "150px" }}
+                      style={{ width: '150px' }}
                       value={this.state.compare_group}
                       onChange={this.compareChange}
                       dropdownMatchSelectWidth={false}
@@ -2480,14 +2479,14 @@ class KeggEnrichment extends Component {
                   {isSpin ? (
                     <div
                       className="charts"
-                      style={{ paddingTop: "25%" }}
+                      style={{ paddingTop: '25%' }}
                       key="chart3"
                     >
                       <Spin size="large" tip="loading" />
                     </div>
                   ) : (
                     <div key="chart4">
-                      {selectValue === "first-image" ? (
+                      {selectValue === 'first-image' ? (
                         <div
                           key="chart1"
                           style={{ width: width, height: height }}
@@ -2530,7 +2529,7 @@ class KeggEnrichment extends Component {
                   <span>
                     <IconFont
                       icon="icon-g_form"
-                      style={{ marginRight: "5px" }}
+                      style={{ marginRight: '5px' }}
                     />
                     表(Tables)
                   </span>
@@ -2549,9 +2548,9 @@ class KeggEnrichment extends Component {
                     fileName="KEGG富集分析统计表"
                     downloadOptions={[
                       {
-                        down_format: "xls",
-                        down_url: this.state.xls_url
-                      }
+                        down_format: 'xls',
+                        down_url: this.state.xls_url,
+                      },
                     ]}
                   />
                   <TableComponent
@@ -2572,7 +2571,7 @@ class KeggEnrichment extends Component {
               activeKey={this.state.activeKey}
               onChange={(key) => {
                 this.setState({
-                  activeKey: key
+                  activeKey: key,
                 });
               }}
             >
@@ -2592,7 +2591,7 @@ class KeggEnrichment extends Component {
                       selectOptionsArr={recordArr}
                       labelName="差异结果"
                       selectChange={(value) =>
-                        this.selectChange("base_record", value)
+                        this.selectChange('base_record', value)
                       }
                       isValue={true}
                       isSplitParams={true}
@@ -2607,7 +2606,7 @@ class KeggEnrichment extends Component {
                       selectOptionsArr={padjustMethod_method_option}
                       labelName="检验方法"
                       selectChange={(value) =>
-                        this.selectChange("padjustMethod_method", value)
+                        this.selectChange('padjustMethod_method', value)
                       }
                       isValue={true}
                     />
@@ -2616,14 +2615,14 @@ class KeggEnrichment extends Component {
                       selectOptionsArr={geneSet_option}
                       labelName="基因集"
                       selectChange={(value) =>
-                        this.selectChange("geneSet", value)
+                        this.selectChange('geneSet', value)
                       }
                       isValue={true}
                     />
                     <InputAnalysisComponent
                       inputValue={topN}
                       inputAnalysisChange={(value) =>
-                        this.inputAnalysisChange(value, "topN")
+                        this.inputAnalysisChange(value, 'topN')
                       }
                       labelName="Pathway数目"
                       placeholder="10~30之间的整数 #选择前N个结果展示在图上"
@@ -2661,7 +2660,7 @@ class KeggEnrichment extends Component {
                       style={customPanelStyle}
                     >
                       <div className="chart-adjustment-detail">
-                        {selectValue === "first-image" ? (
+                        {selectValue === 'first-image' ? (
                           <div className="adjustment-form-container">
                             <div className="modal-content-new-container">
                               <SelectIconColumnComponent
@@ -2671,14 +2670,14 @@ class KeggEnrichment extends Component {
                                 selectChartChange={(value) =>
                                   this.selectChartChange(
                                     value,
-                                    "chartSet",
-                                    "color_name"
+                                    'chartSet',
+                                    'color_name'
                                   )
                                 }
                               />
 
                               <IconFontSymbol
-                                icon={"icon-add_group"}
+                                icon={'icon-add_group'}
                                 iconClass="icon-new-svg"
                                 onClick={() => this.modalContent(true)}
                               />
@@ -2689,7 +2688,7 @@ class KeggEnrichment extends Component {
                             >
                               <span
                                 className="form-label"
-                                style={{ position: "relative", top: -5 }}
+                                style={{ position: 'relative', top: -5 }}
                               >
                                 图表类型
                               </span>
@@ -2709,7 +2708,7 @@ class KeggEnrichment extends Component {
                                   onChange={(e) =>
                                     this.onChangeCheck(
                                       e.target.checked,
-                                      "number"
+                                      'number'
                                     )
                                   }
                                   checked={chartSet.number}
@@ -2722,21 +2721,21 @@ class KeggEnrichment extends Component {
                             <SelectComponent
                               labelName="条形间距"
                               selectOptionsArr={[
-                                "0.1",
-                                "0.2",
-                                "0.3",
-                                "0.4",
-                                "0.5",
-                                "0.6",
-                                "0.7",
-                                "0.8"
+                                '0.1',
+                                '0.2',
+                                '0.3',
+                                '0.4',
+                                '0.5',
+                                '0.6',
+                                '0.7',
+                                '0.8',
                               ]}
                               value={chartSet.bar_padding}
                               selectChartChange={(value) =>
                                 this.selectChartChange(
                                   value,
-                                  "chartSet",
-                                  "bar_padding"
+                                  'chartSet',
+                                  'bar_padding'
                                 )
                               }
                             />
@@ -2746,7 +2745,7 @@ class KeggEnrichment extends Component {
                               style={{ paddingTop: 5, paddingBottom: 10 }}
                             >
                               <span className="form-label">
-                                {chartSet.type == "h" ? "图表宽度" : "图表高度"}
+                                {chartSet.type == 'h' ? '图表宽度' : '图表高度'}
                               </span>
                               <div className="form-element">
                                 <Slider
@@ -2757,13 +2756,13 @@ class KeggEnrichment extends Component {
                                   onChange={(value) =>
                                     this.transparencyChange(
                                       value,
-                                      "coefficient"
+                                      'coefficient'
                                     )
                                   }
                                   style={{
                                     width: 220,
-                                    position: "relative",
-                                    top: 10
+                                    position: 'relative',
+                                    top: 10,
                                   }}
                                 />
                               </div>
@@ -2774,9 +2773,9 @@ class KeggEnrichment extends Component {
                               style={{ paddingTop: 5, paddingBottom: 10 }}
                             >
                               <span className="form-label">
-                                {chartSet.type !== "h"
-                                  ? "图表宽度"
-                                  : "图表高度"}
+                                {chartSet.type !== 'h'
+                                  ? '图表宽度'
+                                  : '图表高度'}
                               </span>
                               <div className="form-element">
                                 <Slider
@@ -2787,13 +2786,13 @@ class KeggEnrichment extends Component {
                                   onChange={(value) =>
                                     this.transparencyChange(
                                       value,
-                                      "coefficient2"
+                                      'coefficient2'
                                     )
                                   }
                                   style={{
                                     width: 220,
-                                    position: "relative",
-                                    top: 10
+                                    position: 'relative',
+                                    top: 10,
                                   }}
                                 />
                               </div>
@@ -2807,21 +2806,21 @@ class KeggEnrichment extends Component {
                               selectChartChange={(value) =>
                                 this.selectChartChange(
                                   value,
-                                  "chartSetSecond",
-                                  "color_name"
+                                  'chartSetSecond',
+                                  'color_name'
                                 )
                               }
                             />
 
                             <RadioComponent
                               radioArr={[
-                                { value: "Pvalue", name: "Pvalue" },
-                                { value: "AdjustPvalue", name: "AdjustPvalue" }
+                                { value: 'Pvalue', name: 'Pvalue' },
+                                { value: 'AdjustPvalue', name: 'AdjustPvalue' },
                               ]}
                               value={chartSetSecond.isPvalue}
                               labelName="颜色映射"
                               radioChartChange={(value) => {
-                                this.radioChartChange(value, "isPvalue");
+                                this.radioChartChange(value, 'isPvalue');
                               }}
                             />
                             <NodeSizeInput
@@ -2836,34 +2835,34 @@ class KeggEnrichment extends Component {
                               sliderChange={(value) =>
                                 this.sliderChange(
                                   value,
-                                  "minRadius",
-                                  "chartSetSecond"
+                                  'minRadius',
+                                  'chartSetSecond'
                                 )
                               }
                               inputValue={chartSetSecond.minRadius}
                               inputChange={(e) =>
                                 this.sliderInputChange(
                                   e.target.value,
-                                  "minRadius",
-                                  "input"
+                                  'minRadius',
+                                  'input'
                                 )
                               }
                               iconStyle={{
-                                display: "none"
+                                display: 'none',
                               }}
                               labelNameStyle={{
                                 marginRight: 0,
-                                fontWeight: 500
+                                fontWeight: 500,
                               }}
                               nodeSizeStyle={{
                                 marginTop: 20,
-                                paddingLeft: 0
+                                paddingLeft: 0,
                               }}
                               radioStyle={{
-                                display: "none"
+                                display: 'none',
                               }}
                               nodeSizeWrap={{
-                                marginTop: 3
+                                marginTop: 3,
                               }}
                             />
                             <NodeSizeInput
@@ -2878,34 +2877,34 @@ class KeggEnrichment extends Component {
                               sliderChange={(value) =>
                                 this.sliderChange(
                                   value,
-                                  "maxRadius",
-                                  "chartSetSecond"
+                                  'maxRadius',
+                                  'chartSetSecond'
                                 )
                               }
                               inputValue={chartSetSecond.maxRadius}
                               inputChange={(e) =>
                                 this.sliderInputChange(
                                   e.target.value,
-                                  "maxRadius",
-                                  "input"
+                                  'maxRadius',
+                                  'input'
                                 )
                               }
                               iconStyle={{
-                                display: "none"
+                                display: 'none',
                               }}
                               labelNameStyle={{
                                 marginRight: 0,
-                                fontWeight: 500
+                                fontWeight: 500,
                               }}
                               nodeSizeStyle={{
                                 marginTop: 20,
-                                paddingLeft: 0
+                                paddingLeft: 0,
                               }}
                               radioStyle={{
-                                display: "none"
+                                display: 'none',
                               }}
                               nodeSizeWrap={{
-                                marginTop: 3
+                                marginTop: 3,
                               }}
                             />
 
@@ -2914,11 +2913,11 @@ class KeggEnrichment extends Component {
                               checkedArr={checkedArr}
                               checkboxChartChange={this.checkboxChartChange}
                               checkedContainer={{
-                                marginTop: 20
+                                marginTop: 20,
                               }}
                               checkedStyle={{ marginLeft: 24 }}
                               checkboxStyle={{
-                                marginBottom: 8
+                                marginBottom: 8,
                               }}
                               labelNameStyle={{ marginRight: 15 }}
                             />
@@ -2931,17 +2930,17 @@ class KeggEnrichment extends Component {
                       key="themeSet"
                       style={customPanelStyle}
                     >
-                      {selectValue === "first-image" ? (
+                      {selectValue === 'first-image' ? (
                         <div className="chart-adjustment-detail">
                           <TitleModalComponent
                             modalTitle="主标题样式"
                             bg_color={themeSet.main_title_color}
-                            color_button={"color-button"}
+                            color_button={'color-button'}
                             inputChartChange={(value) =>
                               this.inputChartChange(
                                 value,
-                                "themeSet",
-                                "main_title"
+                                'themeSet',
+                                'main_title'
                               )
                             }
                             isValue={true}
@@ -2952,8 +2951,8 @@ class KeggEnrichment extends Component {
                               this.selecteOtherChange(
                                 value,
                                 type,
-                                "themeSet",
-                                "title"
+                                'themeSet',
+                                'title'
                               );
                             }}
                           />
@@ -2963,12 +2962,12 @@ class KeggEnrichment extends Component {
                           <TitleModalComponent
                             modalTitle="文本样式"
                             bg_color={themeSetSecond.main_title_color}
-                            color_button={"color-button-second"}
+                            color_button={'color-button-second'}
                             inputChartChange={(value) =>
                               this.inputChartChange(
                                 value,
-                                "themeSetSecond",
-                                "main_title"
+                                'themeSetSecond',
+                                'main_title'
                               )
                             }
                             isValue={true}
@@ -2979,7 +2978,7 @@ class KeggEnrichment extends Component {
                               this.selecteOtherChange(
                                 value,
                                 type,
-                                "themeSetSecond"
+                                'themeSetSecond'
                               );
                             }}
                           />
@@ -2991,17 +2990,17 @@ class KeggEnrichment extends Component {
                       key="xAxisSet"
                       style={customPanelStyle}
                     >
-                      {selectValue === "first-image" ? (
+                      {selectValue === 'first-image' ? (
                         <div className="chart-adjustment-detail">
                           <TitleModalComponent
                             modalTitle="标题样式"
                             bg_color={xAxisSet.x_title_color}
-                            color_button={"color-button-xAxis-title"}
+                            color_button={'color-button-xAxis-title'}
                             inputChartChange={(value) =>
                               this.inputChartChange(
                                 value,
-                                "xAxisSet",
-                                "x_title"
+                                'xAxisSet',
+                                'x_title'
                               )
                             }
                             isValue={true}
@@ -3012,15 +3011,15 @@ class KeggEnrichment extends Component {
                               this.selecteOtherChange(
                                 value,
                                 type,
-                                "xAxisSet",
-                                "title"
+                                'xAxisSet',
+                                'title'
                               );
                             }}
                           />
                           <TitleModalComponent
                             modalTitle="标签样式"
                             bg_color={xAxisSet.x_text_color}
-                            color_button={"color-button-xAxis-text"}
+                            color_button={'color-button-xAxis-text'}
                             type="tag"
                             isRotate={false}
                             fontsizeValue={xAxisSet.x_text_size}
@@ -3029,8 +3028,8 @@ class KeggEnrichment extends Component {
                               this.selecteOtherChange(
                                 value,
                                 type,
-                                "xAxisSet",
-                                "tag"
+                                'xAxisSet',
+                                'tag'
                               );
                             }}
                           />
@@ -3040,12 +3039,12 @@ class KeggEnrichment extends Component {
                           <TitleModalComponent
                             modalTitle="标题样式"
                             bg_color={xAxisSetSecond.x_title_color}
-                            color_button={"color-button-xAxis-title-second"}
+                            color_button={'color-button-xAxis-title-second'}
                             inputChartChange={(value) =>
                               this.inputChartChange(
                                 value,
-                                "xAxisSetSecond",
-                                "x_title"
+                                'xAxisSetSecond',
+                                'x_title'
                               )
                             }
                             isValue={true}
@@ -3056,8 +3055,8 @@ class KeggEnrichment extends Component {
                               this.selecteOtherChange(
                                 value,
                                 type,
-                                "xAxisSetSecond",
-                                "title"
+                                'xAxisSetSecond',
+                                'title'
                               );
                             }}
                           />
@@ -3065,7 +3064,7 @@ class KeggEnrichment extends Component {
                           <TitleModalComponent
                             modalTitle="标签样式"
                             bg_color={xAxisSetSecond.x_text_color}
-                            color_button={"color-button-xAxis-text-second"}
+                            color_button={'color-button-xAxis-text-second'}
                             type="tag"
                             isRotate={false}
                             fontsizeValue={xAxisSetSecond.x_text_size}
@@ -3074,8 +3073,8 @@ class KeggEnrichment extends Component {
                               this.selecteOtherChange(
                                 value,
                                 type,
-                                "xAxisSetSecond",
-                                "tag"
+                                'xAxisSetSecond',
+                                'tag'
                               );
                             }}
                           />
@@ -3087,17 +3086,17 @@ class KeggEnrichment extends Component {
                       key="yAxisSet"
                       style={customPanelStyle}
                     >
-                      {selectValue === "first-image" ? (
+                      {selectValue === 'first-image' ? (
                         <div className="chart-adjustment-detail">
                           <TitleModalComponent
                             modalTitle="标题样式"
                             bg_color={yAxisSet.y_title_color}
-                            color_button={"color-button-yAxis-title"}
+                            color_button={'color-button-yAxis-title'}
                             inputChartChange={(value) =>
                               this.inputChartChange(
                                 value,
-                                "yAxisSet",
-                                "y_title"
+                                'yAxisSet',
+                                'y_title'
                               )
                             }
                             isValue={true}
@@ -3108,15 +3107,15 @@ class KeggEnrichment extends Component {
                               this.selecteOtherChange(
                                 value,
                                 type,
-                                "yAxisSet",
-                                "title"
+                                'yAxisSet',
+                                'title'
                               );
                             }}
                           />
                           <TitleModalComponent
                             modalTitle="标签样式"
                             bg_color={yAxisSet.y_text_color}
-                            color_button={"color-button-yAxis-text"}
+                            color_button={'color-button-yAxis-text'}
                             type="tag"
                             rotateValue={yAxisSet.y_text_rotate}
                             fontsizeValue={yAxisSet.y_text_size}
@@ -3125,8 +3124,8 @@ class KeggEnrichment extends Component {
                               this.selecteOtherChange(
                                 value,
                                 type,
-                                "yAxisSet",
-                                "tag"
+                                'yAxisSet',
+                                'tag'
                               );
                             }}
                           />
@@ -3136,12 +3135,12 @@ class KeggEnrichment extends Component {
                           <TitleModalComponent
                             modalTitle="标题样式"
                             bg_color={yAxisSetSecond.y_title_color}
-                            color_button={"color-button-yAxis-title-second"}
+                            color_button={'color-button-yAxis-title-second'}
                             inputChartChange={(value) =>
                               this.inputChartChange(
                                 value,
-                                "yAxisSetSecond",
-                                "y_title"
+                                'yAxisSetSecond',
+                                'y_title'
                               )
                             }
                             isValue={true}
@@ -3152,8 +3151,8 @@ class KeggEnrichment extends Component {
                               this.selecteOtherChange(
                                 value,
                                 type,
-                                "yAxisSetSecond",
-                                "title"
+                                'yAxisSetSecond',
+                                'title'
                               );
                             }}
                           />
@@ -3161,7 +3160,7 @@ class KeggEnrichment extends Component {
                           <TitleModalComponent
                             modalTitle="标签样式"
                             bg_color={yAxisSetSecond.y_text_color}
-                            color_button={"color-button-yAxis-text-second"}
+                            color_button={'color-button-yAxis-text-second'}
                             type="tag"
                             fontsizeValue={yAxisSetSecond.y_text_size}
                             fontValue={yAxisSetSecond.y_text_font}
@@ -3169,8 +3168,8 @@ class KeggEnrichment extends Component {
                               this.selecteOtherChange(
                                 value,
                                 type,
-                                "yAxisSetSecond",
-                                "tag"
+                                'yAxisSetSecond',
+                                'tag'
                               );
                             }}
                           />

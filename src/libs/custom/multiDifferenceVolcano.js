@@ -9,11 +9,14 @@ const multiDifferenceVolcano = (options = {}) => {
     scatter_up_color = '#f44336',
     scatter_down_color = '#2196f3',
 
+    scatter_type = 'manual', // 手动选择-manual，根据pvalue(-log10pvalue)
+    scatter_minradius = 1,
+    scatter_maxradius = 11,
+
     scatter_symbol = 'circle',
     scatter_size = 5,
     scatter_opacity = 1,
 
-    bar_enabled = true,
     bar_color = '#ddd',
     bar_opacity = 0.4,
     bar_space = 10,
@@ -62,6 +65,15 @@ const multiDifferenceVolcano = (options = {}) => {
     legend_scatter_text_font = 'Arial',
     legend_scatter_text_color = '#000',
 
+    legend_pvalue_color = '#999',
+    legend_pvalue_title = '-log10pvalue',
+    legend_pvalue_title_size = 14,
+    legend_pvalue_title_font = 'Arial',
+    legend_pvalue_title_color = '#000',
+    legend_pvalue_text_size = 12,
+    legend_pvalue_text_font = 'Arial',
+    legend_pvalue_text_color = '#000',
+
     legend_group_enabled = true,
     legend_group_text_size = 12,
     legend_group_text_font = 'Arial',
@@ -92,6 +104,10 @@ const multiDifferenceVolcano = (options = {}) => {
   // 散点图例位移差
   let legendScatterDx = 0;
   let legendScatterDy = 0;
+
+  // pvalue图例位移差
+  let legendPvalueDx = 0;
+  let legendPvalueDy = 0;
 
   // 分组图例位移差
   let legendGroupDx = 0;
@@ -127,7 +143,7 @@ const multiDifferenceVolcano = (options = {}) => {
     };
   }
 
-  // 获取标签样式
+  // 获取symbol样式
   function getSvgPathSymbolStyle({ type = 'circle', size = 10, times = 10 }) {
     const svg = d3
       .select('body')
@@ -228,6 +244,23 @@ const multiDifferenceVolcano = (options = {}) => {
     };
   }
 
+  // 获取散点半径
+  function getScatterR(pValue, minValue, maxValue, minRadius, maxRadius) {
+    const r =
+      maxValue || minValue
+        ? ((pValue + minRadius) / (maxValue + minValue)) *
+            (maxRadius - minRadius) +
+          minRadius
+        : 5;
+    return r;
+  }
+
+  // 获取symbol
+  function getSymblo(type, size) {
+    let symbol = d3.symbol().type(type).size(size);
+    return symbol();
+  }
+
   // 上下左右间距
   const topSpace = 20;
   const bottomSpace = 20;
@@ -281,13 +314,12 @@ const multiDifferenceVolcano = (options = {}) => {
   // const sequenceLabelStyleList = [];
   const groupLegendStyleList = [];
   data.forEach((item, i) => {
-    let arr = item.data.map((subItem) => subItem.y);
-    let min = Math.min(...arr);
-    let max = Math.max(...arr);
+    let min = d3.min(item.data, (d) => d.y);
+    let max = d3.max(item.data, (d) => d.y);
     let tmpMin = min >= 0 ? 0 : min + min * 0.1;
     let tmpMax = max <= 0 ? 0 : max + max * 0.1;
 
-    yData.push(...arr);
+    yData.push(...item.data);
     groupMaxMin.push({
       min: tmpMin,
       max: tmpMax,
@@ -318,8 +350,8 @@ const multiDifferenceVolcano = (options = {}) => {
   }).height;
 
   const noDiffValue = Math.log2(no_diff_value);
-  const yMin = Math.min(...yData);
-  const yMax = Math.max(...yData);
+  const yMin = d3.min(yData, (d) => d.y);
+  const yMax = d3.max(yData, (d) => d.y);
   const noDiffValueTimes = 1.2 * noDiffValue;
   const yMinTimes = 1.2 * yMin;
   const yMaxTimes = 1.2 * yMax;
@@ -337,7 +369,7 @@ const multiDifferenceVolcano = (options = {}) => {
     fontFamily: y_text_font,
   }).width;
   const legendLeftSpace = 20;
-  const scatterGroupLegendcenterSpace = 30;
+  const scatterPvalueGroupLegendSpace = 20;
 
   // 散点图例
   const scatterLegendLabelStyleList = [];
@@ -387,6 +419,71 @@ const multiDifferenceVolcano = (options = {}) => {
       scatterLegendList.length +
     scatterLegendCicleSpace;
 
+  // pValue图例
+  const pvalueTitleStyle = getSvgTextStyle({
+    text: legend_pvalue_title,
+    fontSize: legend_pvalue_title_size,
+    fontFamily: legend_pvalue_title_font,
+  });
+  const pvalueTitleSpace = 10;
+  const pvalueTitleW = pvalueTitleStyle.width;
+  const pvalueTitleH = pvalueTitleStyle.height;
+  const pvalueTitleTotalH = pvalueTitleH ? pvalueTitleH + pvalueTitleSpace : 0;
+
+  const pvalueLegendCircleSpace = 12;
+  const pvalueLegendCircleLabelSpace = 6;
+  const pvalueMin = d3.min(yData, (d) => d.size);
+  const pvalueMax = d3.max(yData, (d) => d.size);
+  const pvalueLegendTextStyleList = [];
+  const pvalueLegendCircleRList = [];
+  let pvalueLegendCircleTextH = 0;
+
+  const pvalueLegendList = [
+    ...new Set([
+      Math.floor(pvalueMin),
+      Math.floor((pvalueMin + pvalueMax) / 2),
+      Math.ceil(pvalueMax),
+    ]),
+  ];
+  pvalueLegendList.forEach((item) => {
+    const pvaluelegendR = getScatterR(
+      item,
+      pvalueMin,
+      pvalueMax,
+      scatter_minradius,
+      scatter_maxradius
+    );
+    const pvalueLegendSymbol = getSvgPathSymbolStyle({
+      type: 'circle',
+      size: pvaluelegendR,
+    });
+
+    pvalueLegendCircleRList.push(pvalueLegendSymbol.width / 2);
+    pvalueLegendCircleTextH +=
+      pvalueLegendSymbol.width + pvalueLegendCircleSpace;
+
+    const pvalueLegendTextStyle = getSvgTextStyle({
+      text: item,
+      fontSize: legend_pvalue_text_size,
+      fontFamily: legend_pvalue_text_font,
+    });
+    pvalueLegendTextStyleList.push(pvalueLegendTextStyle);
+  });
+
+  const pvalueLegendCircleR =
+    pvalueLegendCircleRList[pvalueLegendCircleRList.length - 1];
+  const pvalueLegendTextW = d3.max(pvalueLegendTextStyleList, (d) => d.width);
+  const pvalueLegendCircleTextW =
+    pvalueLegendCircleR * 2 + pvalueLegendCircleLabelSpace + pvalueLegendTextW;
+
+  const pvalueLegendW =
+    scatter_type === 'manual'
+      ? 0
+      : Math.max(pvalueTitleW, pvalueLegendCircleTextW);
+
+  const pvalueLegendH =
+    scatter_type === 'manual' ? 0 : pvalueTitleTotalH + pvalueLegendCircleTextH;
+
   // 分组图例
   const groupLegendCircleSpace = 10;
   const groupLegendCircleLabelSpace = 6;
@@ -412,7 +509,7 @@ const multiDifferenceVolcano = (options = {}) => {
 
   const chartH = height - topSpace - bottomSpace - titleTotalH - xTitleTotalH;
   const groupLegendTotalH =
-    chartH - scatterLegendH - scatterGroupLegendcenterSpace;
+    chartH - scatterLegendH - scatterPvalueGroupLegendSpace - pvalueLegendH;
 
   const groupLegendColumnW =
     sequenceCircleR * 2 +
@@ -431,8 +528,12 @@ const multiDifferenceVolcano = (options = {}) => {
     ? groupLegendColumnW * groupLegendColumnCount
     : 0;
 
-  const legendTotalW =
-    groupLegendTotalW > scatterLegendW ? groupLegendTotalW : scatterLegendW;
+  const legendTotalW = Math.max(
+    scatterLegendW,
+    pvalueLegendW,
+    groupLegendTotalW
+  );
+  // groupLegendTotalW > scatterLegendW ? groupLegendTotalW : scatterLegendW;
 
   const chartW =
     width -
@@ -587,11 +688,10 @@ const multiDifferenceVolcano = (options = {}) => {
         .attr('font-family', y_text_font);
     });
 
-  // 散点柱状阴影
+  // 散点柱状背景
   svg
     .append('g')
     .attr('class', 'scatter-svg-bar')
-    .style('display', bar_enabled ? 'inline' : 'none')
     .attr('transform', `translate(${leftSpace + yTitleTotalW + yAxisW}, 0)`)
     .selectAll('rect')
     .data(groupMaxMin)
@@ -710,11 +810,19 @@ const multiDifferenceVolcano = (options = {}) => {
         .append('path')
         .attr('fiil-opacity', scatter_opacity)
         .attr('d', (d, i) => {
-          let symbol = d3
-            .symbol()
-            .type(symbolTypes[scatter_symbol])
-            .size(scatter_size * symbolZoomTimes);
-          return symbol();
+          let size = 0;
+          if (scatter_type === 'manual') {
+            size = scatter_size;
+          } else {
+            size = getScatterR(
+              d.size,
+              pvalueMin,
+              pvalueMax,
+              scatter_minradius,
+              scatter_maxradius
+            );
+          }
+          return getSymblo(symbolTypes[scatter_symbol], size * symbolZoomTimes);
         })
         .attr('transform', (d, i) => {
           const x = d.x * barWidth;
@@ -856,6 +964,108 @@ const multiDifferenceVolcano = (options = {}) => {
         .attr('font-size', legend_scatter_text_size + 'px');
     });
 
+  // pvalue图例
+  svg
+    .append('g')
+    .style('cursor', 'move')
+    .attr('class', 'scatter-svg-pvalue-legend')
+    .style('display', scatter_type === 'manual' ? 'none' : 'inline')
+    .attr('transform', () => {
+      const x = width - rightSpace - legendTotalW;
+      const y =
+        topSpace + titleTotalH + scatterLegendH + scatterPvalueGroupLegendSpace;
+      return `translate(${x}, ${y})`;
+    })
+    .attr('x', width - rightSpace - legendTotalW)
+    .attr(
+      'y',
+      topSpace + titleTotalH + scatterLegendH + scatterPvalueGroupLegendSpace
+    )
+    .call(
+      d3
+        .drag()
+        .on('start', function () {
+          const preX = Number(d3.select(this).attr('x'));
+          const preY = Number(d3.select(this).attr('y'));
+          const x = d3.event.x;
+          const y = d3.event.y;
+          legendPvalueDx = x - preX;
+          legendPvalueDy = y - preY;
+        })
+        .on('drag', function () {
+          const x = d3.event.x - legendPvalueDx;
+          const y = d3.event.y - legendPvalueDy;
+          d3.select(this)
+            .attr('x', x)
+            .attr('y', y)
+            .attr('transform', `translate(${x}, ${y})`);
+        })
+    )
+    .call((g) => {
+      // 标题
+      g.append('g')
+        .append('text')
+        .text(legend_pvalue_title)
+        .attr('class', 'svg-pvalue-legend-title')
+        .attr('fill', legend_pvalue_title_color)
+        .attr('font-family', legend_pvalue_title_font)
+        .attr('font_size', legend_pvalue_title_size + 'px');
+
+      // 圆圈
+      g.selectAll('circle')
+        .data(pvalueLegendCircleRList)
+        .enter()
+        .append('circle')
+        .attr('fill', legend_pvalue_color)
+        .attr('class', 'svg-pvalue-legend-circle')
+        .attr('r', (d) => d)
+        .attr('transform', (d, i) => {
+          let x = pvalueLegendCircleRList[pvalueLegendCircleRList.length - 1];
+          let rSum = 0;
+          let arr = pvalueLegendCircleRList.slice(0, i + 1);
+          arr.forEach((item, j) => {
+            rSum += j === arr.length - 1 ? item : item * 2;
+          });
+          let y =
+            pvalueTitleH / 2 +
+            pvalueTitleSpace +
+            pvalueLegendCircleSpace * i +
+            rSum;
+          return `translate(${x}, ${y})`;
+        });
+
+      // 标签
+      g.selectAll('.svg-pvalue-legend-text')
+        .data(pvalueLegendList)
+        .enter()
+        .append('text')
+        .text((d) => d)
+        .attr('class', 'svg-pvalue-legend-text')
+        .attr('dominant-baseline', 'central')
+        .attr('fill', legend_pvalue_text_color)
+        .attr('font-family', legend_pvalue_text_font)
+        .attr('font-size', legend_pvalue_text_size + 'px')
+        .attr(
+          'x',
+          (d) =>
+            pvalueLegendCircleRList[pvalueLegendCircleRList.length - 1] * 2 +
+            pvalueLegendCircleLabelSpace
+        )
+        .attr('y', (d, i) => {
+          let rSum = 0;
+          let arr = pvalueLegendCircleRList.slice(0, i + 1);
+          arr.forEach((item, j) => {
+            rSum += j === arr.length - 1 ? item : item * 2;
+          });
+          let y =
+            pvalueTitleH / 2 +
+            pvalueTitleSpace +
+            pvalueLegendCircleSpace * i +
+            rSum;
+          return y;
+        });
+    });
+
   // 分组图例
   svg
     .append('g')
@@ -865,13 +1075,21 @@ const multiDifferenceVolcano = (options = {}) => {
     .attr('transform', () => {
       const x = width - rightSpace - legendTotalW;
       const y =
-        topSpace + titleTotalH + scatterLegendH + scatterGroupLegendcenterSpace;
+        topSpace +
+        titleTotalH +
+        scatterLegendH +
+        scatterPvalueGroupLegendSpace +
+        pvalueLegendH;
       return `translate(${x}, ${y})`;
     })
     .attr('x', width - rightSpace - legendTotalW)
     .attr(
       'y',
-      topSpace + titleTotalH + scatterLegendH + scatterGroupLegendcenterSpace
+      topSpace +
+        titleTotalH +
+        scatterLegendH +
+        scatterPvalueGroupLegendSpace +
+        pvalueLegendH
     )
     .call(
       d3
@@ -913,7 +1131,8 @@ const multiDifferenceVolcano = (options = {}) => {
             sequenceCircleR + groupLegendRowH * (i % groupLegendRowCount);
           return y;
         })
-        .attr('fill', (d, i) => compare_colors[i % compare_colors.length]);
+        .attr('fill', (d, i) => compare_colors[i % compare_colors.length])
+        .attr('stroke', (d, i) => compare_colors[i % compare_colors.length]);
 
       // // 序号
       // g.selectAll('.svg-group-legend-sequence')
