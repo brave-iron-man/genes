@@ -256,7 +256,7 @@ const multiDifferenceVolcano = (options = {}) => {
   }
 
   // 获取symbol
-  function getSymblo(type, size) {
+  function getSymbol(type, size) {
     let symbol = d3.symbol().type(type).size(size);
     return symbol();
   }
@@ -435,6 +435,7 @@ const multiDifferenceVolcano = (options = {}) => {
   const pvalueMin = d3.min(yData, (d) => d.size);
   const pvalueMax = d3.max(yData, (d) => d.size);
   const pvalueLegendTextStyleList = [];
+  const pvalueLegendCircleSymbolRList = [];
   const pvalueLegendCircleRList = [];
   let pvalueLegendCircleTextH = 0;
 
@@ -453,12 +454,13 @@ const multiDifferenceVolcano = (options = {}) => {
       scatter_minradius,
       scatter_maxradius
     );
+    pvalueLegendCircleRList.push(pvaluelegendR);
     const pvalueLegendSymbol = getSvgPathSymbolStyle({
-      type: 'circle',
+      type: scatter_symbol,
       size: pvaluelegendR,
     });
 
-    pvalueLegendCircleRList.push(pvalueLegendSymbol.width / 2);
+    pvalueLegendCircleSymbolRList.push(pvalueLegendSymbol.width / 2);
     pvalueLegendCircleTextH +=
       pvalueLegendSymbol.width + pvalueLegendCircleSpace;
 
@@ -471,7 +473,7 @@ const multiDifferenceVolcano = (options = {}) => {
   });
 
   const pvalueLegendCircleR =
-    pvalueLegendCircleRList[pvalueLegendCircleRList.length - 1];
+    pvalueLegendCircleSymbolRList[pvalueLegendCircleSymbolRList.length - 1];
   const pvalueLegendTextW = d3.max(pvalueLegendTextStyleList, (d) => d.width);
   const pvalueLegendCircleTextW =
     pvalueLegendCircleR * 2 + pvalueLegendCircleLabelSpace + pvalueLegendTextW;
@@ -822,7 +824,7 @@ const multiDifferenceVolcano = (options = {}) => {
               scatter_maxradius
             );
           }
-          return getSymblo(symbolTypes[scatter_symbol], size * symbolZoomTimes);
+          return getSymbol(symbolTypes[scatter_symbol], size * symbolZoomTimes);
         })
         .attr('transform', (d, i) => {
           const x = d.x * barWidth;
@@ -1012,17 +1014,19 @@ const multiDifferenceVolcano = (options = {}) => {
         .attr('font_size', legend_pvalue_title_size + 'px');
 
       // 圆圈
-      g.selectAll('circle')
+      g.selectAll('path')
         .data(pvalueLegendCircleRList)
         .enter()
-        .append('circle')
+        .append('path')
         .attr('fill', legend_pvalue_color)
-        .attr('class', 'svg-pvalue-legend-circle')
-        .attr('r', (d) => d)
+        .attr('class', 'svg-pvalue-legend-symbol')
+        .attr('d', (d) => {
+          return getSymbol(symbolTypes[scatter_symbol], d * symbolZoomTimes);
+        })
         .attr('transform', (d, i) => {
-          let x = pvalueLegendCircleRList[pvalueLegendCircleRList.length - 1];
+          let x = pvalueLegendCircleR;
           let rSum = 0;
-          let arr = pvalueLegendCircleRList.slice(0, i + 1);
+          let arr = pvalueLegendCircleSymbolRList.slice(0, i + 1);
           arr.forEach((item, j) => {
             rSum += j === arr.length - 1 ? item : item * 2;
           });
@@ -1047,13 +1051,11 @@ const multiDifferenceVolcano = (options = {}) => {
         .attr('font-size', legend_pvalue_text_size + 'px')
         .attr(
           'x',
-          (d) =>
-            pvalueLegendCircleRList[pvalueLegendCircleRList.length - 1] * 2 +
-            pvalueLegendCircleLabelSpace
+          (d) => pvalueLegendCircleR * 2 + pvalueLegendCircleLabelSpace
         )
         .attr('y', (d, i) => {
           let rSum = 0;
-          let arr = pvalueLegendCircleRList.slice(0, i + 1);
+          let arr = pvalueLegendCircleSymbolRList.slice(0, i + 1);
           arr.forEach((item, j) => {
             rSum += j === arr.length - 1 ? item : item * 2;
           });
