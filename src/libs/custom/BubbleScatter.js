@@ -109,7 +109,7 @@ const BubbleScatter = (options = {}) => {
   function getScatterR(d, minValue, maxValue, minRadius, maxRadius) {
     const r =
       maxValue || minValue
-        ? ((d.label - minRadius) / (maxValue + minValue)) *
+        ? ((d.label + minRadius) / (maxValue + minValue)) *
             (maxRadius - minRadius) +
           minRadius
         : 5;
