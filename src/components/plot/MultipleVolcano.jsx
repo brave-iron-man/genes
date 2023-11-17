@@ -1041,6 +1041,7 @@ export default class MultipleVolcano extends Component {
                     }}
                     labelNameStyle={{
                       marginRight: 12,
+                      marginLeft: -5,
                     }}
                     nodeSizeStyle={{
                       display:
@@ -1077,6 +1078,7 @@ export default class MultipleVolcano extends Component {
                     }}
                     labelNameStyle={{
                       marginRight: 12,
+                      marginLeft: -5,
                     }}
                     nodeSizeStyle={{
                       display:
