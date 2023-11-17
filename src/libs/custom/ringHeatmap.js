@@ -276,12 +276,12 @@ const ringHeatmap = (options = {}) => {
   const columnLen = rowData.length;
 
   // 标题位移差
-  let mainTitleDX = 0;
+  let mainTitleDx = 0;
   let mainTitleDy = 0;
 
   // 图例位移差
-  let legendDX = 0;
-  let legendDY = 0;
+  let legendDx = 0;
+  let legendDy = 0;
 
   // 中心点
   const centerX = radiusW / 2 + leftSpace + columnTotalW;
@@ -376,12 +376,12 @@ const ringHeatmap = (options = {}) => {
           const preY = Number(d3.select(this).attr('y'));
           const x = d3.event.x;
           const y = d3.event.y;
-          mainTitleDX = x - preX;
+          mainTitleDx = x - preX;
           mainTitleDy = y - preY;
         })
         .on('drag', function () {
           d3.select(this)
-            .attr('x', d3.event.x - mainTitleDX)
+            .attr('x', d3.event.x - mainTitleDx)
             .attr('y', d3.event.y - mainTitleDy);
         })
     );
@@ -590,12 +590,12 @@ const ringHeatmap = (options = {}) => {
             const preY = Number(d3.select(this).attr('y'));
             const x = d3.event.x;
             const y = d3.event.y;
-            legendDX = x - preX;
-            legendDY = y - preY;
+            legendDx = x - preX;
+            legendDy = y - preY;
           })
           .on('drag', function () {
-            const x = d3.event.x - legendDX;
-            const y = d3.event.y - legendDY;
+            const x = d3.event.x - legendDx;
+            const y = d3.event.y - legendDy;
             d3.select(this)
               .attr('x', x)
               .attr('y', y)
