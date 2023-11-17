@@ -141,9 +141,9 @@ export default class InterAbundBubble extends Component {
 
     YclassArr: ["class", "order", "family", "genus", "species", "otu"],
     taxonomy_clade: "phylum",
-    taxonomy: "otu",
+    taxonomy: "family",
     abund_top: 10,
-    show_others: false,
+    show_others: true,
     calculation: "sample",
     checkedArr: [
       {
