@@ -421,6 +421,7 @@ export default class MultipleVolcano extends Component {
     })
       .then(({ data }) => {
         if (data.code === 2000) {
+          // TODO：因数据过大暂停保存本地 后期考虑使用IndexDB
           // setSessionStorage('MultipleVolcano', this.state);
         } else {
           message.error(data.message);

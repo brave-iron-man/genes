@@ -8,6 +8,8 @@ import {
   Tooltip,
   Dropdown,
   Menu,
+  Select,
+  Input,
 } from 'antd';
 import * as d3 from 'd3';
 import $ from 'jquery';
@@ -1408,6 +1410,16 @@ class PCA extends Component {
       .attr('points', (d, i) => {
         return this.ellipseTrans(d.line[axisType].ellipse).join(' ');
       })
+      .attr('class', (d, i) => {
+        return `polygon-pca${i} polygon-pca`;
+      })
+      .attr('fill', (d, i) => {
+        return category_color[i % valueArr[chartSet.color_name].length].color;
+      })
+      .attr('fill-opacity', chartSet.opacity)
+      .attr('stroke', (d, i) => {
+        return category_color[i % valueArr[chartSet.color_name].length].color;
+      })
       .style('stroke-dasharray', chartSet.lineShape);
     eEnter
       .append('polygon')
@@ -1476,7 +1488,15 @@ class PCA extends Component {
       .transition()
       .duration(300)
       .ease(d3.easeLinear)
-      .attr('visibility', 'visible')
+      .attr('visibility', checkedArr[1].checked ? 'visible' : 'hidden')
+      .attr('class', (d, i) => {
+        return `subline-pca${groupIndex[d.group]} subline-pca`;
+      })
+      .attr('stroke', (d, i) => {
+        return category_color[
+          groupIndex[d.group] % valueArr[chartSet.color_name].length
+        ].color;
+      })
       .attr('x1', (d, i) => {
         return this.xScale(d.center[startIndex]) + padding.left;
       })
@@ -1586,6 +1606,16 @@ class PCA extends Component {
       .attr('points', (d, i) => {
         return this.ellipseTrans(d.line[axisType].hull).join(' ');
       })
+      .attr('class', (d, i) => {
+        return `subhull-pca${i} subhull-pca`;
+      })
+      .attr('fill', (d, i) => {
+        return category_color[i % valueArr[chartSet.color_name].length].color;
+      })
+      .attr('fill-opacity', chartSet.opacity)
+      .attr('stroke', (d, i) => {
+        return category_color[i % valueArr[chartSet.color_name].length].color;
+      })
       .style('stroke-dasharray', chartSet.lineShape);
     hEnter
       .append('polygon')
@@ -1646,15 +1676,23 @@ class PCA extends Component {
       .text((d, i) => d.group)
       .attr('font-size', '12px');
     // .attr("dominant-baseline", "middle");
-    update.select('path').attr(
-      'd',
-      d3
-        .symbol()
-        .type((d, i) => {
-          return symbolObj[d.group];
-        })
-        .size(90)
-    );
+    update
+      .select('path')
+      .attr(
+        'd',
+        d3
+          .symbol()
+          .type((d, i) => {
+            return symbolObj[d.group];
+          })
+          .size(90)
+      )
+      .attr('class', (d, i) => {
+        return `icon-pca${i} icon-pca`;
+      })
+      .attr('fill', (d, i) => {
+        return category_color[i % valueArr[chartSet.color_name].length].color;
+      });
 
     let enterBox = enter
       .append('g')
@@ -3342,6 +3380,9 @@ class PCA extends Component {
     let index = topArr.findIndex((item, i) => item.name === topValue);
     topArr[index].input = e.target.value;
     nameObj[topValue].len = e.target.value;
+    for (let key in nameObj) {
+      nameObj[key].checked = true;
+    }
     this.setState(
       {
         topArr,
@@ -3778,7 +3819,50 @@ class PCA extends Component {
                               checkedChange={this.checkedChange}
                               checkedGroupStyle={{ marginBottom: 30 }}
                             />
-                            <ShowGroupName
+                            <div
+                              style={{
+                                display: 'flex',
+                                marginLeft: 30,
+                                marginBottom: 20,
+                              }}
+                            >
+                              <span style={{ marginRight: 13 }}>显示名称</span>
+                              <Select
+                                value={topValue}
+                                onChange={this.topChange}
+                                style={{ width: 242 }}
+                              >
+                                {topArr.map((item, index) => (
+                                  <Select.Option
+                                    value={
+                                      typeof item === 'object'
+                                        ? item.value
+                                        : item
+                                    }
+                                    key={
+                                      typeof item === 'object'
+                                        ? item.value
+                                        : item
+                                    }
+                                  >
+                                    {typeof item === 'object'
+                                      ? item.name
+                                      : item}
+                                  </Select.Option>
+                                ))}
+                              </Select>
+                            </div>
+                            <Input
+                              value={bottomValue}
+                              placeholder={placeholder}
+                              onChange={this.bottomChange}
+                              style={{
+                                width: 242,
+                                marginBottom: 30,
+                                marginLeft: 99,
+                              }}
+                            />
+                            {/* <ShowGroupName
                               groupNameContainer={{ marginBottom: 30 }}
                               labelName="显示名称"
                               topArr={topArr}
@@ -3787,7 +3871,7 @@ class PCA extends Component {
                               placeholder={placeholder}
                               topChange={this.topChange}
                               bottomChange={this.bottomChange}
-                            />
+                            /> */}
 
                             <span
                               className="form-label"
