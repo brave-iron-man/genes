@@ -1953,8 +1953,8 @@ export default class VFDB extends Component {
     let arr = groupcheckedArr.filter((item, index) => item.checked === true);
     arr.forEach((item, i) => {
       groupIndex[item.name] = i;
-      selectLeftArr.filter;
     });
+
     selectLeftArr.forEach((item, i) => {
       let index = arr.findIndex((subItem) => subItem.name === item.name);
       let classIndex = index === -1 ? i + selectLeftArr.length : index;
