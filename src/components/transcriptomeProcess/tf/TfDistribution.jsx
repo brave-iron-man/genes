@@ -175,32 +175,36 @@ class TfDistribution extends Component {
       project_id: this.project_id
     }).then(({ data }) => {
       if (data.code === 2000) {
-        let table = dataReorganization(data.res.TF_table.show_data || []);
-        let downloadOptions = [
-          {
-            down_txt: "下载全部数据（.xls）",
-            down_format: "all.TF.xls",
-            down_url: data.res.TF_table.down_link
-          }
-        ];
-        this.setState(
-          {
-            barData: data.res.json_file.plot_data,
-            downloadOptions,
-            columns: table.columns,
-            originalData: table.data,
-            dataSource: table.data,
-            columns_backend: table.columns,
-            plainOptions: table.plainOptions,
-            reSet: true
-          },
-          () => {
-            this.setState({
-              reSet: false
-            });
-            this.highchartsBarFn();
-          }
-        );
+        if (data.res.json_file.messages !== undefined) {
+          message.warning(data.res.json_file.messages);
+        } else {
+          let table = dataReorganization(data.res.TF_table.show_data || []);
+          let downloadOptions = [
+            {
+              down_txt: "下载全部数据（.xls）",
+              down_format: "all.TF.xls",
+              down_url: data.res.TF_table.down_link
+            }
+          ];
+          this.setState(
+            {
+              barData: data.res.json_file.plot_data,
+              downloadOptions,
+              columns: table.columns,
+              originalData: table.data,
+              dataSource: table.data,
+              columns_backend: table.columns,
+              plainOptions: table.plainOptions,
+              reSet: true
+            },
+            () => {
+              this.setState({
+                reSet: false
+              });
+              this.highchartsBarFn();
+            }
+          );
+        }
       } else {
         message.error(data.message);
       }
