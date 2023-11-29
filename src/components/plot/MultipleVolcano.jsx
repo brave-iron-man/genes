@@ -421,7 +421,8 @@ export default class MultipleVolcano extends Component {
     })
       .then(({ data }) => {
         if (data.code === 2000) {
-          setSessionStorage('MultipleVolcano', this.state);
+          // TODO：因数据过大暂停保存本地 后期考虑使用IndexDB
+          // setSessionStorage('MultipleVolcano', this.state);
         } else {
           message.error(data.message);
         }
@@ -590,7 +591,7 @@ export default class MultipleVolcano extends Component {
 
     this.setState(state, () => {
       if (!this.state.project_id) {
-        setSessionStorage('MultipleVolcano', this.state);
+        // setSessionStorage('MultipleVolcano', this.state);
       }
       if (!(type === 'delete' && !value)) {
         this.getResultFn(this.state.project_id);

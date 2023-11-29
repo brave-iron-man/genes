@@ -557,6 +557,16 @@ export default class VFDB extends Component {
       .attr('points', (d, i) => {
         return this.ellipseTrans(d.line[axisType].ellipse).join(' ');
       })
+      .attr('class', (d, i) => {
+        return `polygon-pca${i} polygon-pca`;
+      })
+      .attr('fill', (d, i) => {
+        return valueArr[chartColor][i % valueArr[chartColor].length];
+      })
+      .attr('fill-opacity', opacity)
+      .attr('stroke', (d, i) => {
+        return valueArr[chartColor][i % valueArr[chartColor].length];
+      })
       .style('stroke-dasharray', lineShape);
     eEnter
       .append('polygon')
@@ -625,7 +635,15 @@ export default class VFDB extends Component {
       .transition()
       .duration(300)
       .ease(d3.easeLinear)
-      .attr('visibility', 'visible')
+      .attr('visibility', checkedArr[1].checked ? 'visible' : 'hidden')
+      .attr('class', (d, i) => {
+        return `subline-pca${groupIndex[d.group]} subline-pca`;
+      })
+      .attr('stroke', (d, i) => {
+        return valueArr[chartColor][
+          groupIndex[d.group] % valueArr[chartColor].length
+        ];
+      })
       .attr('x1', (d, i) => {
         return this.xScale(d.center[startIndex]) + padding.left;
       })
@@ -638,6 +656,7 @@ export default class VFDB extends Component {
       .attr('y2', (d) => {
         return this.yScale(Number(d.data[endIndex + 1])) + padding.top;
       });
+
     lEnterChild
       .append('line')
       .transition()
@@ -736,6 +755,16 @@ export default class VFDB extends Component {
       .attr('points', (d, i) => {
         return this.ellipseTrans(d.line[axisType].hull).join(' ');
       })
+      .attr('class', (d, i) => {
+        return `subhull-pca${i} subhull-pca`;
+      })
+      .attr('fill', (d, i) => {
+        return valueArr[chartColor][i % valueArr[chartColor].length];
+      })
+      .attr('fill-opacity', opacity)
+      .attr('stroke', (d, i) => {
+        return valueArr[chartColor][i % valueArr[chartColor].length];
+      })
       .style('stroke-dasharray', lineShape);
     hEnter
       .append('polygon')
@@ -795,15 +824,23 @@ export default class VFDB extends Component {
       .text((d, i) => d.group)
       .attr('font-size', '12px');
     // .attr("dominant-baseline", "middle");
-    update.select('path').attr(
-      'd',
-      d3
-        .symbol()
-        .type((d, i) => {
-          return symbolIcon[symbolObj[d.group]];
-        })
-        .size(90)
-    );
+    update
+      .select('path')
+      .attr(
+        'd',
+        d3
+          .symbol()
+          .type((d, i) => {
+            return symbolIcon[symbolObj[d.group]];
+          })
+          .size(90)
+      )
+      .attr('class', (d, i) => {
+        return `icon-pca${i} icon-pca`;
+      })
+      .attr('fill', (d, i) => {
+        return valueArr[chartColor][i % valueArr[chartColor].length];
+      });
 
     let enterBox = enter
       .append('g')
@@ -1953,8 +1990,8 @@ export default class VFDB extends Component {
     let arr = groupcheckedArr.filter((item, index) => item.checked === true);
     arr.forEach((item, i) => {
       groupIndex[item.name] = i;
-      selectLeftArr.filter;
     });
+
     selectLeftArr.forEach((item, i) => {
       let index = arr.findIndex((subItem) => subItem.name === item.name);
       let classIndex = index === -1 ? i + selectLeftArr.length : index;
@@ -2019,6 +2056,9 @@ export default class VFDB extends Component {
     let index = topArr.findIndex((item, i) => item.name === topValue);
     topArr[index].input = e.target.value;
     nameObj[topValue].len = e.target.value;
+    for (let key in nameObj) {
+      nameObj[key].checked = true;
+    }
     this.setState(
       {
         topArr,
