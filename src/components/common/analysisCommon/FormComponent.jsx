@@ -1679,18 +1679,33 @@ class InputAnalysisComponent extends Component {
   };
 
   render() {
-    const { inputValue, labelName, placeholder, isDisabled } = this.props;
+    const {
+      inputValue,
+      labelName,
+      placeholder,
+      isDisabled,
+      boxStyle,
+      labelStyle,
+      inputStyle,
+      inputAnalysisBlur,
+    } = this.props;
 
     return (
-      <div className="element-detail">
-        <span className="form-content-label">{labelName}</span>
+      <div className="element-detail" style={boxStyle}>
+        <span className="form-content-label" style={labelStyle}>
+          {labelName}
+        </span>
         <Input
           type="text"
-          onChange={this.onChange}
           value={inputValue}
+          onChange={this.onChange}
+          onBlur={(e) => {
+            inputAnalysisBlur && inputAnalysisBlur(e.target.valuie);
+          }}
           placeholder={placeholder ? placeholder : ''}
           disabled={isDisabled ? true : false}
           className="input-analysis"
+          style={inputStyle}
         />
       </div>
     );
