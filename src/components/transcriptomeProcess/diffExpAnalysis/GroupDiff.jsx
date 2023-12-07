@@ -2718,15 +2718,8 @@ class GroupDiff extends Component {
 
   // 绘图导出或打印文件
   exportFile = (type) => {
-    const {
-      width,
-      height,
-      barCircle,
-      venn_data,
-      flower_data,
-      chartSet,
-      plot_mode,
-    } = this.state;
+    const { barCircle, venn_data, flower_data, chartSet, plot_mode } =
+      this.state;
     if (
       (plot_mode === 'venn' && !venn_data.length) ||
       (plot_mode === 'flower' && !flower_data.length) ||
@@ -2745,6 +2738,8 @@ class GroupDiff extends Component {
       let svg = document.querySelector(
         `#${plot_mode === 'flower' ? 'svg' : 'svg-express'}`
       );
+      let width = svg.clientWidth;
+      let height = svg.clientHeight;
       let xml = new XMLSerializer().serializeToString(svg);
       handleFetchPostJson('transformer/svg', {
         source: xml,
