@@ -167,7 +167,7 @@ export default class ToggleableChordDiagram extends Component {
     width: 100,
     height: 100,
     chartColor: 'material',
-    outerRadius: 250,
+    outerRadius: 260,
     innerRadius: 90,
     linkOpacity: 80,
     chartType: [
@@ -373,7 +373,7 @@ export default class ToggleableChordDiagram extends Component {
     if (value) return;
     this.setState(
       {
-        [name]: defaultValue[key],
+        [key]: defaultValue[key],
       },
       () => {
         this.updateFn();
