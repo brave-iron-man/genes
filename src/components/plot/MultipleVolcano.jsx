@@ -661,7 +661,7 @@ export default class MultipleVolcano extends Component {
   // 输入框失焦-分析参数
   dataBlurChange = (value, key) => {
     if (key === 'FC') {
-      if (value >= 2) return;
+      if (value >= 1) return;
     } else if (key === 'sigLevel') {
       if (Number(value)) return;
     }
