@@ -373,7 +373,7 @@ export default class ToggleableChordDiagram extends Component {
     if (value) return;
     this.setState(
       {
-        [name]: defaultValue[key],
+        [key]: defaultValue[key],
       },
       () => {
         this.updateFn();
