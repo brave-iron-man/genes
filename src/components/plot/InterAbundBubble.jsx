@@ -136,7 +136,7 @@ export default class InterAbundBubble extends Component {
     project_id: "",
     submitState: 0,
     plot_file_path: "",
-    plot_file_path2: "",
+    plot_file_path1: "",
     activeKey: [],
 
     YclassArr: ["class", "order", "family", "genus", "species", "otu"],
@@ -156,26 +156,25 @@ export default class InterAbundBubble extends Component {
       }
     ],
 
+    // 图表设置
     chartParam: {
       width: 100,
       height: 100,
       color_name: "NPG",
       isDisperse: false,
-      // grid_enabled: false,
-      // border_enabled: false,
       maxRadius: 10,
       minRadius: 1,
       topPadding: 0.2,
       leftPadding: 0.2
     },
-
+    // 主表图设置
     themeParam: {
       main_title: "",
       main_title_color: "#333333",
       main_title_size: "12",
       main_title_font: "Arial"
     },
-
+    // X轴设置
     xaxisParam: {
       x_title: "",
       x_title_font: "Arial",
@@ -186,7 +185,7 @@ export default class InterAbundBubble extends Component {
       x_title_color: "#333333",
       x_text_color: "#000000"
     },
-
+    // Y轴设置
     yaxisParam: {
       y_title: "",
       y_title_font: "Arial",
@@ -198,7 +197,7 @@ export default class InterAbundBubble extends Component {
       y_text_rotate: 0,
       y_text_style: "normal"
     },
-
+    // 图例设置
     legendSet: {
       legend_title: "Taxonomic clade",
       legend_title_font: "Arial",
@@ -265,7 +264,7 @@ export default class InterAbundBubble extends Component {
             dataSource2: tableObj2.data,
             ...this.speciesFactor(data.plot_data.plots),
             plot_file_path: data.data_file.data_path,
-            plot_file_path2: data.group_file.data_path
+            plot_file_path1: data.group_file.data_path
           };
 
           obj.submitState = 0;
@@ -288,7 +287,7 @@ export default class InterAbundBubble extends Component {
     const {
       loading,
       plot_file_path,
-      plot_file_path2,
+      plot_file_path1,
       taxonomy_clade,
       taxonomy,
       abund_top,
@@ -300,7 +299,7 @@ export default class InterAbundBubble extends Component {
     } else if (!plot_file_path) {
       message.warning("请上传数据文件！");
       return;
-    } else if (!plot_file_path2) {
+    } else if (!plot_file_path1) {
       message.warning("请上传分组文件！");
       return;
     }
@@ -316,7 +315,7 @@ export default class InterAbundBubble extends Component {
     });
     handleFetchPostJson(cloudApi.InterAbundBubble, {
       data_file: plot_file_path,
-      group_file: plot_file_path2,
+      group_file: plot_file_path1,
       plot_param: {
         taxonomy_clade,
         taxonomy,
@@ -432,7 +431,7 @@ export default class InterAbundBubble extends Component {
               dataSource2: tableObj2.data,
               plots: data.plot_data.plots,
               plot_file_path: data.data_file.data_path,
-              plot_file_path2: data.group_file.data_path
+              plot_file_path1: data.group_file.data_path
             },
             () => {
               this.storageSetItem();
@@ -864,7 +863,7 @@ export default class InterAbundBubble extends Component {
       tab,
       loading,
       plot_file_path,
-      plot_file_path2,
+      plot_file_path1,
       plotImg,
       submitState,
       updateState,
@@ -897,7 +896,7 @@ export default class InterAbundBubble extends Component {
       columns,
       columns2,
       plot_file_path,
-      plot_file_path2,
+      plot_file_path1,
       activeKey,
       chartParam,
       themeParam,
@@ -978,7 +977,7 @@ export default class InterAbundBubble extends Component {
               columns={columns}
               columns2={columns2}
               plot_file_path={plot_file_path}
-              plot_file_path2={plot_file_path2}
+              plot_file_path2={plot_file_path1}
             >
               <div
                 style={{
