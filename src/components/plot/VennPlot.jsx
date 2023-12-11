@@ -39,6 +39,10 @@ const downloadArr = [
   {
     type: "svg",
     txt: "下载 SVG 图片"
+  },
+  {
+    type: "pdf",
+    txt: "下载 PDF 图片"
   }
 ];
 // 图表设置数组
@@ -648,15 +652,30 @@ export default class Venn extends Component {
   });
 
   downloadButton = type => {
-    if (!this.state.series.length) {
-      message.warning("暂无数据！");
-      return;
-    }
-    if (type === "png") {
-      $("#example-format-png").click();
-    } else {
-      $("#example-format-svg").click();
-    }
+    const svg = document.querySelector("#example-canvasEllipse svg");
+    const html = document.querySelector("#example-frame");
+    svg.removeAttribute("style");
+    svg.removeAttribute("viewBox");
+    const xml = new XMLSerializer().serializeToString(svg);
+    handleFetchPostJson("transformer/svg", {
+      legend: new XMLSerializer().serializeToString(html),
+      source: xml,
+      prefix: "venn",
+      type: type,
+      size: [svg.clientWidth, svg.clientHeight]
+    }).then(res => {
+      window.location.href = res.data.file_url;
+    });
+
+    // if (!this.state.series.length) {
+    //   message.warning("暂无数据！");
+    //   return;
+    // }
+    // if (type === "png") {
+    //   $("#example-format-png").click();
+    // } else {
+    //   $("#example-format-svg").click();
+    // }
   };
 
   callBackFile = (obj, type, originData) => {
