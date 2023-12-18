@@ -441,21 +441,6 @@ class GroupDiff extends Component {
       );
       this.statsRlist();
     });
-
-    let winWidth = window.screen.width;
-    let centerWidth = winWidth - 790;
-    this.setState(
-      {
-        width:
-          this.container.clientWidth > centerWidth
-            ? centerWidth
-            : this.container.clientWidth,
-        height: this.container.clientHeight - 20,
-      },
-      () => {
-        this.drawFlower();
-      }
-    );
   }
   componentWillUnmount() {
     $(window).unbind('resize', this.resizeFn);
@@ -818,6 +803,8 @@ class GroupDiff extends Component {
     let width = box.offsetWidth;
     let height = box.offsetHeight;
     let radius = Math.min(width, height);
+    let centerX = width / 2;
+    let centerY = height / 2 + +20;
     let svg = d3
       .select('#flower-container')
       .append('svg')
@@ -834,14 +821,12 @@ class GroupDiff extends Component {
     let g = svg
       .append('g')
       .attr('class', 'g-flower')
-      .attr('transform', `translate(${width / 2}, ${height / 2 + 20})`);
-
-    this.flowerUpdate();
+      .attr('transform', `translate(${centerX}, ${centerY})`);
 
     svg
       .append('g')
       .attr('class', 'circle')
-      .attr('transform', `translate(${width / 2}, ${height / 2 + 20})`)
+      .attr('transform', `translate(${centerX}, ${centerY})`)
       .append('circle')
       .transition()
       .duration(1000)
@@ -873,6 +858,7 @@ class GroupDiff extends Component {
       .attr('dominant-baseline', 'middle')
       .attr('dy', 3);
 
+    this.flowerUpdate();
     this.mouseFn();
   };
 
@@ -884,10 +870,12 @@ class GroupDiff extends Component {
     let width = box.offsetWidth;
     let height = box.offsetHeight;
     let radius = Math.min(width, height);
+    let centerX = width / 2;
+    let centerY = height / 2 + +20;
 
     d3.select('.g-flower').attr(
       'transform',
-      `translate(${width / 2}, ${height / 2 + 20})`
+      `translate(${centerX}, ${centerY})`
     );
 
     d3.select('.t-title-flower text')
@@ -1110,10 +1098,8 @@ class GroupDiff extends Component {
 
     exit.remove();
 
-    d3.select('.circle').attr(
-      'transform',
-      `translate(${width / 2}, ${height / 2 + 20})`
-    );
+    d3.select('.circle').attr('transform', `translate(${centerX}, ${centerY})`);
+
     d3.select('.circle circle')
       .transition()
       .duration(1000)
