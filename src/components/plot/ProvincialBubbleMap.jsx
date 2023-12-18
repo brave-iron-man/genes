@@ -1902,7 +1902,7 @@ export default class ProvincialBubbleMap extends Component {
                     }}
                   />
                   <ChartColorsComponent
-                    labelName="汽包颜色"
+                    labelName="气泡颜色"
                     customColor={true}
                     selectValue={
                       bubble_pattern === "multi"
@@ -2237,7 +2237,7 @@ export default class ProvincialBubbleMap extends Component {
                     }}
                   />
                   <TitleTooltipFnComponent
-                    title="汽包"
+                    title="气泡"
                     tooltip="仅在渐变下有效"
                     titleTooltipStyle={titleTooltipStyle}
                   />
