@@ -17,6 +17,7 @@ import {
   DownloadMenuComponent,
   ThemeSetRotateComponent
 } from "../common/plotCommon/PlotComponent";
+import { getUrlParam } from "../../utils/commonMethod";
 import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
 import {
   handleFetchGet,
@@ -130,12 +131,12 @@ export default class TimeLinePlot extends Component {
         this.draw();
       }
     );
-    const { state } = this.props.location;
-    if (state && state.project_id) {
+    let project_id = getUrlParam("project_id");
+    if (project_id) {
       this.sampleFn("preview");
-      this.resultPreview(state.project_id);
+      this.resultPreview(project_id);
       this.setState({
-        project_id: state.project_id
+        project_id: project_id
       });
     } else if (sessionStorage.getItem("gradientLine")) {
       this.setState(

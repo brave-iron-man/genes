@@ -17,20 +17,19 @@ class TranscriptomeHeaderComponent extends React.Component {
     );
   };
   render() {
+    let project_id = this.props.project_id
+      ? this.props.project_id
+      : store.getState().transcriptome.transcriptome_data.project_id;
     return (
       <div className="process-header">
         <span className="first-title">{this.props.firstTitle}</span>
         {this.props.secondTitle && <span> / {this.props.secondTitle}</span>}
-
         <div
           className="presentation-button"
           style={{ display: "flex", alignItems: "center", top: 8 }}
         >
           <div style={{ position: "absolute", top: -6, right: 150 }}>
-            <ListenTaskComponet
-              type="transcriptome"
-              project_id={this.props.project_id}
-            />
+            <ListenTaskComponet type="transcriptome" project_id={project_id} />
           </div>
           <Popover content="结果目录">
             <div
@@ -41,11 +40,9 @@ class TranscriptomeHeaderComponent extends React.Component {
                   return;
                 } else {
                   window.open(
-                    `/project/projectList/detail?project_id=${
+                    `/project/list/Detail?project_id=${
                       store.getState().transcriptome.transcriptome_data
                         .project_id
-                    }&type=${
-                      store.getState().transcriptome.transcriptome_data.type
                     }`,
                     "_blank"
                   );

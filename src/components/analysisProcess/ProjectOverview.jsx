@@ -13,11 +13,10 @@ import {
   formatDate,
   debounce
 } from "../../utils/tableMethods";
+import { getUrlParam } from "@/utils/commonMethod";
 import { columnsDataIndex } from "../../utils/utils";
 import store from "@/redux/store";
-import processApi from "../../fetch/processApi";
-import api from "../../fetch/manageApi";
-import { handleFetchPostJson } from "../../request/request";
+import { handleFetchGet } from "../../request/request";
 const { TabPane } = Tabs;
 
 class ProjectOverview extends Component {
@@ -90,15 +89,17 @@ class ProjectOverview extends Component {
       dataSource: [],
       originalData: [],
       searchOriginalData: [],
-      searchValue: ""
+      searchValue: "",
+      project_id: ""
     };
   }
 
   componentDidMount() {
-    let param;
-    if (this.props.location.state) {
-      this.state.param_data = this.props.location.state;
-      param = this.props.location.state;
+    let param,
+      project_id = getUrlParam("project_id");
+    if (project_id) {
+      this.state.param_data = { project_id: project_id };
+      param = { project_id: project_id };
       this.props.storageParamAction({
         param_data: this.state.param_data,
         param_record: []
@@ -116,20 +117,10 @@ class ProjectOverview extends Component {
 
   dataFromRequest = param => {
     if (!store.getState().paramData.param_data) return;
-    handleFetchPostJson(
-      store.getState().paramData.param_data.type === "technique"
-        ? api.project_info
-        : store.getState().paramData.param_data.type === "inner"
-        ? api.user_inner
-        : store.getState().paramData.param_data.type === "common"
-        ? processApi.shared_project
-        : processApi.projectOverviewApi,
-      param
-    ).then(res => {
-      // 新增技术云分析的sample_data和para_info可能无数据
+    handleFetchGet(`/manager/projectinfo/${param.project_id}`).then(res => {
       if (res.data && res.data.code === 2000) {
         let first_data = this.state.first_data,
-          para_info = res.data.para_info || [],
+          { para_info, base_info, sample_info } = res.data.payload,
           {
             project_id,
             contract_id,
@@ -138,26 +129,21 @@ class ProjectOverview extends Component {
             project_class,
             project_type,
             project_endtime
-          } = res.data.project_info || {},
-          sample_file_content =
-            res.data.sample_data !== null
-              ? res.data.sample_data.sample_file_content
-              : [];
-        first_data[0]["detail"] = project_id;
-        first_data[1]["detail"] = contract_id;
-        first_data[2]["detail"] = iproject_id;
-        first_data[3]["detail"] = project_name;
-        first_data[4]["detail"] = project_class;
-        first_data[5]["detail"] = project_type;
-        first_data[6]["detail"] =
+          } = base_info;
+        first_data[0].detail = project_id;
+        first_data[1].detail = contract_id;
+        first_data[2].detail = iproject_id;
+        first_data[3].detail = project_name;
+        first_data[4].detail = project_class;
+        first_data[5].detail = project_type;
+        first_data[6].detail =
           project_endtime != null
             ? formatDate(new Date(project_endtime))
             : "--";
 
         let thirdTable = columnsDataIndex(para_info);
-        let originalResponse = dataReorganization(sample_file_content);
-        let treat_list = { treat_list: res.data.treat_list };
-        let param_data = Object.assign(treat_list, this.state.param_data);
+        let originalResponse = dataReorganization(sample_info.content);
+        let param_data = Object.assign({}, this.state.param_data);
         this.props.storageParamAction({
           param_data,
           param_record: []
@@ -172,10 +158,8 @@ class ProjectOverview extends Component {
             first_data: first_data,
             thirdColumns: thirdTable.columns,
             third_data: thirdTable.dataSource,
-            return_url:
-              res.data.sample_data !== null
-                ? res.data.sample_data.return_url
-                : ""
+            return_url: sample_info.downlink,
+            project_id: param.project_id
           },
           () => {
             this.setState({
@@ -232,67 +216,66 @@ class ProjectOverview extends Component {
       projectColumns,
       projectColumns2,
       plainOptions,
-      return_url
+      return_url,
+      project_id
     } = this.state;
-    const { state } = this.props.location;
     return (
-      <div className="analysis-container">
-        <HeaderComponent
-          firstTitle="项目概况"
-          project_id={state && state.project_id}
-        />
-        <div className="analysis-content tabs-modify">
-          <Tabs defaultActiveKey="1" onChange={this.callback}>
-            <TabPane tab="项目信息" key="1">
-              <div className="project-overview other-table-container">
-                <Table
-                  columns={projectColumns}
-                  dataSource={first_data}
-                  bordered
-                  pagination={false}
-                  showHeader={false}
-                  rowKey={(record, index) => `tableKey${index}`}
-                />
-              </div>
-            </TabPane>
-            <TabPane tab="样本信息" key="2">
-              <div
-                className="project-overview other-table-container"
-                style={{ paddingBottom: "140px" }}
-              >
-                <div>
-                  <TableTitleComponent
-                    title="样本信息表"
-                    plainOptions={plainOptions}
-                    checkBoxChange={this.checkBoxChange}
-                    searchChange={this.searchChangeDebounce}
-                    downloadOptions={[
-                      { down_format: "tsv", down_url: return_url }
-                    ]}
+      project_id !== "" && (
+        <div className="analysis-container">
+          <HeaderComponent firstTitle="项目概况" project_id={project_id} />
+          <div className="analysis-content tabs-modify">
+            <Tabs defaultActiveKey="1" onChange={this.callback}>
+              <TabPane tab="项目信息" key="1">
+                <div className="project-overview other-table-container">
+                  <Table
+                    columns={projectColumns}
+                    dataSource={first_data}
+                    bordered
+                    pagination={false}
+                    showHeader={false}
+                    rowKey={(record, index) => `tableKey${index}`}
                   />
                 </div>
-                <TableComponent
-                  columns={projectColumns2}
-                  dataSource={dataSource}
-                  pageSizeOptions={true}
-                />
-              </div>
-            </TabPane>
-            <TabPane tab="分析参数" key="3">
-              <div className="project-overview other-table-container">
-                <Table
-                  columns={thirdColumns}
-                  dataSource={third_data}
-                  bordered
-                  pagination={false}
-                  showHeader={false}
-                  rowKey={(record, index) => `tableKey${index}`}
-                />
-              </div>
-            </TabPane>
-          </Tabs>
+              </TabPane>
+              <TabPane tab="样本信息" key="2">
+                <div
+                  className="project-overview other-table-container"
+                  style={{ paddingBottom: "140px" }}
+                >
+                  <div>
+                    <TableTitleComponent
+                      title="样本信息表"
+                      plainOptions={plainOptions}
+                      checkBoxChange={this.checkBoxChange}
+                      searchChange={this.searchChangeDebounce}
+                      downloadOptions={[
+                        { down_format: "tsv", down_url: return_url }
+                      ]}
+                    />
+                  </div>
+                  <TableComponent
+                    columns={projectColumns2}
+                    dataSource={dataSource}
+                    pageSizeOptions={true}
+                  />
+                </div>
+              </TabPane>
+              <TabPane tab="分析参数" key="3">
+                <div className="project-overview other-table-container">
+                  <Table
+                    columns={thirdColumns}
+                    dataSource={third_data}
+                    bordered
+                    pagination={false}
+                    showHeader={false}
+                    rowKey={(record, index) => `tableKey${index}`}
+                  />
+                </div>
+              </TabPane>
+            </Tabs>
+          </div>
         </div>
-      </div>
+      )
     );
   }
 }

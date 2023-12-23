@@ -34,6 +34,7 @@ import {
   handleFetchGet,
   handleFetchPut
 } from "../../request/request";
+import { getUrlParam } from "../../utils/commonMethod";
 import cloudApi from "../../fetch/newCloudPlot";
 import $ from "jquery";
 
@@ -105,9 +106,8 @@ export default class Abundance extends Component {
         ...getItem("AbundancePlot").other
       });
     } else {
-      if (this.props.location.state) {
-        let project_id = this.props.location.state.project_id;
-        this.previewData(project_id);
+      if (getUrlParam("project_id")) {
+        this.previewData(getUrlParam("project_id"));
       } else {
         this.sampleFn();
       }

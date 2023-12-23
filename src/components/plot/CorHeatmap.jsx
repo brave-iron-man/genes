@@ -7,7 +7,7 @@ import {
   CollapseContainer,
   AdjustmentContainer,
   PanelList,
-  PanelContainer,
+  PanelContainer
 } from "../common/plotCommon/AdjustmentContainer";
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
 import {
@@ -21,20 +21,21 @@ import {
   ChartSelectIconPlot,
   ChartSliderInputPlot,
   getTokenFn,
-  downloadImgTableOtherArr,
+  downloadImgTableOtherArr
 } from "../common/analysisCommon/FormComponent";
 import {
   removeColPickMethod,
   dataReorganization,
   setItem,
   getItem,
-  removeItem,
+  removeItem
 } from "../../utils/tableMethods";
 import {
   handleFetchPostJson,
   handleFetchGet,
-  handleFetchPut,
+  handleFetchPut
 } from "../../request/request";
+import { getUrlParam } from "../../utils/commonMethod";
 import cloudApi from "../../fetch/newCloudPlot";
 import $ from "jquery";
 import Zmage from "react-zmage";
@@ -47,7 +48,7 @@ const plot_arr = [
   { name: "number", value: "number", icon: "icon-number" },
   { name: "pie", value: "pie", icon: "icon-pie" },
   { name: "shade", value: "shade", icon: "icon-shadow" },
-  { name: "square", value: "square", icon: "icon-Square" },
+  { name: "square", value: "square", icon: "icon-Square" }
 ];
 const correlation_arr = [0.2, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.2];
 const color_backup = {
@@ -58,7 +59,7 @@ const color_backup = {
   fifth_color: "gnbu",
   sixth_color: "Gwr",
   seventh_color: "matlablike",
-  eighth_color: "Bwr",
+  eighth_color: "Bwr"
 };
 
 class CorHeatmap extends Component {
@@ -83,7 +84,7 @@ class CorHeatmap extends Component {
       chartParam: {
         color_tip: "eighth_color",
         color: "Bwr",
-        visualization_method: "color",
+        visualization_method: "color"
       },
       parameterParam: {
         cor_method: "spearman",
@@ -94,18 +95,18 @@ class CorHeatmap extends Component {
         p_m: 0.05,
         r_m: 0.6,
         rm_sp: true,
-        num_taxa: 50,
+        num_taxa: 50
       },
       tagParam: {
         tl_col: "#000000",
-        tl_cex: 0.6,
+        tl_cex: 0.6
       },
       legendParam: {
         family: "sans",
         cl_cex: 0.6,
-        cl_ratio: 0.2,
+        cl_ratio: 0.2
       },
-      chartOpen: false,
+      chartOpen: false
     };
   }
 
@@ -113,11 +114,11 @@ class CorHeatmap extends Component {
     if (getItem("CorHeatmap")) {
       this.setState({
         updateState: 2,
-        ...getItem("CorHeatmap"),
+        ...getItem("CorHeatmap")
       });
     } else {
-      if (this.props.location.state) {
-        let project_id = this.props.location.state.project_id;
+      let project_id = getUrlParam("project_id");
+      if (project_id) {
         this.previewData(project_id);
       } else {
         this.sampleFn();
@@ -125,15 +126,15 @@ class CorHeatmap extends Component {
     }
   }
 
-  previewData = (project_id) => {
+  previewData = project_id => {
     let { chartParam, parameterParam, legendParam, tagParam } = this.state;
     let param = {
       chartParam: chartParam,
       parameterParam: parameterParam,
       legendParam: legendParam,
-      tagParam: tagParam,
+      tagParam: tagParam
     };
-    handleFetchGet(`${cloudApi.CorHeatmap}/${project_id}`).then((res) => {
+    handleFetchGet(`${cloudApi.CorHeatmap}/${project_id}`).then(res => {
       if (res.data.code === 2000) {
         let resource = res.data;
         let plot_file_path = resource.data_file.path,
@@ -169,7 +170,7 @@ class CorHeatmap extends Component {
             updateState: 2,
             tab: 1,
             chartOpen: true,
-            project_id: project_id,
+            project_id: project_id
           },
           () => {
             this.saveArg();
@@ -185,7 +186,7 @@ class CorHeatmap extends Component {
   }
 
   sampleFn = () => {
-    handleFetchGet(cloudApi.CorHeatmap).then((res) => {
+    handleFetchGet(cloudApi.CorHeatmap).then(res => {
       if (res.data.code === 2000) {
         const data = res.data.data,
           factor_data = res.data.factor;
@@ -208,15 +209,15 @@ class CorHeatmap extends Component {
             res.data.sample_data.png.preview +
             "?random=" +
             new Date().toUTCString(),
-          download_obj: download_obj,
+          download_obj: download_obj
         });
       }
     });
   };
 
-  tabFn = (index) => {
+  tabFn = index => {
     this.setState({
-      tab: index,
+      tab: index
     });
   };
 
@@ -250,11 +251,11 @@ class CorHeatmap extends Component {
         param[key] = "#" + args[1];
         this.forceUpdate();
         $(val).colpickHide();
-      },
+      }
     });
   };
 
-  paramsFn = (submit) => {
+  paramsFn = submit => {
     const params = {};
     const {
       chartParam,
@@ -263,7 +264,7 @@ class CorHeatmap extends Component {
       tagParam,
       plot_file_path,
       plot_file_path2,
-      project_id,
+      project_id
     } = this.state;
     params.plot_param = Object.assign(
       {},
@@ -299,21 +300,21 @@ class CorHeatmap extends Component {
       project_path: stateValue.project_path,
       download_obj: stateValue.download_obj,
       tab: stateValue.tab,
-      chartOpen: stateValue.chartOpen,
+      chartOpen: stateValue.chartOpen
     };
     setItem("CorHeatmap", plotparams);
   };
 
   submitImg = () => {
     this.setState({
-      submitState: 2,
+      submitState: 2
     });
     handleFetchPostJson(cloudApi.CorHeatmap, this.paramsFn(true))
-      .then((res) => {
+      .then(res => {
         if (res.data.code !== 2000) {
           this.setState({
             submitState: 0,
-            updateState: 0,
+            updateState: 0
           });
           message.warning(res.data.message);
         } else {
@@ -334,7 +335,7 @@ class CorHeatmap extends Component {
               updateState: 2,
               download_obj: download_obj,
               project_id: res.data.project_id,
-              chartOpen: true,
+              chartOpen: true
             },
             () => {
               this.saveArg();
@@ -345,7 +346,7 @@ class CorHeatmap extends Component {
       .catch(() => {
         this.setState({
           submitState: 0,
-          updateState: 0,
+          updateState: 0
         });
       });
   };
@@ -356,12 +357,12 @@ class CorHeatmap extends Component {
     }
     this.setState({
       updateState: 1,
-      updateTxt: "更新中...",
+      updateTxt: "更新中..."
     });
-    handleFetchPut(cloudApi.CorHeatmap, this.paramsFn(false)).then((res) => {
+    handleFetchPut(cloudApi.CorHeatmap, this.paramsFn(false)).then(res => {
       this.setState({
         updateState: 2,
-        updateTxt: "更新绘图",
+        updateTxt: "更新绘图"
       });
       if (res.data.code === 2000) {
         message.success("更新成功");
@@ -376,7 +377,7 @@ class CorHeatmap extends Component {
               res.data.plot_data.png.preview +
               "?random=" +
               new Date().toUTCString(),
-            download_obj: download_obj,
+            download_obj: download_obj
           },
           () => {
             this.saveArg();
@@ -388,7 +389,7 @@ class CorHeatmap extends Component {
     });
   };
 
-  downloadButton = (value) => {
+  downloadButton = value => {
     window.location.href = this.state.download_obj[value];
   };
 
@@ -401,15 +402,15 @@ class CorHeatmap extends Component {
         submitState: 0,
         [`data${number}`]: obj.data,
         [`columns${number}`]: obj.columns,
-        [`plot_file_path${number}`]: obj.file_save_path,
+        [`plot_file_path${number}`]: obj.file_save_path
       });
     }
   };
 
-  collapseChange = (value) => {
+  collapseChange = value => {
     this.setState(
       {
-        activeKey: value,
+        activeKey: value
       },
       () => {
         this.colorSelectWrap();
@@ -439,7 +440,7 @@ class CorHeatmap extends Component {
       chartOpen,
       updateState,
       updateTxt,
-      activeKey,
+      activeKey
     } = this.state;
     const panelState = getTokenFn() !== null && chartOpen ? false : true;
     return (
@@ -469,10 +470,7 @@ class CorHeatmap extends Component {
           </div>
 
           <div className="plot-content-item2">
-            <ChartTitleComponent
-              tabFn={this.tabFn}
-              tab={tab}
-            />
+            <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
 
             <ReconstructionMultipleUploadComponent
               tab={tab}
@@ -493,7 +491,7 @@ class CorHeatmap extends Component {
               <CollapseContainer
                 {...{
                   collapseChange: this.collapseChange,
-                  activeKey: activeKey,
+                  activeKey: activeKey
                 }}
               >
                 {PanelContainer(
@@ -508,7 +506,7 @@ class CorHeatmap extends Component {
                         param_name: "chartParam",
                         name: "color_tip",
                         formValueChange: this.formValueChange,
-                        selectList: colorsList,
+                        selectList: colorsList
                       }}
                     />
                     <ChartSelectIconPlot
@@ -518,7 +516,7 @@ class CorHeatmap extends Component {
                         param: chartParam,
                         element_name: "图形样式",
                         selectIconList: plot_arr,
-                        formValueChange: this.formValueChange,
+                        formValueChange: this.formValueChange
                       }}
                     />
                   </PanelList>
@@ -537,7 +535,7 @@ class CorHeatmap extends Component {
                         name: "cor_method",
                         formValueChange: this.formValueChange,
                         element_name: "相关性算法",
-                        selectArr: ["pearson", "kendall", "spearman"],
+                        selectArr: ["pearson", "kendall", "spearman"]
                       }}
                     />
                     <ChartSwitchPlot
@@ -546,7 +544,7 @@ class CorHeatmap extends Component {
                         param: parameterParam,
                         name: "pch_star",
                         formValueChange: this.formValueChange,
-                        element_name: "显示星标",
+                        element_name: "显示星标"
                       }}
                     />
                     {parameterParam.pch_star ? (
@@ -557,7 +555,7 @@ class CorHeatmap extends Component {
                           name: "sig_level",
                           formValueChange: this.formValueChange,
                           selectArr: [0.001, 0.01, 0.05],
-                          element_name: "星标水平",
+                          element_name: "星标水平"
                         }}
                       />
                     ) : null}
@@ -573,7 +571,7 @@ class CorHeatmap extends Component {
                           max: 2,
                           step: 0.1,
                           prevIcon: "icon-star_small",
-                          nextIcon: "icon-star_big",
+                          nextIcon: "icon-star_big"
                         }}
                       />
                     ) : null}
@@ -582,7 +580,7 @@ class CorHeatmap extends Component {
                         {...{
                           classType: "sign-color",
                           colpick_color: parameterParam.pch_col,
-                          title: "星标颜色",
+                          title: "星标颜色"
                         }}
                       />
                     ) : null}
@@ -593,7 +591,7 @@ class CorHeatmap extends Component {
                         name: "p_m",
                         formValueChange: this.formValueChange,
                         selectArr: [1, 0.05, 0.01, 0.001],
-                        element_name: "p值筛选",
+                        element_name: "p值筛选"
                       }}
                     />
                     <ChartInputNumberPlot
@@ -606,7 +604,7 @@ class CorHeatmap extends Component {
                         max: 1,
                         step: 0.1,
                         formValueChange: this.formValueChange,
-                        placeholder: "取值范围[0-1]，默认值0.6",
+                        placeholder: "取值范围[0-1]，默认值0.6"
                       }}
                     />
                     <ChartInputNumberPlot
@@ -618,7 +616,7 @@ class CorHeatmap extends Component {
                         min: 3,
                         step: 1,
                         formValueChange: this.formValueChange,
-                        placeholder: "取值范围≥3，默认值50，整数",
+                        placeholder: "取值范围≥3，默认值50，整数"
                       }}
                     />
                     <ChartRadioComponent
@@ -630,8 +628,8 @@ class CorHeatmap extends Component {
                         formValueChange: this.formValueChange,
                         radioArr: [
                           { name: "删除", value: true },
-                          { name: "不删除", value: false },
-                        ],
+                          { name: "不删除", value: false }
+                        ]
                       }}
                     />
                   </PanelList>
@@ -650,14 +648,14 @@ class CorHeatmap extends Component {
                         name: "tl_cex",
                         formValueChange: this.formValueChange,
                         selectArr: correlation_arr,
-                        element_name: "字号",
+                        element_name: "字号"
                       }}
                     />
                     <ColorColpickComponent
                       {...{
                         classType: "tag-color",
                         colpick_color: tagParam.tl_col,
-                        isChart: true,
+                        isChart: true
                       }}
                     />
                   </PanelList>
@@ -678,7 +676,7 @@ class CorHeatmap extends Component {
                         formValueChange: this.formValueChange,
                         selectArr: ["sans", "serif", "mono"],
                         element_name: "字体",
-                        style: { paddingTop: 0 },
+                        style: { paddingTop: 0 }
                       }}
                     />
                     <ChartInputNumberPlot
@@ -691,7 +689,7 @@ class CorHeatmap extends Component {
                         step: 0.1,
                         element_name: "字号",
                         formValueChange: this.formValueChange,
-                        placeholder: "取值范围[0-1.2]，默认值0.6",
+                        placeholder: "取值范围[0-1.2]，默认值0.6"
                       }}
                     />
                     <ChartInputNumberPlot
@@ -704,7 +702,7 @@ class CorHeatmap extends Component {
                         step: 0.1,
                         element_name: "宽度",
                         formValueChange: this.formValueChange,
-                        placeholder: "取值范围[0.1-0.4]，默认值0.2",
+                        placeholder: "取值范围[0.1-0.4]，默认值0.2"
                       }}
                     />
                   </PanelList>

@@ -18,6 +18,7 @@ import {
   ChartColorsComponent,
   ThemeSetRotateComponent
 } from "../common/plotCommon/PlotComponent";
+import { getUrlParam } from "../../utils/commonMethod";
 import {
   valueArr,
   RadioWordwrap
@@ -201,10 +202,10 @@ export default class RingChart extends Component {
   componentDidMount() {
     this.container = document.querySelector(".pci-img-svg");
     this.maxContainer = document.querySelector(".pc-item1-img");
-    const { state } = this.props.location;
-    if (state && state.project_id) {
+    let project_id = getUrlParam("project_id");
+    if (project_id) {
       this.sampleFn("preview");
-      this.resultPreview(state.project_id);
+      this.resultPreview(project_id);
     } else if (sessionStorage.getItem("ringChart")) {
       this.setState(
         {

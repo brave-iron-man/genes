@@ -14,16 +14,9 @@ import {
   debounce
 } from "../../utils/tableMethods";
 import { columnsDataIndex } from "../../utils/utils";
-import { handleFetchPostJson } from "../../request/request";
-import api from "../../fetch/bsaAnalysisApi";
-
+import { getUrlParam } from "@/utils/commonMethod";
+import { handleFetchGet } from "../../request/request";
 const { TabPane } = Tabs;
-
-const apiType = {
-  tec_bsaAnalysis: api.bsa_inner,
-  bsaAnalysis: api.project_info,
-  com_bsaAnalysis: api.share_project
-};
 class BsaAnalysisOverview extends Component {
   constructor(props) {
     super(props);
@@ -80,15 +73,17 @@ class BsaAnalysisOverview extends Component {
       thirdColumns: [],
       third_data: [],
 
-      annotation_url: ""
+      annotation_url: "",
+      project_id: ""
     };
   }
 
   componentDidMount() {
-    let param;
-    if (this.props.location.state) {
-      this.state.bsaAnalysis_data = this.props.location.state;
-      param = this.props.location.state;
+    let param,
+      project_id = getUrlParam("project_id");
+    if (project_id) {
+      this.state.bsaAnalysis_data = { project_id: project_id };
+      param = { project_id: project_id };
       this.props.storageBsaAnalysisAction(this.state.bsaAnalysis_data);
     } else {
       const bsaAnalysis_data = this.props.bsaAnalysis_data || {};
@@ -101,30 +96,34 @@ class BsaAnalysisOverview extends Component {
   // 获取数据
   projectInfo = param => {
     const { first_data } = this.state;
-    handleFetchPostJson(apiType[param.type], param).then(({ data }) => {
-      if (data.code === 2000) {
-        first_data[0]["detail"] = data.project_info.project_id;
-        first_data[1]["detail"] = data.project_info.contract_id;
-        first_data[2]["detail"] = data.project_info.iproject_id;
-        first_data[3]["detail"] = data.project_info.project_name;
-        first_data[4]["detail"] = data.project_info.project_class;
-        first_data[5]["detail"] = data.project_info.project_type;
-        first_data[6]["detail"] = data.project_info.project_endtime
-          ? formatDate(new Date(data.project_info.project_endtime))
+    handleFetchGet(`/manager/projectinfo/${param.project_id}`).then(res => {
+      if (res.data.code == 2000) {
+        const {
+          base_info,
+          sample_info,
+          para_info,
+          genome_info,
+          annotation_url
+        } = res.data.payload;
+        first_data[0].detail = base_info.project_id;
+        first_data[1].detail = base_info.contract_id;
+        first_data[2].detail = base_info.iproject_id;
+        first_data[3].detail = base_info.project_name;
+        first_data[4].detail = base_info.project_class;
+        first_data[5].detail = base_info.project_type;
+        first_data[6].detail = base_info.project_endtime
+          ? formatDate(new Date(base_info.project_endtime))
           : "--";
 
-        let table = dataReorganization(
-          data.sample_data.sample_file_content || []
-        );
+        let table = dataReorganization(sample_info.content || []);
         let downloadOptions = [
           {
             down_format: "tsv",
-            down_url: data.sample_data.return_url
+            down_url: sample_info.downlink
           }
         ];
-        let thirdTable = columnsDataIndex(data.para_info);
-        let fourthTable = columnsDataIndex(data.genome_info);
-
+        let thirdTable = columnsDataIndex(para_info);
+        let fourthTable = columnsDataIndex(genome_info);
         this.setState({
           first_data,
           downloadOptions,
@@ -137,7 +136,8 @@ class BsaAnalysisOverview extends Component {
           third_data: thirdTable.dataSource,
           fourthColumns: fourthTable.columns,
           fourth_data: fourthTable.dataSource,
-          annotation_url: data.annotation_url
+          annotation_url: annotation_url,
+          project_id: param.project_id
         });
       } else {
         message.error(data.message);
@@ -191,67 +191,66 @@ class BsaAnalysisOverview extends Component {
       secondColumns,
       second_data,
       thirdColumns,
-      third_data
+      third_data,
+      project_id
     } = this.state;
-    const state = this.props.location.state;
     return (
-      <div className="analysis-container">
-        <BsaHeaderComponent
-          firstTitle="项目概况"
-          project_id={state && state.project_id}
-        />
-        <div
-          className="analysis-content tabs-transcriptome"
-          style={{ paddingLeft: "30px" }}
-        >
-          <Tabs defaultActiveKey="1">
-            <TabPane tab="项目信息" key="1">
-              <div className="project-overview other-table-container">
-                <Table
-                  columns={firstColumns}
-                  dataSource={first_data}
-                  bordered
-                  pagination={false}
-                  showHeader={false}
-                  rowKey={(record, index) => `tableKey${index}`}
-                />
-              </div>
-            </TabPane>
-            <TabPane tab="样本信息" key="2">
-              <div
-                className="project-overview other-table-container"
-                style={{ paddingBottom: "140px" }}
-              >
-                <div>
-                  <TableTitleComponent
-                    title="样本信息表"
-                    plainOptions={plainOptions}
-                    checkBoxChange={this.checkBoxChange}
-                    searchChange={this.searchChangeDebounce}
-                    downloadOptions={downloadOptions}
+      project_id !== "" && (
+        <div className="analysis-container">
+          <BsaHeaderComponent firstTitle="项目概况" project_id={project_id} />
+          <div
+            className="analysis-content tabs-transcriptome"
+            style={{ paddingLeft: "30px" }}
+          >
+            <Tabs defaultActiveKey="1">
+              <TabPane tab="项目信息" key="1">
+                <div className="project-overview other-table-container">
+                  <Table
+                    columns={firstColumns}
+                    dataSource={first_data}
+                    bordered
+                    pagination={false}
+                    showHeader={false}
+                    rowKey={(record, index) => `tableKey${index}`}
                   />
                 </div>
-                <TableComponent
-                  columns={secondColumns}
-                  dataSource={second_data}
-                />
-              </div>
-            </TabPane>
-            <TabPane tab="分析参数" key="3">
-              <div className="project-overview other-table-container">
-                <Table
-                  columns={thirdColumns}
-                  dataSource={third_data}
-                  bordered
-                  pagination={false}
-                  showHeader={false}
-                  rowKey={(record, index) => `tableKey${index}`}
-                />
-              </div>
-            </TabPane>
-          </Tabs>
+              </TabPane>
+              <TabPane tab="样本信息" key="2">
+                <div
+                  className="project-overview other-table-container"
+                  style={{ paddingBottom: "140px" }}
+                >
+                  <div>
+                    <TableTitleComponent
+                      title="样本信息表"
+                      plainOptions={plainOptions}
+                      checkBoxChange={this.checkBoxChange}
+                      searchChange={this.searchChangeDebounce}
+                      downloadOptions={downloadOptions}
+                    />
+                  </div>
+                  <TableComponent
+                    columns={secondColumns}
+                    dataSource={second_data}
+                  />
+                </div>
+              </TabPane>
+              <TabPane tab="分析参数" key="3">
+                <div className="project-overview other-table-container">
+                  <Table
+                    columns={thirdColumns}
+                    dataSource={third_data}
+                    bordered
+                    pagination={false}
+                    showHeader={false}
+                    rowKey={(record, index) => `tableKey${index}`}
+                  />
+                </div>
+              </TabPane>
+            </Tabs>
+          </div>
         </div>
-      </div>
+      )
     );
   }
 }

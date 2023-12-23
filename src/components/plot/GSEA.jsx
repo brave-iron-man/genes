@@ -1,18 +1,18 @@
 import React, { Component } from "react";
-import { Collapse, Icon, message, Spin, Radio, Select } from "antd";
+import { Collapse, Icon, message, Spin, Select } from "antd";
 import Zmage from "react-zmage";
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
 import { cloudPlotMsgSuccess } from "../../utils/utils";
 import ProjectSelectComponent from "../common/plotCommon/ProjectSelectComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import ReconstructionMultipleUploadComponent from "../common/plotCommon/ReconstructionMultipleUploadComponent";
-
 import {
   handleFetchGet,
   handleFetchPut,
   handleFetchPostJson
 } from "../../request/request";
 import { storageFn, columnsData } from "../../utils/utils";
+import { getUrlParam } from "../../utils/commonMethod";
 import {
   CustomRadioComponent,
   SelectComponent,
@@ -22,8 +22,7 @@ import {
 import {
   RadioWordwrap,
   InputAddonComponent,
-  MultiCheckboxComponent,
-  SelectIconColumnStyle
+  MultiCheckboxComponent
 } from "../common/analysisCommon/FormComponent";
 import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
 import cloudApi from "../../fetch/newCloudPlot";
@@ -174,12 +173,12 @@ export default class GSEA extends Component {
   };
 
   componentDidMount() {
-    const { state } = this.props.location;
-    if (state && state.project_id) {
+    let project_id = getUrlParam("project_id");
+    if (project_id) {
       this.sampleFn("preview");
-      this.resultPreview(state.project_id);
+      this.resultPreview(project_id);
       this.setState({
-        project_id: state.project_id
+        project_id: project_id
       });
     } else if (sessionStorage.getItem("GSEA")) {
       this.setState({

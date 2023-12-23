@@ -1,29 +1,29 @@
-import React, { useEffect, memo, useState, useCallback } from 'react';
-import { Link } from 'react-router-dom';
-import { Dropdown } from 'antd';
-import { IconFont, IconFontSymbol } from '@component/common/IconFontComponent';
-import { UserMenuComponent } from '@component/common/plotCommon/PlotComponent';
-import SigninModal from '@component/personalCenter/yunbei/SigninModal';
-import { handleFetchGet } from '@/request/request';
+import React, { useEffect, memo, useState, useCallback } from "react";
+import { Link } from "react-router-dom";
+import { Dropdown } from "antd";
+import { IconFont, IconFontSymbol } from "@component/common/IconFontComponent";
+import { UserMenuComponent } from "@component/common/plotCommon/PlotComponent";
+import SigninModal from "@component/personalCenter/yunbei/SigninModal";
+import { handleFetchGet } from "@/request/request";
 import {
   clearLocalStorage,
   getLocalStorage,
-  setLocalStorage,
-} from '@util/commonMethod';
+  setLocalStorage
+} from "@util/commonMethod";
 import {
   headerRouteList,
   loginRegisterList,
   marginRight5,
-  fontSize22,
-} from '@util/commonData';
-import api from '@api/fetch';
+  fontSize22
+} from "@util/commonData";
+import api from "@api/fetch";
 
-import '@style/headerNavBar.less';
+import "@style/headerNavBar.less";
 
-const quitRoute = ['/login', '/register'];
-const activeRoute = ['/login', '/retrievepassword'];
+const quitRoute = ["/login", "/register"];
+const activeRoute = ["/login", "/retrievepassword"];
 
-const HeaderNavBar = memo((props) => {
+const HeaderNavBar = memo(props => {
   const { width = 1200 } = props;
   let [background, setBackgroud] = useState(props.background);
   let [menuVisible, setMenuVisible] = useState(
@@ -35,11 +35,11 @@ const HeaderNavBar = memo((props) => {
 
   // 设置用户信息
   let [userInfo, setUserInfo] = useState(
-    getLocalStorage('user_info', true) || {}
+    getLocalStorage("user_info", true) || {}
   );
 
   // 获取用户token
-  let [isToken, setisToken] = useState(!!getLocalStorage('token'));
+  let [isToken, setisToken] = useState(!!getLocalStorage("token"));
 
   // 签到弹框显隐事件
   const setSignin = useCallback(() => {
@@ -49,31 +49,31 @@ const HeaderNavBar = memo((props) => {
   // 滚动事件
   const scrollChange = () => {
     let scrollTop = document.documentElement.scrollTop;
-    if (props.type === 'home') {
+    if (props.type === "home") {
       setMenuVisible(scrollTop >= 450);
     }
-    setBackgroud(scrollTop > 0 ? 'white' : props.background);
+    setBackgroud(scrollTop > 0 ? "white" : props.background);
   };
 
   // 签到回调
   const signinCallback = useCallback(
-    (user_yunbei) => {
+    user_yunbei => {
       setUserInfo({
         ...userInfo,
-        user_yunbei,
+        user_yunbei
       });
     },
     [userInfo]
   );
 
-  const getActiveClass = (route) => {
+  const getActiveClass = route => {
     let pathname = window.location.pathname;
-    if (route === '/login' && activeRoute.indexOf(pathname) !== -1) {
-      return 'right-before-link--active';
-    } else if (route === '/register' && pathname === '/register') {
-      return 'right-before-link--active';
+    if (route === "/login" && activeRoute.indexOf(pathname) !== -1) {
+      return "right-before-link--active";
+    } else if (route === "/register" && pathname === "/register") {
+      return "right-before-link--active";
     }
-    return '';
+    return "";
   };
 
   // TODO 信息通知因目前状态管理不合理暂时去掉 后期重构时再添加上
@@ -83,10 +83,10 @@ const HeaderNavBar = memo((props) => {
       if (data.code === 2000) {
         setUserInfo(data);
         // HACK 这块逻辑后期重构时需要重写
-        setLocalStorage('user_info', data);
-        setLocalStorage('role', data.role);
-        setLocalStorage('admin', data.is_admin);
-        setLocalStorage('userName', data.username);
+        setLocalStorage("user_info", data);
+        setLocalStorage("role", data.role);
+        setLocalStorage("admin", data.is_admin);
+        setLocalStorage("userName", data.username);
       }
     });
   };
@@ -95,18 +95,18 @@ const HeaderNavBar = memo((props) => {
     if (quitRoute.indexOf(window.location.pathname) !== -1) {
       clearLocalStorage();
       setisToken(false);
-      setBackgroud('bluelinear');
+      setBackgroud("bluelinear");
     }
-    if (getLocalStorage('token') && !getLocalStorage('user_info')) {
+    if (getLocalStorage("token") && !getLocalStorage("user_info")) {
       getUserInfo();
     }
 
-    if (props.type === 'home' || props.type === 'school') {
-      window.addEventListener('scroll', scrollChange);
+    if (props.type === "home" || props.type === "school") {
+      window.addEventListener("scroll", scrollChange);
     }
 
     return () => {
-      window.removeEventListener('scroll', scrollChange);
+      window.removeEventListener("scroll", scrollChange);
     };
   }, []);
 
@@ -119,10 +119,10 @@ const HeaderNavBar = memo((props) => {
           </Link>
           <div
             className={`block-left-module ${
-              menuVisible ? ' ' : ' block-left-module--hidden'
+              menuVisible ? " " : " block-left-module--hidden"
             }`}
           >
-            {headerRouteList.map((item) => (
+            {headerRouteList.map(item => (
               <Link
                 to={item.route}
                 key={item.route}
@@ -145,7 +145,7 @@ const HeaderNavBar = memo((props) => {
               </div>
               <Link
                 target="_blank"
-                to="/project/projectList/listAnalysis"
+                to="/project/list/AnalysisList"
                 className="right-after-project"
               >
                 <IconFont icon="icon-project" iconClass="after-project-icon" />
@@ -153,7 +153,7 @@ const HeaderNavBar = memo((props) => {
               </Link>
               <Dropdown
                 placement={
-                  background === 'black' ? 'bottomLeft' : 'bottomCenter'
+                  background === "black" ? "bottomLeft" : "bottomCenter"
                 }
                 className="header-nav-bar-dropdown"
                 overlay={<UserMenuComponent userInfo={userInfo} />}
@@ -167,7 +167,7 @@ const HeaderNavBar = memo((props) => {
             </div>
           ) : (
             <div className="block-right-before">
-              {loginRegisterList.map((item) => (
+              {loginRegisterList.map(item => (
                 <Link
                   to={item.route}
                   key={item.route}

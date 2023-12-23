@@ -2,48 +2,34 @@ import * as d3 from "d3";
 import $ from "jquery";
 import React, { Component } from "react";
 import { Collapse, Icon, message } from "antd";
-
 import {
   handleFetchGet,
   handleFetchPut,
   handleFetchPostJson
 } from "../../request/request";
 import cloudApi from "../../fetch/newCloudPlot";
-
 import { storageFn, columnsData, fontSizeStaticArr } from "../../utils/utils";
 import {
-  discreteColors_first,
   discreateColorIconSpecies,
   discreateColorSpecies
 } from "../../utils/colorsSet";
 import { font_list } from "../../utils/commonData";
 import "./../../style/diffVenn.less";
-
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
 import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
-
 import ColorModalOtherComponent from "../common/plotCommon/ColorModalOtherComponent";
-
 import {
   TooltipComponent,
   CloudTitleComponent,
   CustomColorComponent,
-  SliderIconComponent,
   FontSizeComponent,
-  SelectBgComponent,
   SingleCheckbox,
   ChartColorsComponent,
   NodeSizeInput
 } from "../common/plotCommon/PlotComponent";
-import {
-  InputAddonComponent,
-  SelectIconColumnStyle,
-  ChartColorSelect,
-  valueArr,
-  coloArr
-} from "../common/analysisCommon/FormComponent";
-
+import { getUrlParam } from "../../utils/commonMethod";
+import { InputAddonComponent } from "../common/analysisCommon/FormComponent";
 import { history } from "../../App";
 
 const { Panel } = Collapse;
@@ -134,12 +120,11 @@ export default class InterFlowerPlot extends Component {
   };
 
   componentDidMount() {
-    // this.drawFlower();
-    const { state } = this.props.location;
+    let project_id = getUrlParam("project_id");
     let storageState = sessionStorage.getItem("InterFlowerPlot");
-    if (state && state.project_id) {
+    if (project_id) {
       this.sampleFn("preview");
-      this.resultPreview(state.project_id);
+      this.resultPreview(project_id);
     } else if (storageState) {
       this.setState(
         {
@@ -162,7 +147,7 @@ export default class InterFlowerPlot extends Component {
   }
 
   // 示例接口
-  sampleFn = (type) => {
+  sampleFn = type => {
     handleFetchGet(cloudApi.InterFlowerPlot)
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -191,7 +176,7 @@ export default class InterFlowerPlot extends Component {
           message.error(data.message);
         }
       })
-      .catch((err) => {
+      .catch(err => {
         message.error("获取数据失败！");
       });
   };
@@ -241,7 +226,7 @@ export default class InterFlowerPlot extends Component {
           }
         );
       })
-      .catch((err) => {
+      .catch(err => {
         this.setState({
           submitState: 0,
           loading: false
@@ -270,7 +255,7 @@ export default class InterFlowerPlot extends Component {
       });
   };
   // 结果预览
-  resultPreview = (id) => {
+  resultPreview = id => {
     handleFetchGet(`${cloudApi.InterFlowerPlot}/${id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -301,7 +286,7 @@ export default class InterFlowerPlot extends Component {
           message.error(data.message);
         }
       })
-      .catch((err) => {
+      .catch(err => {
         message.error("获取失败！");
       });
   };
@@ -685,7 +670,7 @@ export default class InterFlowerPlot extends Component {
     );
   };
   // 下载
-  downloadButton = (value) => {
+  downloadButton = value => {
     const svg = document.querySelector("#flower-container svg");
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
@@ -693,13 +678,13 @@ export default class InterFlowerPlot extends Component {
       prefix: "InterFlowerPlot",
       type: value,
       size: [svg.clientWidth, svg.clientHeight]
-    }).then((res) => {
+    }).then(res => {
       window.location.href = res.data.file_url;
     });
   };
 
   // 右侧图表数据、图表调整
-  tabFn = (index) => {
+  tabFn = index => {
     this.setState({
       tab: index
     });
@@ -720,12 +705,12 @@ export default class InterFlowerPlot extends Component {
   };
 
   // 图表展开折叠
-  collapseChange = (key) => {
+  collapseChange = key => {
     this.setState({
       activeKey: key
     });
 
-    collapseChangeArr.forEach((item) => {
+    collapseChangeArr.forEach(item => {
       if (key.includes(item.type)) {
         this.setState({}, () => {
           this.bindColpickMethods(item.id, item.type, item.classColor);
@@ -841,7 +826,7 @@ export default class InterFlowerPlot extends Component {
     let obj = {};
     if (type === "ok") {
       let flower_colors = [];
-      linearArr.forEach((item) => {
+      linearArr.forEach(item => {
         flower_colors.push(item.color);
       });
       obj = {
@@ -994,7 +979,7 @@ export default class InterFlowerPlot extends Component {
                 expandIcon={({ isActive }) => (
                   <Icon type="caret-right" rotate={isActive ? 90 : 0} />
                 )}
-                onChange={(key) => this.collapseChange(key)}
+                onChange={key => this.collapseChange(key)}
                 activeKey={activeKey}
               >
                 <Panel
@@ -1014,7 +999,7 @@ export default class InterFlowerPlot extends Component {
                     customColor={true}
                     selectValue={color_name1}
                     colorArrIcon={discreateColorIconSpecies}
-                    selectChange={(value) =>
+                    selectChange={value =>
                       this.selectChange(value, "color_name1")
                     }
                     customColorChange={this.customColorChange}
@@ -1042,11 +1027,11 @@ export default class InterFlowerPlot extends Component {
                     sliderMax={120}
                     endMax={120}
                     sliderValue={Number(flowerWidth)}
-                    sliderChange={(value) =>
+                    sliderChange={value =>
                       this.sliderChange(value, "flowerWidth")
                     }
                     inputValue={flowerWidth}
-                    inputChange={(e) =>
+                    inputChange={e =>
                       this.selectChange(e.target.value, "flowerWidth", "input")
                     }
                     iconStyle={{
@@ -1096,9 +1081,7 @@ export default class InterFlowerPlot extends Component {
                     endMax={1}
                     inputValue={opacity}
                     sliderValue={Number(opacity)}
-                    sliderChange={(value) =>
-                      this.sliderChange(value, "opacity")
-                    }
+                    sliderChange={value => this.sliderChange(value, "opacity")}
                     iconStyle={{
                       display: "none"
                     }}
@@ -1158,7 +1141,7 @@ export default class InterFlowerPlot extends Component {
                       width: 86
                     }}
                     placeholder="请输入标题"
-                    onChange={(e) =>
+                    onChange={e =>
                       this.inputChange(e.target.value, "main_title")
                     }
                   />
@@ -1240,7 +1223,7 @@ export default class InterFlowerPlot extends Component {
                       marginTop: 10,
                       marginBottom: 15
                     }}
-                    checkedChange={(e) =>
+                    checkedChange={e =>
                       this.selectChange(e.target.checked, "show_node_label")
                     }
                   />
@@ -1318,7 +1301,7 @@ export default class InterFlowerPlot extends Component {
                       marginTop: 20,
                       marginBottom: 15
                     }}
-                    checkedChange={(e) =>
+                    checkedChange={e =>
                       this.selectChange(e.target.checked, "show_number_label")
                     }
                   />
@@ -1394,7 +1377,7 @@ export default class InterFlowerPlot extends Component {
                       marginTop: 20,
                       marginBottom: 15
                     }}
-                    checkedChange={(e) =>
+                    checkedChange={e =>
                       this.selectChange(e.target.checked, "show_center_label")
                     }
                   />

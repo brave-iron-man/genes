@@ -19,6 +19,7 @@ import {
 } from "../common/plotCommon/AdjustmentContainer";
 import { ChartSet, ThemeSet } from "../common/plotCommon/SetComponent";
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
+import { getUrlParam } from "../../utils/commonMethod";
 import {
   handleFetchPostJson,
   handleFetchGet,
@@ -190,8 +191,8 @@ export default class PieNetwork extends Component {
         }
       );
     } else {
-      if (this.props.location.state) {
-        let project_id = this.props.location.state.project_id;
+      let project_id = getUrlParam("project_id");
+      if (project_id) {
         this.previewData(project_id);
       } else {
         this.sampleFn("data", true);

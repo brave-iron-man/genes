@@ -1,26 +1,20 @@
 import * as d3 from "d3";
 import $ from "jquery";
 import React, { Component } from "react";
-import { Collapse, Icon, message, Spin, Tabs } from "antd";
+import { Collapse, Icon, message, Tabs } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import ReconstructionMultipleUploadComponent from "../common/plotCommon/ReconstructionMultipleUploadComponent";
-
 import {
   handleFetchGet,
   handleFetchPut,
   handleFetchPostJson
 } from "../../request/request";
 import { storageFn, fontSizeStaticArr } from "../../utils/utils";
-
+import { getUrlParam } from "../../utils/commonMethod";
 import cloudApi from "../../fetch/newCloudPlot";
-
 import {
-  SelectNode,
-  RelationModal,
-  SelectComponent,
   TooltipComponent,
   SingleCheckbox,
-  InteractionTabs,
   UploadFileList,
   CloudTitleComponent,
   CustomColorComponent,
@@ -31,7 +25,6 @@ import {
   MultiCheckedIconOtherComponent
 } from "../common/plotCommon/PlotComponent";
 import {
-  valueRgbArr,
   InputAddonComponent,
   SelectIconColumnStyle,
   MultiCheckboxComponent
@@ -43,7 +36,6 @@ import {
   vennDiscreteColorSet
 } from "./../../utils/colorsSet";
 import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
-
 import { history } from "../../App";
 import "./../../utils/canvas2svg";
 import "../../utils/jvenn";
@@ -192,15 +184,6 @@ const padding = {
   left: 20,
   right: 20
 };
-const showText = {
-  TRUE: true,
-  FALSE: false
-};
-
-const showTextReverse = {
-  true: "TRUE",
-  false: "FALSE"
-};
 
 const iconSelectedArr = [
   {
@@ -256,12 +239,12 @@ export default class DiffVenn extends Component {
 
   componentDidMount() {
     this.container = document.querySelector(".ant-tabs-content");
-    const { state } = this.props.location;
-    if (state && state.project_id) {
+    let project_id = getUrlParam("project_id");
+    if (project_id) {
       this.sampleFn("preview");
-      this.resultPreview(state.project_id);
+      this.resultPreview(project_id);
       this.setState({
-        project_id: state.project_id
+        project_id: project_id
       });
     } else if (sessionStorage.getItem("DiffVenn")) {
       this.setState(
@@ -781,7 +764,6 @@ export default class DiffVenn extends Component {
       name === "show_node_label"
     ) {
       obj[name] = value;
-      // obj[name] = showTextReverse[value];
     } else if (name === "color_name2") {
       obj[name] = value;
       obj.colors = [...vennDiscreteColorSet[value]];

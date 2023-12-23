@@ -16,6 +16,7 @@ import {
   getOldMethod,
   getCategoryMethod
 } from "../../utils/tableMethods";
+import { getUrlParam } from "../../utils/commonMethod";
 import {
   TagStyleComponent,
   TextStyleComponent,
@@ -126,8 +127,8 @@ class RadialBarPlot extends Component {
         }
       );
     } else {
-      if (this.props.location.state) {
-        let project_id = this.props.location.state.project_id;
+      let project_id = getUrlParam("project_id");
+      if (project_id) {
         this.previewData(project_id);
       } else {
         this.sampleFn();
@@ -975,17 +976,18 @@ class RadialBarPlot extends Component {
                         isModal: true
                       }}
                     />
-                    {plot_data.categories && plot_data.categories.length !== 1 && (
-                      <ChartSelectPlotType
-                        {...{
-                          imageTypeArr: imageTypeArr,
-                          name: "type",
-                          param: chartParam,
-                          param_name: "chartParam",
-                          formValueChange: this.formValueChange
-                        }}
-                      />
-                    )}
+                    {plot_data.categories &&
+                      plot_data.categories.length !== 1 && (
+                        <ChartSelectPlotType
+                          {...{
+                            imageTypeArr: imageTypeArr,
+                            name: "type",
+                            param: chartParam,
+                            param_name: "chartParam",
+                            formValueChange: this.formValueChange
+                          }}
+                        />
+                      )}
 
                     <ChartCheckComponent
                       {...{

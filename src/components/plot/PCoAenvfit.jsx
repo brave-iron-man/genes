@@ -18,6 +18,7 @@ import {
   getItem,
   removeItem
 } from "../../utils/tableMethods";
+import { getUrlParam } from "../../utils/commonMethod";
 import {
   coloArr,
   TextStyleComponent,
@@ -173,8 +174,8 @@ class PCoAEnvfit extends Component {
         isFactor: !plot.parameterParam.show_factor
       });
     } else {
-      if (this.props.location.state) {
-        let project_id = this.props.location.state.project_id;
+      let project_id = getUrlParam("project_id");
+      if (project_id) {
         this.previewData(project_id);
       } else {
         this.sampleFn();
@@ -182,7 +183,7 @@ class PCoAEnvfit extends Component {
     }
   }
 
-  previewData = (project_id) => {
+  previewData = project_id => {
     let {
       chartParam,
       themeParam,
@@ -199,7 +200,7 @@ class PCoAEnvfit extends Component {
       parameterParam: parameterParam,
       legendParam: legendParam
     };
-    handleFetchGet(`${cloudApi.PCoAenvfit}/${project_id}`).then((res) => {
+    handleFetchGet(`${cloudApi.PCoAenvfit}/${project_id}`).then(res => {
       if (res.data.code === 2000) {
         let resource = res.data;
         let plot_file_path = resource.data_file.path,
@@ -229,7 +230,7 @@ class PCoAEnvfit extends Component {
 
         let second_group = [],
           backup_group = [];
-        table3.data.forEach((item) => {
+        table3.data.forEach(item => {
           backup_group.push(item.Group);
         });
         second_group = [...new Set(backup_group)];
@@ -292,7 +293,7 @@ class PCoAEnvfit extends Component {
   }
 
   sampleFn = () => {
-    handleFetchGet(cloudApi.PCoAenvfit).then((res) => {
+    handleFetchGet(cloudApi.PCoAenvfit).then(res => {
       if (res.data.code === 2000) {
         const data = res.data.data,
           factor_data = res.data.factor,
@@ -304,7 +305,7 @@ class PCoAEnvfit extends Component {
         const first_factor = [...factor_data.show_factor[0]];
         first_factor.shift();
         const second_group = [];
-        group_show.data.forEach((item) => {
+        group_show.data.forEach(item => {
           second_group.push(item[group_show.columns[1].title]);
         });
 
@@ -350,7 +351,7 @@ class PCoAEnvfit extends Component {
     });
   };
 
-  tabFn = (index) => {
+  tabFn = index => {
     this.setState({
       tab: index
     });
@@ -447,7 +448,7 @@ class PCoAEnvfit extends Component {
     });
   };
 
-  paramsFn = (submit) => {
+  paramsFn = submit => {
     const params = {};
     const {
       chartParam,
@@ -517,7 +518,7 @@ class PCoAEnvfit extends Component {
       submitState: 2
     });
     handleFetchPostJson(cloudApi.PCoAenvfit, this.paramsFn(true))
-      .then((res) => {
+      .then(res => {
         if (res.data.code !== 2000) {
           this.setState({
             submitState: 0,
@@ -565,7 +566,7 @@ class PCoAEnvfit extends Component {
       updateState: 1,
       updateTxt: "更新中..."
     });
-    handleFetchPut(cloudApi.PCoAenvfit, this.paramsFn(false)).then((res) => {
+    handleFetchPut(cloudApi.PCoAenvfit, this.paramsFn(false)).then(res => {
       this.setState({
         updateState: 2,
         updateTxt: "更新绘图"
@@ -594,7 +595,7 @@ class PCoAEnvfit extends Component {
     });
   };
 
-  downloadButton = (value) => {
+  downloadButton = value => {
     window.location.href = this.state.download_obj[value];
   };
 
@@ -637,7 +638,7 @@ class PCoAEnvfit extends Component {
     }
   };
 
-  collapseChange = (value) => {
+  collapseChange = value => {
     this.setState(
       {
         activeKey: value
@@ -801,7 +802,7 @@ class PCoAEnvfit extends Component {
                       </div>
                       <Input
                         value={parameterParam.scale_f}
-                        onChange={(e) =>
+                        onChange={e =>
                           this.formValueChange(
                             e.target.value,
                             "scale_f",
@@ -825,7 +826,7 @@ class PCoAEnvfit extends Component {
                       </div>
                       <Input
                         value={parameterParam.scale_v}
-                        onChange={(e) =>
+                        onChange={e =>
                           this.formValueChange(
                             e.target.value,
                             "scale_v",
@@ -846,7 +847,7 @@ class PCoAEnvfit extends Component {
                         param: parameterParam,
                         name: "show_label",
                         element_name: "显示样品名",
-                        formValueChange: (value) => {
+                        formValueChange: value => {
                           this.radioChange(value, "show_label");
                         },
                         radioArr: [
@@ -861,7 +862,7 @@ class PCoAEnvfit extends Component {
                         param: parameterParam,
                         name: "show_factor",
                         element_name: "显示因子",
-                        formValueChange: (value) => {
+                        formValueChange: value => {
                           this.radioChange(value, "show_factor");
                         },
                         radioArr: [
@@ -876,9 +877,7 @@ class PCoAEnvfit extends Component {
                       </div>
                       <Checkbox
                         indeterminate={this.state.indeterminate}
-                        onChange={(value) =>
-                          this.onCheckAllChange(value, false)
-                        }
+                        onChange={value => this.onCheckAllChange(value, false)}
                         checked={this.state.checkAll}
                         disabled={this.state.isFactor}
                       >
@@ -892,7 +891,7 @@ class PCoAEnvfit extends Component {
                       <CheckboxGroup
                         options={this.state.plainOptions}
                         value={this.state.checkedList}
-                        onChange={(value) => this.onChange(value, false)}
+                        onChange={value => this.onChange(value, false)}
                         disabled={this.state.isFactor}
                       />
                     </div>
@@ -902,7 +901,7 @@ class PCoAEnvfit extends Component {
                       </div>
                       <Checkbox
                         indeterminate={this.state.indeterminate2}
-                        onChange={(value) => this.onCheckAllChange(value, true)}
+                        onChange={value => this.onCheckAllChange(value, true)}
                         checked={this.state.checkAll2}
                       >
                         全部分组
@@ -915,7 +914,7 @@ class PCoAEnvfit extends Component {
                       <CheckboxGroup
                         options={this.state.plainOptions2}
                         value={this.state.checkedList2}
-                        onChange={(value) => this.onChange(value, true)}
+                        onChange={value => this.onChange(value, true)}
                       />
                     </div>
                   </PanelList>

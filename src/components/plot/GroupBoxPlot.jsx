@@ -18,6 +18,7 @@ import {
   familyStaticArr,
   fontSizeStaticArr
 } from "../../utils/utils";
+import { getUrlParam } from "../../utils/commonMethod";
 import {
   SingleCheckbox,
   SelectComponent,
@@ -92,12 +93,12 @@ export default class GroupBoxPlot extends Component {
 
   componentDidMount() {
     this.container = document.querySelector("#pci-img-bullet");
-    const { state } = this.props.location;
-    if (state && state.project_id) {
+    let project_id = getUrlParam("project_id");
+    if (project_id) {
       this.sampleFn("preview");
-      this.resultPreview(state.project_id);
+      this.resultPreview(project_id);
       this.setState({
-        project_id: state.project_id
+        project_id: project_id
       });
     } else if (sessionStorage.getItem("GroupBoxPlot")) {
       this.setState(
