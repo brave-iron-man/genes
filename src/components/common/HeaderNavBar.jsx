@@ -127,6 +127,7 @@ const HeaderNavBar = memo(props => {
                 to={item.route}
                 key={item.route}
                 className="left-module-link"
+                target="_blank"
               >
                 {item.title}
               </Link>
@@ -145,7 +146,11 @@ const HeaderNavBar = memo(props => {
               </div>
               <Link
                 target="_blank"
-                to="/project/list/AnalysisList"
+                to={
+                  localStorage.getItem("role") == "support"
+                    ? "/project/manage/TecManage"
+                    : "/project/list/AnalysisList"
+                }
                 className="right-after-project"
               >
                 <IconFont icon="icon-project" iconClass="after-project-icon" />
