@@ -77,9 +77,6 @@ const AsyncHclust = asyncProcessComponent(() =>
 const AsyncDifferenceAnalysis = asyncProcessComponent(() =>
   import("../components/analysisProcess/betaAnalysis/DifferenceAnalysis")
 );
-const AsyncAdonisAnalysis = asyncProcessComponent(() =>
-  import("../components/analysisProcess/betaAnalysis/AdonisAnalysis")
-);
 const AsyncAnalysisIntroduce = asyncProcessComponent(() =>
   import("../components/analysisProcess/differenceAnalysis/AnalysisIntroduce")
 );
@@ -290,11 +287,6 @@ class AnalysisRouter extends React.Component {
           path="/analysisProcess/BetaAnalysis/differenceAnalysis"
           exact
           component={AsyncDifferenceAnalysis}
-        />
-        <Route
-          path="/analysisProcess/BetaAnalysis/adonisAnalysis"
-          exact
-          component={AsyncAdonisAnalysis}
         />
         <Route
           path="/analysisProcess/differenceAnalysis/analysisIntroduce"

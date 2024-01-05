@@ -23,6 +23,7 @@ import {
   getTokenFn,
   downloadArr
 } from "../common/analysisCommon/FormComponent";
+import { getUrlParam } from "../../utils/commonMethod";
 import {
   CollapseContainer,
   AdjustmentContainer,
@@ -113,8 +114,8 @@ class ColorBubblePlot extends Component {
         }
       );
     } else {
-      if (this.props.location.state) {
-        let project_id = this.props.location.state.project_id;
+      let project_id = getUrlParam("project_id");
+      if (project_id) {
         this.previewData(project_id);
       } else {
         this.sampleFn();

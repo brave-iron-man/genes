@@ -17,6 +17,7 @@ import {
 } from "../common/plotCommon/PlotComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
+import { getUrlParam } from "../../utils/commonMethod";
 import {
   setItem,
   getItem,
@@ -191,8 +192,8 @@ export default class Pieplot extends Component {
         }
       );
     } else {
-      if (this.props.location.state) {
-        let project_id = this.props.location.state.project_id;
+      let project_id = getUrlParam("project_id");
+      if (project_id) {
         this.previewData(project_id);
       } else {
         this.sampleFn();
@@ -512,7 +513,7 @@ export default class Pieplot extends Component {
         param_data.forEach(item => {
           params[item.en_name] =
             item.en_name === "show_class_set" ||
-              item.en_name === "show_data_tag"
+            item.en_name === "show_data_tag"
               ? JSON.parse(item.value)
               : item.value;
         });
@@ -1355,13 +1356,15 @@ export default class Pieplot extends Component {
                         {plotStyleOne.map((val, index) => (
                           <div
                             onClick={() => this.chartTypeFn(index)}
-                            className={`tooltip-wrap ${val.chart} ${plot_style == index ? " chart-active" : ""
-                              }`}
+                            className={`tooltip-wrap ${val.chart} ${
+                              plot_style == index ? " chart-active" : ""
+                            }`}
                             key={val.title}
                           >
                             <div
-                              className={`${val.default} ${plot_style == index ? val.active : ""
-                                }`}
+                              className={`${val.default} ${
+                                plot_style == index ? val.active : ""
+                              }`}
                             >
                               <div className={`tooltip ${val.absolute}`}>
                                 <div
@@ -1522,16 +1525,18 @@ export default class Pieplot extends Component {
                           {class_colorrgb}
                         </div>
                         <div
-                          className={`tag-class-color color-template-icon${show_class_set ? " show" : " hide"
-                            }`}
+                          className={`tag-class-color color-template-icon${
+                            show_class_set ? " show" : " hide"
+                          }`}
                         >
                           <img
                             src={require("../../image/color_template.png")}
                           />
                         </div>
                         <div
-                          className={`color-template-icon${show_class_set ? " hide" : " not-allowed"
-                            }`}
+                          className={`color-template-icon${
+                            show_class_set ? " hide" : " not-allowed"
+                          }`}
                         >
                           <img
                             src={require("../../image/color_template.png")}
@@ -1603,16 +1608,18 @@ export default class Pieplot extends Component {
                         ></div>
                         <div className="color-template-val">{tag_colorrgb}</div>
                         <div
-                          className={`tag-number-color color-template-icon${show_data_tag ? " show" : " hide"
-                            }`}
+                          className={`tag-number-color color-template-icon${
+                            show_data_tag ? " show" : " hide"
+                          }`}
                         >
                           <img
                             src={require("../../image/color_template.png")}
                           />
                         </div>
                         <div
-                          className={`color-template-icon${show_data_tag ? " hide" : " not-allowed"
-                            }`}
+                          className={`color-template-icon${
+                            show_data_tag ? " hide" : " not-allowed"
+                          }`}
                         >
                           <img
                             src={require("../../image/color_template.png")}

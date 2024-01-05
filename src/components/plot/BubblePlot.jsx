@@ -32,6 +32,7 @@ import {
 import { RadioWordwrap } from "../common/analysisCommon/FormComponent";
 import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
 import cloudApi from "../../fetch/newCloudPlot";
+import { getUrlParam } from "../../utils/commonMethod";
 import $ from "jquery";
 import { history } from "../../App";
 const { Panel } = Collapse;
@@ -139,12 +140,12 @@ export default class BubblePlot extends Component {
   };
 
   componentDidMount() {
-    const { state } = this.props.location;
-    if (state && state.project_id) {
+    let project_id = getUrlParam("project_id");
+    if (project_id) {
       this.sampleFn("preview");
-      this.resultPreview(state.project_id);
+      this.resultPreview(project_id);
       this.setState({
-        project_id: state.project_id
+        project_id: project_id
       });
     } else if (sessionStorage.getItem("BubblePlot")) {
       this.setState(

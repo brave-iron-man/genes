@@ -20,6 +20,7 @@ import {
   getTokenFn,
   downloadImgTableArr
 } from "../common/analysisCommon/FormComponent";
+import { getUrlParam } from "../../utils/commonMethod";
 import { IconFontSymbol, IconFont } from "../common/IconFontComponent";
 import {
   removeColPickMethod,
@@ -91,8 +92,8 @@ class WordCloudImg extends Component {
         updateState: 2
       });
     } else {
-      if (this.props.location.state) {
-        let project_id = this.props.location.state.project_id;
+      let project_id = getUrlParam("project_id");
+      if (project_id) {
         this.previewData(project_id);
       } else {
         this.sampleFn();
