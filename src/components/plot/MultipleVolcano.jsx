@@ -1,67 +1,46 @@
-import React, { Component, memo } from 'react';
-import { Collapse, Icon, message, Spin, Input, Upload, Button } from 'antd';
-import $ from 'jquery';
-
-import UpdateComponent from '../common/plotCommon/UpdateComponent';
-import ChartTitleComponent from '../common/plotCommon/ChartTitleComponent';
-import ProjectSelectComponent from '../common/plotCommon/ProjectSelectComponent';
-import ColorModalOtherComponent from '../common/plotCommon/ColorModalOtherComponent';
-import ReconstructionUploadComponent from '../common/plotCommon/ReconstructionUploadComponent';
-import ReconstructionMultipleUploadComponent from '../common/plotCommon/ReconstructionMultipleUploadComponent';
+import React, { Component, memo } from "react";
+import { Collapse, Icon, message, Input } from "antd";
+import $ from "jquery";
+import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
+import ProjectSelectComponent from "../common/plotCommon/ProjectSelectComponent";
+import ColorModalOtherComponent from "../common/plotCommon/ColorModalOtherComponent";
+import ReconstructionMultipleUploadComponent from "../common/plotCommon/ReconstructionMultipleUploadComponent";
 import {
   TooltipComponent,
   CloudTitleComponent,
   CustomColorComponent,
-  MultiCheckedIconOtherComponent,
   InputAddComponent,
-  SelectInputComponent,
   SingleCheckbox,
-  BlankComponent,
   SelectComponent,
-  LineStyleComponent,
   ThemeSetComponent,
   ThemeSetRotateComponent,
   discreteColorsCollection,
-  CheckboxGroupList,
   ChartColorsComponent,
-  NodeSizeInput,
-  CustomRadioComponent,
-} from '../common/plotCommon/PlotComponent';
+  NodeSizeInput
+} from "../common/plotCommon/PlotComponent";
+import { getUrlParam } from "../../utils/commonMethod";
 import {
   Transparency,
-  CheckedGroup,
-  RadioWordwrap,
-  ShowGroupName,
-  InputAddonComponent,
-  SelectIconColumnStyle,
-  MultiSelectComponent,
-  MultiCheckboxComponent,
-} from '../common/analysisCommon/FormComponent';
-import { AdjustmentContainer } from '../common/plotCommon/AdjustmentContainer';
+  RadioWordwrap
+} from "../common/analysisCommon/FormComponent";
+import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
 
 import {
   discreteColors_first,
   discreateColorIconSpecies,
-  gradientColor_second,
-  heatMapGradientColors,
-  discreateColorSpecies,
-} from '../../utils/colorsSet';
-import { markersArr } from '../../utils/commonData';
-import { cloudPlotMsgSuccess, columnsData, symbolArr } from '../../utils/utils';
-import {
-  setSessionStorage,
-  removeSessionStorage,
-  getSessionStorage,
-} from '@util/commonMethod';
+  discreateColorSpecies
+} from "../../utils/colorsSet";
+import { cloudPlotMsgSuccess, columnsData, symbolArr } from "../../utils/utils";
+import { removeSessionStorage, getSessionStorage } from "@util/commonMethod";
 import {
   handleFetchGet,
   handleFetchPut,
-  handleFetchPostJson,
-} from '../../request/request';
-import cloudApi from '../../fetch/newCloudPlot';
-import multiDifferenceVolcano from '@/libs/custom/multiDifferenceVolcano';
-import { history } from '../../App';
-import '../../style/manhattanPlot.less';
+  handleFetchPostJson
+} from "../../request/request";
+import cloudApi from "../../fetch/newCloudPlot";
+import multiDifferenceVolcano from "@/libs/custom/multiDifferenceVolcano";
+import { history } from "../../App";
+import "../../style/manhattanPlot.less";
 
 const { Panel } = Collapse;
 
@@ -72,95 +51,95 @@ const widthRe = /^((0|[1-9]+[0-9]*)(\.[0-9]*)?)?$/;
 
 const downloadArr = [
   {
-    type: 'png',
-    txt: '下载 PNG 图片',
+    type: "png",
+    txt: "下载 PNG 图片"
   },
   {
-    type: 'pdf',
-    txt: '下载 PDF 文件',
+    type: "pdf",
+    txt: "下载 PDF 文件"
   },
   {
-    type: 'svg',
-    txt: '下载 SVG 文件',
-  },
+    type: "svg",
+    txt: "下载 SVG 文件"
+  }
 ];
 
 // 表格数据字段
 const tableDataKeys = {
   0: {
-    data: 'data',
-    columns: 'columns',
-    path: 'data_file',
-  },
+    data: "data",
+    columns: "columns",
+    path: "data_file"
+  }
 };
 
 const chartFields = [
-  'chartSet',
-  'scatterSet',
-  'geneSet',
-  'compareSet',
-  'themeSet',
-  'xAxisSet',
-  'yAxisSet',
-  'legendSet',
+  "chartSet",
+  "scatterSet",
+  "geneSet",
+  "compareSet",
+  "themeSet",
+  "xAxisSet",
+  "yAxisSet",
+  "legendSet"
 ];
 
 const collapseArr = [
   {
-    type: 'chartSet',
-    colorKey: 'scatter_up_color',
-    id: '#chartSet-scatter-up-color',
+    type: "chartSet",
+    colorKey: "scatter_up_color",
+    id: "#chartSet-scatter-up-color"
   },
   {
-    type: 'chartSet',
-    colorKey: 'scatter_down_color',
-    id: '#chartSet-scatter-down-color',
+    type: "chartSet",
+    colorKey: "scatter_down_color",
+    id: "#chartSet-scatter-down-color"
   },
   {
-    type: 'scatterSet',
-    colorKey: 'bar_color',
-    id: '#scatterSet-bar-color',
+    type: "scatterSet",
+    colorKey: "bar_color",
+    id: "#scatterSet-bar-color"
   },
   {
-    type: 'compareSet',
-    colorKey: 'compare_label_color',
-    id: '#compareSet-compare-label-color',
+    type: "compareSet",
+    colorKey: "compare_label_color",
+    id: "#compareSet-compare-label-color"
   },
   {
-    type: 'geneSet',
-    colorKey: 'gene_label_color',
-    id: '#geneSet-gene-label-color',
+    type: "geneSet",
+    colorKey: "gene_label_color",
+    id: "#geneSet-gene-label-color"
   },
   {
-    type: 'themeSet',
-    colorKey: 'main_title_color',
-    id: '#themeSet-title-color',
+    type: "themeSet",
+    colorKey: "main_title_color",
+    id: "#themeSet-title-color"
   },
   {
-    type: 'xAxisSet',
-    colorKey: 'x_title_color',
-    id: '#xAxisSet-x-title-color',
+    type: "xAxisSet",
+    colorKey: "x_title_color",
+    id: "#xAxisSet-x-title-color"
   },
   {
-    type: 'xAxisSet',
-    colorKey: 'x_text_color',
-    id: '#xAxisSet-x-text-color',
+    type: "xAxisSet",
+    colorKey: "x_text_color",
+    id: "#xAxisSet-x-text-color"
   },
   {
-    type: 'yAxisSet',
-    colorKey: 'y_title_color',
-    id: '#yAxisSet-y-title-color',
+    type: "yAxisSet",
+    colorKey: "y_title_color",
+    id: "#yAxisSet-y-title-color"
   },
   {
-    type: 'yAxisSet',
-    colorKey: 'y_text_color',
-    id: '#yAxisSet-y-text-color',
+    type: "yAxisSet",
+    colorKey: "y_text_color",
+    id: "#yAxisSet-y-text-color"
   },
   {
-    type: 'legendSet',
-    colorKey: 'legend_group_text_color',
-    id: '#legendSet-group-text-color',
-  },
+    type: "legendSet",
+    colorKey: "legend_group_text_color",
+    id: "#legendSet-group-text-color"
+  }
 ];
 
 // 失焦默认值
@@ -168,13 +147,13 @@ const blurDefault = {
   width: 100,
   height: 100,
   FC: 2,
-  sigLevel: 0.05,
+  sigLevel: 0.05
 };
 
 const chartColorsArr = [...discreteColors_first, ...discreateColorIconSpecies];
 const chartColors = {
   ...discreteColorsCollection,
-  ...discreateColorSpecies,
+  ...discreateColorSpecies
 };
 
 const barSpaceList = [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
@@ -183,7 +162,7 @@ const scatterSizeList = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
 const getChartParams = (keys = [], states = {}) => {
   const obj = {};
-  keys.forEach((key) => {
+  keys.forEach(key => {
     obj[key] = states[key];
   });
   return obj;
@@ -192,13 +171,13 @@ const getChartParams = (keys = [], states = {}) => {
 const assignChartParams = (keys = [], states = {}) => {
   let obj = getChartParams(keys, states);
   return {
-    ...Object.assign({}, ...Object.values(obj)),
+    ...Object.assign({}, ...Object.values(obj))
   };
 };
 
-const CustomTextarea = memo((props) => {
+const CustomTextarea = memo(props => {
   return (
-    <div style={{ display: 'flex' }}>
+    <div style={{ display: "flex" }}>
       <span>标记基因</span>
       <Input.TextArea
         value={props.textareaValue}
@@ -211,40 +190,40 @@ const CustomTextarea = memo((props) => {
 });
 
 const geneKeys = {
-  family: 'gene_label_font',
-  size: 'gene_label_size',
+  family: "gene_label_font",
+  size: "gene_label_size"
 };
 
 const compareKeys = {
-  family: 'compare_label_font',
-  size: 'compare_label_size',
+  family: "compare_label_font",
+  size: "compare_label_size"
 };
 
 const mainTitleKeys = {
-  family: 'main_title_font',
-  size: 'main_title_size',
+  family: "main_title_font",
+  size: "main_title_size"
 };
 const xTitleKeys = {
-  family: 'x_title_font',
-  size: 'x_title_size',
+  family: "x_title_font",
+  size: "x_title_size"
 };
 const yTitleKeys = {
-  family: 'y_title_font',
-  size: 'y_title_size',
+  family: "y_title_font",
+  size: "y_title_size"
 };
 const yTextKeys = {
-  family: 'y_text_font',
-  size: 'y_text_size',
+  family: "y_text_font",
+  size: "y_text_size"
 };
 
 const legendKeys = {
-  family: 'legend_group_text_font',
-  size: 'legend_group_text_size',
+  family: "legend_group_text_font",
+  size: "legend_group_text_size"
 };
 
 const analysis = {
   FC: 2,
-  sigLevel: 0.05,
+  sigLevel: 0.05
 };
 
 const chart = {
@@ -253,86 +232,85 @@ const chart = {
     width: 100,
     height: 100,
 
-    scatter_up_color: '#f44336',
-    scatter_down_color: '#2196f3',
+    scatter_up_color: "#f44336",
+    scatter_down_color: "#2196f3"
   },
   scatterSet: {
-    scatter_type: 'manual',
+    scatter_type: "manual",
     scatter_size: 3,
     scatter_minradius: 3,
     scatter_maxradius: 20,
-    scatter_symbol: 'circle',
-    bar_color: '#ddd',
+    scatter_symbol: "circle",
+    bar_color: "#ddd",
     bar_opacity: 0.4,
-    bar_space: 10,
+    bar_space: 10
   },
   geneSet: {
-    gene_label: '',
+    gene_label: "",
     gene_label_size: 12,
-    gene_label_font: 'Arial',
-    gene_label_color: '#000',
+    gene_label_font: "Arial",
+    gene_label_color: "#000"
   },
   compareSet: {
     category_color: [],
-    compare_color: 'Refresh',
+    compare_color: "Refresh",
     compare_opacity: 1,
     compare_label_enabled: true,
     compare_label_size: 14,
-    compare_label_color: '#fff',
-    compare_label_font: 'Arial',
+    compare_label_color: "#fff",
+    compare_label_font: "Arial"
   },
   themeSet: {
-    main_title: '',
-    main_title_font: 'Arial',
+    main_title: "",
+    main_title_font: "Arial",
     main_title_size: 14,
-    main_title_color: '#000000',
+    main_title_color: "#000000"
   },
   xAxisSet: {
-    x_title: '',
+    x_title: "",
     x_title_size: 14,
-    x_title_font: 'Arial',
-    x_title_color: '#000000',
+    x_title_font: "Arial",
+    x_title_color: "#000000"
   },
   yAxisSet: {
-    y_title: 'Log2FoldChange',
+    y_title: "Log2FoldChange",
     y_title_size: 14,
-    y_title_font: 'Arial',
-    y_title_color: '#000000',
+    y_title_font: "Arial",
+    y_title_color: "#000000",
     y_text_size: 12,
-    y_text_font: 'Arial',
-    y_text_color: '#000000',
+    y_text_font: "Arial",
+    y_text_color: "#000000"
   },
   legendSet: {
     legend_group_enabled: true,
     legend_group_text_size: 12,
-    legend_group_text_font: 'Arial',
-    legend_group_text_color: '#000000',
-  },
+    legend_group_text_font: "Arial",
+    legend_group_text_color: "#000000"
+  }
 };
 
 export default class MultipleVolcano extends Component {
   state = {
     tab: 0,
-    project_id: '',
+    project_id: "",
     submitState: 0,
     columns: [],
     data: [],
-    data_file: '',
+    data_file: "",
     plot_data: [],
 
     ...analysis,
     no_diff_value: analysis.FC,
 
-    ...JSON.parse(JSON.stringify(chart)),
+    ...JSON.parse(JSON.stringify(chart))
   };
 
   componentDidMount() {
-    const { state } = this.props.location;
-    if (getSessionStorage('MultipleVolcano')) {
+    if (getSessionStorage("MultipleVolcano")) {
       // 从本地获取数据
       this.setState(
         {
-          ...getSessionStorage('MultipleVolcano', true),
+          ...getSessionStorage("MultipleVolcano", true)
         },
         () => {
           this.setStateCallback();
@@ -340,27 +318,27 @@ export default class MultipleVolcano extends Component {
       );
     } else {
       // 获取已有项目数据
-      let project_id = (state && state.project_id) || this.state.project_id;
+      let project_id = getUrlParam("project_id");
       this.getResultFn(project_id);
     }
-    window.addEventListener('resize', this.resizeChange);
+    window.addEventListener("resize", this.resizeChange);
   }
 
   componentWillUnmount() {
-    removeSessionStorage('MultipleVolcano');
-    window.removeEventListener('resize', this.resizeChange);
+    removeSessionStorage("MultipleVolcano");
+    window.removeEventListener("resize", this.resizeChange);
   }
 
   // 提交分析
   submitFn = () => {
     let { submitState, data_file, FC, sigLevel } = this.state;
     if (!data_file) {
-      let msg = !data_file ? '请上传数据文件！' : '请上传分组文件！';
+      let msg = !data_file ? "请上传数据文件！" : "请上传分组文件！";
       message.warning(msg);
       return;
     } else if (submitState === 2) return;
     this.setState({
-      submitState: 2,
+      submitState: 2
     });
     let {
       chartSet,
@@ -370,7 +348,7 @@ export default class MultipleVolcano extends Component {
       themeSet,
       xAxisSet,
       yAxisSet,
-      legendSet,
+      legendSet
     } = this.initialState();
     handleFetchPostJson(cloudApi.MultipleVolcano, {
       data_file,
@@ -385,24 +363,24 @@ export default class MultipleVolcano extends Component {
         ...themeSet,
         ...xAxisSet,
         ...yAxisSet,
-        ...legendSet,
-      },
+        ...legendSet
+      }
     })
       .then(({ data }) => {
         if (data.code === 2000) {
           this.setState({
-            submitState: 1,
+            submitState: 1
           });
           cloudPlotMsgSuccess(data.project_id);
         } else {
           message.error(data.message);
         }
       })
-      .catch((err) => {
+      .catch(err => {
         this.setState({
-          submitState: 0,
+          submitState: 0
         });
-        message.error('提交失败！');
+        message.error("提交失败！");
       });
   };
 
@@ -416,8 +394,8 @@ export default class MultipleVolcano extends Component {
       plot_param: {
         FC,
         sigLevel,
-        ...assignChartParams(chartFields, this.state),
-      },
+        ...assignChartParams(chartFields, this.state)
+      }
     })
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -427,13 +405,13 @@ export default class MultipleVolcano extends Component {
           message.error(data.message);
         }
       })
-      .catch((err) => {
-        message.error('更新失败！');
+      .catch(err => {
+        message.error("更新失败！");
       });
   };
 
   // 结果预览
-  getResultFn = (id = '') => {
+  getResultFn = (id = "") => {
     let pathname = id && `/${id}`;
     handleFetchGet(`${cloudApi.MultipleVolcano}${pathname}`)
       .then(({ data }) => {
@@ -452,7 +430,7 @@ export default class MultipleVolcano extends Component {
               plot_data: data.plot_data,
               data: dataTable.data,
               columns: dataTable.columns,
-              data_file: data.data_file.data_path,
+              data_file: data.data_file.data_path
             },
             () => {
               this.setStateCallback();
@@ -463,8 +441,8 @@ export default class MultipleVolcano extends Component {
           message.error(data.message);
         }
       })
-      .catch((err) => {
-        message.error('获取失败！');
+      .catch(err => {
+        message.error("获取失败！");
       });
   };
 
@@ -481,7 +459,7 @@ export default class MultipleVolcano extends Component {
           : !index,
         color: tmpCategoryColor[index]
           ? tmpCategoryColor[index].color
-          : colors[index % colors.length],
+          : colors[index % colors.length]
       });
     });
     states.compareSet.category_color = category_color;
@@ -496,7 +474,7 @@ export default class MultipleVolcano extends Component {
     return {
       ...analysis,
       ...this.getCategoryColor(data, states),
-      no_diff_value: analysis.FC,
+      no_diff_value: analysis.FC
     };
   };
 
@@ -519,11 +497,11 @@ export default class MultipleVolcano extends Component {
       FC,
       sigLevel,
       ...this.getCategoryColor(data, states),
-      no_diff_value: FC,
+      no_diff_value: FC
     };
   };
 
-  draw = (isSaveArg) => {
+  draw = isSaveArg => {
     let {
       no_diff_value,
       plot_data,
@@ -534,16 +512,16 @@ export default class MultipleVolcano extends Component {
       themeSet,
       xAxisSet,
       yAxisSet,
-      legendSet,
+      legendSet
     } = this.state;
     let compare_colors = [];
-    let gene_labels = geneSet.gene_label.split('\n');
-    compareSet.category_color.forEach((item) => {
+    let gene_labels = geneSet.gene_label.split("\n");
+    compareSet.category_color.forEach(item => {
       compare_colors.push(item.color);
     });
 
     multiDifferenceVolcano({
-      selector: '#multi-difference-volcano',
+      selector: "#multi-difference-volcano",
       data: plot_data,
       no_diff_value,
 
@@ -557,7 +535,7 @@ export default class MultipleVolcano extends Component {
       ...themeSet,
       ...xAxisSet,
       ...yAxisSet,
-      ...legendSet,
+      ...legendSet
     });
 
     if (isSaveArg) {
@@ -565,7 +543,7 @@ export default class MultipleVolcano extends Component {
     }
   };
 
-  resizeChange = (event) => {
+  resizeChange = event => {
     let time = 500;
     let isSave = event ? true : false;
     this.setStateCallback(isSave, time);
@@ -583,51 +561,51 @@ export default class MultipleVolcano extends Component {
   // 项目id回调
   projectCallBack = (value, type) => {
     let state = {};
-    if (type === 'change') {
-      state = value ? { project_id: value } : { project_id: '' };
+    if (type === "change") {
+      state = value ? { project_id: value } : { project_id: "" };
     } else {
-      state = value ? { project_id: '' } : {};
+      state = value ? { project_id: "" } : {};
     }
 
     this.setState(state, () => {
       if (!this.state.project_id) {
         // setSessionStorage('MultipleVolcano', this.state);
       }
-      if (!(type === 'delete' && !value)) {
+      if (!(type === "delete" && !value)) {
         this.getResultFn(this.state.project_id);
       }
     });
   };
 
   // 下载
-  downloadButton = (type, filename = 'MultipleVolcano') => {
+  downloadButton = (type, filename = "MultipleVolcano") => {
     const { plot_data } = this.state;
     if (!plot_data.length) return;
-    let svg = document.querySelector('#multi-difference-volcano svg');
+    let svg = document.querySelector("#multi-difference-volcano svg");
     let xml = new XMLSerializer().serializeToString(svg);
 
-    handleFetchPostJson('transformer/svg', {
+    handleFetchPostJson("transformer/svg", {
       source: xml,
       prefix: filename,
       type: type,
-      size: [svg.clientWidth, svg.clientHeight],
+      size: [svg.clientWidth, svg.clientHeight]
     })
-      .then((res) => {
-        if (res.data.errMsg === 'ok') {
+      .then(res => {
+        if (res.data.errMsg === "ok") {
           window.location.href = res.data.file_url;
         } else {
-          message.error('下载失败！');
+          message.error("下载失败！");
         }
       })
       .catch(() => {
-        message.error('下载失败！');
+        message.error("下载失败！");
       });
   };
 
   // 右侧图表数据、图表调整
-  tabChange = (tab) => {
+  tabChange = tab => {
     this.setState({
-      tab,
+      tab
     });
   };
 
@@ -640,29 +618,29 @@ export default class MultipleVolcano extends Component {
         submitState: 0,
         [tableDataKeys[index].data]: complex.data,
         [tableDataKeys[index].columns]: complex.columns,
-        [tableDataKeys[index].path]: complex.file_save_path,
+        [tableDataKeys[index].path]: complex.file_save_path
       });
     }
   };
 
   // 分析参数事件
   dataChange = (value, key) => {
-    if (key === 'FC') {
+    if (key === "FC") {
       if (!fcRe.test(value)) return;
     } else {
       if (!levelRe.test(value)) return;
     }
     this.setState({
       [key]: value,
-      submitState: 0,
+      submitState: 0
     });
   };
 
   // 输入框失焦-分析参数
   dataBlurChange = (value, key) => {
-    if (key === 'FC') {
+    if (key === "FC") {
       if (value >= 1) return;
-    } else if (key === 'sigLevel') {
+    } else if (key === "sigLevel") {
       if (Number(value)) return;
     }
     let state = this.state;
@@ -671,8 +649,8 @@ export default class MultipleVolcano extends Component {
   };
 
   // 图表展开折叠
-  collapseChange = (activeKey) => {
-    collapseArr.forEach((item) => {
+  collapseChange = activeKey => {
+    collapseArr.forEach(item => {
       if (activeKey.includes(item.type)) {
         this.setState({}, () => {
           this.bindColpickMethods(item.id, item.type, item.colorKey);
@@ -685,17 +663,17 @@ export default class MultipleVolcano extends Component {
   bindColpickMethods = (selector, name, key) => {
     const state = this.state;
     $(selector).colpick({
-      layout: 'rgbhex',
+      layout: "rgbhex",
       livePreview: true,
       color: state[name][key],
       onSubmit: (hsb, hex, rgb, el) => {
-        let color = '#' + hex;
+        let color = "#" + hex;
         this.state[name][key] = color;
         this.setState({ ...this.state }, () => {
           this.setStateCallback();
         });
         $(el).colpickHide();
-      },
+      }
     });
   };
 
@@ -709,7 +687,7 @@ export default class MultipleVolcano extends Component {
   // 图表设置事件-需要判断
   chartSetChange = (value, key, name) => {
     let state = this.state;
-    if (key === 'width' || key === 'height') {
+    if (key === "width" || key === "height") {
       if (!widthRe.test(value)) return;
     }
     state[name][key] = value;
@@ -738,7 +716,7 @@ export default class MultipleVolcano extends Component {
   // 图表颜色弹框事件
   modalChange = () => {
     this.setState({
-      modalVisible: true,
+      modalVisible: true
     });
   };
 
@@ -750,10 +728,10 @@ export default class MultipleVolcano extends Component {
     this.setState(
       {
         compareSet,
-        modalVisible: false,
+        modalVisible: false
       },
       () => {
-        if (type === 'ok') {
+        if (type === "ok") {
           this.setStateCallback();
         }
       }
@@ -781,7 +759,7 @@ export default class MultipleVolcano extends Component {
       themeSet,
       xAxisSet,
       yAxisSet,
-      legendSet,
+      legendSet
     } = this.state;
     return (
       <div className="plot">
@@ -792,7 +770,7 @@ export default class MultipleVolcano extends Component {
             category_color: compareSet.category_color,
             colorIconArr: chartColorsArr,
             colorValueObj: chartColors,
-            selectColorCallback: this.colorsCallback,
+            selectColorCallback: this.colorsCallback
           }}
         />
         <div className="plot-content">
@@ -808,7 +786,7 @@ export default class MultipleVolcano extends Component {
             <ProjectSelectComponent
               {...{
                 project_id,
-                projectCallBack: this.projectCallBack,
+                projectCallBack: this.projectCallBack
               }}
             />
 
@@ -816,19 +794,19 @@ export default class MultipleVolcano extends Component {
             <div
               className="pc-item1-img"
               style={{
-                display: 'grid',
-                justifyItems: chartSet.width >= 100 ? 'inherit' : 'center',
-                alignItems: chartSet.height >= 100 ? 'inherit' : 'center',
+                display: "grid",
+                justifyItems: chartSet.width >= 100 ? "inherit" : "center",
+                alignItems: chartSet.height >= 100 ? "inherit" : "center",
                 minHeight: 400,
-                height: 'calc(100% - 110px)',
+                height: "calc(100% - 110px)"
               }}
             >
               <div
                 id="multi-difference-volcano"
                 style={{
-                  overflow: 'hidden',
+                  overflow: "hidden",
                   width: `${chartSet.width || 0}%`,
-                  height: `${chartSet.height || 0}%`,
+                  height: `${chartSet.height || 0}%`
                 }}
               ></div>
             </div>
@@ -841,7 +819,7 @@ export default class MultipleVolcano extends Component {
             <ReconstructionMultipleUploadComponent
               tab={tab}
               submitState={submitState}
-              uploadFileTile={['数据文件']}
+              uploadFileTile={["数据文件"]}
               args={this.props.args}
               submitImg={this.submitFn}
               callBackFile={this.callBackFile}
@@ -853,8 +831,8 @@ export default class MultipleVolcano extends Component {
                 style={{
                   marginBottom: 16,
                   fontSize: 14,
-                  fontWeight: 'bold',
-                  color: '#292423',
+                  fontWeight: "bold",
+                  color: "#292423"
                 }}
               >
                 分析参数
@@ -865,12 +843,12 @@ export default class MultipleVolcano extends Component {
                 labelNameStyle={{ marginRight: 32, fontSize: 14 }}
                 inputAddonStyle={{
                   marginTop: 30,
-                  marginBottom: 30,
+                  marginBottom: 30
                 }}
                 inputStyle={{ width: 220 }}
                 placeholder="默认值为2，取值范围[1,100]"
-                onBlur={(e) => this.dataBlurChange(e.target.value, 'FC')}
-                onChange={(e) => this.dataChange(e.target.value, 'FC')}
+                onBlur={e => this.dataBlurChange(e.target.value, "FC")}
+                onChange={e => this.dataChange(e.target.value, "FC")}
               />
               <InputAddComponent
                 labelName="显著性水平"
@@ -878,12 +856,12 @@ export default class MultipleVolcano extends Component {
                 labelNameStyle={{ marginRight: 18, fontSize: 14 }}
                 inputAddonStyle={{
                   marginTop: 30,
-                  marginBottom: 30,
+                  marginBottom: 30
                 }}
                 inputStyle={{ width: 220 }}
                 placeholder="默认值为0.05，取值范围(0,1]"
-                onBlur={(e) => this.dataBlurChange(e.target.value, 'sigLevel')}
-                onChange={(e) => this.dataChange(e.target.value, 'sigLevel')}
+                onBlur={e => this.dataBlurChange(e.target.value, "sigLevel")}
+                onChange={e => this.dataChange(e.target.value, "sigLevel")}
               />
             </ReconstructionMultipleUploadComponent>
 
@@ -893,7 +871,7 @@ export default class MultipleVolcano extends Component {
                 expandIcon={({ isActive }) => (
                   <Icon type="caret-right" rotate={isActive ? 90 : 0} />
                 )}
-                onChange={(key) => this.collapseChange(key)}
+                onChange={key => this.collapseChange(key)}
               >
                 <Panel
                   key="chartSet"
@@ -914,13 +892,13 @@ export default class MultipleVolcano extends Component {
                     inputStyle={{ width: 235 }}
                     labelNameStyle={{ marginRight: 41 }}
                     inputAddonStyle={{
-                      marginBottom: 30,
+                      marginBottom: 30
                     }}
-                    onBlur={(e) =>
-                      this.blurChange(e.target.value, 'width', 'chartSet')
+                    onBlur={e =>
+                      this.blurChange(e.target.value, "width", "chartSet")
                     }
-                    onChange={(e) =>
-                      this.chartSetChange(e.target.value, 'width', 'chartSet')
+                    onChange={e =>
+                      this.chartSetChange(e.target.value, "width", "chartSet")
                     }
                   />
                   <InputAddComponent
@@ -931,13 +909,13 @@ export default class MultipleVolcano extends Component {
                     labelNameStyle={{ marginRight: 41 }}
                     inputAddonStyle={{
                       marginTop: 30,
-                      marginBottom: 30,
+                      marginBottom: 30
                     }}
-                    onBlur={(e) =>
-                      this.blurChange(e.target.value, 'height', 'chartSet')
+                    onBlur={e =>
+                      this.blurChange(e.target.value, "height", "chartSet")
                     }
-                    onChange={(e) =>
-                      this.chartSetChange(e.target.value, 'height', 'chartSet')
+                    onChange={e =>
+                      this.chartSetChange(e.target.value, "height", "chartSet")
                     }
                   />
 
@@ -948,16 +926,16 @@ export default class MultipleVolcano extends Component {
                     customColorStyle={{
                       marginTop: 25,
                       paddingLeft: 0,
-                      marginBottom: 25,
+                      marginBottom: 25
                     }}
                     labelNameStyle={{
-                      display: 'block',
+                      display: "block",
                       width: 86,
-                      marginRight: 21,
+                      marginRight: 21
                     }}
                     customTemplatStyle={{
                       width: 210,
-                      background: '#fff',
+                      background: "#fff"
                     }}
                   />
                   <CustomColorComponent
@@ -967,16 +945,16 @@ export default class MultipleVolcano extends Component {
                     customColorStyle={{
                       marginTop: 25,
                       paddingLeft: 0,
-                      marginBottom: 25,
+                      marginBottom: 25
                     }}
                     labelNameStyle={{
-                      display: 'block',
+                      display: "block",
                       width: 86,
-                      marginRight: 21,
+                      marginRight: 21
                     }}
                     customTemplatStyle={{
                       width: 210,
-                      background: '#fff',
+                      background: "#fff"
                     }}
                   />
                 </Panel>
@@ -996,13 +974,13 @@ export default class MultipleVolcano extends Component {
                     labelName="散点大小"
                     value={scatterSet.scatter_type}
                     radioArr={[
-                      { name: '手动选择', value: 'manual' },
-                      { name: '-log10pvalue', value: 'pvalue' },
+                      { name: "手动选择", value: "manual" },
+                      { name: "-log10pvalue", value: "pvalue" }
                     ]}
                     labelNameStyle={{ marginRight: 51 }}
                     radioStyle={{ marginBottom: 24 }}
-                    radioChange={(value) =>
-                      this.commonChange(value, 'scatter_type', 'scatterSet')
+                    radioChange={value =>
+                      this.commonChange(value, "scatter_type", "scatterSet")
                     }
                   />
                   <SelectComponent
@@ -1011,13 +989,13 @@ export default class MultipleVolcano extends Component {
                     selectArr={scatterSizeList}
                     selectBox={{
                       display:
-                        scatterSet.scatter_type === 'manual' ? 'flex' : 'none',
+                        scatterSet.scatter_type === "manual" ? "flex" : "none",
                       paddingLeft: 0,
-                      marginBottom: 30,
+                      marginBottom: 30
                     }}
                     labelNameStyle={{ marginRight: 50 }}
-                    selectChange={(value) =>
-                      this.commonChange(value, 'scatter_size', 'scatterSet')
+                    selectChange={value =>
+                      this.commonChange(value, "scatter_size", "scatterSet")
                     }
                   />
                   <NodeSizeInput
@@ -1029,31 +1007,31 @@ export default class MultipleVolcano extends Component {
                     sliderMax={15}
                     endMax={15}
                     sliderValue={Number(scatterSet.scatter_minradius)}
-                    sliderChange={(value) =>
+                    sliderChange={value =>
                       this.chartSetChange(
                         value,
-                        'scatter_minradius',
-                        'scatterSet'
+                        "scatter_minradius",
+                        "scatterSet"
                       )
                     }
                     inputValue={scatterSet.scatter_minradius}
                     iconStyle={{
-                      display: 'none',
+                      display: "none"
                     }}
                     labelNameStyle={{
                       marginRight: 12,
-                      marginLeft: -5,
+                      marginLeft: -5
                     }}
                     nodeSizeStyle={{
                       display:
-                        scatterSet.scatter_type === 'manual' ? 'none' : 'flex',
-                      marginTop: 20,
+                        scatterSet.scatter_type === "manual" ? "none" : "flex",
+                      marginTop: 20
                     }}
                     radioStyle={{
-                      display: 'none',
+                      display: "none"
                     }}
                     nodeSizeWrap={{
-                      marginTop: 3,
+                      marginTop: 3
                     }}
                     sliderStyle={{ width: 250 }}
                   />
@@ -1066,32 +1044,32 @@ export default class MultipleVolcano extends Component {
                     sliderMax={60}
                     endMax={60}
                     sliderValue={Number(scatterSet.scatter_maxradius)}
-                    sliderChange={(value) =>
+                    sliderChange={value =>
                       this.chartSetChange(
                         value,
-                        'scatter_maxradius',
-                        'scatterSet'
+                        "scatter_maxradius",
+                        "scatterSet"
                       )
                     }
                     inputValue={scatterSet.scatter_maxradius}
                     iconStyle={{
-                      display: 'none',
+                      display: "none"
                     }}
                     labelNameStyle={{
                       marginRight: 12,
-                      marginLeft: -5,
+                      marginLeft: -5
                     }}
                     nodeSizeStyle={{
                       display:
-                        scatterSet.scatter_type === 'manual' ? 'none' : 'flex',
+                        scatterSet.scatter_type === "manual" ? "none" : "flex",
                       marginTop: 20,
-                      marginBottom: 24,
+                      marginBottom: 24
                     }}
                     radioStyle={{
-                      display: 'none',
+                      display: "none"
                     }}
                     nodeSizeWrap={{
-                      marginTop: 3,
+                      marginTop: 3
                     }}
                     sliderStyle={{ width: 250 }}
                   />
@@ -1101,11 +1079,11 @@ export default class MultipleVolcano extends Component {
                     value={scatterSet.scatter_symbol}
                     selectBox={{
                       paddingLeft: 0,
-                      marginBottom: 30,
+                      marginBottom: 30
                     }}
                     labelNameStyle={{ marginRight: 50 }}
-                    selectChange={(value) =>
-                      this.commonChange(value, 'scatter_symbol', 'scatterSet')
+                    selectChange={value =>
+                      this.commonChange(value, "scatter_symbol", "scatterSet")
                     }
                   />
                   <CustomColorComponent
@@ -1114,16 +1092,16 @@ export default class MultipleVolcano extends Component {
                     colorClass="scatterSet-bar-color"
                     customColorStyle={{
                       marginTop: 25,
-                      paddingLeft: 0,
+                      paddingLeft: 0
                     }}
                     labelNameStyle={{
-                      display: 'block',
+                      display: "block",
                       width: 86,
-                      marginRight: 21,
+                      marginRight: 21
                     }}
                     customTemplatStyle={{
                       width: 210,
-                      background: '#fff',
+                      background: "#fff"
                     }}
                   />
                   <Transparency
@@ -1131,19 +1109,19 @@ export default class MultipleVolcano extends Component {
                       min: 0,
                       max: 1,
                       step: 0.01,
-                      labelName: '背景透明度',
+                      labelName: "背景透明度",
                       value: scatterSet.bar_opacity,
                       iconStyle: {
-                        marginLeft: 37,
+                        marginLeft: 37
                       },
                       sliderStyle: {
-                        width: 200,
+                        width: 200
                       },
                       transparencyStyle: {
-                        marginTop: 25,
+                        marginTop: 25
                       },
-                      onChange: (value) =>
-                        this.chartSetChange(value, 'bar_opacity', 'scatterSet'),
+                      onChange: value =>
+                        this.chartSetChange(value, "bar_opacity", "scatterSet")
                     }}
                   />
                   <SelectComponent
@@ -1152,11 +1130,11 @@ export default class MultipleVolcano extends Component {
                     selectArr={barSpaceList}
                     selectBox={{
                       paddingLeft: 0,
-                      marginTop: 24,
+                      marginTop: 24
                     }}
                     labelNameStyle={{ marginRight: 50 }}
-                    selectChange={(value) =>
-                      this.commonChange(value, 'bar_space', 'scatterSet')
+                    selectChange={value =>
+                      this.commonChange(value, "bar_space", "scatterSet")
                     }
                   />
                 </Panel>
@@ -1174,11 +1152,11 @@ export default class MultipleVolcano extends Component {
                 >
                   <CustomTextarea
                     textareaValue={geneSet.gene_label}
-                    textareaChange={(e) =>
+                    textareaChange={e =>
                       this.chartSetChange(
                         e.target.value,
-                        'gene_label',
-                        'geneSet'
+                        "gene_label",
+                        "geneSet"
                       )
                     }
                   />
@@ -1189,27 +1167,27 @@ export default class MultipleVolcano extends Component {
                     familyValue={geneSet.gene_label_font}
                     colorClass="geneSet-gene-label-color"
                     selectChange={(value, type) =>
-                      this.commonChange(value, geneKeys[type], 'geneSet')
+                      this.commonChange(value, geneKeys[type], "geneSet")
                     }
                     labelNameStyle={{
-                      display: 'none',
-                      marginLeft: -5,
+                      display: "none",
+                      marginLeft: -5
                     }}
                     labelNameOtherStyle={{
-                      display: 'block',
+                      display: "block",
                       width: 86,
-                      marginRight: 20,
+                      marginRight: 20
                     }}
                     selectFontStyle={{
-                      width: 135,
+                      width: 135
                     }}
                     colorTemplateStyle={{
                       width: 210,
-                      background: '#fff',
+                      background: "#fff"
                     }}
                     themeBox={{
                       marginTop: 20,
-                      paddingLeft: 0,
+                      paddingLeft: 0
                     }}
                   />
                 </Panel>
@@ -1230,27 +1208,27 @@ export default class MultipleVolcano extends Component {
                     customColor={true}
                     colorArrIcon={chartColorsArr}
                     selectValue={compareSet.compare_color}
-                    selectChange={(value) =>
+                    selectChange={value =>
                       this.compareSetChange(
                         value,
-                        'compare_color',
-                        'compareSet'
+                        "compare_color",
+                        "compareSet"
                       )
                     }
                     customColorChange={this.modalChange}
                     selectStyle={{
                       width: 210,
-                      background: '#fff',
+                      background: "#fff"
                     }}
                     labelNameStyle={{
-                      display: 'block',
+                      display: "block",
                       width: 86,
-                      marginRight: 21,
+                      marginRight: 21
                     }}
                     chartColorsBox={{
                       paddingLeft: 25,
                       marginBottom: 24,
-                      marginLeft: -5,
+                      marginLeft: -5
                     }}
                   />
                   <Transparency
@@ -1258,39 +1236,39 @@ export default class MultipleVolcano extends Component {
                       min: 0,
                       max: 1,
                       step: 0.01,
-                      labelName: '透明度',
+                      labelName: "透明度",
                       value: compareSet.compare_opacity,
                       iconStyle: {
-                        marginLeft: 64,
+                        marginLeft: 64
                       },
                       sliderStyle: {
-                        width: 200,
+                        width: 200
                       },
                       transparencyStyle: {
-                        marginTop: 25,
+                        marginTop: 25
                       },
-                      onChange: (value) =>
+                      onChange: value =>
                         this.chartSetChange(
                           value,
-                          'compare_opacity',
-                          'compareSet'
-                        ),
+                          "compare_opacity",
+                          "compareSet"
+                        )
                     }}
                   />
                   <SingleCheckbox
                     labelName="标签"
                     checkedName="显示"
                     checked={compareSet.compare_label_enabled}
-                    checkedChange={(e) =>
+                    checkedChange={e =>
                       this.commonChange(
                         e.target.checked,
-                        'compare_label_enabled',
-                        'compareSet'
+                        "compare_label_enabled",
+                        "compareSet"
                       )
                     }
                     singleBoxStyle={{
                       marginTop: 24,
-                      marginLeft: -5,
+                      marginLeft: -5
                     }}
                     labelNameStyle={{ marginRight: 21 }}
                   />
@@ -1301,30 +1279,30 @@ export default class MultipleVolcano extends Component {
                     familyValue={compareSet.compare_label_font}
                     colorClass="compareSet-compare-label-color"
                     selectChange={(value, type) =>
-                      this.commonChange(value, compareKeys[type], 'compareSet')
+                      this.commonChange(value, compareKeys[type], "compareSet")
                     }
                     labelNameStyle={{
-                      display: 'none',
-                      marginLeft: -5,
+                      display: "none",
+                      marginLeft: -5
                     }}
                     labelNameOtherStyle={{
-                      display: 'block',
+                      display: "block",
                       width: 86,
-                      marginRight: 20,
+                      marginRight: 20
                     }}
                     selectFontStyle={{
-                      width: 135,
+                      width: 135
                     }}
                     colorTemplateStyle={{
                       width: 210,
-                      background: '#fff',
+                      background: "#fff"
                     }}
                     themeBox={{
                       display: compareSet.compare_label_enabled
-                        ? 'block'
-                        : 'none',
+                        ? "block"
+                        : "none",
                       marginTop: 20,
-                      paddingLeft: 0,
+                      paddingLeft: 0
                     }}
                   />
                 </Panel>
@@ -1346,45 +1324,45 @@ export default class MultipleVolcano extends Component {
                     sizeValue={themeSet.main_title_size}
                     familyValue={themeSet.main_title_font}
                     colorClass="themeSet-title-color"
-                    inputChange={(e) =>
+                    inputChange={e =>
                       this.chartSetChange(
                         e.target.value,
-                        'main_title',
-                        'themeSet'
+                        "main_title",
+                        "themeSet"
                       )
                     }
                     selectChange={(value, type) =>
-                      this.commonChange(value, mainTitleKeys[type], 'themeSet')
+                      this.commonChange(value, mainTitleKeys[type], "themeSet")
                     }
                     themeBox={{ paddingLeft: 10 }}
                     titleStyle={{
-                      paddingLeft: 10,
+                      paddingLeft: 10
                     }}
                     labelNameStyle={{
                       marginLeft: -5,
-                      marginRight: 10,
+                      marginRight: 10
                     }}
                     fontStyle={{
-                      paddingLeft: 10,
+                      paddingLeft: 10
                     }}
                     labelNameOtherStyle={{
-                      display: 'block',
+                      display: "block",
                       width: 86,
                       marginRight: 10,
-                      marginLeft: -5,
+                      marginLeft: -5
                     }}
                     selectFontStyle={{
-                      width: 135,
+                      width: 135
                     }}
                     inputStyle={{
-                      width: 210,
+                      width: 210
                     }}
                     colorWrapStyle={{
-                      paddingLeft: 10,
+                      paddingLeft: 10
                     }}
                     colorTemplateStyle={{
                       width: 210,
-                      background: '#fff',
+                      background: "#fff"
                     }}
                   />
                 </Panel>
@@ -1403,41 +1381,41 @@ export default class MultipleVolcano extends Component {
                     sizeValue={xAxisSet.x_title_size}
                     familyValue={xAxisSet.x_title_font}
                     colorClass="xAxisSet-x-title-color"
-                    inputChange={(e) =>
-                      this.chartSetChange(e.target.value, 'x_title', 'xAxisSet')
+                    inputChange={e =>
+                      this.chartSetChange(e.target.value, "x_title", "xAxisSet")
                     }
                     selectChange={(value, type) =>
-                      this.commonChange(value, xTitleKeys[type], 'xAxisSet')
+                      this.commonChange(value, xTitleKeys[type], "xAxisSet")
                     }
                     themeBox={{ paddingLeft: 10 }}
                     titleStyle={{
-                      paddingLeft: 10,
+                      paddingLeft: 10
                     }}
                     labelNameStyle={{
                       marginLeft: -5,
-                      marginRight: 10,
+                      marginRight: 10
                     }}
                     fontStyle={{
-                      paddingLeft: 10,
+                      paddingLeft: 10
                     }}
                     labelNameOtherStyle={{
-                      display: 'block',
+                      display: "block",
                       width: 86,
                       marginRight: 10,
-                      marginLeft: -5,
+                      marginLeft: -5
                     }}
                     selectFontStyle={{
-                      width: 135,
+                      width: 135
                     }}
                     inputStyle={{
-                      width: 210,
+                      width: 210
                     }}
                     colorWrapStyle={{
-                      paddingLeft: 10,
+                      paddingLeft: 10
                     }}
                     colorTemplateStyle={{
                       width: 210,
-                      background: '#fff',
+                      background: "#fff"
                     }}
                   />
                 </Panel>
@@ -1456,41 +1434,41 @@ export default class MultipleVolcano extends Component {
                     sizeValue={yAxisSet.y_title_size}
                     familyValue={yAxisSet.y_title_font}
                     colorClass="yAxisSet-y-title-color"
-                    inputChange={(e) =>
-                      this.chartSetChange(e.target.value, 'y_title', 'yAxisSet')
+                    inputChange={e =>
+                      this.chartSetChange(e.target.value, "y_title", "yAxisSet")
                     }
                     selectChange={(value, type) =>
-                      this.commonChange(value, yTitleKeys[type], 'yAxisSet')
+                      this.commonChange(value, yTitleKeys[type], "yAxisSet")
                     }
                     themeBox={{ paddingLeft: 10 }}
                     titleStyle={{
-                      paddingLeft: 10,
+                      paddingLeft: 10
                     }}
                     labelNameStyle={{
                       marginLeft: -5,
-                      marginRight: 10,
+                      marginRight: 10
                     }}
                     fontStyle={{
-                      paddingLeft: 10,
+                      paddingLeft: 10
                     }}
                     labelNameOtherStyle={{
-                      display: 'block',
+                      display: "block",
                       width: 86,
                       marginRight: 10,
-                      marginLeft: -5,
+                      marginLeft: -5
                     }}
                     selectFontStyle={{
-                      width: 135,
+                      width: 135
                     }}
                     inputStyle={{
-                      width: 210,
+                      width: 210
                     }}
                     colorWrapStyle={{
-                      paddingLeft: 10,
+                      paddingLeft: 10
                     }}
                     colorTemplateStyle={{
                       width: 210,
-                      background: '#fff',
+                      background: "#fff"
                     }}
                   />
                   <ThemeSetRotateComponent
@@ -1500,33 +1478,33 @@ export default class MultipleVolcano extends Component {
                     familyValue={yAxisSet.y_text_font}
                     colorClass="yAxisSet-y-text-color"
                     selectChange={(value, type) =>
-                      this.commonChange(value, yTextKeys[type], 'yAxisSet')
+                      this.commonChange(value, yTextKeys[type], "yAxisSet")
                     }
                     fontStyle={{
-                      paddingLeft: 10,
+                      paddingLeft: 10
                     }}
                     labelNameStyle={{
-                      marginLeft: -5,
+                      marginLeft: -5
                     }}
                     labelNameOtherStyle={{
-                      display: 'block',
+                      display: "block",
                       width: 86,
                       marginRight: 10,
-                      marginLeft: -5,
+                      marginLeft: -5
                     }}
                     selectFontStyle={{
-                      width: 135,
+                      width: 135
                     }}
                     colorTemplateStyle={{
                       width: 210,
-                      background: '#fff',
+                      background: "#fff"
                     }}
                     colorWrapStyle={{
-                      paddingLeft: 10,
+                      paddingLeft: 10
                     }}
                     themeBox={{
                       marginTop: 20,
-                      paddingLeft: 10,
+                      paddingLeft: 10
                     }}
                   />
                 </Panel>
@@ -1546,15 +1524,15 @@ export default class MultipleVolcano extends Component {
                     labelName="图例"
                     checkedName="显示"
                     checked={legendSet.legend_group_enabled}
-                    checkedChange={(e) =>
+                    checkedChange={e =>
                       this.commonChange(
                         e.target.checked,
-                        'legend_group_enabled',
-                        'legendSet'
+                        "legend_group_enabled",
+                        "legendSet"
                       )
                     }
                     singleBoxStyle={{
-                      marginBottom: 24,
+                      marginBottom: 24
                     }}
                     labelNameStyle={{ marginRight: 21 }}
                   />
@@ -1566,36 +1544,36 @@ export default class MultipleVolcano extends Component {
                     familyValue={legendSet.legend_group_text_font}
                     colorClass="legendSet-group-text-color"
                     selectChange={(value, type) =>
-                      this.commonChange(value, legendKeys[type], 'legendSet')
+                      this.commonChange(value, legendKeys[type], "legendSet")
                     }
                     fontStyle={{
-                      paddingLeft: 10,
+                      paddingLeft: 10
                     }}
                     labelNameStyle={{
-                      marginLeft: -5,
+                      marginLeft: -5
                     }}
                     labelNameOtherStyle={{
-                      display: 'block',
+                      display: "block",
                       width: 86,
                       marginRight: 10,
-                      marginLeft: -5,
+                      marginLeft: -5
                     }}
                     selectFontStyle={{
-                      width: 135,
+                      width: 135
                     }}
                     colorTemplateStyle={{
                       width: 210,
-                      background: '#fff',
+                      background: "#fff"
                     }}
                     colorWrapStyle={{
-                      paddingLeft: 10,
+                      paddingLeft: 10
                     }}
                     themeBox={{
                       display: legendSet.legend_group_enabled
-                        ? 'block'
-                        : 'none',
+                        ? "block"
+                        : "none",
                       marginTop: 20,
-                      paddingLeft: 10,
+                      paddingLeft: 10
                     }}
                   />
                 </Panel>

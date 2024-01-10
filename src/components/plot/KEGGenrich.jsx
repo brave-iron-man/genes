@@ -44,6 +44,7 @@ import {
   handleFetchGet,
   handleFetchPut
 } from "../../request/request";
+import { getUrlParam } from "../../utils/commonMethod";
 import { IconFontSymbol, IconFont } from "../common/IconFontComponent";
 import cloudApi from "../../fetch/newCloudPlot";
 import $ from "jquery";
@@ -200,9 +201,8 @@ class KeggEnrichmentPlot extends Component {
         }
       );
     } else {
-      if (this.props.location.state) {
-        let project_id = this.props.location.state.project_id;
-        this.previewData(project_id);
+      if (getUrlParam("project_id")) {
+        this.previewData(getUrlParam("project_id"));
       } else {
         this.sampleFn();
       }

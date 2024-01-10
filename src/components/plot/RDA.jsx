@@ -22,6 +22,7 @@ import {
   getTokenFn,
   downloadImgTableOtherArr
 } from "../common/analysisCommon/FormComponent";
+import { getUrlParam } from "../../utils/commonMethod";
 import {
   removeColPickMethod,
   dataReorganization,
@@ -177,8 +178,8 @@ class RdaAnalysis extends Component {
         is_show_species: plot.parameterParam.show_species
       });
     } else {
-      if (this.props.location.state) {
-        let project_id = this.props.location.state.project_id;
+      let project_id = getUrlParam("project_id");
+      if (project_id) {
         this.previewData(project_id);
       } else {
         this.sampleFn();

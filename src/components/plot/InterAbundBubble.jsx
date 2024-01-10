@@ -1,5 +1,5 @@
-import React, { Component, memo } from "react";
-import { Collapse, Icon, message, Spin, Input, Upload, Button } from "antd";
+import React, { Component } from "react";
+import { Collapse, Icon, message } from "antd";
 import $ from "jquery";
 
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
@@ -18,6 +18,7 @@ import {
   SelectComponent,
   SingleCheckbox
 } from "../common/plotCommon/PlotComponent";
+import { getUrlParam } from "../../utils/commonMethod";
 import {
   InputAddonComponent,
   RadioWordwrap,
@@ -32,7 +33,6 @@ import {
   discreateColorSpecies
 } from "../../utils/colorsSet";
 import { storageFn, columnsData, fontSizeStaticArr } from "../../utils/utils";
-import { setSessionStorage } from "@util/commonMethod";
 import {
   handleFetchGet,
   handleFetchPut,
@@ -47,8 +47,6 @@ import "../../style/manhattanPlot.less";
 const { Panel } = Collapse;
 
 let timerInput = null;
-const groupCountRe = /^(\d*)$/;
-const widthRe = /^((0|[1-9]+[0-9]*)(\.[0-9]*)?)?$/;
 
 const chartColorsArr = [...discreteColors_first, ...discreateColorIconSpecies];
 const chartColors = {
@@ -220,12 +218,10 @@ export default class InterAbundBubble extends Component {
   };
 
   componentDidMount() {
-    const { state } = this.props.location;
-
+    let project_id = getUrlParam("project_id");
     let storageState = sessionStorage.getItem("InterAbundBubble");
-
-    if (state && state.project_id) {
-      this.resultPreview(state.project_id);
+    if (project_id) {
+      this.resultPreview(project_id);
     } else if (storageState) {
       this.setState(
         {
@@ -277,7 +273,7 @@ export default class InterAbundBubble extends Component {
           message.error(data.message);
         }
       })
-      .catch((err) => {
+      .catch(err => {
         message.error("获取数据失败！");
       });
   };
@@ -350,7 +346,7 @@ export default class InterAbundBubble extends Component {
           }
         );
       })
-      .catch((err) => {
+      .catch(err => {
         this.setState({
           submitState: 0,
           loading: false
@@ -396,7 +392,7 @@ export default class InterAbundBubble extends Component {
   };
 
   // 结果预览
-  resultPreview = (id) => {
+  resultPreview = id => {
     handleFetchGet(`${cloudApi.InterAbundBubble}/${id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -442,12 +438,12 @@ export default class InterAbundBubble extends Component {
           message.error(data.message);
         }
       })
-      .catch((err) => {
+      .catch(err => {
         message.error("获取失败！");
       });
   };
 
-  speciesFactor = (data) => {
+  speciesFactor = data => {
     let { chartParam } = this.state;
 
     let colors = chartColors[chartParam.color_name];
@@ -478,7 +474,7 @@ export default class InterAbundBubble extends Component {
       checkedArr
     } = this.state;
     let colors = [];
-    chartParam.category_color.forEach((item) => {
+    chartParam.category_color.forEach(item => {
       colors.push(item.color);
     });
     Bubblecatter({
@@ -496,7 +492,7 @@ export default class InterAbundBubble extends Component {
     });
   };
 
-  resizeChange = (event) => {
+  resizeChange = event => {
     let isSaveArg = event ? false : !!this.state.project_id;
     if (event) {
       clearTimeout(timerInput);
@@ -539,7 +535,7 @@ export default class InterAbundBubble extends Component {
   };
 
   // 下载
-  downloadButton = (value) => {
+  downloadButton = value => {
     const svg = document.querySelector("#bubble-scatter svg");
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
@@ -547,13 +543,13 @@ export default class InterAbundBubble extends Component {
       prefix: "InterAbundBubble",
       type: value,
       size: [svg.clientWidth, svg.clientHeight]
-    }).then((res) => {
+    }).then(res => {
       window.location.href = res.data.file_url;
     });
   };
 
   // 右侧图表数据、图表调整
-  tabChange = (tab) => {
+  tabChange = tab => {
     this.setState({
       tab
     });
@@ -616,12 +612,12 @@ export default class InterAbundBubble extends Component {
   };
 
   // 图表展开折叠
-  collapseChange = (key) => {
+  collapseChange = key => {
     this.setState({
       activeKey: key
     });
 
-    collapseChangeArr.forEach((item) => {
+    collapseChangeArr.forEach(item => {
       if (key.includes(item.type)) {
         this.setState({}, () => {
           this.bindColpickMethods(item.id, item.type, item.classColor);
@@ -993,7 +989,7 @@ export default class InterAbundBubble extends Component {
                 labelName="颜色分类水平"
                 value={taxonomy_clade}
                 selectArr={classArr}
-                selectChange={(name) => this.dataChange(name, "taxonomy_clade")}
+                selectChange={name => this.dataChange(name, "taxonomy_clade")}
                 selectStyle={{
                   width: 210
                 }}
@@ -1009,7 +1005,7 @@ export default class InterAbundBubble extends Component {
                 labelName="Y轴分类水平"
                 value={taxonomy}
                 selectArr={YclassArr}
-                selectChange={(name) => this.dataChange(name, "taxonomy")}
+                selectChange={name => this.dataChange(name, "taxonomy")}
                 selectStyle={{
                   width: 210
                 }}
@@ -1031,10 +1027,8 @@ export default class InterAbundBubble extends Component {
                 inputAddonStyle={{
                   marginBottom: 30
                 }}
-                onBlur={(e) => this.subBlurChange(e.target.value, "abund_top")}
-                onChange={(e) =>
-                  this.subInputChange(e.target.value, "abund_top")
-                }
+                onBlur={e => this.subBlurChange(e.target.value, "abund_top")}
+                onChange={e => this.subInputChange(e.target.value, "abund_top")}
               />
               <RadioWordwrap
                 value={show_others}
@@ -1053,7 +1047,7 @@ export default class InterAbundBubble extends Component {
                   width: 86,
                   marginRight: 35
                 }}
-                radioChange={(value) =>
+                radioChange={value =>
                   this.subSelectChange(value, "show_others")
                 }
               />
@@ -1061,7 +1055,7 @@ export default class InterAbundBubble extends Component {
                 labelName="数据处理"
                 value={calculation}
                 selectArr={calculationArr}
-                selectChange={(value) => this.dataChange(value, "calculation")}
+                selectChange={value => this.dataChange(value, "calculation")}
                 selectStyle={{
                   width: 210
                 }}
@@ -1081,7 +1075,7 @@ export default class InterAbundBubble extends Component {
                 expandIcon={({ isActive }) => (
                   <Icon type="caret-right" rotate={isActive ? 90 : 0} />
                 )}
-                onChange={(key) => this.collapseChange(key)}
+                onChange={key => this.collapseChange(key)}
                 activeKey={activeKey}
               >
                 <Panel
@@ -1105,10 +1099,10 @@ export default class InterAbundBubble extends Component {
                     inputAddonStyle={{
                       marginBottom: 30
                     }}
-                    onBlur={(e) =>
+                    onBlur={e =>
                       this.blurChange(e.target.value, "width", "chartParam")
                     }
-                    onChange={(e) =>
+                    onChange={e =>
                       this.inputChange(e.target.value, "width", "chartParam")
                     }
                   />
@@ -1122,10 +1116,10 @@ export default class InterAbundBubble extends Component {
                       marginTop: 30,
                       marginBottom: 30
                     }}
-                    onBlur={(e) =>
+                    onBlur={e =>
                       this.blurChange(e.target.value, "height", "chartParam")
                     }
-                    onChange={(e) =>
+                    onChange={e =>
                       this.inputChange(e.target.value, "height", "chartParam")
                     }
                   />
@@ -1134,7 +1128,7 @@ export default class InterAbundBubble extends Component {
                     customColor={true}
                     selectValue={chartParam.color_name}
                     colorArrIcon={chartColorsArr}
-                    selectChange={(value) =>
+                    selectChange={value =>
                       this.selectChange(value, "color_name", "chartParam")
                     }
                     customColorChange={this.customColorChange}
@@ -1162,11 +1156,11 @@ export default class InterAbundBubble extends Component {
                     sliderMax={7}
                     endMax={7}
                     sliderValue={Number(chartParam.minRadius)}
-                    sliderChange={(value) =>
+                    sliderChange={value =>
                       this.sliderChange(value, "minRadius", "chartParam")
                     }
                     inputValue={chartParam.minRadius}
-                    inputChange={(e) =>
+                    inputChange={e =>
                       this.selectChange(e.target.value, "minRadius", "input")
                     }
                     iconStyle={{
@@ -1194,11 +1188,11 @@ export default class InterAbundBubble extends Component {
                     sliderMax={20}
                     endMax={20}
                     sliderValue={Number(chartParam.maxRadius)}
-                    sliderChange={(value) =>
+                    sliderChange={value =>
                       this.sliderChange(value, "maxRadius", "chartParam")
                     }
                     inputValue={chartParam.maxRadius}
-                    inputChange={(e) =>
+                    inputChange={e =>
                       this.selectChange(e.target.value, "maxRadius", "input")
                     }
                     iconStyle={{
@@ -1227,11 +1221,11 @@ export default class InterAbundBubble extends Component {
                     endMax={5}
                     step={0.1}
                     sliderValue={Number(chartParam.topPadding)}
-                    sliderChange={(value) =>
+                    sliderChange={value =>
                       this.sliderChange(value, "topPadding", "chartParam")
                     }
                     inputValue={chartParam.topPadding}
-                    inputChange={(e) =>
+                    inputChange={e =>
                       this.selectChange(e.target.value, "topPadding", "input")
                     }
                     iconStyle={{
@@ -1260,11 +1254,11 @@ export default class InterAbundBubble extends Component {
                     endMax={5}
                     step={0.1}
                     sliderValue={Number(chartParam.leftPadding)}
-                    sliderChange={(value) =>
+                    sliderChange={value =>
                       this.sliderChange(value, "leftPadding", "chartParam")
                     }
                     inputValue={chartParam.leftPadding}
-                    inputChange={(e) =>
+                    inputChange={e =>
                       this.selectChange(e.target.value, "leftPadding", "input")
                     }
                     iconStyle={{
@@ -1296,7 +1290,7 @@ export default class InterAbundBubble extends Component {
                     labelName="分类前缀"
                     checkedName="显示"
                     checked={chartParam.isDisperse}
-                    checkedChange={(e) =>
+                    checkedChange={e =>
                       this.commonChange(
                         e.target.checked,
                         "isDisperse",
@@ -1342,7 +1336,7 @@ export default class InterAbundBubble extends Component {
                       width: 86
                     }}
                     placeholder="请输入标题"
-                    onChange={(e) =>
+                    onChange={e =>
                       this.inputChange(
                         e.target.value,
                         "main_title",
@@ -1435,7 +1429,7 @@ export default class InterAbundBubble extends Component {
                       width: 86
                     }}
                     placeholder="请输入标题"
-                    onChange={(e) =>
+                    onChange={e =>
                       this.inputChange(e.target.value, "x_title", "xaxisParam")
                     }
                   />
@@ -1598,7 +1592,7 @@ export default class InterAbundBubble extends Component {
                       width: 86
                     }}
                     placeholder="请输入标题"
-                    onChange={(e) =>
+                    onChange={e =>
                       this.inputChange(e.target.value, "y_title", "yaxisParam")
                     }
                   />
@@ -1675,7 +1669,7 @@ export default class InterAbundBubble extends Component {
                       marginRight: 7,
                       marginLeft: 5
                     }}
-                    radioChange={(value) =>
+                    radioChange={value =>
                       this.selectChange(value, "y_text_style", "yaxisParam")
                     }
                   />
@@ -1716,7 +1710,7 @@ export default class InterAbundBubble extends Component {
                     labelName="旋转角度"
                     value={yaxisParam.y_text_rotate}
                     selectArr={[0, -20, -10, 10, 20]}
-                    selectChange={(value) =>
+                    selectChange={value =>
                       this.selectChange(value, "y_text_rotate", "yaxisParam")
                     }
                     selectStyle={{
@@ -1796,7 +1790,7 @@ export default class InterAbundBubble extends Component {
                       marginRight: 15,
                       marginLeft: 5
                     }}
-                    radioChange={(value) =>
+                    radioChange={value =>
                       this.selectChange(value, "legend_text_style", "legendSet")
                     }
                   />
@@ -1817,7 +1811,7 @@ export default class InterAbundBubble extends Component {
                       display: "block",
                       width: 86
                     }}
-                    onChange={(e) =>
+                    onChange={e =>
                       this.inputChange(
                         e.target.value,
                         "legend_title",
@@ -1971,7 +1965,7 @@ export default class InterAbundBubble extends Component {
                       display: "block",
                       width: 86
                     }}
-                    onChange={(e) =>
+                    onChange={e =>
                       this.inputChange(
                         e.target.value,
                         "legend_title2",

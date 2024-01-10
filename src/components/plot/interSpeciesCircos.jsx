@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Collapse, Icon, message, Spin } from "antd";
+import { Collapse, Icon, message } from "antd";
 import { cloudPlotMsgSuccess } from "../../utils/utils";
 import ProjectSelectComponent from "../common/plotCommon/ProjectSelectComponent";
 import { dispersedColorList, dispersedIconList } from "@/configs/colorMap";
@@ -7,19 +7,18 @@ import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import {
   handleFetchGet,
   handleFetchPut,
-  handleFetchPostJson,
+  handleFetchPostJson
 } from "../../request/request";
-import { storageFn, columnsData } from "../../utils/utils";
+import { columnsData } from "../../utils/utils";
 import ReconstructionMultipleUploadComponent from "../common/plotCommon/ReconstructionMultipleUploadComponent";
-
+import { getUrlParam } from "../../utils/commonMethod";
 import {
   NodeSizeInput,
   SingleCheckbox,
   SelectComponent,
   TooltipComponent,
   CloudTitleComponent,
-  CustomColorComponent,
-  ChartColorsOtherComponent,
+  CustomColorComponent
 } from "../common/plotCommon/PlotComponent";
 import { setItem, getItem, removeItem } from "@/utils/tableMethods";
 import {
@@ -27,7 +26,7 @@ import {
   InputAddonComponent,
   ChartInputNumberPlot,
   ChartColorSelect,
-  ChartSelectPlot,
+  ChartSelectPlot
 } from "../common/analysisCommon/FormComponent";
 import { getOldMethod } from "../../utils/tableMethods";
 import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
@@ -47,7 +46,7 @@ let timerInput = null;
 const blurValueObj = {
   axis_fontsize: 10,
   label_fontsize: 10,
-  abund_top: 10,
+  abund_top: 10
 };
 
 const fontSizeArr = [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
@@ -55,30 +54,30 @@ const fontSizeArr = [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
 const caculationSample = [
   {
     name: "按样本",
-    value: "sample",
-  },
+    value: "sample"
+  }
 ];
 
 const caculationSampleGroup = [
   {
     name: "按样本",
-    value: "sample",
+    value: "sample"
   },
   {
     name: "按分组",
-    value: "group",
-  },
+    value: "group"
+  }
 ];
 
 const showothersArr = [
   {
     name: "all",
-    value: true,
+    value: true
   },
   {
     name: "去除others",
-    value: false,
-  },
+    value: false
+  }
 ];
 
 const defaultState = {
@@ -115,7 +114,7 @@ const defaultState = {
 
     show_tax_label: true, //外圈标签
     label_fontcolor: "#000000", //标签颜色
-    label_fontsize: 10, //字号
+    label_fontsize: 10 //字号
   },
   plot_param: {
     taxonomyArr: [],
@@ -123,8 +122,8 @@ const defaultState = {
     abund_top: 10, //丰度数目
     show_others: false, //数据过滤
     caculation: "sample", //均值计算
-    caculationStatus: true,
-  },
+    caculationStatus: true
+  }
 };
 export default class InterSpeciesCircos extends Component {
   state = defaultState;
@@ -134,20 +133,20 @@ export default class InterSpeciesCircos extends Component {
     const height = d3.select("#chartBox").style("height");
     this.setState({
       width: parseInt(width),
-      height: parseInt(height) * 0.9,
+      height: parseInt(height) * 0.9
     });
   };
 
   componentDidMount() {
     this.getCurrentSize();
-    const { state } = this.props.location;
+    let project_id = getUrlParam("project_id") || "";
     const IPC_defaultState = getItem("IPC_defaultState");
     const IPC_state = getItem("IPC_state");
     const init_state = IPC_state ? IPC_state : IPC_defaultState;
     if (init_state) {
       this.setState(init_state);
     } else {
-      this.sampleFn(state?.project_id || this.state.project_id);
+      this.sampleFn(project_id);
     }
     window.addEventListener("resize", this.getCurrentSize);
   }
@@ -159,16 +158,16 @@ export default class InterSpeciesCircos extends Component {
   }
 
   // 右侧图表数据、图表调整
-  tabFn = (index) => {
+  tabFn = index => {
     this.setState({
-      tab: index,
+      tab: index
     });
   };
 
   // 图表展开折叠
-  collapseChange = (key) => {
+  collapseChange = key => {
     this.setState({
-      activeKey: key,
+      activeKey: key
     });
     if (key.includes("dataSet")) {
       this.setState({}, () => {
@@ -239,16 +238,16 @@ export default class InterSpeciesCircos extends Component {
           ...this.state,
           chart_param: {
             ...this.state.chart_param,
-            [name]: "#" + hex,
-          },
+            [name]: "#" + hex
+          }
         });
         $(el).colpickHide();
-      },
+      }
     });
   };
 
   // get接口
-  sampleFn = async (id) => {
+  sampleFn = async id => {
     const url = id
       ? `${cloudApi.InterSpeciesCircos}/${id}`
       : cloudApi.InterSpeciesCircos;
@@ -269,12 +268,12 @@ export default class InterSpeciesCircos extends Component {
               abund_top: data.param_data.abund_top,
               show_others: data.param_data.show_others,
               caculation: data.param_data.caculation,
-              caculationStatus: data.param_data.caculationStatus,
+              caculationStatus: data.param_data.caculationStatus
             }
           : {
               ...cacheParams.plot_param,
               taxonomyArr: taxData.taxonomyArr,
-              taxonomy: taxData.taxonomy,
+              taxonomy: taxData.taxonomy
             };
 
         const chartParam = id
@@ -290,26 +289,26 @@ export default class InterSpeciesCircos extends Component {
               axis_fontsize: data.param_data.axis_fontsize,
               show_tax_label: data.param_data.show_tax_label,
               label_fontcolor: data.param_data.label_fontcolor,
-              label_fontsize: data.param_data.label_fontsize,
+              label_fontsize: data.param_data.label_fontsize
             }
           : {
               ...cacheParams.chart_param,
-              chart_data: data.plot_data,
+              chart_data: data.plot_data
             };
 
         const tax_list = chartParam.chart_data.classification.filter(
-          (item) => item.type === "species"
+          item => item.type === "species"
         );
 
         const sample_list = chartParam.chart_data.classification.filter(
-          (item) => item.type === "sample"
+          item => item.type === "sample"
         );
 
         const category_tax = tax_list.map((item, index) => {
           return {
             name: item.name,
             selected: !index,
-            color: chartParam.tax_color_list[index],
+            color: chartParam.tax_color_list[index]
           };
         });
 
@@ -317,7 +316,7 @@ export default class InterSpeciesCircos extends Component {
           return {
             name: item.name,
             selected: !index,
-            color: chartParam.tax_color_list[index],
+            color: chartParam.tax_color_list[index]
           };
         });
 
@@ -350,7 +349,7 @@ export default class InterSpeciesCircos extends Component {
             plot_file_path: data.data_file.data_path,
             plot_file_path1: data.group_file.data_path,
             chart_param: chartParam,
-            plot_param: plotParam,
+            plot_param: plotParam
           },
           () => {
             if (this.state.project_id) {
@@ -364,21 +363,20 @@ export default class InterSpeciesCircos extends Component {
         message.error(data.message);
       }
     } catch (err) {
-      console.log(err);
       message.error("获取数据失败！");
     }
   };
 
   // 获取分类水平
-  getTax = (data_file) => {
+  getTax = data_file => {
     return new Promise((resolve, reject) => {
       handleFetchPostJson(cloudApi.GetTax, {
-        data_file,
+        data_file
       }).then(({ data }) => {
         if (data.code === 2000) {
           resolve({
             taxonomyArr: data.tax_list,
-            taxonomy: data.tax_list.length > 0 ? data.tax_list[0] : "",
+            taxonomy: data.tax_list.length > 0 ? data.tax_list[0] : ""
           });
         } else {
           reject("获取分类水平失败");
@@ -404,7 +402,7 @@ export default class InterSpeciesCircos extends Component {
 
     this.setState({
       loading: true,
-      submitState: 2,
+      submitState: 2
     });
 
     handleFetchPostJson(cloudApi.InterSpeciesCircos, {
@@ -412,8 +410,8 @@ export default class InterSpeciesCircos extends Component {
       group_data_file: plot_file_path1,
       plot_param: {
         ...this.state.plot_param,
-        ...this.state.chart_param,
-      },
+        ...this.state.chart_param
+      }
     })
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -423,29 +421,29 @@ export default class InterSpeciesCircos extends Component {
             ...this.state,
             updateState: 1,
             submitState: 1,
-            loading: false,
+            loading: false
           });
         } else {
           message.error(data.message);
         }
       })
-      .catch((err) => {
+      .catch(err => {
         message.error("提交失败！");
         this.setState({
           submitState: 0,
-          loading: false,
+          loading: false
         });
       });
   };
 
   // 更新
-  updateFn = (params) => {
+  updateFn = params => {
     const { project_id } = this.state;
     if (!project_id) return;
 
     handleFetchPut(cloudApi.InterSpeciesCircos, {
       project_id: project_id,
-      plot_param: params,
+      plot_param: params
     })
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -454,13 +452,13 @@ export default class InterSpeciesCircos extends Component {
           message.error(data.message);
         }
       })
-      .catch((err) => {
+      .catch(err => {
         message.error("更新失败！");
       });
   };
 
   // 下载
-  downloadButton = (type) => {
+  downloadButton = type => {
     const svg = document.querySelector("#ipc-svg");
     const { width, height } = svg.getBoundingClientRect();
     const xml = new XMLSerializer().serializeToString(svg);
@@ -472,9 +470,9 @@ export default class InterSpeciesCircos extends Component {
       source: xml,
       prefix: "交互物种关系Circos图",
       type: type,
-      size: [width, height],
+      size: [width, height]
     })
-      .then((res) => {
+      .then(res => {
         if (res.data.errMsg === "ok") {
           window.location.href = window.location.origin + res.data.file_url;
         } else {
@@ -488,7 +486,6 @@ export default class InterSpeciesCircos extends Component {
 
   // 选择类
   selectChange = (value, name, type) => {
-    // console.log(value, name, type);
     if (name === "tax_color") {
       this.setState(
         {
@@ -496,13 +493,13 @@ export default class InterSpeciesCircos extends Component {
           chart_param: {
             ...this.state.chart_param,
             tax_color: value,
-            tax_color_list: dispersedColorList[value],
-          },
+            tax_color_list: dispersedColorList[value]
+          }
         },
         () => {
           this.updateFn({
             ...this.state.chart_param,
-            ...this.state.plot_param,
+            ...this.state.plot_param
           });
         }
       );
@@ -516,13 +513,13 @@ export default class InterSpeciesCircos extends Component {
           chart_param: {
             ...this.state.chart_param,
             sample_color: value,
-            sample_color_list: dispersedColorList[value],
-          },
+            sample_color_list: dispersedColorList[value]
+          }
         },
         () => {
           this.updateFn({
             ...this.state.chart_param,
-            ...this.state.plot_param,
+            ...this.state.plot_param
           });
         }
       );
@@ -538,13 +535,13 @@ export default class InterSpeciesCircos extends Component {
         ...this.state,
         [type]: {
           ...this.state[type],
-          [name]: value,
-        },
+          [name]: value
+        }
       },
       () => {
         this.updateFn({
           ...this.state.chart_param,
-          ...this.state.plot_param,
+          ...this.state.plot_param
         });
       }
     );
@@ -558,8 +555,8 @@ export default class InterSpeciesCircos extends Component {
       ...this.state,
       [type]: {
         ...this.state[type],
-        [name]: parseInt(value),
-      },
+        [name]: parseInt(value)
+      }
     });
   };
 
@@ -572,8 +569,8 @@ export default class InterSpeciesCircos extends Component {
       ...this.state,
       [type]: {
         ...this.state[type],
-        [key]: parseInt(value),
-      },
+        [key]: parseInt(value)
+      }
     });
   };
 
@@ -581,14 +578,14 @@ export default class InterSpeciesCircos extends Component {
   projectCallBack = (value, type) => {
     this.setState(
       {
-        project_id: typeof value === "boolean" ? "" : value,
+        project_id: typeof value === "boolean" ? "" : value
       },
       () => {
         this.setState({
           ...this.state,
           updateState: this.state.project_id ? 1 : 0,
           tab: this.state.project_id ? 1 : 0,
-          activeKey: this.state.project_id ? this.state.activeKey : [],
+          activeKey: this.state.project_id ? this.state.activeKey : []
         });
         this.sampleFn(this.state.project_id);
       }
@@ -607,13 +604,13 @@ export default class InterSpeciesCircos extends Component {
           columns: obj.columns,
           groupDataSource: [],
           groupColumns: [],
-          plot_file_path1: "",
+          plot_file_path1: ""
         };
       }
       if (index == 1) {
         states = {
           groupDataSource: obj.data,
-          groupColumns: obj.columns,
+          groupColumns: obj.columns
         };
       }
 
@@ -623,18 +620,18 @@ export default class InterSpeciesCircos extends Component {
           project_id: "",
           submitState: 0,
           updateState: 0,
-          [`plot_file_path${number}`]: obj.file_save_path,
+          [`plot_file_path${number}`]: obj.file_save_path
         },
         () => {
           if (index === 0) {
-            this.getTax(obj.file_save_path).then((taxData) => {
+            this.getTax(obj.file_save_path).then(taxData => {
               this.setState({
                 ...this.state,
                 plotParam: {
                   ...this.state.plotParam,
                   taxonomyArr: taxData.taxonomyArr,
-                  taxonomy: taxData.taxonomy,
-                },
+                  taxonomy: taxData.taxonomy
+                }
               });
             });
           }
@@ -643,7 +640,7 @@ export default class InterSpeciesCircos extends Component {
     }
   };
 
-  clearFile = (value) => {
+  clearFile = value => {
     this.state[`plot_file_path${value > 0 && value}`] = "";
     if (value > 0) {
       this.state.groupColumns = [];
@@ -665,7 +662,7 @@ export default class InterSpeciesCircos extends Component {
       dataSource,
       groupDataSource,
       project_id,
-      activeKey,
+      activeKey
     } = this.state;
 
     const {
@@ -674,7 +671,7 @@ export default class InterSpeciesCircos extends Component {
       abund_top,
       caculation,
       show_others,
-      caculationStatus,
+      caculationStatus
     } = this.state.plot_param;
 
     const {
@@ -683,7 +680,7 @@ export default class InterSpeciesCircos extends Component {
       axis_fontsize,
       show_tax_label,
       label_fontcolor,
-      label_fontsize,
+      label_fontsize
     } = this.state.chart_param;
 
     return (
@@ -701,15 +698,12 @@ export default class InterSpeciesCircos extends Component {
             <ProjectSelectComponent
               {...{
                 project_id: project_id,
-                projectCallBack: this.projectCallBack,
+                projectCallBack: this.projectCallBack
               }}
             />
 
             {/* 绘图组件 */}
-            <div
-              className="pc-item1-img"
-              id="chartBox"
-            >
+            <div className="pc-item1-img" id="chartBox">
               <InterSpeciesCircosChart
                 chart_param={this.state.chart_param}
                 width={this.state.width}
@@ -722,10 +716,7 @@ export default class InterSpeciesCircos extends Component {
             style={{ height: "inherit", overflow: "inherit" }}
           >
             {/* 表头 */}
-            <ChartTitleComponent
-              tabFn={this.tabFn}
-              tab={tab}
-            />
+            <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
             {/* 文件上传 */}
             <ReconstructionMultipleUploadComponent
               tab={tab}
@@ -747,19 +738,19 @@ export default class InterSpeciesCircos extends Component {
                 labelName="分类水平"
                 value={taxonomy}
                 selectArr={taxonomyArr}
-                selectChange={(value) =>
+                selectChange={value =>
                   this.selectChange(value, "taxonomy", "plot_param")
                 }
                 disabled={this.state.updateState ? true : false}
                 selectStyle={{
                   marginLeft: 15,
-                  width: 210,
+                  width: 210
                 }}
                 selectBox={{
-                  paddingLeft: 5,
+                  paddingLeft: 5
                 }}
                 labelNameStyle={{
-                  marginRight: 30,
+                  marginRight: 30
                 }}
               />
               <InputAddonComponent
@@ -772,23 +763,23 @@ export default class InterSpeciesCircos extends Component {
                 inputAddonStyle={{
                   paddingLeft: 5,
                   marginTop: 25,
-                  marginBottom: 25,
+                  marginBottom: 25
                 }}
                 inputStyle={{
                   width: 210,
-                  marginLeft: 15,
+                  marginLeft: 15
                 }}
                 labelNameStyle={{
                   display: "block",
                   width: 86,
                   marginRight: 0,
-                  fontSize: "14px",
+                  fontSize: "14px"
                 }}
                 placeholder="取值范围[1-200],默认值10"
-                onChange={(e) =>
+                onChange={e =>
                   this.inputChange(e.target.value, "abund_top", "plot_param")
                 }
-                onBlur={(e) =>
+                onBlur={e =>
                   this.blurChange(e.target.value, "abund_top", "plot_param")
                 }
               />
@@ -800,15 +791,15 @@ export default class InterSpeciesCircos extends Component {
                 radioStyle={{
                   paddingLeft: 5,
                   marginTop: 25,
-                  marginBottom: 25,
+                  marginBottom: 25
                 }}
                 labelNameStyle={{
                   display: "block",
                   width: 86,
                   marginRight: 15,
-                  fontSize: "14px",
+                  fontSize: "14px"
                 }}
-                radioChange={(value) =>
+                radioChange={value =>
                   this.selectChange(value, "show_others", "plot_param")
                 }
               />
@@ -821,15 +812,15 @@ export default class InterSpeciesCircos extends Component {
                 }
                 radioStyle={{
                   paddingLeft: 5,
-                  marginTop: 25,
+                  marginTop: 25
                 }}
                 labelNameStyle={{
                   display: "block",
                   width: 86,
                   marginRight: 15,
-                  fontSize: "14px",
+                  fontSize: "14px"
                 }}
-                radioChange={(value) =>
+                radioChange={value =>
                   this.selectChange(value, "caculation", "plot_param")
                 }
               />
@@ -838,14 +829,14 @@ export default class InterSpeciesCircos extends Component {
             <ColorModalComponent
               {...{
                 modalVisible: this.state.modalVisible,
-                handleCancel: (value) => {
+                handleCancel: value => {
                   this.setState({
-                    modalVisible: value,
+                    modalVisible: value
                   });
                 },
-                handleOk: (colorValue) => {
+                handleOk: colorValue => {
                   const list = colorValue.category_color.map(
-                    (item) => item.color
+                    item => item.color
                   );
                   this.setState(
                     {
@@ -855,13 +846,13 @@ export default class InterSpeciesCircos extends Component {
                       chart_param: {
                         ...this.state.chart_param,
                         tax_color_list: list,
-                        tax_color: colorValue.color_name,
-                      },
+                        tax_color: colorValue.color_name
+                      }
                     },
                     () => {
                       this.updateFn({
                         ...this.state.chart_param,
-                        ...this.state.plot_param,
+                        ...this.state.plot_param
                       });
                     }
                   );
@@ -871,20 +862,20 @@ export default class InterSpeciesCircos extends Component {
                 valueArr: dispersedColorList,
                 color_name: this.state.chart_param.tax_color,
                 reset: this.state.resetColor,
-                old_obj: this.state.old_obj1,
+                old_obj: this.state.old_obj1
               }}
             />
             <ColorModalComponent
               {...{
                 modalVisible: this.state.modalVisible2,
-                handleCancel: (value) => {
+                handleCancel: value => {
                   this.setState({
-                    modalVisible2: value,
+                    modalVisible2: value
                   });
                 },
-                handleOk: (colorValue) => {
+                handleOk: colorValue => {
                   const list = colorValue.category_color.map(
-                    (item) => item.color
+                    item => item.color
                   );
                   this.setState(
                     {
@@ -894,13 +885,13 @@ export default class InterSpeciesCircos extends Component {
                       chart_param: {
                         ...this.state.chart_param,
                         sample_color_list: list,
-                        sample_color: colorValue.color_name,
-                      },
+                        sample_color: colorValue.color_name
+                      }
                     },
                     () => {
                       this.updateFn({
                         ...this.state.chart_param,
-                        ...this.state.plot_param,
+                        ...this.state.plot_param
                       });
                     }
                   );
@@ -910,7 +901,7 @@ export default class InterSpeciesCircos extends Component {
                 valueArr: dispersedColorList,
                 color_name: this.state.chart_param.sample_color,
                 reset: this.state.resetColor2,
-                old_obj: this.state.old_obj2,
+                old_obj: this.state.old_obj2
               }}
             />
             {/* 图表调整 */}
@@ -918,12 +909,9 @@ export default class InterSpeciesCircos extends Component {
               <Collapse
                 className="chart-adjust-collapse-style"
                 expandIcon={({ isActive }) => (
-                  <Icon
-                    type="caret-right"
-                    rotate={isActive ? 90 : 0}
-                  />
+                  <Icon type="caret-right" rotate={isActive ? 90 : 0} />
                 )}
-                onChange={(key) => this.collapseChange(key)}
+                onChange={key => this.collapseChange(key)}
                 activeKey={activeKey}
               >
                 <Panel
@@ -931,14 +919,11 @@ export default class InterSpeciesCircos extends Component {
                   key="colorSet"
                   forceRender={true}
                   header={
-                    <TooltipComponent
-                      content="图表设置"
-                      status={updateState}
-                    />
+                    <TooltipComponent content="图表设置" status={updateState} />
                   }
                   disabled={this.state.project_id ? false : true}
                   style={{
-                    paddingTop: 0,
+                    paddingTop: 0
                   }}
                 >
                   <ChartColorSelect
@@ -946,22 +931,22 @@ export default class InterSpeciesCircos extends Component {
                       param: this.state.chart_param,
                       name: "tax_color",
                       element_name: "物种颜色",
-                      formValueChange: (value) => {
+                      formValueChange: value => {
                         this.selectChange(value, "tax_color", "chart_param");
                       },
                       boxStyle: {
                         display: "flex",
                         alignItems: "center",
-                        marginBottom: "20px",
+                        marginBottom: "20px"
                       },
                       selectList: dispersedIconList,
                       isModal: true,
                       modalContent: () => {
                         this.setState({
                           resetColor: false,
-                          modalVisible: true,
+                          modalVisible: true
                         });
-                      },
+                      }
                     }}
                   />
                   <ChartColorSelect
@@ -969,21 +954,21 @@ export default class InterSpeciesCircos extends Component {
                       param: this.state.chart_param,
                       name: "sample_color",
                       element_name: "样本颜色",
-                      formValueChange: (value) => {
+                      formValueChange: value => {
                         this.selectChange(value, "sample_color", "chart_param");
                       },
                       boxStyle: {
                         display: "flex",
-                        alignItems: "center",
+                        alignItems: "center"
                       },
                       selectList: dispersedIconList,
                       isModal: true,
                       modalContent: () => {
                         this.setState({
                           resetColor2: false,
-                          modalVisible2: true,
+                          modalVisible2: true
                         });
-                      },
+                      }
                     }}
                   />
                   <ChartInputNumberPlot
@@ -997,18 +982,18 @@ export default class InterSpeciesCircos extends Component {
                       style: {
                         display: "flex",
                         alignItems: "center",
-                        margin: "20px 0 10px 0",
+                        margin: "20px 0 10px 0"
                       },
                       titleStyle: {
-                        whiteSpace: "nowrap",
+                        whiteSpace: "nowrap"
                       },
                       inputStyle: {
-                        marginLeft: "0",
+                        marginLeft: "0"
                       },
-                      formValueChange: (value) => {
+                      formValueChange: value => {
                         this.selectChange(value, "width_rate", "chart_param");
                       },
-                      placeholder: "取值范围[0-20]，默认值1",
+                      placeholder: "取值范围[0-20]，默认值1"
                     }}
                   />
                 </Panel>
@@ -1017,14 +1002,11 @@ export default class InterSpeciesCircos extends Component {
                   key="lineSet"
                   forceRender={true}
                   header={
-                    <TooltipComponent
-                      content="连接设置"
-                      status={updateState}
-                    />
+                    <TooltipComponent content="连接设置" status={updateState} />
                   }
                   disabled={this.state.project_id ? false : true}
                   style={{
-                    paddingTop: 0,
+                    paddingTop: 0
                   }}
                 >
                   <NodeSizeInput
@@ -1036,11 +1018,11 @@ export default class InterSpeciesCircos extends Component {
                     endMax={1}
                     labelName="透明度"
                     sliderValue={Number(link_opacity)}
-                    sliderChange={(value) =>
+                    sliderChange={value =>
                       this.selectChange(value, "link_opacity", "chart_param")
                     }
                     inputValue={link_opacity}
-                    inputChange={(e) =>
+                    inputChange={e =>
                       this.inputChange(
                         e.target.value,
                         "link_opacity",
@@ -1048,28 +1030,28 @@ export default class InterSpeciesCircos extends Component {
                       )
                     }
                     radioStyle={{
-                      display: "none",
+                      display: "none"
                     }}
                     iconStyle={{
-                      display: "none",
+                      display: "none"
                     }}
                     nodeSizeStyle={{
                       marginTop: 30,
-                      paddingLeft: 25,
+                      paddingLeft: 25
                     }}
                     nodeSizeWrap={{
                       marginTop: -7,
-                      marginLeft: -10,
+                      marginLeft: -10
                     }}
                     labelNameStyle={{
-                      marginRight: 15,
+                      marginRight: 15
                     }}
                     inputStyle={{ width: 62 }}
                     sliderStyle={{
-                      width: 225,
+                      width: 225
                     }}
                     inputWrapStyle={{
-                      width: 225,
+                      width: 225
                     }}
                   />
                 </Panel>
@@ -1078,14 +1060,11 @@ export default class InterSpeciesCircos extends Component {
                   key="scaleSet"
                   forceRender={true}
                   header={
-                    <TooltipComponent
-                      content="刻度设置"
-                      status={updateState}
-                    />
+                    <TooltipComponent content="刻度设置" status={updateState} />
                   }
                   disabled={this.state.project_id ? false : true}
                   style={{
-                    paddingTop: 0,
+                    paddingTop: 0
                   }}
                 >
                   <SingleCheckbox
@@ -1093,13 +1072,13 @@ export default class InterSpeciesCircos extends Component {
                     checkedName="显示"
                     checked={show_percent_axis}
                     labelNameStyle={{
-                      marginRight: 20,
+                      marginRight: 20
                     }}
                     singleBoxStyle={{
                       marginTop: 15,
-                      marginBottom: 25,
+                      marginBottom: 25
                     }}
-                    checkedChange={(e) =>
+                    checkedChange={e =>
                       this.selectChange(
                         e.target.checked,
                         "show_percent_axis",
@@ -1118,13 +1097,13 @@ export default class InterSpeciesCircos extends Component {
                       style: {
                         display: "flex",
                         alignItems: "center",
-                        marginLeft: "5px",
+                        marginLeft: "5px"
                       },
                       styleSelect: {
                         marginLeft: "10px",
-                        width: "200px",
+                        width: "200px"
                       },
-                      element_name: "标签字号",
+                      element_name: "标签字号"
                     }}
                   />
                 </Panel>
@@ -1140,7 +1119,7 @@ export default class InterSpeciesCircos extends Component {
                   }
                   disabled={this.state.project_id ? false : true}
                   style={{
-                    paddingTop: 0,
+                    paddingTop: 0
                   }}
                 >
                   <SingleCheckbox
@@ -1148,13 +1127,13 @@ export default class InterSpeciesCircos extends Component {
                     checkedName="显示"
                     checked={show_tax_label}
                     labelNameStyle={{
-                      marginRight: 10,
+                      marginRight: 10
                     }}
                     singleBoxStyle={{
                       marginTop: 10,
-                      marginBottom: 25,
+                      marginBottom: 25
                     }}
-                    checkedChange={(e) =>
+                    checkedChange={e =>
                       this.selectChange(
                         e.target.checked,
                         "show_tax_label",
@@ -1170,16 +1149,16 @@ export default class InterSpeciesCircos extends Component {
                       customColorStyle={{
                         marginTop: 25,
                         paddingLeft: 5,
-                        marginBottom: 25,
+                        marginBottom: 25
                       }}
                       labelNameStyle={{
                         display: "block",
                         width: 86,
-                        marginRight: 10,
+                        marginRight: 10
                       }}
                       customTemplatStyle={{
                         width: 210,
-                        background: "#fff",
+                        background: "#fff"
                       }}
                     />
                     <ChartSelectPlot
@@ -1193,13 +1172,13 @@ export default class InterSpeciesCircos extends Component {
                         style: {
                           display: "flex",
                           alignItems: "center",
-                          marginLeft: "5px",
+                          marginLeft: "5px"
                         },
                         styleSelect: {
                           marginLeft: "3px",
-                          width: "210px",
+                          width: "210px"
                         },
-                        element_name: "字号",
+                        element_name: "字号"
                       }}
                     />
                   </div>

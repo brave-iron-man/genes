@@ -23,6 +23,7 @@ import {
   XaxisSet,
   YaxisSet
 } from "../common/plotCommon/SetComponent";
+import { getUrlParam } from "../../utils/commonMethod";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import { handleFetchPostJson, handleFetchGet } from "../../request/request";
 import cloudApi from "../../fetch/newCloudPlot";
@@ -89,8 +90,8 @@ class AbundanceComponent extends Component {
         }
       );
     } else {
-      if (this.props.location.state) {
-        let project_id = this.props.location.state.project_id;
+      let project_id = getUrlParam("project_id");
+      if (project_id) {
         this.setState({
           project_id: project_id
         });

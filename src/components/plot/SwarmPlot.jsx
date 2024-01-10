@@ -7,7 +7,7 @@ import {
   CollapseContainer,
   AdjustmentContainer,
   PanelList,
-  PanelContainer,
+  PanelContainer
 } from "../common/plotCommon/AdjustmentContainer";
 import SortContainerChecked from "../common/analysisCommon/SortContainerChecked";
 import arrayMove from "array-move";
@@ -23,8 +23,9 @@ import {
   ChartCheckComponent,
   ChartInputPlot,
   getTokenFn,
-  downloadImgArr,
+  downloadImgArr
 } from "../common/analysisCommon/FormComponent";
+import { getUrlParam } from "../../utils/commonMethod";
 import { IconFontSymbol, IconFont } from "../common/IconFontComponent";
 import {
   removeColPickMethod,
@@ -33,12 +34,12 @@ import {
   removeItem,
   dispersedColor,
   gradualColor,
-  dataReorganization,
+  dataReorganization
 } from "../../utils/tableMethods";
 import {
   handleFetchPostJson,
   handleFetchGet,
-  handleFetchPut,
+  handleFetchPut
 } from "../../request/request";
 import cloudApi from "../../fetch/newCloudPlot";
 import $ from "jquery";
@@ -50,10 +51,10 @@ const imageArr = [
   { img: "plot_line", value: "solid" },
   { img: "plot_spacing", value: "dashed" },
   { img: "plot_dot", value: "dotted" },
-  { img: "plot_dot_line", value: "dashdot" },
+  { img: "plot_dot_line", value: "dashdot" }
 ];
 const lineShapeArr = [];
-imageArr.forEach((item) => {
+imageArr.forEach(item => {
   let obj = {};
   obj.name = (
     <img
@@ -70,38 +71,38 @@ const imageTypeArr = [
     icon: "icon-g_Network_border",
     selectIcon: "icon-Network_border",
     name: "全网格边框",
-    value: "theme_grid",
+    value: "theme_grid"
   },
   {
     icon: "icon-g_full_border",
     selectIcon: "icon-full_border",
     name: "全边框无网格",
-    value: "theme_few",
+    value: "theme_few"
   },
   {
     icon: "icon-g_left_border",
     selectIcon: "icon-left_border",
     name: "左下边框",
-    value: "theme_classic",
+    value: "theme_classic"
   },
   {
     icon: "icon-g_bottom_border",
     selectIcon: "icon-a-bottomborder",
     name: "全网格下边框",
-    value: "theme_gdocs",
+    value: "theme_gdocs"
   },
   {
     icon: "icon-g_rimless",
     selectIcon: "icon-Rimless",
     name: "全网格无边框",
-    value: "theme_minimal",
+    value: "theme_minimal"
   },
   {
     icon: "icon-g_bg_network",
     selectIcon: "icon-bg_network",
     name: "背景网格",
-    value: "theme_gray",
-  },
+    value: "theme_gray"
+  }
 ];
 
 const imageIconArr = [
@@ -109,20 +110,20 @@ const imageIconArr = [
     icon: "icon-g_clustering",
     selectIcon: "icon-Clustering",
     name: "none",
-    value: "none",
+    value: "none"
   },
   {
     icon: "icon-g_box_point",
     selectIcon: "icon-box_point",
     name: "box",
-    value: "box",
+    value: "box"
   },
   {
     icon: "icon-g_violin_point",
     selectIcon: "icon-a-Violinpoint",
     name: "violin",
-    value: "violin",
-  },
+    value: "violin"
+  }
 ];
 
 const style_icon = [
@@ -132,19 +133,16 @@ const style_icon = [
   { name: "pentagon", value: "p", icon: "icon-F" },
   { name: "five-pointed star", value: "*", icon: "icon-P" },
   { name: "cross", value: "+", icon: "icon-icon-test" },
-  { name: "diamond", value: "d", icon: "icon-L" },
+  { name: "diamond", value: "d", icon: "icon-L" }
 ];
 
 const symbolArr = [];
 
-style_icon.forEach((item) => {
+style_icon.forEach(item => {
   let obj = {};
   obj.name = (
     <div style={{ display: "flex", alignItems: "center" }}>
-      <IconFont
-        icon={item.icon}
-        style={{ color: "#ccc", fontSize: 18 }}
-      />
+      <IconFont icon={item.icon} style={{ color: "#ccc", fontSize: 18 }} />
       <span style={{ marginLeft: "5px" }}>{item.name}</span>
     </div>
   );
@@ -171,26 +169,26 @@ class SwarmPlot extends Component {
         common_palette: "tab10",
         theme: "theme_classic",
         orient: "v",
-        additional: "none",
+        additional: "none"
       },
       groupParam: {
         scatter_hue_order: [],
-        scatter_dodge: false,
+        scatter_dodge: false
       },
       dataParam: {
-        common_order: [],
+        common_order: []
       },
       pointParam: {
         scatter_size: 6,
         scatter_marker: "o",
         scatter_edgecolor: "#666666",
-        scatter_linewidth: 1,
+        scatter_linewidth: 1
       },
       themeParam: {
         title_title: "",
         title_fontfamily: "Arial",
         title_fontsize: 14,
-        title_fontcolor: "#000000",
+        title_fontcolor: "#000000"
       },
       xaxisParam: {
         xlabel_xlabel: "",
@@ -199,7 +197,7 @@ class SwarmPlot extends Component {
         xlabel_fontcolor: "#000000",
         xticks_fontfamily: "Arial",
         xticks_fontsize: 10,
-        xticks_fontcolor: "#000000",
+        xticks_fontcolor: "#000000"
       },
       yaxisParam: {
         ylabel_ylabel: "",
@@ -208,7 +206,7 @@ class SwarmPlot extends Component {
         ylabel_fontcolor: "#000000",
         yticks_fontfamily: "Arial",
         yticks_fontsize: 10,
-        yticks_fontcolor: "#000000",
+        yticks_fontcolor: "#000000"
       },
       chartOpen: false,
       group: true,
@@ -225,7 +223,7 @@ class SwarmPlot extends Component {
       checkAll2: true,
       index2: [],
 
-      columnLength: 0,
+      columnLength: 0
     };
   }
 
@@ -233,11 +231,11 @@ class SwarmPlot extends Component {
     if (getItem("SwarmPlot")) {
       this.setState({
         ...getItem("SwarmPlot"),
-        updateState: 2,
+        updateState: 2
       });
     } else {
-      if (this.props.location.state) {
-        let project_id = this.props.location.state.project_id;
+      let project_id = getUrlParam("project_id");
+      if (project_id) {
         this.previewData(project_id);
       } else {
         this.sampleFn();
@@ -245,7 +243,7 @@ class SwarmPlot extends Component {
     }
   }
 
-  previewData = (project_id) => {
+  previewData = project_id => {
     let {
       chartParam,
       groupParam,
@@ -253,7 +251,7 @@ class SwarmPlot extends Component {
       pointParam,
       themeParam,
       xaxisParam,
-      yaxisParam,
+      yaxisParam
     } = this.state;
     let param = {
       chartParam: chartParam,
@@ -262,9 +260,9 @@ class SwarmPlot extends Component {
       pointParam: pointParam,
       themeParam: themeParam,
       xaxisParam: xaxisParam,
-      yaxisParam: yaxisParam,
+      yaxisParam: yaxisParam
     };
-    handleFetchGet(`${cloudApi.SwarmPlot}/${project_id}`).then((res) => {
+    handleFetchGet(`${cloudApi.SwarmPlot}/${project_id}`).then(res => {
       if (res.data.code === 2000) {
         let resource = res.data;
         let plot_file_path = resource.data_file.path;
@@ -292,7 +290,7 @@ class SwarmPlot extends Component {
           checkAll;
 
         if (group) {
-          groupList.forEach((item) => {
+          groupList.forEach(item => {
             let obj1 = {};
             obj1.name = item;
             obj1.checked = true;
@@ -316,7 +314,7 @@ class SwarmPlot extends Component {
           indeterminate2,
           checkAll2;
 
-        dataList.forEach((item) => {
+        dataList.forEach(item => {
           let obj1 = {};
           obj1.name = item;
           obj1.checked = true;
@@ -358,7 +356,7 @@ class SwarmPlot extends Component {
             checkedList2: checkedList2,
             plainOptions2: plainOptions2,
             indeterminate2: indeterminate2,
-            checkAll2: checkAll2,
+            checkAll2: checkAll2
           },
           () => {
             this.saveArg();
@@ -374,7 +372,7 @@ class SwarmPlot extends Component {
   }
 
   sampleFn = () => {
-    handleFetchGet(cloudApi.SwarmPlot).then((res) => {
+    handleFetchGet(cloudApi.SwarmPlot).then(res => {
       if (res.data.code === 2000) {
         const data = res.data;
         const dataSource = dataReorganization(data.data_file.show_data);
@@ -391,7 +389,7 @@ class SwarmPlot extends Component {
           groupParam = this.state.groupParam;
 
         if (group) {
-          groupList.forEach((item) => {
+          groupList.forEach(item => {
             let obj = {};
             obj.name = item;
             obj.checked = true;
@@ -407,7 +405,7 @@ class SwarmPlot extends Component {
           checkedList2 = [],
           dataParam = this.state.dataParam;
 
-        dataList.forEach((item) => {
+        dataList.forEach(item => {
           let obj = {};
           obj.name = item;
           obj.checked = true;
@@ -434,15 +432,15 @@ class SwarmPlot extends Component {
 
           checkedList2: checkedList2,
           plainOptions2: plainOptions2,
-          dataParam: dataParam,
+          dataParam: dataParam
         });
       }
     });
   };
 
-  tabFn = (index) => {
+  tabFn = index => {
     this.setState({
-      tab: index,
+      tab: index
     });
   };
 
@@ -474,11 +472,11 @@ class SwarmPlot extends Component {
         param[key] = "#" + args[1];
         this.forceUpdate();
         $(val).colpickHide();
-      },
+      }
     });
   };
 
-  paramsFn = (submit) => {
+  paramsFn = submit => {
     const params = {};
     const {
       chartParam,
@@ -489,7 +487,7 @@ class SwarmPlot extends Component {
       xaxisParam,
       yaxisParam,
       plot_file_path,
-      project_id,
+      project_id
     } = this.state;
     params.plot_param = Object.assign(
       {},
@@ -539,7 +537,7 @@ class SwarmPlot extends Component {
       checkedList2: stateValue.checkedList2,
       plainOptions2: stateValue.plainOptions2,
       indeterminate2: stateValue.indeterminate2,
-      checkAll2: stateValue.checkAll2,
+      checkAll2: stateValue.checkAll2
     };
     setItem("SwarmPlot", plotparams);
   };
@@ -550,14 +548,14 @@ class SwarmPlot extends Component {
     params.plot_param.scatter_hue_order = "none";
     params.plot_param.common_order = "none";
     this.setState({
-      submitState: 2,
+      submitState: 2
     });
     handleFetchPostJson(cloudApi.SwarmPlot, params)
-      .then((res) => {
+      .then(res => {
         if (res.data.code !== 2000) {
           this.setState({
             submitState: 0,
-            updateState: 0,
+            updateState: 0
           });
           message.warning(res.data.message);
         } else {
@@ -575,7 +573,7 @@ class SwarmPlot extends Component {
             groupParam = this.state.groupParam;
 
           if (group) {
-            groupList.forEach((item) => {
+            groupList.forEach(item => {
               let obj = {};
               obj.name = item;
               obj.checked = true;
@@ -591,7 +589,7 @@ class SwarmPlot extends Component {
             checkedList2 = [],
             dataParam = this.state.dataParam;
 
-          dataList.forEach((item) => {
+          dataList.forEach(item => {
             let obj = {};
             obj.name = item;
             obj.checked = true;
@@ -624,7 +622,7 @@ class SwarmPlot extends Component {
               plainOptions2: plainOptions2,
               dataParam: dataParam,
               xaxisParam: xaxisParam,
-              yaxisParam: yaxisParam,
+              yaxisParam: yaxisParam
             },
             () => {
               this.saveArg();
@@ -635,7 +633,7 @@ class SwarmPlot extends Component {
       .catch(() => {
         this.setState({
           submitState: 0,
-          updateState: 0,
+          updateState: 0
         });
       });
   };
@@ -659,13 +657,13 @@ class SwarmPlot extends Component {
     }
     this.setState({
       updateState: 1,
-      updateTxt: "更新中...",
+      updateTxt: "更新中..."
     });
 
-    handleFetchPut(cloudApi.SwarmPlot, params).then((res) => {
+    handleFetchPut(cloudApi.SwarmPlot, params).then(res => {
       this.setState({
         updateState: 2,
-        updateTxt: "更新绘图",
+        updateTxt: "更新绘图"
       });
       if (res.data.code === 2000) {
         message.success("更新成功");
@@ -677,7 +675,7 @@ class SwarmPlot extends Component {
           {
             project_path:
               res.data.plot_data.png + "?random=" + new Date().toUTCString(),
-            download_obj: download_obj,
+            download_obj: download_obj
           },
           () => {
             this.saveArg();
@@ -689,7 +687,7 @@ class SwarmPlot extends Component {
     });
   };
 
-  downloadButton = (value) => {
+  downloadButton = value => {
     window.location.href = this.state.download_obj[value];
   };
 
@@ -701,7 +699,7 @@ class SwarmPlot extends Component {
         submitState: 0,
         data: obj.data,
         columns: obj.columns,
-        plot_file_path: obj.file_save_path,
+        plot_file_path: obj.file_save_path
       });
     }
   };
@@ -711,18 +709,18 @@ class SwarmPlot extends Component {
     const checked = e.target.checked;
     let checkedNum = 0,
       checkedArr = [];
-    checkedList.forEach((item) => {
+    checkedList.forEach(item => {
       if (item.name == name) {
         item.checked = checked;
       }
     });
-    checkedList.forEach((item) => {
+    checkedList.forEach(item => {
       if (item.checked == true) {
         checkedArr.push(item.name);
       }
     });
     let scatter_hue_order = [];
-    checkedList.forEach((item) => {
+    checkedList.forEach(item => {
       if (item.checked) {
         scatter_hue_order.push(item.name);
       }
@@ -733,13 +731,13 @@ class SwarmPlot extends Component {
       checkedList: checkedList,
       indeterminate: checkedNum < plainOptions.length,
       checkAll: checkedNum === plainOptions.length,
-      groupParam: groupParam,
+      groupParam: groupParam
     });
   };
 
-  onCheckAllChange = (e) => {
+  onCheckAllChange = e => {
     const { checkedList, groupParam } = this.state;
-    checkedList.forEach((item) => {
+    checkedList.forEach(item => {
       if (e.target.checked) {
         item.checked = true;
       } else {
@@ -747,7 +745,7 @@ class SwarmPlot extends Component {
       }
     });
     let scatter_hue_order = [];
-    checkedList.forEach((item) => {
+    checkedList.forEach(item => {
       if (item.checked) {
         scatter_hue_order.push(item.name);
       }
@@ -757,7 +755,7 @@ class SwarmPlot extends Component {
       checkedList: checkedList,
       checkAll: e.target.checked,
       indeterminate: false,
-      groupParam: groupParam,
+      groupParam: groupParam
     });
   };
 
@@ -765,19 +763,19 @@ class SwarmPlot extends Component {
     this.setState(
       {
         checkedList: arrayMove(this.state.checkedList, oldIndex, newIndex),
-        index: arrayMove(this.state.checkedList, oldIndex, newIndex),
+        index: arrayMove(this.state.checkedList, oldIndex, newIndex)
       },
       () => {
         let { checkedList, groupParam } = this.state;
         let scatter_hue_order = [];
-        checkedList.forEach((item) => {
+        checkedList.forEach(item => {
           if (item.checked) {
             scatter_hue_order.push(item.name);
           }
         });
         groupParam.scatter_hue_order = scatter_hue_order;
         this.setState({
-          groupParam: groupParam,
+          groupParam: groupParam
         });
       }
     );
@@ -788,18 +786,18 @@ class SwarmPlot extends Component {
     const checked = e.target.checked;
     let checkedNum = 0,
       checkedArr = [];
-    checkedList2.forEach((item) => {
+    checkedList2.forEach(item => {
       if (item.name == name) {
         item.checked = checked;
       }
     });
-    checkedList2.forEach((item) => {
+    checkedList2.forEach(item => {
       if (item.checked == true) {
         checkedArr.push(item.name);
       }
     });
     let common_order = [];
-    checkedList2.forEach((item) => {
+    checkedList2.forEach(item => {
       if (item.checked) {
         common_order.push(item.name);
       }
@@ -810,13 +808,13 @@ class SwarmPlot extends Component {
       checkedList2: checkedList2,
       indeterminate2: checkedNum < plainOptions2.length,
       checkAll2: checkedNum === plainOptions2.length,
-      dataParam: dataParam,
+      dataParam: dataParam
     });
   };
 
-  onCheckAllChange2 = (e) => {
+  onCheckAllChange2 = e => {
     const { checkedList2, dataParam } = this.state;
-    checkedList2.forEach((item) => {
+    checkedList2.forEach(item => {
       if (e.target.checked) {
         item.checked = true;
       } else {
@@ -824,7 +822,7 @@ class SwarmPlot extends Component {
       }
     });
     let common_order = [];
-    checkedList2.forEach((item) => {
+    checkedList2.forEach(item => {
       if (item.checked) {
         common_order.push(item.name);
       }
@@ -834,7 +832,7 @@ class SwarmPlot extends Component {
       checkedList2: checkedList2,
       checkAll2: e.target.checked,
       indeterminate2: false,
-      dataParam: dataParam,
+      dataParam: dataParam
     });
   };
 
@@ -842,28 +840,28 @@ class SwarmPlot extends Component {
     this.setState(
       {
         checkedList2: arrayMove(this.state.checkedList2, oldIndex, newIndex),
-        index2: arrayMove(this.state.checkedList2, oldIndex, newIndex),
+        index2: arrayMove(this.state.checkedList2, oldIndex, newIndex)
       },
       () => {
         let { checkedList2, dataParam } = this.state;
         let common_order = [];
-        checkedList2.forEach((item) => {
+        checkedList2.forEach(item => {
           if (item.checked) {
             common_order.push(item.name);
           }
         });
         dataParam.common_order = common_order;
         this.setState({
-          dataParam: dataParam,
+          dataParam: dataParam
         });
       }
     );
   };
 
-  collapseChange = (value) => {
+  collapseChange = value => {
     this.setState(
       {
-        activeKey: value,
+        activeKey: value
       },
       () => {
         this.colorSelectWrap();
@@ -889,7 +887,7 @@ class SwarmPlot extends Component {
       updateState,
       updateTxt,
       group,
-      activeKey,
+      activeKey
     } = this.state;
     const panelState = getTokenFn() !== null && chartOpen ? false : true;
 
@@ -909,7 +907,7 @@ class SwarmPlot extends Component {
                   marginTop: "35px",
                   height: "90%",
                   overflow: "auto",
-                  textAlign: "center",
+                  textAlign: "center"
                 }}
               >
                 <Zmage
@@ -922,10 +920,7 @@ class SwarmPlot extends Component {
           </div>
 
           <div className="plot-content-item2">
-            <ChartTitleComponent
-              tabFn={this.tabFn}
-              tab={tab}
-            />
+            <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
 
             <ReconstructionUploadComponent
               tab={tab}
@@ -941,7 +936,7 @@ class SwarmPlot extends Component {
               <CollapseContainer
                 {...{
                   collapseChange: this.collapseChange,
-                  activeKey: activeKey,
+                  activeKey: activeKey
                 }}
               >
                 {PanelContainer(
@@ -957,7 +952,7 @@ class SwarmPlot extends Component {
                       <Select
                         value={chartParam.common_palette}
                         className="chart-color-select new-right-element"
-                        onChange={(value) =>
+                        onChange={value =>
                           this.formValueChange(
                             value,
                             "common_palette",
@@ -968,10 +963,7 @@ class SwarmPlot extends Component {
                         <OptGroup label="离散型">
                           {dispersedColor.map((item, index) => {
                             return (
-                              <Option
-                                key={index}
-                                value={item.name}
-                              >
+                              <Option key={index} value={item.name}>
                                 <div className="select-icon-column">
                                   <IconFontSymbol icon={item.icon} />
                                   <span>{item.name}</span>
@@ -983,10 +975,7 @@ class SwarmPlot extends Component {
                         <OptGroup label="渐变型">
                           {gradualColor.map((item, index) => {
                             return (
-                              <Option
-                                key={index}
-                                value={item.name}
-                              >
+                              <Option key={index} value={item.name}>
                                 <div className="select-icon-column">
                                   <IconFontSymbol icon={item.icon} />
                                   <span>{item.name}</span>
@@ -1003,7 +992,7 @@ class SwarmPlot extends Component {
                         name: "additional",
                         param: chartParam,
                         param_name: "chartParam",
-                        formValueChange: this.formValueChange,
+                        formValueChange: this.formValueChange
                       }}
                     />
                     <ChartRadioComponent
@@ -1014,10 +1003,10 @@ class SwarmPlot extends Component {
                         element_name: "图表方向",
                         radioArr: [
                           { name: "水平", value: "h" },
-                          { name: "垂直", value: "v" },
+                          { name: "垂直", value: "v" }
                         ],
                         formValueChange: this.formValueChange,
-                        style: { marginTop: "15px" },
+                        style: { marginTop: "15px" }
                       }}
                     />
                     <ChartSelectPlotType
@@ -1027,7 +1016,7 @@ class SwarmPlot extends Component {
                         param: chartParam,
                         param_name: "chartParam",
                         formValueChange: this.formValueChange,
-                        element_name: "主题类型",
+                        element_name: "主题类型"
                       }}
                     />
                   </PanelList>
@@ -1046,7 +1035,7 @@ class SwarmPlot extends Component {
                           </div>
                           <Checkbox
                             indeterminate={this.state.indeterminate}
-                            onChange={(value) => this.onCheckAllChange(value)}
+                            onChange={value => this.onCheckAllChange(value)}
                             checked={this.state.checkAll}
                             disabled={this.state.groupCheckAll}
                           >
@@ -1082,7 +1071,7 @@ class SwarmPlot extends Component {
                             style={{
                               display: "flex",
                               alignItems: "center",
-                              justifyContent: "center",
+                              justifyContent: "center"
                             }}
                           >
                             <IconFontSymbol
@@ -1094,7 +1083,7 @@ class SwarmPlot extends Component {
                                 marginLeft: "5px",
                                 fontSize: "12px",
                                 fontWeight: 500,
-                                color: "rgba(0, 0, 0, 0.4)",
+                                color: "rgba(0, 0, 0, 0.4)"
                               }}
                             >
                               暂无分组信息
@@ -1109,7 +1098,7 @@ class SwarmPlot extends Component {
                               param: groupParam,
                               element_name: "分组展示",
                               check_name: "分离",
-                              formValueChange: this.formValueChange,
+                              formValueChange: this.formValueChange
                             }}
                           />
                         )}
@@ -1129,15 +1118,12 @@ class SwarmPlot extends Component {
                       </div>
                       <Checkbox
                         indeterminate={this.state.indeterminate2}
-                        onChange={(value) => this.onCheckAllChange2(value)}
+                        onChange={value => this.onCheckAllChange2(value)}
                         checked={this.state.checkAll2}
                       >
                         全选
                       </Checkbox>
-                      <Tooltip
-                        placement="top"
-                        title="拖动标签可调整显示顺序"
-                      >
+                      <Tooltip placement="top" title="拖动标签可调整显示顺序">
                         <span>
                           <IconFontSymbol
                             icon="icon-rule"
@@ -1178,7 +1164,7 @@ class SwarmPlot extends Component {
                             name: "scatter_size",
                             element_name: "散点大小",
                             placeholder: "取值范围[0-10]",
-                            formValueChange: this.formValueChange,
+                            formValueChange: this.formValueChange
                           }}
                         />
                         <ChartSelectPlot
@@ -1188,7 +1174,7 @@ class SwarmPlot extends Component {
                             name: "scatter_marker",
                             element_name: "散点样式",
                             selectArr: symbolArr,
-                            formValueChange: this.formValueChange,
+                            formValueChange: this.formValueChange
                           }}
                         />
                         <div className="third-title tag-common-plot">
@@ -1199,7 +1185,7 @@ class SwarmPlot extends Component {
                             classType: "scatter-edgecolor",
                             colpick_color: pointParam.scatter_edgecolor,
                             title: "颜色",
-                            style: { marginTop: "15px" },
+                            style: { marginTop: "15px" }
                           }}
                         />
                         <ChartSliderInputPlot
@@ -1211,7 +1197,7 @@ class SwarmPlot extends Component {
                             formValueChange: this.formValueChange,
                             min: 0,
                             max: 5,
-                            step: 1,
+                            step: 1
                           }}
                         />
                       </PanelList>
@@ -1233,7 +1219,7 @@ class SwarmPlot extends Component {
                         title_size: "title_fontsize",
                         formValueChange: this.formValueChange,
                         classType: "theme-color",
-                        color_key: "title_fontcolor",
+                        color_key: "title_fontcolor"
                       }}
                     />
                   </PanelList>
@@ -1254,7 +1240,7 @@ class SwarmPlot extends Component {
                         title_size: "xlabel_fontsize",
                         formValueChange: this.formValueChange,
                         classType: "xaxis-color",
-                        color_key: "xlabel_fontcolor",
+                        color_key: "xlabel_fontcolor"
                       }}
                     />
                     <TagStyleComponent
@@ -1265,7 +1251,7 @@ class SwarmPlot extends Component {
                         text_size: "xticks_fontsize",
                         formValueChange: this.formValueChange,
                         classType: "xaxis-text-color",
-                        color_key: "xticks_fontcolor",
+                        color_key: "xticks_fontcolor"
                       }}
                     />
                   </PanelList>
@@ -1286,7 +1272,7 @@ class SwarmPlot extends Component {
                         title_size: "ylabel_fontsize",
                         formValueChange: this.formValueChange,
                         classType: "yaxis-color",
-                        color_key: "ylabel_fontcolor",
+                        color_key: "ylabel_fontcolor"
                       }}
                     />
                     <TagStyleComponent
@@ -1297,7 +1283,7 @@ class SwarmPlot extends Component {
                         text_size: "yticks_fontsize",
                         formValueChange: this.formValueChange,
                         classType: "yaxis-text-color",
-                        color_key: "yticks_fontcolor",
+                        color_key: "yticks_fontcolor"
                       }}
                     />
                   </PanelList>

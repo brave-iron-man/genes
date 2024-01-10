@@ -25,6 +25,7 @@ import {
 } from "../common/plotCommon/PlotComponent";
 import { RadioWordwrap } from "../common/analysisCommon/FormComponent";
 import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
+import { getUrlParam } from "../../utils/commonMethod";
 import {
   handleFetchGet,
   handleFetchPut,
@@ -177,12 +178,12 @@ export default class ArcDiagram extends Component {
   };
 
   componentDidMount() {
-    const { state } = this.props.location;
-    if (state && state.project_id) {
+    let project_id = getUrlParam("project_id");
+    if (project_id) {
       this.sampleFn("preview");
-      this.resultPreview(state.project_id);
+      this.resultPreview(project_id);
       this.setState({
-        project_id: state.project_id
+        project_id: project_id
       });
     } else if (sessionStorage.getItem("arcDiagramCircle")) {
       this.setState(

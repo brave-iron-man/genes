@@ -64,7 +64,7 @@ class HomePage extends Component {
   // 鼠标事件
   mouseChange = () => {
     $(".h-section-part2-analyse ul li")
-      .on("mouseenter", (e) => {
+      .on("mouseenter", e => {
         clearInterval(timer3);
         let productIndex = $(e.currentTarget).index();
 
@@ -78,7 +78,7 @@ class HomePage extends Component {
   };
 
   // banner跳转
-  goModule = (value) => {
+  goModule = value => {
     if (
       value == "http://www.personalbio.cn/AboutUs_NewsCenterDetail.aspx?id=955"
     ) {
@@ -111,7 +111,7 @@ class HomePage extends Component {
   getData = () => {
     handleFetchGet(
       `https://gcloud-public.oss-cn-shanghai.aliyuncs.com/HomePage/home.json`
-    ).then((res) => {
+    ).then(res => {
       let { hotList, latestList, ...other } = res.data.chart;
       let slicesHotList = hotList.slice(0, 4);
       hotList = hotList.concat(slicesHotList);
@@ -140,7 +140,7 @@ class HomePage extends Component {
   };
   // 获取统计数量数据
   getStatistics = () => {
-    handleFetchGet(`common/site_info`).then((res) => {
+    handleFetchGet(`common/site_info`).then(res => {
       this.setState({
         distributionArr: res.data
       });
@@ -148,7 +148,7 @@ class HomePage extends Component {
   };
 
   // 云分析切换
-  clickList = (index) => {
+  clickList = index => {
     let { analysis } = this.state;
     analysis.productList.forEach((item, i) => {
       item.checked = i === index;
@@ -177,7 +177,7 @@ class HomePage extends Component {
   };
 
   // 云图汇跳转
-  gochart = (imgUrl) => {
+  gochart = imgUrl => {
     if (!imgUrl) return;
     let lastSlashIndex = imgUrl.lastIndexOf("/");
     let lastDotIndex = imgUrl.lastIndexOf(".");
@@ -227,7 +227,7 @@ class HomePage extends Component {
   };
 
   // 手动切换轮播
-  carouselChange = (type) => {
+  carouselChange = type => {
     this.carouselRef.current[type]();
   };
 
@@ -263,9 +263,9 @@ class HomePage extends Component {
           />
           <div className="h-modules-box">
             <ul className="h-modules">
-              {modulesList.map((item) => (
+              {modulesList.map(item => (
                 <li className="h-modules-item2" key={item.title}>
-                  <Link to={item.path}>
+                  <Link to={item.path} target="_blank">
                     <div>
                       <img src={item.img} style={{ width: 63 }} />
                       <div>
@@ -321,7 +321,7 @@ class HomePage extends Component {
                         <ul>
                           {analysis.productList[
                             productIndex
-                          ].advantage.details.map((value) => (
+                          ].advantage.details.map(value => (
                             <li key={value}>{value}</li>
                           ))}
                         </ul>
@@ -439,7 +439,7 @@ class HomePage extends Component {
           <section className="h-section-part3">
             <div className="h-section-part3-usedata">
               <ul>
-                {distributionArr.map((item) => (
+                {distributionArr.map(item => (
                   <li key={item.title}>
                     <img src={item.img} />
                     <div className="h-section-usedata-box">
@@ -485,7 +485,7 @@ class HomePage extends Component {
                   <div key={index}>
                     <div className="h-footer-title">{item.title}</div>
                     <ul>
-                      {item.list.map((item) => (
+                      {item.list.map(item => (
                         <li
                           key={item.title}
                           className={`${

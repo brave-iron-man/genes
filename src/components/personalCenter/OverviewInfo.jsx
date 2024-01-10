@@ -5,113 +5,112 @@ import { handleFetchGet } from "../../request/request";
 import { getToolIconUrl, getLocalStorage } from "@util/commonMethod";
 import "../../style/overviewInfo";
 
-// 绘图推荐、记录
-const PlotRecommend = props => {
-  return (
-    <Fragment>
-      <div className="batch-title">{props.title}</div>
-      <ul className="plot-recommend clear">
-        {props.arr.length !== 0 &&
-          props.arr.map((val, index) => (
-            <li
-              key={val.icon_tag}
-              onClick={() => props.fn(val.icon_tag)}
-              className="fl plot-recommend-li"
-            >
-              <div className="pr-li-block">
-                <div className="prl-block-img">
-                  <div
-                    className="prlb-img-item"
-                    style={{
-                      background: `url(${getToolIconUrl(
-                        val.icon_tag
-                      )}) no-repeat center`,
-                      backgroundSize: "cover"
-                    }}
-                  ></div>
-                </div>
-                <div className="prlb-content">
-                  <div className="prlb-content-title">
-                    <div className="prlbc-title-item1">{val.plot_name}</div>
-                    <div className="prlbc-title-item2">{val.plot_ctime}</div>
-                  </div>
-                  <div className="clear prlb-content-tag">
-                    <div className="fl prlbc-tag-item1">
-                      {val.plot_func_class}
-                    </div>
-                    <div className="fl prlbc-tag-item2">{val.plot_class}</div>
-                  </div>
-                  <div className="prl-block-feature">{val.plot_instro}</div>
-                </div>
-              </div>
-              <img
-                src={require("../../image/label.png")}
-                className={`pr-li-label${
-                  props.type && index <= 2 ? "" : " hide"
-                }`}
-              />
-            </li>
-          ))}
-      </ul>
-    </Fragment>
-  );
-};
-// 云分析推荐、记录
-const AnalysisRecommend = props => {
-  return (
-    <Fragment>
-      <div className="batch-title">{props.title}</div>
-      <ul className="analysis-recommend clear">
-        {props.arr.length !== 0 &&
-          props.arr.map((val, index) => (
-            <li
-              className="analysis-recommend-li"
-              onClick={() => props.fn(val.analysis_apply_name || val.name)}
-              key={val.analysis_apply_name + index}
-            >
-              <div className="ar-li-block">
-                <div className="arl-block-img">
-                  <img
-                    className="arlb-img-item"
-                    src={
-                      val.applysis_apply_pngpath
-                        ? val.applysis_apply_pngpath
-                        : val.pngpath
-                    }
-                  />
-                </div>
-                <div className="arl-block-content">
-                  <div className="arlb-content-title">
-                    <span className="arlbc-title-item1">
-                      {val.analysis_apply_name
-                        ? val.analysis_apply_name
-                        : val.name}
-                    </span>
-                    <span className="arlbc-title-item2">
-                      {val.analysis_apply_createtime
-                        ? val.analysis_apply_createtime
-                        : val.time}
-                    </span>
-                  </div>
-                  <div className="arlb-content-feature">
-                    {val.analysis_apply_description
-                      ? val.analysis_apply_description
-                      : val.description}
-                  </div>
-                </div>
-              </div>
-              <img
-                src={require("../../image/label.png")}
-                className={`ar-li-label${
-                  props.type && index <= 2 ? "" : " hide"
-                }`}
-              />
-            </li>
-          ))}
-      </ul>
-    </Fragment>
-  );
-};
+// const PlotRecommend = props => {
+//   return (
+//     <Fragment>
+//       <div className="batch-title">{props.title}</div>
+//       <ul className="plot-recommend clear">
+//         {props.arr.length !== 0 &&
+//           props.arr.map((val, index) => (
+//             <li
+//               key={val.icon_tag}
+//               onClick={() => props.fn(val.icon_tag)}
+//               className="fl plot-recommend-li"
+//             >
+//               <div className="pr-li-block">
+//                 <div className="prl-block-img">
+//                   <div
+//                     className="prlb-img-item"
+//                     style={{
+//                       background: `url(${getToolIconUrl(
+//                         val.icon_tag
+//                       )}) no-repeat center`,
+//                       backgroundSize: "cover"
+//                     }}
+//                   ></div>
+//                 </div>
+//                 <div className="prlb-content">
+//                   <div className="prlb-content-title">
+//                     <div className="prlbc-title-item1">{val.plot_name}</div>
+//                     <div className="prlbc-title-item2">{val.plot_ctime}</div>
+//                   </div>
+//                   <div className="clear prlb-content-tag">
+//                     <div className="fl prlbc-tag-item1">
+//                       {val.plot_func_class}
+//                     </div>
+//                     <div className="fl prlbc-tag-item2">{val.plot_class}</div>
+//                   </div>
+//                   <div className="prl-block-feature">{val.plot_instro}</div>
+//                 </div>
+//               </div>
+//               <img
+//                 src={require("../../image/label.png")}
+//                 className={`pr-li-label${
+//                   props.type && index <= 2 ? "" : " hide"
+//                 }`}
+//               />
+//             </li>
+//           ))}
+//       </ul>
+//     </Fragment>
+//   );
+// };
+
+// const AnalysisRecommend = props => {
+//   return (
+//     <Fragment>
+//       <div className="batch-title">{props.title}</div>
+//       <ul className="analysis-recommend clear">
+//         {props.arr.length !== 0 &&
+//           props.arr.map((val, index) => (
+//             <li
+//               className="analysis-recommend-li"
+//               onClick={() => props.fn(val.analysis_apply_name || val.name)}
+//               key={val.analysis_apply_name + index}
+//             >
+//               <div className="ar-li-block">
+//                 <div className="arl-block-img">
+//                   <img
+//                     className="arlb-img-item"
+//                     src={
+//                       val.applysis_apply_pngpath
+//                         ? val.applysis_apply_pngpath
+//                         : val.pngpath
+//                     }
+//                   />
+//                 </div>
+//                 <div className="arl-block-content">
+//                   <div className="arlb-content-title">
+//                     <span className="arlbc-title-item1">
+//                       {val.analysis_apply_name
+//                         ? val.analysis_apply_name
+//                         : val.name}
+//                     </span>
+//                     <span className="arlbc-title-item2">
+//                       {val.analysis_apply_createtime
+//                         ? val.analysis_apply_createtime
+//                         : val.time}
+//                     </span>
+//                   </div>
+//                   <div className="arlb-content-feature">
+//                     {val.analysis_apply_description
+//                       ? val.analysis_apply_description
+//                       : val.description}
+//                   </div>
+//                 </div>
+//               </div>
+//               <img
+//                 src={require("../../image/label.png")}
+//                 className={`ar-li-label${
+//                   props.type && index <= 2 ? "" : " hide"
+//                 }`}
+//               />
+//             </li>
+//           ))}
+//       </ul>
+//     </Fragment>
+//   );
+// };
 
 const plotAnalysis = [
   {
@@ -214,12 +213,12 @@ export default class OverviewInfo extends Component {
   render() {
     let {
       userInfo,
-      storage,
-      tab,
-      plotCommend,
-      analysisCommend,
-      plotApply,
-      analysisApply
+      storage
+      // tab,
+      // plotCommend,
+      // analysisCommend,
+      // plotApply,
+      // analysisApply
     } = this.state;
     return (
       <div className="overview">
@@ -303,7 +302,7 @@ export default class OverviewInfo extends Component {
           </div>
         </div>
         {/* 推荐、记录、进展tab */}
-        <div className="tab-title">
+        {/* <div className="tab-title">
           <div
             onClick={() => this.tabTitle(1)}
             className={`recommend-box${tab === 1 ? " active" : ""}`}
@@ -320,9 +319,9 @@ export default class OverviewInfo extends Component {
             <div className={`record${tab === 2 ? " record-active" : ""}`}></div>
             <div className="record-txt">应用记录</div>
           </div>
-        </div>
+        </div> */}
         {/* 推荐/记录 */}
-        <div className={`${tab === 1 ? "" : "hide"}`}>
+        {/* <div className={`${tab === 1 ? "" : "hide"}`}>
           <div className={`${plotCommend.length ? "" : "hide"}`}>
             <PlotRecommend
               {...{
@@ -347,9 +346,9 @@ export default class OverviewInfo extends Component {
               }}
             />
           </div>
-        </div>
+        </div> */}
         {/* 推荐/记录 */}
-        <div
+        {/* <div
           className={`${
             tab === 2
               ? !plotApply.length && !analysisApply.length
@@ -408,7 +407,7 @@ export default class OverviewInfo extends Component {
               </div>
             </div>
           </div>
-        </div>
+        </div> */}
       </div>
     );
   }

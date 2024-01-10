@@ -12,7 +12,7 @@ import {
   handleFetchPut,
   handleFetchPostJson
 } from "../../request/request";
-import { storageFn, columnsData, fontSizeStaticArr } from "../../utils/utils";
+import { storageFn, columnsData } from "../../utils/utils";
 import {
   SelectComponent,
   TooltipComponent,
@@ -29,18 +29,14 @@ import {
   InputAddonComponent,
   SelectIconColumnStyle
 } from "../common/analysisCommon/FormComponent";
+import { getUrlParam } from "../../utils/commonMethod";
 import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
 import cloudApi from "../../fetch/newCloudPlot";
 import {
   discreteColors_first,
   discreateColorIconSpecies
 } from "./../../utils/colorsSet";
-import {
-  font_list,
-  font_list_image,
-  fontsize_list,
-  rotate_common_list
-} from "../../utils/commonData";
+import { font_list_image, fontsize_list } from "../../utils/commonData";
 import { history } from "../../App";
 import $ from "jquery";
 
@@ -148,7 +144,6 @@ let states = {
   groupColumns: [],
   groupDataSource: [],
   plot_data: [],
-  // groupsLen: 0,
 
   color_name: "AAAS",
   plot_type: "boxplot_violin",
@@ -211,12 +206,12 @@ export default class DiffStat extends Component {
     ...JSON.parse(JSON.stringify(states))
   };
   componentDidMount() {
-    const { state } = this.props.location;
-    if (state && state.project_id) {
+    let project_id = getUrlParam("project_id");
+    if (project_id) {
       this.sampleFn("preview");
-      this.resultPreview(state.project_id);
+      this.resultPreview(project_id);
       this.setState({
-        project_id: state.project_id
+        project_id: project_id
       });
     } else if (sessionStorage.getItem("DiffStat")) {
       this.setState({
