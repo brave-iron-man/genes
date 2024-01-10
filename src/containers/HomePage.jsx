@@ -86,8 +86,6 @@ class HomePage extends Component {
         "http://www.personalbio.cn/AboutUs_NewsCenterDetail.aspx?id=955",
         "_blank"
       );
-      // window.location.href =
-      //   "http://www.personalbio.cn/AboutUs_NewsCenterDetail.aspx?id=955";
     } else if (
       value == "http://www.personalbio.cn/AboutUs_NewsCenterDetail.aspx?id=956"
     ) {
@@ -95,8 +93,13 @@ class HomePage extends Component {
         "http://www.personalbio.cn/AboutUs_NewsCenterDetail.aspx?id=956",
         "_blank"
       );
-      // window.location.href =
-      //   "http://www.personalbio.cn/AboutUs_NewsCenterDetail.aspx?id=956";
+    } else if (
+      value == "http://www.personalbio.cn/AboutUs_NewsCenterDetail.aspx?id=968"
+    ) {
+      window.open(
+        "http://www.personalbio.cn/AboutUs_NewsCenterDetail.aspx?id=968",
+        "_blank"
+      );
     } else {
       history.push({
         pathname: value
