@@ -19,7 +19,11 @@ import { handleFetchGet } from "../../request/request";
 import api from "../../fetch/transcriptome";
 import manageApi from "../../fetch/manageApi";
 
+import { IconFontSymbol } from "../common/IconFontComponent";
+
 const { TabPane } = Tabs;
+const guide =
+  "https://genescloud.cn/web/doc/pdf/%E4%BA%91%E5%B9%B3%E5%8F%B0%E6%9D%90%E6%96%99%E6%96%B9%E6%B3%95%E5%92%8C%E7%BB%93%E6%9E%9C%E6%9F%A5%E7%9C%8B%E6%8C%87%E5%8D%97.pdf";
 
 const apiType = {
   tec_transcriptome: manageApi.trans_inner,
@@ -110,9 +114,9 @@ class TranscriptomeOverview extends Component {
   }
 
   // 获取数据
-  projectInfo = param => {
+  projectInfo = (param) => {
     const { first_data } = this.state;
-    handleFetchGet(`/manager/projectinfo/${param.project_id}`).then(res => {
+    handleFetchGet(`/manager/projectinfo/${param.project_id}`).then((res) => {
       if (res.data.code == 2000) {
         const {
           base_info,
@@ -160,11 +164,11 @@ class TranscriptomeOverview extends Component {
     });
   };
 
-  searchChangeDebounce = debounce(value => {
+  searchChangeDebounce = debounce((value) => {
     this.searchChange(value);
   });
 
-  searchChange = value => {
+  searchChange = (value) => {
     let arr = [];
     searchMethod(this.state.originalData, this.state.secondColumns, value, arr);
     this.setState({
@@ -173,7 +177,7 @@ class TranscriptomeOverview extends Component {
     });
   };
 
-  checkBoxChange = value => {
+  checkBoxChange = (value) => {
     const new_columns = [];
     const columns_backend = this.state.columns_backend;
     checkBoxChangeMethod(value, columns_backend, new_columns);
@@ -233,6 +237,27 @@ class TranscriptomeOverview extends Component {
                     showHeader={false}
                     rowKey={(record, index) => `tableKey${index}`}
                   />
+                  <div
+                    style={{
+                      width: "210px",
+                      height: "40px",
+                      borderRadius: "4px",
+                      border: "1px solid #53a9ff",
+                      textAlign: "center",
+                      lineHeight: "40px",
+                      color: "#53a9ff",
+                      marginTop: "20px",
+                      fontSize: "12px"
+                    }}
+                  >
+                    <a href={guide} target="_blank">
+                      <IconFontSymbol
+                        icon="icon-check_e"
+                        style={{ marginRight: 5, fontSize: 14 }}
+                      />
+                      云平台材料方法和结果查看指南
+                    </a>
+                  </div>
                 </div>
               </TabPane>
               <TabPane tab="样本信息" key="2">
@@ -339,13 +364,13 @@ class TranscriptomeOverview extends Component {
   }
 }
 
-const mapStateToProps = state => {
+const mapStateToProps = (state) => {
   return {
     transcriptome_data: state.transcriptome.transcriptome_data
   };
 };
 
-const mapDispatchToProps = dispatch => {
+const mapDispatchToProps = (dispatch) => {
   return {
     storageTranscriptomeAction: bindActionCreators(
       storageTranscriptome,
