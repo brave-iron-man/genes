@@ -26,6 +26,7 @@ import {
   PanelList,
   PanelContainer
 } from "../common/plotCommon/AdjustmentContainer";
+import { getUrlParam } from "../../utils/commonMethod";
 import {
   handleFetchPostJson,
   handleFetchGet,
@@ -36,6 +37,7 @@ import $ from "jquery";
 import { cloudPlotMsgSuccess } from "../../utils/utils";
 
 const { Option } = Select;
+const fcRe = /^([1-99][0-9]?(\.(\d{0,2})?)?|100)$/;
 
 const downloadArr = [
   {
@@ -170,8 +172,8 @@ class DiffExp extends Component {
         }
       );
     } else {
-      if (this.props.location.state) {
-        let project_id = this.props.location.state.project_id;
+      let project_id = getUrlParam("project_id");
+      if (project_id) {
         this.previewData(project_id);
       } else {
         this.sampleFn();
@@ -496,12 +498,8 @@ class DiffExp extends Component {
   submitImg = () => {
     let params = this.paramsFn(true);
 
-    if (
-      Number(params.plot_param.FC % 1) !== 0 ||
-      Number(params.plot_param.FC) < 1 ||
-      Number(params.plot_param.FC) > 100
-    ) {
-      message.warning("差异倍数必须为整数且[1,100]");
+    if (!fcRe.test(params.plot_param.FC)) {
+      message.warning("差异倍数取值范围为[1,100]，且只保留二位小数！");
       return;
     }
     if (

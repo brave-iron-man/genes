@@ -20,6 +20,7 @@ import {
   AdjustmentContainer,
   ItemListContainer
 } from "../common/plotCommon/AdjustmentContainer";
+import { getUrlParam } from "../../utils/commonMethod";
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
 import { ChartSet, ThemeSet, TagSet } from "../common/plotCommon/SetComponent";
 import {
@@ -135,8 +136,8 @@ export default class Flowerplot extends Component {
         ...getItem("FlowerPlot").other
       });
     } else {
-      if (this.props.location.state) {
-        let project_id = this.props.location.state.project_id;
+      let project_id = getUrlParam("project_id");
+      if (project_id) {
         this.previewData(project_id);
       } else {
         this.sampleFn();

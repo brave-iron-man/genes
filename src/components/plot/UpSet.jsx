@@ -7,7 +7,7 @@ import "../../utils/canvas2svg";
 import {
   handleFetchGet,
   handleFetchPut,
-  handleFetchPostJson,
+  handleFetchPostJson
 } from "../../request/request";
 import cloudApi from "../../fetch/newCloudPlot";
 
@@ -16,6 +16,7 @@ import { font_list } from "../../utils/commonData";
 import { vennDiscreteColorSet } from "../../utils/colorsSet";
 import { getSvgElBox } from "../../utils/utils";
 import "./../../style/diffVenn.less";
+import { getUrlParam } from "../../utils/commonMethod";
 
 import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
@@ -24,11 +25,11 @@ import {
   TooltipComponent,
   CloudTitleComponent,
   CustomColorComponent,
-  FontSizeComponent,
+  FontSizeComponent
 } from "../common/plotCommon/PlotComponent";
 import {
   InputAddonComponent,
-  MultiCheckboxComponent,
+  MultiCheckboxComponent
 } from "../common/analysisCommon/FormComponent";
 
 import { history } from "../../App";
@@ -38,38 +39,38 @@ const collapseChangeArr = [
   {
     type: "chartSet",
     id: "#upSet-chart-color",
-    classColor: "chartBg",
+    classColor: "chartBg"
   },
   {
     type: "chartSet",
     id: "#upSet-dot-color",
-    classColor: "dotBg",
+    classColor: "dotBg"
   },
   {
     type: "subtitleSet",
     id: "#chartSet-main-title-color",
-    classColor: "main_title_color",
+    classColor: "main_title_color"
   },
   {
     type: "XSet",
     id: "#chartSet-x-title-color",
-    classColor: "x_title_color",
+    classColor: "x_title_color"
   },
   {
     type: "XSet",
     id: "#chartSet-xset-color",
-    classColor: "x_text_color",
+    classColor: "x_text_color"
   },
   {
     type: "YSet",
     id: "#chartSet-y-title-color",
-    classColor: "y_title_color",
+    classColor: "y_title_color"
   },
   {
     type: "YSet",
     id: "#chartSet-yset-color",
-    classColor: "y_text_color",
-  },
+    classColor: "y_text_color"
+  }
 ];
 
 const chartSet = {
@@ -78,25 +79,25 @@ const chartSet = {
   checkedArr: [
     {
       txt: "添加网络线",
-      checked: false,
+      checked: false
     },
     {
       txt: "显示数值",
-      checked: true,
-    },
+      checked: true
+    }
   ],
   gridBool: false,
-  numberBool: true,
+  numberBool: true
 };
 const chartStyle = {
   0: "gridBool",
-  1: "numberBool",
+  1: "numberBool"
 };
 const themeSet = {
   main_title: "",
   main_title_color: "#333333",
   main_title_size: "12",
-  main_title_font: "Arial",
+  main_title_font: "Arial"
 };
 const xAxisSet = {
   x_title: "number in each set",
@@ -106,7 +107,7 @@ const xAxisSet = {
   x_text_font: "Arial",
   x_text_rotate: "0",
   x_title_color: "#333333",
-  x_text_color: "#000000",
+  x_text_color: "#000000"
 };
 const yAxisSet = {
   y_title: "number of each intersection",
@@ -115,7 +116,7 @@ const yAxisSet = {
   y_text_size: "12",
   y_text_font: "Arial",
   y_title_color: "#333333",
-  y_text_color: "#000000",
+  y_text_color: "#000000"
 };
 
 const axisDis = 5;
@@ -128,7 +129,7 @@ const padding = {
   top: 10,
   bottom: 20,
   left: 20,
-  right: 20,
+  right: 20
 };
 export default class upset extends Component {
   state = {
@@ -146,18 +147,18 @@ export default class upset extends Component {
     ...chartSet,
     ...themeSet,
     ...xAxisSet,
-    ...yAxisSet,
+    ...yAxisSet
   };
   componentDidMount() {
-    const { state } = this.props.location;
+    let project_id = getUrlParam("project_id");
     let storageState = sessionStorage.getItem("UpSet");
-    if (state && state.project_id) {
+    if (project_id) {
       this.sampleFn("preview");
-      this.resultPreview(state.project_id);
+      this.resultPreview(project_id);
     } else if (storageState) {
       this.setState(
         {
-          ...JSON.parse(storageState),
+          ...JSON.parse(storageState)
         },
         () => {
           this.upsetDraw("storage");
@@ -177,7 +178,7 @@ export default class upset extends Component {
   }
 
   // 示例接口
-  sampleFn = (type) => {
+  sampleFn = type => {
     handleFetchGet(cloudApi.UpSet)
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -188,13 +189,13 @@ export default class upset extends Component {
             data.plot_data.barCircle.forEach((item, index) => {
               barCircle.push({
                 value: item.value,
-                circle: [],
+                circle: []
               });
               item.circle.forEach((val, i) => {
                 barCircle[index].circle[i] = {
                   childrenIndex: i,
                   index,
-                  subValue: val,
+                  subValue: val
                 };
               });
             });
@@ -207,7 +208,7 @@ export default class upset extends Component {
               barSample: data.plot_data.barSample,
               sample_color: vennDiscreteColorSet.AAAS[0],
               sampleBg_color: vennDiscreteColorSet.AAAS[0],
-              colors: [...vennDiscreteColorSet.AAAS],
+              colors: [...vennDiscreteColorSet.AAAS]
             };
           }
           obj.submitState = 0;
@@ -220,7 +221,7 @@ export default class upset extends Component {
           message.error(data.message);
         }
       })
-      .catch((err) => {
+      .catch(err => {
         message.error("获取数据失败！");
       });
   };
@@ -237,11 +238,11 @@ export default class upset extends Component {
 
     let params = this.saveArg();
     this.setState({
-      submitState: 2,
+      submitState: 2
     });
     handleFetchPostJson(cloudApi.UpSet, {
       input: plot_file_path,
-      plot_param: params,
+      plot_param: params
     })
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -251,13 +252,13 @@ export default class upset extends Component {
           data.plot_data.barCircle.forEach((item, index) => {
             barCircle.push({
               value: item.value,
-              circle: [],
+              circle: []
             });
             item.circle.forEach((val, i) => {
               barCircle[index].circle[i] = {
                 childrenIndex: i,
                 index,
-                subValue: val,
+                subValue: val
               };
             });
           });
@@ -268,7 +269,7 @@ export default class upset extends Component {
             barSample: data.plot_data.barSample,
             submitState: 1,
             tab: 1,
-            project_id: data.project_id,
+            project_id: data.project_id
           };
           this.setState(obj);
         } else {
@@ -276,7 +277,7 @@ export default class upset extends Component {
         }
         this.setState(
           {
-            loading: false,
+            loading: false
           },
           () => {
             if (data.code === 2000) {
@@ -286,10 +287,10 @@ export default class upset extends Component {
           }
         );
       })
-      .catch((err) => {
+      .catch(err => {
         this.setState({
           submitState: 0,
-          loading: false,
+          loading: false
         });
       });
   };
@@ -300,7 +301,7 @@ export default class upset extends Component {
     if (!project_id) return;
     handleFetchPut(cloudApi.UpSet, {
       project_id: project_id,
-      plot_param: this.saveArg(),
+      plot_param: this.saveArg()
     })
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -316,7 +317,7 @@ export default class upset extends Component {
   };
 
   // 结果预览
-  resultPreview = (id) => {
+  resultPreview = id => {
     handleFetchGet(`${cloudApi.UpSet}/${id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -325,13 +326,13 @@ export default class upset extends Component {
           data.plot_data.barCircle.forEach((item, index) => {
             barCircle.push({
               value: item.value,
-              circle: [],
+              circle: []
             });
             item.circle.forEach((val, i) => {
               barCircle[index].circle[i] = {
                 childrenIndex: i,
                 index,
-                subValue: val,
+                subValue: val
               };
             });
           });
@@ -346,7 +347,7 @@ export default class upset extends Component {
               dataSource: tableObj.data,
               plot_file_path: data.input.path,
               barCircle,
-              barSample: data.plot_data.barSample,
+              barSample: data.plot_data.barSample
             },
             () => {
               this.storageSetItem();
@@ -357,13 +358,13 @@ export default class upset extends Component {
           message.error(data.message);
         }
       })
-      .catch((err) => {
+      .catch(err => {
         message.error("获取失败！");
       });
   };
 
   // 绘制UpSet图
-  upsetDraw = (type) => {
+  upsetDraw = type => {
     const {
       main_title,
       main_title_size,
@@ -388,7 +389,7 @@ export default class upset extends Component {
       chartBg,
       numberBool,
       dotBg,
-      checkedArr,
+      checkedArr
     } = this.state;
 
     let box = document.querySelector("#transcriptome-expression");
@@ -470,7 +471,7 @@ export default class upset extends Component {
     // 动态获取宽高
     let sampleWidthArr = [];
     let sampleNumWidthArr = [];
-    barSample.forEach((item) => {
+    barSample.forEach(item => {
       let elObj = getSvgElBox(y_title_size, item.name, y_title_font);
       let sampleNum = getSvgElBox(12, item.value);
       sampleWidthArr.push(elObj.width);
@@ -498,7 +499,7 @@ export default class upset extends Component {
       this.sampleNumWidth;
 
     // topBar
-    let topMaxY = d3.max(barCircle, (d) => d.value);
+    let topMaxY = d3.max(barCircle, d => d.value);
     let yDomain = [0, topMaxY + topMaxY * 0.1];
 
     this.xScale = d3
@@ -553,19 +554,19 @@ export default class upset extends Component {
     barRectUpdate
       .select(".bar-rect")
       .attr("width", this.rightWidth / (barCircle.length * 2))
-      .attr("height", (d) => {
+      .attr("height", d => {
         return this.topHeight - this.yScale(d.value);
       })
       .attr("fill", chartBg)
-      .attr("y", (d) => {
+      .attr("y", d => {
         return padding.top + this.themeHeight + axisDis + this.yScale(d.value);
       });
 
     barRectUpdate
       .select(".bar-text")
-      .text((d) => d.value)
+      .text(d => d.value)
       .attr("x", this.rightWidth / (barCircle.length * 2) / 2)
-      .attr("y", (d) => {
+      .attr("y", d => {
         return padding.top + this.themeHeight + axisDis + this.yScale(d.value);
       })
       .attr("font-size", 12)
@@ -593,11 +594,11 @@ export default class upset extends Component {
         return `bar-rect bar-rect${i}`;
       })
       .attr("width", this.rightWidth / (barCircle.length * 2))
-      .attr("height", (d) => {
+      .attr("height", d => {
         return this.topHeight - this.yScale(d.value);
       })
       .attr("fill", chartBg)
-      .attr("y", (d) => {
+      .attr("y", d => {
         return padding.top + this.themeHeight + axisDis + this.yScale(d.value);
       });
     barRectEnterEnd
@@ -605,9 +606,9 @@ export default class upset extends Component {
       .attr("class", (d, i) => {
         return `bar-text bar-text${i}`;
       })
-      .text((d) => d.value)
+      .text(d => d.value)
       .attr("x", this.rightWidth / (barCircle.length * 2) / 2)
-      .attr("y", (d) => {
+      .attr("y", d => {
         return padding.top + this.themeHeight + axisDis + this.yScale(d.value);
       })
       .attr("fill", "#666")
@@ -618,8 +619,8 @@ export default class upset extends Component {
 
     barRectExit.remove();
 
-    let lMaxX = d3.max(barSample, (d) => d.value);
-    let lMedian = d3.median([0, lMaxX], (d) => d);
+    let lMaxX = d3.max(barSample, d => d.value);
+    let lMedian = d3.median([0, lMaxX], d => d);
 
     this.vxScale = d3
       .scaleLinear()
@@ -662,16 +663,16 @@ export default class upset extends Component {
       .select(".v-g")
       .selectAll(".v-rect")
       .data(barSample)
-      .attr("width", (d) => {
+      .attr("width", d => {
         return (
           this.leftWidth - topWidthDis - bottomWidthDis - this.vxScale(d.value)
         );
       })
-      .attr("height", (d) => {
+      .attr("height", d => {
         return (this.bottomHeight - bottomHeightDis) / barSample.length / 2;
       })
       .attr("fill", chartBg)
-      .attr("x", (d) => {
+      .attr("x", d => {
         return this.vxScale(d.value);
       })
       .attr("y", (d, i) => {
@@ -690,16 +691,16 @@ export default class upset extends Component {
       .transition()
       .duration(300)
       .ease(d3.easeLinear)
-      .attr("width", (d) => {
+      .attr("width", d => {
         return (
           this.leftWidth - topWidthDis - bottomWidthDis - this.vxScale(d.value)
         );
       })
-      .attr("height", (d) => {
+      .attr("height", d => {
         return (this.bottomHeight - bottomHeightDis) / barSample.length / 2;
       })
       .attr("fill", chartBg)
-      .attr("x", (d) => {
+      .attr("x", d => {
         return this.vxScale(d.value);
       })
       .attr("y", (d, i) => {
@@ -800,7 +801,7 @@ export default class upset extends Component {
       })
       .attr("fill", "rgba(204, 204, 204, 0.5)")
       .attr("r", this.r)
-      .attr("cx", (d) => {
+      .attr("cx", d => {
         return (
           this.xScale(2 * d.index + 1) +
           padding.left +
@@ -824,7 +825,7 @@ export default class upset extends Component {
       .ease(d3.easeLinear)
       .attr("fill", "rgba(204, 204, 204, 0.5)")
       .attr("r", this.r)
-      .attr("cx", (d) => {
+      .attr("cx", d => {
         return (
           this.xScale(2 * d.index + 1) +
           padding.left +
@@ -847,9 +848,7 @@ export default class upset extends Component {
       .append("g")
       .attr("class", "circle-column")
       .selectAll("circle")
-      .data((d) =>
-        d.circle.filter((item, index) => Number(item.subValue) === 0)
-      )
+      .data(d => d.circle.filter((item, index) => Number(item.subValue) === 0))
       .enter()
       .append("circle")
       .attr("class", "circle")
@@ -858,7 +857,7 @@ export default class upset extends Component {
       .ease(d3.easeLinear)
       .attr("fill", "rgba(204, 204, 204, 0.5)")
       .attr("r", this.r)
-      .attr("cx", (d) => {
+      .attr("cx", d => {
         return (
           this.xScale(2 * d.index + 1) +
           padding.left +
@@ -895,7 +894,7 @@ export default class upset extends Component {
 
     let lineChild = lineUpdate
       .selectAll("line")
-      .data((d) => {
+      .data(d => {
         let arr = d.circle.filter((item, i) => Number(item.subValue) === 1);
         let arrAxis = [];
         if (arr.length === 1) {
@@ -909,7 +908,7 @@ export default class upset extends Component {
                   this.sampleWidth,
                 y:
                   -arr[0].childrenIndex *
-                  ((this.bottomHeight - bottomHeightDis) / barSample.length),
+                  ((this.bottomHeight - bottomHeightDis) / barSample.length)
               },
               a2: {
                 x:
@@ -919,15 +918,15 @@ export default class upset extends Component {
                   this.sampleWidth,
                 y:
                   -arr[0].childrenIndex *
-                  ((this.bottomHeight - bottomHeightDis) / barSample.length),
-              },
-            },
+                  ((this.bottomHeight - bottomHeightDis) / barSample.length)
+              }
+            }
           ];
         } else if (arr.length >= 2) {
           for (let i = 0; i < arr.length - 1; i++) {
             arrAxis.push({
               a1: {},
-              a2: {},
+              a2: {}
             });
             arrAxis[i].a1 = {
               ...arr[i],
@@ -943,7 +942,7 @@ export default class upset extends Component {
                   barSample.length /
                   2 /
                   2 +
-                this.dif,
+                this.dif
             };
             arrAxis[i].a2 = {
               ...arr[i + 1],
@@ -959,32 +958,32 @@ export default class upset extends Component {
                   barSample.length /
                   2 /
                   2 -
-                this.dif,
+                this.dif
             };
           }
         }
         return arrAxis;
       })
-      .attr("class", (d) => `line line-top${d.a1.index}`)
+      .attr("class", d => `line line-top${d.a1.index}`)
       .attr("stroke", dotBg)
-      .attr("x1", (d) => d.a1.x)
-      .attr("y1", (d) => d.a1.y)
-      .attr("x2", (d) => d.a2.x)
-      .attr("y2", (d) => d.a2.y);
+      .attr("x1", d => d.a1.x)
+      .attr("y1", d => d.a1.y)
+      .attr("x2", d => d.a2.x)
+      .attr("y2", d => d.a2.y);
 
     let lineChildEnter = lineChild.enter();
     let lineChildExit = lineChild.exit();
     lineChildEnter
       .append("line")
-      .attr("class", (d) => `line line-top${d.a1.index}`)
+      .attr("class", d => `line line-top${d.a1.index}`)
       .transition()
       .duration(300)
       .ease(d3.easeLinear)
       .attr("stroke", dotBg)
-      .attr("x1", (d) => d.a1.x)
-      .attr("y1", (d) => d.a1.y)
-      .attr("x2", (d) => d.a2.x)
-      .attr("y2", (d) => d.a2.y);
+      .attr("x1", d => d.a1.x)
+      .attr("y1", d => d.a1.y)
+      .attr("x2", d => d.a2.x)
+      .attr("y2", d => d.a2.y);
 
     lineChildExit.remove();
     let lineEnter = lineUpdate.enter();
@@ -993,7 +992,7 @@ export default class upset extends Component {
       .append("g")
       .attr("class", "line-column")
       .selectAll("line")
-      .data((d) => {
+      .data(d => {
         let arr = d.circle.filter((item, i) => Number(item.subValue) === 1);
         let arrAxis = [];
         if (arr.length === 1) {
@@ -1007,7 +1006,7 @@ export default class upset extends Component {
                   this.sampleWidth,
                 y:
                   -arr[0].childrenIndex *
-                  ((this.bottomHeight - bottomHeightDis) / barSample.length),
+                  ((this.bottomHeight - bottomHeightDis) / barSample.length)
               },
               a2: {
                 x:
@@ -1017,15 +1016,15 @@ export default class upset extends Component {
                   this.sampleWidth,
                 y:
                   -arr[0].childrenIndex *
-                  ((this.bottomHeight - bottomHeightDis) / barSample.length),
-              },
-            },
+                  ((this.bottomHeight - bottomHeightDis) / barSample.length)
+              }
+            }
           ];
         } else if (arr.length >= 2) {
           for (let i = 0; i < arr.length - 1; i++) {
             arrAxis.push({
               a1: {},
-              a2: {},
+              a2: {}
             });
             arrAxis[i].a1 = {
               ...arr[i],
@@ -1041,7 +1040,7 @@ export default class upset extends Component {
                   barSample.length /
                   2 /
                   2 +
-                this.dif,
+                this.dif
             };
             arrAxis[i].a2 = {
               ...arr[i + 1],
@@ -1057,7 +1056,7 @@ export default class upset extends Component {
                   barSample.length /
                   2 /
                   2 -
-                this.dif,
+                this.dif
             };
           }
         }
@@ -1065,15 +1064,15 @@ export default class upset extends Component {
       })
       .enter()
       .append("line")
-      .attr("class", (d) => `line line-top${d.a1.index}`)
+      .attr("class", d => `line line-top${d.a1.index}`)
       .transition()
       .duration(300)
       .ease(d3.easeLinear)
       .attr("stroke", dotBg)
-      .attr("x1", (d) => d.a1.x)
-      .attr("y1", (d) => d.a1.y)
-      .attr("x2", (d) => d.a2.x)
-      .attr("y2", (d) => d.a2.y);
+      .attr("x1", d => d.a1.x)
+      .attr("y1", d => d.a1.y)
+      .attr("x2", d => d.a2.x)
+      .attr("y2", d => d.a2.y);
 
     lineExit.remove();
 
@@ -1103,11 +1102,11 @@ export default class upset extends Component {
       })
       .attr(
         "class",
-        (d) => `circle circle-top${d.index} circle-left${d.childrenIndex}`
+        d => `circle circle-top${d.index} circle-left${d.childrenIndex}`
       )
       .attr("fill", dotBg)
       .attr("r", this.r)
-      .attr("cx", (d) => {
+      .attr("cx", d => {
         return (
           this.xScale(2 * d.index + 1) +
           padding.left +
@@ -1127,14 +1126,14 @@ export default class upset extends Component {
       .append("circle")
       .attr(
         "class",
-        (d) => `circle circle-top${d.index} circle-left${d.childrenIndex}`
+        d => `circle circle-top${d.index} circle-left${d.childrenIndex}`
       )
       .transition()
       .duration(300)
       .ease(d3.easeLinear)
       .attr("fill", dotBg)
       .attr("r", this.r)
-      .attr("cx", (d) => {
+      .attr("cx", d => {
         return (
           this.xScale(2 * d.index + 1) +
           padding.left +
@@ -1142,7 +1141,7 @@ export default class upset extends Component {
           this.sampleWidth
         );
       })
-      .attr("cy", (d) => {
+      .attr("cy", d => {
         return (
           -d.childrenIndex *
           ((this.bottomHeight - bottomHeightDis) / barSample.length)
@@ -1157,19 +1156,19 @@ export default class upset extends Component {
       .append("g")
       .attr("class", "circle-column")
       .selectAll("circle")
-      .data((d) => d.circle.filter((item) => Number(item.subValue) === 1))
+      .data(d => d.circle.filter(item => Number(item.subValue) === 1))
       .enter()
       .append("circle")
       .attr(
         "class",
-        (d) => `circle circle-top${d.index} circle-left${d.childrenIndex}`
+        d => `circle circle-top${d.index} circle-left${d.childrenIndex}`
       )
       .transition()
       .duration(300)
       .ease(d3.easeLinear)
       .attr("fill", dotBg)
       .attr("r", this.r)
-      .attr("cx", (d) => {
+      .attr("cx", d => {
         return (
           this.xScale(2 * d.index + 1) +
           padding.left +
@@ -1177,7 +1176,7 @@ export default class upset extends Component {
           this.sampleWidth
         );
       })
-      .attr("cy", (d) => {
+      .attr("cy", d => {
         return (
           -d.childrenIndex *
           ((this.bottomHeight - bottomHeightDis) / barSample.length)
@@ -1367,7 +1366,7 @@ export default class upset extends Component {
       .select(".sample-box")
       .selectAll("text")
       .data(barSample)
-      .text((d) => d.name)
+      .text(d => d.name)
       .attr("y", (d, i) => {
         return (
           -(2 * i + 1) *
@@ -1385,7 +1384,7 @@ export default class upset extends Component {
     sampleEnter
       .append("text")
       .attr("class", "text")
-      .text((d) => d.name)
+      .text(d => d.name)
       .attr("y", (d, i) => {
         return (
           -(2 * i + 1) *
@@ -1416,7 +1415,7 @@ export default class upset extends Component {
       )
       .selectAll("text")
       .data(barSample)
-      .text((d) => d.value)
+      .text(d => d.value)
       .attr("y", (d, i) => {
         return (
           -(2 * i + 1) *
@@ -1433,7 +1432,7 @@ export default class upset extends Component {
     sampleNumEnter
       .append("text")
       .attr("class", "text")
-      .text((d) => d.value)
+      .text(d => d.value)
       .attr("y", (d, i) => {
         return (
           -(2 * i + 1) *
@@ -1453,23 +1452,23 @@ export default class upset extends Component {
   };
 
   // 下载
-  downloadButton = (value) => {
+  downloadButton = value => {
     const svg = document.querySelector("#transcriptome-expression svg");
     const xml = new XMLSerializer().serializeToString(svg);
     handleFetchPostJson("transformer/svg", {
       source: xml,
       prefix: "UpSet",
       type: value,
-      size: [svg.clientWidth, svg.clientHeight],
-    }).then((res) => {
+      size: [svg.clientWidth, svg.clientHeight]
+    }).then(res => {
       window.location.href = res.data.file_url;
     });
   };
 
   // 右侧图表数据、图表调整
-  tabFn = (index) => {
+  tabFn = index => {
     this.setState({
-      tab: index,
+      tab: index
     });
   };
 
@@ -1482,18 +1481,18 @@ export default class upset extends Component {
         submitState: 0,
         dataSource: obj.data,
         columns: obj.columns,
-        plot_file_path: obj.file_save_path,
+        plot_file_path: obj.file_save_path
       });
     }
   };
 
   // 图表展开折叠
-  collapseChange = (key) => {
+  collapseChange = key => {
     this.setState({
-      activeKey: key,
+      activeKey: key
     });
 
-    collapseChangeArr.forEach((item) => {
+    collapseChangeArr.forEach(item => {
       if (key.includes(item.type)) {
         this.setState({}, () => {
           this.bindColpickMethods(item.id, item.type, item.classColor);
@@ -1516,7 +1515,7 @@ export default class upset extends Component {
 
         this.setState(
           {
-            [name]: "#" + hex,
+            [name]: "#" + hex
           },
           () => {
             this.updateFn();
@@ -1524,7 +1523,7 @@ export default class upset extends Component {
           }
         );
         $(el).colpickHide();
-      },
+      }
     });
   };
 
@@ -1541,7 +1540,7 @@ export default class upset extends Component {
     this.setState(
       {
         ...obj,
-        checkedArr,
+        checkedArr
       },
       () => {
         if (!barCircle.length || !barSample.length) return;
@@ -1572,7 +1571,7 @@ export default class upset extends Component {
   inputChange = (value, name) => {
     this.setState({
       [name]: value,
-      update: true,
+      update: true
     });
     clearTimeout(this.timer);
     this.timer = setTimeout(() => {
@@ -1584,7 +1583,7 @@ export default class upset extends Component {
         }
       }
       this.setState({
-        update: false,
+        update: false
       });
     }, 1000);
   };
@@ -1605,13 +1604,13 @@ export default class upset extends Component {
       let index = selectArr.indexOf(value);
       obj = {
         [name]: value,
-        sample_color: colors[index],
+        sample_color: colors[index]
       };
     } else if (name === "sampleBg") {
       let index = selectArr.indexOf(value);
       obj = {
         [name]: value,
-        sampleBg_color: colors[index],
+        sampleBg_color: colors[index]
       };
     } else {
       obj[name] = value;
@@ -1619,7 +1618,7 @@ export default class upset extends Component {
 
     this.setState(
       {
-        ...obj,
+        ...obj
       },
       () => {
         this.upsetDraw();
@@ -1630,7 +1629,7 @@ export default class upset extends Component {
   // 窗口变化
   resizeFn = () => {
     this.setState({
-      update: true,
+      update: true
     });
     clearTimeout(this.timer);
     this.timer = setTimeout(() => {
@@ -1641,7 +1640,7 @@ export default class upset extends Component {
         }
       }
       this.setState({
-        update: false,
+        update: false
       });
     }, 1000);
   };
@@ -1702,7 +1701,7 @@ export default class upset extends Component {
       y_text_size,
       y_text_font,
       y_title_color,
-      y_text_color,
+      y_text_color
     } = this.state;
     return (
       <div className="plot">
@@ -1720,7 +1719,7 @@ export default class upset extends Component {
               style={{
                 position: "relative",
                 height: "calc(100% - 88px)",
-                marginTop: 10,
+                marginTop: 10
               }}
             ></div>
           </div>
@@ -1745,7 +1744,7 @@ export default class upset extends Component {
                 expandIcon={({ isActive }) => (
                   <Icon type="caret-right" rotate={isActive ? 90 : 0} />
                 )}
-                onChange={(key) => this.collapseChange(key)}
+                onChange={key => this.collapseChange(key)}
                 activeKey={activeKey}
               >
                 <Panel
@@ -1757,7 +1756,7 @@ export default class upset extends Component {
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                   style={{
-                    paddingTop: 0,
+                    paddingTop: 0
                   }}
                 >
                   <CustomColorComponent
@@ -1767,17 +1766,17 @@ export default class upset extends Component {
                     customColorStyle={{
                       marginTop: 5,
                       paddingLeft: 5,
-                      marginBottom: 25,
+                      marginBottom: 25
                     }}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 0,
+                      marginRight: 0
                     }}
                     customTemplatStyle={{
                       width: 210,
                       marginLeft: 16,
-                      background: "#fff",
+                      background: "#fff"
                     }}
                   />
                   <CustomColorComponent
@@ -1787,17 +1786,17 @@ export default class upset extends Component {
                     customColorStyle={{
                       marginTop: 5,
                       paddingLeft: 5,
-                      marginBottom: 25,
+                      marginBottom: 25
                     }}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 0,
+                      marginRight: 0
                     }}
                     customTemplatStyle={{
                       width: 210,
                       marginLeft: 16,
-                      background: "#fff",
+                      background: "#fff"
                     }}
                   />
                   <MultiCheckboxComponent
@@ -1822,7 +1821,7 @@ export default class upset extends Component {
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                   style={{
-                    paddingTop: 0,
+                    paddingTop: 0
                   }}
                 >
                   <div className="subtitle-txt-style">文本样式</div>
@@ -1832,18 +1831,18 @@ export default class upset extends Component {
                     inputAddonStyle={{
                       paddingLeft: 15,
                       marginTop: 5,
-                      marginBottom: 24,
+                      marginBottom: 24
                     }}
                     inputStyle={{
                       width: 210,
-                      marginLeft: 5,
+                      marginLeft: 5
                     }}
                     labelNameStyle={{
                       display: "block",
-                      width: 86,
+                      width: 86
                     }}
                     placeholder="请输入标题"
-                    onChange={(e) =>
+                    onChange={e =>
                       this.inputChange(e.target.value, "main_title")
                     }
                   />
@@ -1860,7 +1859,7 @@ export default class upset extends Component {
                     }}
                     fontStyle={{
                       paddingLeft: 0,
-                      marginTop: 20,
+                      marginTop: 20
                     }}
                     labelNameOtherStyle={{
                       paddingLeft: 20,
@@ -1868,16 +1867,16 @@ export default class upset extends Component {
                       display: "block",
                       width: 70,
                       marginRight: 20,
-                      marginLeft: -5,
+                      marginLeft: -5
                     }}
                     selectFontStyle={{
                       marginLeft: 20,
                       width: 135,
                       marginRight: 10,
-                      marginBottom: 0,
+                      marginBottom: 0
                     }}
                     selectSizeStyle={{
-                      width: 65,
+                      width: 65
                     }}
                   />
                   <CustomColorComponent
@@ -1887,17 +1886,17 @@ export default class upset extends Component {
                     customColorStyle={{
                       marginTop: 20,
                       paddingLeft: 15,
-                      marginBottom: 5,
+                      marginBottom: 5
                     }}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 0,
+                      marginRight: 0
                     }}
                     customTemplatStyle={{
                       width: 210,
                       marginLeft: 6,
-                      background: "#fff",
+                      background: "#fff"
                     }}
                   />
                 </Panel>
@@ -1910,7 +1909,7 @@ export default class upset extends Component {
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                   style={{
-                    paddingTop: 0,
+                    paddingTop: 0
                   }}
                 >
                   <div className="subtitle-txt-style">标题样式</div>
@@ -1920,20 +1919,18 @@ export default class upset extends Component {
                     inputAddonStyle={{
                       paddingLeft: 10,
                       marginTop: 5,
-                      marginBottom: 24,
+                      marginBottom: 24
                     }}
                     inputStyle={{
                       width: 210,
-                      marginLeft: 5,
+                      marginLeft: 5
                     }}
                     labelNameStyle={{
                       display: "block",
-                      width: 86,
+                      width: 86
                     }}
                     placeholder="请输入标题"
-                    onChange={(e) =>
-                      this.inputChange(e.target.value, "x_title")
-                    }
+                    onChange={e => this.inputChange(e.target.value, "x_title")}
                   />
 
                   <FontSizeComponent
@@ -1949,7 +1946,7 @@ export default class upset extends Component {
                     }}
                     fontStyle={{
                       paddingLeft: 0,
-                      marginTop: 20,
+                      marginTop: 20
                     }}
                     labelNameOtherStyle={{
                       paddingLeft: 15,
@@ -1957,16 +1954,16 @@ export default class upset extends Component {
                       display: "block",
                       width: 70,
                       marginRight: 15,
-                      marginLeft: -5,
+                      marginLeft: -5
                     }}
                     selectFontStyle={{
                       marginLeft: 20,
                       width: 135,
                       marginRight: 10,
-                      marginBottom: 0,
+                      marginBottom: 0
                     }}
                     selectSizeStyle={{
-                      width: 65,
+                      width: 65
                     }}
                   />
                   <CustomColorComponent
@@ -1976,17 +1973,17 @@ export default class upset extends Component {
                     customColorStyle={{
                       marginTop: 20,
                       paddingLeft: 10,
-                      marginBottom: 25,
+                      marginBottom: 25
                     }}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 0,
+                      marginRight: 0
                     }}
                     customTemplatStyle={{
                       width: 210,
                       marginLeft: 6,
-                      background: "#fff",
+                      background: "#fff"
                     }}
                   />
                   <div className="subtitle-txt-style">标签样式</div>
@@ -2003,7 +2000,7 @@ export default class upset extends Component {
                     }}
                     fontStyle={{
                       paddingLeft: 5,
-                      marginTop: 20,
+                      marginTop: 20
                     }}
                     labelNameOtherStyle={{
                       paddingLeft: 10,
@@ -2011,16 +2008,16 @@ export default class upset extends Component {
                       display: "block",
                       width: 70,
                       marginRight: 10,
-                      marginLeft: -5,
+                      marginLeft: -5
                     }}
                     selectFontStyle={{
                       marginLeft: 20,
                       width: 135,
                       marginRight: 10,
-                      marginBottom: 0,
+                      marginBottom: 0
                     }}
                     selectSizeStyle={{
-                      width: 65,
+                      width: 65
                     }}
                   />
                   <CustomColorComponent
@@ -2030,17 +2027,17 @@ export default class upset extends Component {
                     customColorStyle={{
                       marginTop: 20,
                       paddingLeft: 10,
-                      marginBottom: 5,
+                      marginBottom: 5
                     }}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 0,
+                      marginRight: 0
                     }}
                     customTemplatStyle={{
                       width: 210,
                       marginLeft: 6,
-                      background: "#fff",
+                      background: "#fff"
                     }}
                   />
                 </Panel>
@@ -2053,7 +2050,7 @@ export default class upset extends Component {
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                   style={{
-                    paddingTop: 0,
+                    paddingTop: 0
                   }}
                 >
                   <div className="subtitle-txt-style">标题样式</div>
@@ -2063,20 +2060,18 @@ export default class upset extends Component {
                     inputAddonStyle={{
                       paddingLeft: 10,
                       marginTop: 5,
-                      marginBottom: 24,
+                      marginBottom: 24
                     }}
                     inputStyle={{
                       width: 210,
-                      marginLeft: 5,
+                      marginLeft: 5
                     }}
                     labelNameStyle={{
                       display: "block",
-                      width: 86,
+                      width: 86
                     }}
                     placeholder="请输入标题"
-                    onChange={(e) =>
-                      this.inputChange(e.target.value, "y_title")
-                    }
+                    onChange={e => this.inputChange(e.target.value, "y_title")}
                   />
 
                   <FontSizeComponent
@@ -2092,7 +2087,7 @@ export default class upset extends Component {
                     }}
                     fontStyle={{
                       paddingLeft: 0,
-                      marginTop: 20,
+                      marginTop: 20
                     }}
                     labelNameOtherStyle={{
                       paddingLeft: 15,
@@ -2100,16 +2095,16 @@ export default class upset extends Component {
                       display: "block",
                       width: 70,
                       marginRight: 15,
-                      marginLeft: -5,
+                      marginLeft: -5
                     }}
                     selectFontStyle={{
                       marginLeft: 20,
                       width: 135,
                       marginRight: 10,
-                      marginBottom: 0,
+                      marginBottom: 0
                     }}
                     selectSizeStyle={{
-                      width: 65,
+                      width: 65
                     }}
                   />
                   <CustomColorComponent
@@ -2119,17 +2114,17 @@ export default class upset extends Component {
                     customColorStyle={{
                       marginTop: 20,
                       paddingLeft: 10,
-                      marginBottom: 25,
+                      marginBottom: 25
                     }}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 0,
+                      marginRight: 0
                     }}
                     customTemplatStyle={{
                       width: 210,
                       marginLeft: 6,
-                      background: "#fff",
+                      background: "#fff"
                     }}
                   />
                   <div className="subtitle-txt-style">标签样式</div>
@@ -2146,7 +2141,7 @@ export default class upset extends Component {
                     }}
                     fontStyle={{
                       paddingLeft: 5,
-                      marginTop: 20,
+                      marginTop: 20
                     }}
                     labelNameOtherStyle={{
                       paddingLeft: 10,
@@ -2154,16 +2149,16 @@ export default class upset extends Component {
                       display: "block",
                       width: 70,
                       marginRight: 10,
-                      marginLeft: -5,
+                      marginLeft: -5
                     }}
                     selectFontStyle={{
                       marginLeft: 20,
                       width: 135,
                       marginRight: 10,
-                      marginBottom: 0,
+                      marginBottom: 0
                     }}
                     selectSizeStyle={{
-                      width: 65,
+                      width: 65
                     }}
                   />
                   <CustomColorComponent
@@ -2173,17 +2168,17 @@ export default class upset extends Component {
                     customColorStyle={{
                       marginTop: 20,
                       paddingLeft: 10,
-                      marginBottom: 5,
+                      marginBottom: 5
                     }}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 0,
+                      marginRight: 0
                     }}
                     customTemplatStyle={{
                       width: 210,
                       marginLeft: 6,
-                      background: "#fff",
+                      background: "#fff"
                     }}
                   />
                 </Panel>

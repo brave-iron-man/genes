@@ -4,16 +4,15 @@ import Zmage from "react-zmage";
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
 import { cloudPlotMsgSuccess } from "../../utils/utils";
 import ProjectSelectComponent from "../common/plotCommon/ProjectSelectComponent";
-
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import {
   handleFetchGet,
   handleFetchPut,
-  handleFetchPostJson,
+  handleFetchPostJson
 } from "../../request/request";
 import { storageFn, columnsData } from "../../utils/utils";
 import ReconstructionMultipleUploadComponent from "../common/plotCommon/ReconstructionMultipleUploadComponent";
-
+import { getUrlParam } from "../../utils/commonMethod";
 import {
   NodeSizeInput,
   SingleCheckbox,
@@ -21,19 +20,17 @@ import {
   TooltipComponent,
   CloudTitleComponent,
   CustomColorComponent,
-  ChartColorsOtherComponent,
+  ChartColorsOtherComponent
 } from "../common/plotCommon/PlotComponent";
-
 import {
   RadioWordwrap,
-  InputAddonComponent,
+  InputAddonComponent
 } from "../common/analysisCommon/FormComponent";
 import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
 import cloudApi from "../../fetch/newCloudPlot";
-
 import {
   discreteColors_first,
-  discreateColorIconSpecies,
+  discreateColorIconSpecies
 } from "./../../utils/colorsSet";
 
 import { history } from "../../App"; //忘记这个会导致提交失败
@@ -50,110 +47,110 @@ let timerInput = null;
 
 const showText = {
   TRUE: true,
-  FALSE: false,
+  FALSE: false
 };
 
 const showTextReverse = {
   true: "TRUE",
-  false: "FALSE",
+  false: "FALSE"
 };
 
 const directionArr = [
   {
     name: "物种到样本",
-    value: 1,
+    value: 1
   },
   {
     name: "双方向",
-    value: 2,
+    value: 2
   },
   {
     name: "样本到物种",
-    value: -1,
+    value: -1
   },
   {
     name: "无方向",
-    value: 0,
-  },
+    value: 0
+  }
 ];
 
 const direction_typeArr = [
   {
     name: "色块",
-    value: "diffHeight",
+    value: "diffHeight"
   },
   {
     name: "箭头",
-    value: "arrows",
-  },
+    value: "arrows"
+  }
 ];
 
 const link_sortArr = [
   {
     name: "不排序",
-    value: "none",
+    value: "none"
   },
   {
     name: "升序",
-    value: "asc",
+    value: "asc"
   },
   {
     name: "降序",
-    value: "dec",
-  },
+    value: "dec"
+  }
 ];
 
 const blurValueObj = {
   axis_fontsize: 8,
   label_fontsize: 10,
-  abund_top: 10,
+  abund_top: 10
 };
 
 const labelArr = [
   {
     name: "顺时针",
-    value: "clockwise",
+    value: "clockwise"
   },
   {
     name: "环绕",
-    value: "inside",
+    value: "inside"
   },
   {
     name: "水平",
-    value: "downward",
-  },
+    value: "downward"
+  }
 ];
 
 const caculationSample = [
   {
     name: "按样本",
-    value: "sample",
-  },
+    value: "sample"
+  }
 ];
 const caculationSampleGroup = [
   {
     name: "按样本",
-    value: "sample",
+    value: "sample"
   },
   {
     name: "按分组",
-    value: "group",
-  },
+    value: "group"
+  }
 ];
 const showothersArr = [
   {
     name: "all",
-    value: true,
+    value: true
   },
   {
     name: "去除others",
-    value: false,
-  },
+    value: false
+  }
 ];
 
 const discreteColorIcons = [
   ...discreateColorIconSpecies,
-  ...discreteColors_first,
+  ...discreteColors_first
 ];
 
 let states = {
@@ -187,7 +184,7 @@ let states = {
   label_fontcolor: "#000000", //标签颜色
   label_fontsize: 10, //字号
   label_facing: "clockwise", //位置
-  activeKey: [], //控制图表调整分组的开关
+  activeKey: [] //控制图表调整分组的开关
 };
 export default class SpeciesCircos extends Component {
   state = {
@@ -203,21 +200,21 @@ export default class SpeciesCircos extends Component {
     tableVisible: false,
     multiTableActive: 0,
 
-    ...JSON.parse(JSON.stringify(states)),
+    ...JSON.parse(JSON.stringify(states))
   };
   componentDidMount() {
-    const { state } = this.props.location;
-    if (state && state.project_id) {
+    let project_id = getUrlParam("project_id");
+    if (project_id) {
       this.sampleFn("preview");
-      this.resultPreview(state.project_id);
+      this.resultPreview(project_id);
       this.setState({
-        project_id: state.project_id,
+        project_id: project_id
       });
     } else if (sessionStorage.getItem("SpeciesCircos")) {
       this.setState({
         loading: false,
         ...JSON.parse(sessionStorage.getItem("SpeciesCircos")),
-        tableVisible: false,
+        tableVisible: false
       });
     } else {
       this.sampleFn("default");
@@ -233,16 +230,16 @@ export default class SpeciesCircos extends Component {
   }
 
   // 右侧图表数据、图表调整
-  tabFn = (index) => {
+  tabFn = index => {
     this.setState({
-      tab: index,
+      tab: index
     });
   };
 
   // 图表展开折叠
-  collapseChange = (key) => {
+  collapseChange = key => {
     this.setState({
-      activeKey: key,
+      activeKey: key
     });
     if (key.includes("dataSet")) {
       this.setState({}, () => {
@@ -310,15 +307,15 @@ export default class SpeciesCircos extends Component {
           return;
         }
         this.setState({
-          [name]: "#" + hex,
+          [name]: "#" + hex
         });
         $(el).colpickHide();
-      },
+      }
     });
   };
 
   // 示例接口
-  sampleFn = (type) => {
+  sampleFn = type => {
     handleFetchGet(cloudApi.SpeciesCircos)
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -328,7 +325,7 @@ export default class SpeciesCircos extends Component {
             const tableObj2 = columnsData(data.group_data);
             obj = {
               downloadUrl: {
-                ...data.sample_data,
+                ...data.sample_data
               },
               columns: tableObj1.columns,
               dataSource: tableObj1.data,
@@ -337,9 +334,7 @@ export default class SpeciesCircos extends Component {
               plot_file_path: data.data.data_path,
               plot_file_path1: data.group_data.data_path,
               plotImg:
-                data.sample_data.png.preview +
-                "?random=" +
-                new Date().getTime(),
+                data.sample_data.png.preview + "?random=" + new Date().getTime()
             };
             this.getTax(data.data.data_path);
           }
@@ -349,25 +344,25 @@ export default class SpeciesCircos extends Component {
           message.error(data.message);
         }
       })
-      .catch((err) => {
+      .catch(err => {
         message.error("获取数据失败！");
       });
   };
 
   // 获取分类水平
-  getTax = (data_file) => {
+  getTax = data_file => {
     handleFetchPostJson(cloudApi.GetTax, {
-      data_file,
+      data_file
     })
       .then(({ data }) => {
         let obj = {
           taxonomyArr: [],
-          taxonomy: "",
+          taxonomy: ""
         };
         if (data.code === 2000) {
           obj = {
             taxonomyArr: data.tax_list,
-            taxonomy: data.tax_list.length ? data.tax_list[0] : "",
+            taxonomy: data.tax_list.length ? data.tax_list[0] : ""
           };
         }
         this.setState(obj);
@@ -376,7 +371,7 @@ export default class SpeciesCircos extends Component {
   };
 
   // 结果预览
-  resultPreview = (id) => {
+  resultPreview = id => {
     handleFetchGet(`${cloudApi.SpeciesCircos}/${id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -389,7 +384,7 @@ export default class SpeciesCircos extends Component {
               updateState: 2,
               submitState: 1,
               downloadUrl: {
-                ...data.plot_data,
+                ...data.plot_data
               },
 
               ...data.param_data,
@@ -402,7 +397,7 @@ export default class SpeciesCircos extends Component {
                 data.group_data_file.data_path == "" ? false : true,
               plot_file_path1: data.group_data_file.data_path,
               plotImg:
-                data.plot_data.png.preview + "?random=" + new Date().getTime(),
+                data.plot_data.png.preview + "?random=" + new Date().getTime()
             },
             () => {
               sessionStorage.setItem(
@@ -415,7 +410,7 @@ export default class SpeciesCircos extends Component {
           message.error(data.message);
         }
       })
-      .catch((err) => {
+      .catch(err => {
         message.error("获取失败！");
       });
   };
@@ -436,14 +431,14 @@ export default class SpeciesCircos extends Component {
 
     this.setState({
       loading: true,
-      submitState: 2,
+      submitState: 2
     });
     let param = {
       data_file: plot_file_path,
       group_data_file: plot_file_path1,
       plot_param: {
-        ...this.saveArg(),
-      },
+        ...this.saveArg()
+      }
     };
     handleFetchPostJson(cloudApi.SpeciesCircos, param)
       .then(({ data }) => {
@@ -454,7 +449,7 @@ export default class SpeciesCircos extends Component {
 
           obj = {
             updateState: 0,
-            submitState: 0,
+            submitState: 0
             // caculationStatus: !!plot_file_path1,
           };
         } else {
@@ -463,7 +458,7 @@ export default class SpeciesCircos extends Component {
         this.setState(
           {
             ...obj,
-            loading: false,
+            loading: false
           },
           () => {
             if (data.code === 2000) {
@@ -475,11 +470,11 @@ export default class SpeciesCircos extends Component {
           }
         );
       })
-      .catch((err) => {
+      .catch(err => {
         message.error("提交失败！");
         this.setState({
           submitState: 0,
-          loading: false,
+          loading: false
         });
       });
   };
@@ -492,11 +487,11 @@ export default class SpeciesCircos extends Component {
     this.setState({
       loading: true,
       updateState: 1,
-      updateTxt: "更新中...",
+      updateTxt: "更新中..."
     });
     handleFetchPut(cloudApi.SpeciesCircos, {
       project_id: project_id,
-      plot_param: params,
+      plot_param: params
     })
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -509,7 +504,7 @@ export default class SpeciesCircos extends Component {
           {
             loading: false,
             updateState: 2,
-            updateTxt: "更新绘图",
+            updateTxt: "更新绘图"
           },
           () => {
             if (data.code === 2000) {
@@ -521,16 +516,16 @@ export default class SpeciesCircos extends Component {
           }
         );
       })
-      .catch((err) => {
+      .catch(err => {
         this.setState({
-          loading: false,
+          loading: false
         });
         message.error("更新失败！");
       });
   };
 
   // 下载
-  downloadButton = (type) => {
+  downloadButton = type => {
     let { downloadUrl } = this.state;
     if (!downloadUrl[type]) {
       message.warning("暂无数据！");
@@ -556,7 +551,7 @@ export default class SpeciesCircos extends Component {
     }
 
     this.setState({
-      ...obj,
+      ...obj
     });
   };
 
@@ -569,7 +564,7 @@ export default class SpeciesCircos extends Component {
       if (!abundTopRe.test(value)) return;
     }
     this.setState({
-      [name]: value,
+      [name]: value
     });
   };
 
@@ -588,7 +583,7 @@ export default class SpeciesCircos extends Component {
     }
 
     this.setState({
-      [key]: value,
+      [key]: value
     });
   };
 
@@ -614,7 +609,7 @@ export default class SpeciesCircos extends Component {
       ...other
     } = this.state;
     return {
-      ...other,
+      ...other
     };
   };
 
@@ -622,7 +617,7 @@ export default class SpeciesCircos extends Component {
     this.setState({
       ...JSON.parse(JSON.stringify(states)),
       updateState: 0,
-      activeKey: [],
+      activeKey: []
     });
     this.sampleFn("default");
   };
@@ -630,7 +625,7 @@ export default class SpeciesCircos extends Component {
   projectCallBack = (value, type) => {
     if (type == "change") {
       this.setState({
-        project_id: value,
+        project_id: value
       });
       if (value == "") {
         this.stateChange();
@@ -640,7 +635,7 @@ export default class SpeciesCircos extends Component {
     } else {
       if (value) {
         this.setState({
-          project_id: "",
+          project_id: ""
         });
         this.stateChange();
       }
@@ -659,13 +654,13 @@ export default class SpeciesCircos extends Component {
           columns: obj.columns,
           groupDataSource: [],
           groupColumns: [],
-          plot_file_path1: "",
+          plot_file_path1: ""
         };
       }
       if (index == 1) {
         states = {
           groupDataSource: obj.data,
-          groupColumns: obj.columns,
+          groupColumns: obj.columns
         };
       }
 
@@ -673,7 +668,7 @@ export default class SpeciesCircos extends Component {
         {
           ...states,
           submitState: 0,
-          [`plot_file_path${number}`]: obj.file_save_path,
+          [`plot_file_path${number}`]: obj.file_save_path
         },
         () => {
           if (index === 0) {
@@ -684,7 +679,7 @@ export default class SpeciesCircos extends Component {
     }
   };
 
-  clearFile = (value) => {
+  clearFile = value => {
     this.state[`plot_file_path${value > 0 && value}`] = "";
     if (value > 0) {
       this.state.groupColumns = [];
@@ -742,7 +737,7 @@ export default class SpeciesCircos extends Component {
       multiTableActive,
       caculationStatus,
       project_id,
-      activeKey,
+      activeKey
     } = this.state;
     return (
       <div className="plot">
@@ -762,7 +757,7 @@ export default class SpeciesCircos extends Component {
             <ProjectSelectComponent
               {...{
                 project_id: project_id,
-                projectCallBack: this.projectCallBack,
+                projectCallBack: this.projectCallBack
               }}
             />
 
@@ -776,7 +771,7 @@ export default class SpeciesCircos extends Component {
                   width: "100%",
                   textAlign: "center",
                   height: "calc(100% - 44px)",
-                  overflow: "hidden",
+                  overflow: "hidden"
                 }}
               >
                 <Spin
@@ -787,7 +782,7 @@ export default class SpeciesCircos extends Component {
                   <Zmage
                     src={plotImg}
                     style={{
-                      width: "62%",
+                      width: "62%"
                     }}
                     className="pcii-diagram-zmage"
                   />
@@ -800,10 +795,7 @@ export default class SpeciesCircos extends Component {
             style={{ height: "inherit", overflow: "inherit" }}
           >
             {/* 表头 */}
-            <ChartTitleComponent
-              tabFn={this.tabFn}
-              tab={tab}
-            />
+            <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
             {/* 文件上传 */}
             <ReconstructionMultipleUploadComponent
               tab={tab}
@@ -826,12 +818,9 @@ export default class SpeciesCircos extends Component {
               <Collapse
                 className="chart-adjust-collapse-style"
                 expandIcon={({ isActive }) => (
-                  <Icon
-                    type="caret-right"
-                    rotate={isActive ? 90 : 0}
-                  />
+                  <Icon type="caret-right" rotate={isActive ? 90 : 0} />
                 )}
-                onChange={(key) => this.collapseChange(key)}
+                onChange={key => this.collapseChange(key)}
                 activeKey={activeKey}
               >
                 <Panel
@@ -839,32 +828,27 @@ export default class SpeciesCircos extends Component {
                   key="dataSet"
                   forceRender={true}
                   header={
-                    <TooltipComponent
-                      content="数据设置"
-                      status={updateState}
-                    />
+                    <TooltipComponent content="数据设置" status={updateState} />
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                   style={{
-                    paddingTop: 0,
+                    paddingTop: 0
                   }}
                 >
                   <SelectComponent
                     labelName="分类水平"
                     value={taxonomy}
                     selectArr={taxonomyArr}
-                    selectChange={(value) =>
-                      this.selectChange(value, "taxonomy")
-                    }
+                    selectChange={value => this.selectChange(value, "taxonomy")}
                     selectStyle={{
                       marginLeft: 15,
-                      width: 210,
+                      width: 210
                     }}
                     selectBox={{
-                      paddingLeft: 5,
+                      paddingLeft: 5
                     }}
                     labelNameStyle={{
-                      marginRight: 30,
+                      marginRight: 30
                     }}
                   />
                   <InputAddonComponent
@@ -876,22 +860,22 @@ export default class SpeciesCircos extends Component {
                     inputAddonStyle={{
                       paddingLeft: 5,
                       marginTop: 25,
-                      marginBottom: 25,
+                      marginBottom: 25
                     }}
                     inputStyle={{
                       width: 210,
-                      marginLeft: 15,
+                      marginLeft: 15
                     }}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 0,
+                      marginRight: 0
                     }}
                     placeholder="取值范围[1-200],默认值10"
-                    onChange={(e) =>
+                    onChange={e =>
                       this.inputChange(e.target.value, "abund_top")
                     }
-                    onBlur={(e) => this.blurChange(e.target.value, "abund_top")}
+                    onBlur={e => this.blurChange(e.target.value, "abund_top")}
                   />
                   <RadioWordwrap
                     value={show_others}
@@ -900,14 +884,14 @@ export default class SpeciesCircos extends Component {
                     radioStyle={{
                       paddingLeft: 5,
                       marginTop: 25,
-                      marginBottom: 25,
+                      marginBottom: 25
                     }}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 15,
+                      marginRight: 15
                     }}
-                    radioChange={(value) =>
+                    radioChange={value =>
                       this.selectChange(value, "show_others")
                     }
                   />
@@ -921,15 +905,15 @@ export default class SpeciesCircos extends Component {
                     }
                     radioStyle={{
                       paddingLeft: 5,
-                      marginTop: 25,
+                      marginTop: 25
                       // marginBottom: 25
                     }}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 15,
+                      marginRight: 15
                     }}
-                    radioChange={(value) =>
+                    radioChange={value =>
                       this.selectChange(value, "caculation")
                     }
                   />
@@ -939,46 +923,43 @@ export default class SpeciesCircos extends Component {
                   key="colorSet"
                   forceRender={true}
                   header={
-                    <TooltipComponent
-                      content="颜色设置"
-                      status={updateState}
-                    />
+                    <TooltipComponent content="颜色设置" status={updateState} />
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                   style={{
-                    paddingTop: 0,
+                    paddingTop: 0
                   }}
                 >
                   <ChartColorsOtherComponent
                     selectValue={tax_color}
                     labelName="物种颜色"
                     selectArr={discreteColorIcons}
-                    selectChange={(value) =>
+                    selectChange={value =>
                       this.selectChange(value, "tax_color")
                     }
                     labelNameStyle={{
-                      whiteSpace: "nowrap",
+                      whiteSpace: "nowrap"
                     }}
                     selectStyle={{
                       width: 210,
-                      marginLeft: 30,
+                      marginLeft: 30
                     }}
                   />
                   <ChartColorsOtherComponent
                     selectValue={sample_color}
                     labelName="样本颜色"
                     selectArr={discreteColorIcons}
-                    selectChange={(value) =>
+                    selectChange={value =>
                       this.selectChange(value, "sample_color")
                     }
                     labelNameStyle={{
                       whiteSpace: "nowrap",
-                      marginTop: 20,
+                      marginTop: 20
                     }}
                     selectStyle={{
                       width: 210,
                       marginLeft: 30,
-                      marginTop: 25,
+                      marginTop: 25
                     }}
                   />
                 </Panel>
@@ -988,14 +969,11 @@ export default class SpeciesCircos extends Component {
                   key="spaceSet"
                   forceRender={true}
                   header={
-                    <TooltipComponent
-                      content="间距设置"
-                      status={updateState}
-                    />
+                    <TooltipComponent content="间距设置" status={updateState} />
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                   style={{
-                    paddingTop: 0,
+                    paddingTop: 0
                   }}
                 >
                   <NodeSizeInput
@@ -1009,24 +987,24 @@ export default class SpeciesCircos extends Component {
                     iconLeft="icon-Species_s_narrow"
                     iconRight="icon-Species_s_width"
                     sliderValue={Number(gap)}
-                    sliderChange={(value) =>
+                    sliderChange={value =>
                       this.selectChange(value, "gap", "slider")
                     }
                     inputValue={gap.toString()}
-                    inputChange={(e) =>
+                    inputChange={e =>
                       this.selectChange(e.target.value, "gap", "input")
                     }
                     labelNameStyle={{
-                      marginRight: 18,
+                      marginRight: 18
                     }}
                     nodeSizeStyle={{
-                      marginTop: 25,
+                      marginTop: 25
                     }}
                     radioStyle={{
-                      display: "none",
+                      display: "none"
                     }}
                     nodeSizeWrap={{
-                      marginTop: -6,
+                      marginTop: -6
                     }}
                   />
                 </Panel>
@@ -1035,31 +1013,28 @@ export default class SpeciesCircos extends Component {
                   key="lineSet"
                   forceRender={true}
                   header={
-                    <TooltipComponent
-                      content="连线设置"
-                      status={updateState}
-                    />
+                    <TooltipComponent content="连线设置" status={updateState} />
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                   style={{
-                    paddingTop: 0,
+                    paddingTop: 0
                   }}
                 >
                   <SelectComponent
                     labelName="方向"
                     value={link_directional}
                     selectArr={directionArr}
-                    selectChange={(value) =>
+                    selectChange={value =>
                       this.selectChange(value, "link_directional")
                     }
                     selectStyle={{
-                      width: 210,
+                      width: 210
                     }}
                     selectBox={{
-                      paddingLeft: 5,
+                      paddingLeft: 5
                     }}
                     labelNameStyle={{
-                      marginRight: 70,
+                      marginRight: 70
                     }}
                   />
                   <RadioWordwrap
@@ -1069,14 +1044,14 @@ export default class SpeciesCircos extends Component {
                     radioStyle={{
                       paddingLeft: 5,
                       marginTop: 25,
-                      marginBottom: 25,
+                      marginBottom: 25
                     }}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 15,
+                      marginRight: 15
                     }}
-                    radioChange={(value) =>
+                    radioChange={value =>
                       this.selectChange(value, "direction_type")
                     }
                   />
@@ -1088,16 +1063,14 @@ export default class SpeciesCircos extends Component {
                     radioStyle={{
                       paddingLeft: 5,
                       marginTop: 25,
-                      marginBottom: 25,
+                      marginBottom: 25
                     }}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 15,
+                      marginRight: 15
                     }}
-                    radioChange={(value) =>
-                      this.selectChange(value, "link_sort")
-                    }
+                    radioChange={value => this.selectChange(value, "link_sort")}
                   />
                   <NodeSizeInput
                     step={0.1}
@@ -1108,39 +1081,39 @@ export default class SpeciesCircos extends Component {
                     endMax={1}
                     labelName="透明度"
                     sliderValue={Number(link_opacity)}
-                    sliderChange={(value) =>
+                    sliderChange={value =>
                       this.selectChange(value, "link_opacity", "slider")
                     }
                     inputValue={link_opacity.toString()}
-                    inputBlur={(e) =>
+                    inputBlur={e =>
                       this.inputBlur(e.target.value, "link_opacity")
                     }
-                    inputChange={(e) =>
+                    inputChange={e =>
                       this.inputChange(e.target.value, "link_opacity", "input")
                     }
                     radioStyle={{
-                      display: "none",
+                      display: "none"
                     }}
                     iconStyle={{
-                      display: "none",
+                      display: "none"
                     }}
                     nodeSizeStyle={{
                       marginTop: 30,
-                      paddingLeft: 25,
+                      paddingLeft: 25
                     }}
                     nodeSizeWrap={{
                       marginTop: -7,
-                      marginLeft: -10,
+                      marginLeft: -10
                     }}
                     labelNameStyle={{
-                      marginRight: 15,
+                      marginRight: 15
                     }}
                     inputStyle={{ width: 62 }}
                     sliderStyle={{
-                      width: 225,
+                      width: 225
                     }}
                     inputWrapStyle={{
-                      width: 225,
+                      width: 225
                     }}
                   />
                 </Panel>
@@ -1149,14 +1122,11 @@ export default class SpeciesCircos extends Component {
                   key="scaleSet"
                   forceRender={true}
                   header={
-                    <TooltipComponent
-                      content="刻度设置"
-                      status={updateState}
-                    />
+                    <TooltipComponent content="刻度设置" status={updateState} />
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                   style={{
-                    paddingTop: 0,
+                    paddingTop: 0
                   }}
                 >
                   <SingleCheckbox
@@ -1164,13 +1134,13 @@ export default class SpeciesCircos extends Component {
                     checkedName="显示"
                     checked={showText[show_axis]}
                     labelNameStyle={{
-                      marginRight: 20,
+                      marginRight: 20
                     }}
                     singleBoxStyle={{
                       marginTop: 10,
-                      marginBottom: 25,
+                      marginBottom: 25
                     }}
-                    checkedChange={(e) =>
+                    checkedChange={e =>
                       this.selectChange(e.target.checked, "show_axis")
                     }
                   />
@@ -1179,13 +1149,13 @@ export default class SpeciesCircos extends Component {
                     checkedName="显示"
                     checked={showText[show_percent_axis]}
                     labelNameStyle={{
-                      marginRight: 20,
+                      marginRight: 20
                     }}
                     singleBoxStyle={{
                       marginTop: 15,
-                      marginBottom: 25,
+                      marginBottom: 25
                     }}
-                    checkedChange={(e) =>
+                    checkedChange={e =>
                       this.selectChange(e.target.checked, "show_percent_axis")
                     }
                   />
@@ -1195,21 +1165,21 @@ export default class SpeciesCircos extends Component {
                     inputAddonStyle={{
                       paddingLeft: 5,
                       marginTop: 25,
-                      marginBottom: 25,
+                      marginBottom: 25
                     }}
                     inputStyle={{
                       width: 210,
-                      marginLeft: 20,
+                      marginLeft: 20
                     }}
                     labelNameStyle={{
                       display: "block",
-                      width: 86,
+                      width: 86
                     }}
                     placeholder="取值范围[5-10]，默认值8"
-                    onChange={(e) =>
+                    onChange={e =>
                       this.inputChange(e.target.value, "axis_fontsize")
                     }
-                    onBlur={(e) =>
+                    onBlur={e =>
                       this.blurChange(e.target.value, "axis_fontsize")
                     }
                   />
@@ -1226,7 +1196,7 @@ export default class SpeciesCircos extends Component {
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                   style={{
-                    paddingTop: 0,
+                    paddingTop: 0
                   }}
                 >
                   <SingleCheckbox
@@ -1234,13 +1204,13 @@ export default class SpeciesCircos extends Component {
                     checkedName="显示"
                     checked={showText[show_tax_label]}
                     labelNameStyle={{
-                      marginRight: 10,
+                      marginRight: 10
                     }}
                     singleBoxStyle={{
                       marginTop: 10,
-                      marginBottom: 25,
+                      marginBottom: 25
                     }}
-                    checkedChange={(e) =>
+                    checkedChange={e =>
                       this.selectChange(e.target.checked, "show_tax_label")
                     }
                   />
@@ -1252,16 +1222,16 @@ export default class SpeciesCircos extends Component {
                       customColorStyle={{
                         marginTop: 25,
                         paddingLeft: 5,
-                        marginBottom: 25,
+                        marginBottom: 25
                       }}
                       labelNameStyle={{
                         display: "block",
                         width: 86,
-                        marginRight: 10,
+                        marginRight: 10
                       }}
                       customTemplatStyle={{
                         width: 210,
-                        background: "#fff",
+                        background: "#fff"
                       }}
                     />
                     <InputAddonComponent
@@ -1270,21 +1240,21 @@ export default class SpeciesCircos extends Component {
                       inputAddonStyle={{
                         paddingLeft: 5,
                         marginTop: 25,
-                        marginBottom: 25,
+                        marginBottom: 25
                       }}
                       inputStyle={{
                         width: 210,
-                        marginLeft: 10,
+                        marginLeft: 10
                       }}
                       labelNameStyle={{
                         display: "block",
-                        width: 86,
+                        width: 86
                       }}
                       placeholder="取值范围[5-40]，默认值10"
-                      onChange={(e) =>
+                      onChange={e =>
                         this.inputChange(e.target.value, "label_fontsize")
                       }
-                      onBlur={(e) =>
+                      onBlur={e =>
                         this.blurChange(e.target.value, "label_fontsize")
                       }
                     />
@@ -1295,14 +1265,14 @@ export default class SpeciesCircos extends Component {
                       radioStyle={{
                         paddingLeft: 5,
                         marginTop: 25,
-                        marginBottom: 25,
+                        marginBottom: 25
                       }}
                       labelNameStyle={{
                         display: "block",
                         width: 86,
-                        marginRight: 10,
+                        marginRight: 10
                       }}
-                      radioChange={(value) =>
+                      radioChange={value =>
                         this.selectChange(value, "label_facing")
                       }
                     />

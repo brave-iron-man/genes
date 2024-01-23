@@ -25,6 +25,7 @@ import {
   downloadArr,
   getTokenFn
 } from "../common/analysisCommon/FormComponent";
+import { getUrlParam } from "../../utils/commonMethod";
 import {
   CollapseContainer,
   AdjustmentContainer,
@@ -52,7 +53,8 @@ class GOEnrichFactor extends Component {
       activeKey: [],
       chartParam: {
         color_name: "first_color",
-        width_coe: 8
+        width_coe: 8,
+        height_coe: 0.8
       },
       themeParam: {
         main_title: "",
@@ -118,8 +120,8 @@ class GOEnrichFactor extends Component {
         }
       );
     } else {
-      if (this.props.location.state) {
-        let project_id = this.props.location.state.project_id;
+      let project_id = getUrlParam("project_id");
+      if (project_id) {
         this.previewData(project_id);
       } else {
         this.sampleFn();
@@ -217,7 +219,7 @@ class GOEnrichFactor extends Component {
         this.setState(
           {
             container_width: clientWidth * 0.95,
-            height: clientHeight * 0.8,
+            height: clientHeight * chartParam.height_coe,
             width:
               y_max_length * chartParam.width_coe + middleRect + margin.right
           },
@@ -1044,6 +1046,18 @@ class GOEnrichFactor extends Component {
                         modalContent: this.modalContent,
                         isModal: true,
                         selectList: heatMapcoloArr
+                      }}
+                    />
+                    <ChartSliderInputPlot
+                      {...{
+                        param: chartParam,
+                        param_name: "chartParam",
+                        name: "height_coe",
+                        element_name: "高度系数",
+                        formValueChange: this.formValueChange,
+                        min: 0.1,
+                        max: 2,
+                        step: 0.1
                       }}
                     />
                     <ChartSliderInputPlot

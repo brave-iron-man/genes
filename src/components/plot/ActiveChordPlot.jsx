@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Collapse, Icon, message } from "antd";
+import { Collapse, Icon, message, Input } from "antd";
 import * as am4core from "@amcharts/amcharts4/core";
 import * as am4charts from "@amcharts/amcharts4/charts";
 import am4themes_kelly from "@amcharts/amcharts4/themes/kelly";
@@ -28,6 +28,7 @@ import {
   handleFetchPut,
   handleFetchPostJson
 } from "../../request/request";
+import { getUrlParam } from "../../utils/commonMethod";
 import cloudApi from "../../fetch/newCloudPlot";
 import { history } from "../../App";
 
@@ -117,6 +118,40 @@ const colorArr = [
   }
 ];
 
+const defaultValue = {
+  width: 100,
+  height: 100
+};
+
+const WidthHeightComponent = props => {
+  return (
+    <div
+      style={{
+        display: "flex",
+        alignItems: "center",
+        marginBottom: 15,
+        marginLeft: 26
+      }}
+    >
+      <span
+        style={{
+          marginRight: 76,
+          fontWeight: 500,
+          color: "rgba(0, 0, 0, 0.6)"
+        }}
+      >
+        {props.label}
+      </span>
+      <Input
+        style={{ width: 220 }}
+        value={props.value}
+        onChange={e => props.inputChartChange(e.target.value, props.field)}
+        onBlur={e => props.inputChartBlur(e.target.value, props.field)}
+      />
+    </div>
+  );
+};
+
 export default class ToggleableChordDiagram extends Component {
   state = {
     tab: 0,
@@ -128,7 +163,10 @@ export default class ToggleableChordDiagram extends Component {
     plot_data: [],
     dataSource: [],
 
+    width: 100,
+    height: 100,
     chartColor: "material",
+    outerRadius: 260,
     innerRadius: 90,
     linkOpacity: 80,
     chartType: [
@@ -155,12 +193,12 @@ export default class ToggleableChordDiagram extends Component {
   };
 
   componentDidMount() {
-    const { state } = this.props.location;
-    if (state && state.project_id) {
+    let project_id = getUrlParam("project_id");
+    if (project_id) {
       this.sampleFn("preview");
-      this.resultPreview(state.project_id);
+      this.resultPreview(project_id);
       this.setState({
-        project_id: state.project_id
+        project_id: project_id
       });
     } else if (sessionStorage.getItem("chordDiagram")) {
       this.setState(
@@ -316,11 +354,38 @@ export default class ToggleableChordDiagram extends Component {
     });
   };
 
+  inputChartChange = (value, key) => {
+    this.setState(
+      {
+        [key]: value
+      },
+      () => {
+        clearTimeout(timerInput);
+        timerInput = setTimeout(() => {
+          this.updateFn();
+        }, 1000);
+      }
+    );
+  };
+
+  inputChartBlur = (value, key) => {
+    if (value) return;
+    this.setState(
+      {
+        [key]: defaultValue[key]
+      },
+      () => {
+        this.updateFn();
+      }
+    );
+  };
+
   draw = () => {
     const {
       plot_data,
       chartColor,
       chartType,
+      outerRadius,
       innerRadius,
       linkOpacity,
       speedValue,
@@ -332,9 +397,10 @@ export default class ToggleableChordDiagram extends Component {
     } = this.state;
     am4core.unuseAllThemes();
     am4core.useTheme(colorsName[chartColor]);
-    let chart = am4core.create("pc-img-box-diagram", am4charts.ChordDiagram);
+    let chart = am4core.create("active-chord-plot", am4charts.ChordDiagram);
     chart.colors.saturation = 0.45;
     chart.colors.step = 3;
+    chart.radius = outerRadius;
     if (innerRadius === 100) {
       chart.innerRadius = -0.1;
     } else {
@@ -464,7 +530,7 @@ export default class ToggleableChordDiagram extends Component {
       message.warning("暂无数据！");
       return;
     }
-    let svg = document.querySelector("#pc-img-box-diagram svg");
+    let svg = document.querySelector("#active-chord-plot svg");
     downloadImg(
       svg,
       "动感和弦图",
@@ -486,6 +552,8 @@ export default class ToggleableChordDiagram extends Component {
       dataSource,
       submitState,
       plot_file_path,
+      width,
+      height,
       ...other
     } = this.state;
     return other;
@@ -589,8 +657,11 @@ export default class ToggleableChordDiagram extends Component {
       columns,
       dataSource,
 
+      width,
+      height,
       chartColor,
       chartType,
+      outerRadius,
       innerRadius,
       linkOpacity,
       speedValue,
@@ -626,11 +697,23 @@ export default class ToggleableChordDiagram extends Component {
                   position: "absolute",
                   top: 40,
                   width: "100%",
-                  // minHeight: 480,
                   height: "calc(100% - 60px)",
                   overflow: "auto"
                 }}
-              ></div>
+              >
+                <div
+                  id="active-chord-plot"
+                  style={{
+                    position: "relative",
+                    width: `${width}%`,
+                    height: `${height}%`,
+                    left: `${width >= 100 ? 0 : 50}%`,
+                    top: `${height >= 100 ? 0 : 50}%`,
+                    transform: `translate(-${width >= 100 ? 0 : 50}%,
+                  -${height >= 100 ? 0 : 50}%)`
+                  }}
+                ></div>
+              </div>
             </div>
           </div>
           <div className="plot-content-item2">
@@ -665,6 +748,20 @@ export default class ToggleableChordDiagram extends Component {
                   }
                   disabled={storageFn("token") && submitState ? false : true}
                 >
+                  <WidthHeightComponent
+                    label="宽度"
+                    value={width}
+                    field="width"
+                    inputChartBlur={this.inputChartBlur}
+                    inputChartChange={this.inputChartChange}
+                  />
+                  <WidthHeightComponent
+                    label="高度"
+                    value={height}
+                    field="height"
+                    inputChartBlur={this.inputChartBlur}
+                    inputChartChange={this.inputChartChange}
+                  />
                   <ChartColorsComponent
                     labelName="图表颜色"
                     selectValue={chartColor}
@@ -703,6 +800,40 @@ export default class ToggleableChordDiagram extends Component {
                     }}
                   />
 
+                  <NodeSizeInput
+                    startMin="100"
+                    endMax="500"
+                    sliderMin={100}
+                    sliderMax={500}
+                    labelName="外环半径"
+                    sliderValue={Number(outerRadius)}
+                    sliderChange={value =>
+                      this.sliderChange(value, "outerRadius", "slider")
+                    }
+                    inputValue={outerRadius}
+                    inputChange={e =>
+                      this.sliderChange(e.target.value, "outerRadius", "input")
+                    }
+                    nodeSizeStyle={{
+                      marginTop: 25,
+                      alignItems: "baseline"
+                    }}
+                    labelNameStyle={{
+                      marginRight: 11
+                    }}
+                    radioStyle={{
+                      display: "none"
+                    }}
+                    nodeSizeWrap={{
+                      marginTop: -7
+                    }}
+                    inputStyle={{
+                      marginTop: 5
+                    }}
+                    iconStyle={{
+                      display: "none"
+                    }}
+                  />
                   <NodeSizeInput
                     labelName="内环半径"
                     sliderValue={Number(innerRadius)}

@@ -42,7 +42,8 @@ import {
   InputAddonComponent,
   SelectOwnComponent,
   MultiCheckboxComponent,
-  CheckedAlternativeScheme
+  CheckedAlternativeScheme,
+  InputAnalysisComponent
 } from "../../common/analysisCommon/FormComponent";
 import api from "../../../fetch/transcriptome";
 import { handleFetchPostJson } from "../../../request/request";
@@ -52,6 +53,8 @@ import "../../../style/venn";
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
 const { TextArea } = Input;
+
+const widthRe = /^((0|[1-9]+[0-9]*)(\.[0-9]*)?)?$/;
 const fontFamilyArr = [
   { name: "Arial", value: "Arial" },
   { name: "Times New Roman", value: "Times New Roman" },
@@ -119,6 +122,8 @@ const chartList = [
   }
 ];
 const chartSet = {
+  width: 100,
+  height: 100,
   color_name1: "first_color",
   color_name2: "first_color",
   flowerWidth: "10",
@@ -225,6 +230,12 @@ const padding = {
   left: 20,
   right: 20
 };
+
+const defaultValue = {
+  width: 100,
+  height: 100
+};
+
 const nameObj = {
   venn: "venn_data",
   flower: "flower_data",
@@ -258,6 +269,38 @@ const transformExcelExport = params => {
 
   let toExcel = new ExportJsonExcel(option); //new
   toExcel.saveExcel(); //保存
+};
+
+const WidthHeightComponent = props => {
+  return (
+    <div
+      style={{
+        display: "flex",
+        alignItems: "center",
+        marginBottom: 15
+      }}
+    >
+      <span
+        style={{
+          marginRight: 62,
+          fontWeight: 500,
+          color: "rgba(0, 0, 0, 0.6)"
+        }}
+      >
+        {props.label}
+      </span>
+      <Input
+        style={{ width: 220 }}
+        value={props.value}
+        onChange={e =>
+          props.inputChartChange(e.target.value, "chartSet", props.field)
+        }
+        onBlur={e =>
+          props.inputChartBlur(e.target.value, "chartSet", props.field)
+        }
+      />
+    </div>
+  );
 };
 class GroupDiff extends Component {
   constructor(props) {
@@ -333,7 +376,7 @@ class GroupDiff extends Component {
 
   componentDidMount() {
     let { state } = this.props.location;
-    this.container = document.getElementById("flower-venn-difference");
+    this.container = document.querySelector("#flower-venn-difference");
     $(window).bind("resize", this.resizeFn);
     if (state && state.state !== "failed") {
       this.vennRecord(
@@ -555,8 +598,8 @@ class GroupDiff extends Component {
       ...params
     }).then(({ data }) => {
       if (data.code === 2000) {
-        if (data.table && data.table.messages) {
-          message.error(data.table.messages);
+        if (data.res.json_data && data.res.json_data.messages) {
+          message.error(data.res.json_data.messages);
           return;
         }
         let winWidth = window.screen.width;
@@ -754,10 +797,14 @@ class GroupDiff extends Component {
   };
 
   drawFlower = () => {
-    let { width, height, chartSet, labelSet, flower_data, center_txt } =
-      this.state;
+    let { chartSet, labelSet, flower_data, center_txt } = this.state;
     if (!flower_data.length) return;
-
+    const box = document.querySelector("#flower-container");
+    let width = box.offsetWidth;
+    let height = box.offsetHeight;
+    let radius = Math.min(width, height);
+    let centerX = width / 2;
+    let centerY = height / 2 + +20;
     let svg = d3
       .select("#flower-container")
       .append("svg")
@@ -774,19 +821,17 @@ class GroupDiff extends Component {
     let g = svg
       .append("g")
       .attr("class", "g-flower")
-      .attr("transform", `translate(${width / 2}, ${height / 2 + 20})`);
-
-    this.flowerUpdate();
+      .attr("transform", `translate(${centerX}, ${centerY})`);
 
     svg
       .append("g")
       .attr("class", "circle")
-      .attr("transform", `translate(${width / 2}, ${height / 2 + 20})`)
+      .attr("transform", `translate(${centerX}, ${centerY})`)
       .append("circle")
       .transition()
       .duration(1000)
       .ease(d3.easeLinear)
-      .attr("r", Math.ceil(width / 38))
+      .attr("r", Math.ceil(radius / 38))
       .attr("fill", chartSet.flowerColor)
       .attr("fill-opacity", chartSet.opacity)
       .attr("stroke", chartSet.flowerColor)
@@ -813,24 +858,24 @@ class GroupDiff extends Component {
       .attr("dominant-baseline", "middle")
       .attr("dy", 3);
 
+    this.flowerUpdate();
     this.mouseFn();
   };
 
   // 花瓣图
   flowerUpdate = () => {
-    let {
-      width,
-      height,
-      chartSet,
-      themeSet,
-      labelSet,
-      flower_data,
-      center_txt
-    } = this.state;
+    let { chartSet, themeSet, labelSet, flower_data, center_txt } = this.state;
     if (!flower_data.length) return;
+    const box = document.querySelector("#flower-container");
+    let width = box.offsetWidth;
+    let height = box.offsetHeight;
+    let radius = Math.min(width, height);
+    let centerX = width / 2;
+    let centerY = height / 2 + +20;
+
     d3.select(".g-flower").attr(
       "transform",
-      `translate(${width / 2}, ${height / 2 + 20})`
+      `translate(${centerX}, ${centerY})`
     );
 
     d3.select(".t-title-flower text")
@@ -851,7 +896,7 @@ class GroupDiff extends Component {
       .data(flower_data)
       .attr("transform", (d, i) => {
         return `rotate(${(360 * i) / flower_data.length}) translate(${parseInt(
-          width / 13.5
+          radius / 13.5
         )}, 0)`;
       })
       .attr("index", (d, i) => i);
@@ -864,7 +909,7 @@ class GroupDiff extends Component {
       .transition()
       .duration(1000)
       .ease(d3.easeLinear)
-      .attr("rx", parseInt(width / 10))
+      .attr("rx", parseInt(radius / 10))
       .attr("ry", chartSet.flowerWidth)
       .attr("fill", function (d, i) {
         let index = d3.select(this.parentNode).attr("index");
@@ -908,8 +953,8 @@ class GroupDiff extends Component {
         let index = d3.select(this.parentNode).attr("index");
         let deg = (360 * index) / flower_data.length;
         return deg > 90 && deg <= 270
-          ? -parseInt(width / 12)
-          : parseInt(width / 12);
+          ? -parseInt(radius / 12)
+          : parseInt(radius / 12);
       })
       .attr(
         "visibility",
@@ -941,8 +986,8 @@ class GroupDiff extends Component {
         let index = d3.select(this.parentNode).attr("index");
         let deg = (360 * index) / flower_data.length;
         return deg > 90 && deg <= 270
-          ? -parseInt(width / 9)
-          : parseInt(width / 9);
+          ? -parseInt(radius / 9)
+          : parseInt(radius / 9);
       })
       .attr(
         "visibility",
@@ -959,7 +1004,7 @@ class GroupDiff extends Component {
       .attr("class", "g-subflower")
       .attr("transform", (d, i) => {
         return `rotate(${(360 * i) / flower_data.length}) translate(${parseInt(
-          width / 13.5
+          radius / 13.5
         )}, 0)`;
       })
       .attr("index", (d, i) => i);
@@ -970,7 +1015,7 @@ class GroupDiff extends Component {
       .transition()
       .duration(1000)
       .ease(d3.easeLinear)
-      .attr("rx", parseInt(width / 10))
+      .attr("rx", parseInt(radius / 10))
       .attr("ry", chartSet.flowerWidth)
       .attr("fill", (d, i) => {
         return flowerColors[chartSet.color_name1][
@@ -1009,8 +1054,8 @@ class GroupDiff extends Component {
       .attr("dx", (d, i) => {
         let deg = (360 * i) / flower_data.length;
         return deg > 90 && deg <= 270
-          ? -parseInt(width / 12)
-          : parseInt(width / 12);
+          ? -parseInt(radius / 12)
+          : parseInt(radius / 12);
       })
       .attr(
         "visibility",
@@ -1039,8 +1084,8 @@ class GroupDiff extends Component {
       .attr("dx", (d, i) => {
         let deg = (360 * i) / flower_data.length;
         return deg > 90 && deg <= 270
-          ? -parseInt(width / 9)
-          : parseInt(width / 9);
+          ? -parseInt(radius / 9)
+          : parseInt(radius / 9);
       })
       .attr(
         "visibility",
@@ -1053,15 +1098,13 @@ class GroupDiff extends Component {
 
     exit.remove();
 
-    d3.select(".circle").attr(
-      "transform",
-      `translate(${width / 2}, ${height / 2 + 20})`
-    );
+    d3.select(".circle").attr("transform", `translate(${centerX}, ${centerY})`);
+
     d3.select(".circle circle")
       .transition()
       .duration(1000)
       .ease(d3.easeLinear)
-      .attr("r", Math.ceil(width / 38))
+      .attr("r", Math.ceil(radius / 38))
       .attr("fill", chartSet.flowerColor)
       .attr("fill-opacity", chartSet.opacity)
       .attr("stroke", chartSet.flowerColor)
@@ -2376,7 +2419,11 @@ class GroupDiff extends Component {
       barCircle,
       plot_mode
     } = this.state;
-    if (obj_name === "themeSet") {
+    let obj = {};
+    if (obj_name === "chartSet") {
+      if (!widthRe.test(value)) return;
+      chartSet[name] = value;
+    } else if (obj_name === "themeSet") {
       themeSet[name] = value;
     } else if (obj_name === "xAxisSet") {
       xAxisSet[name] = value;
@@ -2385,6 +2432,8 @@ class GroupDiff extends Component {
     }
     this.setState(
       {
+        ...obj,
+        chartSet,
         themeSet,
         xAxisSet,
         yAxisSet
@@ -2397,6 +2446,20 @@ class GroupDiff extends Component {
         } else if (barCircle.length) {
           this.updateDraw();
         }
+      }
+    );
+  };
+
+  inputChartBlur = (value, obj_name, name) => {
+    if (value) return;
+    let { flower_data, chartSet } = this.state;
+    chartSet[name] = defaultValue[name];
+    this.setState(
+      {
+        chartSet
+      },
+      () => {
+        if (flower_data.length) this.flowerUpdate();
       }
     );
   };
@@ -2637,15 +2700,8 @@ class GroupDiff extends Component {
 
   // 绘图导出或打印文件
   exportFile = type => {
-    const {
-      width,
-      height,
-      barCircle,
-      venn_data,
-      flower_data,
-      chartSet,
-      plot_mode
-    } = this.state;
+    const { barCircle, venn_data, flower_data, chartSet, plot_mode } =
+      this.state;
     if (
       (plot_mode === "venn" && !venn_data.length) ||
       (plot_mode === "flower" && !flower_data.length) ||
@@ -2664,6 +2720,8 @@ class GroupDiff extends Component {
       let svg = document.querySelector(
         `#${plot_mode === "flower" ? "svg" : "svg-express"}`
       );
+      let width = svg.clientWidth;
+      let height = svg.clientHeight;
       let xml = new XMLSerializer().serializeToString(svg);
       handleFetchPostJson("transformer/svg", {
         source: xml,
@@ -3006,17 +3064,22 @@ class GroupDiff extends Component {
                     style={{
                       position: "relative",
                       height: "calc(100% - 52px)",
-                      paddingBottom: 20
+                      paddingBottom: 20,
+                      overflow: "auto"
                     }}
                   >
                     <div
                       id="flower-container"
                       style={{
                         position: "absolute",
-                        left: "50%",
-                        transform: "translateX(-50%)",
-                        width: "100%",
-                        height: "100%"
+                        left: `${chartSet.width >= 100 ? 0 : 50}%`,
+                        top: `${chartSet.height >= 100 ? 0 : 50}%`,
+                        transform: `translate(-${
+                          chartSet.width >= 100 ? 0 : 50
+                        }%,
+                        -${chartSet.height >= 100 ? 0 : 50}%)`,
+                        width: `${chartSet.width || 0}%`,
+                        height: `${chartSet.height || 0}%`
                       }}
                       className={plot_mode === "flower" ? "" : "hide"}
                     ></div>
@@ -3028,19 +3091,8 @@ class GroupDiff extends Component {
                         left: "50%",
                         top: "50%",
                         transform: "translate(-50%, -50%)"
-                        // width: "100%",
-                        // height: "inherit"
                       }}
                     >
-                      {/* <div
-                        style={{
-                          position: "relative",
-                          marginTop: 60,
-                          left: "50%",
-                          top: "50%",
-                          transform: "translate(-50%, -50%)"
-                        }}
-                      > */}
                       <div id="venn-container"></div>
                       <div
                         style={{
@@ -3316,6 +3368,20 @@ class GroupDiff extends Component {
                               plot_mode === "flower" ? "" : " hide"
                             }`}
                           >
+                            <WidthHeightComponent
+                              label="宽度"
+                              field="width"
+                              value={chartSet.width}
+                              inputChartBlur={this.inputChartBlur}
+                              inputChartChange={this.inputChartChange}
+                            />
+                            <WidthHeightComponent
+                              label="高度"
+                              field="height"
+                              value={chartSet.height}
+                              inputChartBlur={this.inputChartBlur}
+                              inputChartChange={this.inputChartChange}
+                            />
                             <SelectComponent
                               selectOptionsArr={[
                                 "5",

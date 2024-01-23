@@ -21,6 +21,9 @@ class BsaHeaderComponent extends React.Component {
   };
 
   render() {
+    let project_id = this.props.project_id
+      ? this.props.project_id
+      : store.getState().bsaAnalysis.bsaAnalysis_data.project_id;
     return (
       <div className="process-header">
         <span className="first-title">{this.props.firstTitle}</span>
@@ -32,7 +35,7 @@ class BsaHeaderComponent extends React.Component {
         >
           <div style={{ position: "absolute", top: -6, right: 150 }}>
             <BsaListenTaskComponet
-              project_id={this.props.project_id}
+              project_id={project_id}
               monitoringCallback={this.monitoringCallback}
               reSetTask={this.props.reSetTask}
             />
@@ -46,10 +49,8 @@ class BsaHeaderComponent extends React.Component {
                   return;
                 } else {
                   window.open(
-                    `/project/projectList/detail?project_id=${
+                    `/project/list/Detail?project_id=${
                       store.getState().bsaAnalysis.bsaAnalysis_data.project_id
-                    }&type=${
-                      store.getState().bsaAnalysis.bsaAnalysis_data.type
                     }`,
                     "_blank"
                   );

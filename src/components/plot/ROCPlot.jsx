@@ -7,7 +7,7 @@ import {
   CollapseContainer,
   AdjustmentContainer,
   PanelList,
-  PanelContainer,
+  PanelContainer
 } from "../common/plotCommon/AdjustmentContainer";
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
 import {
@@ -19,8 +19,9 @@ import {
   ChartSliderInputPlot,
   ChartCheckComponent,
   getTokenFn,
-  downloadImgArr,
+  downloadImgArr
 } from "../common/analysisCommon/FormComponent";
+import { getUrlParam } from "../../utils/commonMethod";
 import { IconFontSymbol } from "../common/IconFontComponent";
 import {
   removeColPickMethod,
@@ -30,12 +31,12 @@ import {
   dispersedColor,
   gradualColor,
   dataReorganization,
-  font_list,
+  font_list
 } from "../../utils/tableMethods";
 import {
   handleFetchPostJson,
   handleFetchGet,
-  handleFetchPut,
+  handleFetchPut
 } from "../../request/request";
 import cloudApi from "../../fetch/newCloudPlot";
 import $ from "jquery";
@@ -47,13 +48,13 @@ const imageArr = [
   { img: "plot_line", value: "solid" },
   { img: "plot_spacing", value: "dashed" },
   { img: "plot_dot", value: "dotted" },
-  { img: "plot_dot_line", value: "dashdot" },
+  { img: "plot_dot_line", value: "dashdot" }
 ];
 
 const fontsize_list = [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
 
 const lineShapeArr = [];
-imageArr.forEach((item) => {
+imageArr.forEach(item => {
   let obj = {};
   obj.name = (
     <img
@@ -70,38 +71,38 @@ const imageTypeArr = [
     icon: "icon-g_Network_border",
     selectIcon: "icon-Network_border",
     name: "全网格边框",
-    value: "theme_grid",
+    value: "theme_grid"
   },
   {
     icon: "icon-g_full_border",
     selectIcon: "icon-full_border",
     name: "全边框无网格",
-    value: "theme_few",
+    value: "theme_few"
   },
   {
     icon: "icon-g_left_border",
     selectIcon: "icon-left_border",
     name: "左下边框",
-    value: "theme_classic",
+    value: "theme_classic"
   },
   {
     icon: "icon-g_bottom_border",
     selectIcon: "icon-a-bottomborder",
     name: "全网格下边框",
-    value: "theme_gdocs",
+    value: "theme_gdocs"
   },
   {
     icon: "icon-g_rimless",
     selectIcon: "icon-Rimless",
     name: "全网格无边框",
-    value: "theme_minimal",
+    value: "theme_minimal"
   },
   {
     icon: "icon-g_bg_network",
     selectIcon: "icon-bg_network",
     name: "背景网格",
-    value: "theme_gray",
-  },
+    value: "theme_gray"
+  }
 ];
 
 const imageTypeArr2 = [
@@ -109,14 +110,14 @@ const imageTypeArr2 = [
     icon: "icon-g_shape",
     selectIcon: "icon-shape",
     name: "shape",
-    value: "shape",
+    value: "shape"
   },
   {
     icon: "icon-bar1",
     selectIcon: "icon-g_bar1",
     name: "bar",
-    value: "bar",
-  },
+    value: "bar"
+  }
 ];
 
 class ROCPlot extends Component {
@@ -140,11 +141,11 @@ class ROCPlot extends Component {
         show_guides: true,
         smooth_guides: false,
         smooth_curve: "none",
-        coordinate: "sen",
+        coordinate: "sen"
       },
       ROCParam: {
         line_width: 2,
-        line_style: "solid",
+        line_style: "solid"
       },
       CiParam: {
         ci: "none",
@@ -155,13 +156,13 @@ class ROCPlot extends Component {
         error_frequence: 10,
         shape_fill_color: "#ADD8E6",
         shape_border_color: "#000000",
-        shape_border_width: 1,
+        shape_border_width: 1
       },
       themeParam: {
         title_t: "",
         title_fontsize: 20,
         title_family: "Arial",
-        title_color: "#000000",
+        title_color: "#000000"
       },
       xaxisParam: {
         x_label_xlabel: "Specificity(%)",
@@ -169,7 +170,7 @@ class ROCPlot extends Component {
         x_label_fontsize: 14,
         x_label_color: "#000000",
         x_ticks_labelsize: 8,
-        x_ticks_labelcolor: "#000000",
+        x_ticks_labelcolor: "#000000"
       },
       yaxisParam: {
         y_label_ylabel: "Sensitivity(%)",
@@ -177,13 +178,13 @@ class ROCPlot extends Component {
         y_label_fontsize: 14,
         y_label_color: "#000000",
         y_ticks_labelsize: 8,
-        y_ticks_labelcolor: "#000000",
+        y_ticks_labelcolor: "#000000"
       },
       legendParam: {
         legend_family: "Arial",
-        legend_size: 10,
+        legend_size: 10
       },
-      chartOpen: false,
+      chartOpen: false
     };
   }
 
@@ -191,11 +192,11 @@ class ROCPlot extends Component {
     if (getItem("ROCPlot")) {
       this.setState({
         ...getItem("ROCPlot"),
-        updateState: 2,
+        updateState: 2
       });
     } else {
-      if (this.props.location.state) {
-        let project_id = this.props.location.state.project_id;
+      let project_id = getUrlParam("project_id");
+      if (project_id) {
         this.previewData(project_id);
       } else {
         this.sampleFn();
@@ -203,7 +204,7 @@ class ROCPlot extends Component {
     }
   }
 
-  previewData = (project_id) => {
+  previewData = project_id => {
     let {
       chartParam,
       ROCParam,
@@ -211,7 +212,7 @@ class ROCPlot extends Component {
       themeParam,
       xaxisParam,
       yaxisParam,
-      legendParam,
+      legendParam
     } = this.state;
     let param = {
       chartParam: chartParam,
@@ -220,9 +221,9 @@ class ROCPlot extends Component {
       themeParam: themeParam,
       xaxisParam: xaxisParam,
       yaxisParam: yaxisParam,
-      legendParam: legendParam,
+      legendParam: legendParam
     };
-    handleFetchGet(`${cloudApi.ROCPlot}/${project_id}`).then((res) => {
+    handleFetchGet(`${cloudApi.ROCPlot}/${project_id}`).then(res => {
       if (res.data.code === 2000) {
         let resource = res.data;
         let plot_file_path = resource.data_file.path;
@@ -252,7 +253,7 @@ class ROCPlot extends Component {
             data: table.data,
             download_obj: download_obj,
             chartOpen: true,
-            project_id: project_id,
+            project_id: project_id
           },
           () => {
             this.saveArg();
@@ -268,7 +269,7 @@ class ROCPlot extends Component {
   }
 
   sampleFn = () => {
-    handleFetchGet(cloudApi.ROCPlot).then((res) => {
+    handleFetchGet(cloudApi.ROCPlot).then(res => {
       if (res.data.code === 2000) {
         const data = res.data;
         const dataSource = dataReorganization(data.data_file.show_data);
@@ -283,15 +284,15 @@ class ROCPlot extends Component {
           data: dataSource.data,
           download_obj: download_obj,
           project_path:
-            data.plot_data.png + "?random=" + new Date().toUTCString(),
+            data.plot_data.png + "?random=" + new Date().toUTCString()
         });
       }
     });
   };
 
-  tabFn = (index) => {
+  tabFn = index => {
     this.setState({
-      tab: index,
+      tab: index
     });
   };
 
@@ -324,11 +325,11 @@ class ROCPlot extends Component {
         param[key] = "#" + args[1];
         this.forceUpdate();
         $(val).colpickHide();
-      },
+      }
     });
   };
 
-  paramsFn = (submit) => {
+  paramsFn = submit => {
     const params = {};
     const {
       chartParam,
@@ -339,7 +340,7 @@ class ROCPlot extends Component {
       themeParam,
       legendParam,
       plot_file_path,
-      project_id,
+      project_id
     } = this.state;
     params.plot_param = Object.assign(
       {},
@@ -377,7 +378,7 @@ class ROCPlot extends Component {
       project_path: stateValue.project_path,
       download_obj: stateValue.download_obj,
       tab: stateValue.tab,
-      chartOpen: stateValue.chartOpen,
+      chartOpen: stateValue.chartOpen
     };
     setItem("ROCPlot", plotparams);
   };
@@ -385,14 +386,14 @@ class ROCPlot extends Component {
   submitImg = () => {
     let params = this.paramsFn(true);
     this.setState({
-      submitState: 2,
+      submitState: 2
     });
     handleFetchPostJson(cloudApi.ROCPlot, params)
-      .then((res) => {
+      .then(res => {
         if (res.data.code !== 2000) {
           this.setState({
             submitState: 0,
-            updateState: 0,
+            updateState: 0
           });
           message.warning(res.data.message);
         } else {
@@ -410,7 +411,7 @@ class ROCPlot extends Component {
               updateState: 2,
               chartOpen: true,
               download_obj: download_obj,
-              project_id: res.data.project_id,
+              project_id: res.data.project_id
             },
             () => {
               this.saveArg();
@@ -421,7 +422,7 @@ class ROCPlot extends Component {
       .catch(() => {
         this.setState({
           submitState: 0,
-          updateState: 0,
+          updateState: 0
         });
       });
   };
@@ -432,13 +433,13 @@ class ROCPlot extends Component {
     }
     this.setState({
       updateState: 1,
-      updateTxt: "更新中...",
+      updateTxt: "更新中..."
     });
     let params = this.paramsFn(false);
-    handleFetchPut(cloudApi.ROCPlot, params).then((res) => {
+    handleFetchPut(cloudApi.ROCPlot, params).then(res => {
       this.setState({
         updateState: 2,
-        updateTxt: "更新绘图",
+        updateTxt: "更新绘图"
       });
       if (res.data.code === 2000) {
         message.success("更新成功");
@@ -450,7 +451,7 @@ class ROCPlot extends Component {
           {
             project_path:
               res.data.plot_data.png + "?random=" + new Date().toUTCString(),
-            download_obj: download_obj,
+            download_obj: download_obj
           },
           () => {
             this.saveArg();
@@ -462,7 +463,7 @@ class ROCPlot extends Component {
     });
   };
 
-  downloadButton = (value) => {
+  downloadButton = value => {
     window.location.href = this.state.download_obj[value];
   };
 
@@ -474,15 +475,15 @@ class ROCPlot extends Component {
         submitState: 0,
         data: obj.data,
         columns: obj.columns,
-        plot_file_path: obj.file_save_path,
+        plot_file_path: obj.file_save_path
       });
     }
   };
 
-  collapseChange = (value) => {
+  collapseChange = value => {
     this.setState(
       {
-        activeKey: value,
+        activeKey: value
       },
       () => {
         this.colorSelectWrap();
@@ -512,7 +513,7 @@ class ROCPlot extends Component {
       chartOpen,
       activeKey,
       updateState,
-      updateTxt,
+      updateTxt
     } = this.state;
     const panelState = getTokenFn() !== null && chartOpen ? false : true;
 
@@ -535,7 +536,7 @@ class ROCPlot extends Component {
                   marginTop: "35px",
                   height: "90%",
                   overflow: "auto",
-                  textAlign: "center",
+                  textAlign: "center"
                 }}
               >
                 <Zmage
@@ -548,10 +549,7 @@ class ROCPlot extends Component {
           </div>
 
           <div className="plot-content-item2">
-            <ChartTitleComponent
-              tabFn={this.tabFn}
-              tab={tab}
-            />
+            <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
 
             <ReconstructionUploadComponent
               tab={tab}
@@ -567,7 +565,7 @@ class ROCPlot extends Component {
               <CollapseContainer
                 {...{
                   collapseChange: this.collapseChange,
-                  activeKey: activeKey,
+                  activeKey: activeKey
                 }}
               >
                 {PanelContainer(
@@ -583,17 +581,14 @@ class ROCPlot extends Component {
                       <Select
                         value={chartParam.color_map}
                         className="chart-color-select new-right-element"
-                        onChange={(value) =>
+                        onChange={value =>
                           this.formValueChange(value, "color_map", "chartParam")
                         }
                       >
                         <OptGroup label="离散型">
                           {dispersedColor.map((item, index) => {
                             return (
-                              <Option
-                                key={index}
-                                value={item.name}
-                              >
+                              <Option key={index} value={item.name}>
                                 <div className="select-icon-column">
                                   <IconFontSymbol icon={item.icon} />
                                   <span>{item.name}</span>
@@ -605,10 +600,7 @@ class ROCPlot extends Component {
                         <OptGroup label="渐变型">
                           {gradualColor.map((item, index) => {
                             return (
-                              <Option
-                                key={index}
-                                value={item.name}
-                              >
+                              <Option key={index} value={item.name}>
                                 <div className="select-icon-column">
                                   <IconFontSymbol icon={item.icon} />
                                   <span>{item.name}</span>
@@ -625,7 +617,7 @@ class ROCPlot extends Component {
                         name: "theme",
                         param: chartParam,
                         param_name: "chartParam",
-                        formValueChange: this.formValueChange,
+                        formValueChange: this.formValueChange
                       }}
                     />
                     <ChartCheckComponent
@@ -636,7 +628,7 @@ class ROCPlot extends Component {
                         element_name: "图表样式",
                         check_name: "显示参考线",
                         formValueChange: this.formValueChange,
-                        style: { marginTop: "15px" },
+                        style: { marginTop: "15px" }
                       }}
                     />
                     <ChartSelectPlot
@@ -649,9 +641,9 @@ class ROCPlot extends Component {
                           { name: "不平滑", value: "none" },
                           { name: "S-G滤波器", value: "sg_filter" },
                           { name: "贝塞尔", value: "bezier" },
-                          { name: "高阶贝塞尔", value: "n_bezier" },
+                          { name: "高阶贝塞尔", value: "n_bezier" }
                         ],
-                        formValueChange: this.formValueChange,
+                        formValueChange: this.formValueChange
                       }}
                     />
                     {chartParam.smooth_curve !== "none" && (
@@ -663,9 +655,9 @@ class ROCPlot extends Component {
                           element_name: "真实数据",
                           radioArr: [
                             { name: "显示", value: true },
-                            { name: "隐藏", value: false },
+                            { name: "隐藏", value: false }
                           ],
-                          formValueChange: this.formValueChange,
+                          formValueChange: this.formValueChange
                         }}
                       />
                     )}
@@ -678,10 +670,10 @@ class ROCPlot extends Component {
                         className: "other-class-radio",
                         radioArr: [
                           { name: "敏感性-特异性", value: "sen" },
-                          { name: "真阳性-假阳性", value: "tpr" },
+                          { name: "真阳性-假阳性", value: "tpr" }
                         ],
                         formValueChange: this.formValueChange,
-                        style: { marginTop: "20px" },
+                        style: { marginTop: "20px" }
                       }}
                     />
                   </PanelList>
@@ -702,7 +694,7 @@ class ROCPlot extends Component {
                         formValueChange: this.formValueChange,
                         min: 1,
                         max: 10,
-                        step: 1,
+                        step: 1
                       }}
                     />
                     <ChartSelectPlot
@@ -712,7 +704,7 @@ class ROCPlot extends Component {
                         name: "line_style",
                         element_name: "线条样式",
                         selectArr: lineShapeArr,
-                        formValueChange: this.formValueChange,
+                        formValueChange: this.formValueChange
                       }}
                     />
                   </PanelList>
@@ -733,9 +725,9 @@ class ROCPlot extends Component {
                         radioArr: [
                           { name: "无", value: "none" },
                           { name: "0.95", value: 95 },
-                          { name: "0.99", value: 99 },
+                          { name: "0.99", value: 99 }
                         ],
-                        formValueChange: this.formValueChange,
+                        formValueChange: this.formValueChange
                       }}
                     />
                     <ChartSelectPlotType
@@ -745,7 +737,7 @@ class ROCPlot extends Component {
                         param: CiParam,
                         param_name: "CiParam",
                         element_name: "类型",
-                        formValueChange: this.formValueChange,
+                        formValueChange: this.formValueChange
                       }}
                     />
                     {CiParam.type == "shape" ? (
@@ -755,14 +747,14 @@ class ROCPlot extends Component {
                             classType: "shape-fill-color",
                             colpick_color: CiParam.shape_fill_color,
                             title: "填充色",
-                            style: { marginTop: "15px" },
+                            style: { marginTop: "15px" }
                           }}
                         />
                         <ColorColpickComponent
                           {...{
                             classType: "shape-border-color",
                             colpick_color: CiParam.shape_border_color,
-                            title: "边缘线颜色",
+                            title: "边缘线颜色"
                           }}
                         />
                         <ChartSliderInputPlot
@@ -774,7 +766,7 @@ class ROCPlot extends Component {
                             formValueChange: this.formValueChange,
                             min: 1,
                             max: 10,
-                            step: 1,
+                            step: 1
                           }}
                         />
                       </div>
@@ -788,7 +780,7 @@ class ROCPlot extends Component {
                             element_name: "抽样频率",
                             selectArr: [5, 10, 20],
                             formValueChange: this.formValueChange,
-                            style: { marginTop: "15px" },
+                            style: { marginTop: "15px" }
                           }}
                         />
                         <ChartSliderInputPlot
@@ -800,7 +792,7 @@ class ROCPlot extends Component {
                             formValueChange: this.formValueChange,
                             min: 1,
                             max: 5,
-                            step: 1,
+                            step: 1
                           }}
                         />
                         <ChartSliderInputPlot
@@ -812,7 +804,7 @@ class ROCPlot extends Component {
                             formValueChange: this.formValueChange,
                             min: 0,
                             max: 5,
-                            step: 1,
+                            step: 1
                           }}
                         />
                         <ChartSliderInputPlot
@@ -824,7 +816,7 @@ class ROCPlot extends Component {
                             formValueChange: this.formValueChange,
                             min: 0,
                             max: 5,
-                            step: 1,
+                            step: 1
                           }}
                         />
                       </div>
@@ -848,7 +840,7 @@ class ROCPlot extends Component {
                         formValueChange: this.formValueChange,
                         classType: "title-fontcolor",
                         color_key: "title_color",
-                        fontsize_list: fontsize_list,
+                        fontsize_list: fontsize_list
                       }}
                     />
                   </PanelList>
@@ -870,7 +862,7 @@ class ROCPlot extends Component {
                         formValueChange: this.formValueChange,
                         classType: "x-label-fontcolor",
                         color_key: "x_label_color",
-                        fontsize_list: fontsize_list,
+                        fontsize_list: fontsize_list
                       }}
                     />
                     <div className="third-title tag-common-plot">标签样式</div>
@@ -881,14 +873,14 @@ class ROCPlot extends Component {
                         name: "x_ticks_labelsize",
                         element_name: "字体大小",
                         selectArr: fontsize_list,
-                        formValueChange: this.formValueChange,
+                        formValueChange: this.formValueChange
                       }}
                     />
                     <ColorColpickComponent
                       {...{
                         classType: "x-ticks-color",
                         colpick_color: xaxisParam.x_ticks_labelcolor,
-                        title: "字体颜色",
+                        title: "字体颜色"
                       }}
                     />
                   </PanelList>
@@ -910,7 +902,7 @@ class ROCPlot extends Component {
                         formValueChange: this.formValueChange,
                         classType: "y-label-fontcolor",
                         color_key: "y_label_color",
-                        fontsize_list: fontsize_list,
+                        fontsize_list: fontsize_list
                       }}
                     />
                     <div className="third-title tag-common-plot">标签样式</div>
@@ -921,14 +913,14 @@ class ROCPlot extends Component {
                         name: "y_ticks_labelsize",
                         element_name: "字体大小",
                         selectArr: fontsize_list,
-                        formValueChange: this.formValueChange,
+                        formValueChange: this.formValueChange
                       }}
                     />
                     <ColorColpickComponent
                       {...{
                         classType: "y-ticks-color",
                         colpick_color: yaxisParam.y_ticks_labelcolor,
-                        title: "字体颜色",
+                        title: "字体颜色"
                       }}
                     />
                   </PanelList>
@@ -947,7 +939,7 @@ class ROCPlot extends Component {
                         name: "legend_size",
                         element_name: "字体大小",
                         selectArr: fontsize_list,
-                        formValueChange: this.formValueChange,
+                        formValueChange: this.formValueChange
                       }}
                     />
                     <ChartSelectPlot
@@ -957,7 +949,7 @@ class ROCPlot extends Component {
                         name: "legend_family",
                         element_name: "字体",
                         selectArr: font_list,
-                        formValueChange: this.formValueChange,
+                        formValueChange: this.formValueChange
                       }}
                     />
                   </PanelList>

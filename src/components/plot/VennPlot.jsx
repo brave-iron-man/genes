@@ -21,6 +21,7 @@ import {
   CategorySet,
   NumberSet
 } from "../common/plotCommon/SetComponent";
+import { getUrlParam } from "../../utils/commonMethod";
 import api from "../../fetch/fetch";
 import cloudApi from "../../fetch/newCloudPlot";
 import $ from "jquery";
@@ -39,6 +40,10 @@ const downloadArr = [
   {
     type: "svg",
     txt: "下载 SVG 图片"
+  },
+  {
+    type: "pdf",
+    txt: "下载 PDF 图片"
   }
 ];
 // 图表设置数组
@@ -175,8 +180,8 @@ export default class Venn extends Component {
         }
       );
     } else {
-      if (this.props.location.state) {
-        let project_id = this.props.location.state.project_id;
+      let project_id = getUrlParam("project_id");
+      if (project_id) {
         this.setState({ project_id: project_id });
         this.previewData(project_id);
       } else {
@@ -648,15 +653,30 @@ export default class Venn extends Component {
   });
 
   downloadButton = type => {
-    if (!this.state.series.length) {
-      message.warning("暂无数据！");
-      return;
-    }
-    if (type === "png") {
-      $("#example-format-png").click();
-    } else {
-      $("#example-format-svg").click();
-    }
+    const svg = document.querySelector("#example-canvasEllipse svg");
+    const html = document.querySelector("#example-frame");
+    svg.removeAttribute("style");
+    svg.removeAttribute("viewBox");
+    const xml = new XMLSerializer().serializeToString(svg);
+    handleFetchPostJson("transformer/svg", {
+      legend: new XMLSerializer().serializeToString(html),
+      source: xml,
+      prefix: "venn",
+      type: type,
+      size: [svg.clientWidth, svg.clientHeight]
+    }).then(res => {
+      window.location.href = res.data.file_url;
+    });
+
+    // if (!this.state.series.length) {
+    //   message.warning("暂无数据！");
+    //   return;
+    // }
+    // if (type === "png") {
+    //   $("#example-format-png").click();
+    // } else {
+    //   $("#example-format-svg").click();
+    // }
   };
 
   callBackFile = (obj, type, originData) => {

@@ -1514,10 +1514,7 @@ const CloudTitleComponent = props => {
       </div>
       <div className="ct-component-style-icon">
         {resultBool && (
-          <Link
-            target="_blank"
-            to={resultRoute || "/project/projectList/listCloud"}
-          >
+          <Link target="_blank" to={resultRoute || "/project/list/ChartList"}>
             <Tooltip placement="bottom" title={resultTitle}>
               <div className="ctc-style-icon-result">
                 <IconFontSymbol icon="icon-view_result2" />

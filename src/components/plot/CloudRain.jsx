@@ -8,7 +8,7 @@ import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import {
   handleFetchGet,
   handleFetchPut,
-  handleFetchPostJson,
+  handleFetchPostJson
 } from "../../request/request";
 import { storageFn, columnsData, fontSizeStaticArr } from "../../utils/utils";
 import {
@@ -21,14 +21,15 @@ import {
   SelectInputComponent,
   DownloadMenuComponent,
   ThemeSetRotateComponent,
-  MultiCheckedIconComponent,
+  MultiCheckedIconComponent
 } from "../common/plotCommon/PlotComponent";
 import {
   SlideSwitch,
   RadioWordwrap,
   InputAddonComponent,
-  SelectIconColumnStyle,
+  SelectIconColumnStyle
 } from "../common/analysisCommon/FormComponent";
+import { getUrlParam } from "../../utils/commonMethod";
 import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
 import cloudApi from "../../fetch/newCloudPlot";
 import $ from "jquery";
@@ -46,41 +47,41 @@ const familyArr = ["sans", "serif", "mono"];
 const downloadArr = [
   {
     type: "png",
-    txt: "下载 PNG 图片",
+    txt: "下载 PNG 图片"
   },
   {
     type: "pdf",
-    txt: "下载 PDF 图片",
+    txt: "下载 PDF 图片"
   },
   {
     type: "svg",
-    txt: "下载 SVG 图片",
-  },
+    txt: "下载 SVG 图片"
+  }
 ];
 
 const outlierShape = [
   {
     name: "不显示",
-    value: false,
+    value: false
   },
   {
     name: "显示",
-    value: true,
-  },
+    value: true
+  }
 ];
 const legendArr = [
   {
     name: "上",
-    value: "top",
+    value: "top"
   },
   {
     name: "下",
-    value: "bottom",
+    value: "bottom"
   },
   {
     name: "右",
-    value: "right",
-  },
+    value: "right"
+  }
 ];
 
 const symbolArr = [
@@ -91,7 +92,7 @@ const symbolArr = [
         style={{ color: "#ccc", fontSize: 13, marginLeft: 2 }}
       />
     ),
-    value: 1,
+    value: 1
   },
   {
     name: (
@@ -100,7 +101,7 @@ const symbolArr = [
         style={{ color: "#ccc", fontSize: 13, marginLeft: 2 }}
       />
     ),
-    value: 2,
+    value: 2
   },
   {
     name: (
@@ -109,7 +110,7 @@ const symbolArr = [
         style={{ color: "#ccc", fontSize: 13, marginLeft: 2 }}
       />
     ),
-    value: 3,
+    value: 3
   },
   {
     name: (
@@ -118,7 +119,7 @@ const symbolArr = [
         style={{ color: "#ccc", fontSize: 13, marginLeft: 2 }}
       />
     ),
-    value: 4,
+    value: 4
   },
   {
     name: (
@@ -127,7 +128,7 @@ const symbolArr = [
         style={{ color: "#ccc", fontSize: 13, marginLeft: 2 }}
       />
     ),
-    value: 5,
+    value: 5
   },
   {
     name: (
@@ -136,7 +137,7 @@ const symbolArr = [
         style={{ color: "#ccc", fontSize: 13, marginLeft: 2 }}
       />
     ),
-    value: 6,
+    value: 6
   },
   {
     name: (
@@ -145,7 +146,7 @@ const symbolArr = [
         style={{ color: "#ccc", fontSize: 13, marginLeft: 2 }}
       />
     ),
-    value: 7,
+    value: 7
   },
   {
     name: (
@@ -154,7 +155,7 @@ const symbolArr = [
         style={{ color: "#ccc", fontSize: 13, marginLeft: 2 }}
       />
     ),
-    value: 8,
+    value: 8
   },
   {
     name: (
@@ -163,8 +164,8 @@ const symbolArr = [
         style={{ color: "#ccc", fontSize: 13, marginLeft: 2 }}
       />
     ),
-    value: 9,
-  },
+    value: 9
+  }
 ];
 
 const ggTheme = [
@@ -178,7 +179,7 @@ const ggTheme = [
   "theme_minimal",
   "theme_pander",
   "theme_solarized",
-  "theme_stata",
+  "theme_stata"
 ];
 
 const rotateArr = [0, 30, 45, 60, 90, 270];
@@ -198,7 +199,7 @@ const bpColor = {
   twelfth_color: "gnbu",
   thirteenth_color: "Gwr",
   fourteenth_color: "matlablike",
-  fifteenth_color: "Bwr",
+  fifteenth_color: "Bwr"
 };
 
 const colorValue = {
@@ -216,7 +217,7 @@ const colorValue = {
   gnbu: "twelfth_color",
   Gwr: "thirteenth_color",
   matlablike: "fourteenth_color",
-  Bwr: "fifteenth_color",
+  Bwr: "fifteenth_color"
 };
 
 export default class CloudRain extends Component {
@@ -246,33 +247,33 @@ export default class CloudRain extends Component {
         checked: true,
         title: "云雨箱线图",
         icon: "icon-g_cloud_rain_box",
-        iconActive: "icon-cloud_rain_box",
+        iconActive: "icon-cloud_rain_box"
       },
       {
         type: "B",
         checked: false,
         title: "云箱线图",
         icon: "icon-g_cloud_box",
-        iconActive: "icon-cloud_box1",
+        iconActive: "icon-cloud_box1"
       },
       {
         type: "C",
         title: "云雨图",
         checked: false,
         icon: "icon-g_yunyu",
-        iconActive: "icon-yunyu",
-      },
+        iconActive: "icon-yunyu"
+      }
     ],
     direction: "h",
     dirArr: [
       {
         name: "水平",
-        value: "h",
+        value: "h"
       },
       {
         name: "垂直",
-        value: "v",
-      },
+        value: "v"
+      }
     ],
     gg_theme: "theme_grid",
     violin_nudge_x: 1.5,
@@ -317,21 +318,21 @@ export default class CloudRain extends Component {
     legend_label_font: "sans",
     legend_label_size: 12,
     legend_label_color: "#000000",
-    legend_pos: "right",
+    legend_pos: "right"
   };
 
   componentDidMount() {
-    const { state } = this.props.location;
-    if (state && state.project_id) {
+    let project_id = getUrlParam("project_id");
+    if (project_id) {
       this.sampleFn("preview");
-      this.resultPreview(state.project_id);
+      this.resultPreview(project_id);
       this.setState({
-        project_id: state.project_id,
+        project_id: project_id
       });
     } else if (sessionStorage.getItem("cloudRain")) {
       this.setState({
         loading: false,
-        ...JSON.parse(sessionStorage.getItem("cloudRain")),
+        ...JSON.parse(sessionStorage.getItem("cloudRain"))
       });
     } else {
       this.sampleFn("default");
@@ -343,7 +344,7 @@ export default class CloudRain extends Component {
   }
 
   // 示例接口
-  sampleFn = (type) => {
+  sampleFn = type => {
     handleFetchGet(cloudApi.CloudRain)
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -352,15 +353,13 @@ export default class CloudRain extends Component {
             const tableObj = columnsData(data.data);
             obj = {
               downloadUrl: {
-                ...data.sample_data,
+                ...data.sample_data
               },
               columns: tableObj.columns,
               dataSource: tableObj.data,
               plot_file_path: data.data.data_path,
               plotImg:
-                data.sample_data.png.preview +
-                "?random=" +
-                new Date().getTime(),
+                data.sample_data.png.preview + "?random=" + new Date().getTime()
             };
           }
           obj.submitState = 0;
@@ -375,7 +374,7 @@ export default class CloudRain extends Component {
   };
 
   // 结果预览
-  resultPreview = (id) => {
+  resultPreview = id => {
     handleFetchGet(`${cloudApi.CloudRain}/${id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -387,14 +386,14 @@ export default class CloudRain extends Component {
               updateState: 2,
               submitState: 1,
               downloadUrl: {
-                ...data.plot_data,
+                ...data.plot_data
               },
               ...data.param_data,
               columns: dataObj.columns,
               dataSource: dataObj.data,
               plot_file_path: data.data_file.path,
               plotImg:
-                data.plot_data.png.preview + "?random=" + new Date().getTime(),
+                data.plot_data.png.preview + "?random=" + new Date().getTime()
             },
             () => {
               sessionStorage.setItem("cloudRain", JSON.stringify(this.state));
@@ -421,12 +420,12 @@ export default class CloudRain extends Component {
     }
     this.setState({
       loading: true,
-      submitState: 2,
+      submitState: 2
     });
 
     handleFetchPostJson(cloudApi.CloudRain, {
       data_file: plot_file_path,
-      plot_param: params,
+      plot_param: params
     })
       .then(({ data }) => {
         let obj = {};
@@ -436,11 +435,11 @@ export default class CloudRain extends Component {
             tab: 1,
             updateState: 2,
             downloadUrl: {
-              ...data.plot_data,
+              ...data.plot_data
             },
             project_id: data.project_id,
             plotImg:
-              data.plot_data.png.preview + "?random=" + new Date().getTime(),
+              data.plot_data.png.preview + "?random=" + new Date().getTime()
           };
           message.success("绘图成功！");
         } else {
@@ -450,7 +449,7 @@ export default class CloudRain extends Component {
           {
             ...obj,
             loading: false,
-            submitState: data.code === 2000 ? 1 : 0,
+            submitState: data.code === 2000 ? 1 : 0
           },
           () => {
             if (data.code === 2000) {
@@ -463,7 +462,7 @@ export default class CloudRain extends Component {
         message.error("提交失败！");
         this.setState({
           submitState: 0,
-          loading: false,
+          loading: false
         });
       });
   };
@@ -476,21 +475,21 @@ export default class CloudRain extends Component {
     this.setState({
       loading: true,
       updateState: 1,
-      updateTxt: "更新中...",
+      updateTxt: "更新中..."
     });
     handleFetchPut(cloudApi.CloudRain, {
       project_id: project_id,
-      plot_param: params,
+      plot_param: params
     })
       .then(({ data }) => {
         if (data.code === 2000) {
           history.replace(location.pathname);
           this.setState({
             downloadUrl: {
-              ...data.plot_data,
+              ...data.plot_data
             },
             plotImg:
-              data.plot_data.png.preview + "?random=" + new Date().getTime(),
+              data.plot_data.png.preview + "?random=" + new Date().getTime()
           });
           message.success("更新成功！");
         } else {
@@ -500,7 +499,7 @@ export default class CloudRain extends Component {
           {
             loading: false,
             updateState: 2,
-            updateTxt: "更新绘图",
+            updateTxt: "更新绘图"
           },
           () => {
             if (data.code === 2000) {
@@ -509,38 +508,38 @@ export default class CloudRain extends Component {
           }
         );
       })
-      .catch((err) => {
+      .catch(err => {
         this.setState({
-          loading: false,
+          loading: false
         });
         message.error("更新失败！");
       });
   };
 
   // 右侧图表数据、图表调整
-  tabFn = (index) => {
+  tabFn = index => {
     this.setState({
-      tab: index,
+      tab: index
     });
   };
 
   // 选择类
   selectChange = (value, name, type) => {
     this.setState({
-      [name]: name === "color_name" ? bpColor[value] : value,
+      [name]: name === "color_name" ? bpColor[value] : value
     });
   };
 
   // 图标类型
   selectChartChange = (bool, index) => {
     let { iconArr } = this.state;
-    iconArr.forEach((item) => {
+    iconArr.forEach(item => {
       item.checked = false;
     });
     iconArr[index].checked = true;
     this.setState({
       iconArr,
-      type: iconArr[index].type,
+      type: iconArr[index].type
     });
   };
 
@@ -561,12 +560,12 @@ export default class CloudRain extends Component {
       if (!opacityRe.test(value)) return;
     }
     this.setState({
-      [name]: value,
+      [name]: value
     });
   };
 
   // 图表展开折叠
-  collapseChange = (key) => {
+  collapseChange = key => {
     if (key.includes("chartSet")) {
       this.setState({}, () => {
         this.bindColpickMethods(
@@ -636,15 +635,15 @@ export default class CloudRain extends Component {
           return;
         }
         this.setState({
-          [name]: "#" + hex,
+          [name]: "#" + hex
         });
         $(el).colpickHide();
-      },
+      }
     });
   };
 
   // 下载
-  downloadButton = (type) => {
+  downloadButton = type => {
     let { downloadUrl } = this.state;
     if (!downloadUrl[type]) {
       message.warning("暂无数据！");
@@ -685,7 +684,7 @@ export default class CloudRain extends Component {
       point_alpha: Number(other.point_alpha),
       boxplot_nudge_x: Number(other.boxplot_nudge_x),
       boxplot_alpha: Number(other.boxplot_alpha),
-      boxplot_width: Number(other.boxplot_width),
+      boxplot_width: Number(other.boxplot_width)
     };
   };
 
@@ -697,7 +696,7 @@ export default class CloudRain extends Component {
         submitState: 0,
         dataSource: obj.data,
         columns: obj.columns,
-        plot_file_path: obj.file_save_path,
+        plot_file_path: obj.file_save_path
       });
     }
   };
@@ -770,7 +769,7 @@ export default class CloudRain extends Component {
       legend_label_font,
       legend_label_size,
       legend_label_color,
-      legend_pos,
+      legend_pos
     } = this.state;
     return (
       <div className="plot">
@@ -791,7 +790,7 @@ export default class CloudRain extends Component {
                   top: 20,
                   right: 9,
                   zIndex: 1,
-                  display: plotImg.indexOf(".gif") === -1 ? "block" : "none",
+                  display: plotImg.indexOf(".gif") === -1 ? "block" : "none"
                 }}
                 downloadArr={downloadArr}
                 downloadButton={this.downloadButton}
@@ -805,7 +804,7 @@ export default class CloudRain extends Component {
                   width: "100%",
                   height: "calc(100% - 60px)",
                   overflow: "auto",
-                  textAlign: "center",
+                  textAlign: "center"
                 }}
               >
                 <Spin
@@ -816,7 +815,7 @@ export default class CloudRain extends Component {
                   <Zmage
                     src={plotImg}
                     style={{
-                      width: "70%",
+                      width: "70%"
                     }}
                     className="pci-box-diagram-zmage"
                   />
@@ -826,10 +825,7 @@ export default class CloudRain extends Component {
           </div>
           <div className="plot-content-item2">
             {/* 图表数据、图表调整头 */}
-            <ChartTitleComponent
-              tabFn={this.tabFn}
-              tab={tab}
-            />
+            <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
             <ReconstructionUploadComponent
               tab={tab}
               plot_file_path={plot_file_path}
@@ -846,20 +842,14 @@ export default class CloudRain extends Component {
               <Collapse
                 className="chart-adjust-collapse-style"
                 expandIcon={({ isActive }) => (
-                  <Icon
-                    type="caret-right"
-                    rotate={isActive ? 90 : 0}
-                  />
+                  <Icon type="caret-right" rotate={isActive ? 90 : 0} />
                 )}
-                onChange={(key) => this.collapseChange(key)}
+                onChange={key => this.collapseChange(key)}
               >
                 <Panel
                   key="chartSet"
                   header={
-                    <TooltipComponent
-                      content="图表设置"
-                      status={updateState}
-                    />
+                    <TooltipComponent content="图表设置" status={updateState} />
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                 >
@@ -867,15 +857,15 @@ export default class CloudRain extends Component {
                     value={colorValue[color_name]}
                     labelName="图表颜色"
                     colorBool={true}
-                    selectChartChange={(value) =>
+                    selectChartChange={value =>
                       this.selectChange(value, "color_name")
                     }
                     selectBoxStyle={{
                       marginTop: 0,
-                      paddingLeft: 25,
+                      paddingLeft: 25
                     }}
                     selectStyle={{
-                      width: 230,
+                      width: 230
                     }}
                   />
 
@@ -885,12 +875,12 @@ export default class CloudRain extends Component {
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 20,
+                      marginRight: 20
                     }}
                     multiCheckedIconStyle={{
                       paddingLeft: 25,
                       marginTop: 25,
-                      marginBottom: 25,
+                      marginBottom: 25
                     }}
                     multiChange={this.selectChartChange}
                   />
@@ -902,16 +892,14 @@ export default class CloudRain extends Component {
                     radioStyle={{
                       paddingLeft: 25,
                       marginTop: 25,
-                      marginBottom: 25,
+                      marginBottom: 25
                     }}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 20,
+                      marginRight: 20
                     }}
-                    radioChange={(value) =>
-                      this.selectChange(value, "direction")
-                    }
+                    radioChange={value => this.selectChange(value, "direction")}
                   />
 
                   <SelectComponent
@@ -919,20 +907,18 @@ export default class CloudRain extends Component {
                     value={gg_theme}
                     selectArr={ggTheme}
                     selectBox={{
-                      paddingLeft: 25,
+                      paddingLeft: 25
                     }}
                     selectStyle={{
                       width: 230,
-                      height: 32,
+                      height: 32
                     }}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 20,
+                      marginRight: 20
                     }}
-                    selectChange={(value) =>
-                      this.selectChange(value, "gg_theme")
-                    }
+                    selectChange={value => this.selectChange(value, "gg_theme")}
                   />
 
                   <SlideSwitch
@@ -941,14 +927,14 @@ export default class CloudRain extends Component {
                     switchContainer={{
                       paddingLeft: 25,
                       marginTop: 25,
-                      justifyContent: "inherit",
+                      justifyContent: "inherit"
                     }}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 20,
+                      marginRight: 20
                     }}
-                    switchChange={(value) =>
+                    switchChange={value =>
                       this.selectChange(value, "violinChecked")
                     }
                   />
@@ -959,17 +945,17 @@ export default class CloudRain extends Component {
                       inputAddonStyle={{
                         paddingLeft: 35,
                         marginTop: 25,
-                        marginBottom: 25,
+                        marginBottom: 25
                       }}
                       inputStyle={{
-                        width: 230,
+                        width: 230
                       }}
                       labelNameStyle={{
                         display: "block",
-                        width: 86,
+                        width: 86
                       }}
                       placeholder="取值范围[0,2]，保留1位小数"
-                      onChange={(e) =>
+                      onChange={e =>
                         this.inputChange(e.target.value, "violin_nudge_x")
                       }
                     />
@@ -979,11 +965,11 @@ export default class CloudRain extends Component {
                       sliderMax={1}
                       labelName="透明度"
                       sliderValue={Number(violin_alpha)}
-                      sliderChange={(value) =>
+                      sliderChange={value =>
                         this.selectChange(value, "violin_alpha", "slider")
                       }
                       inputValue={violin_alpha.toString()}
-                      inputChange={(e) =>
+                      inputChange={e =>
                         this.inputChange(
                           e.target.value,
                           "violin_alpha",
@@ -991,20 +977,20 @@ export default class CloudRain extends Component {
                         )
                       }
                       radioStyle={{
-                        display: "none",
+                        display: "none"
                       }}
                       iconStyle={{
-                        display: "none",
+                        display: "none"
                       }}
                       nodeSizeStyle={{
                         marginTop: 25,
-                        paddingLeft: 35,
+                        paddingLeft: 35
                       }}
                       nodeSizeWrap={{
-                        marginTop: -7,
+                        marginTop: -7
                       }}
                       labelNameStyle={{
-                        marginRight: 9,
+                        marginRight: 9
                       }}
                       inputStyle={{ width: 62 }}
                     />
@@ -1017,14 +1003,14 @@ export default class CloudRain extends Component {
                       switchContainer={{
                         paddingLeft: 25,
                         marginTop: 25,
-                        justifyContent: "inherit",
+                        justifyContent: "inherit"
                       }}
                       labelNameStyle={{
                         display: "block",
                         width: 86,
-                        marginRight: 20,
+                        marginRight: 20
                       }}
-                      switchChange={(value) =>
+                      switchChange={value =>
                         this.selectChange(value, "pointChecked")
                       }
                     />
@@ -1037,16 +1023,16 @@ export default class CloudRain extends Component {
                         inputAddonStyle={{
                           paddingLeft: 35,
                           marginTop: 25,
-                          marginBottom: 25,
+                          marginBottom: 25
                         }}
                         inputStyle={{
-                          width: 230,
+                          width: 230
                         }}
                         labelNameStyle={{
                           display: "block",
-                          width: 86,
+                          width: 86
                         }}
-                        onChange={(e) =>
+                        onChange={e =>
                           this.inputChange(e.target.value, "point_width")
                         }
                       />
@@ -1057,21 +1043,21 @@ export default class CloudRain extends Component {
                         placeholder="取值范围[0,5]"
                         selectArr={symbolArr}
                         selectInputBox={{
-                          paddingLeft: 35,
+                          paddingLeft: 35
                         }}
                         labelNameStyle={{
-                          marginRight: 11,
+                          marginRight: 11
                         }}
                         selectStyle={{
-                          width: 80,
+                          width: 80
                         }}
                         inputStyle={{
-                          width: 135,
+                          width: 135
                         }}
-                        selectChange={(value) =>
+                        selectChange={value =>
                           this.selectChange(value, "point_shape")
                         }
-                        inputChange={(e) =>
+                        inputChange={e =>
                           this.inputChange(e.target.value, "point_size")
                         }
                       />
@@ -1081,11 +1067,11 @@ export default class CloudRain extends Component {
                         sliderMax={1}
                         labelName="透明度"
                         sliderValue={Number(point_alpha)}
-                        sliderChange={(value) =>
+                        sliderChange={value =>
                           this.selectChange(value, "point_alpha", "slider")
                         }
                         inputValue={point_alpha.toString()}
-                        inputChange={(e) =>
+                        inputChange={e =>
                           this.inputChange(
                             e.target.value,
                             "point_alpha",
@@ -1093,20 +1079,20 @@ export default class CloudRain extends Component {
                           )
                         }
                         radioStyle={{
-                          display: "none",
+                          display: "none"
                         }}
                         iconStyle={{
-                          display: "none",
+                          display: "none"
                         }}
                         nodeSizeStyle={{
                           marginTop: 25,
-                          paddingLeft: 35,
+                          paddingLeft: 35
                         }}
                         nodeSizeWrap={{
-                          marginTop: -7,
+                          marginTop: -7
                         }}
                         labelNameStyle={{
-                          marginRight: 9,
+                          marginRight: 9
                         }}
                         inputStyle={{ width: 62 }}
                       />
@@ -1119,14 +1105,14 @@ export default class CloudRain extends Component {
                       switchContainer={{
                         paddingLeft: 25,
                         marginTop: 25,
-                        justifyContent: "inherit",
+                        justifyContent: "inherit"
                       }}
                       labelNameStyle={{
                         display: "block",
                         width: 86,
-                        marginRight: 20,
+                        marginRight: 20
                       }}
-                      switchChange={(value) =>
+                      switchChange={value =>
                         this.selectChange(value, "boxplotChecked")
                       }
                     />
@@ -1138,16 +1124,16 @@ export default class CloudRain extends Component {
                         inputAddonStyle={{
                           paddingLeft: 35,
                           marginTop: 25,
-                          marginBottom: 25,
+                          marginBottom: 25
                         }}
                         inputStyle={{
-                          width: 230,
+                          width: 230
                         }}
                         labelNameStyle={{
                           display: "block",
-                          width: 86,
+                          width: 86
                         }}
-                        onChange={(e) =>
+                        onChange={e =>
                           this.inputChange(e.target.value, "boxplot_nudge_x")
                         }
                       />
@@ -1158,11 +1144,11 @@ export default class CloudRain extends Component {
                         sliderMax={1}
                         labelName="透明度"
                         sliderValue={Number(boxplot_alpha)}
-                        sliderChange={(value) =>
+                        sliderChange={value =>
                           this.selectChange(value, "boxplot_alpha", "slider")
                         }
                         inputValue={boxplot_alpha.toString()}
-                        inputChange={(e) =>
+                        inputChange={e =>
                           this.inputChange(
                             e.target.value,
                             "boxplot_alpha",
@@ -1170,20 +1156,20 @@ export default class CloudRain extends Component {
                           )
                         }
                         radioStyle={{
-                          display: "none",
+                          display: "none"
                         }}
                         iconStyle={{
-                          display: "none",
+                          display: "none"
                         }}
                         nodeSizeStyle={{
                           marginTop: 25,
-                          paddingLeft: 35,
+                          paddingLeft: 35
                         }}
                         nodeSizeWrap={{
-                          marginTop: -7,
+                          marginTop: -7
                         }}
                         labelNameStyle={{
-                          marginRight: 9,
+                          marginRight: 9
                         }}
                         inputStyle={{ width: 62 }}
                       />
@@ -1194,16 +1180,16 @@ export default class CloudRain extends Component {
                         inputAddonStyle={{
                           paddingLeft: 35,
                           marginTop: 25,
-                          marginBottom: 25,
+                          marginBottom: 25
                         }}
                         inputStyle={{
-                          width: 230,
+                          width: 230
                         }}
                         labelNameStyle={{
                           display: "block",
-                          width: 86,
+                          width: 86
                         }}
-                        onChange={(e) =>
+                        onChange={e =>
                           this.inputChange(e.target.value, "boxplot_width")
                         }
                       />
@@ -1213,16 +1199,16 @@ export default class CloudRain extends Component {
                         colorClass="chartSet-boxplot-color"
                         customColorStyle={{
                           marginTop: 25,
-                          paddingLeft: 35,
+                          paddingLeft: 35
                         }}
                         labelNameStyle={{
                           display: "block",
                           width: 86,
-                          marginRight: 10,
+                          marginRight: 10
                         }}
                         customTemplatStyle={{
                           width: 230,
-                          background: "#fff",
+                          background: "#fff"
                         }}
                       />
                       <RadioWordwrap
@@ -1232,14 +1218,14 @@ export default class CloudRain extends Component {
                         radioStyle={{
                           paddingLeft: 35,
                           marginTop: 25,
-                          marginBottom: 25,
+                          marginBottom: 25
                         }}
                         labelNameStyle={{
                           display: "block",
                           width: 86,
-                          marginRight: 11,
+                          marginRight: 11
                         }}
-                        radioChange={(value) =>
+                        radioChange={value =>
                           this.selectChange(value, "outlier_shape")
                         }
                       />
@@ -1264,7 +1250,7 @@ export default class CloudRain extends Component {
                     sizeValue={main_title_size}
                     familyValue={main_title_font}
                     colorClass="themeSet-title-color"
-                    inputChange={(e) =>
+                    inputChange={e =>
                       this.selectChange(e.target.value, "main_title")
                     }
                     selectChange={(value, type) => {
@@ -1273,43 +1259,40 @@ export default class CloudRain extends Component {
                       this.selectChange(value, font, "themeSet");
                     }}
                     titleStyle={{
-                      paddingLeft: 10,
+                      paddingLeft: 10
                     }}
                     labelNameStyle={{
                       marginLeft: -5,
-                      marginRight: 10,
+                      marginRight: 10
                     }}
                     fontStyle={{
-                      paddingLeft: 10,
+                      paddingLeft: 10
                     }}
                     labelNameOtherStyle={{
                       display: "block",
                       width: 86,
                       marginRight: 10,
-                      marginLeft: -5,
+                      marginLeft: -5
                     }}
                     selectFontStyle={{
-                      width: 155,
+                      width: 155
                     }}
                     inputStyle={{
-                      width: 230,
+                      width: 230
                     }}
                     colorWrapStyle={{
-                      paddingLeft: 10,
+                      paddingLeft: 10
                     }}
                     colorTemplateStyle={{
                       width: 230,
-                      background: "#fff",
+                      background: "#fff"
                     }}
                   />
                 </Panel>
                 <Panel
                   key="xAxisSet"
                   header={
-                    <TooltipComponent
-                      content="X轴设置"
-                      status={updateState}
-                    />
+                    <TooltipComponent content="X轴设置" status={updateState} />
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                 >
@@ -1321,7 +1304,7 @@ export default class CloudRain extends Component {
                     sizeValue={x_title_size}
                     familyValue={x_title_font}
                     colorClass="xAxisSet-title-color"
-                    inputChange={(e) =>
+                    inputChange={e =>
                       this.selectChange(e.target.value, "x_title")
                     }
                     selectChange={(value, type) => {
@@ -1330,33 +1313,33 @@ export default class CloudRain extends Component {
                       this.selectChange(value, font, "xAxisSet");
                     }}
                     titleStyle={{
-                      paddingLeft: 10,
+                      paddingLeft: 10
                     }}
                     labelNameStyle={{
                       marginLeft: -5,
-                      marginRight: 10,
+                      marginRight: 10
                     }}
                     fontStyle={{
-                      paddingLeft: 10,
+                      paddingLeft: 10
                     }}
                     labelNameOtherStyle={{
                       display: "block",
                       width: 86,
                       marginRight: 10,
-                      marginLeft: -5,
+                      marginLeft: -5
                     }}
                     selectFontStyle={{
-                      width: 155,
+                      width: 155
                     }}
                     inputStyle={{
-                      width: 230,
+                      width: 230
                     }}
                     colorWrapStyle={{
-                      paddingLeft: 10,
+                      paddingLeft: 10
                     }}
                     colorTemplateStyle={{
                       width: 230,
-                      background: "#fff",
+                      background: "#fff"
                     }}
                   />
                   <ThemeSetRotateComponent
@@ -1378,42 +1361,39 @@ export default class CloudRain extends Component {
                       this.selectChange(value, font, "xAxisSet");
                     }}
                     fontStyle={{
-                      paddingLeft: 10,
+                      paddingLeft: 10
                     }}
                     labelNameStyle={{
-                      marginLeft: -5,
+                      marginLeft: -5
                     }}
                     labelNameOtherStyle={{
                       display: "block",
                       width: 86,
                       marginRight: 10,
-                      marginLeft: -5,
+                      marginLeft: -5
                     }}
                     selectFontStyle={{
-                      width: 155,
+                      width: 155
                     }}
                     colorTemplateStyle={{
                       width: 230,
-                      background: "#fff",
+                      background: "#fff"
                     }}
                     colorWrapStyle={{
-                      paddingLeft: 10,
+                      paddingLeft: 10
                     }}
                     themeBox={{
-                      marginTop: 20,
+                      marginTop: 20
                     }}
                     rotateBox={{
-                      paddingLeft: 10,
+                      paddingLeft: 10
                     }}
                   />
                 </Panel>
                 <Panel
                   key="yAxisSet"
                   header={
-                    <TooltipComponent
-                      content="Y轴设置"
-                      status={updateState}
-                    />
+                    <TooltipComponent content="Y轴设置" status={updateState} />
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                 >
@@ -1423,7 +1403,7 @@ export default class CloudRain extends Component {
                     sizeValue={y_title_size}
                     familyValue={y_title_font}
                     colorClass="yAxisSet-title-color"
-                    inputChange={(e) =>
+                    inputChange={e =>
                       this.selectChange(e.target.value, "y_title")
                     }
                     selectChange={(value, type) => {
@@ -1434,33 +1414,33 @@ export default class CloudRain extends Component {
                     familyArr={familyArr}
                     sizeArr={fontSizeStaticArr}
                     titleStyle={{
-                      paddingLeft: 10,
+                      paddingLeft: 10
                     }}
                     labelNameStyle={{
                       marginLeft: -5,
-                      marginRight: 10,
+                      marginRight: 10
                     }}
                     fontStyle={{
-                      paddingLeft: 10,
+                      paddingLeft: 10
                     }}
                     labelNameOtherStyle={{
                       display: "block",
                       width: 86,
                       marginRight: 10,
-                      marginLeft: -5,
+                      marginLeft: -5
                     }}
                     selectFontStyle={{
-                      width: 155,
+                      width: 155
                     }}
                     inputStyle={{
-                      width: 230,
+                      width: 230
                     }}
                     colorWrapStyle={{
-                      paddingLeft: 10,
+                      paddingLeft: 10
                     }}
                     colorTemplateStyle={{
                       width: 230,
-                      background: "#fff",
+                      background: "#fff"
                     }}
                   />
                   <ThemeSetRotateComponent
@@ -1482,42 +1462,39 @@ export default class CloudRain extends Component {
                     familyArr={familyArr}
                     sizeArr={fontSizeStaticArr}
                     fontStyle={{
-                      paddingLeft: 10,
+                      paddingLeft: 10
                     }}
                     labelNameStyle={{
-                      marginLeft: -5,
+                      marginLeft: -5
                     }}
                     labelNameOtherStyle={{
                       display: "block",
                       width: 86,
                       marginRight: 10,
-                      marginLeft: -5,
+                      marginLeft: -5
                     }}
                     selectFontStyle={{
-                      width: 155,
+                      width: 155
                     }}
                     colorTemplateStyle={{
                       width: 230,
-                      background: "#fff",
+                      background: "#fff"
                     }}
                     colorWrapStyle={{
-                      paddingLeft: 10,
+                      paddingLeft: 10
                     }}
                     themeBox={{
-                      marginTop: 20,
+                      marginTop: 20
                     }}
                     rotateBox={{
-                      paddingLeft: 10,
+                      paddingLeft: 10
                     }}
                   />
                 </Panel>
                 <Panel
                   key="legendSet"
                   header={
-                    <TooltipComponent
-                      content="图例设置"
-                      status={updateState}
-                    />
+                    <TooltipComponent content="图例设置" status={updateState} />
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                 >
@@ -1527,7 +1504,7 @@ export default class CloudRain extends Component {
                     inputValue={legend_title}
                     sizeValue={legend_title_size}
                     familyValue={legend_title_font}
-                    inputChange={(e) =>
+                    inputChange={e =>
                       this.selectChange(e.target.value, "legend_title")
                     }
                     selectChange={(value, type) => {
@@ -1540,30 +1517,30 @@ export default class CloudRain extends Component {
                     familyArr={familyArr}
                     sizeArr={fontSizeStaticArr}
                     colorWrapStyle={{
-                      display: "none",
+                      display: "none"
                     }}
                     titleStyle={{
-                      paddingLeft: 10,
+                      paddingLeft: 10
                     }}
                     fontStyle={{
-                      paddingLeft: 10,
+                      paddingLeft: 10
                     }}
                     labelNameStyle={{
                       marginLeft: -5,
-                      marginRight: 10,
+                      marginRight: 10
                     }}
                     labelNameOtherStyle={{
                       display: "block",
                       width: 86,
                       marginRight: 10,
-                      marginLeft: -5,
+                      marginLeft: -5
                     }}
                     selectFontStyle={{
-                      width: 155,
+                      width: 155
                     }}
                     colorTemplateStyle={{
                       width: 230,
-                      background: "#fff",
+                      background: "#fff"
                     }}
                   />
                   <ThemeSetRotateComponent
@@ -1583,29 +1560,29 @@ export default class CloudRain extends Component {
                     familyArr={familyArr}
                     sizeArr={fontSizeStaticArr}
                     fontStyle={{
-                      paddingLeft: 10,
+                      paddingLeft: 10
                     }}
                     labelNameStyle={{
-                      marginLeft: -5,
+                      marginLeft: -5
                     }}
                     labelNameOtherStyle={{
                       display: "block",
                       width: 86,
                       marginRight: 10,
-                      marginLeft: -5,
+                      marginLeft: -5
                     }}
                     selectFontStyle={{
-                      width: 155,
+                      width: 155
                     }}
                     colorTemplateStyle={{
                       width: 230,
-                      background: "#fff",
+                      background: "#fff"
                     }}
                     colorWrapStyle={{
-                      paddingLeft: 10,
+                      paddingLeft: 10
                     }}
                     themeBox={{
-                      marginTop: 20,
+                      marginTop: 20
                     }}
                   />
                   <div
@@ -1614,7 +1591,7 @@ export default class CloudRain extends Component {
                       marginTop: 25,
                       fontSize: 14,
                       fontFamily: "PingFang",
-                      color: "rgba(0, 0, 0, 0.6)",
+                      color: "rgba(0, 0, 0, 0.6)"
                     }}
                   >
                     图例位置
@@ -1626,14 +1603,14 @@ export default class CloudRain extends Component {
                     radioStyle={{
                       paddingLeft: 35,
                       marginTop: 25,
-                      marginBottom: 25,
+                      marginBottom: 25
                     }}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 10,
+                      marginRight: 10
                     }}
-                    radioChange={(value) =>
+                    radioChange={value =>
                       this.selectChange(value, "legend_pos")
                     }
                   />

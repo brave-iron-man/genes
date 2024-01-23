@@ -20,6 +20,7 @@ import {
   AdjustmentContainer,
   ItemListContainer
 } from "../common/plotCommon/AdjustmentContainer";
+import { getUrlParam } from "../../utils/commonMethod";
 import {
   ChartSet,
   ThemeSet,
@@ -133,8 +134,8 @@ export default class Pcaplot extends Component {
         ...getItem("PCAPlot").other
       });
     } else {
-      if (this.props.location.state) {
-        let project_id = this.props.location.state.project_id;
+      let project_id = getUrlParam("project_id");
+      if (project_id) {
         this.previewData(project_id);
       } else {
         this.sampleFn();

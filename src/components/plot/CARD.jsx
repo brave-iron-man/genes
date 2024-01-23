@@ -25,6 +25,7 @@ import {
   handleFetchPostJson,
   handleFetchPut
 } from "../../request/request";
+import { getUrlParam } from "../../utils/commonMethod";
 import cloudApi from "../../fetch/newCloudPlot";
 import { history } from "../../App";
 const aRe = /^(0|(0\.[0-9]?)|1)$/;
@@ -113,9 +114,9 @@ export default class VFDB extends Component {
   };
 
   componentDidMount() {
-    const { state } = this.props.location;
-    if (state && state.project_id) {
-      this.cardPreview(state.project_id);
+    let project_id = getUrlParam("project_id");
+    if (project_id) {
+      this.cardPreview(project_id);
       this.cardSample("preview");
     } else if (sessionStorage.getItem("card")) {
       this.setState({

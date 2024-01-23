@@ -1,24 +1,24 @@
-import * as d3 from "d3";
+import * as d3 from 'd3';
 
 const BubbleScatter = (options = {}) => {
   // 获取标签样式
   function getSvgTextStyle({
-    text = "",
+    text = '',
     fontSize = 14,
-    fontFamily = "Arial",
-    fontWeight = "normal"
+    fontFamily = 'Arial',
+    fontWeight = 'normal',
   } = {}) {
     const svg = d3
-      .select("body")
-      .append("svg")
-      .attr("class", "get-svg-text-style");
+      .select('body')
+      .append('svg')
+      .attr('class', 'get-svg-text-style');
 
     const textStyle = svg
-      .append("text")
+      .append('text')
       .text(text)
-      .attr("font-size", fontSize)
-      .attr("font-family", fontFamily)
-      .attr("font-weight", fontWeight)
+      .attr('font-size', fontSize)
+      .attr('font-family', fontFamily)
+      .attr('font-weight', fontWeight)
       .node()
       .getBBox();
 
@@ -26,72 +26,72 @@ const BubbleScatter = (options = {}) => {
 
     return {
       width: textStyle.width,
-      height: textStyle.height
+      height: textStyle.height,
     };
   }
 
   // 获取离散坐标轴宽高
   function getSvgBandAxisStyle({
     fontSize = 20,
-    orient = "bottom",
-    fontFamily = "Arial",
-    fontWeight = "normal",
+    orient = 'bottom',
+    fontFamily = 'Arial',
+    fontWeight = 'normal',
     rotate = 0,
-    domain = ["A", "B", "C"],
-    range = [0, 200]
+    domain = ['A', 'B', 'C'],
+    range = [0, 200],
   } = {}) {
     let axis;
     let svg = d3
-      .select("body")
-      .append("svg")
-      .attr("width", 200)
-      .attr("height", 100)
-      .attr("transform", "translate(300, 200)")
-      .attr("class", "get-svg-axis-style");
+      .select('body')
+      .append('svg')
+      .attr('width', 200)
+      .attr('height', 100)
+      .attr('transform', 'translate(300, 200)')
+      .attr('class', 'get-svg-axis-style');
 
     let scale = d3.scaleBand().domain(domain).range(range);
 
-    if (orient === "bottom" || orient === "top") {
+    if (orient === 'bottom' || orient === 'top') {
       axis = d3.axisBottom(scale);
     } else {
       axis = d3.axisLeft(scale);
     }
 
     let axisStyle = svg
-      .append("g")
+      .append('g')
       .call(axis)
       .call((g) => {
-        g.selectAll("text")
-          .attr("fill", "#555")
-          .attr("font-size", fontSize)
-          .attr("font-family", fontFamily)
-          .attr("font-weight", fontWeight)
+        g.selectAll('text')
+          .attr('fill', '#555')
+          .attr('font-size', fontSize)
+          .attr('font-family', fontFamily)
+          .attr('font-weight', fontWeight)
           .attr(
-            "tmpY",
-            g.select("text").attr("tmpY") || g.select("text").attr("dy")
+            'tmpY',
+            g.select('text').attr('tmpY') || g.select('text').attr('dy')
           )
           .attr(
-            "dy",
+            'dy',
             rotate > 70 && rotate <= 90
-              ? "0.35em"
+              ? '0.35em'
               : rotate >= -90 && rotate < -70
-              ? "0.4em"
-              : g.select("text").attr("tmpY")
+              ? '0.4em'
+              : g.select('text').attr('tmpY')
           )
           .attr(
-            "text-anchor",
-            orient === "left"
-              ? "end"
+            'text-anchor',
+            orient === 'left'
+              ? 'end'
               : rotate
               ? rotate > 0
-                ? "start"
-                : "end"
-              : "middle"
+                ? 'start'
+                : 'end'
+              : 'middle'
           )
           .attr(
-            "transform",
+            'transform',
             `translate(0, 0) ${
-              rotate ? `rotate(${rotate} 0 ${g.select("text").attr("y")})` : ""
+              rotate ? `rotate(${rotate} 0 ${g.select('text').attr('y')})` : ''
             }`
           );
       })
@@ -101,14 +101,25 @@ const BubbleScatter = (options = {}) => {
     svg.remove();
     return {
       width: axisStyle.width,
-      height: axisStyle.height
+      height: axisStyle.height,
     };
   }
 
-  const strokeDasharray = "5 5";
+  // 获取散点半径
+  function getScatterR(d, minValue, maxValue, minRadius, maxRadius) {
+    const r =
+      maxValue || minValue
+        ? ((d.label + minRadius) / (maxValue + minValue)) *
+            (maxRadius - minRadius) +
+          minRadius
+        : 5;
+    return r;
+  }
+
+  const strokeDasharray = '5 5';
 
   let {
-    container = "#bubble-scatter",
+    container = '#bubble-scatter',
 
     top = 40,
     left = 40,
@@ -116,7 +127,7 @@ const BubbleScatter = (options = {}) => {
     bottom = 30,
     data = {},
 
-    colors = ["blue", "green", "red", "yellow"],
+    colors = ['blue', 'green', 'red', 'yellow'],
     checkedArr = [],
     border_enabled = false,
     grid_enabled = true,
@@ -127,54 +138,53 @@ const BubbleScatter = (options = {}) => {
     topPadding = 0.2,
     leftPadding = 0.2,
 
-    taxonomy = "",
-    taxonomy_clade = "",
+    taxonomy = '',
+    taxonomy_clade = '',
 
-    main_title = "",
-    main_title_color = "#000",
-    main_title_font = "Arial",
+    main_title = '',
+    main_title_color = '#000',
+    main_title_font = 'Arial',
     main_title_size = 14,
 
-    x_title = "",
-    x_title_color = "#000",
-    x_title_font = "Arial",
+    x_title = '',
+    x_title_color = '#000',
+    x_title_font = 'Arial',
     x_title_size = 14,
 
-    x_text_color = "#000",
-    x_text_font = "Arial",
+    x_text_color = '#000',
+    x_text_font = 'Arial',
     x_text_size = 12,
     x_text_rotate = 0,
 
-    y_title = "",
-    y_title_color = "#000",
-    y_title_font = "Arial",
+    y_title = '',
+    y_title_color = '#000',
+    y_title_font = 'Arial',
     y_title_size = 14,
 
-    y_text_color = "#000",
-    y_text_font = "Arial",
+    y_text_color = '#000',
+    y_text_font = 'Arial',
     y_text_size = 12,
     y_text_rotate = 0,
-    y_text_style = "normal",
+    y_text_style = 'normal',
 
-    legend_title = "",
-    legend_title_color = "#000",
+    legend_title = '',
+    legend_title_color = '#000',
     legend_title_size = 14,
-    legend_title_font = "Arial",
-    legend_text_color = "#000",
-    legend_text_font = "Arial",
+    legend_title_font = 'Arial',
+    legend_text_color = '#000',
+    legend_text_font = 'Arial',
     legend_text_size = 12,
-    legend_text_style = "normal",
+    legend_text_style = 'normal',
     legend_size = 7,
-    legend_title2 = "",
-    legend_title_color2 = "#000",
+    legend_title2 = '',
+    legend_title_color2 = '#000',
     legend_title_size2 = 14,
-    legend_title_font2 = "Arial",
-    legend_text_color2 = "#000",
-    legend_text_font2 = "Arial",
+    legend_title_font2 = 'Arial',
+    legend_text_color2 = '#000',
+    legend_text_font2 = 'Arial',
     legend_text_size2 = 12,
-    legend_size2 = 7
+    legend_size2 = 7,
   } = options;
-
 
   const box = document.querySelector(container);
   if (!box || !data || !data.length) return;
@@ -217,7 +227,7 @@ const BubbleScatter = (options = {}) => {
   data.map((item) => {
     let group = item.group;
     item.group = isDisperse
-      ? group === "others"
+      ? group === 'others'
         ? group
         : `${legendPrefix}__` + group
       : group;
@@ -225,7 +235,7 @@ const BubbleScatter = (options = {}) => {
 
     item.data.map((subItem) => {
       let value = isDisperse
-        ? subItem.y === "others"
+        ? subItem.y === 'others'
           ? subItem.y
           : `${yPrefix}__` + subItem.y
         : subItem.y;
@@ -244,7 +254,7 @@ const BubbleScatter = (options = {}) => {
   });
 
   // 离散型
-  d3.select(container).select("svg").remove();
+  d3.select(container).select('svg').remove();
 
   let xAxisData = [];
   let yAxisData = [];
@@ -266,7 +276,7 @@ const BubbleScatter = (options = {}) => {
   const titleH = getSvgTextStyle({
     text: main_title,
     fontSize: main_title_size,
-    fontFamily: main_title_font
+    fontFamily: main_title_font,
   }).height;
   const titleTotalH = main_title ? titleH + titleSpace : 0;
 
@@ -275,7 +285,7 @@ const BubbleScatter = (options = {}) => {
   const xTitleH = getSvgTextStyle({
     text: x_title,
     fontSize: x_title_size,
-    fontFamily: x_title_font
+    fontFamily: x_title_font,
   }).height;
 
   const xTitleTotalH = xTitleH ? +xTitleH + xTitleSpace : 0;
@@ -283,7 +293,7 @@ const BubbleScatter = (options = {}) => {
     fontSize: x_text_size,
     fontFamily: x_text_font,
     rotate: x_text_rotate,
-    domain: xAxisData
+    domain: xAxisData,
   }).height;
 
   const xAxisAllWidth = xTitleTotalH + xAxisH;
@@ -293,7 +303,7 @@ const BubbleScatter = (options = {}) => {
   const yTitleW = getSvgTextStyle({
     text: y_title,
     fontSize: y_title_size,
-    fontFamily: y_title_font
+    fontFamily: y_title_font,
   }).height;
 
   const yTitleTotalW = yTitleW ? yTitleW + yTitleSpace : 0;
@@ -301,7 +311,7 @@ const BubbleScatter = (options = {}) => {
     fontSize: y_text_size,
     fontFamily: y_text_font,
     domain: yAxisData,
-    orient: "left"
+    orient: 'left',
   }).width;
 
   const yAxisAllWidth = yTitleTotalW + yAxisW;
@@ -311,7 +321,7 @@ const BubbleScatter = (options = {}) => {
   const legendTitleStyle = getSvgTextStyle({
     text: legend_title,
     fontSize: legend_title_size,
-    fontFamily: legend_title_font
+    fontFamily: legend_title_font,
   });
   const legendTitleW = legendTitleStyle.width;
   const legendTitleH = legendTitleStyle.height;
@@ -321,7 +331,7 @@ const BubbleScatter = (options = {}) => {
   const legendTitleStyle2 = getSvgTextStyle({
     text: legend_title2,
     fontSize: legend_title_size2,
-    fontFamily: legend_title_font2
+    fontFamily: legend_title_font2,
   });
   const legendTitleW2 = legendTitleStyle2.width;
   const legendTitleH2 = legendTitleStyle2.height;
@@ -338,8 +348,8 @@ const BubbleScatter = (options = {}) => {
       ...getSvgTextStyle({
         text: item.group,
         fontSize: legend_text_size,
-        fontFamily: legend_text_font
-      })
+        fontFamily: legend_text_font,
+      }),
     });
   });
 
@@ -360,8 +370,8 @@ const BubbleScatter = (options = {}) => {
         ...getSvgTextStyle({
           text: item2.size,
           fontSize: legend_text_size2,
-          fontFamily: legend_text_font2
-        })
+          fontFamily: legend_text_font2,
+        }),
       });
     });
   });
@@ -384,7 +394,7 @@ const BubbleScatter = (options = {}) => {
   sizeLegend.push({
     label: middle,
     width: 40,
-    height: 14
+    height: 14,
   });
 
   sizeLegend.push(sizeLegendArr[sizeLegendArr.length - 1]);
@@ -434,10 +444,10 @@ const BubbleScatter = (options = {}) => {
   // 创建svg
   const svg = d3
     .select(container)
-    .append("svg")
-    .attr("width", width)
-    .attr("height", height)
-    .attr("id", "pca-svg-container");
+    .append('svg')
+    .attr('width', width)
+    .attr('height', height)
+    .attr('id', 'pca-svg-container');
 
   // 离散 X Y轴映射
   const tmpX = d3
@@ -465,98 +475,98 @@ const BubbleScatter = (options = {}) => {
     .tickSizeOuter(checkedArr[1].checked ? -chartWidth : 0);
   //  离散 创建X轴
   svg
-    .append("g")
-    .attr("class", "svg-x-axis")
+    .append('g')
+    .attr('class', 'svg-x-axis')
     .attr(
-      "transform",
+      'transform',
       `translate(${left + yAxisAllWidth}, ${height - bottom - xAxisAllWidth})`
     )
     .call(xAxis2)
     .call((g) => {
-      g.selectAll("text")
-        .attr("fill", x_text_color)
-        .attr("font-size", x_text_size)
-        .attr("font-family", x_text_font)
+      g.selectAll('text')
+        .attr('fill', x_text_color)
+        .attr('font-size', x_text_size)
+        .attr('font-family', x_text_font)
         .attr(
-          "tmpY",
-          g.select("text").attr("tmpY") || g.select("text").attr("dy")
+          'tmpY',
+          g.select('text').attr('tmpY') || g.select('text').attr('dy')
         )
         .attr(
-          "dy",
+          'dy',
           x_text_rotate > 70 && x_text_rotate <= 90
-            ? "0.35em"
+            ? '0.35em'
             : x_text_rotate >= -90 && x_text_rotate < -70
-            ? "0.4em"
-            : g.select("text").attr("tmpY")
+            ? '0.4em'
+            : g.select('text').attr('tmpY')
         )
         .attr(
-          "text-anchor",
-          x_text_rotate ? (x_text_rotate > 0 ? "start" : "end") : "middle"
+          'text-anchor',
+          x_text_rotate ? (x_text_rotate > 0 ? 'start' : 'end') : 'middle'
         )
         .attr(
-          "transform",
+          'transform',
           `translate(0, 0) ${
             x_text_rotate
-              ? `rotate(${x_text_rotate} 0 ${g.select("text").attr("y")})`
-              : ""
+              ? `rotate(${x_text_rotate} 0 ${g.select('text').attr('y')})`
+              : ''
           }`
         );
     });
 
   // 离散 创建Y轴
   svg
-    .append("g")
-    .attr("class", "svg-y-axis")
+    .append('g')
+    .attr('class', 'svg-y-axis')
     .attr(
-      "transform",
+      'transform',
       `translate(${left + yAxisAllWidth}, ${top + titleTotalH})`
     )
     .call(yAxis2)
     .call((g) => {
-      g.selectAll("text")
-        .attr("fill", y_text_color)
-        .attr("font-size", y_text_size)
-        .attr("font-family", y_text_font)
-        .style("font-style", y_text_style)
-        .attr("transform", `rotate(${y_text_rotate})`);
+      g.selectAll('text')
+        .attr('fill', y_text_color)
+        .attr('font-size', y_text_size)
+        .attr('font-family', y_text_font)
+        .style('font-style', y_text_style)
+        .attr('transform', `rotate(${y_text_rotate})`);
     });
 
   if (checkedArr[0].checked) {
     // 网格线Y轴
-    d3.selectAll(".svg-x-axis .tick")
-      .append("line")
-      .attr("x1", 0)
-      .attr("y1", 0)
-      .attr("x2", 0)
-      .attr("y2", -chartHeight)
-      .attr("stroke-width", 1)
-      .attr("stroke", "rgba(0, 0, 0, 0.2)")
-      .style("stroke-dasharray", strokeDasharray);
+    d3.selectAll('.svg-x-axis .tick')
+      .append('line')
+      .attr('x1', 0)
+      .attr('y1', 0)
+      .attr('x2', 0)
+      .attr('y2', -chartHeight)
+      .attr('stroke-width', 1)
+      .attr('stroke', 'rgba(0, 0, 0, 0.2)')
+      .style('stroke-dasharray', strokeDasharray);
 
-    d3.selectAll(".svg-y-axis .tick")
-      .append("line")
-      .attr("x1", 0)
-      .attr("y1", 0)
-      .attr("x2", chartWidth)
-      .attr("y2", 0)
-      .attr("stroke-width", 1)
-      .attr("stroke", "rgba(0, 0, 0, 0.2)")
-      .style("stroke-dasharray", strokeDasharray);
+    d3.selectAll('.svg-y-axis .tick')
+      .append('line')
+      .attr('x1', 0)
+      .attr('y1', 0)
+      .attr('x2', chartWidth)
+      .attr('y2', 0)
+      .attr('stroke-width', 1)
+      .attr('stroke', 'rgba(0, 0, 0, 0.2)')
+      .style('stroke-dasharray', strokeDasharray);
   }
 
   // 主标题
   svg
-    .append("g")
-    .attr("class", "svg-main-title")
-    .append("text")
+    .append('g')
+    .attr('class', 'svg-main-title')
+    .append('text')
     .text(main_title)
-    .attr("fill", main_title_color)
-    .attr("font-family", main_title_font)
-    .attr("font-size", main_title_size)
-    .attr("text-anchor", "middle")
-    .attr("dominant-baseline", "ideographic")
+    .attr('fill', main_title_color)
+    .attr('font-family', main_title_font)
+    .attr('font-size', main_title_size)
+    .attr('text-anchor', 'middle')
+    .attr('dominant-baseline', 'ideographic')
     .attr(
-      "transform",
+      'transform',
       `translate(${left + yAxisAllWidth + chartWidth / 2}, ${
         main_title ? top + titleH : 0
       })`
@@ -564,17 +574,17 @@ const BubbleScatter = (options = {}) => {
 
   // X轴标题
   svg
-    .append("g")
-    .attr("class", "svg-x-title")
-    .append("text")
+    .append('g')
+    .attr('class', 'svg-x-title')
+    .append('text')
     .text(x_title)
-    .attr("fill", x_title_color)
-    .attr("font-family", x_title_font)
-    .attr("font-size", x_title_size)
-    .attr("text-anchor", "middle")
-    .attr("dominant-baseline", "hanging")
+    .attr('fill', x_title_color)
+    .attr('font-family', x_title_font)
+    .attr('font-size', x_title_size)
+    .attr('text-anchor', 'middle')
+    .attr('dominant-baseline', 'hanging')
     .attr(
-      "transform",
+      'transform',
       `translate(${left + yAxisAllWidth + chartWidth / 2}, ${
         height - bottom - xTitleH
       })`
@@ -582,77 +592,77 @@ const BubbleScatter = (options = {}) => {
 
   // Y轴标题
   svg
-    .append("g")
-    .attr("class", "svg-y-title")
-    .append("text")
+    .append('g')
+    .attr('class', 'svg-y-title')
+    .append('text')
     .text(y_title)
-    .attr("fill", y_title_color)
-    .attr("font-family", y_title_font)
-    .attr("font-size", y_title_size)
-    .attr("text-anchor", "middle")
-    .attr("dominant-baseline", "hanging")
+    .attr('fill', y_title_color)
+    .attr('font-family', y_title_font)
+    .attr('font-size', y_title_size)
+    .attr('text-anchor', 'middle')
+    .attr('dominant-baseline', 'hanging')
     .attr(
-      "transform",
+      'transform',
       `translate(${left}, ${top + titleH + chartHeight / 2}) rotate(-90)`
     );
 
   // 分组图例
   const legendEl = svg
-    .append("g")
-    .attr("class", "svg-legend")
+    .append('g')
+    .attr('class', 'svg-legend')
     .attr(
-      "transform",
+      'transform',
       `translate(${width - right - legendTotalw + 25}, ${top + titleTotalH})`
     );
 
   // 图例标题
   legendEl
-    .append("g")
-    .attr("class", "svg-legend-title")
-    .append("text")
+    .append('g')
+    .attr('class', 'svg-legend-title')
+    .append('text')
     .text(legend_title)
-    .attr("fill", legend_title_color)
-    .attr("font-family", legend_title_font)
-    .attr("font-size", legend_title_size + "px")
-    .attr("dominant-baseline", "text-after-edge");
+    .attr('fill', legend_title_color)
+    .attr('font-family', legend_title_font)
+    .attr('font-size', legend_title_size + 'px')
+    .attr('dominant-baseline', 'text-after-edge');
 
   // 图例icon
   legendEl
-    .append("g")
-    .selectAll(".legend-circle-detail")
+    .append('g')
+    .selectAll('.legend-circle-detail')
     .data(legendList)
     .enter()
-    .append("circle")
+    .append('circle')
     // .attr("cx", 10)
-    .attr("cx", (d, i) => {
+    .attr('cx', (d, i) => {
       let tmpI = Math.floor(i / c);
       return (
         10 + (iconR + labelR + cSpace + labelMaxW + lableSpace + iconR) * tmpI
       );
     })
-    .attr("cy", (d, i) => {
+    .attr('cy', (d, i) => {
       let tmpI = i % c;
 
       return legendTitleSpace + lMaxH / 2 + (lMaxH + lableSpace) * tmpI;
     })
-    .attr("r", 4)
-    .attr("fill", (d, i) => colors[i % colors.length]);
+    .attr('r', 4)
+    .attr('fill', (d, i) => colors[i % colors.length]);
 
   // 分组图例标签
   legendEl
-    .append("g")
-    .selectAll(".legend-text")
+    .append('g')
+    .selectAll('.legend-text')
     .data(legendList)
     .enter()
-    .append("text")
-    .attr("class", "legend-text")
+    .append('text')
+    .attr('class', 'legend-text')
     .text((d) => d.label)
-    .attr("dominant-baseline", "central")
-    .attr("fill", legend_text_color)
-    .attr("font-size", legend_text_size)
-    .attr("font-family", legend_text_font)
-    .style("font-style", legend_text_style)
-    .attr("x", (d, i) => {
+    .attr('dominant-baseline', 'central')
+    .attr('fill', legend_text_color)
+    .attr('font-size', legend_text_size)
+    .attr('font-family', legend_text_font)
+    .style('font-style', legend_text_style)
+    .attr('x', (d, i) => {
       let tmpI = Math.floor(i / c);
       return (
         10 +
@@ -661,45 +671,46 @@ const BubbleScatter = (options = {}) => {
         lableSpace
       );
     })
-    .attr("y", (d, i) => {
+    .attr('y', (d, i) => {
       let tmpI = i % c;
       return legendTitleSpace + lMaxH / 2 + (lMaxH + lableSpace) * tmpI;
     });
 
   // 大小图例
   const legendEl2 = svg
-    .append("g")
-    .attr("class", "svg-legend2")
+    .append('g')
+    .attr('class', 'svg-legend2')
     .attr(
-      "transform",
+      'transform',
       `translate(${width - right - legendTotalw}, ${top + titleTotalH})`
     );
 
   // 大小图例标题
   legendEl
-    .append("g")
-    .attr("class", "svg-legend-title2")
-    .append("text")
+    .append('g')
+    .attr('class', 'svg-legend-title2')
+    .append('text')
     .text(legend_title2)
-    .attr("fill", legend_title_color2)
-    .attr("font-family", legend_title_font2)
-    .attr("font-size", legend_title_size2 + "px")
-    .attr("dominant-baseline", "text-after-edge")
-    .attr("transform", `translate(0,${legendTotalNum + 20})`);
+    .attr('fill', legend_title_color2)
+    .attr('font-family', legend_title_font2)
+    .attr('font-size', legend_title_size2 + 'px')
+    .attr('dominant-baseline', 'text-after-edge')
+    .attr('transform', `translate(0,${legendTotalNum + 20})`);
 
   // 大小图例icon
   legendEl2
-    .append("g")
-    .selectAll(".legend-circle-detail")
+    .append('g')
+    .selectAll('.legend-circle-detail')
     .data(sizeLegend)
     .enter()
-    .append("circle")
-    .attr("cx", 35)
-    .attr("cy", (d, i) => {
-      let r =
-        ((d.label - maxRadius) / (maxValue - minValue)) *
-          (maxRadius - minRadius) +
-        minRadius;
+    .append('circle')
+    .attr('cx', 35)
+    .attr('cy', (d, i) => {
+      let r = getScatterR(d, minValue, maxValue, minRadius, maxRadius);
+      // let r =
+      //   ((d.label - maxRadius) / (maxValue - minValue)) *
+      //     (maxRadius - minRadius) +
+      //   minRadius;
       return (
         legendTitleSpace +
         (legendLabelH + r / 2 + legendBottomSpace) * (i % legendStep) +
@@ -707,36 +718,39 @@ const BubbleScatter = (options = {}) => {
         25
       );
     })
-    .attr("r", (d, i) => {
-      return (
-        ((d.label - maxRadius) / (maxValue - minValue)) *
-          (maxRadius - minRadius) +
-        minRadius
-      );
+    .attr('r', (d, i) => {
+      let r = getScatterR(d, minValue, maxValue, minRadius, maxRadius);
+      return r;
+      // return (
+      //   ((d.label - maxRadius) / (maxValue - minValue)) *
+      //     (maxRadius - minRadius) +
+      //   minRadius
+      // );
     })
-    .attr("fill", (d, i) => colors[i % colors.length])
-    .attr("fill-opacity", 0)
-    .attr("stroke", "black");
+    .attr('fill', (d, i) => colors[i % colors.length])
+    .attr('fill-opacity', 0)
+    .attr('stroke', 'black');
 
   // 大小图例标签
   legendEl
-    .append("g")
-    .selectAll(".legend-text")
+    .append('g')
+    .selectAll('.legend-text')
     .data(sizeLegend)
     .enter()
-    .append("text")
-    .attr("class", "legend-text")
+    .append('text')
+    .attr('class', 'legend-text')
     .text((d) => Math.floor(d.label))
-    .attr("dominant-baseline", "central")
-    .attr("fill", legend_text_color2)
-    .attr("font-size", legend_text_size2)
-    .attr("font-family", legend_text_font2)
-    .attr("x", 32)
-    .attr("y", (d, i) => {
-      let r =
-        ((d.label - maxRadius) / (maxValue - minValue)) *
-          (maxRadius - minRadius) +
-        minRadius;
+    .attr('dominant-baseline', 'central')
+    .attr('fill', legend_text_color2)
+    .attr('font-size', legend_text_size2)
+    .attr('font-family', legend_text_font2)
+    .attr('x', 32)
+    .attr('y', (d, i) => {
+      // let r =
+      //   ((d.label - maxRadius) / (maxValue - minValue)) *
+      //     (maxRadius - minRadius) +
+      //   minRadius;
+      let r = getScatterR(d, minValue, maxValue, minRadius, maxRadius);
       return (
         legendTitleSpace +
         (legendLabelH + r / 2 + legendBottomSpace) * (i % legendStep) +
@@ -746,52 +760,58 @@ const BubbleScatter = (options = {}) => {
     });
 
   // 获取两例整体宽高
-  let legendSumheight = d3.select(".svg-legend").node().getBoundingClientRect();
+  let legendSumheight = d3.select('.svg-legend').node().getBoundingClientRect();
 
   // 画点
   let group = svg
-    .append("g")
-    .attr("class", "circle-container")
-    .selectAll(".circle-group")
+    .append('g')
+    .attr('class', 'circle-container')
+    .selectAll('.circle-group')
     .data(data)
     .enter()
-    .append("g")
-    .attr("class", (d, i) => `circle-group circle-group${i}`)
-    .attr("fill", (d, i) => colors[i % colors.length])
-    .attr("fill-opacity", 1);
+    .append('g')
+    .attr('class', (d, i) => `circle-group circle-group${i}`)
+    .attr('fill', (d, i) => colors[i % colors.length])
+    .attr('fill-opacity', 1);
 
   let circleY = main_title ? titleTotalH : 0;
 
   // 分组;
   group
-    .selectAll("circle")
+    .selectAll('circle')
     .data((d) => d.data)
     .enter()
-    .append("circle")
-    .attr("r", (d, i) => {
+    .append('circle')
+    .attr('r', (d, i) => {
+      let dif = d.size - minRadius;
+      let numerator = dif > 0 ? dif : 0;
       return (
-        ((d.size - maxRadius) / (maxValue - minValue)) *
-          (maxRadius - minRadius) +
+        (numerator / (maxValue + minValue)) * (maxRadius - minRadius) +
         minRadius
       );
+      // return (
+      //   ((d.size - maxRadius) / (maxValue - minValue)) *
+      //     (maxRadius - minRadius) +
+      //   minRadius
+      // );
     })
-    .attr("cursor", "pointer")
-    .attr("cx", (d) => {
+    .attr('cursor', 'pointer')
+    .attr('cx', (d) => {
       const x = tmpX(d.x) + xClassWidth / 2;
       return x + left + yAxisAllWidth;
     })
-    .attr("cy", (d) => {
+    .attr('cy', (d) => {
       const y = tmpY(d.y) + yClassWidth / 2;
       return y + top + circleY;
     })
-    .attr("stroke", "black")
-    .attr("visibility", (d) => {
-      return d.size === 0 ? "hidden" : "visible";
+    .attr('stroke', 'black')
+    .attr('visibility', (d) => {
+      return d.size === 0 ? 'hidden' : 'visible';
     })
-    .on("mouseover", (e) => {
-      d3.select("body")
-        .append("div")
-        .attr("class", "scatter-tooltip")
+    .on('mouseover', (e) => {
+      d3.select('body')
+        .append('div')
+        .attr('class', 'scatter-tooltip')
         .html(
           `
               <div>
@@ -805,18 +825,18 @@ const BubbleScatter = (options = {}) => {
               </div>
               `
         )
-        .style("position", "fixed")
-        .style("left", `${d3.event.x + 15}px`)
-        .style("top", `${d3.event.y - 27}px`)
-        .style("padding", "8px 5px")
-        .style("border-radius", "4px")
-        .style("font-size", "12px")
-        .style("color", "#555")
-        .style("background", "rgba(255, 255,  255, .8)")
-        .style("border", `1px solid rgba(0, 0,  0, .5)`);
+        .style('position', 'fixed')
+        .style('left', `${d3.event.x + 15}px`)
+        .style('top', `${d3.event.y - 27}px`)
+        .style('padding', '8px 5px')
+        .style('border-radius', '4px')
+        .style('font-size', '12px')
+        .style('color', '#555')
+        .style('background', 'rgba(255, 255,  255, .8)')
+        .style('border', `1px solid rgba(0, 0,  0, .5)`);
     })
-    .on("mouseout", () => {
-      d3.select(".scatter-tooltip").remove();
+    .on('mouseout', () => {
+      d3.select('.scatter-tooltip').remove();
     });
 };
 

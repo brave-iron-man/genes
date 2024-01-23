@@ -7,13 +7,13 @@ import { gradualColor, dispersedColor } from "../../utils/tableMethods";
 import {
   handleFetchGet,
   handleFetchPut,
-  handleFetchPostJson,
+  handleFetchPostJson
 } from "../../request/request";
 import {
   storageFn,
   columnsData,
   familyStaticArr,
-  fontSizeStaticArr,
+  fontSizeStaticArr
 } from "../../utils/utils";
 import {
   TableModal,
@@ -24,15 +24,16 @@ import {
   ThemeSetComponent,
   CloudTitleComponent,
   CustomColorComponent,
-  MultiCheckedIconOtherComponent,
+  MultiCheckedIconOtherComponent
 } from "../common/plotCommon/PlotComponent";
 import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
 import {
   RadioWordwrap,
   InputAddonComponent,
-  SelectIconColumnStyle,
+  SelectIconColumnStyle
 } from "../common/analysisCommon/FormComponent";
 import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
+import { getUrlParam } from "../../utils/commonMethod";
 import cloudApi from "../../fetch/newCloudPlot";
 import $ from "jquery";
 import { history } from "../../App";
@@ -47,14 +48,14 @@ const densityImg = require("./../../image/density_data.svg");
 const dispersedGradual = [
   {
     name: "离散型",
-    value: "离散型",
+    value: "离散型"
   },
   ...dispersedColor,
   {
     name: "渐变型",
-    value: "渐变型",
+    value: "渐变型"
   },
-  ...gradualColor,
+  ...gradualColor
 ];
 
 const multipleArr = [
@@ -62,37 +63,37 @@ const multipleArr = [
     icon: "icon-g_density_stratification",
     iconActive: "icon-density_stratification",
     value: "layer",
-    title: "分层",
+    title: "分层"
   },
   {
     icon: "icon-g_density_packing",
     iconActive: "icon-density_packing",
     value: "stack",
-    title: "堆叠",
+    title: "堆叠"
   },
 
   {
     icon: "icon-g_density_percentage",
     iconActive: "icon-density_percentage",
     value: "fill",
-    title: "百分比",
-  },
+    title: "百分比"
+  }
 ];
 
 const logScale = [
   {
     name: "无",
-    value: "null",
+    value: "null"
   },
   {
     name: "log10",
-    value: "10",
-  },
+    value: "10"
+  }
 ];
 
 const logScaleObj = {
   null: null,
-  10: 10,
+  10: 10
 };
 
 const linestyleArr = [
@@ -103,16 +104,13 @@ const linestyleArr = [
         style={{ width: 180 }}
       />
     ),
-    value: "solid",
+    value: "solid"
   },
   {
     name: (
-      <img
-        src={require("./../../image/plot_dot.svg")}
-        style={{ width: 180 }}
-      />
+      <img src={require("./../../image/plot_dot.svg")} style={{ width: 180 }} />
     ),
-    value: "dotted",
+    value: "dotted"
   },
   {
     name: (
@@ -121,7 +119,7 @@ const linestyleArr = [
         style={{ width: 180 }}
       />
     ),
-    value: "dashed",
+    value: "dashed"
   },
   {
     name: (
@@ -130,15 +128,15 @@ const linestyleArr = [
         style={{ width: 180 }}
       />
     ),
-    value: "dashdot",
-  },
+    value: "dashdot"
+  }
 ];
 
 const blurObj = {
   gridsize: 200,
   alpha: 0.6,
   linewidth: 1,
-  bw_adjust: 1,
+  bw_adjust: 1
 };
 export default class DensityPlot extends Component {
   state = {
@@ -183,21 +181,21 @@ export default class DensityPlot extends Component {
     y_title: "",
     y_title_font: "Arial",
     y_title_size: 12,
-    y_title_color: "#000000",
+    y_title_color: "#000000"
   };
 
   componentDidMount() {
-    const { state } = this.props.location;
-    if (state && state.project_id) {
+    let project_id = getUrlParam("project_id");
+    if (project_id) {
       this.sampleFn("preview");
-      this.resultPreview(state.project_id);
+      this.resultPreview(project_id);
       this.setState({
-        project_id: state.project_id,
+        project_id: project_id
       });
     } else if (sessionStorage.getItem("DensityPlot")) {
       this.setState({
         loading: false,
-        ...JSON.parse(sessionStorage.getItem("DensityPlot")),
+        ...JSON.parse(sessionStorage.getItem("DensityPlot"))
       });
     } else {
       this.sampleFn("default");
@@ -209,7 +207,7 @@ export default class DensityPlot extends Component {
   }
 
   // 示例接口
-  sampleFn = (type) => {
+  sampleFn = type => {
     handleFetchGet(cloudApi.DensityPlot)
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -219,12 +217,12 @@ export default class DensityPlot extends Component {
             obj = {
               submitState: 0,
               downloadUrl: {
-                ...data.output_demo,
+                ...data.output_demo
               },
               columns: tableObj.columns,
               dataSource: tableObj.data,
               plot_data: data.input_demo.show_data,
-              plot_file_path: data.input_demo.path,
+              plot_file_path: data.input_demo.path
             };
             if (type === "default") {
               obj.plotImg =
@@ -244,7 +242,7 @@ export default class DensityPlot extends Component {
   };
 
   // 结果预览
-  resultPreview = (id) => {
+  resultPreview = id => {
     handleFetchGet(`${cloudApi.DensityPlot}/${id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -256,7 +254,7 @@ export default class DensityPlot extends Component {
               updateState: 2,
               submitState: 1,
               downloadUrl: {
-                ...data.plot_data,
+                ...data.plot_data
               },
               ...data.param_data,
               columns: dataObj.columns,
@@ -269,7 +267,7 @@ export default class DensityPlot extends Component {
                 data.data_file.show_data.length &&
                 data.data_file.show_data[0].length !== 1
                   ? true
-                  : false,
+                  : false
             },
             () => {
               sessionStorage.setItem("DensityPlot", JSON.stringify(this.state));
@@ -279,7 +277,7 @@ export default class DensityPlot extends Component {
           message.error(data.message);
         }
       })
-      .catch((err) => {
+      .catch(err => {
         message.error("获取失败！");
       });
   };
@@ -295,13 +293,13 @@ export default class DensityPlot extends Component {
     } else if (this.condition()) return;
     this.setState({
       loading: true,
-      submitState: 2,
+      submitState: 2
     });
     handleFetchPostJson(cloudApi.DensityPlot, {
       data_file: plot_file_path,
       plot_param: {
-        ...this.saveArg(),
-      },
+        ...this.saveArg()
+      }
     })
       .then(({ data }) => {
         let obj = {};
@@ -311,13 +309,13 @@ export default class DensityPlot extends Component {
             tab: 1,
             updateState: 2,
             downloadUrl: {
-              ...data.plot_data,
+              ...data.plot_data
             },
             project_id: data.project_id,
             plotImg:
               data.plot_data.png.preview + "?random=" + new Date().getTime(),
             submitStatus:
-              plot_data.length && plot_data[0].length !== 1 ? true : false,
+              plot_data.length && plot_data[0].length !== 1 ? true : false
           };
           message.success("绘图成功！");
         } else {
@@ -327,7 +325,7 @@ export default class DensityPlot extends Component {
           {
             ...obj,
             loading: false,
-            submitState: data.code === 2000 ? 1 : 0,
+            submitState: data.code === 2000 ? 1 : 0
           },
           () => {
             if (data.code === 2000) {
@@ -340,7 +338,7 @@ export default class DensityPlot extends Component {
         message.error("提交失败！");
         this.setState({
           submitState: 0,
-          loading: false,
+          loading: false
         });
       });
   };
@@ -353,23 +351,23 @@ export default class DensityPlot extends Component {
     this.setState({
       loading: true,
       updateState: 1,
-      updateTxt: "更新中..",
+      updateTxt: "更新中.."
     });
     handleFetchPut(cloudApi.DensityPlot, {
       project_id: project_id,
       plot_param: {
-        ...this.saveArg(),
-      },
+        ...this.saveArg()
+      }
     })
       .then(({ data }) => {
         if (data.code === 2000) {
           history.replace(location.pathname);
           this.setState({
             downloadUrl: {
-              ...data.plot_data,
+              ...data.plot_data
             },
             plotImg:
-              data.plot_data.png.preview + "?random=" + new Date().getTime(),
+              data.plot_data.png.preview + "?random=" + new Date().getTime()
           });
           message.success("更新成功！");
         } else {
@@ -379,7 +377,7 @@ export default class DensityPlot extends Component {
           {
             loading: false,
             updateState: 2,
-            updateTxt: "更新绘图",
+            updateTxt: "更新绘图"
           },
           () => {
             if (data.code === 2000) {
@@ -388,9 +386,9 @@ export default class DensityPlot extends Component {
           }
         );
       })
-      .catch((err) => {
+      .catch(err => {
         this.setState({
-          loading: false,
+          loading: false
         });
         message.error("更新失败！");
       });
@@ -414,16 +412,16 @@ export default class DensityPlot extends Component {
   };
 
   // 右侧图表数据、图表调整
-  tabFn = (index) => {
+  tabFn = index => {
     this.setState({
-      tab: index,
+      tab: index
     });
   };
 
   // 选择类
   selectChange = (value, name) => {
     this.setState({
-      [name]: name === "log_scale" ? logScaleObj[value] : value,
+      [name]: name === "log_scale" ? logScaleObj[value] : value
     });
   };
 
@@ -438,20 +436,20 @@ export default class DensityPlot extends Component {
       if (!bwJustRe.test(value)) return;
     }
     this.setState({
-      [name]: value,
+      [name]: value
     });
   };
 
   inputBlur = (value, type) => {
     if (!this.state[type]) {
       this.setState({
-        [type]: blurObj[type],
+        [type]: blurObj[type]
       });
     }
   };
 
   // 图表展开折叠
-  collapseChange = (key) => {
+  collapseChange = key => {
     if (key.includes("chartSet")) {
       this.setState({}, () => {
         this.bindColpickMethods("#chartSet-palette-color", "chartSet", "color");
@@ -498,15 +496,15 @@ export default class DensityPlot extends Component {
           return;
         }
         this.setState({
-          [name]: "#" + hex,
+          [name]: "#" + hex
         });
         $(el).colpickHide();
-      },
+      }
     });
   };
 
   // 下载
-  downloadButton = (type) => {
+  downloadButton = type => {
     let { downloadUrl } = this.state;
     if (!downloadUrl[type]) {
       message.warning("暂无数据！");
@@ -544,7 +542,7 @@ export default class DensityPlot extends Component {
       bw_adjust: Number(other.bw_adjust),
       title_fontsize: Number(other.title_fontsize),
       x_title_size: Number(other.x_title_size),
-      y_title_size: Number(other.y_title_size),
+      y_title_size: Number(other.y_title_size)
     };
   };
 
@@ -556,7 +554,7 @@ export default class DensityPlot extends Component {
         submitState: 0,
         dataSource: obj.data,
         columns: obj.columns,
-        plot_file_path: obj.file_save_path,
+        plot_file_path: obj.file_save_path
       });
     }
   };
@@ -606,7 +604,7 @@ export default class DensityPlot extends Component {
       y_title_size,
       y_title_color,
 
-      submitStatus,
+      submitStatus
     } = this.state;
     return (
       <div className="plot">
@@ -614,7 +612,7 @@ export default class DensityPlot extends Component {
           <div
             className="plot-content-item1"
             style={{
-              paddingBottom: 0,
+              paddingBottom: 0
             }}
           >
             {/* 绘图标题 */}
@@ -635,7 +633,7 @@ export default class DensityPlot extends Component {
                   position: "absolute",
                   width: "100%",
                   height: "100%",
-                  textAlign: "center",
+                  textAlign: "center"
                 }}
               >
                 <Spin
@@ -646,7 +644,7 @@ export default class DensityPlot extends Component {
                   <Zmage
                     src={plotImg}
                     style={{
-                      width: "75%",
+                      width: "75%"
                     }}
                     className="pcii-diagram-zmage"
                   />
@@ -656,10 +654,7 @@ export default class DensityPlot extends Component {
           </div>
           <div className="plot-content-item2">
             {/* 图表数据、图表调整头 */}
-            <ChartTitleComponent
-              tabFn={this.tabFn}
-              tab={tab}
-            />
+            <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
             <ReconstructionUploadComponent
               tab={tab}
               plot_file_path={plot_file_path}
@@ -675,7 +670,7 @@ export default class DensityPlot extends Component {
             <TableModal
               title="示例数据"
               modalStyle={{
-                marginBottom: 15,
+                marginBottom: 15
               }}
               img={densityImg}
               visible={tableVisible}
@@ -689,20 +684,14 @@ export default class DensityPlot extends Component {
               <Collapse
                 className="chart-adjust-collapse-style"
                 expandIcon={({ isActive }) => (
-                  <Icon
-                    type="caret-right"
-                    rotate={isActive ? 90 : 0}
-                  />
+                  <Icon type="caret-right" rotate={isActive ? 90 : 0} />
                 )}
-                onChange={(key) => this.collapseChange(key)}
+                onChange={key => this.collapseChange(key)}
               >
                 <Panel
                   key="chartSet"
                   header={
-                    <TooltipComponent
-                      content="图表设置"
-                      status={updateState}
-                    />
+                    <TooltipComponent content="图表设置" status={updateState} />
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                 >
@@ -710,21 +699,21 @@ export default class DensityPlot extends Component {
                     colorsArr={dispersedGradual}
                     value={palette}
                     labelName="图表颜色"
-                    selectChartChange={(value) =>
+                    selectChartChange={value =>
                       this.selectChange(value, "palette")
                     }
                     labelNameStyle={{
                       display: "inline-block",
                       width: 86,
-                      marginRight: 10,
+                      marginRight: 10
                     }}
                     selectBoxStyle={{
                       display: submitStatus ? "flex" : "none",
                       marginTop: 0,
-                      paddingLeft: 25,
+                      paddingLeft: 25
                     }}
                     selectStyle={{
-                      width: 210,
+                      width: 210
                     }}
                   />
 
@@ -734,16 +723,16 @@ export default class DensityPlot extends Component {
                     colorClass="chartSet-palette-color"
                     customColorStyle={{
                       display: submitStatus ? "none" : "flex",
-                      paddingLeft: 25,
+                      paddingLeft: 25
                     }}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 10,
+                      marginRight: 10
                     }}
                     customTemplatStyle={{
                       width: 210,
-                      background: "#fff",
+                      background: "#fff"
                     }}
                   />
 
@@ -753,40 +742,40 @@ export default class DensityPlot extends Component {
                     sliderMax={1}
                     labelName="透明度"
                     sliderValue={Number(alpha)}
-                    sliderChange={(value) =>
+                    sliderChange={value =>
                       this.selectChange(value, "alpha", "slider")
                     }
                     inputValue={alpha.toString()}
-                    inputBlur={(e) => {
+                    inputBlur={e => {
                       this.inputBlur(e.target.value, "alpha");
                     }}
-                    inputChange={(e) =>
+                    inputChange={e =>
                       this.inputChange(e.target.value, "alpha", "input")
                     }
                     radioStyle={{
-                      display: "none",
+                      display: "none"
                     }}
                     iconStyle={{
-                      display: "none",
+                      display: "none"
                     }}
                     nodeSizeStyle={{
                       marginTop: 25,
-                      paddingLeft: 25,
+                      paddingLeft: 25
                     }}
                     nodeSizeWrap={{
                       marginTop: -7,
-                      marginLeft: -10,
+                      marginLeft: -10
                     }}
                     labelNameStyle={{
                       marginRight: 7,
-                      marginTop: -6,
+                      marginTop: -6
                     }}
                     inputStyle={{ width: 62 }}
                     sliderStyle={{
-                      width: 230,
+                      width: 230
                     }}
                     inputWrapStyle={{
-                      width: 230,
+                      width: 230
                     }}
                   />
                   <MultiCheckedIconOtherComponent
@@ -797,21 +786,21 @@ export default class DensityPlot extends Component {
                       display: "block",
                       width: 86,
                       minWidth: 86,
-                      marginRight: 10,
+                      marginRight: 10
                     }}
                     iconStyle={{
-                      fontSize: 40,
+                      fontSize: 40
                     }}
                     iconContainerStyle={{
                       // marginBottom: 15,
-                      marginRight: 24,
+                      marginRight: 24
                     }}
                     multiCheckedIconStyle={{
                       display: submitStatus ? "flex" : "none",
                       paddingLeft: 25,
                       marginTop: 25,
                       marginBottom: 0,
-                      alignItems: "center",
+                      alignItems: "center"
                     }}
                     multiChange={(value, index) =>
                       this.selectChange(value, "multiple")
@@ -840,13 +829,13 @@ export default class DensityPlot extends Component {
                     checkedName="显示"
                     checked={shade}
                     labelNameStyle={{
-                      marginRight: 10,
+                      marginRight: 10
                     }}
                     singleBoxStyle={{
                       marginTop: 25,
-                      paddingLeft: 25,
+                      paddingLeft: 25
                     }}
-                    checkedChange={(e) =>
+                    checkedChange={e =>
                       this.selectChange(e.target.checked, "shade")
                     }
                   />
@@ -854,10 +843,7 @@ export default class DensityPlot extends Component {
                 <Panel
                   key="dataSet"
                   header={
-                    <TooltipComponent
-                      content="数据设置"
-                      status={updateState}
-                    />
+                    <TooltipComponent content="数据设置" status={updateState} />
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                 >
@@ -867,16 +853,14 @@ export default class DensityPlot extends Component {
                     radioArr={logScale}
                     radioStyle={{
                       paddingLeft: 25,
-                      marginBottom: 25,
+                      marginBottom: 25
                     }}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 10,
+                      marginRight: 10
                     }}
-                    radioChange={(value) =>
-                      this.selectChange(value, "log_scale")
-                    }
+                    radioChange={value => this.selectChange(value, "log_scale")}
                   />
                   <InputAddonComponent
                     inputValue={gridsize}
@@ -885,18 +869,16 @@ export default class DensityPlot extends Component {
                       display: "inline-block",
                       width: 86,
                       paddingLeft: 25,
-                      marginRight: 25,
+                      marginRight: 25
                     }}
                     inputStyle={{
-                      width: 210,
+                      width: 210
                     }}
                     inputAddonStyle={{
-                      marginTop: 25,
+                      marginTop: 25
                     }}
-                    onBlur={(e) => this.inputBlur(e.target.value, "gridsize")}
-                    onChange={(e) =>
-                      this.inputChange(e.target.value, "gridsize")
-                    }
+                    onBlur={e => this.inputBlur(e.target.value, "gridsize")}
+                    onChange={e => this.inputChange(e.target.value, "gridsize")}
                     placeholder="默认值为200，最小值为3"
                   />
                   <SingleCheckbox
@@ -904,13 +886,13 @@ export default class DensityPlot extends Component {
                     checkedName="显示"
                     checked={cumulative}
                     labelNameStyle={{
-                      marginRight: 10,
+                      marginRight: 10
                     }}
                     singleBoxStyle={{
                       marginTop: 25,
-                      paddingLeft: 25,
+                      paddingLeft: 25
                     }}
-                    checkedChange={(e) =>
+                    checkedChange={e =>
                       this.selectChange(e.target.checked, "cumulative")
                     }
                   />
@@ -918,10 +900,7 @@ export default class DensityPlot extends Component {
                 <Panel
                   key="lineSet"
                   header={
-                    <TooltipComponent
-                      content="线条设置"
-                      status={updateState}
-                    />
+                    <TooltipComponent content="线条设置" status={updateState} />
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                 >
@@ -932,15 +911,15 @@ export default class DensityPlot extends Component {
                     labelNameStyle={{
                       display: "inline-block",
                       width: 86,
-                      marginRight: 10,
+                      marginRight: 10
                     }}
                     selectStyle={{
-                      width: 210,
+                      width: 210
                     }}
                     selectBox={{
-                      paddingLeft: 25,
+                      paddingLeft: 25
                     }}
-                    selectChange={(value) =>
+                    selectChange={value =>
                       this.selectChange(value, "linestyle")
                     }
                   />
@@ -951,16 +930,16 @@ export default class DensityPlot extends Component {
                       display: "inline-block",
                       width: 86,
                       paddingLeft: 25,
-                      marginRight: 25,
+                      marginRight: 25
                     }}
                     inputStyle={{
-                      width: 210,
+                      width: 210
                     }}
                     inputAddonStyle={{
-                      marginTop: 25,
+                      marginTop: 25
                     }}
-                    onBlur={(e) => this.inputBlur(e.target.value, "linewidth")}
-                    onChange={(e) =>
+                    onBlur={e => this.inputBlur(e.target.value, "linewidth")}
+                    onChange={e =>
                       this.inputChange(e.target.value, "linewidth")
                     }
                     placeholder="默认值为1，区间为[1-3]"
@@ -972,16 +951,16 @@ export default class DensityPlot extends Component {
                       display: "inline-block",
                       width: 86,
                       paddingLeft: 25,
-                      marginRight: 25,
+                      marginRight: 25
                     }}
                     inputStyle={{
-                      width: 210,
+                      width: 210
                     }}
                     inputAddonStyle={{
-                      marginTop: 25,
+                      marginTop: 25
                     }}
-                    onBlur={(e) => this.inputBlur(e.target.value, "bw_adjust")}
-                    onChange={(e) =>
+                    onBlur={e => this.inputBlur(e.target.value, "bw_adjust")}
+                    onChange={e =>
                       this.inputChange(e.target.value, "bw_adjust")
                     }
                     placeholder="默认值为5，区间为[0.5-5]"
@@ -1006,7 +985,7 @@ export default class DensityPlot extends Component {
                     sizeValue={title_fontsize}
                     familyValue={title_font}
                     colorClass="themeSet-title-color"
-                    inputChange={(e) =>
+                    inputChange={e =>
                       this.selectChange(e.target.value, "title")
                     }
                     selectChange={(value, type) => {
@@ -1015,43 +994,40 @@ export default class DensityPlot extends Component {
                       this.selectChange(value, font, "themeSet");
                     }}
                     titleStyle={{
-                      paddingLeft: 10,
+                      paddingLeft: 10
                     }}
                     labelNameStyle={{
                       marginLeft: -5,
-                      marginRight: 10,
+                      marginRight: 10
                     }}
                     fontStyle={{
-                      paddingLeft: 10,
+                      paddingLeft: 10
                     }}
                     labelNameOtherStyle={{
                       display: "block",
                       width: 86,
                       marginRight: 10,
-                      marginLeft: -5,
+                      marginLeft: -5
                     }}
                     selectFontStyle={{
-                      width: 135,
+                      width: 135
                     }}
                     inputStyle={{
-                      width: 210,
+                      width: 210
                     }}
                     colorWrapStyle={{
-                      paddingLeft: 10,
+                      paddingLeft: 10
                     }}
                     colorTemplateStyle={{
                       width: 210,
-                      background: "#fff",
+                      background: "#fff"
                     }}
                   />
                 </Panel>
                 <Panel
                   key="xAxisSet"
                   header={
-                    <TooltipComponent
-                      content="X轴设置"
-                      status={updateState}
-                    />
+                    <TooltipComponent content="X轴设置" status={updateState} />
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                 >
@@ -1063,7 +1039,7 @@ export default class DensityPlot extends Component {
                     familyValue={x_title_font}
                     sizeArr={fontSizeStaticArr}
                     colorClass="xAxisSet-title-color"
-                    inputChange={(e) =>
+                    inputChange={e =>
                       this.selectChange(e.target.value, "x_title")
                     }
                     selectChange={(value, type) => {
@@ -1072,43 +1048,40 @@ export default class DensityPlot extends Component {
                       this.selectChange(value, font, "xAxisSet");
                     }}
                     titleStyle={{
-                      paddingLeft: 10,
+                      paddingLeft: 10
                     }}
                     labelNameStyle={{
                       marginLeft: -5,
-                      marginRight: 10,
+                      marginRight: 10
                     }}
                     fontStyle={{
-                      paddingLeft: 10,
+                      paddingLeft: 10
                     }}
                     labelNameOtherStyle={{
                       display: "block",
                       width: 86,
                       marginRight: 10,
-                      marginLeft: -5,
+                      marginLeft: -5
                     }}
                     selectFontStyle={{
-                      width: 135,
+                      width: 135
                     }}
                     inputStyle={{
-                      width: 210,
+                      width: 210
                     }}
                     colorWrapStyle={{
-                      paddingLeft: 10,
+                      paddingLeft: 10
                     }}
                     colorTemplateStyle={{
                       width: 210,
-                      background: "#fff",
+                      background: "#fff"
                     }}
                   />
                 </Panel>
                 <Panel
                   key="yAxisSet"
                   header={
-                    <TooltipComponent
-                      content="Y轴设置"
-                      status={updateState}
-                    />
+                    <TooltipComponent content="Y轴设置" status={updateState} />
                   }
                   disabled={storageFn("token") && updateState ? false : true}
                 >
@@ -1118,7 +1091,7 @@ export default class DensityPlot extends Component {
                     sizeValue={y_title_size}
                     familyValue={y_title_font}
                     colorClass="yAxisSet-title-color"
-                    inputChange={(e) =>
+                    inputChange={e =>
                       this.selectChange(e.target.value, "y_title")
                     }
                     selectChange={(value, type) => {
@@ -1129,33 +1102,33 @@ export default class DensityPlot extends Component {
                     familyArr={familyStaticArr}
                     sizeArr={fontSizeStaticArr}
                     titleStyle={{
-                      paddingLeft: 10,
+                      paddingLeft: 10
                     }}
                     labelNameStyle={{
                       marginLeft: -5,
-                      marginRight: 10,
+                      marginRight: 10
                     }}
                     fontStyle={{
-                      paddingLeft: 10,
+                      paddingLeft: 10
                     }}
                     labelNameOtherStyle={{
                       display: "block",
                       width: 86,
                       marginRight: 10,
-                      marginLeft: -5,
+                      marginLeft: -5
                     }}
                     selectFontStyle={{
-                      width: 135,
+                      width: 135
                     }}
                     inputStyle={{
-                      width: 210,
+                      width: 210
                     }}
                     colorWrapStyle={{
-                      paddingLeft: 10,
+                      paddingLeft: 10
                     }}
                     colorTemplateStyle={{
                       width: 210,
-                      background: "#fff",
+                      background: "#fff"
                     }}
                   />
                 </Panel>

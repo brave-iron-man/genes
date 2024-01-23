@@ -16,6 +16,7 @@ import {
   familyStaticArr,
   fontSizeStaticArr
 } from "../../utils/utils";
+import { getUrlParam } from "../../utils/commonMethod";
 import {
   NodeSizeInput,
   SelectComponent,
@@ -148,12 +149,12 @@ export default class PodViolin extends Component {
   };
 
   componentDidMount() {
-    const { state } = this.props.location;
-    if (state && state.project_id) {
+    let project_id = getUrlParam("project_id");
+    if (project_id) {
       this.sampleFn("preview");
-      this.resultPreview(state.project_id);
+      this.resultPreview(project_id);
       this.setState({
-        project_id: state.project_id
+        project_id: project_id
       });
     } else if (sessionStorage.getItem("PodViolin")) {
       this.setState({
@@ -170,7 +171,7 @@ export default class PodViolin extends Component {
   }
 
   // 示例接口
-  sampleFn = (type) => {
+  sampleFn = type => {
     handleFetchGet(cloudApi.PodsViolinPlot)
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -200,7 +201,7 @@ export default class PodViolin extends Component {
   };
 
   // 结果预览
-  resultPreview = (id) => {
+  resultPreview = id => {
     handleFetchGet(`${cloudApi.PodsViolinPlot}/${id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -358,7 +359,7 @@ export default class PodViolin extends Component {
   };
 
   // 右侧图表数据、图表调整
-  tabFn = (index) => {
+  tabFn = index => {
     this.setState({
       tab: index
     });
@@ -392,7 +393,7 @@ export default class PodViolin extends Component {
   };
 
   // 图表展开折叠
-  collapseChange = (key) => {
+  collapseChange = key => {
     if (key.includes("chartSet")) {
       this.setState({}, () => {
         this.bindColpickMethods(
@@ -451,7 +452,7 @@ export default class PodViolin extends Component {
   };
 
   // 下载
-  downloadButton = (type) => {
+  downloadButton = type => {
     let { downloadUrl } = this.state;
     if (!downloadUrl[type]) {
       message.warning("暂无数据！");
@@ -600,7 +601,7 @@ export default class PodViolin extends Component {
                 expandIcon={({ isActive }) => (
                   <Icon type="caret-right" rotate={isActive ? 90 : 0} />
                 )}
-                onChange={(key) => this.collapseChange(key)}
+                onChange={key => this.collapseChange(key)}
               >
                 <Panel
                   key="chartSet"
@@ -613,7 +614,7 @@ export default class PodViolin extends Component {
                     colorsArr={dispersedGradual}
                     value={palette}
                     labelName="图表颜色"
-                    selectChartChange={(value) =>
+                    selectChartChange={value =>
                       this.selectChange(value, "palette")
                     }
                     labelNameStyle={{
@@ -636,14 +637,14 @@ export default class PodViolin extends Component {
                     sliderMax={1}
                     labelName="颜色饱和度"
                     sliderValue={Number(saturation)}
-                    sliderChange={(value) =>
+                    sliderChange={value =>
                       this.selectChange(value, "saturation", "slider")
                     }
                     inputValue={saturation.toString()}
-                    inputBlur={(e) => {
+                    inputBlur={e => {
                       this.inputBlur(e.target.value, "saturation");
                     }}
-                    inputChange={(e) =>
+                    inputChange={e =>
                       this.inputChange(e.target.value, "saturation", "input")
                     }
                     radioStyle={{
@@ -688,7 +689,7 @@ export default class PodViolin extends Component {
                       marginTop: 25,
                       paddingLeft: 25
                     }}
-                    selectChange={(value) => this.selectChange(value, "style")}
+                    selectChange={value => this.selectChange(value, "style")}
                   />
                   <div
                     style={{
@@ -763,7 +764,7 @@ export default class PodViolin extends Component {
                       marginTop: 25,
                       paddingLeft: 25
                     }}
-                    selectChange={(value) => this.selectChange(value, "scale")}
+                    selectChange={value => this.selectChange(value, "scale")}
                   />
                   <NodeSizeInput
                     endMax={1}
@@ -771,14 +772,14 @@ export default class PodViolin extends Component {
                     sliderMax={1}
                     labelName="核密度带宽"
                     sliderValue={Number(bw)}
-                    sliderChange={(value) =>
+                    sliderChange={value =>
                       this.selectChange(value, "bw", "slider")
                     }
                     inputValue={bw.toString()}
-                    inputBlur={(e) => {
+                    inputBlur={e => {
                       this.inputBlur(e.target.value, "bw");
                     }}
-                    inputChange={(e) =>
+                    inputChange={e =>
                       this.inputChange(e.target.value, "bw", "input")
                     }
                     radioStyle={{
@@ -822,8 +823,8 @@ export default class PodViolin extends Component {
                     inputAddonStyle={{
                       marginTop: 25
                     }}
-                    onBlur={(e) => this.inputBlur(e.target.value, "gridsize")}
-                    onChange={(e) =>
+                    onBlur={e => this.inputBlur(e.target.value, "gridsize")}
+                    onChange={e =>
                       this.selectChange(e.target.value, "gridsize")
                     }
                     placeholder="默认值为20，最小值为2"
@@ -848,7 +849,7 @@ export default class PodViolin extends Component {
                     sizeValue={title_fontsize}
                     familyValue={title_font}
                     colorClass="themeSet-title-color"
-                    inputChange={(e) =>
+                    inputChange={e =>
                       this.selectChange(e.target.value, "title")
                     }
                     selectChange={(value, type) => {
@@ -902,7 +903,7 @@ export default class PodViolin extends Component {
                     familyValue={x_title_font}
                     sizeArr={fontSizeStaticArr}
                     colorClass="xAxisSet-title-color"
-                    inputChange={(e) =>
+                    inputChange={e =>
                       this.selectChange(e.target.value, "x_title")
                     }
                     selectChange={(value, type) => {
@@ -954,7 +955,7 @@ export default class PodViolin extends Component {
                     sizeValue={y_title_size}
                     familyValue={y_title_font}
                     colorClass="yAxisSet-title-color"
-                    inputChange={(e) =>
+                    inputChange={e =>
                       this.selectChange(e.target.value, "y_title")
                     }
                     selectChange={(value, type) => {

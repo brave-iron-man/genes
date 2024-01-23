@@ -661,10 +661,19 @@ const ChartImg = (props) => {
   useEffect(() => {
     setTimeout(() => {
       const ynode = d3.select(".yAxisGroup").node();
+      const rightNode = d3.select(".linearGroup").node();
       if (ynode) {
         const left = ynode.getBoundingClientRect().width;
+
         if (left > 0) {
           margin.left = left + 30;
+          setMargin({ ...margin });
+        }
+      }
+      if (rightNode) {
+        const right = rightNode.getBoundingClientRect().width;
+        if (right > 0) {
+          margin.right = right + 15;
           setMargin({ ...margin });
         }
       }

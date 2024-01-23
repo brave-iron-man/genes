@@ -2,21 +2,18 @@ import React, { Component } from "react";
 import { Collapse, Icon, message, Spin } from "antd";
 import Zmage from "react-zmage";
 import $ from "jquery";
-
 import {
   handleFetchGet,
   handleFetchPut,
   handleFetchPostJson
 } from "../../request/request";
 import cloudApi from "../../fetch/newCloudPlot";
-
 import { cloudPlotMsgSuccess, storageFn, columnsData } from "../../utils/utils";
 import {
   discreteColors_first,
   discreateColorIconSpecies
 } from "./../../utils/colorsSet";
 import { font_list_image, fontRange_list } from "../../utils/commonData";
-
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
 import ProjectSelectComponent from "../common/plotCommon/ProjectSelectComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
@@ -35,7 +32,7 @@ import {
   SelectIconColumnStyle
 } from "../common/analysisCommon/FormComponent";
 import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
-
+import { getUrlParam } from "../../utils/commonMethod";
 import { history } from "../../App";
 
 const hxlustColorArr = [...discreteColors_first, ...discreateColorIconSpecies];
@@ -181,13 +178,13 @@ export default class HclustBarplot extends Component {
   };
 
   componentDidMount() {
-    const { state } = this.props.location;
+    let project_id = getUrlParam("project_id");
     let storageState = sessionStorage.getItem("HclustBarplot");
-    if (state && state.project_id) {
+    if (project_id) {
       this.sampleFn("preview");
-      this.resultPreview(state.project_id);
+      this.resultPreview(project_id);
       this.setState({
-        project_id: state.project_id
+        project_id: project_id
       });
     } else if (storageState) {
       this.setState(
@@ -210,7 +207,7 @@ export default class HclustBarplot extends Component {
   }
 
   // 示例接口
-  sampleFn = (type) => {
+  sampleFn = type => {
     handleFetchGet(cloudApi.HclustBarplot)
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -238,7 +235,7 @@ export default class HclustBarplot extends Component {
           message.error(data.message);
         }
       })
-      .catch((err) => {
+      .catch(err => {
         message.error("获取数据失败！");
       });
   };
@@ -284,7 +281,7 @@ export default class HclustBarplot extends Component {
           }
         );
       })
-      .catch((err) => {
+      .catch(err => {
         message.error("提交失败！");
         this.setState({
           submitState: 0,
@@ -327,7 +324,7 @@ export default class HclustBarplot extends Component {
           }
         );
       })
-      .catch((err) => {
+      .catch(err => {
         this.setState({
           updateState: 2,
           loading: false,
@@ -338,7 +335,7 @@ export default class HclustBarplot extends Component {
   };
 
   // 结果预览
-  resultPreview = (id) => {
+  resultPreview = id => {
     handleFetchGet(`${cloudApi.HclustBarplot}/${id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -374,13 +371,13 @@ export default class HclustBarplot extends Component {
           message.error(data.message);
         }
       })
-      .catch((err) => {
+      .catch(err => {
         message.error("获取失败！");
       });
   };
 
   // 下载
-  downloadButton = (type) => {
+  downloadButton = type => {
     let { downloadUrl } = this.state;
 
     if (!downloadUrl[type] || !downloadUrl[type].down_url) {
@@ -420,7 +417,7 @@ export default class HclustBarplot extends Component {
   };
 
   // 右侧图表数据、图表调整
-  tabFn = (index) => {
+  tabFn = index => {
     this.setState({
       tab: index
     });
@@ -456,12 +453,12 @@ export default class HclustBarplot extends Component {
   };
 
   // 图表展开折叠
-  collapseChange = (key) => {
+  collapseChange = key => {
     this.setState({
       activeKey: key
     });
 
-    collapseChangeArr.forEach((item) => {
+    collapseChangeArr.forEach(item => {
       if (key.includes(item.type)) {
         this.setState({}, () => {
           this.bindColpickMethods(item.id, item.type, item.classColor);
@@ -503,7 +500,7 @@ export default class HclustBarplot extends Component {
       [name]: value
     });
   };
-  onChange = (e) => {
+  onChange = e => {
     this.setState({
       value: e.target.value
     });
@@ -555,7 +552,7 @@ export default class HclustBarplot extends Component {
 
     let obj = {};
     let keys = ["topn"];
-    keys.forEach((item) => {
+    keys.forEach(item => {
       obj[item] = Number(other[item]);
     });
 
@@ -706,7 +703,7 @@ export default class HclustBarplot extends Component {
                 expandIcon={({ isActive }) => (
                   <Icon type="caret-right" rotate={isActive ? 90 : 0} />
                 )}
-                onChange={(key) => this.collapseChange(key)}
+                onChange={key => this.collapseChange(key)}
                 activeKey={activeKey}
               >
                 <Panel
@@ -736,7 +733,7 @@ export default class HclustBarplot extends Component {
                     value={color_name2}
                     labelName="聚类树颜色"
                     colorsArr={hxlustColorArr}
-                    selectChartChange={(value) =>
+                    selectChartChange={value =>
                       this.selectChange(value, "color_name2")
                     }
                     selectBoxStyle={{
@@ -769,15 +766,13 @@ export default class HclustBarplot extends Component {
                       width: 86,
                       marginRight: 30
                     }}
-                    radioChange={(value) => this.selectChange(value, "method")}
+                    radioChange={value => this.selectChange(value, "method")}
                   />
                   <SelectComponent
                     labelName="聚类方式"
                     value={method1}
                     selectArr={method1Arr}
-                    selectChange={(value) =>
-                      this.selectChange(value, "method1")
-                    }
+                    selectChange={value => this.selectChange(value, "method1")}
                     selectStyle={{
                       marginLeft: 15,
                       width: 210
@@ -813,7 +808,7 @@ export default class HclustBarplot extends Component {
                       marginTop: 10,
                       marginBottom: 25
                     }}
-                    checkedChange={(e) =>
+                    checkedChange={e =>
                       this.selectChange(e.target.checked, "bar")
                     }
                   />
@@ -822,7 +817,7 @@ export default class HclustBarplot extends Component {
                       value={color_name1}
                       labelName="条形图颜色"
                       colorsArr={hxlustColorArr}
-                      selectChartChange={(value) =>
+                      selectChartChange={value =>
                         this.selectChange(value, "color_name1")
                       }
                       selectBoxStyle={{
@@ -857,8 +852,8 @@ export default class HclustBarplot extends Component {
                         width: 86
                       }}
                       placeholder="取值范围[5-50],默认值10"
-                      onChange={(e) => this.inputChange(e.target.value, "topn")}
-                      onBlur={(e) => this.blurChange(e.target.value, "topn")}
+                      onChange={e => this.inputChange(e.target.value, "topn")}
+                      onBlur={e => this.blurChange(e.target.value, "topn")}
                     />
                     <RadioWordwrap
                       value={taxa_italic}
@@ -878,7 +873,7 @@ export default class HclustBarplot extends Component {
                         width: 86,
                         marginRight: 35
                       }}
-                      radioChange={(value) =>
+                      radioChange={value =>
                         this.selectChange(value, "taxa_italic")
                       }
                     />
@@ -895,7 +890,7 @@ export default class HclustBarplot extends Component {
                       marginTop: 10,
                       marginBottom: 15
                     }}
-                    checkedChange={(e) =>
+                    checkedChange={e =>
                       this.selectChange(e.target.checked, "delUnanno")
                     }
                   />
@@ -943,7 +938,7 @@ export default class HclustBarplot extends Component {
                       display: "block",
                       width: 86
                     }}
-                    onChange={(e) =>
+                    onChange={e =>
                       this.inputChange(e.target.value, "main_title")
                     }
                   />
@@ -1028,7 +1023,7 @@ export default class HclustBarplot extends Component {
                       display: "block",
                       width: 95
                     }}
-                    onChange={(e) =>
+                    onChange={e =>
                       this.inputChange(e.target.value, "subtitle1")
                     }
                   />
@@ -1050,7 +1045,7 @@ export default class HclustBarplot extends Component {
                         display: "block",
                         width: 86
                       }}
-                      onChange={(e) =>
+                      onChange={e =>
                         this.inputChange(e.target.value, "subtitle2")
                       }
                     />
@@ -1317,7 +1312,7 @@ export default class HclustBarplot extends Component {
                       display: "block",
                       width: 86
                     }}
-                    onChange={(e) =>
+                    onChange={e =>
                       this.inputChange(e.target.value, "legend_title2")
                     }
                   />
@@ -1468,7 +1463,7 @@ export default class HclustBarplot extends Component {
                         display: "block",
                         width: 86
                       }}
-                      onChange={(e) =>
+                      onChange={e =>
                         this.inputChange(e.target.value, "legend_title")
                       }
                     />

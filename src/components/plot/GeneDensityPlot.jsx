@@ -2,17 +2,15 @@ import React, { Component } from "react";
 import { Collapse, Icon, message, Spin } from "antd";
 import Zmage from "react-zmage";
 import $ from "jquery";
-
 import {
   handleFetchGet,
   handleFetchPut,
   handleFetchPostJson
 } from "../../request/request";
 import cloudApi from "../../fetch/newCloudPlot";
-
 import { cloudPlotMsgSuccess, storageFn, columnsData } from "../../utils/utils";
 import { gradientColor_second } from "./../../utils/colorsSet";
-
+import { getUrlParam } from "../../utils/commonMethod";
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
 import ProjectSelectComponent from "../common/plotCommon/ProjectSelectComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
@@ -28,7 +26,6 @@ import {
   SelectIconColumnStyle
 } from "../common/analysisCommon/FormComponent";
 import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
-
 import { history } from "../../App";
 
 const { Panel } = Collapse;
@@ -122,13 +119,13 @@ export default class GeneDensityPlot extends Component {
   };
 
   componentDidMount() {
-    const { state } = this.props.location;
+    let project_id = getUrlParam("project_id");
     let storageState = sessionStorage.getItem("GeneDensityPlot");
-    if (state && state.project_id) {
+    if (project_id) {
       this.sampleFn("preview");
-      this.resultPreview(state.project_id);
+      this.resultPreview(project_id);
       this.setState({
-        project_id: state.project_id
+        project_id: project_id
       });
     } else if (storageState) {
       this.setState(
@@ -151,7 +148,7 @@ export default class GeneDensityPlot extends Component {
   }
 
   // 示例接口
-  sampleFn = (type) => {
+  sampleFn = type => {
     handleFetchGet(cloudApi.GeneDensityPlot)
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -179,7 +176,7 @@ export default class GeneDensityPlot extends Component {
           message.error(data.message);
         }
       })
-      .catch((err) => {
+      .catch(err => {
         message.error("获取数据失败！");
       });
   };
@@ -225,7 +222,7 @@ export default class GeneDensityPlot extends Component {
           }
         );
       })
-      .catch((err) => {
+      .catch(err => {
         message.error("提交失败！");
         this.setState({
           submitState: 0,
@@ -268,7 +265,7 @@ export default class GeneDensityPlot extends Component {
           }
         );
       })
-      .catch((err) => {
+      .catch(err => {
         this.setState({
           updateState: 2,
           loading: false,
@@ -279,7 +276,7 @@ export default class GeneDensityPlot extends Component {
   };
 
   // 结果预览
-  resultPreview = (id) => {
+  resultPreview = id => {
     handleFetchGet(`${cloudApi.GeneDensityPlot}/${id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -315,13 +312,13 @@ export default class GeneDensityPlot extends Component {
           message.error(data.message);
         }
       })
-      .catch((err) => {
+      .catch(err => {
         message.error("获取失败！");
       });
   };
 
   // 下载
-  downloadButton = (type) => {
+  downloadButton = type => {
     let { downloadUrl } = this.state;
 
     if (!downloadUrl[type] || !downloadUrl[type].down_url) {
@@ -361,7 +358,7 @@ export default class GeneDensityPlot extends Component {
   };
 
   // 右侧图表数据、图表调整
-  tabFn = (index) => {
+  tabFn = index => {
     this.setState({
       tab: index
     });
@@ -397,12 +394,12 @@ export default class GeneDensityPlot extends Component {
   };
 
   // 图表展开折叠
-  collapseChange = (key) => {
+  collapseChange = key => {
     this.setState({
       activeKey: key
     });
 
-    collapseChangeArr.forEach((item) => {
+    collapseChangeArr.forEach(item => {
       if (key.includes(item.type)) {
         this.setState({}, () => {
           this.bindColpickMethods(item.id, item.type, item.classColor);
@@ -456,7 +453,7 @@ export default class GeneDensityPlot extends Component {
       [name]: value
     });
   };
-  onChange = (e) => {
+  onChange = e => {
     this.setState({
       value: e.target.value
     });
@@ -541,7 +538,7 @@ export default class GeneDensityPlot extends Component {
       "legend_labels_fontsize",
       "legend_height"
     ];
-    keys.forEach((item) => {
+    keys.forEach(item => {
       obj[item] = Number(other[item]);
     });
 
@@ -667,7 +664,7 @@ export default class GeneDensityPlot extends Component {
                 expandIcon={({ isActive }) => (
                   <Icon type="caret-right" rotate={isActive ? 90 : 0} />
                 )}
-                onChange={(key) => this.collapseChange(key)}
+                onChange={key => this.collapseChange(key)}
                 activeKey={activeKey}
               >
                 <Panel
@@ -700,12 +697,10 @@ export default class GeneDensityPlot extends Component {
                       width: 86
                     }}
                     placeholder="取值范围[5000-10000000],默认值1000000"
-                    onChange={(e) =>
+                    onChange={e =>
                       this.inputChange(e.target.value, "window_size")
                     }
-                    onBlur={(e) =>
-                      this.blurChange(e.target.value, "window_size")
-                    }
+                    onBlur={e => this.blurChange(e.target.value, "window_size")}
                   />
                   <RadioWordwrap
                     value={count_by}
@@ -724,9 +719,7 @@ export default class GeneDensityPlot extends Component {
                       width: 86,
                       marginRight: 20
                     }}
-                    radioChange={(value) =>
-                      this.selectChange(value, "count_by")
-                    }
+                    radioChange={value => this.selectChange(value, "count_by")}
                   />
                   <div
                     style={{
@@ -743,7 +736,7 @@ export default class GeneDensityPlot extends Component {
                     value={color_theme}
                     labelName="热图颜色"
                     colorsArr={gradientColor_second}
-                    selectChartChange={(value) =>
+                    selectChartChange={value =>
                       this.selectChange(value, "color_theme")
                     }
                     selectBoxStyle={{
@@ -833,10 +826,8 @@ export default class GeneDensityPlot extends Component {
                       width: 86
                     }}
                     placeholder="取值范围[0-30],默认值5"
-                    onChange={(e) =>
-                      this.inputChange(e.target.value, "chr_gap")
-                    }
-                    onBlur={(e) => this.blurChange(e.target.value, "chr_gap")}
+                    onChange={e => this.inputChange(e.target.value, "chr_gap")}
+                    onBlur={e => this.blurChange(e.target.value, "chr_gap")}
                   />
                   <CustomColorComponent
                     colorBg={chr_color}
@@ -876,10 +867,10 @@ export default class GeneDensityPlot extends Component {
                       width: 86
                     }}
                     placeholder="取值范围[5-40],默认值15"
-                    onChange={(e) =>
+                    onChange={e =>
                       this.inputChange(e.target.value, "chr_fontsize")
                     }
-                    onBlur={(e) =>
+                    onBlur={e =>
                       this.blurChange(e.target.value, "chr_fontsize")
                     }
                   />
@@ -928,7 +919,7 @@ export default class GeneDensityPlot extends Component {
                       width: 86
                     }}
                     placeholder="请输入图表的主标题"
-                    onChange={(e) =>
+                    onChange={e =>
                       this.inputChange(e.target.value, "main_title")
                     }
                   />
@@ -950,10 +941,10 @@ export default class GeneDensityPlot extends Component {
                       width: 86
                     }}
                     placeholder="取值范围[5-40],默认值25"
-                    onChange={(e) =>
+                    onChange={e =>
                       this.inputChange(e.target.value, "main_title_fontsize")
                     }
-                    onBlur={(e) =>
+                    onBlur={e =>
                       this.blurChange(e.target.value, "main_title_fontsize")
                     }
                   />
@@ -988,9 +979,7 @@ export default class GeneDensityPlot extends Component {
                       width: 86
                     }}
                     placeholder="请输入X轴标题"
-                    onChange={(e) =>
-                      this.inputChange(e.target.value, "x_title")
-                    }
+                    onChange={e => this.inputChange(e.target.value, "x_title")}
                   />
                   <InputAddonComponent
                     labelName="标题字号"
@@ -1010,10 +999,10 @@ export default class GeneDensityPlot extends Component {
                       width: 86
                     }}
                     placeholder="取值范围[5-40],默认值20"
-                    onChange={(e) =>
+                    onChange={e =>
                       this.inputChange(e.target.value, "x_title_fontsize")
                     }
-                    onBlur={(e) =>
+                    onBlur={e =>
                       this.blurChange(e.target.value, "x_title_fontsize")
                     }
                   />
@@ -1035,10 +1024,10 @@ export default class GeneDensityPlot extends Component {
                       width: 86
                     }}
                     placeholder="取值范围[5-40],默认值15"
-                    onChange={(e) =>
+                    onChange={e =>
                       this.inputChange(e.target.value, "axis_label_fontsize")
                     }
-                    onBlur={(e) =>
+                    onBlur={e =>
                       this.blurChange(e.target.value, "axis_label_fontsize")
                     }
                   />
@@ -1073,10 +1062,10 @@ export default class GeneDensityPlot extends Component {
                       width: 86
                     }}
                     placeholder="取值范围[30-80],默认值50"
-                    onChange={(e) =>
+                    onChange={e =>
                       this.inputChange(e.target.value, "legend_height")
                     }
-                    onBlur={(e) =>
+                    onBlur={e =>
                       this.blurChange(e.target.value, "legend_height")
                     }
                   />
@@ -1109,7 +1098,7 @@ export default class GeneDensityPlot extends Component {
                       width: 86
                     }}
                     placeholder="请输入图例标题"
-                    onChange={(e) =>
+                    onChange={e =>
                       this.inputChange(e.target.value, "legend_title")
                     }
                   />
@@ -1131,10 +1120,10 @@ export default class GeneDensityPlot extends Component {
                       width: 86
                     }}
                     placeholder="取值范围[5-40],默认值15"
-                    onChange={(e) =>
+                    onChange={e =>
                       this.inputChange(e.target.value, "legend_title_fontsize")
                     }
-                    onBlur={(e) =>
+                    onBlur={e =>
                       this.blurChange(e.target.value, "legend_title_fontsize")
                     }
                   />
@@ -1187,10 +1176,10 @@ export default class GeneDensityPlot extends Component {
                       width: 86
                     }}
                     placeholder="取值范围[5-30],默认值13"
-                    onChange={(e) =>
+                    onChange={e =>
                       this.inputChange(e.target.value, "legend_labels_fontsize")
                     }
-                    onBlur={(e) =>
+                    onBlur={e =>
                       this.blurChange(e.target.value, "legend_labels_fontsize")
                     }
                   />

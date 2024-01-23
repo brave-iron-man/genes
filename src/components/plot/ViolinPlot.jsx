@@ -16,6 +16,7 @@ import {
   getOldMethod,
   getCategoryMethod
 } from "../../utils/tableMethods";
+import { getUrlParam } from "../../utils/commonMethod";
 import {
   coloArr,
   valueArr,
@@ -109,8 +110,8 @@ class ViolinPlot extends Component {
         }
       );
     } else {
-      if (this.props.location.state) {
-        let project_id = this.props.location.state.project_id;
+      let project_id = getUrlParam("project_id");
+      if (project_id) {
         this.previewData(project_id);
       } else {
         this.sampleFn();

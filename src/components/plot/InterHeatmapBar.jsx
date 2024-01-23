@@ -23,6 +23,7 @@ import {
   PanelList,
   PanelContainer
 } from "../common/plotCommon/AdjustmentContainer";
+import { getUrlParam } from "../../utils/commonMethod";
 import {
   TextStyleComponent,
   TagStyleComponent,
@@ -46,7 +47,7 @@ import cloudApi from "../../fetch/newCloudPlot";
 import "../../style/InteStripBarplot";
 import $ from "jquery";
 
-const dataStochasticMethod = (dataJson) => {
+const dataStochasticMethod = dataJson => {
   let dataArr = dataJson.matrix,
     yLabel = [],
     xLabel = [],
@@ -193,8 +194,8 @@ class InterHeatmapBar extends Component {
         }
       );
     } else {
-      if (this.props.location.state) {
-        let project_id = this.props.location.state.project_id;
+      let project_id = getUrlParam("project_id");
+      if (project_id) {
         this.previewData(project_id);
       } else {
         this.sampleFn();
@@ -202,7 +203,7 @@ class InterHeatmapBar extends Component {
     }
   }
 
-  previewData = (project_id) => {
+  previewData = project_id => {
     let { chartParam, themeParam, xaxisParam, yaxisParam, legendParam } =
       this.state;
     let param = {
@@ -213,7 +214,7 @@ class InterHeatmapBar extends Component {
       legendParam: legendParam
     };
 
-    handleFetchGet(`${cloudApi.InterHeatmapBar}/${project_id}`).then((res) => {
+    handleFetchGet(`${cloudApi.InterHeatmapBar}/${project_id}`).then(res => {
       if (res.data.code === 2000) {
         let { plot_data, param_data, input, map } = res.data;
         for (let key in param_data) {
@@ -263,7 +264,7 @@ class InterHeatmapBar extends Component {
     });
   };
 
-  resizeChange = (tip) => {
+  resizeChange = tip => {
     const resize_node = document.getElementById("plot-content-img-box");
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
@@ -305,7 +306,7 @@ class InterHeatmapBar extends Component {
             if (plot_data.group.length !== 0) {
               let group_arr = [],
                 new_group = [];
-              group.forEach((item) => {
+              group.forEach(item => {
                 group_arr.push(item.group);
               });
               new_group = [...new Set(group_arr)];
@@ -363,7 +364,7 @@ class InterHeatmapBar extends Component {
   }
 
   sampleFn = () => {
-    handleFetchGet(cloudApi.InterHeatmapBar).then((res) => {
+    handleFetchGet(cloudApi.InterHeatmapBar).then(res => {
       if (res.data.code === 2000) {
         const { input, map, plot_data } = res.data;
         const dataSource = dataReorganization(
@@ -393,7 +394,7 @@ class InterHeatmapBar extends Component {
     });
   };
 
-  tabFn = (index) => {
+  tabFn = index => {
     this.setState({
       tab: index
     });
@@ -484,7 +485,7 @@ class InterHeatmapBar extends Component {
     }
   };
 
-  updateMethod = (type) => {
+  updateMethod = type => {
     const { themeParam, xaxisParam, yaxisParam } = this.state;
     if (type == "themeParam") {
       d3.select(".main-title-text")
@@ -603,7 +604,7 @@ class InterHeatmapBar extends Component {
       legendParam
     );
     params.plot_param = plot_param;
-    handleFetchPut(cloudApi.InterHeatmapBar, params).then((res) => {
+    handleFetchPut(cloudApi.InterHeatmapBar, params).then(res => {
       if (res.data.code === 2000) {
         this.setState(
           {
@@ -650,32 +651,30 @@ class InterHeatmapBar extends Component {
     this.setState({
       submitState: 2
     });
-    handleFetchPostJson(cloudApi.InterHeatmapBar, this.paramsFn()).then(
-      (res) => {
-        if (res.data.code === 2000) {
-          const { plot_data, project_id } = res.data;
+    handleFetchPostJson(cloudApi.InterHeatmapBar, this.paramsFn()).then(res => {
+      if (res.data.code === 2000) {
+        const { plot_data, project_id } = res.data;
 
-          this.setState(
-            {
-              submitState: 1,
-              tab: 1,
-              chartOpen: true,
-              project_id: project_id,
-              plot_data: plot_data
-            },
-            () => {
-              this.saveArg();
-              this.resizeChange();
-            }
-          );
-        } else {
-          this.setState({
-            submitState: 0
-          });
-          message.error(res.data.message);
-        }
+        this.setState(
+          {
+            submitState: 1,
+            tab: 1,
+            chartOpen: true,
+            project_id: project_id,
+            plot_data: plot_data
+          },
+          () => {
+            this.saveArg();
+            this.resizeChange();
+          }
+        );
+      } else {
+        this.setState({
+          submitState: 0
+        });
+        message.error(res.data.message);
       }
-    );
+    });
   };
 
   saveArg = () => {
@@ -724,12 +723,12 @@ class InterHeatmapBar extends Component {
       dataStochasticMethod(plot_data);
     let yLines = yLabel,
       xLines = xLabel,
-      rectScaleMax = d3.max(importanceData, (d) => {
+      rectScaleMax = d3.max(importanceData, d => {
         return d.value;
       }),
       color_list = [],
       group_height = 15;
-    category_color.forEach((item) => {
+    category_color.forEach(item => {
       color_list.push(item.color);
     });
 
@@ -747,10 +746,10 @@ class InterHeatmapBar extends Component {
       .data(yLines)
       .enter()
       .append("text")
-      .attr("class", (d) => {
+      .attr("class", d => {
         return `y-${stripscript(d)}`;
       })
-      .text((d) => {
+      .text(d => {
         return d;
       })
       .attr("transform", (d, i) => {
@@ -769,10 +768,10 @@ class InterHeatmapBar extends Component {
       .data(xLines)
       .enter()
       .append("text")
-      .attr("class", (d) => {
+      .attr("class", d => {
         return `x-${stripscript(d)} x-tick-text-${stripscript(d)}`;
       })
-      .text((d) => {
+      .text(d => {
         return d;
       })
       .attr("transform", (d, i) => {
@@ -878,13 +877,13 @@ class InterHeatmapBar extends Component {
       .enter()
       .append("rect")
       .attr("class", "bars-detail-lines")
-      .attr("x", (d) => {
+      .attr("x", d => {
         return d.x + 1.5;
       })
-      .attr("y", (d) => {
+      .attr("y", d => {
         return d.y;
       })
-      .attr("height", (d) => {
+      .attr("height", d => {
         return d.h;
       })
       .style("fill", chartParam.bar_color)
@@ -912,24 +911,24 @@ class InterHeatmapBar extends Component {
       // .attr("width", 0)
       // .transition()
       // .duration(1500)
-      .attr("width", (d) => {
+      .attr("width", d => {
         return d.w;
       });
 
     //数据的三个重要的值
     const data_tip = [
-      d3.min(heatMapData, (d) => {
+      d3.min(heatMapData, d => {
         return d.value;
       }),
-      d3.median(heatMapData, (d) => {
+      d3.median(heatMapData, d => {
         return d.value;
       }),
-      d3.max(heatMapData, (d) => {
+      d3.max(heatMapData, d => {
         return d.value;
       })
     ];
     const data_tip_backup = [];
-    data_tip.map((item) => {
+    data_tip.map(item => {
       data_tip_backup.push(item.toFixed(1));
     });
     const colorScale = d3
@@ -947,18 +946,18 @@ class InterHeatmapBar extends Component {
       .data(heatMapData)
       .enter()
       .append("rect")
-      .attr("class", (d) => {
+      .attr("class", d => {
         return `xLines${Number.parseInt(
           xLines.indexOf(d.samples) * gridSize_W
         )} yLines${Number.parseInt(yLines.indexOf(d.species) * gridSize_H)}`;
       })
-      .attr("x", (d) => {
+      .attr("x", d => {
         return Number.parseInt(xLines.indexOf(d.samples) * gridSize_W);
       })
-      .attr("y", (d) => {
+      .attr("y", d => {
         return Number.parseInt(yLines.indexOf(d.species) * gridSize_H);
       })
-      .attr("id", (d) => {
+      .attr("id", d => {
         return d.value;
       })
       .attr("width", gridSize_W)
@@ -996,7 +995,7 @@ class InterHeatmapBar extends Component {
         d3.select(`.x-${stripscript(e.samples)}`).attr("fill", "black");
         d3.select(`.y-${stripscript(e.species)}`).attr("fill", "black");
       })
-      .style("fill", (d) => {
+      .style("fill", d => {
         return colorScale(d.value);
       })
       .style("stroke", "#fefefe")
@@ -1084,12 +1083,12 @@ class InterHeatmapBar extends Component {
     legend_container
       .append("g")
       .selectAll(".ledend_text")
-      .data(data_tip_backup, (d) => {
+      .data(data_tip_backup, d => {
         return d;
       })
       .enter()
       .append("text")
-      .text((d) => {
+      .text(d => {
         return d;
       })
       .attr("class", "legend_text")
@@ -1190,13 +1189,13 @@ class InterHeatmapBar extends Component {
       new_group_data.forEach((item, index) => {
         item.length = item.data.length;
         item.prev_all_length = [];
-        new_group_data.slice(0, index).forEach((data) => {
+        new_group_data.slice(0, index).forEach(data => {
           item.prev_all_length.push(data.length);
         });
         item.prev_all_max = item.prev_all_length.reduce((prev, next) => {
           return prev + next;
         }, 0);
-        category_color_group.forEach((item_color) => {
+        category_color_group.forEach(item_color => {
           if (item_color.name == item.group) {
             item.color = item_color.color;
           }
@@ -1215,15 +1214,15 @@ class InterHeatmapBar extends Component {
         .data(new_group_data)
         .enter()
         .append("rect")
-        .attr("x", (d) => {
+        .attr("x", d => {
           return gridSize_W * d.prev_all_max;
         })
         .attr("y", 0)
-        .attr("width", (d) => {
+        .attr("width", d => {
           return gridSize_W * d.length;
         })
         .attr("height", group_height)
-        .style("fill", (d) => {
+        .style("fill", d => {
           return d.color;
         });
 
@@ -1273,7 +1272,7 @@ class InterHeatmapBar extends Component {
         .enter()
         .append("text")
         .attr("class", "group-text-detail")
-        .text((d) => {
+        .text(d => {
           return d.name;
         })
         .attr("y", (d, i) => {
@@ -1287,7 +1286,7 @@ class InterHeatmapBar extends Component {
     }
   };
 
-  downloadButton = (value) => {
+  downloadButton = value => {
     const svg = document
       .querySelector("#d3-InterHeatmapBar")
       .querySelector("svg");
@@ -1297,7 +1296,7 @@ class InterHeatmapBar extends Component {
       prefix: "InterHeatmapBar",
       type: value,
       size: [svg.clientWidth, svg.clientHeight]
-    }).then((res) => {
+    }).then(res => {
       window.location.href = res.data.file_url;
     });
   };
@@ -1317,7 +1316,7 @@ class InterHeatmapBar extends Component {
     }
   };
 
-  clearFile = (value) => {
+  clearFile = value => {
     this.state[`plot_file_path${value > 0 && value + 1}`] = "";
     if (value > 0) {
       this.state.columns2 = [];
@@ -1326,7 +1325,7 @@ class InterHeatmapBar extends Component {
     this.forceUpdate();
   };
 
-  collapseChange = (value) => {
+  collapseChange = value => {
     this.setState(
       {
         activeKey: value
@@ -1349,7 +1348,7 @@ class InterHeatmapBar extends Component {
     });
   };
 
-  handleOk = (old_obj) => {
+  handleOk = old_obj => {
     const chartParam = this.state.chartParam;
     chartParam.color_name = old_obj.color_name;
     this.setState(
@@ -1377,7 +1376,7 @@ class InterHeatmapBar extends Component {
     });
   };
 
-  handleOk_group = (old_obj) => {
+  handleOk_group = old_obj => {
     const chartParam = this.state.chartParam;
     chartParam.group_color = old_obj.color_name;
     this.setState(
@@ -1534,7 +1533,7 @@ class InterHeatmapBar extends Component {
                           param: chartParam,
                           name: "isGroup",
                           element_name: "显示分组",
-                          formValueChange: (value) => {
+                          formValueChange: value => {
                             this.formValueChange(
                               value,
                               "isGroup",
@@ -1575,7 +1574,7 @@ class InterHeatmapBar extends Component {
                         param: chartParam,
                         name: "latin_italics",
                         element_name: "是否斜体",
-                        formValueChange: (value) => {
+                        formValueChange: value => {
                           this.formValueChange(
                             value,
                             "latin_italics",
@@ -1594,7 +1593,7 @@ class InterHeatmapBar extends Component {
                         param_name: "chartParam",
                         name: "width_coe",
                         element_name: "单元格宽度",
-                        formValueChange: (value) => {
+                        formValueChange: value => {
                           this.formValueChange(
                             value,
                             "width_coe",
@@ -1612,7 +1611,7 @@ class InterHeatmapBar extends Component {
                         param_name: "chartParam",
                         name: "height_coe",
                         element_name: "单元格高度",
-                        formValueChange: (value) => {
+                        formValueChange: value => {
                           this.formValueChange(
                             value,
                             "height_coe",

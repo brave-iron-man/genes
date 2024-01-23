@@ -25,6 +25,7 @@ import {
   ThemeSetRotateComponent,
   DiscreteGradientComponent
 } from "../common/plotCommon/PlotComponent";
+import { getUrlParam } from "../../utils/commonMethod";
 import {
   RadioWordwrap,
   SelectOwnComponent,
@@ -84,6 +85,7 @@ const fillModeArr = [
 ];
 
 const barSpaceArr = [0, 0.02, 0.05, 0.08, 0.1, 0.12, 0.15, 0.18, 0.2];
+const barWidthArr = [0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8];
 
 const errorRangeArr = [
   {
@@ -152,6 +154,7 @@ export default class ErrorBarplot extends Component {
 
     draw_params_alpha: 0.75,
     settings_bar_pad: 0.2,
+    draw_params_width: 0.8,
 
     barSwitch: true,
     draw_params_ls: "solid",
@@ -203,12 +206,12 @@ export default class ErrorBarplot extends Component {
   componentDidMount() {
     this.imgEleParent = document.querySelector(".pc-img-box-diagram");
     this.imgEle = document.querySelector(".pci-box-diagram-zmage");
-    const { state } = this.props.location;
-    if (state && state.project_id) {
+    let project_id = getUrlParam("project_id");
+    if (project_id) {
       this.sampleFn("preview");
-      this.resultPreview(state.project_id);
+      this.resultPreview(project_id);
       this.setState({
-        project_id: state.project_id
+        project_id: project_id
       });
     } else if (sessionStorage.getItem("errorBar")) {
       this.setState({
@@ -614,6 +617,7 @@ export default class ErrorBarplot extends Component {
       draw_params_errwidth,
       draw_params_capsize,
       draw_params_hue_order,
+      draw_params_width,
 
       ...other
     } = this.state;
@@ -628,6 +632,7 @@ export default class ErrorBarplot extends Component {
       chartColor,
       settings_group: true,
       draw_params_hue_order: arr,
+      draw_params_width: Number(draw_params_width),
       draw_params_alpha: Number(draw_params_alpha),
       draw_params_lw: Number(draw_params_lw),
       grid_params_lw: Number(grid_params_lw),
@@ -787,6 +792,7 @@ export default class ErrorBarplot extends Component {
       checkedAll,
       indeterminate,
       draw_params_hue_order,
+      draw_params_width,
 
       x_label_params_title,
       x_label_params_font,
@@ -976,6 +982,24 @@ export default class ErrorBarplot extends Component {
                     selectArr={barSpaceArr}
                     selectChange={value =>
                       this.selectChange(value, "settings_bar_pad")
+                    }
+                    labelNameStyle={{
+                      display: "block",
+                      width: 86,
+                      marginLeft: 25,
+                      marginRight: 6
+                    }}
+                    selectBoxStyle={{
+                      marginTop: 25
+                    }}
+                  />
+
+                  <SelectOwnComponent
+                    labelName="柱形宽度"
+                    selectValue={draw_params_width}
+                    selectArr={barWidthArr}
+                    selectChange={value =>
+                      this.selectChange(value, "draw_params_width")
                     }
                     labelNameStyle={{
                       display: "block",
