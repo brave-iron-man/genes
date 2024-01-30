@@ -562,11 +562,13 @@ class SwarmPlot extends Component {
           message.success("绘图成功");
           const download_obj = {};
           for (let key in res.data.plot_data) {
-            download_obj[key] = res.plot_data[key];
+            download_obj[key] = res.data.plot_data[key];
           }
+
           let group = res.data.info.hue.length > 0 ? true : false;
           let groupList = res.data.info.hue,
             dataList = res.data.info.values;
+
           let scatter_hue_order = [],
             plainOptions = [],
             checkedList = [],
