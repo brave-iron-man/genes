@@ -45,8 +45,8 @@ const jvenndownloadIcon =
             "Barbra Streisand",
             "Robert de Niro",
             "Dean Martin",
-            "Harrison Ford",
-          ],
+            "Harrison Ford"
+          ]
         },
         {
           name: "Singers",
@@ -56,9 +56,9 @@ const jvenndownloadIcon =
             "Dean Martin",
             "Ricky Martin",
             "Celine Dion",
-            "Marilyn Monroe",
-          ],
-        },
+            "Marilyn Monroe"
+          ]
+        }
       ],
       fnClickCallback: function () {
         var value = "";
@@ -97,7 +97,7 @@ const jvenndownloadIcon =
         "rgba(241, 90, 96, .5)",
         "rgba(250, 220, 91, .5)",
         "rgba(255, 117, 0, .5)",
-        "rgba(192, 152, 83, .5)",
+        "rgba(192, 152, 83, .5)"
       ],
       fontSize: "12px",
       color: "#666",
@@ -110,8 +110,8 @@ const jvenndownloadIcon =
         "rgba(241, 90, 96)",
         "rgba(250, 220, 91)",
         "rgba(255, 117, 0)",
-        "rgba(192, 152, 83)",
-      ],
+        "rgba(192, 152, 83)"
+      ]
     };
     var opts = $.extend(defaults, options),
       __canvasWidth = 500,
@@ -5006,7 +5006,7 @@ const jvenndownloadIcon =
         var img = document.createElement("img"),
           $expDiv = $("<div></div>");
         $expDiv.append(__context.getSerializedSvg(true));
-        // console.log($expDiv.html());
+
         $("[id^=" + cpref + "-resultC]").each(function () {
           if ($(this).css("display") !== "none") {
             if ($(this).html().indexOf("<span") === 0) {
@@ -5440,7 +5440,7 @@ const jvenndownloadIcon =
       }
       $t.css({
         width: "500px",
-        height: "" + (450 + extraheight) + "px",
+        height: "" + (450 + extraheight) + "px"
         // backgroud: "#fff"
       });
       $(
@@ -5775,20 +5775,20 @@ const jvenndownloadIcon =
         $(this).css({
           "font-size": opts.fontSize,
           color: opts.color,
-          "font-family": opts.fontFamily,
+          "font-family": opts.fontFamily
         });
       });
       $("*[id^=" + cpref + "-label]").each(function () {
         $(this).css({
           "font-family": opts.classFontFamily,
-          "font-size": opts.classFontSize,
+          "font-size": opts.classFontSize
         });
       });
 
       $(".title-label").css({
         "font-family": opts.titleFamily,
         "font-size": opts.titleSize,
-        color: opts.titleColor,
+        color: opts.titleColor
       });
       var type = getVennType();
       if (type[0] === "list") {
