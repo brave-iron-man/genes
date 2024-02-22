@@ -785,6 +785,13 @@ class GoEnrichment extends Component {
     let legendArray = [];
     point_data.sort((a, b) => a.number - b.number);
 
+    let uniquePoint_data = point_data.reduce((accumulator, current) => {
+      if (!accumulator.find((item) => item.number === current.number)) {
+        accumulator.push(current);
+      }
+      return accumulator;
+    }, []);
+
     const maxNumber = point_data[point_data.length - 1].number;
     const minNumber = point_data[0].number;
     const middleNumber = point_data[Math.floor(point_data.length / 2)].number;
@@ -1148,7 +1155,7 @@ class GoEnrichment extends Component {
 
       number_container
         .selectAll(".circle-legend-details")
-        .data(point_data)
+        .data(uniquePoint_data)
         .enter()
         .append("circle")
         .attr("cx", (d) => {
@@ -1177,7 +1184,7 @@ class GoEnrichment extends Component {
     } else {
       number_container
         .selectAll(".circle-legend-details")
-        .data(point_data)
+        .data(uniquePoint_data)
         .enter()
         .append("circle")
         .attr("cx", (d) => {
