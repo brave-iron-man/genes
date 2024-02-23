@@ -14,8 +14,8 @@
     "static/js/7.dcec877b.chunk.js": "/static/js/7.dcec877b.chunk.js",
     "static/css/8.b3845153.chunk.css": "/static/css/8.b3845153.chunk.css",
     "static/js/8.e9022bed.chunk.js": "/static/js/8.e9022bed.chunk.js",
-    "main.css": "/static/css/main.0958b4f1.chunk.css",
-    "main.js": "/static/js/main.0dc40961.chunk.js",
+    "main.css": "/static/css/main.2857e546.chunk.css",
+    "main.js": "/static/js/main.a6bb7297.chunk.js",
     "runtime-main.js": "/static/js/runtime-main.9bb34838.js",
     "static/css/11.7cd7888b.chunk.css": "/static/css/11.7cd7888b.chunk.css",
     "static/js/11.1e3d30a0.chunk.js": "/static/js/11.1e3d30a0.chunk.js",
@@ -285,7 +285,7 @@
     "static/js/202.19b2be41.chunk.js": "/static/js/202.19b2be41.chunk.js",
     "static/js/203.1d9d8939.chunk.js": "/static/js/203.1d9d8939.chunk.js",
     "index.html": "/index.html",
-    "precache-manifest.bf6db3d8cee3ac7d610cd4d6782bfa02.js": "/precache-manifest.bf6db3d8cee3ac7d610cd4d6782bfa02.js",
+    "precache-manifest.8739bd9b362facae08b0a8cac3880996.js": "/precache-manifest.8739bd9b362facae08b0a8cac3880996.js",
     "service-worker.js": "/service-worker.js",
     "static/css/0.1ac41aad.chunk.css.map": "/static/css/0.1ac41aad.chunk.css.map",
     "static/css/104.ea1ce98b.chunk.css.map": "/static/css/104.ea1ce98b.chunk.css.map",
@@ -366,7 +366,7 @@
     "static/css/83.24126e9d.chunk.css.map": "/static/css/83.24126e9d.chunk.css.map",
     "static/css/84.822f5475.chunk.css.map": "/static/css/84.822f5475.chunk.css.map",
     "static/css/85.822f5475.chunk.css.map": "/static/css/85.822f5475.chunk.css.map",
-    "static/css/main.0958b4f1.chunk.css.map": "/static/css/main.0958b4f1.chunk.css.map",
+    "static/css/main.2857e546.chunk.css.map": "/static/css/main.2857e546.chunk.css.map",
     "static/media/404.png": "/static/media/404.ad7094bf2e508334.png",
     "static/media/add_document.png": "/static/media/add_document.15c0bd8dbfb0ac52.png",
     "static/media/adorn.png": "/static/media/adorn.8a5b8348e6f5cf40.png",
@@ -426,7 +426,7 @@
     "static/media/histogram_vennComponent.png": "/static/media/histogram_vennComponent.ad6205250ef02744.png",
     "static/media/history-collection.png": "/static/media/history-collection.7be91134e4bc5417.png",
     "static/media/icon_bg.png": "/static/media/icon_bg.7fd8866b2064bc3f.png",
-    "static/media/iconfont.css": "/static/media/iconfont.e9c5c42b.ttf",
+    "static/media/iconfont.css": "/static/media/iconfont.fb49b23f.svg",
     "static/media/introduce-first.png": "/static/media/introduce-first.c381efd27c02192c.png",
     "static/media/introduce-fourth.png": "/static/media/introduce-fourth.c3076691bc58cb63.png",
     "static/media/introduce-second.png": "/static/media/introduce-second.32dda436ba3e76e4.png",
@@ -527,7 +527,7 @@
     "static/js/runtime-main.9bb34838.js",
     "static/css/11.7cd7888b.chunk.css",
     "static/js/11.1e3d30a0.chunk.js",
-    "static/css/main.0958b4f1.chunk.css",
-    "static/js/main.0dc40961.chunk.js"
+    "static/css/main.2857e546.chunk.css",
+    "static/js/main.a6bb7297.chunk.js"
   ]
 }
