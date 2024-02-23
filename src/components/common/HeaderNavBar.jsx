@@ -23,7 +23,7 @@ import "@style/headerNavBar.less";
 const quitRoute = ["/login", "/register"];
 const activeRoute = ["/login", "/retrievepassword"];
 
-const HeaderNavBar = memo(props => {
+const HeaderNavBar = memo((props) => {
   const { width = 1200 } = props;
   let [background, setBackgroud] = useState(props.background);
   let [menuVisible, setMenuVisible] = useState(
@@ -55,9 +55,13 @@ const HeaderNavBar = memo(props => {
     setBackgroud(scrollTop > 0 ? "white" : props.background);
   };
 
+  const goAi = () => {
+    window.open("https://www.genescloud.cn/openai", "_blank");
+  };
+
   // 签到回调
   const signinCallback = useCallback(
-    user_yunbei => {
+    (user_yunbei) => {
       setUserInfo({
         ...userInfo,
         user_yunbei
@@ -66,7 +70,7 @@ const HeaderNavBar = memo(props => {
     [userInfo]
   );
 
-  const getActiveClass = route => {
+  const getActiveClass = (route) => {
     let pathname = window.location.pathname;
     if (route === "/login" && activeRoute.indexOf(pathname) !== -1) {
       return "right-before-link--active";
@@ -122,7 +126,7 @@ const HeaderNavBar = memo(props => {
               menuVisible ? " " : " block-left-module--hidden"
             }`}
           >
-            {headerRouteList.map(item => (
+            {headerRouteList.map((item) => (
               <Link
                 to={item.route}
                 key={item.route}
@@ -135,6 +139,31 @@ const HeaderNavBar = memo(props => {
           </div>
         </div>
         <div className="bar-block-right">
+          <div onClick={goAi}>
+            {(location.pathname === "/home" ||
+              location.pathname === "/cloudClassroom") && (
+              <IconFontSymbol
+                icon="icon-blue_pai"
+                style={{
+                  fontSize: 50,
+                  marginRight: 20,
+                  marginTop: 3,
+                  cursor: "pointer"
+                }}
+              />
+            )}
+            {location.pathname === "/chart/ChartOverview" && (
+              <IconFontSymbol
+                icon="icon-white_pai"
+                style={{
+                  fontSize: 50,
+                  marginRight: 20,
+                  marginTop: 3,
+                  cursor: "pointer"
+                }}
+              />
+            )}
+          </div>
           {isToken ? (
             <div className="block-right-after">
               <div className="right-after-sign" onClick={setSignin}>
@@ -172,7 +201,7 @@ const HeaderNavBar = memo(props => {
             </div>
           ) : (
             <div className="block-right-before">
-              {loginRegisterList.map(item => (
+              {loginRegisterList.map((item) => (
                 <Link
                   to={item.route}
                   key={item.route}
