@@ -705,15 +705,23 @@ class KeggEnrichment extends Component {
       widthSecond,
       height,
       margin,
+      second_x_max,
+      middleRect,
+      checkedArr,
       Pathway,
       adjustPvalue,
       Pvalue,
-      second_x_max,
       number,
-      rich,
-      middleRect,
-      checkedArr
+      rich
+      // plot_data
     } = this.state;
+
+    // let adjustPvalue = plot_data.adjustPvalue;
+    // let Pvalue = plot_data.Pvalue;
+    // let rich = plot_data.rich;
+    // let number = plot_data.number;
+    // let Pathway = plot_data.Pathway;
+
     //基准大小为4
     const point_size = 8;
     const colors = heatMapColor[chartSetSecond.color_name];
@@ -795,12 +803,31 @@ class KeggEnrichment extends Component {
     let legendArray = [];
     point_data.sort((a, b) => a.number - b.number);
 
-    let uniquePoint_data = point_data.reduce((accumulator, current) => {
+    let uniquePoint = point_data.reduce((accumulator, current) => {
       if (!accumulator.find((item) => item.number === current.number)) {
         accumulator.push(current);
       }
       return accumulator;
     }, []);
+
+    // 提取最小值
+    const numberMinValue = uniquePoint[0];
+
+    // 提取中间值
+    const numberMiddleValue =
+      uniquePoint.length % 2 === 0
+        ? uniquePoint[uniquePoint.length / 2 - 1] // 如果是偶数索引，取中间的前一个元素
+        : uniquePoint[Math.floor(uniquePoint.length / 2)]; // 如果是奇数索引，取中间元素
+
+    // 提取最大值
+    const numberMaxValue = uniquePoint[uniquePoint.length - 1];
+
+    // 将最小值、中间值、最大值放入新数组
+    const uniquePoint_data = [
+      numberMinValue,
+      numberMiddleValue,
+      numberMaxValue
+    ];
 
     const maxNumber = point_data[point_data.length - 1].number;
     const minNumber = point_data[0].number;
@@ -817,9 +844,13 @@ class KeggEnrichment extends Component {
     let numberText = [];
     let numberTextArr = [];
 
-    let minVnumber = Math.min(...number);
+    number.sort((a, b) => a - b);
 
-    let sortedArr = number.slice().sort((a, b) => a - b);
+    let uniqueNumber = [...new Set(number)];
+
+    let minVnumber = Math.min(...uniqueNumber);
+
+    let sortedArr = uniqueNumber.slice().sort((a, b) => a - b);
     let middle = Math.floor(sortedArr.length / 2);
     let middleVnumber;
     if (sortedArr.length % 2 === 1) {
@@ -828,7 +859,7 @@ class KeggEnrichment extends Component {
       middleVnumber = (sortedArr[middle - 1] + sortedArr[middle]) / 2;
     }
 
-    let maxVnumber = Math.max(...number);
+    let maxVnumber = Math.max(...uniqueNumber);
 
     numberText.push(minVnumber, middleVnumber, maxVnumber);
     numberTextArr = numberText.map(function (num) {
