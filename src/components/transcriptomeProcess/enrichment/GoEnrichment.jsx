@@ -826,7 +826,7 @@ class GoEnrichment extends Component {
     let numberText = [];
     let numberTextArr = [];
 
-    number.sort((a, b) => a - b);
+    // number.sort((a, b) => a - b);
 
     let uniqueNumber = [...new Set(number)];
 
