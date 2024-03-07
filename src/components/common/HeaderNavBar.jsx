@@ -99,7 +99,7 @@ const HeaderNavBar = memo((props) => {
     if (quitRoute.indexOf(window.location.pathname) !== -1) {
       clearLocalStorage();
       setisToken(false);
-      setBackgroud("bluelinear");
+      // setBackgroud("bluelinear");
     }
     if (getLocalStorage("token") && !getLocalStorage("user_info")) {
       getUserInfo();

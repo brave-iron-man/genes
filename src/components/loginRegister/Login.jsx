@@ -11,6 +11,7 @@ import {
   handleFetchGet
 } from "../../request/request";
 import redirectUrl from "./../../request/axios";
+import HeaderNavBar from "@/components/common/HeaderNavBar";
 import {
   eRe,
   isElevenNum,
@@ -69,9 +70,9 @@ class Login extends Component {
     let btn = document.querySelector(".btn-slider-left"),
       box = document.querySelector(".box-slider-container"),
       bg = document.querySelector(".bg-slider");
-    btn.onmousedown = e => {
+    btn.onmousedown = (e) => {
       let downX = e.clientX;
-      document.onmousemove = e => {
+      document.onmousemove = (e) => {
         let moveX = e.clientX - downX,
           value = box.offsetWidth - btn.offsetWidth;
         if (moveX > -2) {
@@ -122,7 +123,7 @@ class Login extends Component {
     document.removeEventListener("keypress", this.loginEnterKey);
   }
 
-  loginEnterKey = e => {
+  loginEnterKey = (e) => {
     if (e.keyCode === 13) {
       this.loginFn();
     }
@@ -171,7 +172,7 @@ class Login extends Component {
   };
 
   // 登录账号不能为空字符串
-  userFn = e => {
+  userFn = (e) => {
     if (!eRe.test(e.target.value)) {
       this.setState({
         userVal: e.target.value,
@@ -189,7 +190,7 @@ class Login extends Component {
   };
 
   //密码输入空字符串
-  passwordFn = e => {
+  passwordFn = (e) => {
     if (!eRe.test(e.target.value)) {
       this.setState({
         password: e.target.value,
@@ -207,7 +208,7 @@ class Login extends Component {
   };
 
   // 手机
-  telFn = e => {
+  telFn = (e) => {
     if (isElevenNum.test(e.target.value) || !e.target.value.length) {
       this.setState({
         tel: e.target.value
@@ -216,14 +217,14 @@ class Login extends Component {
   };
 
   // 手机聚焦
-  telFocus = e => {
+  telFocus = (e) => {
     this.setState({
       tState: 0
     });
   };
 
   // 验证码
-  verifyFn = e => {
+  verifyFn = (e) => {
     this.setState({
       verify: e.target.value
     });
@@ -237,7 +238,7 @@ class Login extends Component {
   };
 
   // 选中
-  checkedFn = e => {
+  checkedFn = (e) => {
     this.setState({
       checked: e.target.checked
     });
@@ -259,7 +260,7 @@ class Login extends Component {
       username: this.state.userVal,
       password: this.state.password
     };
-    handleFetchPostJson(api.login, params).then(res => {
+    handleFetchPostJson(api.login, params).then((res) => {
       if (res.data.code === 400) {
         this.setState({
           pState: 1,
@@ -290,7 +291,7 @@ class Login extends Component {
     this.setState({
       lStart: true
     });
-    GETSERIALIZE(api.telunique, this.state.tel).then(res => {
+    GETSERIALIZE(api.telunique, this.state.tel).then((res) => {
       if (res.data.code === 2000) {
         if (res.data.tel_count !== 0) {
           this.getVerifyBtn();
@@ -320,7 +321,7 @@ class Login extends Component {
       telephone: this.state.tel,
       mess_code: this.state.verify
     };
-    handleFetchPostJson(api.mcodeLogin, params).then(res => {
+    handleFetchPostJson(api.mcodeLogin, params).then((res) => {
       if (res.data.code !== 2000) {
         this.setState({
           tState: 1,
@@ -459,7 +460,7 @@ class Login extends Component {
     }, 10);
   };
 
-  closeModal = type => {
+  closeModal = (type) => {
     localStorage.removeItem("wxError");
     localStorage.removeItem("wxLogin");
     if (type === "login") {
@@ -505,197 +506,211 @@ class Login extends Component {
     } = this.state;
     return (
       <div className="login">
-        <QrcodeModal visible={visible} closeModal={this.closeModal} />
-        <div className="login-wx-switch" onClick={this.qrcodeTab}>
-          <IconFontSymbol
-            icon={qrcode ? "icon-diannao" : "icon-code1"}
-            style={{
-              position: "absolute",
-              top: 0,
-              right: 0,
-              fontSize: 52
-            }}
+        {/* <HeaderNavBar
+          type="home"
+          width={1400}
+          menuVisible={false}
+          background="transparent"
+        /> */}
+        <div className="official-accounts">
+          <div className="attention">扫码关注基因云</div>
+          <img
+            style={{ width: 186, height: 186, marginLeft: 38 }}
+            src={require("../../image/派森诺基因云公众号.jpg")}
           />
+          <div className="provide">提供专业绘图知识</div>
+          <div className="line"></div>
         </div>
-        <div className={`login-wx-entry ${qrcode ? "" : " hide"}`}>
-          <div className="lw-entry-title">请使用微信扫描二维码登录</div>
-          <div className="lw-entry-area">
-            <div
-              id="lwe-area-qrcode"
-              className={`${qrcodeErr ? " hide" : ""}`}
-            ></div>
-            <div
-              className={`lwe-area-error ${qrcodeErr ? "" : " hide"}`}
-              onClick={this.qrcodeReload}
-            >
-              <img
-                src={require("./../../image/qrcode.png")}
-                className="lwea-error-img"
-              />
-              <div className="lwea-error-mask">
-                <span className="lweae-mask-fail">登录失败</span>
-                <div className="lweae-mask-btn">刷新一下</div>
-              </div>
-            </div>
-          </div>
-          <div className="lw-entry-recommend">
-            <div className="lwe-recommend-left"></div>
-            <div className="lwe-recommend-center">
-              <span className="lwer-center-snow">*</span>
-              使用Google Chrome浏览器，体验更佳
-            </div>
-            <div className="lwe-recommend-right"></div>
-          </div>
-        </div>
-        <div className={`login-wrap ${qrcode ? " hide" : ""}`}>
-          <div className="title title-margin">
-            <div
-              onClick={() => this.loginTab(0)}
-              className={`title-item1${!lState ? " active" : ""}`}
-            >
-              密码登录
-            </div>
-            <div
-              className={`title-item2${lState ? " active" : ""}`}
-              onClick={() => this.loginTab(1)}
-            >
-              短信登录
-            </div>
-          </div>
-          {/* 密码登录 */}
-          <div
-            className={`passwrod-box${
-              !lState ? " show" + (pState ? "" : " passwrod-margin") : " hide"
-            }`}
-          >
-            <div className={`login-error${pState ? " show" : " hide"}`}>
-              <img
-                src={require("../../image/caveat.png")}
-                alt=""
-                className="login-error-item1"
-              />
-              <span className="login-error-item2">{pVal}</span>
-            </div>
-            <Input
-              value={userVal}
-              placeholder="手机号/邮箱/用户名"
-              onFocus={this.userFocus}
-              onChange={this.userFn}
-              className="user"
+        <div>
+          <QrcodeModal visible={visible} closeModal={this.closeModal} />
+          <div className="login-wx-switch" onClick={this.qrcodeTab}>
+            <IconFontSymbol
+              icon={qrcode ? "icon-diannao" : "icon-code1"}
+              style={{
+                position: "absolute",
+                top: 0,
+                right: 0,
+                fontSize: 52
+              }}
             />
-            <Input.Password
-              password="true"
-              type="password"
-              value={password}
-              onFocus={this.passwordrFocus}
-              onChange={this.passwordFn}
-              className="password"
-              placeholder="密码"
-            />
-            <div className="check">
-              <Checkbox
-                onChange={this.checkedFn}
-                value={checked}
-                checked={checked}
-                className="check-item1"
-              >
-                <span>记住登录名</span>
-              </Checkbox>
-              <span onClick={this.goPassword} className="check-item2">
-                忘记密码？
-              </span>
-            </div>
           </div>
-          {/* 短信登录 */}
-          <div
-            className={`note-box${
-              lState ? " show" + (tState ? "" : " note-margin") : " hide"
-            }`}
-          >
-            <div className={`login-error${tState ? " show" : " hide"}`}>
-              <img
-                src={require("../../image/caveat.png")}
-                alt=""
-                className="login-error-item1"
-              />
-              <span className="login-error-item2">{tVal}</span>
-            </div>
-            <Input
-              value={tel}
-              placeholder="手机号"
-              onChange={this.telFn}
-              onFocus={this.telFocus}
-              className="tel"
-            />
-            <div className="l-tel-error error-font error-height"></div>
-            <div className="verify">
-              <Input
-                value={verify}
-                placeholder="验证码"
-                onChange={this.verifyFn}
-                onFocus={this.verifyFocus}
-                className="verify-in"
-              />
+          <div className={`login-wx-entry ${qrcode ? "" : " hide"}`}>
+            <div className="lw-entry-title">请使用微信扫描二维码登录</div>
+            <div className="lw-entry-area">
               <div
-                className="verify-btn linear-gradient-btn-hover"
-                onClick={this.teluniqueFn}
+                id="lwe-area-qrcode"
+                className={`${qrcodeErr ? " hide" : ""}`}
+              ></div>
+              <div
+                className={`lwe-area-error ${qrcodeErr ? "" : " hide"}`}
+                onClick={this.qrcodeReload}
               >
-                {loginState
-                  ? loginState === 1
-                    ? lCount + "秒后重新发送"
-                    : "重新发送"
-                  : "获取验证码"}
+                <img
+                  src={require("./../../image/qrcode.png")}
+                  className="lwea-error-img"
+                />
+                <div className="lwea-error-mask">
+                  <span className="lweae-mask-fail">登录失败</span>
+                  <div className="lweae-mask-btn">刷新一下</div>
+                </div>
               </div>
             </div>
-
-            <div className="box-slider-container">
-              <div className="btn-slider-left">
-                {flag ? (
-                  <span>
-                    <Icon
-                      type="check-circle"
-                      theme="filled"
-                      style={{ color: "#53a9ff", fontSize: "20px" }}
-                    />
-                  </span>
-                ) : (
-                  <span>
-                    <IconFontSymbol
-                      icon="icon-drag"
-                      style={{
-                        fontSize: 25
-                      }}
-                    />
-                  </span>
-                )}
+            <div className="lw-entry-recommend">
+              <div className="lwe-recommend-left"></div>
+              <div className="lwe-recommend-center">
+                <span className="lwer-center-snow">*</span>
+                使用Google Chrome浏览器，体验更佳
               </div>
-              {flag ? (
-                <p
-                  className="text-other"
-                  style={{ color: "#ffffff", userSelect: "none" }}
+              <div className="lwe-recommend-right"></div>
+            </div>
+          </div>
+          <div className={`login-wrap ${qrcode ? " hide" : ""}`}>
+            <div className="title title-margin">
+              <div
+                onClick={() => this.loginTab(0)}
+                className={`title-item1${!lState ? " active" : ""}`}
+              >
+                密码登录
+              </div>
+              <div
+                className={`title-item2${lState ? " active" : ""}`}
+                onClick={() => this.loginTab(1)}
+              >
+                短信登录
+              </div>
+            </div>
+            {/* 密码登录 */}
+            <div
+              className={`passwrod-box${
+                !lState ? " show" + (pState ? "" : " passwrod-margin") : " hide"
+              }`}
+            >
+              <div className={`login-error${pState ? " show" : " hide"}`}>
+                <img
+                  src={require("../../image/caveat.png")}
+                  alt=""
+                  className="login-error-item1"
+                />
+                <span className="login-error-item2">{pVal}</span>
+              </div>
+              <Input
+                value={userVal}
+                placeholder="手机号/邮箱/用户名"
+                onFocus={this.userFocus}
+                onChange={this.userFn}
+                className="user"
+              />
+              <Input.Password
+                password="true"
+                type="password"
+                value={password}
+                onFocus={this.passwordrFocus}
+                onChange={this.passwordFn}
+                className="password"
+                placeholder="密码"
+              />
+              <div className="check">
+                <Checkbox
+                  onChange={this.checkedFn}
+                  value={checked}
+                  checked={checked}
+                  className="check-item1"
                 >
-                  验证成功
-                </p>
-              ) : (
-                <p className="text-slider">请按住滑块，滑动到最右侧</p>
-              )}
+                  <span>记住登录名</span>
+                </Checkbox>
+                <span onClick={this.goPassword} className="check-item2">
+                  忘记密码？
+                </span>
+              </div>
+            </div>
+            {/* 短信登录 */}
+            <div
+              className={`note-box${
+                lState ? " show" + (tState ? "" : " note-margin") : " hide"
+              }`}
+            >
+              <div className={`login-error${tState ? " show" : " hide"}`}>
+                <img
+                  src={require("../../image/caveat.png")}
+                  alt=""
+                  className="login-error-item1"
+                />
+                <span className="login-error-item2">{tVal}</span>
+              </div>
+              <Input
+                value={tel}
+                placeholder="手机号"
+                onChange={this.telFn}
+                onFocus={this.telFocus}
+                className="tel"
+              />
+              <div className="l-tel-error error-font error-height"></div>
+              <div className="verify">
+                <Input
+                  value={verify}
+                  placeholder="验证码"
+                  onChange={this.verifyFn}
+                  onFocus={this.verifyFocus}
+                  className="verify-in"
+                />
+                <div className="verify-btn " onClick={this.teluniqueFn}>
+                  {loginState
+                    ? loginState === 1
+                      ? lCount + "秒后重新发送"
+                      : "重新发送"
+                    : "获取验证码"}
+                </div>
+              </div>
 
-              <div className="bg-slider"></div>
+              <div className="box-slider-container">
+                <div className="btn-slider-left">
+                  {flag ? (
+                    <span>
+                      <Icon
+                        type="check-circle"
+                        theme="filled"
+                        style={{ color: "#53a9ff", fontSize: "20px" }}
+                      />
+                    </span>
+                  ) : (
+                    <span>
+                      <IconFontSymbol
+                        icon="icon-drag"
+                        style={{
+                          fontSize: 25
+                        }}
+                      />
+                    </span>
+                  )}
+                </div>
+                {flag ? (
+                  <p
+                    className="text-other"
+                    style={{ color: "#ffffff", userSelect: "none" }}
+                  >
+                    验证成功
+                  </p>
+                ) : (
+                  <p className="text-slider">请按住滑块，滑动到最右侧</p>
+                )}
+
+                <div className="bg-slider"></div>
+              </div>
             </div>
-          </div>
-          <div
-            onClick={this.loginFn}
-            className="button linear-gradient-btn-hover"
-          >
-            登录
-          </div>
-          <div className="recommend">
-            <div className="recommend-left"></div>
-            <div className="recommend-center">
-              <span className="recommend-center-snow">*</span>
-              使用Google Chrome浏览器，体验更佳
+            <div
+              onClick={this.loginFn}
+              className="button linear-gradient-btn-hover"
+            >
+              登录
             </div>
-            <div className="recommend-right"></div>
+            <div className="recommend">
+              <div className="recommend-left"></div>
+              <div className="recommend-center">
+                <span className="recommend-center-snow">*</span>
+                使用Google Chrome浏览器，体验更佳
+              </div>
+              <div className="recommend-right"></div>
+            </div>
           </div>
         </div>
       </div>
