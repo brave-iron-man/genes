@@ -141,7 +141,10 @@ const HeaderNavBar = memo((props) => {
         <div className="bar-block-right">
           <div onClick={goAi}>
             {(location.pathname === "/home" ||
-              location.pathname === "/cloudClassroom") && (
+              location.pathname === "/cloudClassroom" ||
+              location.pathname === "/login" ||
+              location.pathname === "/register" ||
+              location.pathname === "/retrievepassword") && (
               <IconFontSymbol
                 icon="icon-blue_pai"
                 style={{
@@ -152,9 +155,7 @@ const HeaderNavBar = memo((props) => {
                 }}
               />
             )}
-            {(location.pathname === "/chart/ChartOverview" ||
-              location.pathname === "/login" ||
-              location.pathname === "/register") && (
+            {location.pathname === "/chart/ChartOverview" && (
               <IconFontSymbol
                 icon="icon-white_pai"
                 style={{

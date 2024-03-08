@@ -533,6 +533,9 @@ class Login extends Component {
                 fontSize: 52
               }}
             />
+            <div className="triangle">
+              <div className="b"></div>
+            </div>
           </div>
           <div className={`login-wx-entry ${qrcode ? "" : " hide"}`}>
             <div className="lw-entry-title">请使用微信扫描二维码登录</div>

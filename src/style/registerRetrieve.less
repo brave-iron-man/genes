@@ -13,12 +13,13 @@
     height: 526px;
     border-radius: 4px;
     background: #fff;
-    box-shadow: 4px 4px 20px rgba(29, 106, 242, 0.8);
+    // box-shadow: 4px 4px 20px rgba(29, 106, 242, 0.8);
   }
 
   .form-wrap--invite {
     height: 586px;
   }
+
   .register {
     position: absolute;
     width: 100%;
@@ -33,6 +34,7 @@
     transform: translateX(-50%);
     padding: 0 40px;
   }
+
   .title {
     padding-top: 32px;
     // padding-top: 40px;
@@ -55,9 +57,11 @@
     height: 40px;
     margin-bottom: 20px;
   }
+
   .email-box {
     display: none;
   }
+
   .tel,
   .username,
   .password,
@@ -68,6 +72,7 @@
     font-size: 14px;
     border-color: #d7d8da;
   }
+
   .tel,
   .username,
   .password,
@@ -78,16 +83,19 @@
   }
 
   .verify-box {
+    width: 340px;
     position: relative;
   }
+
   .verify-flex {
     display: flex;
     justify-content: space-between;
     height: 40px;
     margin-bottom: 20px;
   }
+
   .verify {
-    width: 170px;
+    width: 340px;
     height: 100%;
     font-size: 14px;
     padding: 0 10px;
@@ -95,15 +103,18 @@
     border-color: #d7d8da;
     border-radius: 4px;
   }
+
   .verify-btn {
     display: flex;
     justify-content: center;
     align-items: center;
     width: 125px;
     font-size: 14px;
-    color: #fff;
+    color: #1D6AF2;
     cursor: pointer;
-    border-radius: 4px;
+    position: absolute;
+    right: -10px;
+    top: 10px;
   }
 
   .tel:focus,
@@ -115,65 +126,81 @@
     border-color: #53a9ff;
     box-shadow: none;
   }
+
   .ant-form-item {
     margin-bottom: 0;
   }
+
   .protocol-box {
     position: relative;
     height: 39px;
+
     span {
       color: #1d6af2;
     }
+
     .r-error {
       top: -7px !important;
     }
   }
+
   .protocol {
     font-size: 12px;
     font-family: "PingFang";
   }
+
   .protocol-item1,
   .protocol-item2 {
     color: #fff;
     cursor: pointer;
   }
+
   .register-btn {
     position: relative;
     font-size: 18px;
     font-family: "PingFang";
     color: #fff;
+
     .register-btn-item {
       height: 48px;
       line-height: 48px;
       text-align: center;
       cursor: pointer;
     }
+
     .r-error {
       top: 2px !important;
     }
+
     .r-error-txt {
       top: 3px !important;
     }
+
     .empty {
       line-height: 1;
     }
+
     .empty-item1,
     .empty-item2 {
       vertical-align: 2px !important;
     }
   }
+
   .r-error-empty {
     right: -242px;
     width: 200px;
   }
+
   .r-error-nonempty {
     right: -352px;
     width: 310px;
   }
+
   .r-error {
     position: absolute;
     position: absolute;
     top: 0;
+
     .r-error-row {
       position: absolute;
       top: 14px;
@@ -181,6 +208,7 @@
       z-index: 9;
       color: #fff;
     }
+
     .r-error-txt {
       position: absolute;
       left: 8px;
@@ -190,24 +218,30 @@
       border-radius: 4px;
       box-shadow: 2px 3px 10px rgba(29, 106, 242, 0.8);
       background: #fff;
+
       div {
         padding-bottom: 11px;
       }
     }
+
     .title-icon {
       font-size: 14px;
     }
+
     .error-icon {
       color: #ff5c50;
     }
+
     .success-icon {
       color: #18d181;
     }
+
     span {
       font-size: 12px;
       margin-left: 5px;
       color: #666;
     }
+
     .dot {
       position: relative;
       top: -2px;
@@ -218,14 +252,17 @@
       border-radius: 50%;
     }
   }
+
   input::-webkit-input-placeholder {
     font-size: 14px;
     color: #666;
   }
+
   input:-moz-placeholder {
     font-size: 14px;
     color: #666;
   }
+
   input:-ms-input-placeholder {
     font-size: 14px;
     color: #666;
@@ -243,36 +280,45 @@
   overflow: auto;
   padding: 20px;
   line-height: 25px;
+
   .checkbox-container {
     position: relative;
     top: 30px;
     padding-bottom: 20px;
+
     .ant-checkbox-wrapper {
       color: #1d6af2 !important;
     }
   }
+
   .top-content {
     font-weight: 600;
     font-size: 13px;
   }
+
   .sub-title {
     text-indent: 2em;
     margin-top: 30px;
     font-size: 15px;
   }
+
   .content-aontainer-modal {
     .details-content {
       margin-top: 20px;
+
       .details-title {
         font-weight: 600;
         font-size: 20px;
       }
+
       .contents {
         font-size: 16px;
         margin-top: 15px;
+
         .text-indent {
           text-indent: 2em;
         }
+
         .list {
           text-indent: 2em;
           margin-top: 10px;

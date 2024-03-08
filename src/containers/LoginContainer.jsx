@@ -11,7 +11,6 @@ class LoginContainer extends Component {
     return (
       <div className="login-container">
         <HeaderNavBar
-          type="home"
           background="transparent"
           menuVisible={false}
           width="80%"
@@ -25,7 +24,6 @@ class LoginContainer extends Component {
             <Login props={this.props} />
           </div>
         </div>
-        {/* <div className="login-bottom"></div> */}
       </div>
     );
   }
