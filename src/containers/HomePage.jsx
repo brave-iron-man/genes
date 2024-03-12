@@ -109,6 +109,20 @@ class HomePage extends Component {
         "http://www.personalbio.cn/AboutUs_NewsCenterDetail.aspx?id=996",
         "_blank"
       );
+    } else if (
+      value == "http://www.personalbio.cn/AboutUs_NewsCenterDetail.aspx?id=991"
+    ) {
+      window.open(
+        "http://www.personalbio.cn/AboutUs_NewsCenterDetail.aspx?id=991",
+        "_blank"
+      );
+    } else if (
+      value == "http://www.personalbio.cn/AboutUs_NewsCenterDetail.aspx?id=995"
+    ) {
+      window.open(
+        "http://www.personalbio.cn/AboutUs_NewsCenterDetail.aspx?id=995",
+        "_blank"
+      );
     } else {
       history.push({
         pathname: value

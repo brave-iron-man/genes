@@ -14,9 +14,9 @@
     "static/js/7.dcec877b.chunk.js": "/static/js/7.dcec877b.chunk.js",
     "static/css/8.b3845153.chunk.css": "/static/css/8.b3845153.chunk.css",
     "static/js/8.e9022bed.chunk.js": "/static/js/8.e9022bed.chunk.js",
-    "main.css": "/static/css/main.26b7f2d1.chunk.css",
-    "main.js": "/static/js/main.7a8254d9.chunk.js",
-    "runtime-main.js": "/static/js/runtime-main.42b78686.js",
+    "main.css": "/static/css/main.011c9367.chunk.css",
+    "main.js": "/static/js/main.150331a8.chunk.js",
+    "runtime-main.js": "/static/js/runtime-main.e0fd74bf.js",
     "static/css/11.7cd7888b.chunk.css": "/static/css/11.7cd7888b.chunk.css",
     "static/js/11.1e3d30a0.chunk.js": "/static/js/11.1e3d30a0.chunk.js",
     "static/js/12.273be5d4.chunk.js": "/static/js/12.273be5d4.chunk.js",
@@ -129,7 +129,7 @@
     "static/js/71.1dd3da01.chunk.js": "/static/js/71.1dd3da01.chunk.js",
     "static/js/72.3c333b47.chunk.js": "/static/js/72.3c333b47.chunk.js",
     "static/js/73.0f758d9c.chunk.js": "/static/js/73.0f758d9c.chunk.js",
-    "static/js/74.aa98c0fd.chunk.js": "/static/js/74.aa98c0fd.chunk.js",
+    "static/js/74.f1829eb1.chunk.js": "/static/js/74.f1829eb1.chunk.js",
     "static/js/75.a2f8516b.chunk.js": "/static/js/75.a2f8516b.chunk.js",
     "static/js/76.12be1afb.chunk.js": "/static/js/76.12be1afb.chunk.js",
     "static/js/77.1c5692c5.chunk.js": "/static/js/77.1c5692c5.chunk.js",
@@ -285,7 +285,7 @@
     "static/js/202.19b2be41.chunk.js": "/static/js/202.19b2be41.chunk.js",
     "static/js/203.1d9d8939.chunk.js": "/static/js/203.1d9d8939.chunk.js",
     "index.html": "/index.html",
-    "precache-manifest.0444101e97bfd0a14b125ebd1fccd1c1.js": "/precache-manifest.0444101e97bfd0a14b125ebd1fccd1c1.js",
+    "precache-manifest.a9046a5682b9d593bef98d80d5193109.js": "/precache-manifest.a9046a5682b9d593bef98d80d5193109.js",
     "service-worker.js": "/service-worker.js",
     "static/css/0.1ac41aad.chunk.css.map": "/static/css/0.1ac41aad.chunk.css.map",
     "static/css/104.ea1ce98b.chunk.css.map": "/static/css/104.ea1ce98b.chunk.css.map",
@@ -366,7 +366,7 @@
     "static/css/83.24126e9d.chunk.css.map": "/static/css/83.24126e9d.chunk.css.map",
     "static/css/84.822f5475.chunk.css.map": "/static/css/84.822f5475.chunk.css.map",
     "static/css/85.822f5475.chunk.css.map": "/static/css/85.822f5475.chunk.css.map",
-    "static/css/main.26b7f2d1.chunk.css.map": "/static/css/main.26b7f2d1.chunk.css.map",
+    "static/css/main.011c9367.chunk.css.map": "/static/css/main.011c9367.chunk.css.map",
     "static/media/404.png": "/static/media/404.ad7094bf2e508334.png",
     "static/media/add_document.png": "/static/media/add_document.15c0bd8dbfb0ac52.png",
     "static/media/adorn.png": "/static/media/adorn.8a5b8348e6f5cf40.png",
@@ -426,7 +426,7 @@
     "static/media/histogram_vennComponent.png": "/static/media/histogram_vennComponent.ad6205250ef02744.png",
     "static/media/history-collection.png": "/static/media/history-collection.7be91134e4bc5417.png",
     "static/media/icon_bg.png": "/static/media/icon_bg.7fd8866b2064bc3f.png",
-    "static/media/iconfont.css": "/static/media/iconfont.fb49b23f.svg",
+    "static/media/iconfont.css": "/static/media/iconfont.d19756d8.ttf",
     "static/media/introduce-first.png": "/static/media/introduce-first.c381efd27c02192c.png",
     "static/media/introduce-fourth.png": "/static/media/introduce-fourth.c3076691bc58cb63.png",
     "static/media/introduce-second.png": "/static/media/introduce-second.32dda436ba3e76e4.png",
@@ -524,10 +524,10 @@
     "static/media/派森诺基因云公众号.jpg": "/static/media/派森诺基因云公众号.2724b21eac72630a.jpg"
   },
   "entrypoints": [
-    "static/js/runtime-main.42b78686.js",
+    "static/js/runtime-main.e0fd74bf.js",
     "static/css/11.7cd7888b.chunk.css",
     "static/js/11.1e3d30a0.chunk.js",
-    "static/css/main.26b7f2d1.chunk.css",
-    "static/js/main.7a8254d9.chunk.js"
+    "static/css/main.011c9367.chunk.css",
+    "static/js/main.150331a8.chunk.js"
   ]
 }
