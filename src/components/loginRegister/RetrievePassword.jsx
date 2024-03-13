@@ -45,7 +45,7 @@ export default class RetrievePassword extends Component {
     clearInterval(this.state.vTimer);
   }
   //手机号聚焦
-  telFocus = e => {
+  telFocus = (e) => {
     if (telRe.test(e.target.value)) {
       this.setState({
         tState: 0
@@ -63,7 +63,7 @@ export default class RetrievePassword extends Component {
     }
   };
   // 手机号失焦
-  telBlur = e => {
+  telBlur = (e) => {
     this.setState({
       tState: 0,
       tBlur:
@@ -73,7 +73,7 @@ export default class RetrievePassword extends Component {
     });
   };
   // 判断手机的正确性
-  telFn = e => {
+  telFn = (e) => {
     if (isElevenNum.test(e.target.value)) {
       if (telRe.test(e.target.value)) {
         this.setState({
@@ -133,7 +133,7 @@ export default class RetrievePassword extends Component {
     });
 
     handleFetchGet(api.telunique + this.state.tel)
-      .then(res => {
+      .then((res) => {
         if (res.data.tel_count == 0) {
           this.setState({
             tState: 3,
@@ -143,7 +143,7 @@ export default class RetrievePassword extends Component {
           this.verifyBtn();
         }
       })
-      .catch(err => {
+      .catch((err) => {
         this.setState({
           fStart: false
         });
@@ -156,7 +156,7 @@ export default class RetrievePassword extends Component {
   };
 
   // 验证码聚焦
-  verifyFocus = e => {
+  verifyFocus = (e) => {
     if (verifyRe.test(e.target.value)) {
       this.setState({
         vState: 0
@@ -174,7 +174,7 @@ export default class RetrievePassword extends Component {
     }
   };
   // 验证码失焦
-  verifyBlur = e => {
+  verifyBlur = (e) => {
     this.setState({
       vState: 0,
       vBlur:
@@ -184,7 +184,7 @@ export default class RetrievePassword extends Component {
     });
   };
   // 验证码
-  verifyFn = e => {
+  verifyFn = (e) => {
     if (isSixVerify.test(e.target.value)) {
       if (verifyRe.test(e.target.value)) {
         this.setState({
@@ -208,7 +208,7 @@ export default class RetrievePassword extends Component {
   };
 
   // 密码聚焦
-  passwordFocus = e => {
+  passwordFocus = (e) => {
     if (
       passwordLenRe.test(e.target.value) &&
       !excludeOther.test(e.target.value)
@@ -229,7 +229,7 @@ export default class RetrievePassword extends Component {
     }
   };
   // 密码失焦
-  passwordBlur = e => {
+  passwordBlur = (e) => {
     if (
       e.target.value == this.state.affirmpass &&
       this.state.affirmpass.length != 0
@@ -247,7 +247,7 @@ export default class RetrievePassword extends Component {
     });
   };
   // 密码
-  passwordFn = e => {
+  passwordFn = (e) => {
     if (!excludeOther.test(e.target.value) && e.target.value.length != 0) {
       if (e.target.value.length >= 6 && e.target.value.length <= 20) {
         this.setState({
@@ -297,7 +297,7 @@ export default class RetrievePassword extends Component {
   };
 
   // 确认密码聚焦
-  affirmFocus = e => {
+  affirmFocus = (e) => {
     if (e.target.value == this.state.password && e.target.value.length != 0) {
       this.setState({
         aState: 0
@@ -315,7 +315,7 @@ export default class RetrievePassword extends Component {
     }
   };
   // 确认密码失焦
-  affirmBlur = e => {
+  affirmBlur = (e) => {
     this.setState({
       aState: 0,
       aBlur:
@@ -325,7 +325,7 @@ export default class RetrievePassword extends Component {
     });
   };
   // 确认密码
-  affirmFn = e => {
+  affirmFn = (e) => {
     if (e.target.value.length != 0 && !excludeOther.test(e.target.value)) {
       if (e.target.value == this.state.password) {
         this.setState({
@@ -357,7 +357,7 @@ export default class RetrievePassword extends Component {
       new_password2: this.state.affirmpass
     };
     handleFetchPut(api.retrieveLogin, params)
-      .then(res => {
+      .then((res) => {
         if (res.data.code !== 2000) {
           this.setState({
             sState: 1,
@@ -368,7 +368,7 @@ export default class RetrievePassword extends Component {
           this.props.filter();
         }
       })
-      .catch(err => {
+      .catch((err) => {
         if (err.response.status != 500) {
           this.setState({
             sState: 1,
@@ -500,10 +500,7 @@ export default class RetrievePassword extends Component {
                   onFocus={this.verifyFocus}
                   className={`verify${vBlur ? " fail-border" : ""}`}
                 />
-                <div
-                  className="verify-btn linear-gradient-btn-hover"
-                  onClick={this.teluniqueFn}
-                >
+                <div className="verify-btn" onClick={this.teluniqueFn}>
                   {timeState
                     ? timeState == 1
                       ? vCount + "秒后重新发送"
