@@ -18,7 +18,6 @@ import TitleModalComponent from "../../common/analysisCommon/TitleModalComponent
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import SelectedIcon from "../../common/analysisCommon/SelectedIconComponent";
-import { IconFont } from "../../common/IconFontComponent";
 import store from "@/redux/store";
 import AnalysisRecordComponent from "../../common/AnalysisRecordComponent";
 import {
@@ -40,8 +39,12 @@ import {
   Transparency,
   SelectComponent,
   SelectAnalysisComponent,
-  IconFoldComponent
+  IconFoldComponent,
+  coloArr
 } from "../../common/analysisCommon/FormComponent";
+import { IconFont, IconFontSymbol } from "../../common/IconFontComponent";
+import ColorModalComponent from "../../common/plotCommon/ColorModalComponent";
+
 import { functionalUnit_data } from "../../../utils/collapseData";
 import processApi from "../../../fetch/processApi";
 import { handleFetchPostJson } from "../../../request/request";
@@ -377,7 +380,11 @@ class FunctionalUnit extends Component {
       base_record: "origin",
       recordArr: [],
       treat_detail: [],
-      isFold: false
+      isFold: false,
+
+      category_color: [],
+      modalVisible: false,
+      old_obj: {}
     };
     this.project_id =
       store.getState().paramData.param_data &&
@@ -433,7 +440,7 @@ class FunctionalUnit extends Component {
             : {};
         recordParams = data.state === "successful" ? data.name : "origin";
       }
-      this.setState(preState => ({
+      this.setState((preState) => ({
         recordValue: recordParams,
         activeKey: data.state === "successful" ? "2" : preState.activeKey
       }));
@@ -451,13 +458,13 @@ class FunctionalUnit extends Component {
   }
 
   // 数据文件
-  picRlist = params => {
+  picRlist = (params) => {
     handleFetchPostJson(processApi.pic_rlist, params)
-      .then(res => {
+      .then((res) => {
         if (res && res.data.code === 2000) {
           const recordArr = this.state.recordArr;
           const record = [...res.data.record];
-          record.forEach(item => {
+          record.forEach((item) => {
             recordArr.push(item.record);
           });
           this.setState({
@@ -468,7 +475,7 @@ class FunctionalUnit extends Component {
           message.error(res.data.message);
         }
       })
-      .catch(err => {
+      .catch((err) => {
         message.error("获取分析数据失败！");
       });
   };
@@ -491,11 +498,11 @@ class FunctionalUnit extends Component {
     }, 1000);
   };
 
-  searchChangeDebounce = debounce(value => {
+  searchChangeDebounce = debounce((value) => {
     this.searchChange(value);
   });
 
-  searchChange = value => {
+  searchChange = (value) => {
     const arr = [];
     searchMethod(this.state.originalData, this.state.columns, value, arr);
     this.setState({
@@ -519,7 +526,7 @@ class FunctionalUnit extends Component {
     }
   };
 
-  checkBoxChange = value => {
+  checkBoxChange = (value) => {
     const new_columns = [];
     const columns_backend = this.state.columns_backend;
     checkBoxChangeMethod(value, columns_backend, new_columns);
@@ -639,43 +646,141 @@ class FunctionalUnit extends Component {
       initialData,
       axisType,
       startIndex,
-      endIndex
+      endIndex,
+      selectLeftArr,
+      old_obj
     } = this.state;
     chartSet[name] = value;
     if (obj_name === "chartSet") {
       if (name === "color_name") {
-        initialData.forEach((item, index) => {
-          d3.selectAll(`.polygon-pca${index}`)
-            .attr("fill", `${valueArr[value][index % valueArr[value].length]}`)
-            .attr(
-              "stroke",
-              `${valueArr[value][index % valueArr[value].length]}`
-            );
+        chartSet[name] = value;
 
-          d3.selectAll(`.subhull-pca${index}`)
-            .attr("fill", `${valueArr[value][index % valueArr[value].length]}`)
-            .attr(
-              "stroke",
-              `${valueArr[value][index % valueArr[value].length]}`
-            );
-
-          d3.selectAll(`.subline-pca${index}`).attr(
-            "stroke",
-            `${valueArr[value][index % valueArr[value].length]}`
-          );
-
-          d3.selectAll(`.subsymbol-pca${index}`)
-            .attr("fill", `${valueArr[value][index % valueArr[value].length]}`)
-            .attr(
-              "color",
-              `${valueArr[value][index % valueArr[value].length]}`
-            );
-
-          d3.selectAll(`.icon-pca${index}`).attr(
-            "fill",
-            `${valueArr[value][index % valueArr[value].length]}`
-          );
+        let category_color1 = [],
+          category_arr = [];
+        selectLeftArr.forEach((item) => {
+          category_arr.push(item.name);
         });
+
+        category_arr.forEach((item, index) => {
+          let obj = {};
+          obj["color"] = valueArr[value][index];
+          obj["name"] = item;
+          if (index == 0) {
+            obj["selected"] = true;
+          } else {
+            obj["selected"] = false;
+          }
+          category_color1.push(obj);
+        });
+
+        let pick_color = "";
+        category_color1.forEach((item) => {
+          if (item.selected) {
+            pick_color = item.color;
+          }
+        });
+        let column_color = [];
+        valueArr[value].forEach((item) => {
+          let obj = {};
+          obj.color = item;
+          if (pick_color == item) {
+            obj.selected = true;
+          } else {
+            obj.selected = false;
+          }
+          column_color.push(obj);
+        });
+        old_obj.category_color = category_color1;
+        old_obj.pick_color = pick_color;
+        old_obj.checkAll = false;
+        old_obj.color_name = chartSet.color_name;
+        old_obj.column_color = column_color;
+
+        this.setState(
+          {
+            chartSet,
+            category_color: category_color1,
+            resetColor: true,
+            old_obj: old_obj
+          },
+          () => {
+            this.setState({ resetColor: false });
+            initialData.forEach((item, index) => {
+              d3.selectAll(`.polygon-pca${index}`)
+                .attr(
+                  "fill",
+                  `${category_color1[index % valueArr[value].length].color}`
+                )
+                .attr(
+                  "stroke",
+                  `${category_color1[index % valueArr[value].length].color}`
+                );
+
+              d3.selectAll(`.subhull-pca${index}`)
+                .attr(
+                  "fill",
+                  `${category_color1[index % valueArr[value].length].color}`
+                )
+                .attr(
+                  "stroke",
+                  `${category_color1[index % valueArr[value].length].color}`
+                );
+
+              d3.selectAll(`.subline-pca${index}`).attr(
+                "stroke",
+                `${category_color1[index % valueArr[value].length].color}`
+              );
+
+              d3.selectAll(`.subsymbol-pca${index}`)
+                .attr(
+                  "fill",
+                  `${category_color1[index % valueArr[value].length].color}`
+                )
+                .attr(
+                  "color",
+                  `${category_color1[index % valueArr[value].length].color}`
+                );
+
+              d3.selectAll(`.icon-pca${index}`).attr(
+                "fill",
+                `${category_color1[index % valueArr[value].length].color}`
+              );
+            });
+          }
+        );
+
+        // initialData.forEach((item, index) => {
+        //   d3.selectAll(`.polygon-pca${index}`)
+        //     .attr("fill", `${valueArr[value][index % valueArr[value].length]}`)
+        //     .attr(
+        //       "stroke",
+        //       `${valueArr[value][index % valueArr[value].length]}`
+        //     );
+
+        //   d3.selectAll(`.subhull-pca${index}`)
+        //     .attr("fill", `${valueArr[value][index % valueArr[value].length]}`)
+        //     .attr(
+        //       "stroke",
+        //       `${valueArr[value][index % valueArr[value].length]}`
+        //     );
+
+        //   d3.selectAll(`.subline-pca${index}`).attr(
+        //     "stroke",
+        //     `${valueArr[value][index % valueArr[value].length]}`
+        //   );
+
+        //   d3.selectAll(`.subsymbol-pca${index}`)
+        //     .attr("fill", `${valueArr[value][index % valueArr[value].length]}`)
+        //     .attr(
+        //       "color",
+        //       `${valueArr[value][index % valueArr[value].length]}`
+        //     );
+
+        //   d3.selectAll(`.icon-pca${index}`).attr(
+        //     "fill",
+        //     `${valueArr[value][index % valueArr[value].length]}`
+        //   );
+        // });
       } else if (name === "xValue") {
         if (value === chartSet.yValue) {
           message.warn("X轴不能和Y轴的值相同！");
@@ -851,7 +956,7 @@ class FunctionalUnit extends Component {
     });
   };
 
-  collapseChange = key => {
+  collapseChange = (key) => {
     if (key.includes("themeSet")) {
       this.setState({}, () => {
         this.bindColpickMethods(
@@ -937,7 +1042,7 @@ class FunctionalUnit extends Component {
   };
 
   // 图表类型
-  selectClick = index => {
+  selectClick = (index) => {
     let { selected, chartType } = this.state;
     if (
       (chartType === "one" && index !== 0) ||
@@ -965,7 +1070,7 @@ class FunctionalUnit extends Component {
     );
   };
 
-  selectLeftChange = value => {
+  selectLeftChange = (value) => {
     const { chartSet, selectLeftArr } = this.state;
     chartSet.groupClass = value;
     chartSet.symbolClass = legendClass[value];
@@ -976,7 +1081,7 @@ class FunctionalUnit extends Component {
       selectRightValue: selectLeftArr[index].type
     });
   };
-  selectLeftSizeChange = value => {
+  selectLeftSizeChange = (value) => {
     const { symbolRadius } = this.state;
     let obj = {};
     if (value !== "所有") {
@@ -989,7 +1094,7 @@ class FunctionalUnit extends Component {
       selectLeftSizeValue: value
     });
   };
-  selectRightChange = value => {
+  selectRightChange = (value) => {
     const { chartSet, selectLeftValue, symbolObj, selectLeftArr } = this.state;
     d3.selectAll(chartSet.groupClass).attr(
       "d",
@@ -1012,7 +1117,7 @@ class FunctionalUnit extends Component {
     });
   };
 
-  selectRightSizeChange = value => {
+  selectRightSizeChange = (value) => {
     const { symbolRadius, selectLeftSizeValue } = this.state;
     if (selectLeftSizeValue === "所有") {
       for (let key in symbolRadius) {
@@ -1034,7 +1139,7 @@ class FunctionalUnit extends Component {
   };
 
   // 透明度
-  transparencyChange = value => {
+  transparencyChange = (value) => {
     const { chartSet } = this.state;
     chartSet.opacity = value;
     d3.selectAll(".ellipse-pca polygon").attr("fill-opacity", value);
@@ -1113,7 +1218,7 @@ class FunctionalUnit extends Component {
   };
 
   // 椭圆点转换
-  ellipseTrans = arr => {
+  ellipseTrans = (arr) => {
     let data = JSON.parse(JSON.stringify(arr));
     for (let i = 0; i < data.length; i++) {
       data[i][0] = this.xScale(data[i][0]) + padding.left;
@@ -1124,7 +1229,7 @@ class FunctionalUnit extends Component {
 
   // 还原symbol和字体的颜色
   legendChild = () => {
-    const { chartSet, initialData } = this.state;
+    const { chartSet, initialData, category_color } = this.state;
     d3.selectAll(".legend-pca text")
       .attr("click", "false")
       .attr("fill", "#666");
@@ -1134,9 +1239,7 @@ class FunctionalUnit extends Component {
         .attr("click", "false")
         .attr(
           "fill",
-          valueArr[chartSet.color_name][
-            index % valueArr[chartSet.color_name].length
-          ]
+          category_color[index % valueArr[chartSet.color_name].length].color
         );
     });
   };
@@ -1144,7 +1247,14 @@ class FunctionalUnit extends Component {
   // 画椭圆
   ellipseFn = () => {
     d3.selectAll(".polygon-pca").attr("visibility", "hidden");
-    const { chartType, initialData, axisType, chartSet, selected } = this.state;
+    const {
+      chartType,
+      initialData,
+      axisType,
+      chartSet,
+      selected,
+      category_color
+    } = this.state;
     if (chartType !== "three" || !selected[2]) return;
     this.legendChild();
     d3.selectAll(".subsymbol-pca").attr("visibility", "visible");
@@ -1179,15 +1289,11 @@ class FunctionalUnit extends Component {
         return `polygon-pca${i} polygon-pca`;
       })
       .attr("fill", (d, i) => {
-        return valueArr[chartSet.color_name][
-          i % valueArr[chartSet.color_name].length
-        ];
+        return category_color[i % valueArr[chartSet.color_name].length].color;
       })
       .attr("fill-opacity", chartSet.opacity)
       .attr("stroke", (d, i) => {
-        return valueArr[chartSet.color_name][
-          i % valueArr[chartSet.color_name].length
-        ];
+        return category_color[i % valueArr[chartSet.color_name].length].color;
       })
       .attr("stroke-opacity", 0.6)
       .style("stroke-dasharray", chartSet.lineShape)
@@ -1211,8 +1317,15 @@ class FunctionalUnit extends Component {
   // 连线
   lineFn = () => {
     d3.selectAll(".subline-pca").attr("visibility", "hidden");
-    const { initialData, startIndex, endIndex, checkedArr, chartSet, lineAdd } =
-      this.state;
+    const {
+      initialData,
+      startIndex,
+      endIndex,
+      checkedArr,
+      chartSet,
+      lineAdd,
+      category_color
+    } = this.state;
     if (!lineAdd || !checkedArr[1].checked) return;
     let lUpdate = d3
       .select(".line-pca")
@@ -1223,7 +1336,7 @@ class FunctionalUnit extends Component {
     let lExit = lUpdate.exit();
     let lUpdateChild = lUpdate
       .selectAll(".subline-pca")
-      .data((d, i) => this.lineData(d.data, d.center, d.group));
+      .data((d) => this.lineData(d.data, d.center, d.group));
     let lEnterChild = lUpdateChild.enter();
     let lExitChild = lUpdateChild.exit();
     lUpdateChild
@@ -1231,16 +1344,16 @@ class FunctionalUnit extends Component {
       .duration(300)
       .ease(d3.easeLinear)
       .attr("visibility", "visible")
-      .attr("x1", (d, i) => {
+      .attr("x1", (d) => {
         return this.xScale(d.center[startIndex]) + padding.left;
       })
-      .attr("y1", (d, i) => {
+      .attr("y1", (d) => {
         return this.yScale(d.center[endIndex]) + padding.top;
       })
-      .attr("x2", d => {
+      .attr("x2", (d) => {
         return this.xScale(Number(d.data[startIndex + 1])) + padding.left;
       })
-      .attr("y2", d => {
+      .attr("y2", (d) => {
         return this.yScale(Number(d.data[endIndex + 1])) + padding.top;
       });
     lEnterChild
@@ -1248,26 +1361,26 @@ class FunctionalUnit extends Component {
       .transition()
       .duration(500)
       .ease(d3.easeLinear)
-      .attr("x1", (d, i) => {
+      .attr("x1", (d) => {
         return this.xScale(d.center[startIndex]) + padding.left;
       })
-      .attr("y1", (d, i) => {
+      .attr("y1", (d) => {
         return this.yScale(d.center[endIndex]) + padding.top;
       })
-      .attr("x2", d => {
+      .attr("x2", (d) => {
         return this.xScale(Number(d.data[startIndex + 1])) + padding.left;
       })
-      .attr("y2", d => {
+      .attr("y2", (d) => {
         return this.yScale(Number(d.data[endIndex + 1])) + padding.top;
       })
       .attr("visibility", checkedArr[1].checked ? "visible" : "hidden")
-      .attr("class", (d, i) => {
+      .attr("class", (d) => {
         return `subline-pca${groupIndex[d.group]} subline-pca`;
       })
-      .attr("stroke", (d, i) => {
-        return valueArr[chartSet.color_name][
+      .attr("stroke", (d) => {
+        return category_color[
           groupIndex[d.group] % valueArr[chartSet.color_name].length
-        ];
+        ].color;
       })
       .attr("stroke-opacity", 0.3);
     lEnter
@@ -1280,26 +1393,26 @@ class FunctionalUnit extends Component {
       .transition()
       .duration(500)
       .ease(d3.easeLinear)
-      .attr("x1", (d, i) => {
+      .attr("x1", (d) => {
         return this.xScale(d.center[startIndex]) + padding.left;
       })
-      .attr("y1", (d, i) => {
+      .attr("y1", (d) => {
         return this.yScale(d.center[endIndex]) + padding.top;
       })
-      .attr("x2", d => {
+      .attr("x2", (d) => {
         return this.xScale(Number(d.data[startIndex + 1])) + padding.left;
       })
-      .attr("y2", d => {
+      .attr("y2", (d) => {
         return this.yScale(Number(d.data[endIndex + 1])) + padding.top;
       })
       .attr("visibility", checkedArr[1].checked ? "visible" : "hidden")
-      .attr("class", (d, i) => {
+      .attr("class", (d) => {
         return `subline-pca${groupIndex[d.group]} subline-pca`;
       })
-      .attr("stroke", (d, i) => {
-        return valueArr[chartSet.color_name][
+      .attr("stroke", (d) => {
+        return category_color[
           groupIndex[d.group] % valueArr[chartSet.color_name].length
-        ];
+        ].color;
       })
       .attr("stroke-opacity", 0.3);
     lExit.remove();
@@ -1309,7 +1422,14 @@ class FunctionalUnit extends Component {
   // 画外围连线
   hullFn = () => {
     d3.selectAll(".subhull-pca").attr("visibility", "hidden");
-    let { initialData, chartSet, axisType, chartType, selected } = this.state;
+    let {
+      initialData,
+      chartSet,
+      axisType,
+      chartType,
+      selected,
+      category_color
+    } = this.state;
     if (chartType === "one" || !selected[1]) return;
     this.legendChild();
     d3.selectAll(".subsymbol-pca").attr("visibility", "visible");
@@ -1339,22 +1459,18 @@ class FunctionalUnit extends Component {
       .transition()
       .duration(1000)
       .ease(d3.easeLinear)
-      .attr("points", (d, i) => {
+      .attr("points", (d) => {
         return this.ellipseTrans(d.line[axisType].hull).join(" ");
       })
       .attr("class", (d, i) => {
         return `subhull-pca${i} subhull-pca`;
       })
       .attr("fill", (d, i) => {
-        return valueArr[chartSet.color_name][
-          i % valueArr[chartSet.color_name].length
-        ];
+        return category_color[i % valueArr[chartSet.color_name].length].color;
       })
       .attr("fill-opacity", chartSet.opacity)
       .attr("stroke", (d, i) => {
-        return valueArr[chartSet.color_name][
-          i % valueArr[chartSet.color_name].length
-        ];
+        return category_color[i % valueArr[chartSet.color_name].length].color;
       })
       .attr("stroke-opacity", 0.6)
       .attr("stroke-width", 1)
@@ -1380,14 +1496,17 @@ class FunctionalUnit extends Component {
 
   // 图例
   legendFn = () => {
-    const { initialData, width, symbolObj, chartSet } = this.state;
+    const { initialData, width, symbolObj, chartSet, category_color } =
+      this.state;
     let update = d3
       .select(".legend-pca")
       .attr("transform", `translate(${width - 120}, ${padding.top + 7})`)
       .selectAll(".legend-pca-g")
       .data(initialData);
+
     let enter = update.enter();
     let exit = update.exit();
+
     update.attr("class", (d, i) => `legend-pca-g legend-pca-g${i}`);
     update
       .select("text")
@@ -1400,12 +1519,11 @@ class FunctionalUnit extends Component {
       "d",
       d3
         .symbol()
-        .type((d, i) => {
+        .type((d) => {
           return symbolObj[d.group];
         })
         .size(90)
     );
-
     let enterBox = enter
       .append("g")
       .attr("class", (d, i) => `legend-pca-g legend-pca-g${i}`);
@@ -1415,21 +1533,20 @@ class FunctionalUnit extends Component {
         "d",
         d3
           .symbol()
-          .type((d, i) => {
+          .type((d) => {
             return symbolObj[d.group];
           })
           .size(90)
       )
       .attr("fill", (d, i) => {
-        return valueArr[chartSet.color_name][
-          i % valueArr[chartSet.color_name].length
-        ];
+        return category_color[i % valueArr[chartSet.color_name].length].color;
       })
       .attr("click", "false")
       .attr("cursor", "pointer")
       .attr("class", (d, i) => {
         return `icon-pca${i} icon-pca`;
       });
+
     enterBox
       .append("text")
       .attr("x", 6)
@@ -1472,7 +1589,7 @@ class FunctionalUnit extends Component {
       }
       sArr[Math.floor(index / sNumber)].push(item.width);
     });
-    sArr.forEach((item, index) => {
+    sArr.forEach((item) => {
       item.sort((a, b) => b - a);
     });
     d3.selectAll(".legend-pca-g").attr(
@@ -1491,7 +1608,6 @@ class FunctionalUnit extends Component {
         : "100%";
     d3.select(".svg-pca").attr("width", svgWidth);
   };
-
   symbolData = (data, type) => {
     let arrData = JSON.parse(JSON.stringify(data));
     let arr = [];
@@ -1507,12 +1623,11 @@ class FunctionalUnit extends Component {
   symbolFn = () => {
     const {
       initialData,
-      width,
       symbolObj,
       chartSet,
       startIndex,
-      endIndex
-      // symbolRadius
+      endIndex,
+      category_color
     } = this.state;
     let sUpdate = d3
       .select(".symbol-pca")
@@ -1522,7 +1637,7 @@ class FunctionalUnit extends Component {
     let sExit = sUpdate.exit();
     let sUpdateChild = sUpdate
       .selectAll(".subsymbol-pca")
-      .data((d, i) => this.symbolData(d.data, d.group));
+      .data((d) => this.symbolData(d.data, d.group));
     let sEnterChild = sUpdateChild.enter();
     let sExitChild = sUpdateChild.exit();
     sUpdateChild
@@ -1533,7 +1648,6 @@ class FunctionalUnit extends Component {
           .type((d, i) => {
             return symbolObj[d.group];
           })
-          // .size(d => realR[symbolRadius[d.group]])
           .size(realR[chartSet.dotSize])
       )
       .transition()
@@ -1542,8 +1656,6 @@ class FunctionalUnit extends Component {
       .attr("class", (d, i) => {
         return `subsymbol-pca${groupIndex[d.group]} subsymbol-pca ${d.group}`;
       })
-      .attr("radius", chartSet.dotSize)
-      // .attr("radius", d => symbolRadius[d.group])
       .attr("transform", (d, i) => {
         return (
           "translate(" +
@@ -1560,21 +1672,20 @@ class FunctionalUnit extends Component {
         "d",
         d3
           .symbol()
-          .type((d, i) => {
+          .type((d) => {
             return symbolObj[d.group];
           })
           .size(realR[chartSet.dotSize])
       )
       .attr("color", (d, i) => {
-        return valueArr[chartSet.color_name][
+        return category_color[
           groupIndex[d.group] % valueArr[chartSet.color_name].length
-        ];
+        ].color;
       })
-      .attr("group", d => d[0])
       .attr("fill", (d, i) => {
-        return valueArr[chartSet.color_name][
+        return category_color[
           groupIndex[d.group] % valueArr[chartSet.color_name].length
-        ];
+        ].color;
       })
       .transition()
       .duration(1000)
@@ -1598,7 +1709,7 @@ class FunctionalUnit extends Component {
         return `subsymbol-g-pca${i} subsymbol-g-pca`;
       })
       .selectAll("path")
-      .data((d, i) => this.symbolData(d.data, d.group))
+      .data((d) => this.symbolData(d.data, d.group))
       .enter()
       .append("path")
       .attr(
@@ -1610,16 +1721,15 @@ class FunctionalUnit extends Component {
           })
           .size(realR[chartSet.dotSize])
       )
-      .attr("color", (d, i) => {
-        return valueArr[chartSet.color_name][
+      .attr("color", (d) => {
+        return category_color[
           groupIndex[d.group] % valueArr[chartSet.color_name].length
-        ];
+        ].color;
       })
-      .attr("group", d => d[0])
-      .attr("fill", (d, i) => {
-        return valueArr[chartSet.color_name][
+      .attr("fill", (d) => {
+        return category_color[
           groupIndex[d.group] % valueArr[chartSet.color_name].length
-        ];
+        ].color;
       })
       .transition()
       .duration(1000)
@@ -1639,7 +1749,7 @@ class FunctionalUnit extends Component {
     sExit.remove();
     sExitChild.remove();
   };
-  opacityChagne = i => {
+  opacityChagne = (i) => {
     d3.selectAll(".polygon-pca").attr("opacity", 0.3);
     d3.selectAll(".subline-pca").attr("opacity", 0.3);
     d3.selectAll(".subsymbol-pca").attr("opacity", 0.3);
@@ -1657,7 +1767,7 @@ class FunctionalUnit extends Component {
   };
 
   visibilityFn = (i, bool) => {
-    const { chartSet, initialData, checkedArr } = this.state;
+    const { chartSet, checkedArr, category_color } = this.state;
     let ellipse =
       d3.select(".ellipse-pca").attr("visible") === "true" ? true : false;
     let hull = d3.select(".hull-pca").attr("visible") === "true" ? true : false;
@@ -1671,9 +1781,7 @@ class FunctionalUnit extends Component {
         `${
           bool
             ? "#ccc"
-            : valueArr[chartSet.color_name][
-                i % valueArr[chartSet.color_name].length
-              ]
+            : category_color[i % valueArr[chartSet.color_name].length].color
         }`
       )
       .attr("click", bool);
@@ -2016,7 +2124,7 @@ class FunctionalUnit extends Component {
   };
 
   // 数据格式转换
-  dataTransform = data => {
+  dataTransform = (data) => {
     let arr = JSON.parse(JSON.stringify(data));
     data.forEach((item, index) => {
       Object.keys(data[index].line).forEach((key, i) => {
@@ -2063,10 +2171,10 @@ class FunctionalUnit extends Component {
     } else if (treat_detail.arr) {
       let groups = [],
         allSample = [];
-      treat_detail.arr.forEach(item => {
+      treat_detail.arr.forEach((item) => {
         if (item.status) {
           groups.push(item.group);
-          item.list.forEach(data => {
+          item.list.forEach((data) => {
             if (data.status) {
               allSample.push(data.value);
             }
@@ -2090,7 +2198,7 @@ class FunctionalUnit extends Component {
       c_level: c_level,
       ...recordObj
     })
-      .then(res => {
+      .then((res) => {
         if (res && res.data && res.data.code === 2000) {
           PubSub.publish("delRecordAnalysis", {
             analysisType: "diversity"
@@ -2127,7 +2235,7 @@ class FunctionalUnit extends Component {
           runBool: false
         });
       })
-      .catch(err => {
+      .catch((err) => {
         this.setState({
           runBool: false
         });
@@ -2138,12 +2246,12 @@ class FunctionalUnit extends Component {
   funPlot = (params, type) => {
     let symbolObj = {};
     let selectLeftArr = [];
-    let { checkedArr, selected, iconSelectedArr } = this.state;
+    let { checkedArr, selected, iconSelectedArr, old_obj } = this.state;
     this.setState({
       loading: true
     });
     handleFetchPostJson(processApi.fun_plot, params)
-      .then(res => {
+      .then((res) => {
         if (res.data && res.data.code === 2000) {
           if (res.data.table && res.data.table.messages) {
             message.error(res.data.table.messages);
@@ -2181,6 +2289,48 @@ class FunctionalUnit extends Component {
             res.data.table.type === "one" ? true : false;
           iconSelectedArr[2].disabled =
             res.data.table.type !== "three" ? true : false;
+
+          let category_color1 = [],
+            category_arr = [];
+          selectLeftArr.forEach((item) => {
+            category_arr.push(item.name);
+          });
+
+          category_arr.forEach((item, index) => {
+            let obj = {};
+            obj["color"] = valueArr[chartSet.color_name][index];
+            obj["name"] = item;
+            if (index == 0) {
+              obj["selected"] = true;
+            } else {
+              obj["selected"] = false;
+            }
+            category_color1.push(obj);
+          });
+
+          let pick_color = "";
+          category_color1.forEach((item) => {
+            if (item.selected) {
+              pick_color = item.color;
+            }
+          });
+          let column_color = [];
+          valueArr[chartSet.color_name].forEach((item) => {
+            let obj = {};
+            obj.color = item;
+            if (pick_color == item) {
+              obj.selected = true;
+            } else {
+              obj.selected = false;
+            }
+            column_color.push(obj);
+          });
+          old_obj.category_color = category_color1;
+          old_obj.pick_color = pick_color;
+          old_obj.checkAll = false;
+          old_obj.color_name = chartSet.color_name;
+          old_obj.column_color = column_color;
+
           this.setState(
             {
               selected,
@@ -2219,11 +2369,16 @@ class FunctionalUnit extends Component {
               sampleTable: originalSample,
               base_record:
                 res.data.base_record == null ? "origin" : res.data.base_record,
-              treat_detail: res.data.treat_detail ? res.data.treat_detail : []
+              treat_detail: res.data.treat_detail ? res.data.treat_detail : [],
+
+              category_color: category_color1,
+              old_obj: old_obj,
+              resetColor: true
             },
             () => {
               this.setState({
-                reSet: false
+                reSet: false,
+                resetColor: false
               });
               if (type === "exist") {
                 if (!res.data.table.list.length) {
@@ -2253,13 +2408,13 @@ class FunctionalUnit extends Component {
           loading: false
         });
       })
-      .catch(err => {
+      .catch((err) => {
         message.error("获取数据失败！");
       });
   };
 
   // 分析记录
-  recordSelect = value => {
+  recordSelect = (value) => {
     let params = {
       project_id: this.project_id
     };
@@ -2274,7 +2429,7 @@ class FunctionalUnit extends Component {
   };
 
   // 绘图导出或打印文件
-  exportFile = type => {
+  exportFile = (type) => {
     let { height } = this.state;
     const svg = document.querySelector("#svg");
     const xml = new XMLSerializer().serializeToString(svg);
@@ -2285,14 +2440,14 @@ class FunctionalUnit extends Component {
       type: type,
       size: [width, height]
     })
-      .then(res => {
+      .then((res) => {
         if (res.data.errMsg === "ok") {
           window.location.href = res.data.file_url;
         } else {
           message.error("下载失败！");
         }
       })
-      .catch(err => {
+      .catch((err) => {
         message.error("下载失败！");
       });
   };
@@ -2309,7 +2464,7 @@ class FunctionalUnit extends Component {
     );
   };
 
-  foldCallBack = value => {
+  foldCallBack = (value) => {
     this.setState(
       {
         isFold: value
@@ -2344,6 +2499,91 @@ class FunctionalUnit extends Component {
     storageRequest(params);
   };
 
+  modalContent = (value) => {
+    this.setState({
+      modalVisible: value
+    });
+  };
+
+  handleOk = (old_obj) => {
+    const chartSet = this.state.chartSet;
+    chartSet.color_name = old_obj.color_name;
+    this.setState(
+      {
+        modalVisible: false,
+        category_color: old_obj.category_color,
+        chartSet: chartSet,
+        old_obj: old_obj
+      },
+      () => {
+        const { initialData, chartSet, category_color } = this.state;
+        initialData.forEach((item, index) => {
+          d3.selectAll(`.polygon-pca${index}`)
+            .attr(
+              "fill",
+              `${
+                category_color[index % valueArr[chartSet.color_name].length]
+                  .color
+              }`
+            )
+            .attr(
+              "stroke",
+              `${
+                category_color[index % valueArr[chartSet.color_name].length]
+                  .color
+              }`
+            );
+
+          d3.selectAll(`.subhull-pca${index}`)
+            .attr(
+              "fill",
+              `${
+                category_color[index % valueArr[chartSet.color_name].length]
+                  .color
+              }`
+            )
+            .attr(
+              "stroke",
+              `${
+                category_color[index % valueArr[chartSet.color_name].length]
+                  .color
+              }`
+            );
+
+          d3.selectAll(`.subline-pca${index}`).attr(
+            "stroke",
+            `${
+              category_color[index % valueArr[chartSet.color_name].length].color
+            }`
+          );
+
+          d3.selectAll(`.subsymbol-pca${index}`)
+            .attr(
+              "fill",
+              `${
+                category_color[index % valueArr[chartSet.color_name].length]
+                  .color
+              }`
+            )
+            .attr(
+              "color",
+              `${
+                category_color[index % valueArr[chartSet.color_name].length]
+                  .color
+              }`
+            );
+
+          d3.selectAll(`.icon-pca${index}`).attr(
+            "fill",
+            `${
+              category_color[index % valueArr[chartSet.color_name].length].color
+            }`
+          );
+        });
+      }
+    );
+  };
+
   render() {
     const {
       chartSet,
@@ -2372,7 +2612,11 @@ class FunctionalUnit extends Component {
       base_record,
       recordArr,
       runBool,
-      xls_url
+      xls_url,
+      modalVisible,
+      category_color,
+      resetColor,
+      old_obj
     } = this.state;
     const menu = (
       <Menu>
@@ -2412,6 +2656,19 @@ class FunctionalUnit extends Component {
 
     return (
       <div className="analysis-container">
+        <ColorModalComponent
+          {...{
+            modalVisible: modalVisible,
+            handleCancel: this.modalContent,
+            handleOk: this.handleOk,
+            category_color: category_color,
+            coloArr: coloArr,
+            valueArr: valueArr,
+            color_name: chartSet.color_name,
+            reset: resetColor,
+            old_obj: old_obj
+          }}
+        />
         <HeaderComponent
           firstTitle="功能潜能预测"
           secondTitle="功能单元PCoA分析"
@@ -2552,7 +2809,7 @@ class FunctionalUnit extends Component {
             />
             <Tabs
               activeKey={activeKey}
-              onChange={key => {
+              onChange={(key) => {
                 this.setState({
                   activeKey: key
                 });
@@ -2570,7 +2827,7 @@ class FunctionalUnit extends Component {
                       value={base_record}
                       selectOptionsArr={recordArr}
                       labelName="分析数据"
-                      selectChange={value =>
+                      selectChange={(value) =>
                         this.selectChange("base_record", value)
                       }
                       isValue={true}
@@ -2594,7 +2851,7 @@ class FunctionalUnit extends Component {
                           "abund_jaccard"
                         ]}
                         labelName="距离算法"
-                        selectChange={value =>
+                        selectChange={(value) =>
                           this.selectChange("method", value)
                         }
                         isValue={true}
@@ -2604,7 +2861,7 @@ class FunctionalUnit extends Component {
                       value={c_level}
                       selectOptionsArr={["0.95", "0.9", "0.8", "0.7"]}
                       labelName="椭圆置信度"
-                      selectChange={value =>
+                      selectChange={(value) =>
                         this.selectChange("c_level", value)
                       }
                       isValue={true}
@@ -2648,17 +2905,25 @@ class FunctionalUnit extends Component {
                     >
                       <div className="chart-adjustment-detail">
                         <div className="adjustment-form-container">
-                          <SelectIconColumnComponent
-                            value={chartSet.color_name}
-                            labelName="图表颜色"
-                            selectChartChange={value =>
-                              this.selectChartChange(
-                                value,
-                                "chartSet",
-                                "color_name"
-                              )
-                            }
-                          />
+                          <div className="modal-content-new-container">
+                            <SelectIconColumnComponent
+                              value={chartSet.color_name}
+                              isValue={true}
+                              labelName="图表颜色"
+                              selectChartChange={(value) =>
+                                this.selectChartChange(
+                                  value,
+                                  "chartSet",
+                                  "color_name"
+                                )
+                              }
+                            />
+                            <IconFontSymbol
+                              icon={"icon-add_group"}
+                              iconClass="icon-new-svg"
+                              onClick={() => this.modalContent(true)}
+                            />
+                          </div>
                           <MultiCheckboxComponent
                             {...{
                               labelName: "图表样式",
@@ -2719,7 +2984,7 @@ class FunctionalUnit extends Component {
                             value={chartSet.dotSize}
                             labelName="点的大小"
                             defaulBool={true}
-                            selectChartChange={value =>
+                            selectChartChange={(value) =>
                               this.selectChartChange(
                                 value,
                                 "chartSet",
@@ -2733,7 +2998,7 @@ class FunctionalUnit extends Component {
                             labelName="线条形状"
                             defaulBool={true}
                             disabled={chartType === "one" ? true : false}
-                            selectChartChange={value =>
+                            selectChartChange={(value) =>
                               this.selectChartChange(
                                 value,
                                 "chartSet",
@@ -2769,7 +3034,7 @@ class FunctionalUnit extends Component {
                             value={chartSet.xValue}
                             labelName="X轴"
                             defaulBool={true}
-                            selectChartChange={value =>
+                            selectChartChange={(value) =>
                               this.selectChartChange(
                                 value,
                                 "chartSet",
@@ -2786,7 +3051,7 @@ class FunctionalUnit extends Component {
                             value={chartSet.yValue}
                             labelName="Y轴"
                             defaulBool={true}
-                            selectChartChange={value =>
+                            selectChartChange={(value) =>
                               this.selectChartChange(
                                 value,
                                 "chartSet",
@@ -2809,7 +3074,7 @@ class FunctionalUnit extends Component {
                           inputValue={themeSet.main_title}
                           bg_color={themeSet.main_title_color}
                           color_button={"color-button"}
-                          inputChartChange={value =>
+                          inputChartChange={(value) =>
                             this.inputChartChange(
                               value,
                               "themeSet",
@@ -2836,7 +3101,7 @@ class FunctionalUnit extends Component {
                           inputValue={xAxisSet.x_title}
                           bg_color={xAxisSet.x_title_color}
                           color_button={"color-button-xAxis-title"}
-                          inputChartChange={value =>
+                          inputChartChange={(value) =>
                             this.inputChartChange(value, "xAxisSet", "x_title")
                           }
                           fontsizeValue={xAxisSet.x_title_size}
@@ -2882,7 +3147,7 @@ class FunctionalUnit extends Component {
                           inputValue={yAxisSet.y_title}
                           bg_color={yAxisSet.y_title_color}
                           color_button={"color-button-yAxis-title"}
-                          inputChartChange={value =>
+                          inputChartChange={(value) =>
                             this.inputChartChange(value, "yAxisSet", "y_title")
                           }
                           fontsizeValue={yAxisSet.y_title_size}
