@@ -123,6 +123,8 @@ class HomePage extends Component {
         "http://www.personalbio.cn/AboutUs_NewsCenterDetail.aspx?id=995",
         "_blank"
       );
+    } else if (value == "https://www.genescloud.cn/analysis/overView") {
+      window.open("https://www.genescloud.cn/analysis/overView", "_blank");
     } else {
       history.push({
         pathname: value
