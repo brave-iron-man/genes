@@ -121,6 +121,22 @@ const chartList = [
     name: "difference"
   }
 ];
+
+const chartFiles = {
+  flower: {
+    name: "花瓣图",
+    selector: "#svg"
+  },
+  venn: {
+    name: "venn图",
+    selector: "#venn-container-canvasEllipse svg"
+  },
+  difference: {
+    name: "upset图",
+    selector: "#svg-express"
+  }
+};
+
 const chartSet = {
   width: 100,
   height: 100,
@@ -245,7 +261,7 @@ const long_chapter = "5_diffExp/5.6_venn";
 const chapter = "venn";
 
 // 导出数据转换
-const transformExcelExport = params => {
+const transformExcelExport = (params) => {
   if (!params || (params && !params.length)) {
     message.warning("暂无数据！");
     return;
@@ -253,7 +269,7 @@ const transformExcelExport = params => {
   let arr = [];
   let option = {};
   option.fileName = `数据信息`;
-  params.forEach(item => {
+  params.forEach((item) => {
     arr.push({
       value: item
     });
@@ -271,7 +287,7 @@ const transformExcelExport = params => {
   toExcel.saveExcel(); //保存
 };
 
-const WidthHeightComponent = props => {
+const WidthHeightComponent = (props) => {
   return (
     <div
       style={{
@@ -292,10 +308,10 @@ const WidthHeightComponent = props => {
       <Input
         style={{ width: 220 }}
         value={props.value}
-        onChange={e =>
+        onChange={(e) =>
           props.inputChartChange(e.target.value, "chartSet", props.field)
         }
-        onBlur={e =>
+        onBlur={(e) =>
           props.inputChartBlur(e.target.value, "chartSet", props.field)
         }
       />
@@ -425,7 +441,7 @@ class GroupDiff extends Component {
         recordParams = data.state === "successful" ? data.name : "origin";
       }
       history.push(location.pathname);
-      this.setState(preState => ({
+      this.setState((preState) => ({
         recordValue: recordParams,
         activeKey:
           data.operateType === "taskRoute" && data.state === "successful"
@@ -748,10 +764,10 @@ class GroupDiff extends Component {
     });
   };
 
-  renameFn = arr => {
+  renameFn = (arr) => {
     let { plot_mode } = this.state;
     let renameArr = [];
-    arr.forEach(item => {
+    arr.forEach((item) => {
       renameArr.push(plot_mode === "flower" ? item.sample : item.name);
     });
     this.setState({
@@ -784,7 +800,7 @@ class GroupDiff extends Component {
       series: venn_data,
       fnClickCallback: function () {
         var value = "";
-        this.list.forEach(val => {
+        this.list.forEach((val) => {
           value += val + "\n";
         });
         _this.list = this.list;
@@ -1243,9 +1259,9 @@ class GroupDiff extends Component {
     this.leftWidth =
       width - padding.left - padding.right - this.sampleWidth - this.rightWidth;
 
-    let lMinX = d3.min(barSample, d => d.value);
-    let lMaxX = d3.max(barSample, d => d.value);
-    let lMedian = d3.median([0, lMaxX], d => d);
+    let lMinX = d3.min(barSample, (d) => d.value);
+    let lMaxX = d3.max(barSample, (d) => d.value);
+    let lMedian = d3.median([0, lMaxX], (d) => d);
     this.vxScale = d3
       .scaleLinear()
       .domain([lMaxX, 0])
@@ -1278,8 +1294,8 @@ class GroupDiff extends Component {
     this.dif =
       (this.bottomHeight - bottomHeightDis) / barSample.length / 2 / 2 - this.r;
 
-    let topMinY = d3.min(barCircle, d => d.value);
-    let topMaxY = d3.max(barCircle, d => d.value);
+    let topMinY = d3.min(barCircle, (d) => d.value);
+    let topMaxY = d3.max(barCircle, (d) => d.value);
     let yDomain = [0, topMaxY + topMaxY * 0.1];
 
     this.xScale = d3
@@ -1460,7 +1476,7 @@ class GroupDiff extends Component {
       .select(".sample-box")
       .selectAll("text")
       .data(barSample)
-      .text(d => d.name)
+      .text((d) => d.name)
       .attr("y", (d, i) => {
         return (
           -(2 * i + 1) *
@@ -1478,7 +1494,7 @@ class GroupDiff extends Component {
     sampleEnter
       .append("text")
       .attr("class", "text")
-      .text(d => d.name)
+      .text((d) => d.name)
       .attr("y", (d, i) => {
         return (
           -(2 * i + 1) *
@@ -1517,19 +1533,19 @@ class GroupDiff extends Component {
     barRectUpdate
       .select(".bar-rect")
       .attr("width", this.rightWidth / (barCircle.length * 2))
-      .attr("height", d => {
+      .attr("height", (d) => {
         return this.topHeight - this.yScale(d.value);
       })
       .attr("fill", chartSet.chartBg)
-      .attr("y", d => {
+      .attr("y", (d) => {
         return padding.top + this.themeHeight + axisDis + this.yScale(d.value);
       });
 
     barRectUpdate
       .select(".bar-text")
-      .text(d => d.value)
+      .text((d) => d.value)
       .attr("x", this.rightWidth / (barCircle.length * 2) / 2)
-      .attr("y", d => {
+      .attr("y", (d) => {
         return padding.top + this.themeHeight + axisDis + this.yScale(d.value);
       })
       .attr("font-size", 12)
@@ -1556,11 +1572,11 @@ class GroupDiff extends Component {
         return `bar-rect bar-rect${i}`;
       })
       .attr("width", this.rightWidth / (barCircle.length * 2))
-      .attr("height", d => {
+      .attr("height", (d) => {
         return this.topHeight - this.yScale(d.value);
       })
       .attr("fill", chartSet.chartBg)
-      .attr("y", d => {
+      .attr("y", (d) => {
         return padding.top + this.themeHeight + axisDis + this.yScale(d.value);
       });
     barRectEnterEnd
@@ -1568,9 +1584,9 @@ class GroupDiff extends Component {
       .attr("class", (d, i) => {
         return `bar-text bar-text${i}`;
       })
-      .text(d => d.value)
+      .text((d) => d.value)
       .attr("x", this.rightWidth / (barCircle.length * 2) / 2)
-      .attr("y", d => {
+      .attr("y", (d) => {
         return padding.top + this.themeHeight + axisDis + this.yScale(d.value);
       })
       .attr("fill", "#666")
@@ -1602,16 +1618,16 @@ class GroupDiff extends Component {
       .select(".v-g")
       .selectAll(".v-rect")
       .data(barSample)
-      .attr("width", d => {
+      .attr("width", (d) => {
         return (
           this.leftWidth - topWidthDis - bottomWidthDis - this.vxScale(d.value)
         );
       })
-      .attr("height", d => {
+      .attr("height", (d) => {
         return (this.bottomHeight - bottomHeightDis) / barSample.length / 2;
       })
       .attr("fill", chartSet.chartBg)
-      .attr("x", d => {
+      .attr("x", (d) => {
         return this.vxScale(d.value);
       })
       .attr("y", (d, i) => {
@@ -1627,16 +1643,16 @@ class GroupDiff extends Component {
     vEnter
       .append("rect")
       .attr("class", (d, i) => `v-rect v-rect${i}`)
-      .attr("width", d => {
+      .attr("width", (d) => {
         return (
           this.leftWidth - topWidthDis - bottomWidthDis - this.vxScale(d.value)
         );
       })
-      .attr("height", d => {
+      .attr("height", (d) => {
         return (this.bottomHeight - bottomHeightDis) / barSample.length / 2;
       })
       .attr("fill", chartSet.chartBg)
-      .attr("x", d => {
+      .attr("x", (d) => {
         return this.vxScale(d.value);
       })
       .attr("y", (d, i) => {
@@ -1730,7 +1746,7 @@ class GroupDiff extends Component {
       })
       .attr("fill", "rgba(204, 204, 204, 0.5)")
       .attr("r", this.r)
-      .attr("cx", d => {
+      .attr("cx", (d) => {
         return (
           this.xScale(2 * d.index + 1) +
           padding.left +
@@ -1754,7 +1770,7 @@ class GroupDiff extends Component {
       .attr("class", "circle")
       .attr("fill", "rgba(204, 204, 204, 0.5)")
       .attr("r", this.r)
-      .attr("cx", d => {
+      .attr("cx", (d) => {
         return (
           this.xScale(2 * d.index + 1) +
           padding.left +
@@ -1780,13 +1796,15 @@ class GroupDiff extends Component {
       .append("g")
       .attr("class", "circle-column")
       .selectAll("circle")
-      .data(d => d.circle.filter((item, index) => Number(item.subValue) === 0))
+      .data((d) =>
+        d.circle.filter((item, index) => Number(item.subValue) === 0)
+      )
       .enter()
       .append("circle")
       .attr("class", "circle")
       .attr("fill", "rgba(204, 204, 204, 0.5)")
       .attr("r", this.r)
-      .attr("cx", d => {
+      .attr("cx", (d) => {
         return (
           this.xScale(2 * d.index + 1) +
           padding.left +
@@ -1829,7 +1847,7 @@ class GroupDiff extends Component {
 
     let lineChild = lineUpdate
       .selectAll("line")
-      .data(d => {
+      .data((d) => {
         let arr = d.circle.filter((item, i) => Number(item.subValue) === 1);
         let arrAxis = [];
         if (arr.length === 1) {
@@ -1899,23 +1917,23 @@ class GroupDiff extends Component {
         }
         return arrAxis;
       })
-      .attr("class", d => `line line-top${d.a1.index}`)
+      .attr("class", (d) => `line line-top${d.a1.index}`)
       .attr("stroke", chartSet.dotBg)
-      .attr("x1", d => d.a1.x)
-      .attr("y1", d => d.a1.y)
-      .attr("x2", d => d.a2.x)
-      .attr("y2", d => d.a2.y);
+      .attr("x1", (d) => d.a1.x)
+      .attr("y1", (d) => d.a1.y)
+      .attr("x2", (d) => d.a2.x)
+      .attr("y2", (d) => d.a2.y);
 
     let lineChildEnter = lineChild.enter();
     let lineChildExit = lineChild.exit();
     lineChildEnter
       .append("line")
-      .attr("class", d => `line line-top${d.a1.index}`)
+      .attr("class", (d) => `line line-top${d.a1.index}`)
       .attr("stroke", chartSet.dotBg)
-      .attr("x1", d => d.a1.x)
-      .attr("y1", d => d.a1.y)
-      .attr("x2", d => d.a2.x)
-      .attr("y2", d => d.a2.y);
+      .attr("x1", (d) => d.a1.x)
+      .attr("y1", (d) => d.a1.y)
+      .attr("x2", (d) => d.a2.x)
+      .attr("y2", (d) => d.a2.y);
 
     lineChildExit.remove();
     let lineEnter = lineUpdate.enter();
@@ -1924,7 +1942,7 @@ class GroupDiff extends Component {
       .append("g")
       .attr("class", "line-column")
       .selectAll("line")
-      .data(d => {
+      .data((d) => {
         let arr = d.circle.filter((item, i) => Number(item.subValue) === 1);
         let arrAxis = [];
         if (arr.length === 1) {
@@ -1996,12 +2014,12 @@ class GroupDiff extends Component {
       })
       .enter()
       .append("line")
-      .attr("class", d => `line line-top${d.a1.index}`)
+      .attr("class", (d) => `line line-top${d.a1.index}`)
       .attr("stroke", chartSet.dotBg)
-      .attr("x1", d => d.a1.x)
-      .attr("y1", d => d.a1.y)
-      .attr("x2", d => d.a2.x)
-      .attr("y2", d => d.a2.y);
+      .attr("x1", (d) => d.a1.x)
+      .attr("y1", (d) => d.a1.y)
+      .attr("x2", (d) => d.a2.x)
+      .attr("y2", (d) => d.a2.y);
 
     lineExit.remove();
   };
@@ -2034,11 +2052,11 @@ class GroupDiff extends Component {
       })
       .attr(
         "class",
-        d => `circle circle-top${d.index} circle-left${d.childrenIndex}`
+        (d) => `circle circle-top${d.index} circle-left${d.childrenIndex}`
       )
       .attr("fill", chartSet.dotBg)
       .attr("r", this.r)
-      .attr("cx", d => {
+      .attr("cx", (d) => {
         return (
           this.xScale(2 * d.index + 1) +
           padding.left +
@@ -2061,11 +2079,11 @@ class GroupDiff extends Component {
       .append("circle")
       .attr(
         "class",
-        d => `circle circle-top${d.index} circle-left${d.childrenIndex}`
+        (d) => `circle circle-top${d.index} circle-left${d.childrenIndex}`
       )
       .attr("fill", chartSet.dotBg)
       .attr("r", this.r)
-      .attr("cx", d => {
+      .attr("cx", (d) => {
         return (
           this.xScale(2 * d.index + 1) +
           padding.left +
@@ -2087,7 +2105,9 @@ class GroupDiff extends Component {
       .append("g")
       .attr("class", "circle-column")
       .selectAll("circle")
-      .data(d => d.circle.filter((item, index) => Number(item.subValue) === 1))
+      .data((d) =>
+        d.circle.filter((item, index) => Number(item.subValue) === 1)
+      )
       .enter()
       .append("circle")
       .attr(
@@ -2096,7 +2116,7 @@ class GroupDiff extends Component {
       )
       .attr("fill", chartSet.dotBg)
       .attr("r", this.r)
-      .attr("cx", d => {
+      .attr("cx", (d) => {
         return (
           this.xScale(2 * d.index + 1) +
           padding.left +
@@ -2203,10 +2223,10 @@ class GroupDiff extends Component {
       });
     }, 1000);
   };
-  searchChangeDebounce = debounce(value => {
+  searchChangeDebounce = debounce((value) => {
     this.searchChange(value);
   });
-  searchChange = value => {
+  searchChange = (value) => {
     const arr = [];
     searchMethod(this.state.originalData, this.state.columns, value, arr);
     this.setState({
@@ -2214,7 +2234,7 @@ class GroupDiff extends Component {
       dataSource: arr
     });
   };
-  checkBoxChange = value => {
+  checkBoxChange = (value) => {
     const new_columns = [];
     const columns_backend = this.state.columns_backend;
     checkBoxChangeMethod(value, columns_backend, new_columns);
@@ -2255,7 +2275,7 @@ class GroupDiff extends Component {
     });
   };
 
-  checkboxAllChange = e => {
+  checkboxAllChange = (e) => {
     let { compare_detail_arr } = this.state;
     compare_detail_arr.forEach((item, index) => {
       compare_detail_arr[index].checked = e.target.checked;
@@ -2313,7 +2333,7 @@ class GroupDiff extends Component {
     );
   };
 
-  transparencyChange = value => {
+  transparencyChange = (value) => {
     let { chartSet, flower_data } = this.state;
     chartSet.opacity = value;
     this.setState(
@@ -2326,7 +2346,7 @@ class GroupDiff extends Component {
     );
   };
 
-  selectClick = index => {
+  selectClick = (index) => {
     let { chartSet, venn_data } = this.state;
     if (!venn_data.length) return;
     chartSet.selected.forEach((item, i) => {
@@ -2567,7 +2587,7 @@ class GroupDiff extends Component {
     });
   };
 
-  collapseChange = key => {
+  collapseChange = (key) => {
     if (key.includes("chartSet")) {
       this.setState({}, () => {
         this.bindColpickMethods(
@@ -2661,7 +2681,7 @@ class GroupDiff extends Component {
   };
 
   // 保留分析设置参数
-  saveAnalysisSet = params => {
+  saveAnalysisSet = (params) => {
     if (!params) return;
     let { arr, ...other } = params;
 
@@ -2693,15 +2713,17 @@ class GroupDiff extends Component {
 
   // 新建分组方案回调
   createPlan = () => {
-    this.setState(state => ({
+    this.setState((state) => ({
       newPlan: state.newPlan ? false : true
     }));
   };
 
   // 绘图导出或打印文件
-  exportFile = type => {
+  exportFile = (type) => {
     const { barCircle, venn_data, flower_data, chartSet, plot_mode } =
       this.state;
+
+    let params = {};
     if (
       (plot_mode === "venn" && !venn_data.length) ||
       (plot_mode === "flower" && !flower_data.length) ||
@@ -2711,35 +2733,38 @@ class GroupDiff extends Component {
       return;
     }
     if (plot_mode === "venn") {
-      if (type === "png") {
-        $("#venn-container-format-png").click();
-      } else {
-        $("#venn-container-format-svg").click();
-      }
-    } else {
-      let svg = document.querySelector(
-        `#${plot_mode === "flower" ? "svg" : "svg-express"}`
+      const legend = new XMLSerializer().serializeToString(
+        document.querySelector("#venn-container-frame")
       );
-      let width = svg.clientWidth;
-      let height = svg.clientHeight;
-      let xml = new XMLSerializer().serializeToString(svg);
-      handleFetchPostJson("transformer/svg", {
-        source: xml,
-        prefix: plot_mode === "flower" ? "花瓣图" : "upset",
-        type: type,
-        size: [width, height]
-      })
-        .then(res => {
-          if (res.data.errMsg === "ok") {
+      params.legend = legend;
+    }
+
+    let svg = document.querySelector(chartFiles[plot_mode].selector);
+    let width = svg.clientWidth;
+    let height = svg.clientHeight;
+    let xml = new XMLSerializer().serializeToString(svg);
+    handleFetchPostJson("transformer/svg", {
+      ...params,
+      source: xml,
+      prefix: chartFiles[plot_mode].name,
+      type: type,
+      size: [width, height]
+    })
+      .then((res) => {
+        if (res.data.errMsg === "ok") {
+          if (process.env.NODE_ENV == "production") {
             window.location.href = res.data.file_url;
           } else {
-            message.error("下载失败！");
+            window.location.href =
+              "https://develop.genescloud.cn" + res.data.file_url;
           }
-        })
-        .catch(err => {
+        } else {
           message.error("下载失败！");
-        });
-    }
+        }
+      })
+      .catch((err) => {
+        message.error("下载失败！");
+      });
   };
 
   resizeChange = () => {
@@ -2767,7 +2792,7 @@ class GroupDiff extends Component {
     );
   };
 
-  foldCallBack = value => {
+  foldCallBack = (value) => {
     this.setState(
       {
         isFold: value
@@ -2793,7 +2818,7 @@ class GroupDiff extends Component {
                 textAlign: "center",
                 color: plot_mode === item.name ? "#1d6af2" : "inherit"
               }}
-              onClick={e => {
+              onClick={(e) => {
                 this.setState(
                   {
                     plot_mode: item.name,
@@ -2894,7 +2919,7 @@ class GroupDiff extends Component {
     storageRequest(params);
   };
 
-  showRename = obj => {
+  showRename = (obj) => {
     let { plot_mode } = this.state;
     let arr = this.state[nameObj[plot_mode]];
     if (obj.renameArr && obj.renameArr.length) {
@@ -3201,7 +3226,7 @@ class GroupDiff extends Component {
             />
             <Tabs
               activeKey={activeKey}
-              onChange={key => {
+              onChange={(key) => {
                 this.setState({
                   activeKey: key
                 });
@@ -3262,7 +3287,7 @@ class GroupDiff extends Component {
                     displayArr={compare_detail_arr}
                     checkboxChange={this.checkboxChange}
                     checkboxAllChange={this.checkboxAllChange}
-                    alternativeChange={value =>
+                    alternativeChange={(value) =>
                       this.differenceChange(value, "compare_name")
                     }
                     alternativeContainer={{
@@ -3352,7 +3377,7 @@ class GroupDiff extends Component {
                                   : chartSet.color_name2
                               }
                               labelName="图表颜色"
-                              selectChartChange={value =>
+                              selectChartChange={(value) =>
                                 this.selectChartChange(
                                   value,
                                   "chartSet",
@@ -3397,7 +3422,7 @@ class GroupDiff extends Component {
                               value={chartSet.flowerWidth}
                               labelName="花瓣宽度"
                               defaulBool={true}
-                              selectChartChange={value => {
+                              selectChartChange={(value) => {
                                 this.selectChartChange(
                                   value,
                                   "chartSet",
@@ -3494,13 +3519,13 @@ class GroupDiff extends Component {
                               selectRightValue: classSet.size,
                               selectLeftArr: fontFamilyArr,
                               selectRightArr: fontSizeArr,
-                              selectLeftChange: value =>
+                              selectLeftChange: (value) =>
                                 this.selecteOtherChange(
                                   value,
                                   "font",
                                   "classSet"
                                 ),
-                              selectRightChange: value =>
+                              selectRightChange: (value) =>
                                 this.selecteOtherChange(
                                   value,
                                   "size",
@@ -3528,7 +3553,7 @@ class GroupDiff extends Component {
                               selectBoxStyle: {
                                 marginLeft: 62
                               },
-                              selectChange: value =>
+                              selectChange: (value) =>
                                 this.selectChartChange(
                                   value,
                                   "classSet",
@@ -3547,7 +3572,7 @@ class GroupDiff extends Component {
                               selectBoxStyle: {
                                 marginLeft: 62
                               },
-                              selectChange: value =>
+                              selectChange: (value) =>
                                 this.selectChartChange(
                                   value,
                                   "classSet",
@@ -3570,7 +3595,7 @@ class GroupDiff extends Component {
                           inputValue={themeSet.main_title}
                           bg_color={themeSet.main_title_color}
                           color_button={"color-button-theme"}
-                          inputChartChange={value =>
+                          inputChartChange={(value) =>
                             this.inputChartChange(
                               value,
                               "themeSet",
@@ -3598,7 +3623,7 @@ class GroupDiff extends Component {
                           inputValue={xAxisSet.x_title}
                           bg_color={xAxisSet.x_title_color}
                           color_button={"color-button-xAxisSet-title"}
-                          inputChartChange={value =>
+                          inputChartChange={(value) =>
                             this.inputChartChange(value, "xAxisSet", "x_title")
                           }
                           fontsizeValue={xAxisSet.x_title_size}
@@ -3645,7 +3670,7 @@ class GroupDiff extends Component {
                           inputValue={yAxisSet.y_title}
                           bg_color={yAxisSet.y_title_color}
                           color_button={"color-button-yAxisSet-title"}
-                          inputChartChange={value =>
+                          inputChartChange={(value) =>
                             this.inputChartChange(value, "yAxisSet", "y_title")
                           }
                           fontsizeValue={yAxisSet.y_title_size}
@@ -3690,7 +3715,7 @@ class GroupDiff extends Component {
                           {...{
                             labelName: "显示类别设置",
                             checked: labelSet.labelSelect[0].checked,
-                            checkboxChange: e =>
+                            checkboxChange: (e) =>
                               this.lableChange(e.target.checked, 0),
                             labelNameStyle: {
                               fontSiZe: 14,
@@ -3711,13 +3736,13 @@ class GroupDiff extends Component {
                             selectContainer: {
                               margin: "15px 0"
                             },
-                            selectLeftChange: value =>
+                            selectLeftChange: (value) =>
                               this.selectChartChange(
                                 value,
                                 "labelSet",
                                 "class_family"
                               ),
-                            selectRightChange: value =>
+                            selectRightChange: (value) =>
                               this.selectChartChange(
                                 value,
                                 "labelSet",
@@ -3745,7 +3770,7 @@ class GroupDiff extends Component {
                           {...{
                             labelName: "显示数值设置",
                             checked: labelSet.labelSelect[1].checked,
-                            checkboxChange: e =>
+                            checkboxChange: (e) =>
                               this.lableChange(e.target.checked, 1),
                             labelNameStyle: {
                               fontSiZe: 14,
@@ -3766,13 +3791,13 @@ class GroupDiff extends Component {
                             selectContainer: {
                               margin: "15px 0"
                             },
-                            selectLeftChange: value =>
+                            selectLeftChange: (value) =>
                               this.selectChartChange(
                                 value,
                                 "labelSet",
                                 "number_family"
                               ),
-                            selectRightChange: value =>
+                            selectRightChange: (value) =>
                               this.selectChartChange(
                                 value,
                                 "labelSet",
@@ -3800,7 +3825,7 @@ class GroupDiff extends Component {
                           {...{
                             labelName: "显示中心设置",
                             checked: labelSet.labelSelect[2].checked,
-                            checkboxChange: e =>
+                            checkboxChange: (e) =>
                               this.lableChange(e.target.checked, 2),
                             labelNameStyle: {
                               fontSiZe: 14,
@@ -3821,13 +3846,13 @@ class GroupDiff extends Component {
                             selectContainer: {
                               margin: "15px 0"
                             },
-                            selectLeftChange: value =>
+                            selectLeftChange: (value) =>
                               this.selectChartChange(
                                 value,
                                 "labelSet",
                                 "center_family"
                               ),
-                            selectRightChange: value =>
+                            selectRightChange: (value) =>
                               this.selectChartChange(
                                 value,
                                 "labelSet",
