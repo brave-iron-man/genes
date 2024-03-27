@@ -90,7 +90,7 @@ class BsaAnalysisOverview extends Component {
       this.state.bsaAnalysis_data = bsaAnalysis_data;
       param = bsaAnalysis_data;
     }
-    // this.projectInfo(param);
+    this.projectInfo(param);
   }
 
   // 获取数据
