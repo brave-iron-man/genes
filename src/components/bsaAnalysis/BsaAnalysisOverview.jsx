@@ -94,9 +94,9 @@ class BsaAnalysisOverview extends Component {
   }
 
   // 获取数据
-  projectInfo = param => {
+  projectInfo = (param) => {
     const { first_data } = this.state;
-    handleFetchGet(`/manager/projectinfo/${param.project_id}`).then(res => {
+    handleFetchGet(`/manager/projectinfo/${param.project_id}`).then((res) => {
       if (res.data.code == 2000) {
         const {
           base_info,
@@ -145,11 +145,11 @@ class BsaAnalysisOverview extends Component {
     });
   };
 
-  searchChangeDebounce = debounce(value => {
+  searchChangeDebounce = debounce((value) => {
     this.searchChange(value);
   });
 
-  searchChange = value => {
+  searchChange = (value) => {
     let arr = [];
     searchMethod(this.state.originalData, this.state.secondColumns, value, arr);
     this.setState({
@@ -158,7 +158,7 @@ class BsaAnalysisOverview extends Component {
     });
   };
 
-  checkBoxChange = value => {
+  checkBoxChange = (value) => {
     const new_columns = [];
     const columns_backend = this.state.columns_backend;
     checkBoxChangeMethod(value, columns_backend, new_columns);
@@ -247,6 +247,15 @@ class BsaAnalysisOverview extends Component {
                   />
                 </div>
               </TabPane>
+              <TabPane tab="分析流程" key="4">
+                <div style={{ width: "70%", marginBottom: 15 }}>
+                  首先对高通量测序的原始下机数据根据序列质量进行初步评估与过滤，获得高质量数据。将高质量数据比对到参考基因组，统计比对信息。鉴定变异位点，统计变异的信息，绘制具备论文发表水准的变异位点分布图，全方位、客观地呈现以上分析结果。对变异的信息做注释，并以图表的形式展示相应的注释结果。定位控制性状的候选区间，对候选位点做注释，对相应的候选基因做GO、KEGG注释。并在候选区间内开发分子标记，设计引物。
+                </div>
+                <img
+                  src={require("../../image/BSA.jpg")}
+                  style={{ width: "60%" }}
+                />
+              </TabPane>
             </Tabs>
           </div>
         </div>
@@ -255,13 +264,13 @@ class BsaAnalysisOverview extends Component {
   }
 }
 
-const mapStateToProps = state => {
+const mapStateToProps = (state) => {
   return {
     bsaAnalysis_data: state.bsaAnalysis.bsaAnalysis_data
   };
 };
 
-const mapDispatchToProps = dispatch => {
+const mapDispatchToProps = (dispatch) => {
   return {
     storageBsaAnalysisAction: bindActionCreators(storageBsa, dispatch)
   };
