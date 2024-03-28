@@ -643,8 +643,19 @@ class Register extends Component {
   // 用户
   userFn = (e) => {
     this.setState({
-      username: e.target.value.replace(/\s+/g, "")
+      username: e.target.value
     });
+
+    if (userRe.test(e.target.value)) {
+      this.setState({
+        uStateThree: 1
+      });
+    } else {
+      this.setState({
+        uStateThree: 0
+      });
+    }
+
     if (userRe.test(e.target.value) && e.target.value.length !== 0) {
       if (e.target.value.length >= 6 && e.target.value.length <= 32) {
         this.setState({
