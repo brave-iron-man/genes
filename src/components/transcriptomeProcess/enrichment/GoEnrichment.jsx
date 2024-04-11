@@ -785,6 +785,32 @@ class GoEnrichment extends Component {
     let legendArray = [];
     point_data.sort((a, b) => a.number - b.number);
 
+    let uniquePoint = point_data.reduce((accumulator, current) => {
+      if (!accumulator.find((item) => item.number === current.number)) {
+        accumulator.push(current);
+      }
+      return accumulator;
+    }, []);
+
+    // 提取最小值
+    const numberMinValue = uniquePoint[0];
+
+    // 提取中间值
+    const numberMiddleValue =
+      uniquePoint.length % 2 === 0
+        ? uniquePoint[uniquePoint.length / 2 - 1] // 如果是偶数索引，取中间的前一个元素
+        : uniquePoint[Math.floor(uniquePoint.length / 2)]; // 如果是奇数索引，取中间元素
+
+    // 提取最大值
+    const numberMaxValue = uniquePoint[uniquePoint.length - 1];
+
+    // 将最小值、中间值、最大值放入新数组
+    const uniquePoint_data = [
+      numberMinValue,
+      numberMiddleValue,
+      numberMaxValue
+    ];
+
     const maxNumber = point_data[point_data.length - 1].number;
     const minNumber = point_data[0].number;
     const middleNumber = point_data[Math.floor(point_data.length / 2)].number;
@@ -800,9 +826,13 @@ class GoEnrichment extends Component {
     let numberText = [];
     let numberTextArr = [];
 
-    let minVnumber = Math.min(...number);
+    // number.sort((a, b) => a - b);
 
-    let sortedArr = number.slice().sort((a, b) => a - b);
+    let uniqueNumber = [...new Set(number)];
+
+    let minVnumber = Math.min(...uniqueNumber);
+
+    let sortedArr = uniqueNumber.slice().sort((a, b) => a - b);
     let middle = Math.floor(sortedArr.length / 2);
     let middleVnumber;
     if (sortedArr.length % 2 === 1) {
@@ -811,10 +841,9 @@ class GoEnrichment extends Component {
       middleVnumber = (sortedArr[middle - 1] + sortedArr[middle]) / 2;
     }
 
-    let maxVnumber = Math.max(...number);
+    let maxVnumber = Math.max(...uniqueNumber);
 
     numberText.push(minVnumber, middleVnumber, maxVnumber);
-
     numberTextArr = numberText.map(function (num) {
       return Math.floor(num);
     });
@@ -1148,7 +1177,7 @@ class GoEnrichment extends Component {
 
       number_container
         .selectAll(".circle-legend-details")
-        .data(point_data)
+        .data(uniquePoint_data)
         .enter()
         .append("circle")
         .attr("cx", (d) => {
@@ -1177,7 +1206,7 @@ class GoEnrichment extends Component {
     } else {
       number_container
         .selectAll(".circle-legend-details")
-        .data(point_data)
+        .data(uniquePoint_data)
         .enter()
         .append("circle")
         .attr("cx", (d) => {

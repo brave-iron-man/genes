@@ -21,7 +21,7 @@ const SNPdetectionIntroduce = () => {
           <div className="introduce-content">
             <div>
               InDel是小型的Insertion和Deletion的总称。我们采用GenomeAnalysisTK
-              v3.8软件包中的UnifiedGenotyper程序获得样品所有突变位点，stand_call_conf设置为30，stand_emit_conf设置为10，再利用SelectVariants命令来提取
+              v3.8软件包中的UnifiedGenotyper程序获得样品所有突变位点，stand_call_conf设置为30，再利用SelectVariants命令来提取
               InDel 突变信息。
             </div>
             <div>

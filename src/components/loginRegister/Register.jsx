@@ -421,14 +421,14 @@ class Register extends Component {
     document.removeEventListener("keypress", this.registerEnterKey);
   }
 
-  registerEnterKey = e => {
+  registerEnterKey = (e) => {
     if (e.keyCode === 13) {
       this.registerFn();
     }
   };
 
   //手机号聚焦
-  telFocus = e => {
+  telFocus = (e) => {
     if (telRe.test(e.target.value)) {
       this.setState({
         tState: 0
@@ -447,7 +447,7 @@ class Register extends Component {
   };
 
   // 手机号失焦
-  telBlur = e => {
+  telBlur = (e) => {
     this.setState({
       tState: 0,
       tBlur:
@@ -458,7 +458,7 @@ class Register extends Component {
   };
 
   // 判断手机的正确性
-  telFn = e => {
+  telFn = (e) => {
     if (isElevenNum.test(e.target.value)) {
       if (telRe.test(e.target.value)) {
         this.setState({
@@ -518,7 +518,7 @@ class Register extends Component {
     this.setState({
       rStart: true
     });
-    GETSERIALIZE(api.telunique, this.state.tel).then(res => {
+    GETSERIALIZE(api.telunique, this.state.tel).then((res) => {
       if (res.data.code === 2000) {
         if (res.data.tel_count !== 0) {
           this.setState({
@@ -544,7 +544,7 @@ class Register extends Component {
 
   // 判断用户名的唯一性
   useruniqueFn = () => {
-    GETSERIALIZE(api.userunique, this.state.username).then(res => {
+    GETSERIALIZE(api.userunique, this.state.username).then((res) => {
       if (res.data.user_count !== 0) {
         this.setState({
           uState: 4
@@ -554,7 +554,7 @@ class Register extends Component {
   };
 
   // 验证码聚焦
-  verifyFocus = e => {
+  verifyFocus = (e) => {
     if (verifyRe.test(e.target.value)) {
       this.setState({
         vState: 0
@@ -573,7 +573,7 @@ class Register extends Component {
   };
 
   // 验证码失焦
-  verifyBlur = e => {
+  verifyBlur = (e) => {
     this.setState({
       vState: 0,
       vBlur:
@@ -584,7 +584,7 @@ class Register extends Component {
   };
 
   // 验证码
-  verifyFn = e => {
+  verifyFn = (e) => {
     if (isSixVerify.test(e.target.value)) {
       if (verifyRe.test(e.target.value)) {
         this.setState({
@@ -608,7 +608,7 @@ class Register extends Component {
   };
 
   //用户聚焦
-  userFocus = e => {
+  userFocus = (e) => {
     if (userLenRe.test(e.target.value) && !reD.test(e.target.value)) {
       this.setState({
         uState: this.state.uState !== 4 ? 2 : 4
@@ -627,7 +627,7 @@ class Register extends Component {
   };
 
   // 用户失焦
-  userBlur = e => {
+  userBlur = (e) => {
     if (this.state.uState !== 4) {
       this.setState({
         uState: 0,
@@ -641,10 +641,21 @@ class Register extends Component {
   };
 
   // 用户
-  userFn = e => {
+  userFn = (e) => {
     this.setState({
       username: e.target.value
     });
+
+    if (userRe.test(e.target.value)) {
+      this.setState({
+        uStateThree: 1
+      });
+    } else {
+      this.setState({
+        uStateThree: 0
+      });
+    }
+
     if (userRe.test(e.target.value) && e.target.value.length !== 0) {
       if (e.target.value.length >= 6 && e.target.value.length <= 32) {
         this.setState({
@@ -702,7 +713,7 @@ class Register extends Component {
   };
 
   // 密码聚焦
-  passwordFocus = e => {
+  passwordFocus = (e) => {
     if (
       passwordLenRe.test(e.target.value) &&
       !excludeOther.test(e.target.value)
@@ -724,7 +735,7 @@ class Register extends Component {
   };
 
   // 密码失焦
-  passwordBlur = e => {
+  passwordBlur = (e) => {
     if (
       e.target.value === this.state.affirmpass &&
       this.state.affirmpass.length !== 0
@@ -743,7 +754,7 @@ class Register extends Component {
   };
 
   // 密码
-  passwordFn = e => {
+  passwordFn = (e) => {
     if (!excludeOther.test(e.target.value) && e.target.value.length !== 0) {
       if (e.target.value.length >= 6 && e.target.value.length <= 20) {
         this.setState({
@@ -793,7 +804,7 @@ class Register extends Component {
   };
 
   // 确认密码聚焦
-  affirmFocus = e => {
+  affirmFocus = (e) => {
     if (e.target.value === this.state.password && e.target.value.length !== 0) {
       this.setState({
         aState: 0
@@ -812,7 +823,7 @@ class Register extends Component {
   };
 
   // 确认密码失焦
-  affirmBlur = e => {
+  affirmBlur = (e) => {
     this.setState({
       aState: 0,
       aBlur:
@@ -823,7 +834,7 @@ class Register extends Component {
   };
 
   // 确认密码
-  affirmFn = e => {
+  affirmFn = (e) => {
     if (e.target.value.length !== 0 && !excludeOther.test(e.target.value)) {
       if (e.target.value === this.state.password) {
         this.setState({
@@ -847,7 +858,7 @@ class Register extends Component {
   };
 
   // check框
-  checkFn = e => {
+  checkFn = (e) => {
     if (e.target.checked) {
       this.setState({
         checkState: 0
@@ -863,7 +874,7 @@ class Register extends Component {
   };
 
   // 邀请码验证
-  checkCode = code => {
+  checkCode = (code) => {
     handleFetchGet(`${api.checkcode}?code=${code}`).then(({ data }) => {
       this.setState({
         inviteCodeValid: data.code === 2000 ? true : false
@@ -893,7 +904,7 @@ class Register extends Component {
     handleFetchPostJson(
       this.state.inviteCodeValid ? api.user_register : api.register,
       params
-    ).then(res => {
+    ).then((res) => {
       if (res.data.code !== 2000) {
         this.setState({
           verify: "",
@@ -988,7 +999,7 @@ class Register extends Component {
     });
   };
 
-  handleCancel = e => {
+  handleCancel = (e) => {
     this.setState({
       modalVisible: false
     });
@@ -1093,10 +1104,7 @@ class Register extends Component {
                   onFocus={this.verifyFocus}
                   className={`verify${vBlur ? " fail-border" : ""}`}
                 />
-                <div
-                  className="verify-btn linear-gradient-btn-hover"
-                  onClick={this.teluniqueFn}
-                >
+                <div className="verify-btn " onClick={this.teluniqueFn}>
                   {timeState
                     ? timeState === 1
                       ? vCount + "s后重新发送"

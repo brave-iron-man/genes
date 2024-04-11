@@ -30,7 +30,7 @@ const SNPdetectionIntroduce = () => {
             </div>
             <div>
               (2)
-              采用UnifiedGenotyper程序获得样品的SNP位点，stand_call_conf设置为30，stand_emit_conf设置为10；
+              采用UnifiedGenotyper程序获得样品的SNP位点，stand_call_conf设置为30；
             </div>
             <div>
               为了保证 SNP

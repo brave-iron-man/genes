@@ -7,7 +7,7 @@ import {
   CollapseContainer,
   AdjustmentContainer,
   PanelList,
-  PanelContainer
+  PanelContainer,
 } from "../common/plotCommon/AdjustmentContainer";
 import ProjectSelectComponent from "../common/plotCommon/ProjectSelectComponent";
 import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
@@ -23,7 +23,7 @@ import {
   ChartInputNumberPlot,
   ChartRadioComponent,
   ChartSelectIconPlot,
-  ChartSliderInputPlot
+  ChartSliderInputPlot,
 } from "../common/analysisCommon/FormComponent";
 import {
   dataReorganization,
@@ -31,13 +31,13 @@ import {
   getItem,
   removeItem,
   getOldMethod,
-  getCategoryMethod
+  getCategoryMethod,
 } from "../../utils/tableMethods";
 import { cloudPlotMsgSuccess } from "../../utils/utils";
 import {
   handleFetchPostJson,
   handleFetchGet,
-  handleFetchPut
+  handleFetchPut,
 } from "../../request/request";
 import cloudApi from "../../fetch/newCloudPlot";
 import $ from "jquery";
@@ -51,7 +51,7 @@ const plot_arr = [
   { name: "ellipse", value: "ellipse", icon: "icon-oval" },
   { name: "number", value: "number", icon: "icon-number" },
   { name: "shade", value: "shade", icon: "icon-shadow" },
-  { name: "square", value: "square", icon: "icon-Square" }
+  { name: "square", value: "square", icon: "icon-Square" },
 ];
 const font_list = [
   { name: "Arial", value: "Arial" },
@@ -61,29 +61,29 @@ const font_list = [
   { name: "宋体", value: "SimSun" },
   { name: "仿宋", value: "FangSong" },
   { name: "楷体", value: "KaiTi" },
-  { name: "黑体", value: "SimHei" }
+  { name: "黑体", value: "SimHei" },
 ];
 const correlation_arr = [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
 const downloadArr = [
   {
     type: "svg",
-    txt: "下载 SVG 文件"
+    txt: "下载 SVG 文件",
   },
   {
     type: "png",
-    txt: "下载 PNG 图片"
+    txt: "下载 PNG 图片",
   },
   {
     type: "pdf",
-    txt: "下载 PDF 文件"
+    txt: "下载 PDF 文件",
   },
   {
     type: "table",
-    txt: "结果表格"
-  }
+    txt: "结果表格",
+  },
 ];
 
-const RightComponent = props => {
+const RightComponent = (props) => {
   const {
     fetchData,
     setFetchData,
@@ -94,16 +94,16 @@ const RightComponent = props => {
     setTableParam,
     args,
     projectId,
-    setProjectId
+    setProjectId,
   } = props;
   const [tab, setTab] = useState(0);
   const [activeKey, setActiveKey] = useState([]);
   const [loadingData, setLoadingData] = useState({
-    submitState: 0
+    submitState: 0,
   });
   const [colorValue, setColorValue] = useState({
     key: "",
-    value: "#000"
+    value: "#000",
   });
   // 提示
   const [chartOpen, setChartOpen] = useState(false);
@@ -114,12 +114,12 @@ const RightComponent = props => {
   const [old_obj1, setOld_obj1] = useState({});
   const [disabled, setDisabled] = useState(true);
   // tab切换
-  const tabFnChange = index => {
+  const tabFnChange = (index) => {
     setTab(index);
   };
 
   // 图表切换
-  const collapseChange = value => {
+  const collapseChange = (value) => {
     setActiveKey(value);
   };
 
@@ -132,9 +132,9 @@ const RightComponent = props => {
         ...chartParam,
         ...fetchData,
         [key]: value,
-        color_list: colorList
+        color_list: colorList,
       },
-      project_id: projectId
+      project_id: projectId,
     };
 
     if (key === "chart_color") {
@@ -150,7 +150,7 @@ const RightComponent = props => {
     setChartParam({
       ...chartParam,
       color_list: colorList,
-      [key]: value
+      [key]: value,
     });
   };
 
@@ -158,22 +158,22 @@ const RightComponent = props => {
   const tableParamChange = (value, key) => {
     const param = {
       ...tableParam,
-      [key]: value
+      [key]: value,
     };
     if (!projectId) {
       setLoadingData({
-        submitState: 0
+        submitState: 0,
       });
     }
     setTableParam(param);
   };
 
   // 更新绘图
-  const updateImg = param => {
+  const updateImg = (param) => {
     handleFetchPut(cloudApi.InterCorHeatmap, param)
       // .then(({ data }) => {
       // })
-      .catch(err => {});
+      .catch((err) => {});
   };
 
   // 上传文件回调
@@ -188,12 +188,12 @@ const RightComponent = props => {
         submitState: 0,
         [`data${number}`]: obj.data,
         [`columns${number}`]: obj.columns,
-        [`plot_file_path${number}`]: obj.file_save_path
+        [`plot_file_path${number}`]: obj.file_save_path,
       });
       setDisabled(false);
     }
     setLoadingData({
-      submitState: 0
+      submitState: 0,
     });
   };
 
@@ -208,20 +208,20 @@ const RightComponent = props => {
         r_m: tableParam.r_m,
         num_taxa: tableParam.num_taxa,
         rm_sp: tableParam.rm_sp,
-        ...chartParam
-      }
+        ...chartParam,
+      },
     })
       .then(({ data }) => {
         if (data.code === 2000) {
           cloudPlotMsgSuccess(data.project_id);
           const loading = {
             ...loadingData,
-            submitState: 1
+            submitState: 1,
           };
           setLoadingData(loading);
         }
       })
-      .catch(err => {
+      .catch((err) => {
         message.error("提交绘图失败！");
       });
   };
@@ -234,14 +234,14 @@ const RightComponent = props => {
       onSubmit: (...args) => {
         setColorValue({
           key,
-          value: "#" + args[1]
+          value: "#" + args[1],
         });
         $(val).colpickHide();
-      }
+      },
     });
   };
 
-  const bindColor = chartParam => {
+  const bindColor = (chartParam) => {
     colorSelect(chartParam, "star_color", ".sign-color");
     colorSelect(chartParam, "x_title_color", ".x_title_color");
     colorSelect(chartParam, "x_text_color", ".x_text_color");
@@ -262,22 +262,22 @@ const RightComponent = props => {
   };
 
   // 颜色确定
-  const handleOk = colorValue => {
-    const list = colorValue.category_color.map(item => item.color);
+  const handleOk = (colorValue) => {
+    const list = colorValue.category_color.map((item) => item.color);
     const param = {
       plot_param: {
         ...chartParam,
         ...fetchData,
         color_list: list,
-        chart_color: colorValue.color_name
+        chart_color: colorValue.color_name,
       },
-      project_id: projectId
+      project_id: projectId,
     };
     updateImg(param);
     setChartParam({
       ...chartParam,
       color_list: list,
-      chart_color: colorValue.color_name
+      chart_color: colorValue.color_name,
     });
     setOld_obj1(colorValue);
     setModalVisible(false);
@@ -302,7 +302,7 @@ const RightComponent = props => {
   useEffect(() => {
     setChartParam({
       ...chartParam,
-      [colorValue.key]: colorValue.value
+      [colorValue.key]: colorValue.value,
     });
   }, [colorValue]);
 
@@ -310,14 +310,14 @@ const RightComponent = props => {
     if (projectId) {
       setTab(1);
       setLoadingData({
-        submitState: 1
+        submitState: 1,
       });
       setChartOpen(true);
       setPanelState(false);
       setDisabled(true);
     } else {
       setLoadingData({
-        submitState: 0
+        submitState: 0,
       });
       setChartOpen(false);
       setPanelState(true);
@@ -331,7 +331,10 @@ const RightComponent = props => {
   return (
     <div className="plot-content-item2">
       {/* tab切换 */}
-      <ChartTitleComponent tabFn={tabFnChange} tab={tab} />
+      <ChartTitleComponent
+        tabFn={tabFnChange}
+        tab={tab}
+      />
       <ReconstructionMultipleUploadComponent
         tab={tab}
         submitState={loadingData.submitState}
@@ -352,7 +355,7 @@ const RightComponent = props => {
             fontWeight: "bold",
             lineHeight: "20px",
             marginBottom: "16px",
-            color: "#292423"
+            color: "#292423",
           }}
         >
           分析参数
@@ -362,17 +365,17 @@ const RightComponent = props => {
             style: {
               display: "flex",
               alignItems: "center",
-              marginBottom: "20px"
+              marginBottom: "20px",
             },
             titleStyle: {
-              fontSize: "14px"
+              fontSize: "14px",
             },
             disabled: disabled,
             param: tableParam,
             name: "cor_method",
             formValueChange: tableParamChange,
             element_name: "相关性算法",
-            selectArr: ["pearson", "kendall", "spearman"]
+            selectArr: ["pearson", "kendall", "spearman"],
           }}
         />
         <ChartSelectPlot
@@ -380,17 +383,17 @@ const RightComponent = props => {
             style: {
               display: "flex",
               alignItems: "center",
-              marginBottom: "20px"
+              marginBottom: "20px",
             },
             titleStyle: {
-              fontSize: "14px"
+              fontSize: "14px",
             },
             disabled: disabled,
             param: tableParam,
             name: "p_m",
             formValueChange: tableParamChange,
             selectArr: [1, 0.05, 0.01, 0.001],
-            element_name: "p值筛选"
+            element_name: "p值筛选",
           }}
         />
         <ChartInputNumberPlot
@@ -398,10 +401,10 @@ const RightComponent = props => {
             style: {
               display: "flex",
               alignItems: "center",
-              marginBottom: "20px"
+              marginBottom: "20px",
             },
             titleStyle: {
-              fontSize: "14px"
+              fontSize: "14px",
             },
             disabled: disabled,
             name: "r_m",
@@ -411,7 +414,7 @@ const RightComponent = props => {
             max: 1,
             step: 0.1,
             formValueChange: tableParamChange,
-            placeholder: "取值范围[0-1]，默认值0.6"
+            placeholder: "取值范围[0-1]，默认值0.6",
           }}
         />
         <ChartInputNumberPlot
@@ -419,10 +422,10 @@ const RightComponent = props => {
             style: {
               display: "flex",
               alignItems: "center",
-              marginBottom: "20px"
+              marginBottom: "20px",
             },
             titleStyle: {
-              fontSize: "14px"
+              fontSize: "14px",
             },
             disabled: disabled,
             name: "num_taxa",
@@ -431,14 +434,14 @@ const RightComponent = props => {
             min: 3,
             step: 1,
             formValueChange: tableParamChange,
-            placeholder: "取值范围≥3，默认值50，整数"
+            placeholder: "取值范围≥3，默认值50，整数",
           }}
         />
         <ChartRadioComponent
           {...{
             style: { display: "flex", alignItems: "center" },
             titleStyle: {
-              fontSize: "14px"
+              fontSize: "14px",
             },
             disabled: disabled,
             param: tableParam,
@@ -447,8 +450,8 @@ const RightComponent = props => {
             formValueChange: tableParamChange,
             radioArr: [
               { name: "删除", value: true },
-              { name: "不删除", value: false }
-            ]
+              { name: "不删除", value: false },
+            ],
           }}
         />
       </ReconstructionMultipleUploadComponent>
@@ -462,14 +465,14 @@ const RightComponent = props => {
           valueArr: heatMapColor,
           color_name: chartParam.chart_color,
           reset: resetColor,
-          old_obj: old_obj1
+          old_obj: old_obj1,
         }}
       />
       <AdjustmentContainer tab={tab}>
         <CollapseContainer
           {...{
             collapseChange: collapseChange,
-            activeKey: activeKey
+            activeKey: activeKey,
           }}
         >
           {PanelContainer(
@@ -485,7 +488,7 @@ const RightComponent = props => {
                   formValueChange: chartParamChange,
                   selectList: colorsList,
                   isModal: true,
-                  modalContent: showModal
+                  modalContent: showModal,
                 }}
               />
               <ChartSelectIconPlot
@@ -494,7 +497,7 @@ const RightComponent = props => {
                   param: chartParam,
                   element_name: "图形样式",
                   selectIconList: plot_arr,
-                  formValueChange: chartParamChange
+                  formValueChange: chartParamChange,
                 }}
               />
               <ChartInputNumberPlot
@@ -506,7 +509,7 @@ const RightComponent = props => {
                   max: 10,
                   step: 1,
                   formValueChange: chartParamChange,
-                  placeholder: "取值范围[0-10]，默认值1"
+                  placeholder: "取值范围[0-10]，默认值1",
                 }}
               />
               <ChartInputNumberPlot
@@ -518,7 +521,7 @@ const RightComponent = props => {
                   max: 10,
                   step: 1,
                   formValueChange: chartParamChange,
-                  placeholder: "取值范围[0-10]，默认值1"
+                  placeholder: "取值范围[0-10]，默认值1",
                 }}
               />
             </PanelList>
@@ -534,7 +537,7 @@ const RightComponent = props => {
                   param: chartParam,
                   name: "show_star",
                   formValueChange: chartParamChange,
-                  element_name: "显示星标"
+                  element_name: "显示星标",
                 }}
               />
               {chartParam.show_star && (
@@ -544,7 +547,7 @@ const RightComponent = props => {
                     name: "sig_level",
                     formValueChange: chartParamChange,
                     selectArr: [0.001, 0.01, 0.05],
-                    element_name: "星标水平"
+                    element_name: "星标水平",
                   }}
                 />
               )}
@@ -559,7 +562,7 @@ const RightComponent = props => {
                     max: 16,
                     step: 4,
                     prevIcon: "icon-star_small",
-                    nextIcon: "icon-star_big"
+                    nextIcon: "icon-star_big",
                   }}
                 />
               )}
@@ -568,7 +571,7 @@ const RightComponent = props => {
                   {...{
                     classType: "sign-color",
                     colpick_color: chartParam.star_color,
-                    title: "星标颜色"
+                    title: "星标颜色",
                   }}
                 />
               )}
@@ -584,7 +587,7 @@ const RightComponent = props => {
                 style={{
                   marginTop: "20px",
                   color: "#333333",
-                  fontWeight: "bold"
+                  fontWeight: "bold",
                 }}
               >
                 标题设置
@@ -594,7 +597,7 @@ const RightComponent = props => {
                   param: chartParam,
                   element_name: "标题",
                   name: "main_title",
-                  formValueChange: chartParamChange
+                  formValueChange: chartParamChange,
                 }}
               />
               <ChartSelectPlot
@@ -604,7 +607,7 @@ const RightComponent = props => {
                   formValueChange: chartParamChange,
                   selectArr: font_list,
                   element_name: "字体",
-                  style: { paddingTop: 0 }
+                  style: { paddingTop: 0 },
                 }}
               />
               <ChartSelectPlot
@@ -613,14 +616,14 @@ const RightComponent = props => {
                   name: "main_title_size",
                   formValueChange: chartParamChange,
                   selectArr: correlation_arr,
-                  element_name: "字号"
+                  element_name: "字号",
                 }}
               />
               <ColorColpickComponent
                 {...{
                   classType: "main_title_color",
                   colpick_color: chartParam.main_title_color,
-                  isChart: true
+                  isChart: true,
                 }}
               />
             </PanelList>
@@ -635,7 +638,7 @@ const RightComponent = props => {
                 style={{
                   marginTop: "20px",
                   color: "#333333",
-                  fontWeight: "bold"
+                  fontWeight: "bold",
                 }}
               >
                 标题设置
@@ -645,7 +648,7 @@ const RightComponent = props => {
                   param: chartParam,
                   element_name: "标题",
                   name: "x_title",
-                  formValueChange: chartParamChange
+                  formValueChange: chartParamChange,
                 }}
               />
               <ChartSelectPlot
@@ -655,7 +658,7 @@ const RightComponent = props => {
                   formValueChange: chartParamChange,
                   selectArr: font_list,
                   element_name: "字体",
-                  style: { paddingTop: 0 }
+                  style: { paddingTop: 0 },
                 }}
               />
               <ChartSelectPlot
@@ -664,21 +667,21 @@ const RightComponent = props => {
                   name: "x_title_size",
                   formValueChange: chartParamChange,
                   selectArr: correlation_arr,
-                  element_name: "字号"
+                  element_name: "字号",
                 }}
               />
               <ColorColpickComponent
                 {...{
                   classType: "x_title_color",
                   colpick_color: chartParam.x_title_color,
-                  isChart: true
+                  isChart: true,
                 }}
               />
               <div
                 style={{
                   marginTop: "20px",
                   color: "#333333",
-                  fontWeight: "bold"
+                  fontWeight: "bold",
                 }}
               >
                 标签设置
@@ -689,14 +692,14 @@ const RightComponent = props => {
                   name: "x_text_size",
                   formValueChange: chartParamChange,
                   selectArr: correlation_arr,
-                  element_name: "字号"
+                  element_name: "字号",
                 }}
               />
               <ColorColpickComponent
                 {...{
                   classType: "x_text_color",
                   colpick_color: chartParam.x_text_color,
-                  isChart: true
+                  isChart: true,
                 }}
               />
               <ChartRadioComponent
@@ -707,15 +710,15 @@ const RightComponent = props => {
                   radioArr: [
                     {
                       name: "是",
-                      value: true
+                      value: true,
                     },
                     {
                       name: "否",
-                      value: false
-                    }
+                      value: false,
+                    },
                   ],
                   value: chartParam.x_text_italic,
-                  formValueChange: chartParamChange
+                  formValueChange: chartParamChange,
                 }}
               />
             </PanelList>
@@ -730,7 +733,7 @@ const RightComponent = props => {
                 style={{
                   marginTop: "20px",
                   color: "#333333",
-                  fontWeight: "bold"
+                  fontWeight: "bold",
                 }}
               >
                 标题设置
@@ -740,7 +743,7 @@ const RightComponent = props => {
                   param: chartParam,
                   element_name: "标题",
                   name: "y_title",
-                  formValueChange: chartParamChange
+                  formValueChange: chartParamChange,
                 }}
               />
               <ChartSelectPlot
@@ -750,7 +753,7 @@ const RightComponent = props => {
                   formValueChange: chartParamChange,
                   selectArr: font_list,
                   element_name: "字体",
-                  style: { paddingTop: 0 }
+                  style: { paddingTop: 0 },
                 }}
               />
               <ChartSelectPlot
@@ -759,21 +762,21 @@ const RightComponent = props => {
                   name: "y_title_size",
                   formValueChange: chartParamChange,
                   selectArr: correlation_arr,
-                  element_name: "字号"
+                  element_name: "字号",
                 }}
               />
               <ColorColpickComponent
                 {...{
                   classType: "y_title_color",
                   colpick_color: chartParam.y_title_color,
-                  isChart: true
+                  isChart: true,
                 }}
               />
               <div
                 style={{
                   marginTop: "20px",
                   color: "#333333",
-                  fontWeight: "bold"
+                  fontWeight: "bold",
                 }}
               >
                 标签设置
@@ -784,14 +787,14 @@ const RightComponent = props => {
                   name: "y_text_size",
                   formValueChange: chartParamChange,
                   selectArr: correlation_arr,
-                  element_name: "字号"
+                  element_name: "字号",
                 }}
               />
               <ColorColpickComponent
                 {...{
                   classType: "y_text_color",
                   colpick_color: chartParam.y_text_color,
-                  isChart: true
+                  isChart: true,
                 }}
               />
               <ChartRadioComponent
@@ -802,15 +805,15 @@ const RightComponent = props => {
                   radioArr: [
                     {
                       name: "是",
-                      value: true
+                      value: true,
                     },
                     {
                       name: "否",
-                      value: false
-                    }
+                      value: false,
+                    },
                   ],
                   value: chartParam.y_text_italic,
-                  formValueChange: chartParamChange
+                  formValueChange: chartParamChange,
                 }}
               />
             </PanelList>
@@ -829,7 +832,7 @@ const RightComponent = props => {
                   formValueChange: chartParamChange,
                   selectArr: font_list,
                   element_name: "字体",
-                  style: { paddingTop: 0 }
+                  style: { paddingTop: 0 },
                 }}
               />
               <ChartSelectPlot
@@ -838,7 +841,7 @@ const RightComponent = props => {
                   name: "legend_size",
                   formValueChange: chartParamChange,
                   selectArr: correlation_arr,
-                  element_name: "字号"
+                  element_name: "字号",
                 }}
               />
             </PanelList>
@@ -903,10 +906,10 @@ const init_param = {
   y_text_font: "Arial",
   y_text_italic: false,
   legend_font: "Arial",
-  legend_size: 12
+  legend_size: 12,
 };
 
-const InterCorHeatmap = props => {
+const InterCorHeatmap = (props) => {
   const cacheContent = getItem("InterCorHeatmap");
   const { args, location } = props;
   // 图表调整参数
@@ -926,7 +929,7 @@ const InterCorHeatmap = props => {
       // 物种数目
       num_taxa: 50,
       //未鉴定物种
-      rm_sp: true
+      rm_sp: true,
     };
     return cacheContent ? cacheContent.tableParam : param;
   });
@@ -939,7 +942,7 @@ const InterCorHeatmap = props => {
       columns2: [],
       data: [],
       data2: [],
-      result_zip: ""
+      result_zip: "",
     };
     return cacheContent ? cacheContent.fetchData : param;
   });
@@ -950,11 +953,11 @@ const InterCorHeatmap = props => {
 
   const [chartSize, setChartSize] = useState({
     chartWidth: "",
-    chartHeight: ""
+    chartHeight: "",
   });
 
   // 图片下载
-  const downloadButton = type => {
+  const downloadButton = (type) => {
     if (type === "table") {
       window.location.href = fetchData.result_zip;
       return;
@@ -970,9 +973,9 @@ const InterCorHeatmap = props => {
       source: xml,
       prefix: "交互关联热图",
       type: type,
-      size: [width, height]
+      size: [width, height],
     })
-      .then(res => {
+      .then((res) => {
         if (res.data.errMsg === "ok") {
           window.location.href = window.location.origin + res.data.file_url;
         } else {
@@ -985,12 +988,12 @@ const InterCorHeatmap = props => {
   };
 
   // get接口
-  const getFetchData = id => {
+  const getFetchData = (id) => {
     const url = !id
       ? `${cloudApi.InterCorHeatmap}`
       : `${cloudApi.InterCorHeatmap}/${id}`;
     handleFetchGet(url)
-      .then(res => {
+      .then((res) => {
         if (res.data.code === 2000) {
           const { data_file, factor_file, plot_data, param_data, project_id } =
             res.data;
@@ -1004,7 +1007,7 @@ const InterCorHeatmap = props => {
             columns: table.columns,
             data2: table2.data,
             columns2: table2.columns,
-            result_zip: plot_data.result_zip
+            result_zip: plot_data.result_zip,
           };
           setFetchData(fetch_data);
 
@@ -1017,7 +1020,7 @@ const InterCorHeatmap = props => {
           const result = {
             ...chart_param,
             ...param_data,
-            chart_data: plot_data.plots
+            chart_data: plot_data.plots,
           };
 
           setChartParam(result);
@@ -1026,7 +1029,7 @@ const InterCorHeatmap = props => {
             chartParam: {
               ...chart_param,
               ...param_data,
-              chart_data: plot_data.plots
+              chart_data: plot_data.plots,
             },
             tableParam: param_data
               ? {
@@ -1034,19 +1037,20 @@ const InterCorHeatmap = props => {
                   p_m: param_data.p_m,
                   r_m: param_data.r_m,
                   num_taxa: param_data.num_taxa,
-                  rm_sp: param_data.rm_sp
+                  rm_sp: param_data.rm_sp,
                 }
               : tableParam,
             fetchData: fetch_data,
-            projectId: project_id
+            projectId: project_id,
           };
 
+          setTableParam(cacheContent.tableParam);
           window.addEventListener("beforeunload", () => {
             setItem("InterCorHeatmap", cacheContent);
           });
         }
       })
-      .catch(err => {});
+      .catch((err) => {});
   };
 
   // 尺寸变化
@@ -1055,12 +1059,12 @@ const InterCorHeatmap = props => {
     const height = d3.select("#chartBox").style("height");
     setChartSize({
       chartWidth: `${parseInt(width) - 10}px`,
-      chartHeight: `${parseInt(height) * 0.8}px`
+      chartHeight: `${parseInt(height) * 0.8}px`,
     });
   };
 
   // 项目编号回调
-  const projectCallBack = value => {
+  const projectCallBack = (value) => {
     setProjectId(typeof value === "boolean" ? "" : value);
     getFetchData(typeof value === "boolean" ? "" : value);
   };
@@ -1087,7 +1091,10 @@ const InterCorHeatmap = props => {
   return (
     <div className="plot">
       <div className="plot-content">
-        <div className="plot-content-item1" id="chartBox">
+        <div
+          className="plot-content-item1"
+          id="chartBox"
+        >
           {/* 绘图标题  */}
           <CloudTitleComponent
             helpBool={true}
@@ -1098,11 +1105,14 @@ const InterCorHeatmap = props => {
           <ProjectSelectComponent
             {...{
               project_id: projectId,
-              projectCallBack: projectCallBack
+              projectCallBack: projectCallBack,
             }}
           />
           {/* 绘图组件 */}
-          <InterCorHeatmapChart chartParam={chartParam} chartSize={chartSize} />
+          <InterCorHeatmapChart
+            chartParam={chartParam}
+            chartSize={chartSize}
+          />
         </div>
         <RightComponent
           args={args}
