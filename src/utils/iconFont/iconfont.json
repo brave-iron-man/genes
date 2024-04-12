@@ -6,6 +6,41 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "39913373",
+      "name": "jiancha",
+      "font_class": "jiancha",
+      "unicode": "ea26",
+      "unicode_decimal": 59942
+    },
+    {
+      "icon_id": "39601326",
+      "name": "group",
+      "font_class": "group",
+      "unicode": "ea23",
+      "unicode_decimal": 59939
+    },
+    {
+      "icon_id": "39601324",
+      "name": "analyze_content",
+      "font_class": "analyze_content",
+      "unicode": "ea24",
+      "unicode_decimal": 59940
+    },
+    {
+      "icon_id": "39601325",
+      "name": "ds",
+      "font_class": "ds",
+      "unicode": "ea25",
+      "unicode_decimal": 59941
+    },
+    {
+      "icon_id": "39601327",
+      "name": "method",
+      "font_class": "method",
+      "unicode": "ea22",
+      "unicode_decimal": 59938
+    },
+    {
       "icon_id": "39381794",
       "name": "tyoe_two",
       "font_class": "tyoe_two",
