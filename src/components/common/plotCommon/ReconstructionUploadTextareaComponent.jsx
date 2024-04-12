@@ -40,7 +40,7 @@ class ReconstructionUploadTextareaComponent extends Component {
   componentDidMount() {
     handleFetchGet(
       `plottool/down_file/${location.pathname.split("/")[2]}`
-    ).then(res => {
+    ).then((res) => {
       let obj = { downdloadUrl: "" };
       if (res.data.code == 2000) {
         obj.downdloadUrl = res.data.sample_url[0];
@@ -51,8 +51,8 @@ class ReconstructionUploadTextareaComponent extends Component {
     });
   }
 
-  getCloudData = path => {
-    getShowTableResponse(path).then(res => {
+  getCloudData = (path) => {
+    getShowTableResponse(path).then((res) => {
       let obj = {};
       obj.show_data = res.data.show_data.join("");
       obj.file_save_path = path;
@@ -84,7 +84,7 @@ class ReconstructionUploadTextareaComponent extends Component {
     });
   };
 
-  fileTab = value => {
+  fileTab = (value) => {
     this.setState({
       fileState: value,
       select: false
@@ -119,7 +119,7 @@ class ReconstructionUploadTextareaComponent extends Component {
     } else {
       handleFetchPostJson(api.down_sample, {
         sample_file: this.state.downdloadUrl
-      }).then(res => {
+      }).then((res) => {
         if (res.data.code === 2000) {
           location.href = res.data.sample_url;
         } else {
@@ -129,10 +129,17 @@ class ReconstructionUploadTextareaComponent extends Component {
     }
   };
 
-  handleChange = value => {
+  handleChange = (value) => {
     this.setState({
       tableVisible: value
     });
+  };
+
+  checkFile = () => {
+    window.open(
+      "https://nyzmgfe9kr.feishu.cn/wiki/LUB8wzPWuizzg9kC2gmch4KcnhC?from=from_copylink",
+      "_blank"
+    );
   };
 
   render() {
@@ -142,7 +149,7 @@ class ReconstructionUploadTextareaComponent extends Component {
       accept: this.props.acceptTypeArr
         ? this.props.acceptTypeArr.toString()
         : ".txt, .csv, .tsv",
-      beforeUpload: file => {
+      beforeUpload: (file) => {
         var arr = this.props.acceptTypeArr
           ? this.props.acceptTypeArr
           : [".txt", ".tsv", ".csv"];
@@ -166,7 +173,7 @@ class ReconstructionUploadTextareaComponent extends Component {
       },
       customRequest: ({ file, onError }) => {
         handleFetchGet(api.storage)
-          .then(res => {
+          .then((res) => {
             if (res.data.code === 2000) {
               let storage =
                 res.data.storage.indexOf("M") !== -1
@@ -180,7 +187,7 @@ class ReconstructionUploadTextareaComponent extends Component {
                 const formData = new FormData();
                 formData.append("localfile", file);
                 handleFetchPostJson("plot/uploadlocal/", formData)
-                  .then(res => {
+                  .then((res) => {
                     if (res.data.code === 2000) {
                       let obj = {};
                       obj.show_data = res.data.show_data.join("");
@@ -210,7 +217,7 @@ class ReconstructionUploadTextareaComponent extends Component {
               }
             }
           })
-          .catch(err => {
+          .catch((err) => {
             message.error(err);
           });
       }
@@ -239,7 +246,26 @@ class ReconstructionUploadTextareaComponent extends Component {
 
     return (
       <div className={`chart-data chart-tab-left ${!tab ? " show" : " hide"}`}>
-        <div className="subtitle">上传文件</div>
+        <div
+          className="subtitle"
+          style={{ cursor: "pointer", position: "relative" }}
+          onClick={this.checkFile}
+        >
+          上传文件
+          <Tooltip title="上传前请检查文件格式">
+            <span>
+              <IconFontSymbol
+                icon="icon-jiancha"
+                style={{
+                  fontSize: 100,
+                  position: "absolute",
+                  top: -40,
+                  left: 64
+                }}
+              />
+            </span>
+          </Tooltip>
+        </div>
         <div className="upload">
           <div className="upload-item1">
             <Input
