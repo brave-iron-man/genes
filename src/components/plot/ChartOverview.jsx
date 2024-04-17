@@ -25,7 +25,6 @@ import {
 import { debounceOther } from "@util/tableMethods";
 import { storageFn } from "@util/utils";
 import { history } from "../../App";
-import bannerApi from "@api/common";
 import api from "@api/fetch";
 import "@style/chartOverview";
 
@@ -110,12 +109,11 @@ class ChartOverview extends Component {
 
   // 获取banner
   getImageList = () => {
-    handleFetchGet(`${bannerApi.banner}?type=plot`).then(({ data }) => {
+    handleFetchGet(`banner/carmap/?type=plot`).then(({ data }) => {
       if (data.code === 2000) {
         this.setState({
           bannerList: data.banner_list
         });
-        // this.preloadBanner(res.data.banner_list);
       }
     });
   };
