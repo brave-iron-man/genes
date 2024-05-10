@@ -230,7 +230,7 @@ const chartFields = [
 
 const getChartParams = (keys = [], states = {}) => {
   const obj = {};
-  keys.forEach(key => {
+  keys.forEach((key) => {
     obj[key] = states[key];
   });
   return obj;
@@ -395,7 +395,7 @@ export default class InterRDA extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch((err) => {
         message.error("获取数据失败！");
       });
   };
@@ -448,7 +448,7 @@ export default class InterRDA extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch((err) => {
         this.setState({
           submitState: 0
         });
@@ -484,7 +484,7 @@ export default class InterRDA extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch((err) => {
         message.error("更新失败！");
       });
   };
@@ -531,12 +531,12 @@ export default class InterRDA extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch((err) => {
         message.error("获取失败！");
       });
   };
 
-  getState = data => {
+  getState = (data) => {
     if (!data) return;
     let states = getChartParams(chartFields, this.state);
     let {
@@ -566,7 +566,7 @@ export default class InterRDA extends Component {
   };
 
   // 物种与因子数据初始化
-  speciesFactor = data => {
+  speciesFactor = (data) => {
     let { chartSet, groupSet, paramSet } = this.state;
 
     let colors = chartColors[chartSet.color_name];
@@ -592,7 +592,7 @@ export default class InterRDA extends Component {
     paramSet.factors = [];
     paramSet.factorsAll = [];
     paramSet.species_count = 0;
-    data.factors.forEach(item => {
+    data.factors.forEach((item) => {
       paramSet.factors.push(item.label);
       paramSet.factorsAll.push(item.label);
     });
@@ -604,7 +604,7 @@ export default class InterRDA extends Component {
     };
   };
 
-  draw = isSaveArg => {
+  draw = (isSaveArg) => {
     let {
       plot_data,
       chartSet,
@@ -616,7 +616,7 @@ export default class InterRDA extends Component {
       legendSet
     } = this.state;
     let colors = [];
-    chartSet.category_color.forEach(item => {
+    chartSet.category_color.forEach((item) => {
       colors.push(item.color);
     });
     rdaChart({
@@ -637,7 +637,7 @@ export default class InterRDA extends Component {
     }
   };
 
-  resizeChange = event => {
+  resizeChange = (event) => {
     let isSaveArg = event ? false : !!this.state.project_id;
     if (event) {
       clearTimeout(timerInput);
@@ -686,7 +686,7 @@ export default class InterRDA extends Component {
       type: type,
       size: [svg.clientWidth, svg.clientHeight]
     })
-      .then(res => {
+      .then((res) => {
         if (res.data.errMsg === "ok") {
           window.location.href = res.data.file_url;
         } else {
@@ -699,7 +699,7 @@ export default class InterRDA extends Component {
   };
 
   // 右侧图表数据、图表调整
-  tabChange = tab => {
+  tabChange = (tab) => {
     this.setState({
       tab
     });
@@ -728,8 +728,8 @@ export default class InterRDA extends Component {
   };
 
   // 图表展开折叠
-  collapseChange = activeKey => {
-    collapseArr.forEach(item => {
+  collapseChange = (activeKey) => {
+    collapseArr.forEach((item) => {
       if (activeKey.includes(item.type)) {
         this.setState({}, () => {
           this.bindColpickMethods(item.id, item.type, item.colorKey);
@@ -966,7 +966,7 @@ export default class InterRDA extends Component {
                 disabled={!!project_id}
                 value={confidence_ellipse}
                 selectArr={confidenceEllipse}
-                selectChange={value =>
+                selectChange={(value) =>
                   this.dataChange(value, "confidence_ellipse")
                 }
                 selectStyle={{
@@ -985,7 +985,9 @@ export default class InterRDA extends Component {
                 value={stand_species}
                 selectArr={standSpecies}
                 disabled={!!project_id}
-                selectChange={value => this.dataChange(value, "stand_species")}
+                selectChange={(value) =>
+                  this.dataChange(value, "stand_species")
+                }
                 selectStyle={{
                   width: 210
                 }}
@@ -1002,7 +1004,7 @@ export default class InterRDA extends Component {
                 value={scale_scores}
                 selectArr={scaleScores}
                 disabled={!!project_id}
-                selectChange={value => this.dataChange(value, "scale_scores")}
+                selectChange={(value) => this.dataChange(value, "scale_scores")}
                 selectStyle={{
                   width: 210
                 }}
@@ -1019,7 +1021,7 @@ export default class InterRDA extends Component {
                 value={sort_species}
                 selectArr={sortSpecies}
                 disabled={!!project_id}
-                selectChange={value => this.dataChange(value, "sort_species")}
+                selectChange={(value) => this.dataChange(value, "sort_species")}
                 selectStyle={{
                   width: 210
                 }}
@@ -1039,7 +1041,7 @@ export default class InterRDA extends Component {
                 expandIcon={({ isActive }) => (
                   <Icon type="caret-right" rotate={isActive ? 90 : 0} />
                 )}
-                onChange={key => this.collapseChange(key)}
+                onChange={(key) => this.collapseChange(key)}
               >
                 <Panel
                   key="chartSet"
@@ -1062,10 +1064,10 @@ export default class InterRDA extends Component {
                     inputAddonStyle={{
                       marginBottom: 30
                     }}
-                    onBlur={e =>
+                    onBlur={(e) =>
                       this.blurChange(e.target.value, "width", "chartSet")
                     }
-                    onChange={e =>
+                    onChange={(e) =>
                       this.chartSetChange(e.target.value, "width", "chartSet")
                     }
                   />
@@ -1079,10 +1081,10 @@ export default class InterRDA extends Component {
                       marginTop: 30,
                       marginBottom: 30
                     }}
-                    onBlur={e =>
+                    onBlur={(e) =>
                       this.blurChange(e.target.value, "height", "chartSet")
                     }
-                    onChange={e =>
+                    onChange={(e) =>
                       this.chartSetChange(e.target.value, "height", "chartSet")
                     }
                   />
@@ -1091,7 +1093,7 @@ export default class InterRDA extends Component {
                     customColor={true}
                     selectValue={chartSet.color_name}
                     colorArrIcon={chartColorsArr}
-                    selectChange={value =>
+                    selectChange={(value) =>
                       this.chartSetChange(value, "color_name", "chartSet")
                     }
                     customColorChange={this.modalChange}
@@ -1169,7 +1171,7 @@ export default class InterRDA extends Component {
                   <LineStyleComponent
                     value={chartSet.line_type}
                     lineShapeArr={lineShapeArr}
-                    selectChange={value =>
+                    selectChange={(value) =>
                       this.commonChange(value, "line_type", "chartSet")
                     }
                     lineStyleBox={{
@@ -1200,7 +1202,7 @@ export default class InterRDA extends Component {
                         display: plotTypeWidthDisplay[chartSet.plot_type],
                         marginBottom: 24
                       },
-                      onChange: value =>
+                      onChange: (value) =>
                         this.commonChange(value, "opacity", "chartSet")
                     }}
                   />
@@ -1240,7 +1242,7 @@ export default class InterRDA extends Component {
                     labelName="Pvalue"
                     checkedName="显示"
                     checked={chartSet.pvalue_title_enabled}
-                    checkedChange={e =>
+                    checkedChange={(e) =>
                       this.commonChange(
                         e.target.checked,
                         "pvalue_title_enabled",
@@ -1270,10 +1272,10 @@ export default class InterRDA extends Component {
                     labelName="显示分组"
                     checkedList={groupSet.groupcheckedSet}
                     checkedOptions={Object.keys(groupSet.groupCountSet)}
-                    checkedChange={value =>
+                    checkedChange={(value) =>
                       this.commonChange(value, "groupcheckedSet", "groupSet")
                     }
-                    checkedAllChange={e =>
+                    checkedAllChange={(e) =>
                       this.groupSetChange(
                         e.target.checked,
                         "groupcheckedSet",
@@ -1290,7 +1292,7 @@ export default class InterRDA extends Component {
                       marginBottom: 10
                     }}
                     labelNameStyle={{ marginRight: 50 }}
-                    selectChange={value =>
+                    selectChange={(value) =>
                       this.groupSetChange(value, "groupNameValue", "groupSet")
                     }
                   />
@@ -1298,14 +1300,14 @@ export default class InterRDA extends Component {
                     addonBefore="TOP"
                     value={groupSet.groupNameCount}
                     style={{ width: 242, marginLeft: 106, marginBottom: 30 }}
-                    onBlur={e =>
+                    onBlur={(e) =>
                       this.blurChange(
                         e.target.value,
                         "groupNameCount",
                         "groupSet"
                       )
                     }
-                    onChange={e =>
+                    onChange={(e) =>
                       this.groupSetChange(
                         e.target.value,
                         "groupNameCount",
@@ -1320,13 +1322,13 @@ export default class InterRDA extends Component {
                       selectLeftArr: Object.keys(groupSet.groupCountSet),
                       selectLeftValue: groupSet.groupSymbolLeft,
                       selectRightValue: groupSet.groupSymbolRight,
-                      selectLeftChange: value =>
+                      selectLeftChange: (value) =>
                         this.groupSetChange(
                           value,
                           "groupSymbolLeft",
                           "groupSet"
                         ),
-                      selectRightChange: value =>
+                      selectRightChange: (value) =>
                         this.groupSetChange(
                           value,
                           "groupSymbolRight",
@@ -1357,7 +1359,7 @@ export default class InterRDA extends Component {
                       marginBottom: 30
                     }}
                     labelNameStyle={{ marginRight: 50 }}
-                    selectChange={value =>
+                    selectChange={(value) =>
                       this.commonChange(value, "dot_size", "groupSet")
                     }
                   />
@@ -1424,14 +1426,14 @@ export default class InterRDA extends Component {
                       marginTop: 30,
                       marginBottom: 30
                     }}
-                    onBlur={e =>
+                    onBlur={(e) =>
                       this.blurChange(
                         e.target.value,
                         "species_count",
                         "paramSet"
                       )
                     }
-                    onChange={e =>
+                    onChange={(e) =>
                       this.paramSetChange(
                         e.target.value,
                         "species_count",
@@ -1486,10 +1488,10 @@ export default class InterRDA extends Component {
                     checkboxGroupTitle="全部因子"
                     checkedList={paramSet.factors}
                     checkedOptions={paramSet.factorsAll}
-                    checkedChange={value =>
+                    checkedChange={(value) =>
                       this.commonChange(value, "factors", "paramSet")
                     }
-                    checkedAllChange={e =>
+                    checkedAllChange={(e) =>
                       this.paramSetChange(
                         e.target.checked,
                         "factorsAll",
@@ -1518,7 +1520,7 @@ export default class InterRDA extends Component {
                     sizeValue={themeSet.main_title_size}
                     familyValue={themeSet.main_title_font}
                     colorClass="themeSet-title-color"
-                    inputChange={e =>
+                    inputChange={(e) =>
                       this.commonChange(
                         e.target.value,
                         "main_title",
@@ -1577,7 +1579,7 @@ export default class InterRDA extends Component {
                     sizeValue={xAxisSet.x_title_size}
                     familyValue={xAxisSet.x_title_font}
                     colorClass="xAxisSet-title-color"
-                    inputChange={e =>
+                    inputChange={(e) =>
                       this.commonChange(e.target.value, "x_title", "xAxisSet")
                     }
                     selectChange={(value, type) => {
@@ -1681,7 +1683,7 @@ export default class InterRDA extends Component {
                     sizeValue={yAxisSet.y_title_size}
                     familyValue={yAxisSet.y_title_font}
                     colorClass="yAxisSet-title-color"
-                    inputChange={e =>
+                    inputChange={(e) =>
                       this.commonChange(e.target.value, "y_title", "yAxisSet")
                     }
                     selectChange={(value, type) => {
@@ -1779,7 +1781,7 @@ export default class InterRDA extends Component {
                     sizeValue={legendSet.legend_title_size}
                     familyValue={legendSet.legend_title_font}
                     colorClass="legendSet-title-color"
-                    inputChange={e =>
+                    inputChange={(e) =>
                       this.commonChange(
                         e.target.value,
                         "legend_title",
