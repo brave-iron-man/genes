@@ -11,8 +11,6 @@ import {
   backendRoutesAdminSource
 } from "../utils/routes-config.js";
 import { backendContext } from "./methodsContext";
-import api from "../fetch/fetch";
-import { handleFetchGet } from "../request/request";
 import { history } from "../App";
 import "../style/backendContainer";
 
@@ -20,13 +18,7 @@ class BackendContainer extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      username: "",
-      sign: false,
-      day: 0,
-      money: 0,
       avatar: "",
-      level: "",
-      start: false,
       popup: false,
       notify: false,
       notification: {
@@ -51,10 +43,14 @@ class BackendContainer extends Component {
         }
       });
     } else {
-      this.setState({
-        notify: false
-      });
-      history.push("/backend/personWrap/securitySetWrap");
+      this.setState(
+        {
+          notify: false
+        },
+        () => {
+          history.push("/backend/personWrap/securitySetWrap");
+        }
+      );
     }
   };
   //设置用户信息
@@ -73,19 +69,6 @@ class BackendContainer extends Component {
         "?random=" +
         new Date().toUTCString(),
       start: true
-    });
-  };
-
-  //签到
-  signFn = e => {
-    if (this.state.sign) return;
-    handleFetchGet(api.sign).then(res => {
-      this.setState({
-        sign: res.data.sign_tag,
-        money: res.data.user_yb,
-        day: res.data.sign_count,
-        level: res.data.user_level
-      });
     });
   };
 
@@ -111,18 +94,7 @@ class BackendContainer extends Component {
   };
 
   render() {
-    const {
-      avatar,
-      sign,
-      username,
-      day,
-      money,
-      level,
-      start,
-      notification,
-      popup,
-      notify
-    } = this.state;
+    const { avatar, notification, popup, notify } = this.state;
     return (
       <div className="backend-container">
         {/* 头部导航栏 */}
@@ -156,14 +128,6 @@ class BackendContainer extends Component {
           <backendContext.Provider
             value={{
               args: {
-                sign: sign,
-                username: username,
-                day: day,
-                money: money,
-                level: level,
-                avatar: avatar,
-                start: start,
-                signFn: this.signFn,
                 update: this.updateAvatar,
                 notifyFn: this.notifyFn,
                 setAvatar: this.setAvatar

@@ -1,5 +1,4 @@
 import React, { Component } from "react";
-import { Carousel } from "antd";
 import HeaderNavBar from "@/components/common/HeaderNavBar";
 import Register from "../components/loginRegister/Register";
 import RegSuccess from "../components/loginRegister/RegSuccess";
@@ -37,7 +36,6 @@ class LoginRegister extends Component {
     const { register, info } = this.state;
     return (
       <div className="register-container">
-        {/* <div className="register-img"></div> */}
         <HeaderNavBar
           background="transparent"
           menuVisible={false}
