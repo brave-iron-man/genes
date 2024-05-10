@@ -664,7 +664,7 @@ class PcoaAnalysis extends Component {
         } [${title[startIndex]}%]`
       )
       .attr("x", (width - padding.left - padding.right) / 2 + padding.left)
-      .attr("y", `${height}`)
+      .attr("y", `${height - 10}`)
       .attr("text-anchor", "middle")
       .attr("fill", `${xAxisSet.x_title_color}`)
       .attr("font-size", `${xAxisSet.x_title_size}`)
@@ -2156,7 +2156,7 @@ class PcoaAnalysis extends Component {
       .append("text")
       .text(`${xAxisSet.x_title} [${title[startIndex]}%]`)
       .attr("x", (width - padding.left - padding.right) / 2 + padding.left)
-      .attr("y", `${height}`)
+      .attr("y", `${height - 10}`)
       .attr("text-anchor", "middle")
       .attr("fill", `${xAxisSet.x_title_color}`)
       .attr("font-size", `${xAxisSet.x_title_size}`)
