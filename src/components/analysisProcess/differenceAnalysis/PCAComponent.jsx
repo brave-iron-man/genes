@@ -275,7 +275,8 @@ let xAxisSetObj = {
   x_text_size: "13",
   x_text_font: "Arial",
   x_title_color: "#000000",
-  x_text_color: "#000000"
+  x_text_color: "#000000",
+  x_text_rotate: 0
 };
 
 let yAxisSetObj = {
@@ -601,7 +602,43 @@ class PcoaAnalysis extends Component {
         "transform",
         "translate(" + padding.left + ", " + (height - padding.top) + ")"
       )
-      .call(this.xAxis);
+      .call(this.xAxis)
+      .call((g) => {
+        g.selectAll("text")
+          .attr("fill", xAxisSet.x_text_color)
+          .attr("font-size", xAxisSet.x_text_size)
+          .attr("font-family", xAxisSet.x_text_font)
+          .attr(
+            "tmpY",
+            g.select("text").attr("tmpY") || g.select("text").attr("dy")
+          )
+          .attr(
+            "dy",
+            xAxisSet.x_text_rotate > 70 && xAxisSet.x_text_rotate <= 90
+              ? "0.35em"
+              : xAxisSet.x_text_rotate >= -90 && xAxisSet.x_text_rotate < -70
+              ? "0.4em"
+              : g.select("text").attr("tmpY")
+          )
+          .attr(
+            "text-anchor",
+            xAxisSet.x_text_rotate
+              ? xAxisSet.x_text_rotate > 0
+                ? "start"
+                : "end"
+              : "middle"
+          )
+          .attr(
+            "transform",
+            `translate(0, 0) ${
+              xAxisSet.x_text_rotate
+                ? `rotate(${xAxisSet.x_text_rotate} 0 ${g
+                    .select("text")
+                    .attr("y")})`
+                : ""
+            }`
+          );
+      });
     // 画Y轴
     d3.select(".yAxis-pca")
       .attr("class", "yAxis-pca")
@@ -627,7 +664,7 @@ class PcoaAnalysis extends Component {
         } [${title[startIndex]}%]`
       )
       .attr("x", (width - padding.left - padding.right) / 2 + padding.left)
-      .attr("y", `${height - 10}`)
+      .attr("y", `${height}`)
       .attr("text-anchor", "middle")
       .attr("fill", `${xAxisSet.x_title_color}`)
       .attr("font-size", `${xAxisSet.x_title_size}`)
@@ -854,6 +891,23 @@ class PcoaAnalysis extends Component {
         );
       }
     }
+  };
+
+  rotateChange = (value, obj_name, name) => {
+    const { chartSet, xAxisSet } = this.state;
+    xAxisSet["x_text_rotate"] = value;
+    this.setState(
+      {
+        xAxisSet
+      },
+      () => {
+        if (chartSet.selectValue === "PCA") {
+          this.chartUpdate();
+        } else {
+          this.scatterUpdate();
+        }
+      }
+    );
   };
 
   inputChartChange = (value, obj_name, name) => {
@@ -2102,7 +2156,7 @@ class PcoaAnalysis extends Component {
       .append("text")
       .text(`${xAxisSet.x_title} [${title[startIndex]}%]`)
       .attr("x", (width - padding.left - padding.right) / 2 + padding.left)
-      .attr("y", `${height - 10}`)
+      .attr("y", `${height}`)
       .attr("text-anchor", "middle")
       .attr("fill", `${xAxisSet.x_title_color}`)
       .attr("font-size", `${xAxisSet.x_title_size}`)
@@ -2189,7 +2243,7 @@ class PcoaAnalysis extends Component {
   };
   // 画图
   drawPCA = () => {
-    let { initialData, height } = this.state;
+    let { initialData, height, xAxisSet } = this.state;
     if (!initialData.length) return;
     let container = d3.select("#pcoa-container");
     !d3.select("#svg-pca").empty() && d3.select("#svg-pca").remove();
@@ -2208,16 +2262,53 @@ class PcoaAnalysis extends Component {
         "transform",
         "translate(" + padding.left + ", " + (height - padding.top) + ")"
       )
-      .call(this.xAxis);
+      .call(this.xAxis)
 
-    d3.selectAll(".xAxis-pca text")._groups[0].forEach((item) => {
-      d3.select(item)
-        .attr("text-anchor", "end")
-        .attr(
-          "transform",
-          `translate(0, 0) rotate(0 0 ${d3.select(item).attr("y")})`
-        );
-    });
+      // d3.selectAll(".xAxis-pca text")._groups[0].forEach((item) => {
+      //   d3.select(item)
+      //     .attr("text-anchor", "end")
+      //     .attr(
+      //       "transform",
+      //       `translate(0, 0) rotate(0 0 ${d3.select(item).attr("y")})`
+      //     );
+      // });
+
+      .call((g) => {
+        g.selectAll("text")
+          // .attr("fill", x_text_color)
+          // .attr("font-size", x_text_size)
+          // .attr("font-family", x_text_font)
+          .attr(
+            "tmpY",
+            g.select("text").attr("tmpY") || g.select("text").attr("dy")
+          )
+          .attr(
+            "dy",
+            xAxisSet.x_text_rotate > 70 && xAxisSet.x_text_rotate <= 90
+              ? "0.35em"
+              : xAxisSet.x_text_rotate >= -90 && xAxisSet.x_text_rotate < -70
+              ? "0.4em"
+              : g.select("text").attr("tmpY")
+          )
+          .attr(
+            "text-anchor",
+            xAxisSet.x_text_rotate
+              ? xAxisSet.x_text_rotate > 0
+                ? "start"
+                : "end"
+              : "middle"
+          )
+          .attr(
+            "transform",
+            `translate(0, 0) ${
+              xAxisSet.x_text_rotate
+                ? `rotate(${xAxisSet.x_text_rotate} 0 ${g
+                    .select("text")
+                    .attr("y")})`
+                : ""
+            }`
+          );
+      });
 
     // 画Y轴
     svg
@@ -2330,7 +2421,7 @@ class PcoaAnalysis extends Component {
   };
   // 散点图数据处理
   scatterData = (params) => {
-    const { startIndex, endIndex, width, height } = this.state;
+    const { startIndex, endIndex, width, height, xAxisSet } = this.state;
     let arr = [];
     params.forEach((item, index) => {
       arr.push([Number(item[startIndex + 1]), Number(item[endIndex + 1])]);
@@ -2382,7 +2473,43 @@ class PcoaAnalysis extends Component {
           (height - scatterPadding.top) +
           ")"
       )
-      .call(sxAxis);
+      .call(sxAxis)
+      .call((g) => {
+        g.selectAll("text")
+          // .attr("fill", x_text_color)
+          // .attr("font-size", x_text_size)
+          // .attr("font-family", x_text_font)
+          .attr(
+            "tmpY",
+            g.select("text").attr("tmpY") || g.select("text").attr("dy")
+          )
+          .attr(
+            "dy",
+            xAxisSet.x_text_rotate > 70 && xAxisSet.x_text_rotate <= 90
+              ? "0.35em"
+              : xAxisSet.x_text_rotate >= -90 && xAxisSet.x_text_rotate < -70
+              ? "0.4em"
+              : g.select("text").attr("tmpY")
+          )
+          .attr(
+            "text-anchor",
+            xAxisSet.x_text_rotate
+              ? xAxisSet.x_text_rotate > 0
+                ? "start"
+                : "end"
+              : "middle"
+          )
+          .attr(
+            "transform",
+            `translate(0, 0) ${
+              xAxisSet.x_text_rotate
+                ? `rotate(${xAxisSet.x_text_rotate} 0 ${g
+                    .select("text")
+                    .attr("y")})`
+                : ""
+            }`
+          );
+      });
 
     // 画Y轴
     d3.select(".yAxis-scatter")
@@ -3781,6 +3908,29 @@ class PcoaAnalysis extends Component {
                             );
                           }}
                         />
+
+                        <div
+                          style={
+                            chartSet.selectValue === "PCA"
+                              ? {}
+                              : { display: "none" }
+                          }
+                          className="adjustment-form-container"
+                        >
+                          <SelectComponent
+                            selectOptionsArr={[0, -30, -60, -90, 30, 60, 90]}
+                            value={xAxisSet.x_text_rotate}
+                            labelName="旋转角度"
+                            defaulBool={true}
+                            selectChartChange={(value) =>
+                              this.rotateChange(
+                                value,
+                                "xAxisSet",
+                                "x_text_rotate"
+                              )
+                            }
+                          />
+                        </div>
                       </div>
                     </Panel>
                     <Panel
