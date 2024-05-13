@@ -2,7 +2,7 @@ import React, { Component } from "react";
 import { Collapse, Icon, message } from "antd";
 import * as echarts from "echarts";
 // import "echarts-gl";
-import "../../../node_modules/echarts-gl/dist/echarts-gl.min.js";
+import "../../utils/echarts-gl.min.js";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
 import {
