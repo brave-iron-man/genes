@@ -54,7 +54,7 @@ const imageArr = [
   { img: "plot_dot_line", value: "dashdot" }
 ];
 const lineShapeArr = [];
-imageArr.forEach(item => {
+imageArr.forEach((item) => {
   let obj = {};
   obj.name = (
     <img
@@ -138,7 +138,7 @@ const style_icon = [
 
 const symbolArr = [];
 
-style_icon.forEach(item => {
+style_icon.forEach((item) => {
   let obj = {};
   obj.name = (
     <div style={{ display: "flex", alignItems: "center" }}>
@@ -243,7 +243,7 @@ class SwarmPlot extends Component {
     }
   }
 
-  previewData = project_id => {
+  previewData = (project_id) => {
     let {
       chartParam,
       groupParam,
@@ -262,7 +262,7 @@ class SwarmPlot extends Component {
       xaxisParam: xaxisParam,
       yaxisParam: yaxisParam
     };
-    handleFetchGet(`${cloudApi.SwarmPlot}/${project_id}`).then(res => {
+    handleFetchGet(`${cloudApi.SwarmPlot}/${project_id}`).then((res) => {
       if (res.data.code === 2000) {
         let resource = res.data;
         let plot_file_path = resource.data_file.path;
@@ -290,7 +290,7 @@ class SwarmPlot extends Component {
           checkAll;
 
         if (group) {
-          groupList.forEach(item => {
+          groupList.forEach((item) => {
             let obj1 = {};
             obj1.name = item;
             obj1.checked = true;
@@ -314,7 +314,7 @@ class SwarmPlot extends Component {
           indeterminate2,
           checkAll2;
 
-        dataList.forEach(item => {
+        dataList.forEach((item) => {
           let obj1 = {};
           obj1.name = item;
           obj1.checked = true;
@@ -372,7 +372,7 @@ class SwarmPlot extends Component {
   }
 
   sampleFn = () => {
-    handleFetchGet(cloudApi.SwarmPlot).then(res => {
+    handleFetchGet(cloudApi.SwarmPlot).then((res) => {
       if (res.data.code === 2000) {
         const data = res.data;
         const dataSource = dataReorganization(data.data_file.show_data);
@@ -389,7 +389,7 @@ class SwarmPlot extends Component {
           groupParam = this.state.groupParam;
 
         if (group) {
-          groupList.forEach(item => {
+          groupList.forEach((item) => {
             let obj = {};
             obj.name = item;
             obj.checked = true;
@@ -405,7 +405,7 @@ class SwarmPlot extends Component {
           checkedList2 = [],
           dataParam = this.state.dataParam;
 
-        dataList.forEach(item => {
+        dataList.forEach((item) => {
           let obj = {};
           obj.name = item;
           obj.checked = true;
@@ -438,7 +438,7 @@ class SwarmPlot extends Component {
     });
   };
 
-  tabFn = index => {
+  tabFn = (index) => {
     this.setState({
       tab: index
     });
@@ -476,7 +476,7 @@ class SwarmPlot extends Component {
     });
   };
 
-  paramsFn = submit => {
+  paramsFn = (submit) => {
     const params = {};
     const {
       chartParam,
@@ -551,7 +551,7 @@ class SwarmPlot extends Component {
       submitState: 2
     });
     handleFetchPostJson(cloudApi.SwarmPlot, params)
-      .then(res => {
+      .then((res) => {
         if (res.data.code !== 2000) {
           this.setState({
             submitState: 0,
@@ -575,7 +575,7 @@ class SwarmPlot extends Component {
             groupParam = this.state.groupParam;
 
           if (group) {
-            groupList.forEach(item => {
+            groupList.forEach((item) => {
               let obj = {};
               obj.name = item;
               obj.checked = true;
@@ -591,7 +591,7 @@ class SwarmPlot extends Component {
             checkedList2 = [],
             dataParam = this.state.dataParam;
 
-          dataList.forEach(item => {
+          dataList.forEach((item) => {
             let obj = {};
             obj.name = item;
             obj.checked = true;
@@ -662,7 +662,7 @@ class SwarmPlot extends Component {
       updateTxt: "更新中..."
     });
 
-    handleFetchPut(cloudApi.SwarmPlot, params).then(res => {
+    handleFetchPut(cloudApi.SwarmPlot, params).then((res) => {
       this.setState({
         updateState: 2,
         updateTxt: "更新绘图"
@@ -670,8 +670,8 @@ class SwarmPlot extends Component {
       if (res.data.code === 2000) {
         message.success("更新成功");
         const download_obj = {};
-        for (let key in res.plot_data) {
-          download_obj[key] = res.plot_data[key];
+        for (let key in res.data.plot_data) {
+          download_obj[key] = res.data.plot_data[key];
         }
         this.setState(
           {
@@ -689,7 +689,7 @@ class SwarmPlot extends Component {
     });
   };
 
-  downloadButton = value => {
+  downloadButton = (value) => {
     window.location.href = this.state.download_obj[value];
   };
 
@@ -711,18 +711,18 @@ class SwarmPlot extends Component {
     const checked = e.target.checked;
     let checkedNum = 0,
       checkedArr = [];
-    checkedList.forEach(item => {
+    checkedList.forEach((item) => {
       if (item.name == name) {
         item.checked = checked;
       }
     });
-    checkedList.forEach(item => {
+    checkedList.forEach((item) => {
       if (item.checked == true) {
         checkedArr.push(item.name);
       }
     });
     let scatter_hue_order = [];
-    checkedList.forEach(item => {
+    checkedList.forEach((item) => {
       if (item.checked) {
         scatter_hue_order.push(item.name);
       }
@@ -737,9 +737,9 @@ class SwarmPlot extends Component {
     });
   };
 
-  onCheckAllChange = e => {
+  onCheckAllChange = (e) => {
     const { checkedList, groupParam } = this.state;
-    checkedList.forEach(item => {
+    checkedList.forEach((item) => {
       if (e.target.checked) {
         item.checked = true;
       } else {
@@ -747,7 +747,7 @@ class SwarmPlot extends Component {
       }
     });
     let scatter_hue_order = [];
-    checkedList.forEach(item => {
+    checkedList.forEach((item) => {
       if (item.checked) {
         scatter_hue_order.push(item.name);
       }
@@ -770,7 +770,7 @@ class SwarmPlot extends Component {
       () => {
         let { checkedList, groupParam } = this.state;
         let scatter_hue_order = [];
-        checkedList.forEach(item => {
+        checkedList.forEach((item) => {
           if (item.checked) {
             scatter_hue_order.push(item.name);
           }
@@ -788,18 +788,18 @@ class SwarmPlot extends Component {
     const checked = e.target.checked;
     let checkedNum = 0,
       checkedArr = [];
-    checkedList2.forEach(item => {
+    checkedList2.forEach((item) => {
       if (item.name == name) {
         item.checked = checked;
       }
     });
-    checkedList2.forEach(item => {
+    checkedList2.forEach((item) => {
       if (item.checked == true) {
         checkedArr.push(item.name);
       }
     });
     let common_order = [];
-    checkedList2.forEach(item => {
+    checkedList2.forEach((item) => {
       if (item.checked) {
         common_order.push(item.name);
       }
@@ -814,9 +814,9 @@ class SwarmPlot extends Component {
     });
   };
 
-  onCheckAllChange2 = e => {
+  onCheckAllChange2 = (e) => {
     const { checkedList2, dataParam } = this.state;
-    checkedList2.forEach(item => {
+    checkedList2.forEach((item) => {
       if (e.target.checked) {
         item.checked = true;
       } else {
@@ -824,7 +824,7 @@ class SwarmPlot extends Component {
       }
     });
     let common_order = [];
-    checkedList2.forEach(item => {
+    checkedList2.forEach((item) => {
       if (item.checked) {
         common_order.push(item.name);
       }
@@ -847,7 +847,7 @@ class SwarmPlot extends Component {
       () => {
         let { checkedList2, dataParam } = this.state;
         let common_order = [];
-        checkedList2.forEach(item => {
+        checkedList2.forEach((item) => {
           if (item.checked) {
             common_order.push(item.name);
           }
@@ -860,7 +860,7 @@ class SwarmPlot extends Component {
     );
   };
 
-  collapseChange = value => {
+  collapseChange = (value) => {
     this.setState(
       {
         activeKey: value
@@ -954,7 +954,7 @@ class SwarmPlot extends Component {
                       <Select
                         value={chartParam.common_palette}
                         className="chart-color-select new-right-element"
-                        onChange={value =>
+                        onChange={(value) =>
                           this.formValueChange(
                             value,
                             "common_palette",
@@ -1037,7 +1037,7 @@ class SwarmPlot extends Component {
                           </div>
                           <Checkbox
                             indeterminate={this.state.indeterminate}
-                            onChange={value => this.onCheckAllChange(value)}
+                            onChange={(value) => this.onCheckAllChange(value)}
                             checked={this.state.checkAll}
                             disabled={this.state.groupCheckAll}
                           >
@@ -1120,7 +1120,7 @@ class SwarmPlot extends Component {
                       </div>
                       <Checkbox
                         indeterminate={this.state.indeterminate2}
-                        onChange={value => this.onCheckAllChange2(value)}
+                        onChange={(value) => this.onCheckAllChange2(value)}
                         checked={this.state.checkAll2}
                       >
                         全选

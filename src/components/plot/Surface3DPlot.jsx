@@ -525,7 +525,6 @@ export default class SurfacePlot extends Component {
     let container = document.querySelector("#pci-img-surface");
     this.myEcharts = echarts.init(container);
     this.myEcharts.clear();
-    console.log(plot_data);
 
     let options = {
       tooltip: {},
