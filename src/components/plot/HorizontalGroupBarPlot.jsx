@@ -61,7 +61,7 @@ class HorizontalGroupBarPlot extends Component {
         color_name: "first_color",
         cellHeight: 18,
         bar_height: 12,
-        width_coefficient: 0.24,
+        width_coefficient: 0.14,
         background_color: "#dddddd"
       },
       themeParam: {
@@ -557,8 +557,10 @@ class HorizontalGroupBarPlot extends Component {
       scale_other = 50;
     } else if (num >= 20 && num < 60) {
       scale_other = 10;
-    } else {
+    } else if (num >= 5 && num < 20) {
       scale_other = 5;
+    } else {
+      scale_other = 1;
     }
 
     //求出刻度的最大值
@@ -568,12 +570,13 @@ class HorizontalGroupBarPlot extends Component {
         : Math.floor(num / scale_other) * scale_other;
 
     //求出所有被五整除的数字
-    const scale_arr = [];
+    let scale_arr = [];
     for (let i = 0; i <= scale_max; i++) {
       if (i % scale_other == 0) {
         scale_arr.push(i);
       }
     }
+
     let text_width = 0;
     const plotWidth =
       width * chartParam.width_coefficient * scale_arr.length +
