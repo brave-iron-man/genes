@@ -1314,7 +1314,6 @@ export default class MultipleVolcano extends Component {
                                         selectBox={{
                                             paddingLeft: 0,
                                             marginTop: 20,
-                                            marginBottom: 30,
                                         }}
                                         selectStyle={{ width: 210 }}
                                         labelNameStyle={{ marginRight: 78 }}
@@ -1461,7 +1460,6 @@ export default class MultipleVolcano extends Component {
                                         selectBox={{
                                             paddingLeft: 0,
                                             marginTop: 20,
-                                            marginBottom: 30,
                                         }}
                                         selectStyle={{ width: 210 }}
                                         labelNameStyle={{ marginRight: 78 }}
