@@ -30,10 +30,10 @@ import {
     valueArr,
     CheckedGroup,
     Transparency,
-    ShowGroupName,
     MultiSelectComponent,
     MultiCheckboxComponent,
 } from '../common/analysisCommon/FormComponent';
+import { getUrlParam } from '../../utils/commonMethod';
 import { AdjustmentContainer } from '../common/plotCommon/AdjustmentContainer';
 import {
     handleFetchGet,
@@ -190,12 +190,12 @@ export default class VFDB extends Component {
 
     componentDidMount() {
         this.container = document.getElementById('pc-img-box-svg');
-        const { state } = this.props.location;
-        if (state && state.project_id) {
+        let project_id = getUrlParam('project_id');
+        if (project_id) {
             this.sampleFn('preview');
-            this.resultPreview(state.project_id);
+            this.resultPreview(project_id);
             this.setState({
-                project_id: state.project_id,
+                project_id: project_id,
             });
         } else if (sessionStorage.getItem('intePCA')) {
             this.setState(
@@ -2660,6 +2660,18 @@ export default class VFDB extends Component {
                                         }}
                                     />
 
+                                    {/* <ShowGroupName
+                    topArr={topArr}
+                    labelName="显示名称"
+                    topValue={topValue}
+                    bottomValue={bottomValue}
+                    placeholder={placeholder}
+                    topChange={this.topChange}
+                    bottomChange={this.bottomChange}
+                    selectContainer={{ marginLeft: 13 }}
+                    groupNameContainer={{ marginBottom: 30, paddingLeft: 30 }}
+                  /> */}
+
                                     <ChartTypeComponent
                                         iconArr={iconArr}
                                         selectChart={this.selectChart}
@@ -2827,18 +2839,6 @@ export default class VFDB extends Component {
                                             )
                                         }
                                     />
-                                    {/* <ThemeSetRotateComponent
-                    colorBg={x_text_color}
-                    sizeValue={x_text_size}
-                    familyValue={x_text_font}
-                    colorClass="xAxis-set-text-color"
-                    selectChange={(value, type) =>
-                      this.selectChange(value, type, 'xAxis', 'text')
-                    }
-                    themeBox={{
-                      marginTop: 50,
-                    }}
-                  /> */}
                                 </Panel>
                                 <Panel
                                     key="xAxisSet"

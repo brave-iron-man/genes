@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { message, Collapse } from "antd";
+import { message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import { CloudTitleComponent } from "../common/plotCommon/PlotComponent";
 import ReconstructionMultipleUploadComponent from "../common/plotCommon/ReconstructionMultipleUploadComponent";
@@ -10,8 +10,8 @@ import {
   PanelContainer,
 } from "../common/plotCommon/AdjustmentContainer";
 import ProjectSelectComponent from "../common/plotCommon/ProjectSelectComponent";
-import UpdateComponent from "../common/plotCommon/UpdateComponent";
 import ColorModalComponent from "../common/plotCommon/ColorModalComponent";
+import { getUrlParam } from "../../utils/commonMethod";
 import {
   heatMapColor,
   heatMapcoloArr,
@@ -24,11 +24,8 @@ import {
   ChartRadioComponent,
   ChartSelectIconPlot,
   ChartSliderInputPlot,
-  getTokenFn,
-  downloadImgTableOtherArr,
 } from "../common/analysisCommon/FormComponent";
 import {
-  removeColPickMethod,
   dataReorganization,
   setItem,
   getItem,
@@ -1047,6 +1044,7 @@ const InterCorHeatmap = (props) => {
             projectId: project_id,
           };
 
+          setTableParam(cacheContent.tableParam);
           window.addEventListener("beforeunload", () => {
             setItem("InterCorHeatmap", cacheContent);
           });
@@ -1073,7 +1071,7 @@ const InterCorHeatmap = (props) => {
 
   useEffect(() => {
     if (!cacheContent) {
-      const id = location.state ? location.state.project_id : "";
+      const id = getUrlParam("project_id") || "";
       getFetchData(id);
     }
     getCurrentSize();

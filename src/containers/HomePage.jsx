@@ -1,17 +1,17 @@
-import React, { Component } from 'react';
-import { history } from '../App';
-import { Button, Icon } from 'antd';
-import { Link } from 'react-router-dom';
-import { IconFont } from '../components/common/IconFontComponent';
-import HeaderNavBar from '@/components/common/HeaderNavBar';
-import { handleFetchGet } from '../request/request';
-import { storageFn } from '@util/utils';
-import $ from 'jquery';
-import '../style/home';
+import React, { Component } from "react";
+import { history } from "../App";
+import { Button, Icon } from "antd";
+import { Link } from "react-router-dom";
+import { IconFont } from "../components/common/IconFontComponent";
+import HeaderNavBar from "@/components/common/HeaderNavBar";
+import { handleFetchGet } from "../request/request";
+import { storageFn } from "@util/utils";
+import $ from "jquery";
+import "../style/home";
 import {
   HomeBannerCarousel,
-  HomeConsult,
-} from '../components/common/plotCommon//PlotComponent';
+  HomeConsult
+} from "../components/common/plotCommon//PlotComponent";
 
 let timer3 = null;
 
@@ -33,16 +33,16 @@ class HomePage extends Component {
       bannerList: [],
       modulesList: [],
       analysis: {
-        productList: [],
+        productList: []
       },
       chart: {
         hotList: [],
-        latestList: [],
+        latestList: []
       },
       cloudClassroom: {},
       distributionArr: [],
       footerList: [],
-      copyrightTime: '',
+      copyrightTime: ""
     };
     this.isFirstLoading = true;
   }
@@ -52,36 +52,84 @@ class HomePage extends Component {
   componentDidMount() {
     this.getData();
     this.getStatistics();
-    window.addEventListener('scroll', this.scrollChange);
+    window.addEventListener("scroll", this.scrollChange);
   }
 
   componentWillUnmount() {
     clearInterval(timer3);
-    $('.h-section-part2-analyse ul li').off();
-    window.removeEventListener('scroll', this.scrollChange);
+    $(".h-section-part2-analyse ul li").off();
+    window.removeEventListener("scroll", this.scrollChange);
   }
 
   // 鼠标事件
   mouseChange = () => {
-    $('.h-section-part2-analyse ul li')
-      .on('mouseenter', (e) => {
+    $(".h-section-part2-analyse ul li")
+      .on("mouseenter", (e) => {
         clearInterval(timer3);
         let productIndex = $(e.currentTarget).index();
 
         this.setState({
-          productIndex,
+          productIndex
         });
       })
-      .on('mouseleave', () => {
+      .on("mouseleave", () => {
         this.analyseCarousel();
       });
   };
 
   // banner跳转
   goModule = (value) => {
-    history.push({
-      pathname: value,
-    });
+    if (
+      value == "http://www.personalbio.cn/AboutUs_NewsCenterDetail.aspx?id=955"
+    ) {
+      window.open(
+        "http://www.personalbio.cn/AboutUs_NewsCenterDetail.aspx?id=955",
+        "_blank"
+      );
+    } else if (
+      value == "http://www.personalbio.cn/AboutUs_NewsCenterDetail.aspx?id=956"
+    ) {
+      window.open(
+        "http://www.personalbio.cn/AboutUs_NewsCenterDetail.aspx?id=956",
+        "_blank"
+      );
+    } else if (
+      value == "http://www.personalbio.cn/AboutUs_NewsCenterDetail.aspx?id=968"
+    ) {
+      window.open(
+        "http://www.personalbio.cn/AboutUs_NewsCenterDetail.aspx?id=968",
+        "_blank"
+      );
+    } else if (value == "https://www.genescloud.cn/openai") {
+      window.open("https://www.genescloud.cn/openai", "_blank");
+    } else if (
+      value == "http://www.personalbio.cn/AboutUs_NewsCenterDetail.aspx?id=996"
+    ) {
+      window.open(
+        "http://www.personalbio.cn/AboutUs_NewsCenterDetail.aspx?id=996",
+        "_blank"
+      );
+    } else if (
+      value == "http://www.personalbio.cn/AboutUs_NewsCenterDetail.aspx?id=991"
+    ) {
+      window.open(
+        "http://www.personalbio.cn/AboutUs_NewsCenterDetail.aspx?id=991",
+        "_blank"
+      );
+    } else if (
+      value == "http://www.personalbio.cn/AboutUs_NewsCenterDetail.aspx?id=995"
+    ) {
+      window.open(
+        "http://www.personalbio.cn/AboutUs_NewsCenterDetail.aspx?id=995",
+        "_blank"
+      );
+    } else if (value == "https://www.genescloud.cn/analysis/overView") {
+      window.open("https://www.genescloud.cn/analysis/overView", "_blank");
+    } else {
+      history.push({
+        pathname: value
+      });
+    }
   };
 
   // 获取数据
@@ -105,8 +153,8 @@ class HomePage extends Component {
           chart: {
             ...other,
             hotList,
-            latestList,
-          },
+            latestList
+          }
         },
         () => {
           this.analyseCarousel();
@@ -119,7 +167,7 @@ class HomePage extends Component {
   getStatistics = () => {
     handleFetchGet(`common/site_info`).then((res) => {
       this.setState({
-        distributionArr: res.data,
+        distributionArr: res.data
       });
     });
   };
@@ -133,7 +181,7 @@ class HomePage extends Component {
 
     this.setState({
       analysis,
-      productIndex: index,
+      productIndex: index
     });
   };
 
@@ -148,7 +196,7 @@ class HomePage extends Component {
         ++productIndex;
       }
       this.setState({
-        productIndex,
+        productIndex
       });
     }, 3000);
   };
@@ -156,8 +204,8 @@ class HomePage extends Component {
   // 云图汇跳转
   gochart = (imgUrl) => {
     if (!imgUrl) return;
-    let lastSlashIndex = imgUrl.lastIndexOf('/');
-    let lastDotIndex = imgUrl.lastIndexOf('.');
+    let lastSlashIndex = imgUrl.lastIndexOf("/");
+    let lastDotIndex = imgUrl.lastIndexOf(".");
     let toolName = imgUrl.slice(lastSlashIndex, lastDotIndex);
     history.push(`chart${toolName}`);
   };
@@ -184,7 +232,7 @@ class HomePage extends Component {
       ++scrollIndex;
       this.setState({
         scrollIndex,
-        preScrollTop: scrollTop,
+        preScrollTop: scrollTop
       });
     }
 
@@ -199,7 +247,7 @@ class HomePage extends Component {
     this.setState({
       analyseState,
       scrollState,
-      scrollTopDis: scrollTop,
+      scrollTopDis: scrollTop
     });
   };
 
@@ -219,7 +267,7 @@ class HomePage extends Component {
       footerList,
       bannerList,
       copyrightTime,
-      distributionArr,
+      distributionArr
     } = this.state;
 
     return (
@@ -242,7 +290,7 @@ class HomePage extends Component {
             <ul className="h-modules">
               {modulesList.map((item) => (
                 <li className="h-modules-item2" key={item.title}>
-                  <Link to={item.path}>
+                  <Link to={item.path} target="_blank">
                     <div>
                       <img src={item.img} style={{ width: 63 }} />
                       <div>
@@ -257,7 +305,7 @@ class HomePage extends Component {
           </div>
         </section>
         <section className="h-section-part2">
-          <div className={`${scrollIndex >= 0 ? '' : ' hide'}`}>
+          <div className={`${scrollIndex >= 0 ? "" : " hide"}`}>
             {analysis.productList.length ? (
               <React.Fragment>
                 <div className="h-section-part2-title">
@@ -276,13 +324,13 @@ class HomePage extends Component {
                             key={index}
                             icon={item.icon}
                             className={
-                              productIndex === index ? 'checkedActive' : ''
+                              productIndex === index ? "checkedActive" : ""
                             }
                           >
                             <span className="part2-icon-style">
                               <IconFont
                                 icon={item.icon}
-                                style={{ fontSize: 20, fontWeight: 'normal' }}
+                                style={{ fontSize: 20, fontWeight: "normal" }}
                               />
                             </span>
                             {item.title}
@@ -303,7 +351,7 @@ class HomePage extends Component {
                           ))}
                         </ul>
                         <Link
-                          to={analysis.productList[productIndex].path || ''}
+                          to={analysis.productList[productIndex].path || ""}
                         >
                           <div key="btn" className="analyse-advantage-button">
                             {analysis.productList[productIndex].button}
@@ -335,7 +383,7 @@ class HomePage extends Component {
             )}
           </div>
 
-          <div className={`${scrollIndex >= 1 ? '' : ' hide'}`}>
+          <div className={`${scrollIndex >= 1 ? "" : " hide"}`}>
             <div className="h-section-part2-subtitle">
               {analysis.videoTitle}
             </div>
@@ -346,11 +394,11 @@ class HomePage extends Component {
                 autoPlay
                 controls
                 src={analysis.video}
-                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                style={{ width: "100%", height: "100%", objectFit: "cover" }}
               ></video>
             </div>
           </div>
-          <div className={`${scrollIndex >= 2 ? '' : ' hide'}`}>
+          <div className={`${scrollIndex >= 2 ? "" : " hide"}`}>
             <div className="h-section-part2-title">{chart.mainTitle}</div>
             <div className="h-section-part2-subtitle">{chart.subtitle}</div>
             <div className="h-section-part2-plots">
@@ -358,7 +406,7 @@ class HomePage extends Component {
                 <ul>
                   {chart.hotList.map((item, index) => (
                     <li key={index} onClick={() => this.gochart(item.img)}>
-                      <img src={item.img} style={{ width: '100%' }} />
+                      <img src={item.img} style={{ width: "100%" }} />
                     </li>
                   ))}
                 </ul>
@@ -367,7 +415,7 @@ class HomePage extends Component {
                 <ul>
                   {chart.latestList.map((item, index) => (
                     <li key={index} onClick={() => this.gochart(item.img)}>
-                      <img src={item.img} style={{ width: '100%' }} />
+                      <img src={item.img} style={{ width: "100%" }} />
                     </li>
                   ))}
                 </ul>
@@ -384,7 +432,7 @@ class HomePage extends Component {
               </div>
             </Link>
           </div>
-          <div className={`${scrollIndex >= 3 ? '' : ' hide'}`}>
+          <div className={`${scrollIndex >= 3 ? "" : " hide"}`}>
             <div className="h-section-part2-title">
               {cloudClassroom.mainTitle}
             </div>
@@ -398,7 +446,7 @@ class HomePage extends Component {
                 autoPlay
                 controls
                 src={cloudClassroom.video}
-                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                style={{ width: "100%", height: "100%", objectFit: "cover" }}
               ></video>
             </div>
             <Link to="/cloudClassroom">
@@ -412,7 +460,7 @@ class HomePage extends Component {
           </div>
         </section>
 
-        <div className={`${scrollIndex >= 4 ? '' : ' hide'}`}>
+        <div className={`${scrollIndex >= 4 ? "" : " hide"}`}>
           <section className="h-section-part3">
             <div className="h-section-part3-usedata">
               <ul>
@@ -435,14 +483,14 @@ class HomePage extends Component {
                 <div className="section-part3-login-txt">
                   基因云免费提供100+款专业小工具，快来开启您的绘图之旅！
                 </div>
-                <div className={`${storageFn('token') ? '' : 'hide'}`}>
+                <div className={`${storageFn("token") ? "" : "hide"}`}>
                   <Link to="/chart/ChartOverview">
                     <Button className="section-part3-login-button">
                       立即使用
                     </Button>
                   </Link>
                 </div>
-                <div className={`${storageFn('token') ? 'hide' : ''}`}>
+                <div className={`${storageFn("token") ? "hide" : ""}`}>
                   <Link to="/login">
                     <Button className="section-part3-login-button">
                       立即登录
@@ -454,7 +502,7 @@ class HomePage extends Component {
           </section>
         </div>
 
-        <div className={`${scrollIndex >= 5 ? '' : ' hide'}`}>
+        <div className={`${scrollIndex >= 5 ? "" : " hide"}`}>
           <footer className="h-footer-box">
             <div className="h-footer-list">
               <div className="h-footer-content-left">
@@ -466,9 +514,9 @@ class HomePage extends Component {
                         <li
                           key={item.title}
                           className={`${
-                            item.title === '意见反馈' && !storageFn('token')
-                              ? 'hide'
-                              : ''
+                            item.title === "意见反馈" && !storageFn("token")
+                              ? "hide"
+                              : ""
                           }`}
                         >
                           <a href={item.path} target="_blank">
@@ -491,10 +539,10 @@ class HomePage extends Component {
                   <div>
                     <div className="h-footer-contact-picture">
                       <img
-                        src={require('../image/派森诺基因云公众号.jpg')}
+                        src={require("../image/派森诺基因云公众号.jpg")}
                         style={{
                           width: 75,
-                          height: 75,
+                          height: 75
                         }}
                       />
                     </div>
@@ -503,10 +551,10 @@ class HomePage extends Component {
                   <div>
                     <div className="h-footer-contact-picture">
                       <img
-                        src={require('../image/psn_code.png')}
+                        src={require("../image/psn_code.png")}
                         style={{
                           width: 75,
-                          height: 75,
+                          height: 75
                         }}
                       />
                     </div>
@@ -523,12 +571,12 @@ class HomePage extends Component {
               </a>
               <a href="http://www.beian.gov.cn/portal/registerSystemInfo?spm=5176.12825654.7y9jhqsfz.111.3dbd2c4aAmpuAf&aly_as=HZpuohYS">
                 <img
-                  src={require('./../image/police.png')}
+                  src={require("./../image/police.png")}
                   style={{
                     width: 20,
                     marginLeft: 30,
                     marginRight: 5,
-                    verticalAlign: 'sub',
+                    verticalAlign: "sub"
                   }}
                 />
                 网安备案号: 沪公网安备 31011802003940号

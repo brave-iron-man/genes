@@ -1,63 +1,37 @@
 import React, { Component, memo } from 'react';
-import { Collapse, Icon, message, Spin, Input, Upload, Button } from 'antd';
+import { Collapse, Icon, message, Input } from 'antd';
 import $ from 'jquery';
-
-import UpdateComponent from '../common/plotCommon/UpdateComponent';
 import ChartTitleComponent from '../common/plotCommon/ChartTitleComponent';
 import ProjectSelectComponent from '../common/plotCommon/ProjectSelectComponent';
 import ColorModalOtherComponent from '../common/plotCommon/ColorModalOtherComponent';
-import ReconstructionUploadComponent from '../common/plotCommon/ReconstructionUploadComponent';
 import ReconstructionMultipleUploadComponent from '../common/plotCommon/ReconstructionMultipleUploadComponent';
 import {
     TooltipComponent,
     CloudTitleComponent,
     CustomColorComponent,
-    MultiCheckedIconOtherComponent,
     InputAddComponent,
-    SelectInputComponent,
     SingleCheckbox,
-    BlankComponent,
     SelectComponent,
-    LineStyleComponent,
     ThemeSetComponent,
     ThemeSetRotateComponent,
     discreteColorsCollection,
-    CheckboxGroupList,
     ChartColorsComponent,
     NodeSizeInput,
-    CustomRadioComponent,
 } from '../common/plotCommon/PlotComponent';
+import { getUrlParam } from '../../utils/commonMethod';
 import {
     Transparency,
-    CheckedGroup,
     RadioWordwrap,
-    ShowGroupName,
-    InputAddonComponent,
-    SelectIconColumnStyle,
-    MultiSelectComponent,
-    MultiCheckboxComponent,
 } from '../common/analysisCommon/FormComponent';
 import { AdjustmentContainer } from '../common/plotCommon/AdjustmentContainer';
 
 import {
     discreteColors_first,
     discreateColorIconSpecies,
-    gradientColor_second,
-    heatMapGradientColors,
     discreateColorSpecies,
 } from '../../utils/colorsSet';
-import { marginTop5, markersArr } from '../../utils/commonData';
-import {
-    cloudPlotMsgSuccess,
-    columnsData,
-    symbolArr,
-    width,
-} from '../../utils/utils';
-import {
-    setSessionStorage,
-    removeSessionStorage,
-    getSessionStorage,
-} from '@util/commonMethod';
+import { cloudPlotMsgSuccess, columnsData, symbolArr } from '../../utils/utils';
+import { removeSessionStorage, getSessionStorage } from '@util/commonMethod';
 import {
     handleFetchGet,
     handleFetchPut,
@@ -74,6 +48,25 @@ let timerInput = null;
 const fcRe = /^(100|[1-9][0-9]?(\.[0-9]{0,2})?)?$/;
 const levelRe = /^(1|0(\.[0-9]{0,2})?)?$/;
 const widthRe = /^((0|[1-9]+[0-9]*)(\.[0-9]*)?)?$/;
+
+const customFontSizes = [
+    5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24,
+    25, 26, 27, 28, 29, 30,
+];
+const customFontWeights = [
+    {
+        name: 'Normal-Bold',
+        value: '500',
+    },
+    {
+        name: 'Medium-Bold',
+        value: '700',
+    },
+    {
+        name: 'Extra-Bold',
+        value: '900',
+    },
+];
 
 const downloadArr = [
     {
@@ -181,24 +174,7 @@ const chartColors = {
     ...discreteColorsCollection,
     ...discreateColorSpecies,
 };
-const customFontSizes = [
-    5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24,
-    25, 26, 27, 28, 29, 30,
-];
-const customFontWeights = [
-    {
-        name: 'Normal-Bold',
-        value: '500',
-    },
-    {
-        name: 'Medium-Bold',
-        value: '700',
-    },
-    {
-        name: 'Extra-Bold',
-        value: '900',
-    },
-];
+
 const barSpaceList = [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
 
 const scatterSizeList = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
@@ -351,7 +327,6 @@ export default class MultipleVolcano extends Component {
     };
 
     componentDidMount() {
-        const { state } = this.props.location;
         if (getSessionStorage('MultipleVolcano')) {
             // 从本地获取数据
             this.setState(
@@ -364,8 +339,7 @@ export default class MultipleVolcano extends Component {
             );
         } else {
             // 获取已有项目数据
-            let project_id =
-                (state && state.project_id) || this.state.project_id;
+            let project_id = getUrlParam('project_id');
             this.getResultFn(project_id);
         }
         window.addEventListener('resize', this.resizeChange);
@@ -1479,6 +1453,7 @@ export default class MultipleVolcano extends Component {
                                             paddingLeft: 0,
                                         }}
                                     />
+
                                     <SelectComponent
                                         labelName="字重"
                                         selectArr={customFontWeights}

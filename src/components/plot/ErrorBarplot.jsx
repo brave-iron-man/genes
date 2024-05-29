@@ -25,6 +25,7 @@ import {
   ThemeSetRotateComponent,
   DiscreteGradientComponent
 } from "../common/plotCommon/PlotComponent";
+import { getUrlParam } from "../../utils/commonMethod";
 import {
   RadioWordwrap,
   SelectOwnComponent,
@@ -205,12 +206,12 @@ export default class ErrorBarplot extends Component {
   componentDidMount() {
     this.imgEleParent = document.querySelector(".pc-img-box-diagram");
     this.imgEle = document.querySelector(".pci-box-diagram-zmage");
-    const { state } = this.props.location;
-    if (state && state.project_id) {
+    let project_id = getUrlParam("project_id");
+    if (project_id) {
       this.sampleFn("preview");
-      this.resultPreview(state.project_id);
+      this.resultPreview(project_id);
       this.setState({
-        project_id: state.project_id
+        project_id: project_id
       });
     } else if (sessionStorage.getItem("errorBar")) {
       this.setState({

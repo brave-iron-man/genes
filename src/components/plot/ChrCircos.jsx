@@ -28,6 +28,7 @@ import {
   CloudTitleComponent,
   MultiCheckedSvgIconComponent
 } from "../common/plotCommon/PlotComponent";
+import { getUrlParam } from "../../utils/commonMethod";
 import {
   RadioWordwrap,
   InputAddonComponent,
@@ -104,10 +105,6 @@ const showTextReverse = {
   true: "TRUE",
   false: "FALSE"
 };
-// 热图主题色
-const netheatColorarrs = [...gradientColor_second];
-// //离散色
-const barplotcolors = [...discreteColors_first];
 
 const colorIcon = {
   AAAS: "first_color",
@@ -273,11 +270,11 @@ export default class ChrCircos extends Component {
   };
 
   componentDidMount() {
-    const { state } = this.props.location;
-    if (state && state.project_id) {
-      this.resultPreview(state.project_id);
+    let project_id = getUrlParam("project_id");
+    if (project_id) {
+      this.resultPreview(project_id);
       this.setState({
-        project_id: state.project_id
+        project_id: project_id
       });
     } else if (sessionStorage.getItem("ChrCircos")) {
       this.setState({

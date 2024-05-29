@@ -41,7 +41,7 @@ const tabArr = [
     class: "clb-render-three"
   }
 ];
-const DocList = props => {
+const DocList = (props) => {
   return (
     <Fragment>
       <div className="clbt-doc-icon clbt-doc-icon-container">
@@ -220,13 +220,13 @@ class CloudClassroom extends Component {
           });
         }
       })
-      .catch(err => {});
+      .catch((err) => {});
   };
 
   // 云文档
   showList = () => {
     handleFetchGet(api.show_doc)
-      .then(res => {
+      .then((res) => {
         let docArr = [...this.state.docArr];
         docArr[0].arr = res.data.plot_list;
         docArr[1].arr = res.data.analysis_list;
@@ -259,7 +259,7 @@ class CloudClassroom extends Component {
           });
         });
       })
-      .catch(err => {});
+      .catch((err) => {});
   };
 
   // 单个视频列表
@@ -280,7 +280,7 @@ class CloudClassroom extends Component {
           this.subjectsFn();
         }
       })
-      .catch(err => {
+      .catch((err) => {
         this.setState({
           [videoType[type].stateName]: false
         });
@@ -310,7 +310,7 @@ class CloudClassroom extends Component {
           "hot"
         );
       })
-      .catch(err => {
+      .catch((err) => {
         this.setState({
           subjectBool: false
         });
@@ -318,12 +318,12 @@ class CloudClassroom extends Component {
   };
 
   // 累加专题点击量
-  clicksFn = name => {
+  clicksFn = (name) => {
     handleFetchPostJson(apiCloud.clicks, {
       special_name: name
     })
-      .then(res => {})
-      .catch(err => {});
+      .then((res) => {})
+      .catch((err) => {});
   };
 
   // 去云文档
@@ -354,7 +354,7 @@ class CloudClassroom extends Component {
   };
 
   // 热门视频筛选、专题视频筛选
-  videoScreenFn = route => {
+  videoScreenFn = (route) => {
     if (!localStorage.getItem("token")) {
       message.error("你还没有登录，请先登录！");
       return;
@@ -364,8 +364,9 @@ class CloudClassroom extends Component {
   goBanner(item) {
     if (item.link_type === "video") {
       window.open(`/cloudClassroom/video/single/${item.link}`, "_blank");
-    } else {
-      window.open(`/cloudClassroom/courseDetails/${item.title}}`, "_blank");
+    } else if (item.link_type === "subject") {
+      // 专题
+      window.open(`/cloudClassroom/courseDetails/${item.link}`, "_blank");
     }
   }
 
@@ -380,13 +381,14 @@ class CloudClassroom extends Component {
       activeKey,
       banner_list
     } = this.state;
+
     return (
       <div className="cloud-classroom-container">
         <HeaderNavBar type="school" background="transparent" width={1400} />
         <div className="cloud-classroom">
           <div className="cloud-classroom-top">
             <Carousel autoplay>
-              {banner_list.map(item => (
+              {banner_list.map((item) => (
                 <div
                   key={item.id}
                   className="cc-top-img"

@@ -119,92 +119,6 @@ const sourceMaterial = {
 const backendRoutesAdmin = [...backendRoutes, center];
 const backendRoutesAdminSource = [...backendRoutes, center, sourceMaterial];
 const backendRoutesManage = [...JSON.parse(JSON.stringify(backendRoutes))];
-const AnalysisRoutes = [
-  {
-    path: "/overView",
-    name: "产品总览",
-    key: "overView",
-    icon: "icon-p_overview",
-    selected: false
-  },
-  {
-    path: "/diversityAnalysis",
-    name: "微生物多样性分析",
-    key: "diversityAnalysis",
-    icon: "icon-microbio",
-    selected: false
-  },
-  {
-    path: "/transcriptome",
-    name: "真核有参转录组分析",
-    key: "transcriptome",
-    icon: "icon-transcription",
-    selected: false
-  },
-  {
-    path: "/bsaAnalysis",
-    name: "BSA性状定位分析",
-    key: "bsaAnalysis",
-    icon_symbol: "icon-BSA",
-    selected: false
-  },
-  {
-    path: "/unicellularAnalysis",
-    name: "单细胞浏览器",
-    key: "unicellularAnalysis",
-    icon: "icon-unicellular",
-    selected: false
-  },
-  {
-    path: "/metagenome",
-    name: "微生物宏基因组分析",
-    key: "metagenome",
-    icon: "icon-metagenome",
-    selected: false
-  },
-  {
-    path: "/untargeted",
-    name: "非靶向代谢组分析",
-    key: "untargeted",
-    icon: "icon-non_target",
-    selected: false
-  },
-  {
-    path: "/macrotrans",
-    name: "微生物宏转录组分析",
-    key: "macrotrans",
-    icon: "icon-flora",
-    selected: false
-  },
-  {
-    path: "/microbial",
-    name: "菌群多样性组成谱分析",
-    key: "microbial",
-    icon: "icon-macrotrans",
-    selected: false
-  },
-  {
-    path: "/functional",
-    name: "功能基因群落组成谱分析",
-    key: "functional",
-    icon: "icon-functional_gene",
-    selected: false
-  },
-  {
-    path: "/longReadSequencing",
-    name: "三代全长群落组成谱分析",
-    key: "longReadSequencing",
-    icon: "icon-smrt",
-    selected: false
-  },
-  {
-    path: "/metagene",
-    name: "基于reads的宏基因组分析",
-    key: "metagene",
-    icon: "icon-reads",
-    selected: false
-  }
-];
 
 const BsaAnalysisProcessRouters = [
   {
@@ -1156,12 +1070,6 @@ const TranscriptomeProcessRoutes = [
         key: "volcano",
         selected: false
       },
-      // {
-      //   path: "/heatmap",
-      //   name: "聚类分析",
-      //   key: "heatmap",
-      //   selected: false
-      // },
       {
         path: "/heatmapAnalysis",
         name: "聚类分析",
@@ -1330,91 +1238,6 @@ const TranscriptomeProcessRoutes = [
   }
 ];
 
-const projectManageRoutes = [
-  {
-    path: "/overview",
-    name: "项目概况",
-    key: "overview",
-    icon: "icon-application",
-    selected: true
-  },
-  {
-    path: "/projectList",
-    name: "项目列表",
-    key: "projectList",
-    icon: "icon-Item_list",
-    childRoutes: [
-      {
-        path: "/listCloud",
-        name: "云图汇",
-        key: "listCloud",
-        selected: false
-      },
-      {
-        path: "/listAnalysis",
-        name: "云分析",
-        key: "listAnalysis",
-        selected: false
-      }
-    ]
-  },
-  {
-    path: "/projectData",
-    name: "项目数据",
-    key: "projectData",
-    icon: "icon-project",
-    childRoutes: [
-      {
-        path: "/dataCloud",
-        name: "云图汇",
-        key: "dataCloud",
-        selected: false
-      },
-      {
-        path: "/dataAnalysis",
-        name: "云分析",
-        key: "dataAnalysis",
-        selected: false
-      }
-    ]
-  }
-];
-
-const projectManageOperateRoutes = [
-  ...JSON.parse(JSON.stringify(projectManageRoutes)),
-  {
-    path: "/projectManage",
-    name: "项目管理",
-    key: "projectManage",
-    icon: "icon-project1",
-    childRoutes: [
-      {
-        path: "/operate",
-        name: "运营管理",
-        key: "operate",
-        selected: false
-      }
-    ]
-  }
-];
-const projectManageTecRoutes = [
-  ...JSON.parse(JSON.stringify(projectManageRoutes)),
-  {
-    path: "/projectManage",
-    name: "项目管理",
-    key: "projectManage",
-    icon: "icon-project1",
-    childRoutes: [
-      {
-        path: "/technique",
-        name: "技术管理",
-        key: "technique",
-        selected: false
-      }
-    ]
-  }
-];
-
 const videoRoutes = [
   {
     path: "/history",
@@ -1450,13 +1273,9 @@ export {
   backendRoutesAdminSource,
   backendRoutesAdmin,
   backendRoutes,
-  AnalysisRoutes,
   AnalysisProcessRoutes,
   TranscriptomeProcessRoutes,
   backendRoutesManage,
-  projectManageRoutes,
-  projectManageOperateRoutes,
-  projectManageTecRoutes,
   videoRoutes,
   BsaAnalysisProcessRouters
 };

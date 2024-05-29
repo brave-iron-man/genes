@@ -35,8 +35,10 @@ import {
   ChartSelectPlot,
   ChartRadioComponent,
   getTokenFn,
-  downloadArr
+  downloadArr,
+  ChartSliderInputPlot
 } from "../common/analysisCommon/FormComponent";
+import { getUrlParam } from "../../utils/commonMethod";
 import {
   handleFetchPostJson,
   handleFetchGet,
@@ -86,7 +88,9 @@ class GoEnrichmentPlot extends Component {
         isPvalue: "Pvalue",
         coefficient: 7,
         coefficient2: 0.75,
-        bar_padding: 0.2
+        bar_padding: 0.2,
+        width_coe: 6,
+        height_coe: 0.8
       },
       themeParam: {
         main_title: "",
@@ -180,8 +184,8 @@ class GoEnrichmentPlot extends Component {
         }
       );
     } else {
-      if (this.props.location.state) {
-        let project_id = this.props.location.state.project_id;
+      let project_id = getUrlParam("project_id");
+      if (project_id) {
         this.previewData(project_id);
       } else {
         this.sampleFn();
@@ -263,9 +267,10 @@ class GoEnrichmentPlot extends Component {
       bar_margin,
       chartParam,
       category_color,
-      old_obj
+      old_obj,
+      margin
     } = this.state;
-    const resize_node = document.getElementById("plot-content-img-box");
+    const resize_node = document.getElementById("tabs-container");
 
     const maxLength = d3.max(plot_data.term, d => {
       return d.length;
@@ -322,13 +327,15 @@ class GoEnrichmentPlot extends Component {
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
-        this.state.margin.left = second_y_max_length * 6;
+        margin.left = second_y_max_length * chartParam.width_coe;
         this.setState(
           {
-            container_width: clientWidth * 0.95,
-            heightSecond: clientHeight * 0.8,
+            container_width: clientWidth - 20,
+            heightSecond: clientHeight - 60,
             widthSecond:
-              second_y_max_length * 6 + middleRect + this.state.margin.right
+              second_y_max_length * chartParam.width_coe +
+              middleRect +
+              margin.right
           },
           () => {
             if (imageType) {
@@ -555,7 +562,7 @@ class GoEnrichmentPlot extends Component {
         }
         this.resizeChange(name);
       } else {
-        this.createFactor();
+        this.resizeChange();
       }
     } else if (param == "themeParam") {
       themeParam[name] = value;
@@ -787,22 +794,13 @@ class GoEnrichmentPlot extends Component {
 
   downloadButton = value => {
     let svg, width, height;
-    const { bar_margin, rectWidth, rectHeight, bar_height, bar_width } =
-      this.state;
     if (this.state.imageType) {
       svg = document.querySelector("#goenrich");
-      if (this.state.chartParam.type === "h") {
-        width = bar_margin.left + rectWidth + bar_margin.right + 30;
-        height = bar_height;
-      } else {
-        width = bar_width + 30;
-        height = bar_margin.top + rectHeight + bar_margin.bottom;
-      }
     } else {
       svg = document.querySelector("#chart-second");
-      width = this.state.widthSecond;
-      height = this.state.heightSecond;
     }
+    width = svg.clientWidth;
+    height = svg.clientHeight;
 
     if (svg == null) {
       message.info("绘图失败，暂不支持下载！");
@@ -1249,7 +1247,7 @@ class GoEnrichmentPlot extends Component {
   };
 
   createFactor = () => {
-    const {
+    let {
       chartParam,
       themeParam,
       xaxisParam,
@@ -1261,6 +1259,8 @@ class GoEnrichmentPlot extends Component {
       plot_data,
       middleRect
     } = this.state;
+
+    heightSecond = heightSecond * chartParam.height_coe;
 
     const term = plot_data.term,
       Pvalue = plot_data.Pvalue,
@@ -1746,7 +1746,7 @@ class GoEnrichmentPlot extends Component {
           }}
         />
         <div className="plot-content">
-          <div className="plot-content-item1">
+          <div className="plot-content-item1" style={{ height: "100%" }}>
             <CloudTitleComponent
               resultTitle="查看结果"
               resultBool={true}
@@ -1761,46 +1761,45 @@ class GoEnrichmentPlot extends Component {
                 projectCallBack: this.projectCallBack
               }}
             />
-            <div className="plot-content-img-box" id="plot-content-img-box">
-              <div
-                className="tabs-container"
-                id="tabs-container"
-                style={{
-                  width: container_width / 0.95,
-                  paddingTop: "5px"
-                }}
-              >
-                <Tabs defaultActiveKey="first-image" onChange={this.tabChange}>
-                  <TabPane tab="柱状图" key="first-image">
-                    <div
-                      className="chart-container-bar charts"
-                      key="chart1"
-                      style={{
-                        width: container_width,
-                        height: heightSecond,
-                        overflow: "auto"
-                      }}
-                    >
-                      <div className="tool-tips-container">
-                        <div className="name"></div>
-                        <div className="category-name"></div>
-                        <div className="value"></div>
-                      </div>
+            <div
+              className="tabs-container"
+              id="tabs-container"
+              style={{
+                width: "100%",
+                height: "calc(100% - 120px)",
+                marginTop: "5px"
+              }}
+            >
+              <Tabs defaultActiveKey="first-image" onChange={this.tabChange}>
+                <TabPane tab="柱状图" key="first-image">
+                  <div
+                    className="chart-container-bar charts"
+                    key="chart1"
+                    style={{
+                      width: container_width,
+                      height: heightSecond,
+                      overflow: "auto"
+                    }}
+                  >
+                    <div className="tool-tips-container">
+                      <div className="name"></div>
+                      <div className="category-name"></div>
+                      <div className="value"></div>
                     </div>
-                  </TabPane>
-                  <TabPane tab="因子图" key="second-image">
-                    <div
-                      className="charts2"
-                      key="chart2"
-                      style={{
-                        width: container_width,
-                        overflow: "auto",
-                        textAlign: "center"
-                      }}
-                    ></div>
-                  </TabPane>
-                </Tabs>
-              </div>
+                  </div>
+                </TabPane>
+                <TabPane tab="因子图" key="second-image">
+                  <div
+                    className="charts2"
+                    key="chart2"
+                    style={{
+                      width: container_width,
+                      height: heightSecond,
+                      overflow: "auto"
+                    }}
+                  ></div>
+                </TabPane>
+              </Tabs>
             </div>
           </div>
 
@@ -2033,6 +2032,44 @@ class GoEnrichmentPlot extends Component {
                               { name: "Pvalue", value: "Pvalue" },
                               { name: "AdjustPvalue", value: "AdjustPvalue" }
                             ]
+                          }}
+                        />
+                        <ChartSliderInputPlot
+                          {...{
+                            param: chartParam,
+                            param_name: "chartParam",
+                            name: "height_coe",
+                            element_name: "高度系数",
+                            formValueChange: value => {
+                              this.formValueChange(
+                                value,
+                                "height_coe",
+                                "chartParam",
+                                "factor"
+                              );
+                            },
+                            min: 0.1,
+                            max: 2,
+                            step: 0.1
+                          }}
+                        />
+                        <ChartSliderInputPlot
+                          {...{
+                            param: chartParam,
+                            param_name: "chartParam",
+                            name: "width_coe",
+                            element_name: "宽度系数",
+                            formValueChange: value => {
+                              this.formValueChange(
+                                value,
+                                "width_coe",
+                                "chartParam",
+                                "factor"
+                              );
+                            },
+                            min: 1,
+                            max: 20,
+                            step: 1
                           }}
                         />
                       </div>

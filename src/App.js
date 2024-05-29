@@ -4,7 +4,6 @@ import { message } from "antd";
 import { createBrowserHistory } from "history";
 import { Provider } from "react-redux";
 import store from "@/redux/store";
-
 import HomePage from "./containers/HomePage";
 import WxLogin from "./containers/WxLogin";
 import WxBind from "./containers/WxBind";
@@ -13,17 +12,14 @@ import RegisterContainer from "./containers/RegisterContainer";
 import SportContainer from "./containers/NotFoundPage";
 import BackendContainer from "./containers/BackendContainer";
 import ChartOverviewContainer from "./containers/ChartOverviewContainer";
-import AnalysisContainer from "./containers/AnalysisContainer";
 import AnalysisProcessContainer from "./containers/AnalysisProcessContainer";
 import TranscriptomeProcessContainer from "./containers/TranscriptomeProcessContainer";
 import BsaAnalysisProcessContainer from "./containers/BsaAnalysisProcessContainer";
 import CloudClassromContainer from "./containers/CloudClassromContainer";
 import RetrievePasswordContainer from "./containers/RetrievePasswordContainer";
-import ProjectManageContainer from "./containers/ProjectManageContainer";
 import VideoContainer from "./containers/VideoContainer";
 import InviteFriendsContainer from "./containers/InviteFriends";
 import Questionnaire from "./components/personalCenter/yunbei/Questionnaire";
-
 import "./style/base";
 import "./style/appendixPage";
 export const history = createBrowserHistory();
@@ -67,7 +63,6 @@ const App = () => {
             path="/bsaAnalysisProcess"
             component={BsaAnalysisProcessContainer}
           />
-          <Route path="/analysis" component={AnalysisContainer} />
           <Route path="/backend" component={BackendContainer} />
           <Route path="/chart" component={ChartOverviewContainer} />
           <Route path="/login" component={LoginContainer} />
@@ -80,7 +75,6 @@ const App = () => {
             path="/retrievepassword"
             component={RetrievePasswordContainer}
           />
-          <Route path="/project" component={ProjectManageContainer} />
           <Route path="/video" component={VideoContainer} />
           <Route path="/sportContainer" component={SportContainer} />
           <Route path="/invite" component={InviteFriendsContainer} />

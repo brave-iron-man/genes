@@ -20,6 +20,7 @@ import {
 } from "./../common/plotCommon/PlotComponent";
 import { InputAddonComponent } from "../common/analysisCommon/FormComponent";
 import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
+import { getUrlParam } from "../../utils/commonMethod";
 import {
   handleFetchGet,
   handleFetchPostJson,
@@ -112,9 +113,9 @@ export default class VFDB extends Component {
   };
 
   componentDidMount() {
-    const { state } = this.props.location;
-    if (state && state.project_id) {
-      this.cardPreview(state.project_id);
+    let project_id = getUrlParam("project_id");
+    if (project_id) {
+      this.cardPreview(project_id);
       this.cardSample("preview");
     } else if (sessionStorage.getItem("vfd")) {
       this.setState({

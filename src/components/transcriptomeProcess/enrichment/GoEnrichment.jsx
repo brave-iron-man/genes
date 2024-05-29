@@ -724,6 +724,7 @@ class GoEnrichment extends Component {
         ? this.math_method(max_value)
         : Number(max_value).toFixed(3)
     ];
+
     const colorScale = d3.scaleLinear().domain(data_tip).range(colors);
     const point_data = [];
     let max = d3.max(number, (d) => {
@@ -739,6 +740,7 @@ class GoEnrichment extends Component {
         : [0, 1, 2];
 
     d3.selectAll(".charts").select("svg").remove();
+
     const svg = d3
       .select(".charts")
       .append("svg")
@@ -759,6 +761,7 @@ class GoEnrichment extends Component {
       let obj = {};
       obj.y = yScale(item);
       obj.x = xScale(rich[index]);
+
       obj.color = colorScale(
         chartSetSecond.isPvalue === "Pvalue"
           ? Pvalue[index]
@@ -766,21 +769,47 @@ class GoEnrichment extends Component {
       );
       // obj.number = (number[index] * point_size) / number_tip[2];
       obj.number = Number(
-        ((number[index] * point_size) / number_tip[2]).toFixed(2)
+        ((number[index] * point_size) / number_tip[2]).toFixed(0)
       );
       point_data.push(obj);
     });
 
     let maxValue = d3.max(point_data, function (d) {
-      return Number(d.number).toFixed(2);
+      return Number(d.number).toFixed(0);
     });
     let minValue = d3.min(point_data, function (d) {
-      return Number(d.number).toFixed(2);
+      return Number(d.number).toFixed(0);
     });
 
     // number图例
     let legendArray = [];
     point_data.sort((a, b) => a.number - b.number);
+
+    let uniquePoint = point_data.reduce((accumulator, current) => {
+      if (!accumulator.find((item) => item.number === current.number)) {
+        accumulator.push(current);
+      }
+      return accumulator;
+    }, []);
+
+    // 提取最小值
+    const numberMinValue = uniquePoint[0];
+
+    // 提取中间值
+    const numberMiddleValue =
+      uniquePoint.length % 2 === 0
+        ? uniquePoint[uniquePoint.length / 2 - 1] // 如果是偶数索引，取中间的前一个元素
+        : uniquePoint[Math.floor(uniquePoint.length / 2)]; // 如果是奇数索引，取中间元素
+
+    // 提取最大值
+    const numberMaxValue = uniquePoint[uniquePoint.length - 1];
+
+    // 将最小值、中间值、最大值放入新数组
+    const uniquePoint_data = [
+      numberMinValue,
+      numberMiddleValue,
+      numberMaxValue
+    ];
 
     const maxNumber = point_data[point_data.length - 1].number;
     const minNumber = point_data[0].number;
@@ -791,15 +820,19 @@ class GoEnrichment extends Component {
     legendArray = [minItem, middleItem, maxItem];
 
     legendArray.forEach((item) => {
-      item.number = Number(item.number.toFixed(2));
+      item.number = Number(item.number.toFixed(0));
     });
 
     let numberText = [];
     let numberTextArr = [];
 
-    let minVnumber = Math.min(...number);
+    // number.sort((a, b) => a - b);
 
-    let sortedArr = number.slice().sort((a, b) => a - b);
+    let uniqueNumber = [...new Set(number)];
+
+    let minVnumber = Math.min(...uniqueNumber);
+
+    let sortedArr = uniqueNumber.slice().sort((a, b) => a - b);
     let middle = Math.floor(sortedArr.length / 2);
     let middleVnumber;
     if (sortedArr.length % 2 === 1) {
@@ -808,10 +841,9 @@ class GoEnrichment extends Component {
       middleVnumber = (sortedArr[middle - 1] + sortedArr[middle]) / 2;
     }
 
-    let maxVnumber = Math.max(...number);
+    let maxVnumber = Math.max(...uniqueNumber);
 
     numberText.push(minVnumber, middleVnumber, maxVnumber);
-
     numberTextArr = numberText.map(function (num) {
       return Math.floor(num);
     });
@@ -930,6 +962,13 @@ class GoEnrichment extends Component {
         if (maxValue - minValue == 0) {
           return (
             ((d.number - chartSetSecond.minRadius) / minValue) *
+              (chartSetSecond.maxRadius - chartSetSecond.minRadius) +
+            chartSetSecond.minRadius
+          );
+        } else if (maxValue - minValue <= 3) {
+          return (
+            ((d.number - chartSetSecond.minRadius) /
+              (maxValue * 5 - minValue * 5)) *
               (chartSetSecond.maxRadius - chartSetSecond.minRadius) +
             chartSetSecond.minRadius
           );
@@ -1123,10 +1162,51 @@ class GoEnrichment extends Component {
           return d.number;
         })
         .attr("fill", "#000000");
+    } else if (maxValue - minValue <= 3) {
+      // let point_data3 = [];
+      // let differ = 0.5;
+      // point_data3 = point_data.map((obj, index) => {
+      //   obj.number = [
+      //     Number(maxValue) - Number(differ),
+      //     Number(maxValue),
+      //     Number(maxValue) + Number(differ)
+      //   ][index];
+      //   return obj;
+      // });
+      // point_data3 = point_data3.slice(0, 3);
+
+      number_container
+        .selectAll(".circle-legend-details")
+        .data(uniquePoint_data)
+        .enter()
+        .append("circle")
+        .attr("cx", (d) => {
+          return 5;
+        })
+        .attr("cy", (d, i) => {
+          if (i == 0) {
+            return 0;
+          } else if (i == 1) {
+            return point_size / 2 + 10 + point_size * (2 / 3);
+          } else {
+            return (
+              point_size / 2 + 10 + point_size * (2 / 3) * 2 + point_size + 10
+            );
+          }
+        })
+        .attr("r", (d, i) => {
+          return (
+            ((d.number - chartSetSecond.minRadius) /
+              (maxValue * 5 - minValue * 5)) *
+              (chartSetSecond.maxRadius - chartSetSecond.minRadius) +
+            chartSetSecond.minRadius
+          );
+        })
+        .attr("fill", "#000000");
     } else {
       number_container
         .selectAll(".circle-legend-details")
-        .data(point_data)
+        .data(uniquePoint_data)
         .enter()
         .append("circle")
         .attr("cx", (d) => {

@@ -36,10 +36,16 @@ class LoginRegister extends Component {
     const { register, info } = this.state;
     return (
       <div className="register-container">
-        <div className="register-img"></div>
-        <HeaderNavBar background="bluelinear" width="80%" menuVisible={false} />
+        <HeaderNavBar
+          background="transparent"
+          menuVisible={false}
+          width="80%"
+        />
         <div className="register-show">
-          <Register data={this.registerFn} props={this.props} />
+          <div className="register-bg"></div>
+          <div className="register-style">
+            <Register data={this.registerFn} props={this.props} />
+          </div>
         </div>
         <div className={`register-hsl${register ? " show" : " hide"}`}></div>
         <div className={`res-success-box${register ? " show" : " hide"}`}>

@@ -1,7 +1,8 @@
 import React, { Component } from "react";
 import { Collapse, Icon, message } from "antd";
 import * as echarts from "echarts";
-import "echarts-gl";
+// import "echarts-gl";
+import "../../utils/echarts-gl.min.js";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
 import {
@@ -15,6 +16,7 @@ import {
   familyStaticArr,
   fontSizeStaticArr
 } from "../../utils/utils";
+import { getUrlParam } from "../../utils/commonMethod";
 import {
   NodeSizeInput,
   SelectComponent,
@@ -124,12 +126,12 @@ export default class SurfacePlot extends Component {
 
   componentDidMount() {
     this.container = document.querySelector("#pci-img-bullet");
-    const { state } = this.props.location;
-    if (state && state.project_id) {
+    let project_id = getUrlParam("project_id");
+    if (project_id) {
       this.sampleFn("preview");
-      this.resultPreview(state.project_id);
+      this.resultPreview(project_id);
       this.setState({
-        project_id: state.project_id
+        project_id: project_id
       });
     } else if (sessionStorage.getItem("SurfacePlot")) {
       this.setState(
@@ -152,7 +154,7 @@ export default class SurfacePlot extends Component {
   }
 
   // 示例接口
-  sampleFn = type => {
+  sampleFn = (type) => {
     handleFetchGet(cloudApi.Surface3DPlot)
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -182,7 +184,7 @@ export default class SurfacePlot extends Component {
   };
 
   // 结果预览
-  resultPreview = id => {
+  resultPreview = (id) => {
     handleFetchGet(`${cloudApi.Surface3DPlot}/${id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -291,7 +293,7 @@ export default class SurfacePlot extends Component {
   };
 
   // 右侧图表数据、图表调整
-  tabFn = index => {
+  tabFn = (index) => {
     this.setState({
       tab: index
     });
@@ -356,7 +358,7 @@ export default class SurfacePlot extends Component {
     }
   };
   // 图表展开折叠
-  collapseChange = key => {
+  collapseChange = (key) => {
     if (key.includes("wireframeSet")) {
       this.setState({}, () => {
         this.bindColpickMethods(
@@ -523,6 +525,7 @@ export default class SurfacePlot extends Component {
     let container = document.querySelector("#pci-img-surface");
     this.myEcharts = echarts.init(container);
     this.myEcharts.clear();
+
     let options = {
       tooltip: {},
       backgroundColor: "#fff",
@@ -716,7 +719,7 @@ export default class SurfacePlot extends Component {
                 expandIcon={({ isActive }) => (
                   <Icon type="caret-right" rotate={isActive ? 90 : 0} />
                 )}
-                onChange={key => this.collapseChange(key)}
+                onChange={(key) => this.collapseChange(key)}
               >
                 <Panel
                   key="chartSet"
@@ -729,7 +732,7 @@ export default class SurfacePlot extends Component {
                     labelName="图表颜色"
                     selectValue={color_name}
                     colorArrIcon={gradientColorsArr}
-                    selectChange={value =>
+                    selectChange={(value) =>
                       this.selectChange(value, "color_name")
                     }
                     selectStyle={{
@@ -758,7 +761,7 @@ export default class SurfacePlot extends Component {
                       width: 86,
                       marginRight: 10
                     }}
-                    radioChange={value =>
+                    radioChange={(value) =>
                       this.selectChange(value, "projection")
                     }
                   />
@@ -789,14 +792,14 @@ export default class SurfacePlot extends Component {
                     sliderMax={5}
                     labelName="粗细"
                     sliderValue={Number(wireframe_size)}
-                    sliderChange={value =>
+                    sliderChange={(value) =>
                       this.selectChange(value, "wireframe_size", "slider")
                     }
                     inputValue={wireframe_size.toString()}
-                    inputBlur={e =>
+                    inputBlur={(e) =>
                       this.inputBlur(e.target.value, "wireframe_size")
                     }
-                    inputChange={e =>
+                    inputChange={(e) =>
                       this.inputChange(
                         e.target.value,
                         "wireframe_size",
@@ -866,14 +869,14 @@ export default class SurfacePlot extends Component {
                     sliderMax={1}
                     labelName="透明度"
                     sliderValue={Number(wireframe_opacity)}
-                    sliderChange={value =>
+                    sliderChange={(value) =>
                       this.selectChange(value, "wireframe_opacity", "slider")
                     }
                     inputValue={wireframe_opacity.toString()}
-                    inputBlur={e =>
+                    inputBlur={(e) =>
                       this.inputBlur(e.target.value, "wireframe_opacity")
                     }
-                    inputChange={e =>
+                    inputChange={(e) =>
                       this.inputChange(
                         e.target.value,
                         "wireframe_opacity",
@@ -921,7 +924,7 @@ export default class SurfacePlot extends Component {
                     selectBox={{
                       marginTop: 25
                     }}
-                    selectChange={value =>
+                    selectChange={(value) =>
                       this.selectChange(value, "wireframe_shading")
                     }
                   />
@@ -942,7 +945,7 @@ export default class SurfacePlot extends Component {
                     familyValue={x_title_font}
                     sizeArr={fontSizeStaticArr}
                     colorClass="xAxisSet-title-color"
-                    inputChange={e =>
+                    inputChange={(e) =>
                       this.selectChange(e.target.value, "x_title")
                     }
                     selectChange={(value, type) => {
@@ -994,7 +997,7 @@ export default class SurfacePlot extends Component {
                     sizeValue={y_title_size}
                     familyValue={y_title_font}
                     colorClass="yAxisSet-title-color"
-                    inputChange={e =>
+                    inputChange={(e) =>
                       this.selectChange(e.target.value, "y_title")
                     }
                     selectChange={(value, type) => {
@@ -1048,7 +1051,7 @@ export default class SurfacePlot extends Component {
                     sizeValue={z_title_size}
                     familyValue={z_title_font}
                     colorClass="zAxisSet-title-color"
-                    inputChange={e =>
+                    inputChange={(e) =>
                       this.selectChange(e.target.value, "z_title")
                     }
                     selectChange={(value, type) => {

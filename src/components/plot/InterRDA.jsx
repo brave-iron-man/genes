@@ -1,22 +1,16 @@
-import React, { Component, memo } from 'react';
-import { Collapse, Icon, message, Spin, Input, Upload, Button } from 'antd';
+import React, { Component } from 'react';
+import { Collapse, Icon, message, Input } from 'antd';
 import $ from 'jquery';
-
-import UpdateComponent from '../common/plotCommon/UpdateComponent';
 import ChartTitleComponent from '../common/plotCommon/ChartTitleComponent';
 import ProjectSelectComponent from '../common/plotCommon/ProjectSelectComponent';
 import ColorModalOtherComponent from '../common/plotCommon/ColorModalOtherComponent';
-import ReconstructionUploadComponent from '../common/plotCommon/ReconstructionUploadComponent';
 import ReconstructionMultipleUploadComponent from '../common/plotCommon/ReconstructionMultipleUploadComponent';
 import {
     TooltipComponent,
     CloudTitleComponent,
-    CustomColorComponent,
     MultiCheckedIconOtherComponent,
     InputAddComponent,
-    SelectInputComponent,
     SingleCheckbox,
-    BlankComponent,
     SelectComponent,
     LineStyleComponent,
     ThemeSetComponent,
@@ -25,13 +19,9 @@ import {
     CheckboxGroupList,
     ChartColorsComponent,
 } from '../common/plotCommon/PlotComponent';
+import { getUrlParam } from '../../utils/commonMethod';
 import {
     Transparency,
-    CheckedGroup,
-    RadioWordwrap,
-    ShowGroupName,
-    InputAddonComponent,
-    SelectIconColumnStyle,
     MultiSelectComponent,
     MultiCheckboxComponent,
 } from '../common/analysisCommon/FormComponent';
@@ -40,11 +30,8 @@ import { AdjustmentContainer } from '../common/plotCommon/AdjustmentContainer';
 import {
     discreteColors_first,
     discreateColorIconSpecies,
-    gradientColor_second,
-    heatMapGradientColors,
     discreateColorSpecies,
 } from '../../utils/colorsSet';
-import { markersArr } from '../../utils/commonData';
 import { cloudPlotMsgSuccess, columnsData, symbolArr } from '../../utils/utils';
 import {
     setSessionStorage,
@@ -297,8 +284,8 @@ export default class InterRDA extends Component {
             line_type: 'straigh_line',
             pvalue_title_enabled: true,
             pvalue_title_color: '#000',
-            pvalue_title_font: 'Arial',
             pvalue_title_size: 14,
+            pvalue_title_font: 'Arial',
             opacity: 0.4,
         },
         groupSet: {
@@ -372,8 +359,7 @@ export default class InterRDA extends Component {
             );
         } else {
             // 获取已有项目数据
-            let project_id =
-                (state && state.project_id) || this.state.project_id;
+            let project_id = getUrlParam('project_id') || '';
             this.getResultFn(project_id);
         }
         window.addEventListener('resize', this.resizeChange);
