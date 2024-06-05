@@ -171,7 +171,7 @@ const HeaderNavBar = memo((props) => {
             <div className="block-right-after">
               <Link
                 target="_blank"
-                to="/work/workCenter/WorkList"
+                to="/work/workCenter/workList"
                 className="right-after-sign"
               >
                 {/* <IconFontSymbol icon="icon-project" /> */}
