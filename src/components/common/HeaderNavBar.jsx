@@ -171,10 +171,21 @@ const HeaderNavBar = memo((props) => {
             <div className="block-right-after">
               <Link
                 target="_blank"
-                to="/work/workCenter/workList"
+                to="/work/workCenter/WorkList"
                 className="right-after-sign"
               >
-                {/* <IconFontSymbol icon="icon-project" /> */}
+                {location.pathname === "/home" ||
+                location.pathname === "/cloudClassroom" ? (
+                  <IconFontSymbol
+                    icon="icon-work_order-copy"
+                    style={{ marginRight: 5 }}
+                  />
+                ) : (
+                  <IconFontSymbol
+                    icon="icon-work_order"
+                    style={{ marginRight: 5 }}
+                  />
+                )}
                 工单中心
               </Link>
 
