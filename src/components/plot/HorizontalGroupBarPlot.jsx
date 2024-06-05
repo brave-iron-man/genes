@@ -57,12 +57,11 @@ class HorizontalGroupBarPlot extends Component {
       scale: 5,
       lineHeight: 2,
       newChartData: [],
-      maxLength_num: 6,
       chartParam: {
         color_name: "first_color",
         cellHeight: 18,
         bar_height: 12,
-        width_coefficient: 0.24,
+        width_coefficient: 0.14,
         background_color: "#dddddd"
       },
       themeParam: {
@@ -273,14 +272,14 @@ class HorizontalGroupBarPlot extends Component {
     this.state[param][name] = value;
     this.forceUpdate();
     if (types == "tag") {
-      this.updateMethodTag(param);
+      this.updateMethodTag(param, name);
     } else {
       this.updateMethod(param, name);
     }
     this.updateFn();
   };
 
-  updateMethodTag = type => {
+  updateMethodTag = (type, name) => {
     const { xaxisParam, yaxisParam, panelParam } = this.state;
     if (type == "xaxisParam") {
       d3.selectAll(".xAxis-text")
@@ -292,6 +291,9 @@ class HorizontalGroupBarPlot extends Component {
         .attr("fill", yaxisParam.y_text_color)
         .attr("font-family", yaxisParam.y_text_font)
         .attr("font-size", yaxisParam.y_text_size);
+      if (name == "y_text_size") {
+        this.createChart();
+      }
     } else if (type === "panelParam") {
       d3.select(".right-text-container")
         .selectAll("text")
@@ -523,7 +525,6 @@ class HorizontalGroupBarPlot extends Component {
       panelParam,
       width,
       margin,
-      maxLength_num,
       lineHeight,
       translate_num,
       scale,
@@ -541,9 +542,6 @@ class HorizontalGroupBarPlot extends Component {
     const num = d3.max(newChartData, d => {
       return d;
     });
-    const maxLength = d3.max(allValueArr, d => {
-      return d;
-    });
     let scale_other = 0;
     if (num > 100000) {
       scale_other = 40000;
@@ -559,25 +557,32 @@ class HorizontalGroupBarPlot extends Component {
       scale_other = 50;
     } else if (num >= 20 && num < 60) {
       scale_other = 10;
-    } else {
+    } else if (num >= 5 && num < 20) {
       scale_other = 5;
+    } else {
+      scale_other = 1;
     }
 
     //求出刻度的最大值
-    const scale_max = Math.floor(num / scale_other) * scale_other;
+    const scale_max =
+      num < scale_other
+        ? scale_other
+        : Math.floor(num / scale_other) * scale_other;
+
     //求出所有被五整除的数字
-    const scale_arr = [];
+    let scale_arr = [];
     for (let i = 0; i <= scale_max; i++) {
       if (i % scale_other == 0) {
         scale_arr.push(i);
       }
     }
 
+    let text_width = 0;
     const plotWidth =
       width * chartParam.width_coefficient * scale_arr.length +
       margin.left +
       margin.right +
-      maxLength * maxLength_num +
+      text_width +
       panelParam.panel_width;
 
     const plotHeight =
@@ -609,10 +614,7 @@ class HorizontalGroupBarPlot extends Component {
     svg
       .append("g")
       .attr("class", "rect-container")
-      .attr(
-        "transform",
-        `translate(${margin.left + maxLength * maxLength_num},${margin.top})`
-      )
+      .attr("transform", `translate(${margin.left + text_width},${margin.top})`)
       .append("rect")
       .attr("x", 0)
       .attr("y", 0)
@@ -682,10 +684,7 @@ class HorizontalGroupBarPlot extends Component {
 
     svg
       .append("g")
-      .attr(
-        "transform",
-        `translate(${margin.left + maxLength * maxLength_num},${margin.top})`
-      )
+      .attr("transform", `translate(${margin.left + text_width},${margin.top})`)
       .attr("class", "line-conatiner")
       .selectAll(".lines-path")
       .data(line_arr)
@@ -711,9 +710,7 @@ class HorizontalGroupBarPlot extends Component {
       .attr("class", "xaxis-conatiner")
       .attr(
         "transform",
-        `translate(${margin.left + maxLength * maxLength_num},${
-          margin.top + rect_height + 5
-        })`
+        `translate(${margin.left + text_width},${margin.top + rect_height + 5})`
       )
       .selectAll("xaxis-text")
       .data(scale_arr)
@@ -737,9 +734,7 @@ class HorizontalGroupBarPlot extends Component {
       .attr("class", "xaxis-scale-container")
       .attr(
         "transform",
-        `translate(${margin.left + maxLength * maxLength_num},${
-          margin.top + rect_height
-        })`
+        `translate(${margin.left + text_width},${margin.top + rect_height})`
       )
       .selectAll("xaxis-scale")
       .data(scale_arr)
@@ -792,10 +787,7 @@ class HorizontalGroupBarPlot extends Component {
     svg
       .append("g")
       .attr("class", "left-rect-container")
-      .attr(
-        "transform",
-        `translate(${margin.left + maxLength * maxLength_num},${margin.top})`
-      )
+      .attr("transform", `translate(${margin.left + text_width},${margin.top})`)
       .selectAll(".left-rect")
       .data(leftLineArr)
       .enter()
@@ -842,53 +834,8 @@ class HorizontalGroupBarPlot extends Component {
 
     svg
       .append("g")
-      .attr("class", "left-line-rect-container")
-      .attr(
-        "transform",
-        `translate(${margin.left + maxLength * maxLength_num},${margin.top})`
-      )
-      .selectAll(".left-line-rect")
-      .data(leftLineArrOther)
-      .enter()
-      .append("rect")
-      .attr("x", d => {
-        return d.x;
-      })
-      .attr("y", d => {
-        return d.y;
-      })
-      .attr("height", lineHeight)
-      .attr("width", scale_arr.length * scale_num + 20)
-      .attr("fill", "#ffffff");
-
-    svg
-      .append("g")
-      .attr("class", "left-scale-container")
-      .attr(
-        "transform",
-        `translate(${margin.left + maxLength * maxLength_num},${margin.top})`
-      )
-      .selectAll(".left-scale")
-      .data(leftScaleArr)
-      .enter()
-      .append("rect")
-      .attr("x", d => {
-        return d.x;
-      })
-      .attr("y", d => {
-        return d.y;
-      })
-      .attr("height", lineHeight)
-      .attr("width", scale)
-      .attr("fill", "#000000");
-
-    svg
-      .append("g")
       .attr("class", "left-scale-text-container")
-      .attr(
-        "transform",
-        `translate(${margin.left + maxLength * maxLength_num},${margin.top})`
-      )
+      .attr("transform", `translate(${margin.left + text_width},${margin.top})`)
       .selectAll(".left-scale-text")
       .data(leftScaleArr)
       .enter()
@@ -908,13 +855,81 @@ class HorizontalGroupBarPlot extends Component {
       .attr("font-family", yaxisParam.y_text_font)
       .attr("font-size", yaxisParam.y_text_size);
 
+    text_width = d3
+      .select(".left-scale-text-container")
+      .node()
+      .getBoundingClientRect().width;
+
+    d3.select(".left-scale-text-container").attr(
+      "transform",
+      `translate(${margin.left + text_width},${margin.top})`
+    );
+
+    d3.select(".rect-container").attr(
+      "transform",
+      `translate(${margin.left + text_width},${margin.top})`
+    );
+
+    d3.select(".line-conatiner").attr(
+      "transform",
+      `translate(${margin.left + text_width},${margin.top})`
+    );
+
+    d3.select(".xaxis-conatiner").attr(
+      "transform",
+      `translate(${margin.left + text_width},${margin.top + rect_height + 5})`
+    );
+
+    d3.select(".xaxis-scale-container").attr(
+      "transform",
+      `translate(${margin.left + text_width},${margin.top + rect_height})`
+    );
+
+    d3.select(".left-rect-container").attr(
+      "transform",
+      `translate(${margin.left + text_width},${margin.top})`
+    );
+
+    svg
+      .append("g")
+      .attr("class", "left-line-rect-container")
+      .attr("transform", `translate(${margin.left + text_width},${margin.top})`)
+      .selectAll(".left-line-rect")
+      .data(leftLineArrOther)
+      .enter()
+      .append("rect")
+      .attr("x", d => {
+        return d.x;
+      })
+      .attr("y", d => {
+        return d.y;
+      })
+      .attr("height", lineHeight)
+      .attr("width", scale_arr.length * scale_num + 20)
+      .attr("fill", "#ffffff");
+
+    svg
+      .append("g")
+      .attr("class", "left-scale-container")
+      .attr("transform", `translate(${margin.left + text_width},${margin.top})`)
+      .selectAll(".left-scale")
+      .data(leftScaleArr)
+      .enter()
+      .append("rect")
+      .attr("x", d => {
+        return d.x;
+      })
+      .attr("y", d => {
+        return d.y;
+      })
+      .attr("height", lineHeight)
+      .attr("width", scale)
+      .attr("fill", "#000000");
+
     svg
       .append("g")
       .attr("class", "rect-value-bar-container")
-      .attr(
-        "transform",
-        `translate(${margin.left + maxLength * maxLength_num},${margin.top})`
-      )
+      .attr("transform", `translate(${margin.left + text_width},${margin.top})`)
       .selectAll("rect-value-bar")
       .data(leftLineArrOther)
       .enter()
@@ -967,10 +982,7 @@ class HorizontalGroupBarPlot extends Component {
     svg
       .append("g")
       .attr("class", "right-rect-container")
-      .attr(
-        "transform",
-        `translate(${margin.left + maxLength * maxLength_num},${margin.top})`
-      )
+      .attr("transform", `translate(${margin.left + text_width},${margin.top})`)
       .selectAll(".right-rect")
       .data(rightRectArr)
       .enter()
@@ -990,10 +1002,7 @@ class HorizontalGroupBarPlot extends Component {
     svg
       .append("g")
       .attr("class", "right-text-container")
-      .attr(
-        "transform",
-        `translate(${margin.left + maxLength * maxLength_num},${margin.top})`
-      )
+      .attr("transform", `translate(${margin.left + text_width},${margin.top})`)
       .selectAll(".right-text")
       .data(rightRectArr)
       .enter()
@@ -1017,6 +1026,15 @@ class HorizontalGroupBarPlot extends Component {
       .attr("fill", panelParam.panel_text_color)
       .attr("font-family", panelParam.panel_text_font)
       .attr("font-size", panelParam.panel_text_size);
+
+    let new_plotWidth =
+      width * chartParam.width_coefficient * scale_arr.length +
+      margin.left +
+      margin.right +
+      text_width +
+      panelParam.panel_width;
+    this.state.plotWidth = new_plotWidth;
+    svg.attr("height", plotHeight).attr("width", new_plotWidth);
   };
 
   downloadButton = value => {
