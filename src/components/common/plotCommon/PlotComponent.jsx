@@ -5055,7 +5055,7 @@ class HomeConsult extends Component {
             style={{ height: 234 }}
             content="信息反馈与建议"
           >
-            <Link target="_blank" to="/work/workCenter/workList">
+            <Link target="_blank" to="/work/workCenter/WorkList">
               <div
                 className={`${
                   storageFn("token") ? "icon-customer_service-box" : "hide"

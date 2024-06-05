@@ -169,7 +169,7 @@ const HeaderNavBar = memo((props) => {
           </div>
           {isToken ? (
             <div className="block-right-after">
-              <Link
+              {/* <Link
                 target="_blank"
                 to="/work/workCenter/WorkList"
                 className="right-after-sign"
@@ -187,7 +187,7 @@ const HeaderNavBar = memo((props) => {
                   />
                 )}
                 工单中心
-              </Link>
+              </Link> */}
 
               <div className="right-after-sign" onClick={setSignin}>
                 <IconFontSymbol
