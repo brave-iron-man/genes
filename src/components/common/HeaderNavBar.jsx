@@ -169,6 +169,26 @@ const HeaderNavBar = memo((props) => {
           </div>
           {isToken ? (
             <div className="block-right-after">
+              <Link
+                target="_blank"
+                to="/work/workCenter/WorkList"
+                className="right-after-sign"
+              >
+                {location.pathname === "/home" ||
+                location.pathname === "/cloudClassroom" ? (
+                  <IconFontSymbol
+                    icon="icon-work_order-copy"
+                    style={{ marginRight: 5 }}
+                  />
+                ) : (
+                  <IconFontSymbol
+                    icon="icon-work_order"
+                    style={{ marginRight: 5 }}
+                  />
+                )}
+                工单中心
+              </Link>
+
               <div className="right-after-sign" onClick={setSignin}>
                 <IconFontSymbol
                   icon="icon-sign_in"
@@ -176,6 +196,7 @@ const HeaderNavBar = memo((props) => {
                 />
                 签到
               </div>
+
               <Link
                 target="_blank"
                 to={
