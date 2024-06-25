@@ -125,6 +125,14 @@ class HomePage extends Component {
       );
     } else if (value == "https://www.genescloud.cn/analysis/overView") {
       window.open("https://www.genescloud.cn/analysis/overView", "_blank");
+    } else if (
+      value ==
+      "http://www.personalbio.cn/Market_TrainingCourseDetail.aspx?id=31"
+    ) {
+      window.open(
+        "http://www.personalbio.cn/Market_TrainingCourseDetail.aspx?id=31",
+        "_blank"
+      );
     } else {
       history.push({
         pathname: value
