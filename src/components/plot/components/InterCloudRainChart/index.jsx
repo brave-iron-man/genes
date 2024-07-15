@@ -40,7 +40,7 @@ const Index = (props) => {
     y_title_color,
     y_text_font,
     y_text_size,
-    y_text_color,
+    y_text_color
   } = plot_param;
 
   const { width, height } = chartSize;
@@ -61,7 +61,7 @@ const Index = (props) => {
     top: 40,
     bottom: 60,
     left: 60,
-    right: 80,
+    right: 160
   };
 
   const rotateMap = {
@@ -69,20 +69,20 @@ const Index = (props) => {
       rank: "start",
       x: 10,
       y: 0,
-      dy: 5,
+      dy: 5
     },
     "-90": {
       rank: "end",
       x: -10,
       y: 0,
-      dy: 5,
+      dy: 5
     },
     0: {
       rank: "start",
       x: -10,
       y: 20,
-      dy: 0,
-    },
+      dy: 0
+    }
   };
 
   const innerWidth = WIDTH - margin.left - margin.right;
@@ -149,7 +149,7 @@ const Index = (props) => {
         .scaleLinear()
         .domain([
           d3.min(areas, (d) => d.offset),
-          d3.max(areas, (d) => d.offset),
+          d3.max(areas, (d) => d.offset)
         ])
         .range([xScale.current.bandwidth() / 2, xScale.current.bandwidth()]);
     };
@@ -638,7 +638,7 @@ const Index = (props) => {
         .scaleLinear()
         .domain([
           d3.min(areas, (d) => d.offset),
-          d3.max(areas, (d) => d.offset),
+          d3.max(areas, (d) => d.offset)
         ])
         .range([yScale.current.bandwidth() / 2, 0]);
     };
@@ -1062,16 +1062,10 @@ const Index = (props) => {
 
   return (
     <React.Fragment>
-      <div
-        id="cloudRainTips"
-        className={style.cloudRainTips}
-      >
+      <div id="cloudRainTips" className={style.cloudRainTips}>
         {currentPlot.map((item, index) => {
           return (
-            <div
-              key={index}
-              className={style.tipsContent}
-            >
+            <div key={index} className={style.tipsContent}>
               <span
                 className={style.dot}
                 style={{ background: currentDotColor }}
