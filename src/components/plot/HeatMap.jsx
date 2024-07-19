@@ -38,6 +38,7 @@ import cloudApi from "../../fetch/newCloudPlot";
 import Zmage from "react-zmage";
 import $ from "jquery";
 import { history } from "../../App";
+import { RadioWordwrap } from "../common/analysisCommon/FormComponent";
 
 const { Option } = Select;
 const hpColor = {
@@ -50,6 +51,25 @@ const hpColor = {
   seventh_color: "matlablike",
   eighth_color: "Bwr"
 };
+
+const legendArr = [
+  {
+    name: "上",
+    value: "top"
+  },
+  {
+    name: "下",
+    value: "bottom"
+  },
+  {
+    name: "左",
+    value: "left"
+  },
+  {
+    name: "右",
+    value: "right"
+  }
+];
 export default class Heatmap extends Component {
   constructor(props) {
     super(props);
@@ -162,16 +182,16 @@ export default class Heatmap extends Component {
     this.colorSelectWrap();
   }
 
-  previewData = project_id => {
+  previewData = (project_id) => {
     handleFetchGet(
       `${cloudApi[location.pathname.split("/")[2]]}/${project_id}`
-    ).then(res => {
+    ).then((res) => {
       if (res.data.code === 2000) {
         let params = {},
           param_data = res.data.result_list[2].para_list;
         let resource = res.data.result_list[1],
           table = dataReorganization(resource.show_data);
-        param_data.forEach(item => {
+        param_data.forEach((item) => {
           params[item.en_name] = item.value;
         });
 
@@ -217,7 +237,7 @@ export default class Heatmap extends Component {
     this.colorSelect(".yaxis-color", ".yaxis-color-colpick");
   };
   //每次选择后颜色固定
-  fixColor = val => {
+  fixColor = (val) => {
     if (val === ".theme-color") {
       return colorPrefix(this.state.hp_maintitle_color);
     } else if (val === ".xaxis-color") {
@@ -279,7 +299,7 @@ export default class Heatmap extends Component {
   };
 
   // 选择下载文件类型
-  downloadFile = index => {
+  downloadFile = (index) => {
     this.setState({
       fileIndex: index,
       downloadState: false
@@ -290,7 +310,7 @@ export default class Heatmap extends Component {
 
   //示例文件
   sampleFn = () => {
-    handleFetchGet(cloudApi.HeatMap).then(res => {
+    handleFetchGet(cloudApi.HeatMap).then((res) => {
       if (res.data.code === 2000) {
         var data = columnsData(res.data);
         this.setState({
@@ -305,14 +325,14 @@ export default class Heatmap extends Component {
   };
 
   // 图标数据
-  tabFn = index => {
+  tabFn = (index) => {
     this.setState({
       tab: index
     });
   };
 
   // 图表调整切换
-  diagramFn = name => {
+  diagramFn = (name) => {
     if (!storageFn("token")) return;
     switch (name) {
       case "graph":
@@ -363,7 +383,7 @@ export default class Heatmap extends Component {
   };
 
   //选择图表颜色
-  chartColorFn = value => {
+  chartColorFn = (value) => {
     this.setState({
       hp_color1: value
     });
@@ -419,28 +439,28 @@ export default class Heatmap extends Component {
   };
 
   // 归一化
-  hpScaleFn = value => {
+  hpScaleFn = (value) => {
     this.setState({
       hp_scale: value
     });
   };
 
   //聚类方式
-  hpClusterFn = value => {
+  hpClusterFn = (value) => {
     this.setState({
       hp_cluster: value
     });
   };
 
   // 图注位置
-  hpLegendPos = e => {
+  hpLegendPos = (e) => {
     this.setState({
       hp_legend_pos: e.target.value
     });
   };
 
   //主题标题
-  themeFn = e => {
+  themeFn = (e) => {
     if (e.target.value.length <= 12) {
       this.setState({
         hp_maintitle: e.target.value
@@ -449,21 +469,21 @@ export default class Heatmap extends Component {
   };
 
   //选择主题字体family
-  themeFontFn = value => {
+  themeFontFn = (value) => {
     this.setState({
       hp_maintitle_font: value
     });
   };
 
   //选择主题字体大小
-  themeFontsizeFn = value => {
+  themeFontsizeFn = (value) => {
     this.setState({
       hp_maintitle_fontsize: value
     });
   };
 
   //X轴标题
-  xaxisFn = e => {
+  xaxisFn = (e) => {
     if (e.target.value.length <= 12) {
       this.setState({
         x_axis_title: e.target.value
@@ -472,35 +492,35 @@ export default class Heatmap extends Component {
   };
 
   //X轴字体family
-  xaxisFontFn = value => {
+  xaxisFontFn = (value) => {
     this.setState({
       x_axis_font: value
     });
   };
 
   //X轴字体大小
-  xaxisFontsizeFn = value => {
+  xaxisFontsizeFn = (value) => {
     this.setState({
       x_axis_fontsize: value
     });
   };
 
   //X轴文字旋转角度
-  xaxisRotateFn = value => {
+  xaxisRotateFn = (value) => {
     this.setState({
       x_axis_rotate: value
     });
   };
 
   //Y轴数值转换
-  yaxisTransformFn = e => {
+  yaxisTransformFn = (e) => {
     this.setState({
       y_axis_transform: e.target.value
     });
   };
 
   //Y轴标题
-  yaxisFn = e => {
+  yaxisFn = (e) => {
     if (e.target.value.length <= 12) {
       this.setState({
         y_axis_title: e.target.value
@@ -509,14 +529,14 @@ export default class Heatmap extends Component {
   };
 
   //Y轴字体family
-  yaxisFontFn = value => {
+  yaxisFontFn = (value) => {
     this.setState({
       y_axis_font: value
     });
   };
 
   //Y轴字体大小
-  yaxisFontsizeFn = value => {
+  yaxisFontsizeFn = (value) => {
     this.setState({
       y_axis_fontsize: value
     });
@@ -585,7 +605,7 @@ export default class Heatmap extends Component {
       ...this.paramsFn(),
       hp_color: hpColor[this.state.hp_color1]
     })
-      .then(res => {
+      .then((res) => {
         if (res.data.code !== 2000) {
           this.setState({
             submitState: 0,
@@ -635,7 +655,7 @@ export default class Heatmap extends Component {
       }
     );
 
-    handleFetchPut(cloudApi.HeatMap, params).then(res => {
+    handleFetchPut(cloudApi.HeatMap, params).then((res) => {
       if (res.data.code === 2000) {
         var d = new Date();
         this.setState(
@@ -673,6 +693,15 @@ export default class Heatmap extends Component {
 
   linkBtn = () => {
     history.push("/chart/InteHeatMap");
+  };
+
+  selectChange = (value, name, type) => {
+    let obj = {};
+    obj[name] = value;
+
+    this.setState({
+      ...obj
+    });
   };
 
   render() {
@@ -718,7 +747,8 @@ export default class Heatmap extends Component {
       y_axis_font,
       y_axis_fontsize,
       y_axis_color,
-      y_axis_colorrgb
+      y_axis_colorrgb,
+      hp_legend_pos
     } = this.state;
     return (
       <div className="plot">
@@ -788,7 +818,7 @@ export default class Heatmap extends Component {
                   <SelectIconStyleComponent
                     value={hp_color1}
                     labelName="图表颜色"
-                    selectChartChange={value =>
+                    selectChartChange={(value) =>
                       this.selectChartChange(value, "hp_color1")
                     }
                   />
@@ -798,13 +828,13 @@ export default class Heatmap extends Component {
                     <div className="chart-style-item2">
                       <Checkbox
                         checked={hp_styleleft}
-                        onChange={e => this.hpStyle(e, 1)}
+                        onChange={(e) => this.hpStyle(e, 1)}
                       >
                         <span className="check-val">显示数值</span>
                       </Checkbox>
                       <Checkbox
                         checked={hp_styleright}
-                        onChange={e => this.hpStyle(e, 2)}
+                        onChange={(e) => this.hpStyle(e, 2)}
                       >
                         <span className="check-val">添加网格线</span>
                       </Checkbox>
@@ -818,7 +848,7 @@ export default class Heatmap extends Component {
                       onChange={this.hpScaleFn}
                       className="family-item2"
                     >
-                      {hpScale.map(val => (
+                      {hpScale.map((val) => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -831,14 +861,14 @@ export default class Heatmap extends Component {
                       onChange={this.hpClusterFn}
                       className="family-item2"
                     >
-                      {hpCluster.map(val => (
+                      {hpCluster.map((val) => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
                   </div>
                   {/* 图注位置 */}
                   <div className="legend">
-                    <div className="legend-item1">图注位置</div>
+                    {/* <div className="legend-item1">图注位置</div>
                     <div className="legend-item2">
                       <Radio.Group>
                         <Radio disabled={true} value="top">
@@ -854,7 +884,25 @@ export default class Heatmap extends Component {
                           <span>右</span>
                         </Radio>
                       </Radio.Group>
-                    </div>
+                    </div> */}
+                    <div className="legend-item1">图注位置</div>
+                    <RadioWordwrap
+                      value={hp_legend_pos}
+                      labelName=""
+                      radioArr={legendArr}
+                      radioStyle={{
+                        marginTop: 25,
+                        marginBottom: 25
+                      }}
+                      labelNameStyle={{
+                        display: "block",
+                        width: 0,
+                        marginRight: 0
+                      }}
+                      radioChange={(value) =>
+                        this.selectChange(value, "hp_legend_pos")
+                      }
+                    />
                   </div>
                 </ItemListContainer>
 
@@ -880,7 +928,7 @@ export default class Heatmap extends Component {
                       onChange={this.themeFontFn}
                       className="family-item2"
                     >
-                      {hpMaintitleFont.map(val => (
+                      {hpMaintitleFont.map((val) => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -893,7 +941,7 @@ export default class Heatmap extends Component {
                       onChange={this.themeFontsizeFn}
                       className="size-item2"
                     >
-                      {hpMaintitleFontsize.map(val => (
+                      {hpMaintitleFontsize.map((val) => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -943,7 +991,7 @@ export default class Heatmap extends Component {
                       onChange={this.xaxisFontFn}
                       className="family-item2"
                     >
-                      {xaxisFont.map(val => (
+                      {xaxisFont.map((val) => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -956,7 +1004,7 @@ export default class Heatmap extends Component {
                       onChange={this.xaxisFontsizeFn}
                       className="size-item2"
                     >
-                      {hpMaintitleFontsize.map(val => (
+                      {hpMaintitleFontsize.map((val) => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -969,7 +1017,7 @@ export default class Heatmap extends Component {
                       onChange={this.xaxisRotateFn}
                       className="size-item2"
                     >
-                      {xaxisRotate.map(val => (
+                      {xaxisRotate.map((val) => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -1035,7 +1083,7 @@ export default class Heatmap extends Component {
                       onChange={this.yaxisFontFn}
                       className="family-item2"
                     >
-                      {xaxisFont.map(val => (
+                      {xaxisFont.map((val) => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
@@ -1048,7 +1096,7 @@ export default class Heatmap extends Component {
                       onChange={this.yaxisFontsizeFn}
                       className="size-item2"
                     >
-                      {hpMaintitleFontsize.map(val => (
+                      {hpMaintitleFontsize.map((val) => (
                         <Option key={val}>{val}</Option>
                       ))}
                     </Select>
