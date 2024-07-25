@@ -699,6 +699,15 @@ const RightComponent = (props) => {
                   isChart: true
                 }}
               />
+              <ChartSelectPlot
+                {...{
+                  param: chartParam,
+                  name: "x_text_rotate",
+                  formValueChange: chartParamChange,
+                  element_name: "角度",
+                  selectArr: [0, 30, 45, 60, 90]
+                }}
+              />
               <ChartRadioComponent
                 {...{
                   element_name: "是否斜体",
@@ -887,6 +896,7 @@ const init_param = {
   // 字体
   x_text_font: "Arial",
   x_text_italic: false,
+  x_text_rotate: 60,
   // y轴标题
   y_title: "",
   // y轴标题颜色
