@@ -47,6 +47,7 @@ const ChartImg = (props) => {
     x_text_size,
     x_text_color,
     x_text_italic,
+    x_text_rotate,
     y_title,
     y_title_size,
     y_title_font,
@@ -55,7 +56,7 @@ const ChartImg = (props) => {
     y_text_color,
     y_text_italic,
     legend_font,
-    legend_size,
+    legend_size
   } = chartParam;
 
   const { chartWidth, chartHeight } = chartSize;
@@ -77,9 +78,14 @@ const ChartImg = (props) => {
 
   const [margin, setMargin] = useState({
     top: 50,
-    bottom: 100,
+    bottom:
+      x_text_rotate == 0
+        ? 100
+        : x_text_rotate == 90 && x_text_size > 15
+        ? 250
+        : 200,
     left: 120,
-    right: 100,
+    right: 100
   });
 
   // 当前格子数据
@@ -513,6 +519,25 @@ const ChartImg = (props) => {
   //   绘制x轴y轴文字
   const drawAxisText = () => {
     // x轴文字
+    // svgRef.current
+    //   .append("g")
+    //   .attr("class", "xAxisGroup")
+    //   .attr(
+    //     "transform",
+    //     `translate(${margin.left + xWidth / 2},${
+    //       margin.top + innerHeight + 20
+    //     })`
+    //   )
+    //   .selectAll("text")
+    //   .data(xAxisData)
+    //   .join("text")
+    //   .text((d) => d)
+    //   .attr("x", (d) => xScale.current(d))
+    //   .attr("font-size", x_text_size)
+    //   .attr("font-style", x_text_italic ? "italic" : "normal")
+    //   .attr("fill", x_text_color)
+    //   .attr("text-anchor", "middle");
+
     svgRef.current
       .append("g")
       .attr("class", "xAxisGroup")
@@ -527,10 +552,16 @@ const ChartImg = (props) => {
       .join("text")
       .text((d) => d)
       .attr("x", (d) => xScale.current(d))
+      .attr("y", 0)
+      .attr("dy", ".35em")
       .attr("font-size", x_text_size)
       .attr("font-style", x_text_italic ? "italic" : "normal")
       .attr("fill", x_text_color)
-      .attr("text-anchor", "middle");
+      .attr("text-anchor", x_text_rotate == 0 ? "middle" : "start")
+      .attr(
+        "transform",
+        (d) => `rotate(${x_text_rotate} ${xScale.current(d)}, 0)`
+      );
 
     // y轴文字
     svgRef.current
@@ -684,10 +715,7 @@ const ChartImg = (props) => {
     <>
       {chart_data.length > 0 && (
         <>
-          <div
-            className={style.tips}
-            id="interCorHeatmapTips"
-          >
+          <div className={style.tips} id="interCorHeatmapTips">
             <p>pvalue：{currentData.pvalue}</p>
             <p>rvalue：{currentData.rvalue}</p>
           </div>
@@ -696,7 +724,7 @@ const ChartImg = (props) => {
             style={{
               width: chartWidth,
               height: chartHeight,
-              overflow: "auto",
+              overflow: "auto"
             }}
             ref={wrapRef}
           />
