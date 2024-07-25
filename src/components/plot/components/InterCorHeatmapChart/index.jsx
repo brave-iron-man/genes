@@ -78,12 +78,7 @@ const ChartImg = (props) => {
 
   const [margin, setMargin] = useState({
     top: 50,
-    bottom:
-      x_text_rotate == 0
-        ? 100
-        : x_text_rotate == 90 && x_text_size > 15
-        ? 250
-        : 200,
+    bottom: x_text_rotate == 0 ? 100 : 230,
     left: 120,
     right: 100
   });
@@ -648,12 +643,20 @@ const ChartImg = (props) => {
       .attr("font-size", main_title_size)
       .attr("font-family", main_title_font);
 
+    // xAxisGroup高
+    var elementHeightPx = d3
+      .select(".xAxisGroup")
+      .node()
+      .getBoundingClientRect().height;
+
     // x轴
     groupRef.current
       .append("g")
       .attr(
         "transform",
-        `translate(${innerWidth / 2},${innerHeight + margin.top})`
+        `translate(${innerWidth / 2},${
+          innerHeight + margin.top + elementHeightPx
+        })`
       )
       .append("text")
       .attr("text-anchor", "middle")
