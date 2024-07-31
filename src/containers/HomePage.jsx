@@ -144,10 +144,7 @@ class HomePage extends Component {
         "http://www.personalbio.cn/Market_TrainingCourseDetail.aspx?id=31",
         "_blank"
       );
-    } else if (
-      value ==
-      "https://gcloud-public.oss-cn-shanghai.aliyuncs.com/HomePage/homepage_banner/PSN_Data_Browser.webp"
-    ) {
+    } else if (value == "PSN_Data_Browser") {
       if (getOperatingSystem() == "Windows") {
         window.open(
           "https://genescloud.oss-cn-shanghai.aliyuncs.com/web/disk/%E6%B4%BE%E6%A3%AE%E8%AF%BA%E4%BA%91%E7%9B%98Setup-1.0.0.exe"
