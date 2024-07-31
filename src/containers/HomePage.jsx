@@ -13,6 +13,17 @@ import {
   HomeConsult
 } from "../components/common/plotCommon//PlotComponent";
 
+function getOperatingSystem() {
+  let userAgent = navigator.userAgent || navigator.vendor || window.opera;
+
+  if (/Windows/.test(userAgent)) {
+    return "Windows";
+  } else if (/Mac/.test(userAgent)) {
+    return "macOS";
+  }
+  return "Unknown OS";
+}
+
 let timer3 = null;
 
 const bottomDistance = 150;
@@ -133,6 +144,19 @@ class HomePage extends Component {
         "http://www.personalbio.cn/Market_TrainingCourseDetail.aspx?id=31",
         "_blank"
       );
+    } else if (
+      value ==
+      "https://gcloud-public.oss-cn-shanghai.aliyuncs.com/HomePage/homepage_banner/PSN_Data_Browser.webp"
+    ) {
+      if (getOperatingSystem() == "Windows") {
+        window.open(
+          "https://genescloud.oss-cn-shanghai.aliyuncs.com/web/disk/%E6%B4%BE%E6%A3%AE%E8%AF%BA%E4%BA%91%E7%9B%98Setup-1.0.0.exe"
+        );
+      } else if (getOperatingSystem() == "macOS") {
+        window.open(
+          "https://genescloud.oss-cn-shanghai.aliyuncs.com/web/disk/%E6%B4%BE%E6%A3%AE%E8%AF%BA%E4%BA%91%E7%9B%98Setup-1.0.0.dmg"
+        );
+      }
     } else {
       history.push({
         pathname: value
