@@ -434,7 +434,10 @@ class KeggEnrichmentPlot extends Component {
       console.log(second_y_max_length);
       if (clientWidth != null && clientHeight != null) {
         // margin.left = second_y_max_length * chartParam.width_coe;
-        margin.left = second_y_max_length + 300;
+        margin.left =
+          second_y_max_length > 60
+            ? second_y_max_length + 600
+            : second_y_max_length + 300;
         this.setState(
           {
             container_width: clientWidth - 20,
