@@ -89,7 +89,7 @@ class GoEnrichmentPlot extends Component {
         coefficient: 7,
         coefficient2: 0.75,
         bar_padding: 0.2,
-        width_coe: 6,
+        width_coe: 10,
         height_coe: 0.8
       },
       themeParam: {
@@ -124,14 +124,14 @@ class GoEnrichmentPlot extends Component {
         y_title_size: 12,
         y_title_color: "#000000",
         y_text_font: "Arial",
-        y_text_size: 12,
+        y_text_size: 16,
         y_text_color: "#000000",
         y_title2: "Go term",
         y_title_font2: "Arial",
         y_title_size2: 12,
         y_title_color2: "#000000",
         y_text_font2: "Arial",
-        y_text_size2: 12,
+        y_text_size2: 16,
         y_text_color2: "#000000"
       },
       legendParam: {
@@ -329,9 +329,9 @@ class GoEnrichmentPlot extends Component {
       if (clientWidth != null && clientHeight != null) {
         // margin.left = second_y_max_length * chartParam.width_coe;
         margin.left =
-          second_y_max_length > 60
-            ? second_y_max_length + 600
-            : second_y_max_length + 400;
+          second_y_max_length > 80
+            ? second_y_max_length * 10
+            : second_y_max_length * 11;
         this.setState(
           {
             container_width: clientWidth - 20,

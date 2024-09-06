@@ -53,7 +53,7 @@ class GOEnrichFactor extends Component {
       activeKey: [],
       chartParam: {
         color_name: "first_color",
-        width_coe: 8,
+        width_coe: 10,
         height_coe: 0.8
       },
       themeParam: {
@@ -77,7 +77,7 @@ class GOEnrichFactor extends Component {
         y_title_size: 16,
         y_title_color: "#000000",
         y_text_font: "Arial",
-        y_text_size: 12,
+        y_text_size: 16,
         y_text_color: "#000000"
       },
       legendParam: {
@@ -215,10 +215,9 @@ class GOEnrichFactor extends Component {
             }
           );
         }
-        console.log(this.state.yaxisParam.y_text_size);
         // margin.left = y_max_length * chartParam.width_coe;
-        margin.left =
-          y_max_length > 60 ? y_max_length + 600 : y_max_length + 200;
+
+        margin.left = y_max_length * 11;
 
         this.setState(
           {
