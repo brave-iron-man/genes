@@ -215,9 +215,10 @@ class GOEnrichFactor extends Component {
             }
           );
         }
-
+        console.log(this.state.yaxisParam.y_text_size);
         // margin.left = y_max_length * chartParam.width_coe;
-        margin.left = y_max_length + 200;
+        margin.left =
+          y_max_length > 60 ? y_max_length + 600 : y_max_length + 200;
 
         this.setState(
           {
