@@ -159,6 +159,8 @@ class HomePage extends Component {
         "https://mp.weixin.qq.com/s/yjbAzZVgK3QrkDYzcw4E7Q",
         "_blank"
       );
+    } else if (value == "https://www.wjx.cn/vm/htbNO7z.aspx#") {
+      window.open("https://www.wjx.cn/vm/htbNO7z.aspx#", "_blank");
     } else {
       history.push({
         pathname: value
