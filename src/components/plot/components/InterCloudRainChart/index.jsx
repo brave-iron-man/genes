@@ -40,7 +40,8 @@ const Index = (props) => {
     y_title_color,
     y_text_font,
     y_text_size,
-    y_text_color
+    y_text_color,
+    y_text_rotate,
   } = plot_param;
 
   const { width, height } = chartSize;
@@ -61,28 +62,43 @@ const Index = (props) => {
     top: 40,
     bottom: 60,
     left: 60,
-    right: 160
+    right: 160,
   };
 
-  const rotateMap = {
+  const xRotateMap = {
     90: {
       rank: "start",
       x: 10,
-      y: 0,
-      dy: 5
+      y: -5,
     },
     "-90": {
       rank: "end",
       x: -10,
-      y: 0,
-      dy: 5
+      y: -5,
     },
     0: {
-      rank: "start",
+      rank: "center",
+      x: 0,
+      y: 10,
+    },
+  };
+
+  const yRotateMap = {
+    90: {
+      rank: "end",
+      x: 5,
+      y: 15,
+    },
+    "-90": {
+      rank: "end",
+      x: 5,
+      y: -15,
+    },
+    0: {
+      rank: "end",
       x: -10,
-      y: 20,
-      dy: 0
-    }
+      y: 0,
+    },
   };
 
   const innerWidth = WIDTH - margin.left - margin.right;
@@ -149,7 +165,7 @@ const Index = (props) => {
         .scaleLinear()
         .domain([
           d3.min(areas, (d) => d.offset),
-          d3.max(areas, (d) => d.offset)
+          d3.max(areas, (d) => d.offset),
         ])
         .range([xScale.current.bandwidth() / 2, xScale.current.bandwidth()]);
     };
@@ -561,10 +577,9 @@ const Index = (props) => {
       .attr("font-family", x_text_font)
       .attr("font-size", x_text_size)
       .attr("transform", `rotate(${x_text_rotate})`)
-      .attr("text-anchor", rotateMap[x_text_rotate].rank)
-      .attr("x", rotateMap[x_text_rotate].x)
-      .attr("y", rotateMap[x_text_rotate].y)
-      .attr("dy", rotateMap[x_text_rotate].dy);
+      .attr("text-anchor", xRotateMap[x_text_rotate].rank)
+      .attr("x", xRotateMap[x_text_rotate].x)
+      .attr("y", xRotateMap[x_text_rotate].y);
 
     // y轴文字
     yAxisGroup
@@ -572,7 +587,11 @@ const Index = (props) => {
       .select("text")
       .attr("fill", y_text_color)
       .attr("font-family", y_text_font)
-      .attr("font-size", y_text_size);
+      .attr("font-size", y_text_size)
+      .attr("transform", `rotate(${y_text_rotate})`)
+      .attr("text-anchor", yRotateMap[y_text_rotate].rank)
+      .attr("x", yRotateMap[y_text_rotate].x)
+      .attr("y", yRotateMap[y_text_rotate].y);
 
     xAxisGroup.attr("transform", `translate(0, ${innerHeight})`);
   };
@@ -638,7 +657,7 @@ const Index = (props) => {
         .scaleLinear()
         .domain([
           d3.min(areas, (d) => d.offset),
-          d3.max(areas, (d) => d.offset)
+          d3.max(areas, (d) => d.offset),
         ])
         .range([yScale.current.bandwidth() / 2, 0]);
     };
@@ -1038,10 +1057,9 @@ const Index = (props) => {
       .attr("font-family", x_text_font)
       .attr("font-size", x_text_size)
       .attr("transform", `rotate(${x_text_rotate})`)
-      .attr("text-anchor", rotateMap[x_text_rotate].rank)
-      .attr("x", rotateMap[x_text_rotate].x)
-      .attr("y", rotateMap[x_text_rotate].y)
-      .attr("dy", rotateMap[x_text_rotate].dy);
+      .attr("text-anchor", xRotateMap[x_text_rotate].rank)
+      .attr("x", xRotateMap[x_text_rotate].x)
+      .attr("y", xRotateMap[x_text_rotate].y);
 
     // y轴文字
     yAxisGroup
@@ -1049,7 +1067,11 @@ const Index = (props) => {
       .select("text")
       .attr("fill", y_text_color)
       .attr("font-family", y_text_font)
-      .attr("font-size", y_text_size);
+      .attr("font-size", y_text_size)
+      .attr("transform", `rotate(${y_text_rotate})`)
+      .attr("text-anchor", yRotateMap[y_text_rotate].rank)
+      .attr("x", yRotateMap[y_text_rotate].x)
+      .attr("y", yRotateMap[y_text_rotate].y);
 
     xAxisGroup.attr("transform", `translate(0, ${innerHeight})`);
   };
@@ -1062,10 +1084,16 @@ const Index = (props) => {
 
   return (
     <React.Fragment>
-      <div id="cloudRainTips" className={style.cloudRainTips}>
+      <div
+        id="cloudRainTips"
+        className={style.cloudRainTips}
+      >
         {currentPlot.map((item, index) => {
           return (
-            <div key={index} className={style.tipsContent}>
+            <div
+              key={index}
+              className={style.tipsContent}
+            >
               <span
                 className={style.dot}
                 style={{ background: currentDotColor }}
@@ -1079,7 +1107,7 @@ const Index = (props) => {
       <div
         ref={boxRef}
         style={{ width: width, height: height, overflow: "auto" }}
-      ></div>
+      />
     </React.Fragment>
   );
 };

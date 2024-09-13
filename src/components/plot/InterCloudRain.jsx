@@ -913,6 +913,16 @@ const RightComponent = (props) => {
                   isChart: true,
                 }}
               />
+              <ChartSelectPlot
+                {...{
+                  param: plot_param,
+                  name: "x_text_rotate",
+                  formValueChange: plotParamChange,
+                  selectArr: ["-90", "0", "90"],
+                  element_name: "旋转角度",
+                  style: { paddingTop: 0 },
+                }}
+              />
             </PanelList>
           )}
           {PanelContainer(
@@ -993,6 +1003,16 @@ const RightComponent = (props) => {
                   classType: "y_text_color",
                   colpick_color: plot_param.y_text_color,
                   isChart: true,
+                }}
+              />
+              <ChartSelectPlot
+                {...{
+                  param: plot_param,
+                  name: "y_text_rotate",
+                  formValueChange: plotParamChange,
+                  selectArr: ["-90", "0", "90"],
+                  element_name: "旋转角度",
+                  style: { paddingTop: 0 },
                 }}
               />
             </PanelList>
@@ -1086,6 +1106,7 @@ class InterCloudRain extends Component {
         y_text_font: "Arial",
         y_text_size: 12,
         y_text_color: "#000000",
+        y_text_rotate: 0,
       },
     };
   }
