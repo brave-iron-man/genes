@@ -42,6 +42,7 @@ const Index = (props) => {
     y_text_size,
     y_text_color,
     y_text_rotate,
+    legendSpace,
   } = plot_param;
 
   const { width, height } = chartSize;
@@ -60,8 +61,8 @@ const Index = (props) => {
 
   const margin = {
     top: 40,
-    bottom: 60,
-    left: 60,
+    bottom: 80,
+    left: 80,
     right: 160,
   };
 
@@ -449,7 +450,7 @@ const Index = (props) => {
         .append("g")
         .attr(
           "transform",
-          `translate(${innerWidth + margin.left + 10},${margin.top})`
+          `translate(${innerWidth + margin.left + legendSpace},${margin.top})`
         );
 
       const legendIconGroup = legendGroup
@@ -514,13 +515,12 @@ const Index = (props) => {
       .append("g")
       .append("text")
       .text(x_title)
-      .attr("text-anchor", "middle")
       .attr("fill", x_title_color)
       .attr("font-size", x_title_size)
       .style("font-family", x_title_font)
       .attr(
         "transform",
-        `translate(${innerWidth / 2},${innerHeight + margin.bottom - 10})`
+        `translate(${innerWidth / 2},${innerHeight + margin.bottom})`
       );
 
     // y轴标题
@@ -929,7 +929,7 @@ const Index = (props) => {
         .append("g")
         .attr(
           "transform",
-          `translate(${innerWidth + margin.left + 10},${margin.top})`
+          `translate(${innerWidth + margin.left + legendSpace},${margin.top})`
         );
 
       const legendIconGroup = legendGroup
@@ -1080,7 +1080,7 @@ const Index = (props) => {
     if (chartData.length > 0) {
       direction === "level" ? drawLevel() : drawVertical();
     }
-  }, [props]);
+  }, [plot_param, chartSize]);
 
   return (
     <React.Fragment>

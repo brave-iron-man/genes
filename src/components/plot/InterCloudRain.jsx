@@ -1017,6 +1017,26 @@ const RightComponent = (props) => {
               />
             </PanelList>
           )}
+          {PanelContainer(
+            "图例设置",
+            "legendParam",
+            panelState,
+            chartOpen,
+            <PanelList>
+              <ChartInputNumberPlot
+                {...{
+                  name: "legendSpace",
+                  param: plot_param,
+                  element_name: "图例间距",
+                  min: 0,
+                  max: 100,
+                  step: 1,
+                  formValueChange: plotParamChange,
+                  placeholder: "取值范围[0-100]，默认值30",
+                }}
+              />
+            </PanelList>
+          )}
         </CollapseContainer>
       </AdjustmentContainer>
     </div>
@@ -1107,6 +1127,8 @@ class InterCloudRain extends Component {
         y_text_size: 12,
         y_text_color: "#000000",
         y_text_rotate: 0,
+        // 图例设置
+        legendSpace: 30,
       },
     };
   }
@@ -1167,7 +1189,7 @@ class InterCloudRain extends Component {
             };
           });
 
-          const isExample = !this.state.project_id;
+          const isExample = !id;
 
           const defaultCloudRain = getItem("defaultCloudRain");
           const paramData =
@@ -1180,7 +1202,10 @@ class InterCloudRain extends Component {
               data: table.data,
               columns: table.columns,
               plot_file_path: data_file.data_path,
-
+              tab: isExample ? 0 : 1,
+              panelState: isExample,
+              chartOpen: !isExample,
+              submitState: isExample ? 0 : 1,
               project_id: project_id || "",
               plot_param: {
                 ...plot_param,
@@ -1190,20 +1215,10 @@ class InterCloudRain extends Component {
               },
             },
             () => {
-              this.setState(
-                {
-                  tab: isExample ? 0 : 1,
-                  panelState: isExample,
-                  chartOpen: !isExample,
-                  submitState: isExample ? 0 : 1,
-                },
-                () => {
-                  if (isExample) {
-                    setItem("defaultCloudRain", this.state);
-                  }
-                  setItem("InterCloudRain", { cacheState: this.state });
-                }
-              );
+              if (isExample) {
+                setItem("defaultCloudRain", this.state);
+              }
+              setItem("InterCloudRain", { cacheState: this.state });
             }
           );
         }
