@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
 import * as d3 from "d3";
 import style from "./index.module.less";
 
@@ -59,12 +59,12 @@ const Index = (props) => {
   const WIDTH = 850 * (1 + width_rate * 0.1);
   const HEIGHT = 500 * (1 + height_rate * 0.1);
 
-  const margin = {
+  const [margin, setMargin] = useState({
     top: 40,
     bottom: 80,
     left: 80,
     right: 160,
-  };
+  });
 
   const xRotateMap = {
     90: {
@@ -1076,11 +1076,22 @@ const Index = (props) => {
     xAxisGroup.attr("transform", `translate(0, ${innerHeight})`);
   };
 
+  useLayoutEffect(() => {
+    if (chartData.length > 0) {
+      direction === "level" ? drawLevel() : drawVertical();
+      const y1 = d3.select(".yAxisGroup").node().getBoundingClientRect().width;
+      const y2 = d3.select(".xAxisGroup").node().getBoundingClientRect().width;
+      const ylen = y1 - y2;
+      margin.left = 60 + ylen;
+      setMargin({ ...margin });
+    }
+  }, [chartData, y_title_size, y_text_size]);
+
   useEffect(() => {
     if (chartData.length > 0) {
       direction === "level" ? drawLevel() : drawVertical();
     }
-  }, [plot_param, chartSize]);
+  }, [margin, plot_param, chartSize]);
 
   return (
     <React.Fragment>
