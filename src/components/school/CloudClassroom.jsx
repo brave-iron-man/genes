@@ -7,40 +7,18 @@ import HeaderNavBar from "@component/common/HeaderNavBar";
 import { HomeConsult } from "../common/plotCommon/PlotComponent";
 import {
   IconFontSymbol,
-  IconFont
+  IconFont,
 } from "../../components/common/IconFontComponent";
 import {
   SingleVideo,
   SubjectVideo,
   TitleIconMore,
-  VideoNodataComponent
+  VideoNodataComponent,
 } from "../common/VideosComponent";
+import VideoScreen from "./VideoScreen";
 import { handleFetchGet, handleFetchPostJson } from "../../request/request";
 import "../../style/cloudClassroom";
-const { TabPane } = Tabs;
-const tabArr = [
-  {
-    title: "云文档",
-    txt: "精品文档，解疑答惑",
-    icon: "icon-g_file",
-    activeIcon: "icon-file1",
-    class: "clb-render-one"
-  },
-  {
-    title: "云课程",
-    txt: "专业课程，活学妙用",
-    icon: "icon-g_TV",
-    activeIcon: "icon-tv",
-    class: "clb-render-two"
-  },
-  {
-    title: "云图书",
-    txt: "特色图书，无限畅阅",
-    icon: "icon-g_book1",
-    activeIcon: "icon-book",
-    class: "clb-render-three"
-  }
-];
+
 const DocList = (props) => {
   return (
     <Fragment>
@@ -51,7 +29,7 @@ const DocList = (props) => {
             style={{
               marginRight: 5,
               fontWeight: "normal",
-              fontSize: 20
+              fontSize: 20,
             }}
           />
           {props.txt}
@@ -95,7 +73,10 @@ const DocList = (props) => {
         </ul>
       ) : (
         <div className="clbt-doc-nodata">
-          <Icon type="exclamation-circle" className="clbtd-nodata-icon" />
+          <Icon
+            type="exclamation-circle"
+            className="clbtd-nodata-icon"
+          />
           <span className="clbtd-nodata-txt">暂无内容</span>
         </div>
       )}
@@ -106,12 +87,12 @@ const DocList = (props) => {
 const videoType = {
   recent: {
     arrName: "recentArr",
-    stateName: "recentBool"
+    stateName: "recentBool",
   },
   hot: {
     arrName: "hotArr",
-    stateName: "hotBool"
-  }
+    stateName: "hotBool",
+  },
 };
 class CloudClassroom extends Component {
   constructor(props) {
@@ -123,18 +104,18 @@ class CloudClassroom extends Component {
         {
           icon: "icon-drawing",
           txt: "云图汇",
-          arr: []
+          arr: [],
         },
         {
           icon: "icon-analysis",
           txt: "云分析",
-          arr: []
+          arr: [],
         },
         {
           icon: "icon-classroom",
           txt: "云课堂",
-          arr: []
-        }
+          arr: [],
+        },
       ],
       banner_list: [],
       recentArr: [],
@@ -143,7 +124,7 @@ class CloudClassroom extends Component {
       recentBool: true,
       subjectBool: true,
       hotBool: true,
-      sortTab: 0
+      sortTab: 0,
     };
   }
 
@@ -157,10 +138,10 @@ class CloudClassroom extends Component {
           title: "使用帮助",
           key: "使用帮助",
           selectable: false,
-          children: []
-        }
-      ]
-    }
+          children: [],
+        },
+      ],
+    },
   ];
   analysisArr = [
     {
@@ -172,10 +153,10 @@ class CloudClassroom extends Component {
           title: "使用帮助",
           key: "使用帮助",
           selectable: false,
-          children: []
-        }
-      ]
-    }
+          children: [],
+        },
+      ],
+    },
   ];
   schoolArr = [
     {
@@ -187,26 +168,26 @@ class CloudClassroom extends Component {
           title: "使用帮助",
           key: "使用帮助",
           selectable: false,
-          children: []
-        }
-      ]
-    }
+          children: [],
+        },
+      ],
+    },
   ];
   componentDidMount() {
     this.carmap();
     const { hash } = this.props.location;
-    this.showList();
-    this.videoListFn(
-      {
-        order_fileds: "launch_time",
-        order_regulation: "desc",
-        page: 1
-      },
-      "recent"
-    );
+    // this.showList();
+    // this.videoListFn(
+    //   {
+    //     order_fileds: "launch_time",
+    //     order_regulation: "desc",
+    //     page: 1,
+    //   },
+    //   "recent"
+    // );
 
     this.setState({
-      activeKey: hash === "#key" ? "0" : "1"
+      activeKey: hash === "#key" ? "0" : "1",
     });
   }
 
@@ -216,151 +197,151 @@ class CloudClassroom extends Component {
       .then(({ data }) => {
         if (data.code === 2000) {
           this.setState({
-            banner_list: data.banner_list
+            banner_list: data.banner_list,
           });
         }
       })
       .catch((err) => {});
   };
 
-  // 云文档
-  showList = () => {
-    handleFetchGet(api.show_doc)
-      .then((res) => {
-        let docArr = [...this.state.docArr];
-        docArr[0].arr = res.data.plot_list;
-        docArr[1].arr = res.data.analysis_list;
-        docArr[2].arr = res.data.school_list;
-        this.setState({
-          docArr: docArr
-        });
-        res.data.plot_list.map((item, index) => {
-          this.plotArr[0].children[0].children.push({
-            key: item.title,
-            title: item.title,
-            selectable: true,
-            url: item.doc_addr
-          });
-        });
-        res.data.analysis_list.map((item, index) => {
-          this.analysisArr[0].children[0].children.push({
-            key: item.title,
-            title: item.title,
-            selectable: true,
-            url: item.doc_addr
-          });
-        });
-        res.data.school_list.map((item, index) => {
-          this.schoolArr[0].children[0].children.push({
-            key: item.title,
-            title: item.title,
-            selectable: true,
-            url: item.doc_addr
-          });
-        });
-      })
-      .catch((err) => {});
-  };
+  // // 云文档
+  // showList = () => {
+  //   handleFetchGet(api.show_doc)
+  //     .then((res) => {
+  //       let docArr = [...this.state.docArr];
+  //       docArr[0].arr = res.data.plot_list;
+  //       docArr[1].arr = res.data.analysis_list;
+  //       docArr[2].arr = res.data.school_list;
+  //       this.setState({
+  //         docArr: docArr,
+  //       });
+  //       res.data.plot_list.map((item, index) => {
+  //         this.plotArr[0].children[0].children.push({
+  //           key: item.title,
+  //           title: item.title,
+  //           selectable: true,
+  //           url: item.doc_addr,
+  //         });
+  //       });
+  //       res.data.analysis_list.map((item, index) => {
+  //         this.analysisArr[0].children[0].children.push({
+  //           key: item.title,
+  //           title: item.title,
+  //           selectable: true,
+  //           url: item.doc_addr,
+  //         });
+  //       });
+  //       res.data.school_list.map((item, index) => {
+  //         this.schoolArr[0].children[0].children.push({
+  //           key: item.title,
+  //           title: item.title,
+  //           selectable: true,
+  //           url: item.doc_addr,
+  //         });
+  //       });
+  //     })
+  //     .catch((err) => {});
+  // };
 
-  // 单个视频列表
-  videoListFn = (params, type) => {
-    handleFetchPostJson(`${apiCloud.video_list}`, { ...params })
-      .then(({ data }) => {
-        if (data.code === 2000) {
-          this.setState({
-            [videoType[type].stateName]: data.video_list.length ? true : false,
-            [videoType[type].arrName]: data.video_list.slice(0, 8)
-          });
-        } else {
-          this.setState({
-            [videoType[type].stateName]: false
-          });
-        }
-        if (type === "recent") {
-          this.subjectsFn();
-        }
-      })
-      .catch((err) => {
-        this.setState({
-          [videoType[type].stateName]: false
-        });
-      });
-  };
+  // // 单个视频列表
+  // videoListFn = (params, type) => {
+  //   handleFetchPostJson(`${apiCloud.video_list}`, { ...params })
+  //     .then(({ data }) => {
+  //       if (data.code === 2000) {
+  //         this.setState({
+  //           [videoType[type].stateName]: data.video_list.length ? true : false,
+  //           [videoType[type].arrName]: data.video_list.slice(0, 8),
+  //         });
+  //       } else {
+  //         this.setState({
+  //           [videoType[type].stateName]: false,
+  //         });
+  //       }
+  //       if (type === "recent") {
+  //         this.subjectsFn();
+  //       }
+  //     })
+  //     .catch((err) => {
+  //       this.setState({
+  //         [videoType[type].stateName]: false,
+  //       });
+  //     });
+  // };
 
-  // 专题视频列表
-  subjectsFn = () => {
-    handleFetchPostJson(apiCloud.subjects)
-      .then(({ data }) => {
-        if (data.code === 2000) {
-          this.setState({
-            subjectBool: data.subject_list.length ? true : false,
-            subjectArr: data.subject_list.slice(0, 8)
-          });
-        } else {
-          this.setState({
-            subjectBool: false
-          });
-        }
-        this.videoListFn(
-          {
-            order_fileds: "page_view",
-            order_regulation: "desc",
-            page: 1
-          },
-          "hot"
-        );
-      })
-      .catch((err) => {
-        this.setState({
-          subjectBool: false
-        });
-      });
-  };
+  // // 专题视频列表
+  // subjectsFn = () => {
+  //   handleFetchPostJson(apiCloud.subjects)
+  //     .then(({ data }) => {
+  //       if (data.code === 2000) {
+  //         this.setState({
+  //           subjectBool: data.subject_list.length ? true : false,
+  //           subjectArr: data.subject_list.slice(0, 8),
+  //         });
+  //       } else {
+  //         this.setState({
+  //           subjectBool: false,
+  //         });
+  //       }
+  //       this.videoListFn(
+  //         {
+  //           order_fileds: "page_view",
+  //           order_regulation: "desc",
+  //           page: 1,
+  //         },
+  //         "hot"
+  //       );
+  //     })
+  //     .catch((err) => {
+  //       this.setState({
+  //         subjectBool: false,
+  //       });
+  //     });
+  // };
 
-  // 累加专题点击量
-  clicksFn = (name) => {
-    handleFetchPostJson(apiCloud.clicks, {
-      special_name: name
-    })
-      .then((res) => {})
-      .catch((err) => {});
-  };
+  // // 累加专题点击量
+  // clicksFn = (name) => {
+  //   handleFetchPostJson(apiCloud.clicks, {
+  //     special_name: name,
+  //   })
+  //     .then((res) => {})
+  //     .catch((err) => {});
+  // };
 
-  // 去云文档
-  goDetail = (type, url, title) => {
-    if (!localStorage.getItem("token")) {
-      message.error("你还没有登录，请先登录！");
-      return;
-    }
-    let arr = [];
-    if (type === "云图汇") {
-      arr = this.plotArr;
-    } else if (type === "云分析") {
-      arr = this.analysisArr;
-    } else if (type === "云课堂") {
-      arr = this.schoolArr;
-    }
-    history.push({
-      pathname: "/cloudClassroom/clouddoc",
-      state: {
-        arr,
-        type: type,
-        url: url,
-        title: title,
-        selectedKeys: [title],
-        expandedKeys: [type, "使用帮助", title]
-      }
-    });
-  };
+  // // 去云文档
+  // goDetail = (type, url, title) => {
+  //   if (!localStorage.getItem("token")) {
+  //     message.error("你还没有登录，请先登录！");
+  //     return;
+  //   }
+  //   let arr = [];
+  //   if (type === "云图汇") {
+  //     arr = this.plotArr;
+  //   } else if (type === "云分析") {
+  //     arr = this.analysisArr;
+  //   } else if (type === "云课堂") {
+  //     arr = this.schoolArr;
+  //   }
+  //   history.push({
+  //     pathname: "/cloudClassroom/clouddoc",
+  //     state: {
+  //       arr,
+  //       type: type,
+  //       url: url,
+  //       title: title,
+  //       selectedKeys: [title],
+  //       expandedKeys: [type, "使用帮助", title],
+  //     },
+  //   });
+  // };
 
-  // 热门视频筛选、专题视频筛选
-  videoScreenFn = (route) => {
-    if (!localStorage.getItem("token")) {
-      message.error("你还没有登录，请先登录！");
-      return;
-    }
-    history.push(route);
-  };
+  // // 热门视频筛选、专题视频筛选
+  // videoScreenFn = (route) => {
+  //   if (!localStorage.getItem("token")) {
+  //     message.error("你还没有登录，请先登录！");
+  //     return;
+  //   }
+  //   history.push(route);
+  // };
   goBanner(item) {
     if (item.link_type === "video") {
       window.open(`/cloudClassroom/video/single/${item.link}`, "_blank");
@@ -371,20 +352,15 @@ class CloudClassroom extends Component {
   }
 
   render() {
-    let {
-      recentArr,
-      subjectArr,
-      hotArr,
-      recentBool,
-      subjectBool,
-      hotBool,
-      activeKey,
-      banner_list
-    } = this.state;
+    let { banner_list } = this.state;
 
     return (
       <div className="cloud-classroom-container">
-        <HeaderNavBar type="school" background="transparent" width={1400} />
+        <HeaderNavBar
+          type="school"
+          background="transparent"
+          width={1400}
+        />
         <div className="cloud-classroom">
           <div className="cloud-classroom-top">
             <Carousel autoplay>
@@ -397,165 +373,17 @@ class CloudClassroom extends Component {
                   <div
                     style={{
                       width: "100%",
-                      height: "536px",
+                      height: "436px",
                       background: `url(${item.banner_link}) no-repeat center`,
-                      backgroundSize: "cover"
+                      backgroundSize: "cover",
                     }}
                   ></div>
                 </div>
               ))}
             </Carousel>
           </div>
-          <div className="cloud-classroom-bottom--wrap">
-            <div className="cloud-classroom-bottom--bg"></div>
-            <div
-              className={`cloud-classroom-bottom ${
-                activeKey === "2"
-                  ? " cloud-classroom-bottom--height"
-                  : activeKey === "1"
-                  ? !recentBool && !subjectBool && !hotBool
-                    ? " cloud-classroom-bottom--height"
-                    : ""
-                  : ""
-              }`}
-            >
-              <Tabs
-                activeKey={activeKey}
-                renderTabBar={() => (
-                  <div className="cl-bottom-render">
-                    {tabArr.map((item, index) => (
-                      <div
-                        className={`${item.class} ${
-                          this.state.activeKey === index.toString()
-                            ? " clb-render-active"
-                            : ""
-                        }`}
-                        key={item.txt}
-                        onClick={() => {
-                          this.setState({
-                            activeKey: index.toString()
-                          });
-                        }}
-                      >
-                        <div
-                          style={{
-                            display: "flex",
-                            cursor: "pointer",
-                            alignItems: "center"
-                          }}
-                        >
-                          <IconFontSymbol
-                            icon={`${
-                              this.state.activeKey === index.toString()
-                                ? item.activeIcon
-                                : item.icon
-                            }`}
-                            style={{ marginRight: 10, fontSize: 36 }}
-                          />
-                          <div>
-                            <div>{item.title}</div>
-                            <div>{item.txt}</div>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-                className={`cl-bottom-tab${
-                  activeKey === "2" ? " cl-bottom-tab-book" : ""
-                }`}
-              >
-                {/* 云图书 */}
-                <TabPane key="0">
-                  <div className="clb-tab-doc">
-                    {this.state.docArr.map((item, index) => (
-                      <DocList
-                        {...item}
-                        goDetail={this.goDetail}
-                        key={item.txt + index}
-                      />
-                    ))}
-                  </div>
-                </TabPane>
-                {/* 云课堂 */}
-                <TabPane key="1">
-                  <TitleIconMore
-                    title="近期好课"
-                    icon="icon-haoke"
-                    iconBool={true}
-                    iconType="symbol"
-                    titleBoxBool={!!recentArr.length}
-                    moreBool={true}
-                    moreFn={this.videoScreenFn}
-                    route="/cloudClassroom/videoScreen"
-                    iconStyle={{ fontSize: 33, marginRight: 9 }}
-                    titleBoxStyle={{
-                      marginTop: 40,
-                      marginBottom: 22
-                    }}
-                  />
-                  <SingleVideo arr={recentArr} />
-                  <TitleIconMore
-                    title="精选专题"
-                    icon="icon-jingxuan"
-                    iconBool={true}
-                    iconType="symbol"
-                    titleBoxBool={!!subjectArr.length}
-                    moreBool={true}
-                    moreFn={this.videoScreenFn}
-                    route="/cloudClassroom/subjectVideoScreen"
-                    iconStyle={{ fontSize: 33, marginRight: 9 }}
-                    titleBoxStyle={{
-                      marginTop: 64,
-                      marginBottom: 13
-                    }}
-                  />
-                  <SubjectVideo arr={subjectArr} clicksFn={this.clicksFn} />
-                  <TitleIconMore
-                    title="热门视频"
-                    icon="icon-remen"
-                    iconBool={true}
-                    iconType="symbol"
-                    titleBoxBool={!!hotArr.length}
-                    moreBool={true}
-                    moreFn={this.videoScreenFn}
-                    route="/cloudClassroom/videoScreen"
-                    iconStyle={{ fontSize: 33, marginRight: 9 }}
-                    titleBoxStyle={{
-                      marginTop: 40,
-                      marginBottom: 22
-                    }}
-                  />
-                  <SingleVideo arr={hotArr} />
-                  <div
-                    className={`clb-tab-nodata${
-                      !recentBool && !subjectBool && !hotBool ? "" : " hide"
-                    }`}
-                  >
-                    <div style={{ textAlign: "center" }}>
-                      <img
-                        src={require("../../image/watch_history.png")}
-                        className="clbt-nodata-icon"
-                        alt="图片"
-                      />
-                      <div className="clbt-nodata-txt">暂无视频</div>
-                    </div>
-                  </div>
-                </TabPane>
-                {/* 云图书 */}
-                <TabPane key="2">
-                  <div className="clb-tab-nodata">
-                    <VideoNodataComponent
-                      img={require("../../image/develop.png")}
-                      txt="正在开发中…"
-                    />
-                  </div>
-                </TabPane>
-              </Tabs>
-            </div>
-          </div>
+          <VideoScreen />
         </div>
-        <HomeConsult />
       </div>
     );
   }

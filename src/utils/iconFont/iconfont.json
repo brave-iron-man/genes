@@ -6,6 +6,139 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "42163183",
+      "name": "all_videos",
+      "font_class": "all_videos",
+      "unicode": "ea4a",
+      "unicode_decimal": 59978
+    },
+    {
+      "icon_id": "42163184",
+      "name": "video_topics",
+      "font_class": "video_topics",
+      "unicode": "ea4e",
+      "unicode_decimal": 59982
+    },
+    {
+      "icon_id": "42163185",
+      "name": "video",
+      "font_class": "video2",
+      "unicode": "ea4f",
+      "unicode_decimal": 59983
+    },
+    {
+      "icon_id": "42141951",
+      "name": "jiyinzu",
+      "font_class": "jiyinzu2",
+      "unicode": "ea4d",
+      "unicode_decimal": 59981
+    },
+    {
+      "icon_id": "42142024",
+      "name": "jiyinzu",
+      "font_class": "jiyinzu1",
+      "unicode": "ea42",
+      "unicode_decimal": 59970
+    },
+    {
+      "icon_id": "42142023",
+      "name": "multi-omics",
+      "font_class": "multi-omics2",
+      "unicode": "ea49",
+      "unicode_decimal": 59977
+    },
+    {
+      "icon_id": "42136631",
+      "name": "metabolome",
+      "font_class": "metabolome2",
+      "unicode": "ea46",
+      "unicode_decimal": 59974
+    },
+    {
+      "icon_id": "42136630",
+      "name": "zhuanluzu",
+      "font_class": "zhuanluzu2",
+      "unicode": "ea47",
+      "unicode_decimal": 59975
+    },
+    {
+      "icon_id": "42136629",
+      "name": "weishengwu",
+      "font_class": "weishengwu1",
+      "unicode": "ea48",
+      "unicode_decimal": 59976
+    },
+    {
+      "icon_id": "42136626",
+      "name": "danxibao",
+      "font_class": "danxibao2",
+      "unicode": "ea4b",
+      "unicode_decimal": 59979
+    },
+    {
+      "icon_id": "42136625",
+      "name": "g_zonglan",
+      "font_class": "g_zonglan",
+      "unicode": "ea4c",
+      "unicode_decimal": 59980
+    },
+    {
+      "icon_id": "42135681",
+      "name": "g_weishengwu",
+      "font_class": "g_weishengwu",
+      "unicode": "ea44",
+      "unicode_decimal": 59972
+    },
+    {
+      "icon_id": "42135682",
+      "name": "zonglan",
+      "font_class": "zonglan2",
+      "unicode": "ea45",
+      "unicode_decimal": 59973
+    },
+    {
+      "icon_id": "42135687",
+      "name": "metabolome",
+      "font_class": "metabolome1",
+      "unicode": "ea3f",
+      "unicode_decimal": 59967
+    },
+    {
+      "icon_id": "42135686",
+      "name": "zhuanluzu",
+      "font_class": "zhuanluzu1",
+      "unicode": "ea40",
+      "unicode_decimal": 59968
+    },
+    {
+      "icon_id": "42135685",
+      "name": "danxibao",
+      "font_class": "danxibao1",
+      "unicode": "ea41",
+      "unicode_decimal": 59969
+    },
+    {
+      "icon_id": "42135683",
+      "name": "multi-omics",
+      "font_class": "multi-omics",
+      "unicode": "ea43",
+      "unicode_decimal": 59971
+    },
+    {
+      "icon_id": "42074087",
+      "name": "pic_ai",
+      "font_class": "pic_ai",
+      "unicode": "ea3e",
+      "unicode_decimal": 59966
+    },
+    {
+      "icon_id": "41213757",
+      "name": "laba",
+      "font_class": "laba",
+      "unicode": "ea3d",
+      "unicode_decimal": 59965
+    },
+    {
       "icon_id": "40615855",
       "name": "work_order-copy",
       "font_class": "work_order-copy",
