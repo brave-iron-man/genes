@@ -295,7 +295,7 @@ export default class AssoNetWorkPlot extends Component {
       message.warning("丰度数目不能为空！");
       return true;
     } else if (top_num < 2 || top_num > 5000) {
-      message.warning("请输入正确的丰度数目！");
+      message.warning("请输入正确的丰度数目,取值范围[2,5000]！");
       return true;
     } else if (!node_size.length) {
       message.warning("节点大小不能为空！");
@@ -665,7 +665,7 @@ export default class AssoNetWorkPlot extends Component {
                       paddingLeft: 30,
                       marginBottom: 25
                     }}
-                    placeholder="默认100 ，取值范围2-100"
+                    placeholder="默认100 ，取值范围2-5000"
                     onChange={(e) =>
                       this.inputChange(e.target.value, "top_num")
                     }
