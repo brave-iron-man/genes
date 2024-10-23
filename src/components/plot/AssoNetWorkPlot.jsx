@@ -127,7 +127,7 @@ export default class AssoNetWorkPlot extends Component {
   }
 
   // 获取示例
-  sampleFn = type => {
+  sampleFn = (type) => {
     handleFetchGet(cloudApi.AssoNetWorkPlot)
       .then(({ data }) => {
         let stateObj = {};
@@ -173,13 +173,13 @@ export default class AssoNetWorkPlot extends Component {
         }
         this.setState(stateObj);
       })
-      .catch(err => {
+      .catch((err) => {
         message.error("获取示例数据失败！");
       });
   };
 
   // 结果预览
-  resultPreview = id => {
+  resultPreview = (id) => {
     handleFetchGet(`${cloudApi.AssoNetWorkPlot}/${id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -203,13 +203,13 @@ export default class AssoNetWorkPlot extends Component {
           });
         }
       })
-      .catch(err => {
+      .catch((err) => {
         message.error("获取失败！");
       });
   };
 
   // 右侧图表数据、图表调整
-  tabFn = index => {
+  tabFn = (index) => {
     this.setState({
       tab: index
     });
@@ -228,8 +228,6 @@ export default class AssoNetWorkPlot extends Component {
       if (value.length && !coeRe.test(value)) return;
     } else if (type === "pval_cutoff" || type === "qval_cutoff") {
       if (value.length && !pvaRe.test(value)) return;
-    } else if (type === "top_num") {
-      if (value.length && !topRe.test(value)) return;
     } else if (type === "node_size" || type === "edge_width") {
       if (value.length && !nodRe.test(value)) return;
     }
@@ -259,7 +257,7 @@ export default class AssoNetWorkPlot extends Component {
     return other;
   };
 
-  downloadButton = type => {
+  downloadButton = (type) => {
     const { downloadUrlObj } = this.state;
     if (downloadUrlObj[type] && downloadUrlObj[type].down_url) {
       location.href = downloadUrlObj[type].down_url;
@@ -296,7 +294,7 @@ export default class AssoNetWorkPlot extends Component {
     } else if (!top_num.length) {
       message.warning("丰度数目不能为空！");
       return true;
-    } else if (top_num < 2) {
+    } else if (top_num < 2 || top_num > 5000) {
       message.warning("请输入正确的丰度数目！");
       return true;
     } else if (!node_size.length) {
@@ -356,7 +354,7 @@ export default class AssoNetWorkPlot extends Component {
           }
         );
       })
-      .catch(err => {
+      .catch((err) => {
         this.setState({
           submitState: 0
         });
@@ -404,7 +402,7 @@ export default class AssoNetWorkPlot extends Component {
           }
         );
       })
-      .catch(err => {
+      .catch((err) => {
         message.error("更新失败！");
       });
   };
@@ -515,7 +513,7 @@ export default class AssoNetWorkPlot extends Component {
                 >
                   <ChartColorsOtherComponent
                     selectValue={node_color}
-                    selectChange={value =>
+                    selectChange={(value) =>
                       this.selectChange(value, "node_color")
                     }
                     labelNameStyle={{
@@ -527,7 +525,7 @@ export default class AssoNetWorkPlot extends Component {
                     selectValue={edge_color}
                     selectArr={gradientColorsArr}
                     chartColorsBox={{ marginTop: 25 }}
-                    selectChange={value =>
+                    selectChange={(value) =>
                       this.selectChange(value, "edge_color")
                     }
                     labelNameStyle={{
@@ -558,14 +556,16 @@ export default class AssoNetWorkPlot extends Component {
                       marginBottom: 25
                     }}
                     placeholder="默认值5，取值范围5-20"
-                    onChange={e => this.inputChange(e.target.value, "freq_num")}
+                    onChange={(e) =>
+                      this.inputChange(e.target.value, "freq_num")
+                    }
                   />
 
                   <SelectOwnComponent
                     labelName="相关系数"
                     selectValue={corr_coef}
                     selectArr={["spearman", "pearson"]}
-                    selectChange={value =>
+                    selectChange={(value) =>
                       this.selectChange(value, "corr_coef")
                     }
                     labelNameStyle={{
@@ -600,7 +600,7 @@ export default class AssoNetWorkPlot extends Component {
                       marginBottom: 25
                     }}
                     placeholder="默认值0.6，取值范围0-1"
-                    onChange={e =>
+                    onChange={(e) =>
                       this.inputChange(e.target.value, "coef_cutoff")
                     }
                   />
@@ -622,7 +622,7 @@ export default class AssoNetWorkPlot extends Component {
                       marginBottom: 25
                     }}
                     placeholder="默认值0.05，取值范围0-1"
-                    onChange={e =>
+                    onChange={(e) =>
                       this.inputChange(e.target.value, "pval_cutoff")
                     }
                   />
@@ -644,7 +644,7 @@ export default class AssoNetWorkPlot extends Component {
                       marginBottom: 25
                     }}
                     placeholder="默认值0.05，取值范围0-1"
-                    onChange={e =>
+                    onChange={(e) =>
                       this.inputChange(e.target.value, "qval_cutoff")
                     }
                   />
@@ -666,7 +666,9 @@ export default class AssoNetWorkPlot extends Component {
                       marginBottom: 25
                     }}
                     placeholder="默认100 ，取值范围2-100"
-                    onChange={e => this.inputChange(e.target.value, "top_num")}
+                    onChange={(e) =>
+                      this.inputChange(e.target.value, "top_num")
+                    }
                   />
 
                   <RadioWordwrap
@@ -688,7 +690,9 @@ export default class AssoNetWorkPlot extends Component {
                       paddingLeft: 30,
                       marginBottom: 25
                     }}
-                    radioChange={value => this.selectChange(value, "node_anno")}
+                    radioChange={(value) =>
+                      this.selectChange(value, "node_anno")
+                    }
                   />
 
                   <InputAddonComponent
@@ -708,7 +712,7 @@ export default class AssoNetWorkPlot extends Component {
                       marginBottom: 25
                     }}
                     placeholder="默认值5，取值范围1-10"
-                    onChange={e =>
+                    onChange={(e) =>
                       this.inputChange(e.target.value, "node_size")
                     }
                   />
@@ -729,7 +733,7 @@ export default class AssoNetWorkPlot extends Component {
                       paddingLeft: 30
                     }}
                     placeholder="默认值5，取值范围1-10"
-                    onChange={e =>
+                    onChange={(e) =>
                       this.inputChange(e.target.value, "edge_width")
                     }
                   />
@@ -759,7 +763,7 @@ export default class AssoNetWorkPlot extends Component {
                       paddingLeft: 30,
                       marginBottom: 25
                     }}
-                    radioChange={value =>
+                    radioChange={(value) =>
                       this.selectChange(value, "show_label")
                     }
                   />
@@ -780,10 +784,10 @@ export default class AssoNetWorkPlot extends Component {
                     selectContainer={{
                       paddingLeft: 30
                     }}
-                    selectLeftChange={value =>
+                    selectLeftChange={(value) =>
                       this.selectChange(value, "node_text_font")
                     }
-                    selectRightChange={value =>
+                    selectRightChange={(value) =>
                       this.selectChange(value, "node_text_size")
                     }
                   />
@@ -812,10 +816,10 @@ export default class AssoNetWorkPlot extends Component {
                       paddingLeft: 30,
                       marginBottom: 25
                     }}
-                    selectLeftChange={value =>
+                    selectLeftChange={(value) =>
                       this.selectChange(value, "legend_text_font")
                     }
-                    selectRightChange={value =>
+                    selectRightChange={(value) =>
                       this.selectChange(value, "legend_text_size")
                     }
                   />
@@ -838,7 +842,7 @@ export default class AssoNetWorkPlot extends Component {
                     radioStyle={{
                       paddingLeft: 30
                     }}
-                    radioChange={value =>
+                    radioChange={(value) =>
                       this.selectChange(value, "legend_pos")
                     }
                   />
