@@ -144,6 +144,11 @@ class HomePage extends Component {
         "http://www.personalbio.cn/Market_TrainingCourseDetail.aspx?id=31",
         "_blank"
       );
+    } else if (value == "https://mp.weixin.qq.com/s/nX--tR_Ka_-bxbnFughbDQ") {
+      window.open(
+        "https://mp.weixin.qq.com/s/nX--tR_Ka_-bxbnFughbDQ",
+        "_blank"
+      );
     } else if (value == "PSN_Data_Browser") {
       if (getOperatingSystem() == "Windows") {
         window.open(
