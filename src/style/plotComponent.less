@@ -2034,6 +2034,13 @@
     cursor: pointer;
   }
 
+  &:hover {
+    .banner-carousel-left,
+    .banner-carousel-right {
+      display: flex;
+    }
+  }
+ 
   .banner-carousel-left,
   .banner-carousel-right {
     display: none;
@@ -2041,7 +2048,7 @@
     justify-content: center;
     position: absolute;
     top: 50%;
-    transform: translate(0, -50%);
+    transform: translateY(-50%);
     width: 46px;
     height: 46px;
     border-radius: 50%;
