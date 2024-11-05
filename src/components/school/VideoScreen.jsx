@@ -316,28 +316,32 @@ export default class VideoScreen extends Component {
       item.checked = index === 0 ? true : false;
       return item;
     });
+    if (key === "1") {
+      this.videoListFn({
+        page: 1,
+        order_fileds: "launch_time",
+        order_regulation: "desc",
+      });
+    } else {
+      this.subjectsFn({
+        page: 1,
+        order_fileds: "create_time",
+        order_regulation: "desc",
+      });
+    }
     this.setState(
       {
-        activeKey: key,
         videoList: [],
         productArr: resetProductArr,
         courseArr: resetCourseArr,
         resetCourseTypeArr: resetCourseTypeArr,
       },
       () => {
-        if (key === "1") {
-          this.videoListFn({
-            page: 1,
-            order_fileds: "launch_time",
-            order_regulation: "desc",
+        setTimeout(() => {
+          this.setState({
+            activeKey: key,
           });
-        } else {
-          this.subjectsFn({
-            page: 1,
-            order_fileds: "create_time",
-            order_regulation: "desc",
-          });
-        }
+        }, 400);
       }
     );
   };
@@ -372,6 +376,7 @@ export default class VideoScreen extends Component {
           <Tabs
             activeKey={activeKey}
             onChange={this.tabChange}
+            destroyInactiveTabPane={true}
           >
             {tabItems.map((item) => {
               return (
