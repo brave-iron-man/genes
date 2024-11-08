@@ -262,24 +262,48 @@
 
 // 视频搜索样式
 .video-search-component-style {
+  width: 1200px;
+  margin: 0 auto 10px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-top: 40px;
-  margin-bottom: 20px;
+  padding-top: 20px;
 
-  .vs-component-style-title {
-    font-size: 20px;
-    font-family: "PingFang";
-    font-weight: bold;
-    color: rgba(0, 0, 0, 0.6);
+  .title-group {
+    .title-icon {
+      width: 28px;
+      height: 24px;
+      margin-right: 10px;
+    }
+    .vs-component-style-title {
+      font-size: 24px;
+      font-family: "PingFang";
+      font-weight: bold;
+      color: rgba(0, 0, 0, 0.6);
+    }
+  }
+
+  .vs-search-icon {
+    width: 120px;
+    height: 44px;
+    border-radius: 2px;
+    color: #ffffff;
+    text-align: center;
+    line-height: 44px !important;
+    cursor: pointer;
+    background-color: #53A9FF;
+
+    &:active {
+      background-color: #2a8ff5;
+    }
   }
 
   .vs-component-style-input {
-    width: 240px;
-    height: 40px;
+    width: 600px;
+    height: 56px;
     border-radius: 2px;
   }
+  
 }
 
 // 云图汇列表

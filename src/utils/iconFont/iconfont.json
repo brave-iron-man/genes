@@ -6,6 +6,314 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "42163183",
+      "name": "all_videos",
+      "font_class": "all_videos",
+      "unicode": "ea4a",
+      "unicode_decimal": 59978
+    },
+    {
+      "icon_id": "42163184",
+      "name": "video_topics",
+      "font_class": "video_topics",
+      "unicode": "ea4e",
+      "unicode_decimal": 59982
+    },
+    {
+      "icon_id": "42163185",
+      "name": "video",
+      "font_class": "video2",
+      "unicode": "ea4f",
+      "unicode_decimal": 59983
+    },
+    {
+      "icon_id": "42141951",
+      "name": "jiyinzu",
+      "font_class": "jiyinzu2",
+      "unicode": "ea4d",
+      "unicode_decimal": 59981
+    },
+    {
+      "icon_id": "42142024",
+      "name": "jiyinzu",
+      "font_class": "jiyinzu1",
+      "unicode": "ea42",
+      "unicode_decimal": 59970
+    },
+    {
+      "icon_id": "42142023",
+      "name": "multi-omics",
+      "font_class": "multi-omics2",
+      "unicode": "ea49",
+      "unicode_decimal": 59977
+    },
+    {
+      "icon_id": "42136631",
+      "name": "metabolome",
+      "font_class": "metabolome2",
+      "unicode": "ea46",
+      "unicode_decimal": 59974
+    },
+    {
+      "icon_id": "42136630",
+      "name": "zhuanluzu",
+      "font_class": "zhuanluzu2",
+      "unicode": "ea47",
+      "unicode_decimal": 59975
+    },
+    {
+      "icon_id": "42136629",
+      "name": "weishengwu",
+      "font_class": "weishengwu1",
+      "unicode": "ea48",
+      "unicode_decimal": 59976
+    },
+    {
+      "icon_id": "42136626",
+      "name": "danxibao",
+      "font_class": "danxibao2",
+      "unicode": "ea4b",
+      "unicode_decimal": 59979
+    },
+    {
+      "icon_id": "42136625",
+      "name": "g_zonglan",
+      "font_class": "g_zonglan",
+      "unicode": "ea4c",
+      "unicode_decimal": 59980
+    },
+    {
+      "icon_id": "42135681",
+      "name": "g_weishengwu",
+      "font_class": "g_weishengwu",
+      "unicode": "ea44",
+      "unicode_decimal": 59972
+    },
+    {
+      "icon_id": "42135682",
+      "name": "zonglan",
+      "font_class": "zonglan2",
+      "unicode": "ea45",
+      "unicode_decimal": 59973
+    },
+    {
+      "icon_id": "42135687",
+      "name": "metabolome",
+      "font_class": "metabolome1",
+      "unicode": "ea3f",
+      "unicode_decimal": 59967
+    },
+    {
+      "icon_id": "42135686",
+      "name": "zhuanluzu",
+      "font_class": "zhuanluzu1",
+      "unicode": "ea40",
+      "unicode_decimal": 59968
+    },
+    {
+      "icon_id": "42135685",
+      "name": "danxibao",
+      "font_class": "danxibao1",
+      "unicode": "ea41",
+      "unicode_decimal": 59969
+    },
+    {
+      "icon_id": "42135683",
+      "name": "multi-omics",
+      "font_class": "multi-omics",
+      "unicode": "ea43",
+      "unicode_decimal": 59971
+    },
+    {
+      "icon_id": "42074087",
+      "name": "pic_ai",
+      "font_class": "pic_ai",
+      "unicode": "ea3e",
+      "unicode_decimal": 59966
+    },
+    {
+      "icon_id": "41213757",
+      "name": "laba",
+      "font_class": "laba",
+      "unicode": "ea3d",
+      "unicode_decimal": 59965
+    },
+    {
+      "icon_id": "40615855",
+      "name": "work_order-copy",
+      "font_class": "work_order-copy",
+      "unicode": "ec25",
+      "unicode_decimal": 60453
+    },
+    {
+      "icon_id": "40615519",
+      "name": "PAI",
+      "font_class": "PAI",
+      "unicode": "ea3b",
+      "unicode_decimal": 59963
+    },
+    {
+      "icon_id": "40615518",
+      "name": "work_order",
+      "font_class": "work_order",
+      "unicode": "ea3c",
+      "unicode_decimal": 59964
+    },
+    {
+      "icon_id": "40539372",
+      "name": "so",
+      "font_class": "so",
+      "unicode": "ea3a",
+      "unicode_decimal": 59962
+    },
+    {
+      "icon_id": "40059122",
+      "name": "system_user",
+      "font_class": "system_user",
+      "unicode": "ea39",
+      "unicode_decimal": 59961
+    },
+    {
+      "icon_id": "40600087",
+      "name": "all_order-copy",
+      "font_class": "all_order-copy",
+      "unicode": "ec23",
+      "unicode_decimal": 60451
+    },
+    {
+      "icon_id": "40600089",
+      "name": "all_waiting_lists-copy",
+      "font_class": "all_waiting_lists-copy",
+      "unicode": "ec24",
+      "unicode_decimal": 60452
+    },
+    {
+      "icon_id": "40052697",
+      "name": "complete_list",
+      "font_class": "complete_list",
+      "unicode": "ea2b",
+      "unicode_decimal": 59947
+    },
+    {
+      "icon_id": "40052698",
+      "name": "add_list",
+      "font_class": "add_list",
+      "unicode": "ea2c",
+      "unicode_decimal": 59948
+    },
+    {
+      "icon_id": "40052699",
+      "name": "agent_list",
+      "font_class": "agent_list",
+      "unicode": "ea2d",
+      "unicode_decimal": 59949
+    },
+    {
+      "icon_id": "40052701",
+      "name": "all_order",
+      "font_class": "all_order",
+      "unicode": "ea2e",
+      "unicode_decimal": 59950
+    },
+    {
+      "icon_id": "40052702",
+      "name": "create_ticket",
+      "font_class": "create_ticket",
+      "unicode": "ea2f",
+      "unicode_decimal": 59951
+    },
+    {
+      "icon_id": "40052703",
+      "name": "completed",
+      "font_class": "completed",
+      "unicode": "ea30",
+      "unicode_decimal": 59952
+    },
+    {
+      "icon_id": "40052704",
+      "name": "finish",
+      "font_class": "finish",
+      "unicode": "ea31",
+      "unicode_decimal": 59953
+    },
+    {
+      "icon_id": "40052705",
+      "name": "all_waiting_lists",
+      "font_class": "all_waiting_lists",
+      "unicode": "ea32",
+      "unicode_decimal": 59954
+    },
+    {
+      "icon_id": "40052706",
+      "name": "edit",
+      "font_class": "edit3",
+      "unicode": "ea33",
+      "unicode_decimal": 59955
+    },
+    {
+      "icon_id": "40052707",
+      "name": "close",
+      "font_class": "close1",
+      "unicode": "ea34",
+      "unicode_decimal": 59956
+    },
+    {
+      "icon_id": "40052708",
+      "name": "upload",
+      "font_class": "upload1",
+      "unicode": "ea35",
+      "unicode_decimal": 59957
+    },
+    {
+      "icon_id": "40052709",
+      "name": "submit",
+      "font_class": "submit",
+      "unicode": "ea36",
+      "unicode_decimal": 59958
+    },
+    {
+      "icon_id": "40052710",
+      "name": "wait_processed",
+      "font_class": "wait_processed",
+      "unicode": "ea37",
+      "unicode_decimal": 59959
+    },
+    {
+      "icon_id": "40052711",
+      "name": "ticket_center",
+      "font_class": "ticket_center",
+      "unicode": "ea38",
+      "unicode_decimal": 59960
+    },
+    {
+      "icon_id": "39998507",
+      "name": "ex",
+      "font_class": "ex",
+      "unicode": "ea2a",
+      "unicode_decimal": 59946
+    },
+    {
+      "icon_id": "39979121",
+      "name": "example",
+      "font_class": "example",
+      "unicode": "ea29",
+      "unicode_decimal": 59945
+    },
+    {
+      "icon_id": "39155212",
+      "name": "Upload",
+      "font_class": "Upload",
+      "unicode": "ea28",
+      "unicode_decimal": 59944
+    },
+    {
+      "icon_id": "39974297",
+      "name": "advanced",
+      "font_class": "advanced",
+      "unicode": "ea27",
+      "unicode_decimal": 59943
+    },
+    {
       "icon_id": "39913373",
       "name": "jiancha",
       "font_class": "jiancha",

@@ -9,14 +9,14 @@ import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUp
 import {
   handleFetchGet,
   handleFetchPut,
-  handleFetchPostJson
+  handleFetchPostJson,
 } from "../../request/request";
 import {
   storageFn,
   downloadImg,
   columnsData,
   familyStaticArr,
-  fontSizeStaticArr
+  fontSizeStaticArr,
 } from "../../utils/utils";
 import { getUrlParam } from "../../utils/commonMethod";
 import {
@@ -30,7 +30,7 @@ import {
   ChartColorsComponent,
   ThemeSetRotateComponent,
   discreteColorsCollection,
-  MultiCheckedIconOtherComponent
+  MultiCheckedIconOtherComponent,
 } from "../common/plotCommon/PlotComponent";
 import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
 import cloudApi from "../../fetch/newCloudPlot";
@@ -46,14 +46,14 @@ const layoutArr = [
     icon: "icon-group_box_line_1",
     iconActive: "icon-group_box_line",
     value: "vertical",
-    title: "垂直"
+    title: "垂直",
   },
   {
     icon: "icon-a-g_groupboxline",
     iconActive: "icon-a-verticalgroupingboxline",
     value: "horizontal",
-    title: "水平"
-  }
+    title: "水平",
+  },
 ];
 export default class GroupBoxPlot extends Component {
   state = {
@@ -88,7 +88,7 @@ export default class GroupBoxPlot extends Component {
     y_label_rotate: 0,
     legend_label_font: "Arial",
     legend_label_size: 14,
-    legend_label_color: "#000000"
+    legend_label_color: "#000000",
   };
 
   componentDidMount() {
@@ -98,13 +98,13 @@ export default class GroupBoxPlot extends Component {
       this.sampleFn("preview");
       this.resultPreview(project_id);
       this.setState({
-        project_id: project_id
+        project_id: project_id,
       });
     } else if (sessionStorage.getItem("GroupBoxPlot")) {
       this.setState(
         {
           ...JSON.parse(sessionStorage.getItem("GroupBoxPlot")),
-          zoomIn: false
+          zoomIn: false,
         },
         () => {
           this.surfaceChart();
@@ -121,7 +121,7 @@ export default class GroupBoxPlot extends Component {
   }
 
   // 示例接口
-  sampleFn = type => {
+  sampleFn = (type) => {
     let { layout, colorsArr } = this.state;
     handleFetchGet(cloudApi.GroupBoxPlot)
       .then(({ data }) => {
@@ -134,7 +134,7 @@ export default class GroupBoxPlot extends Component {
               columns: tableObj.columns,
               dataSource: tableObj.data,
               plot_file_path: data.data.data_path,
-              ...this.dataFn(data.json.plot_data, colorsArr, layout)
+              ...this.dataFn(data.json.plot_data, colorsArr, layout),
             };
           }
           this.setState(obj, () => {
@@ -152,7 +152,7 @@ export default class GroupBoxPlot extends Component {
   };
 
   // 结果预览
-  resultPreview = id => {
+  resultPreview = (id) => {
     handleFetchGet(`${cloudApi.GroupBoxPlot}/${id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -168,7 +168,7 @@ export default class GroupBoxPlot extends Component {
               columns: dataObj.columns,
               dataSource: dataObj.data,
               plot_file_path: data.data_file.path,
-              ...this.dataFn(data.plot_data.plot_data, colorsArr)
+              ...this.dataFn(data.plot_data.plot_data, colorsArr),
             },
             () => {
               this.surfaceChart();
@@ -196,13 +196,13 @@ export default class GroupBoxPlot extends Component {
     }
 
     this.setState({
-      submitState: 2
+      submitState: 2,
     });
     handleFetchPostJson(cloudApi.GroupBoxPlot, {
       data_file: plot_file_path,
       plot_param: {
-        ...this.saveArg()
-      }
+        ...this.saveArg(),
+      },
     })
       .then(({ data }) => {
         let obj = {};
@@ -211,7 +211,7 @@ export default class GroupBoxPlot extends Component {
           obj = {
             tab: 1,
             project_id: data.project_id,
-            ...this.dataFn(data.plot_data.plot_data, colorsArr)
+            ...this.dataFn(data.plot_data.plot_data, colorsArr),
           };
           message.success("绘图成功！");
         } else {
@@ -220,7 +220,7 @@ export default class GroupBoxPlot extends Component {
         this.setState(
           {
             ...obj,
-            submitState: data.code === 2000 ? 1 : 0
+            submitState: data.code === 2000 ? 1 : 0,
           },
           () => {
             if (data.code === 2000) {
@@ -236,7 +236,7 @@ export default class GroupBoxPlot extends Component {
       })
       .catch(() => {
         this.setState({
-          submitState: 0
+          submitState: 0,
         });
         message.error("提交失败！");
       });
@@ -249,8 +249,8 @@ export default class GroupBoxPlot extends Component {
     handleFetchPut(cloudApi.GroupBoxPlot, {
       project_id: project_id,
       plot_param: {
-        ...this.saveArg()
-      }
+        ...this.saveArg(),
+      },
     })
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -270,7 +270,7 @@ export default class GroupBoxPlot extends Component {
       return {
         sampleArr: [],
         categoryArr: [],
-        plot_data: []
+        plot_data: [],
       };
     }
 
@@ -280,10 +280,10 @@ export default class GroupBoxPlot extends Component {
       categoryArr.push({
         name: params.category[index],
         color: colors[index],
-        selected: !index
+        selected: !index,
       });
       let obj = echarts.dataTool.prepareBoxplotData(item, {
-        layout: "horizontal"
+        layout: "horizontal",
       });
       plot_data.push(obj.boxData);
     });
@@ -291,14 +291,14 @@ export default class GroupBoxPlot extends Component {
     return {
       plot_data,
       categoryArr,
-      sampleArr: params.sample
+      sampleArr: params.sample,
     };
   };
 
   // 右侧图表数据、图表调整
-  tabFn = index => {
+  tabFn = (index) => {
     this.setState({
-      tab: index
+      tab: index,
     });
   };
 
@@ -314,13 +314,13 @@ export default class GroupBoxPlot extends Component {
 
       obj = {
         colorsArr,
-        categoryArr
+        categoryArr,
       };
     }
     this.setState(
       {
         ...obj,
-        [name]: value
+        [name]: value,
       },
       () => {
         clearTimeout(timerSelect);
@@ -334,7 +334,7 @@ export default class GroupBoxPlot extends Component {
   };
 
   // 图表展开折叠
-  collapseChange = key => {
+  collapseChange = (key) => {
     let { layout } = this.state;
     if (key.includes("themeSet")) {
       this.setState({}, () => {
@@ -387,7 +387,7 @@ export default class GroupBoxPlot extends Component {
       onSubmit: (hsb, hex, rgb, el) => {
         this.setState(
           {
-            [name]: "#" + hex
+            [name]: "#" + hex,
           },
           () => {
             this.updateFn();
@@ -395,13 +395,13 @@ export default class GroupBoxPlot extends Component {
           }
         );
         $(el).colpickHide();
-      }
+      },
     });
   };
 
   customColorChange = () => {
     this.setState({
-      modalVisible: true
+      modalVisible: true,
     });
   };
 
@@ -410,7 +410,7 @@ export default class GroupBoxPlot extends Component {
     if (type === "ok") {
       let colorsArr = [];
       if (categoryArr.length >= discreteColorsCollection[color_name].length) {
-        categoryArr.forEach(item => {
+        categoryArr.forEach((item) => {
           colorsArr.push(item.color);
         });
       } else {
@@ -423,13 +423,13 @@ export default class GroupBoxPlot extends Component {
       obj = {
         colorsArr,
         color_name,
-        categoryArr
+        categoryArr,
       };
     }
     this.setState(
       {
         ...obj,
-        modalVisible: false
+        modalVisible: false,
       },
       () => {
         if (type === "ok") {
@@ -445,7 +445,7 @@ export default class GroupBoxPlot extends Component {
     let { zoomIn } = this.state;
     this.setState(
       {
-        zoomIn: !zoomIn
+        zoomIn: !zoomIn,
       },
       () => {
         this.myEcharts.dispose();
@@ -455,7 +455,7 @@ export default class GroupBoxPlot extends Component {
   };
 
   // 下载
-  downloadButton = type => {
+  downloadButton = (type) => {
     const { plot_data } = this.state;
     if (!plot_data.length) return;
     let svg = document.querySelector("#pci-img-surface svg");
@@ -488,11 +488,11 @@ export default class GroupBoxPlot extends Component {
       ...other
     } = this.state;
     return {
-      ...other
+      ...other,
     };
   };
 
-  formatter = params => {
+  formatter = (params) => {
     return [
       "group: " + params.seriesName,
       "sample: " + params.name,
@@ -500,7 +500,7 @@ export default class GroupBoxPlot extends Component {
       "Q1: " + params.data[1],
       "median: " + params.data[2],
       "Q3: " + params.data[3],
-      "lower: " + params.data[4]
+      "lower: " + params.data[4],
     ].join("<br/>");
   };
 
@@ -529,11 +529,11 @@ export default class GroupBoxPlot extends Component {
       y_label_rotate,
       legend_label_font,
       legend_label_size,
-      legend_label_color
+      legend_label_color,
     } = this.state;
     let newArr = [],
       num = 1;
-    categoryArr.forEach(item => {
+    categoryArr.forEach((item) => {
       newArr.push(item.name.length);
     });
     if (categoryArr.length <= 21) {
@@ -554,7 +554,7 @@ export default class GroupBoxPlot extends Component {
         name: categoryArr[index].name,
         type: "boxplot",
         data: item,
-        tooltip: { formatter: this.formatter }
+        tooltip: { formatter: this.formatter },
       });
     });
 
@@ -568,24 +568,24 @@ export default class GroupBoxPlot extends Component {
       nameTextStyle: {
         color: x_title_color,
         fontFamily: x_title_font,
-        fontSize: x_title_size
+        fontSize: x_title_size,
       },
       axisLine: {
-        onZero: false
+        onZero: false,
       },
       axisLabel: {
         formatter: "{value}",
-        rotate: x_label_rotate
+        rotate: x_label_rotate,
       },
       splitLine: {
-        show: false
+        show: false,
       },
       splitArea: {
         show: true,
         areaStyle: {
-          color: ["#fefefe", "#f6f8fc"]
-        }
-      }
+          color: ["#fefefe", "#f6f8fc"],
+        },
+      },
     };
     let yaxis = {
       type: "value",
@@ -595,11 +595,11 @@ export default class GroupBoxPlot extends Component {
       nameTextStyle: {
         color: y_title_color,
         fontFamily: y_title_font,
-        fontSize: y_title_size
+        fontSize: y_title_size,
       },
       axisLabel: {
-        rotate: y_label_rotate
-      }
+        rotate: y_label_rotate,
+      },
     };
 
     let container = document.querySelector("#pci-img-surface");
@@ -612,8 +612,8 @@ export default class GroupBoxPlot extends Component {
       tooltip: {
         trigger: "item",
         axisPointer: {
-          type: "shadow"
-        }
+          type: "shadow",
+        },
       },
       title: {
         text: main_title,
@@ -622,39 +622,39 @@ export default class GroupBoxPlot extends Component {
         textStyle: {
           color: main_title_color,
           fontFamily: main_title_font,
-          fontSize: main_title_size
-        }
+          fontSize: main_title_size,
+        },
       },
       legend: {
         top: "center",
         width: "50%",
         height: 500,
-        right: 10,
+        right: 0,
         orient: "vertical",
         textStyle: {
           color: legend_label_color,
           fontFamily: legend_label_font,
-          fontSize: legend_label_size
+          fontSize: legend_label_size,
         },
-        data: categoryArr
+        data: categoryArr,
       },
       grid: {
-        left: !dataZoom ? "7%" : layout === "vertical" ? "5%" : "11%",
+        left: !dataZoom ? "10%" : layout === "vertical" ? "10%" : "12%",
         right: max_width,
-        bottom: !dataZoom ? "10%" : layout === "vertical" ? "16%" : "10%"
+        bottom: !dataZoom ? "10%" : layout === "vertical" ? "16%" : "10%",
       },
       xAxis: {
-        ...(layout === "vertical" ? xaxis : yaxis)
+        ...(layout === "vertical" ? xaxis : yaxis),
       },
       yAxis: {
-        ...(layout === "vertical" ? yaxis : xaxis)
+        ...(layout === "vertical" ? yaxis : xaxis),
       },
       dataZoom: [
         {
           type: "inside",
           [layout === "vertical" ? "xAxisIndex" : "yAxisIndex"]: [0],
           start: 0,
-          end: 20
+          end: 20,
         },
         {
           show: dataZoom,
@@ -662,10 +662,10 @@ export default class GroupBoxPlot extends Component {
           [layout === "vertical" ? "xAxisIndex" : "yAxisIndex"]: [0],
           start: 0,
           end: 20,
-          ...(layout === "vertical" ? {} : { left: "left" })
-        }
+          ...(layout === "vertical" ? {} : { left: "left" }),
+        },
       ],
-      series: series
+      series: series,
     };
     this.myEcharts.setOption(options);
     // echarts自适应
@@ -680,7 +680,7 @@ export default class GroupBoxPlot extends Component {
         submitState: 0,
         dataSource: obj.data,
         columns: obj.columns,
-        plot_file_path: obj.file_save_path
+        plot_file_path: obj.file_save_path,
       });
     }
   };
@@ -714,7 +714,7 @@ export default class GroupBoxPlot extends Component {
       legend_label_font,
       legend_label_size,
       legend_label_color,
-      modalVisible
+      modalVisible,
     } = this.state;
     return (
       <div className="plot">
@@ -725,11 +725,14 @@ export default class GroupBoxPlot extends Component {
             category_color={categoryArr}
             selectColorCallback={this.selectColorCallback}
           />
-          <ZoomOutComponent zoomOut={zoomIn} zoomOutFn={this.zoomInFn} />
+          <ZoomOutComponent
+            zoomOut={zoomIn}
+            zoomOutFn={this.zoomInFn}
+          />
           <div
             className="plot-content-item1"
             style={{
-              paddingBottom: 0
+              paddingBottom: 0,
             }}
           >
             {/* 绘图标题 */}
@@ -754,14 +757,17 @@ export default class GroupBoxPlot extends Component {
                   position: "absolute",
                   width: "100%",
                   minWidth: 500,
-                  height: "100%"
+                  height: "100%",
                 }}
               ></div>
             </div>
           </div>
           <div className="plot-content-item2">
             {/* 图表数据、图表调整头 */}
-            <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
+            <ChartTitleComponent
+              tabFn={this.tabFn}
+              tab={tab}
+            />
             <ReconstructionUploadComponent
               tab={tab}
               plot_file_path={plot_file_path}
@@ -778,14 +784,20 @@ export default class GroupBoxPlot extends Component {
               <Collapse
                 className="chart-adjust-collapse-style"
                 expandIcon={({ isActive }) => (
-                  <Icon type="caret-right" rotate={isActive ? 90 : 0} />
+                  <Icon
+                    type="caret-right"
+                    rotate={isActive ? 90 : 0}
+                  />
                 )}
-                onChange={key => this.collapseChange(key)}
+                onChange={(key) => this.collapseChange(key)}
               >
                 <Panel
                   key="chartSet"
                   header={
-                    <TooltipComponent content="图表设置" status={submitState} />
+                    <TooltipComponent
+                      content="图表设置"
+                      status={submitState}
+                    />
                   }
                   disabled={storageFn("token") && submitState ? false : true}
                 >
@@ -794,21 +806,21 @@ export default class GroupBoxPlot extends Component {
                     customColor={true}
                     selectValue={color_name}
                     colorArrIcon={discreteColorsArr}
-                    selectChange={value =>
+                    selectChange={(value) =>
                       this.selectChange(value, "color_name")
                     }
                     customColorChange={this.customColorChange}
                     selectStyle={{
                       width: 210,
-                      background: "#fff"
+                      background: "#fff",
                     }}
                     labelNameStyle={{
                       display: "block",
                       width: 86,
-                      marginRight: 10
+                      marginRight: 10,
                     }}
                     chartColorsBox={{
-                      paddingLeft: 25
+                      paddingLeft: 25,
                     }}
                   />
                   <MultiCheckedIconOtherComponent
@@ -819,19 +831,19 @@ export default class GroupBoxPlot extends Component {
                       display: "block",
                       width: 86,
                       minWidth: 86,
-                      marginRight: 10
+                      marginRight: 10,
                     }}
                     iconStyle={{
-                      fontSize: 40
+                      fontSize: 40,
                     }}
                     iconContainerStyle={{
-                      marginRight: 24
+                      marginRight: 24,
                     }}
                     multiCheckedIconStyle={{
                       paddingLeft: 25,
                       marginTop: 25,
                       marginBottom: 0,
-                      alignItems: "center"
+                      alignItems: "center",
                     }}
                     multiChange={(value, index) =>
                       this.selectChange(value, "layout")
@@ -842,12 +854,12 @@ export default class GroupBoxPlot extends Component {
                     checkedName="显示"
                     checked={dataZoom}
                     labelNameStyle={{
-                      marginRight: 10
+                      marginRight: 10,
                     }}
                     singleBoxStyle={{
-                      marginTop: 25
+                      marginTop: 25,
                     }}
-                    checkedChange={e =>
+                    checkedChange={(e) =>
                       this.selectChange(e.target.checked, "dataZoom")
                     }
                   />
@@ -870,7 +882,7 @@ export default class GroupBoxPlot extends Component {
                     sizeValue={main_title_size}
                     familyValue={main_title_font}
                     colorClass="themeSet-title-color"
-                    inputChange={e =>
+                    inputChange={(e) =>
                       this.selectChange(e.target.value, "main_title")
                     }
                     selectChange={(value, type) => {
@@ -879,40 +891,43 @@ export default class GroupBoxPlot extends Component {
                       this.selectChange(value, font, "themeSet");
                     }}
                     titleStyle={{
-                      paddingLeft: 10
+                      paddingLeft: 10,
                     }}
                     labelNameStyle={{
                       marginLeft: -5,
-                      marginRight: 10
+                      marginRight: 10,
                     }}
                     fontStyle={{
-                      paddingLeft: 10
+                      paddingLeft: 10,
                     }}
                     labelNameOtherStyle={{
                       display: "block",
                       width: 86,
                       marginRight: 10,
-                      marginLeft: -5
+                      marginLeft: -5,
                     }}
                     selectFontStyle={{
-                      width: 135
+                      width: 135,
                     }}
                     inputStyle={{
-                      width: 210
+                      width: 210,
                     }}
                     colorWrapStyle={{
-                      paddingLeft: 10
+                      paddingLeft: 10,
                     }}
                     colorTemplateStyle={{
                       width: 210,
-                      background: "#fff"
+                      background: "#fff",
                     }}
                   />
                 </Panel>
                 <Panel
                   key="xAxisSet"
                   header={
-                    <TooltipComponent content="X轴设置" status={submitState} />
+                    <TooltipComponent
+                      content="X轴设置"
+                      status={submitState}
+                    />
                   }
                   disabled={storageFn("token") && submitState ? false : true}
                 >
@@ -930,7 +945,7 @@ export default class GroupBoxPlot extends Component {
                     }
                     sizeArr={fontSizeStaticArr}
                     colorClass="xAxisSet-title-color"
-                    inputChange={e =>
+                    inputChange={(e) =>
                       this.selectChange(
                         e.target.value,
                         layout === "vertical" ? "x_title" : "y_title"
@@ -948,33 +963,33 @@ export default class GroupBoxPlot extends Component {
                       this.selectChange(value, font, "xAxisSet");
                     }}
                     titleStyle={{
-                      paddingLeft: 10
+                      paddingLeft: 10,
                     }}
                     labelNameStyle={{
                       marginLeft: -5,
-                      marginRight: 10
+                      marginRight: 10,
                     }}
                     fontStyle={{
-                      paddingLeft: 10
+                      paddingLeft: 10,
                     }}
                     labelNameOtherStyle={{
                       display: "block",
                       width: 86,
                       marginRight: 10,
-                      marginLeft: -5
+                      marginLeft: -5,
                     }}
                     selectFontStyle={{
-                      width: 135
+                      width: 135,
                     }}
                     inputStyle={{
-                      width: 210
+                      width: 210,
                     }}
                     colorWrapStyle={{
-                      paddingLeft: 10
+                      paddingLeft: 10,
                     }}
                     colorTemplateStyle={{
                       width: 210,
-                      background: "#fff"
+                      background: "#fff",
                     }}
                   />
                   <SelectComponent
@@ -987,15 +1002,15 @@ export default class GroupBoxPlot extends Component {
                       display: "inline-block",
                       width: 86,
                       marginLeft: 5,
-                      marginRight: 10
+                      marginRight: 10,
                     }}
                     selectStyle={{
-                      width: 210
+                      width: 210,
                     }}
                     selectBox={{
-                      marginTop: 25
+                      marginTop: 25,
                     }}
-                    selectChange={value =>
+                    selectChange={(value) =>
                       this.selectChange(
                         value,
                         layout === "vertical"
@@ -1008,7 +1023,10 @@ export default class GroupBoxPlot extends Component {
                 <Panel
                   key="yAxisSet"
                   header={
-                    <TooltipComponent content="Y轴设置" status={submitState} />
+                    <TooltipComponent
+                      content="Y轴设置"
+                      status={submitState}
+                    />
                   }
                   disabled={storageFn("token") && submitState ? false : true}
                 >
@@ -1024,7 +1042,7 @@ export default class GroupBoxPlot extends Component {
                       layout === "vertical" ? y_title_font : x_title_font
                     }
                     colorClass="yAxisSet-title-color"
-                    inputChange={e =>
+                    inputChange={(e) =>
                       this.selectChange(
                         e.target.value,
                         layout === "vertical" ? "y_title" : "x_title"
@@ -1044,33 +1062,33 @@ export default class GroupBoxPlot extends Component {
                     familyArr={familyStaticArr}
                     sizeArr={fontSizeStaticArr}
                     titleStyle={{
-                      paddingLeft: 10
+                      paddingLeft: 10,
                     }}
                     labelNameStyle={{
                       marginLeft: -5,
-                      marginRight: 10
+                      marginRight: 10,
                     }}
                     fontStyle={{
-                      paddingLeft: 10
+                      paddingLeft: 10,
                     }}
                     labelNameOtherStyle={{
                       display: "block",
                       width: 86,
                       marginRight: 10,
-                      marginLeft: -5
+                      marginLeft: -5,
                     }}
                     selectFontStyle={{
-                      width: 135
+                      width: 135,
                     }}
                     inputStyle={{
-                      width: 210
+                      width: 210,
                     }}
                     colorWrapStyle={{
-                      paddingLeft: 10
+                      paddingLeft: 10,
                     }}
                     colorTemplateStyle={{
                       width: 210,
-                      background: "#fff"
+                      background: "#fff",
                     }}
                   />
                   <SelectComponent
@@ -1083,15 +1101,15 @@ export default class GroupBoxPlot extends Component {
                       display: "inline-block",
                       width: 86,
                       marginLeft: 5,
-                      marginRight: 10
+                      marginRight: 10,
                     }}
                     selectStyle={{
-                      width: 210
+                      width: 210,
                     }}
                     selectBox={{
-                      marginTop: 25
+                      marginTop: 25,
                     }}
-                    selectChange={value =>
+                    selectChange={(value) =>
                       this.selectChange(
                         value,
                         layout === "vertical"
@@ -1104,7 +1122,10 @@ export default class GroupBoxPlot extends Component {
                 <Panel
                   key="legendSet"
                   header={
-                    <TooltipComponent content="图例设置" status={submitState} />
+                    <TooltipComponent
+                      content="图例设置"
+                      status={submitState}
+                    />
                   }
                   disabled={storageFn("token") && submitState ? false : true}
                 >
@@ -1124,26 +1145,26 @@ export default class GroupBoxPlot extends Component {
                       this.selectChange(value, font, "legendSet");
                     }}
                     fontStyle={{
-                      paddingLeft: 10
+                      paddingLeft: 10,
                     }}
                     labelNameStyle={{
-                      marginLeft: -5
+                      marginLeft: -5,
                     }}
                     labelNameOtherStyle={{
                       display: "block",
                       width: 86,
                       marginRight: 10,
-                      marginLeft: -5
+                      marginLeft: -5,
                     }}
                     selectFontStyle={{
-                      width: 135
+                      width: 135,
                     }}
                     colorTemplateStyle={{
                       width: 210,
-                      background: "#fff"
+                      background: "#fff",
                     }}
                     colorWrapStyle={{
-                      paddingLeft: 10
+                      paddingLeft: 10,
                     }}
                   />
                 </Panel>

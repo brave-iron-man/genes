@@ -53,7 +53,7 @@ class GOEnrichFactor extends Component {
       activeKey: [],
       chartParam: {
         color_name: "first_color",
-        width_coe: 8,
+        width_coe: 10,
         height_coe: 0.8
       },
       themeParam: {
@@ -77,7 +77,7 @@ class GOEnrichFactor extends Component {
         y_title_size: 16,
         y_title_color: "#000000",
         y_text_font: "Arial",
-        y_text_size: 12,
+        y_text_size: 16,
         y_text_color: "#000000"
       },
       legendParam: {
@@ -129,7 +129,7 @@ class GOEnrichFactor extends Component {
     }
   }
 
-  previewData = project_id => {
+  previewData = (project_id) => {
     let { chartParam, themeParam, xaxisParam, yaxisParam, legendParam } =
       this.state;
     let param = {
@@ -139,7 +139,7 @@ class GOEnrichFactor extends Component {
       yaxisParam: yaxisParam,
       legendParam: legendParam
     };
-    handleFetchGet(`${cloudApi.GOEnrichFactor}/${project_id}`).then(res => {
+    handleFetchGet(`${cloudApi.GOEnrichFactor}/${project_id}`).then((res) => {
       if (res.data.code === 2000) {
         let data_file = res.data.data_file,
           plot_data = res.data.plot_data.plot_data,
@@ -154,7 +154,7 @@ class GOEnrichFactor extends Component {
         }
         let data = dataReorganization(data_file.show_data);
         const term = plot_data.term;
-        const y_max_length = d3.max(term, item => {
+        const y_max_length = d3.max(term, (item) => {
           return item.length;
         });
         this.setState(
@@ -180,7 +180,7 @@ class GOEnrichFactor extends Component {
     });
   };
 
-  resizeChange = name => {
+  resizeChange = (name) => {
     const {
       category_color,
       chartParam,
@@ -215,7 +215,10 @@ class GOEnrichFactor extends Component {
             }
           );
         }
-        margin.left = y_max_length * chartParam.width_coe;
+        // margin.left = y_max_length * chartParam.width_coe;
+
+        margin.left = y_max_length * 11;
+
         this.setState(
           {
             container_width: clientWidth * 0.95,
@@ -237,7 +240,7 @@ class GOEnrichFactor extends Component {
   }
 
   sampleFn = () => {
-    handleFetchGet(cloudApi.GOEnrichFactor).then(res => {
+    handleFetchGet(cloudApi.GOEnrichFactor).then((res) => {
       if (res.data.code === 2000) {
         const data = res.data.data;
         const dataSource = dataReorganization(
@@ -247,7 +250,7 @@ class GOEnrichFactor extends Component {
         );
         const plot_data = res.data.json.plot_data;
         const term = plot_data.term;
-        const y_max_length = d3.max(term, item => {
+        const y_max_length = d3.max(term, (item) => {
           return item.length;
         });
         this.setState(
@@ -267,7 +270,7 @@ class GOEnrichFactor extends Component {
     });
   };
 
-  tabFn = index => {
+  tabFn = (index) => {
     this.setState({
       tab: index
     });
@@ -280,7 +283,7 @@ class GOEnrichFactor extends Component {
     this.updateFn();
   };
 
-  updateMethod = type => {
+  updateMethod = (type) => {
     const { themeParam, xaxisParam, yaxisParam, legendParam } = this.state;
     if (type == "themeParam") {
       d3.select(".main-title-container")
@@ -380,7 +383,7 @@ class GOEnrichFactor extends Component {
     });
   };
 
-  paramsFn = submit => {
+  paramsFn = (submit) => {
     const {
       chartParam,
       themeParam,
@@ -412,11 +415,11 @@ class GOEnrichFactor extends Component {
       submitState: 2
     });
     handleFetchPostJson(cloudApi.GOEnrichFactor, this.paramsFn(true)).then(
-      res => {
+      (res) => {
         if (res.data.code === 2000) {
           const plot_data = res.data.plot_data.plot_data;
           const term = plot_data.term;
-          const y_max_length = d3.max(term, item => {
+          const y_max_length = d3.max(term, (item) => {
             return item.length;
           });
           this.setState(
@@ -444,22 +447,24 @@ class GOEnrichFactor extends Component {
   };
 
   updateFn = debounceOther(() => {
-    handleFetchPut(cloudApi.GOEnrichFactor, this.paramsFn(false)).then(res => {
-      if (res.data.code === 2000) {
-        this.setState(
-          {
-            submitState: 1,
-            tab: 1,
-            project_id: res.data.project_id
-          },
-          () => {
-            this.saveArg();
-          }
-        );
-      } else {
-        message.error(res.data.message);
+    handleFetchPut(cloudApi.GOEnrichFactor, this.paramsFn(false)).then(
+      (res) => {
+        if (res.data.code === 2000) {
+          this.setState(
+            {
+              submitState: 1,
+              tab: 1,
+              project_id: res.data.project_id
+            },
+            () => {
+              this.saveArg();
+            }
+          );
+        } else {
+          message.error(res.data.message);
+        }
       }
-    });
+    );
   });
 
   saveArg = () => {
@@ -484,7 +489,7 @@ class GOEnrichFactor extends Component {
     setItem("GOEnrichFactor", plotparams);
   };
 
-  math_method = value => {
+  math_method = (value) => {
     let p = Math.floor(Math.log(value) / Math.LN10);
     let n = value * Math.pow(10, -p);
     return n + "e" + p;
@@ -509,23 +514,23 @@ class GOEnrichFactor extends Component {
       Pvalue = plot_data.Pvalue,
       number = plot_data.number,
       rich = plot_data.rich;
-    const x_max = d3.max(rich, item => {
+    const x_max = d3.max(rich, (item) => {
       return item;
     });
 
     const colors = [];
-    category_color.forEach(item => {
+    category_color.forEach((item) => {
       colors.push(item.color);
     });
 
     //基准大小为4
     const point_size = 8;
     // const data_tip = [0, 0.5, 1];
-    let max_value = d3.max(Pvalue, d => {
+    let max_value = d3.max(Pvalue, (d) => {
         return d;
       }),
       median_value =
-        d3.max(Pvalue, d => {
+        d3.max(Pvalue, (d) => {
           return d;
         }) / 2;
     const data_tip = [
@@ -539,7 +544,7 @@ class GOEnrichFactor extends Component {
     ];
     const colorScale = d3.scaleLinear().domain(data_tip).range(colors);
     const point_data = [];
-    let max = d3.max(number, d => {
+    let max = d3.max(number, (d) => {
       return d;
     });
     let number_tip =
@@ -560,7 +565,8 @@ class GOEnrichFactor extends Component {
 
     let xScale = d3
         .scaleLinear()
-        .range([margin.left, margin.left + middleRect])
+        // .range([margin.left, margin.left + middleRect])
+        .range([margin.left, width - margin.right])
         .domain([0 - x_max * 0.1, x_max + x_max * 0.1]),
       yScale = d3
         .scaleBand()
@@ -596,7 +602,7 @@ class GOEnrichFactor extends Component {
       .attr("transform", `translate(0,${height - margin.bottom})`)
       .attr("class", "xAxis-container")
       .call(xAxis)
-      .call(g => {
+      .call((g) => {
         g.selectAll("text")
           .attr("class", "xAxis-text")
           .attr("fill", xaxisParam.x_text_color)
@@ -608,7 +614,7 @@ class GOEnrichFactor extends Component {
       .attr("transform", `translate(${margin.left},0)`)
       .attr("class", "yAxis-container")
       .call(yAxis)
-      .call(g => {
+      .call((g) => {
         g.selectAll("text")
           .attr("class", "yAxis-text")
           .attr("fill", yaxisParam.y_text_color)
@@ -674,14 +680,14 @@ class GOEnrichFactor extends Component {
       .data(point_data)
       .enter()
       .append("circle")
-      .attr("cx", d => {
+      .attr("cx", (d) => {
         return d.x;
       })
-      .attr("cy", d => {
+      .attr("cy", (d) => {
         return d.y + yScale.bandwidth() / 2;
       })
       .attr("r", 0)
-      .attr("fill", d => {
+      .attr("fill", (d) => {
         return d.color;
       })
       .attr("cursor", "pointer")
@@ -701,7 +707,7 @@ class GOEnrichFactor extends Component {
       })
       .transition()
       .duration(1000)
-      .attr("r", d => {
+      .attr("r", (d) => {
         return d.number;
       });
 
@@ -777,7 +783,7 @@ class GOEnrichFactor extends Component {
       .enter()
       .append("text")
       .attr("class", "legend-text")
-      .text(d => {
+      .text((d) => {
         return d;
       })
       .attr("x", 15)
@@ -858,7 +864,7 @@ class GOEnrichFactor extends Component {
           return number_tip[2];
         }
       })
-      .attr("x", d => {
+      .attr("x", (d) => {
         return 0;
       })
       .attr("y", (d, i) => {
@@ -878,7 +884,7 @@ class GOEnrichFactor extends Component {
       .attr("font-family", "Arial");
   };
 
-  downloadButton = value => {
+  downloadButton = (value) => {
     const { height, width } = this.state;
     const svg = document.querySelector("#GOEnrichFactor");
     if (svg == null) {
@@ -891,7 +897,7 @@ class GOEnrichFactor extends Component {
       prefix: "GO富集分析因子图",
       type: value,
       size: [width, height]
-    }).then(res => {
+    }).then((res) => {
       window.location.href = res.data.file_url;
     });
   };
@@ -909,13 +915,13 @@ class GOEnrichFactor extends Component {
     }
   };
 
-  modalContent = value => {
+  modalContent = (value) => {
     this.setState({
       modalVisible: value
     });
   };
 
-  handleOk = old_obj => {
+  handleOk = (old_obj) => {
     const chartParam = this.state.chartParam;
     chartParam.color_name = old_obj.color_name;
     this.setState(
@@ -931,7 +937,7 @@ class GOEnrichFactor extends Component {
     );
   };
 
-  collapseChange = value => {
+  collapseChange = (value) => {
     this.setState(
       {
         activeKey: value
@@ -1067,8 +1073,8 @@ class GOEnrichFactor extends Component {
                         name: "width_coe",
                         element_name: "宽度系数",
                         formValueChange: this.formValueChange,
-                        min: 1,
-                        max: 20,
+                        min: 10,
+                        max: 25,
                         step: 1
                       }}
                     />

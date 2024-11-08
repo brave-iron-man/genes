@@ -8,13 +8,13 @@ import { handleFetchGet } from "@/request/request";
 import {
   clearLocalStorage,
   getLocalStorage,
-  setLocalStorage
+  setLocalStorage,
 } from "@util/commonMethod";
 import {
   headerRouteList,
   loginRegisterList,
   marginRight5,
-  fontSize22
+  fontSize22,
 } from "@util/commonData";
 import api from "@api/fetch";
 
@@ -64,7 +64,7 @@ const HeaderNavBar = memo((props) => {
     (user_yunbei) => {
       setUserInfo({
         ...userInfo,
-        user_yunbei
+        user_yunbei,
       });
     },
     [userInfo]
@@ -116,10 +116,19 @@ const HeaderNavBar = memo((props) => {
 
   return (
     <div className={`header-nav-bar header-nav-bar--${background}`}>
-      <div className="nav-bar-block" style={{ width }}>
+      <div
+        className="nav-bar-block"
+        style={{ width }}
+      >
         <div className="bar-block-left">
-          <Link to="/" className="block-left-link">
-            <IconFont icon="icon-logo_white" iconClass="block-left-white" />
+          <Link
+            to="/"
+            className="block-left-link"
+          >
+            <IconFont
+              icon="icon-logo_white"
+              iconClass="block-left-white"
+            />
           </Link>
           <div
             className={`block-left-module ${
@@ -151,7 +160,7 @@ const HeaderNavBar = memo((props) => {
                   fontSize: 50,
                   marginRight: 20,
                   marginTop: 3,
-                  cursor: "pointer"
+                  cursor: "pointer",
                 }}
               />
             )}
@@ -162,20 +171,44 @@ const HeaderNavBar = memo((props) => {
                   fontSize: 50,
                   marginRight: 20,
                   marginTop: 3,
-                  cursor: "pointer"
+                  cursor: "pointer",
                 }}
               />
             )}
           </div>
           {isToken ? (
             <div className="block-right-after">
-              <div className="right-after-sign" onClick={setSignin}>
+              <Link
+                target="_blank"
+                to="/work/workCenter/WorkList"
+                className="right-after-sign"
+              >
+                {location.pathname === "/home" ||
+                location.pathname === "/cloudClassroom" ? (
+                  <IconFontSymbol
+                    icon="icon-work_order-copy"
+                    style={{ marginRight: 5 }}
+                  />
+                ) : (
+                  <IconFontSymbol
+                    icon="icon-work_order"
+                    style={{ marginRight: 5 }}
+                  />
+                )}
+                工单中心
+              </Link>
+
+              <div
+                className="right-after-sign"
+                onClick={setSignin}
+              >
                 <IconFontSymbol
                   icon="icon-sign_in"
                   style={{ ...marginRight5, ...fontSize22 }}
                 />
                 签到
               </div>
+
               <Link
                 target="_blank"
                 to={
@@ -185,7 +218,10 @@ const HeaderNavBar = memo((props) => {
                 }
                 className="right-after-project"
               >
-                <IconFont icon="icon-project" iconClass="after-project-icon" />
+                <IconFont
+                  icon="icon-project"
+                  iconClass="after-project-icon"
+                />
                 项目中心
               </Link>
               <Dropdown
