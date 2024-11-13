@@ -300,7 +300,7 @@ const BsaAnalysisProcessRouters = [
       },
       {
         path: "/snpIndexDistribution",
-        name: "SNPindex分析",
+        name: "SNPindex分布",
         key: "snpIndexDistribution",
         selected: false
       },

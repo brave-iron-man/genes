@@ -8,7 +8,8 @@ const snpIndexIntroduce_img = require("../../../image/snpIndexIntroduce_img.png"
 const first_data = [
   { orderId: 1, sort: "保留两个亲本基因型纯合且不一致的SNP位点" },
   { orderId: 2, sort: "去除亲本深度低于5x的位点" },
-  { orderId: 3, sort: "去除子代混池深度低于5x的位点" }
+  { orderId: 3, sort: "去除子代混池深度低于5x的位点" },
+  { orderId: 4, sort: "筛选出任一混池SNP-index值大于0.3的位点" }
 ];
 
 const monitoringCallback = () => {};
