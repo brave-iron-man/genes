@@ -1,7 +1,7 @@
 {
   "files": {
     "static/css/0.136f6c3a.chunk.css": "/static/css/0.136f6c3a.chunk.css",
-    "static/js/0.ce38f78d.chunk.js": "/static/js/0.ce38f78d.chunk.js",
+    "static/js/0.fec0c60a.chunk.js": "/static/js/0.fec0c60a.chunk.js",
     "static/js/1.daf67e63.chunk.js": "/static/js/1.daf67e63.chunk.js",
     "static/js/2.089c1460.chunk.js": "/static/js/2.089c1460.chunk.js",
     "static/css/3.62cdb560.chunk.css": "/static/css/3.62cdb560.chunk.css",
@@ -15,8 +15,8 @@
     "static/css/8.b3845153.chunk.css": "/static/css/8.b3845153.chunk.css",
     "static/js/8.74e43523.chunk.js": "/static/js/8.74e43523.chunk.js",
     "main.css": "/static/css/main.ee560f94.chunk.css",
-    "main.js": "/static/js/main.737d0a69.chunk.js",
-    "runtime-main.js": "/static/js/runtime-main.11e5c08d.js",
+    "main.js": "/static/js/main.fea67761.chunk.js",
+    "runtime-main.js": "/static/js/runtime-main.249d33fa.js",
     "static/css/11.7cd7888b.chunk.css": "/static/css/11.7cd7888b.chunk.css",
     "static/js/11.555fdce1.chunk.js": "/static/js/11.555fdce1.chunk.js",
     "static/js/12.c040ce92.chunk.js": "/static/js/12.c040ce92.chunk.js",
@@ -89,7 +89,7 @@
     "static/css/47.136f6c3a.chunk.css": "/static/css/47.136f6c3a.chunk.css",
     "static/js/47.eb806ed1.chunk.js": "/static/js/47.eb806ed1.chunk.js",
     "static/css/48.136f6c3a.chunk.css": "/static/css/48.136f6c3a.chunk.css",
-    "static/js/48.3112a093.chunk.js": "/static/js/48.3112a093.chunk.js",
+    "static/js/48.8f6d3b5e.chunk.js": "/static/js/48.8f6d3b5e.chunk.js",
     "static/css/49.136f6c3a.chunk.css": "/static/css/49.136f6c3a.chunk.css",
     "static/js/49.50545941.chunk.js": "/static/js/49.50545941.chunk.js",
     "static/css/50.136f6c3a.chunk.css": "/static/css/50.136f6c3a.chunk.css",
@@ -285,7 +285,7 @@
     "static/js/202.73f1ab17.chunk.js": "/static/js/202.73f1ab17.chunk.js",
     "static/js/203.6c252480.chunk.js": "/static/js/203.6c252480.chunk.js",
     "index.html": "/index.html",
-    "precache-manifest.56b5140626f5bffdc4f7b20b94d4ad2a.js": "/precache-manifest.56b5140626f5bffdc4f7b20b94d4ad2a.js",
+    "precache-manifest.8292e6b3814656607093d1b12451c060.js": "/precache-manifest.8292e6b3814656607093d1b12451c060.js",
     "service-worker.js": "/service-worker.js",
     "static/css/0.136f6c3a.chunk.css.map": "/static/css/0.136f6c3a.chunk.css.map",
     "static/css/105.6f8c3bf4.chunk.css.map": "/static/css/105.6f8c3bf4.chunk.css.map",
@@ -530,10 +530,10 @@
     "static/media/派森诺基因云公众号.jpg": "/static/media/派森诺基因云公众号.2724b21eac72630a.jpg"
   },
   "entrypoints": [
-    "static/js/runtime-main.11e5c08d.js",
+    "static/js/runtime-main.249d33fa.js",
     "static/css/11.7cd7888b.chunk.css",
     "static/js/11.555fdce1.chunk.js",
     "static/css/main.ee560f94.chunk.css",
-    "static/js/main.737d0a69.chunk.js"
+    "static/js/main.fea67761.chunk.js"
   ]
 }
