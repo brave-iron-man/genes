@@ -448,7 +448,8 @@ export default class NetHeatmap extends Component {
                 data.plot_data.png.preview + "?random=" + new Date().getTime()
             },
             () => {
-              sessionStorage.setItem("NetHeatmap", JSON.stringify(this.state));
+              const { dataSource, groupDataSource, ...newData } = this.state;
+              sessionStorage.setItem("NetHeatmap", JSON.stringify(newData));
             }
           );
         } else {
@@ -506,7 +507,8 @@ export default class NetHeatmap extends Component {
           },
           () => {
             if (data.code === 2000) {
-              sessionStorage.setItem("NetHeatmap", JSON.stringify(this.state));
+              const { dataSource, groupDataSource, ...newData } = this.state;
+              sessionStorage.setItem("NetHeatmap", JSON.stringify(newData));
             }
           }
         );
@@ -553,7 +555,8 @@ export default class NetHeatmap extends Component {
           },
           () => {
             if (data.code === 2000) {
-              sessionStorage.setItem("NetHeatmap", JSON.stringify(this.state));
+              const { dataSource, groupDataSource, ...newData } = this.state;
+              sessionStorage.setItem("NetHeatmap", JSON.stringify(newData));
             }
           }
         );

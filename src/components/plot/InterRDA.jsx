@@ -20,29 +20,13 @@ import {
     ChartColorsComponent,
 } from '../common/plotCommon/PlotComponent';
 import { getUrlParam } from '../../utils/commonMethod';
-import {
-    Transparency,
-    MultiSelectComponent,
-    MultiCheckboxComponent,
-} from '../common/analysisCommon/FormComponent';
+import { Transparency, MultiSelectComponent, MultiCheckboxComponent } from '../common/analysisCommon/FormComponent';
 import { AdjustmentContainer } from '../common/plotCommon/AdjustmentContainer';
 
-import {
-    discreteColors_first,
-    discreateColorIconSpecies,
-    discreateColorSpecies,
-} from '../../utils/colorsSet';
+import { discreteColors_first, discreateColorIconSpecies, discreateColorSpecies } from '../../utils/colorsSet';
 import { cloudPlotMsgSuccess, columnsData, symbolArr } from '../../utils/utils';
-import {
-    setSessionStorage,
-    removeSessionStorage,
-    getSessionStorage,
-} from '@util/commonMethod';
-import {
-    handleFetchGet,
-    handleFetchPut,
-    handleFetchPostJson,
-} from '../../request/request';
+import { setSessionStorage, removeSessionStorage, getSessionStorage } from '@util/commonMethod';
+import { handleFetchGet, handleFetchPut, handleFetchPostJson } from '../../request/request';
 import cloudApi from '../../fetch/newCloudPlot';
 import rdaChart from '@/libs/custom/rdaChart';
 import { history } from '../../App';
@@ -223,15 +207,7 @@ const plotTypeWidthDisplay = {
     ellipse: 'flex',
 };
 
-const chartFields = [
-    'chartSet',
-    'groupSet',
-    'paramSet',
-    'themeSet',
-    'xAxisSet',
-    'yAxisSet',
-    'legendSet',
-];
+const chartFields = ['chartSet', 'groupSet', 'paramSet', 'themeSet', 'xAxisSet', 'yAxisSet', 'legendSet'];
 
 const getChartParams = (keys = [], states = {}) => {
     const obj = {};
@@ -370,44 +346,6 @@ export default class InterRDA extends Component {
         window.removeEventListener('resize', this.resizeChange);
     }
 
-    // 示例接口
-    getSampleFn = () => {
-        handleFetchGet(cloudApi.InterRDA)
-            .then(({ data }) => {
-                if (data.code === 2000) {
-                    const dataTable = columnsData(data.data_file);
-                    const factorTable = columnsData(data.factor_file);
-                    const groupTable = columnsData(data.group_file);
-                    this.setState(
-                        {
-                            ...this.speciesFactor(data.plot_data.plots),
-
-                            submitState: 0,
-                            plot_data: data.plot_data,
-
-                            data: dataTable.data,
-                            factorData: factorTable.data,
-                            groupData: groupTable.data,
-                            columns: dataTable.columns,
-                            factorColumns: factorTable.columns,
-                            groupColumns: groupTable.columns,
-                            data_file: data.data_file.data_path,
-                            factor_file: data.factor_file.data_path,
-                            group_file: data.group_file.data_path,
-                        },
-                        () => {
-                            this.resizeChange();
-                        }
-                    );
-                } else {
-                    message.error(data.message);
-                }
-            })
-            .catch((err) => {
-                message.error('获取数据失败！');
-            });
-    };
-
     // 提交分析
     submitFn = () => {
         let {
@@ -422,11 +360,7 @@ export default class InterRDA extends Component {
             sort_species,
         } = this.state;
         if (!data_file || !factor_file || !group_file) {
-            let msg = !data_file
-                ? '请上传数据文件！'
-                : !factor_file
-                ? '请上传因子文件！'
-                : '请上传分组文件！';
+            let msg = !data_file ? '请上传数据文件！' : !factor_file ? '请上传因子文件！' : '请上传分组文件！';
             message.warning(msg);
             return;
         } else if (submitState === 2) return;
@@ -466,13 +400,7 @@ export default class InterRDA extends Component {
 
     // 更新
     updateFn = () => {
-        const {
-            project_id,
-            confidence_ellipse,
-            stand_species,
-            scale_scores,
-            sort_species,
-        } = this.state;
+        const { project_id, confidence_ellipse, stand_species, scale_scores, sort_species } = this.state;
         if (!project_id) return;
 
         handleFetchPut(cloudApi.InterRDA, {
@@ -500,6 +428,7 @@ export default class InterRDA extends Component {
     // 结果预览
     getResultFn = (id = '') => {
         let pathname = id && `/${id}`;
+        const { xAxisSet, yAxisSet } = this.state;
         handleFetchGet(`${cloudApi.InterRDA}${pathname}`)
             .then(({ data }) => {
                 if (data.code === 2000) {
@@ -509,10 +438,16 @@ export default class InterRDA extends Component {
                     const factorTable = columnsData(data.factor_file);
                     const groupTable = columnsData(data.group_file);
 
+                    xAxisSet.x_title = data.plot_data.plots.var.x_title || xAxisSet.x_title;
+                    yAxisSet.y_title = data.plot_data.plots.var.y_title || yAxisSet.y_title;
+
                     this.setState(
                         {
                             ...this.getState(data.param_data),
                             ...this.speciesFactor(data.plot_data.plots),
+
+                            xAxisSet,
+                            yAxisSet,
 
                             tab,
                             submitState,
@@ -547,13 +482,7 @@ export default class InterRDA extends Component {
     getState = (data) => {
         if (!data) return;
         let states = getChartParams(chartFields, this.state);
-        let {
-            confidence_ellipse,
-            stand_species,
-            scale_scores,
-            sort_species,
-            ...other
-        } = data;
+        let { confidence_ellipse, stand_species, scale_scores, sort_species, ...other } = data;
 
         for (let key in other) {
             let value = other[key];
@@ -613,16 +542,7 @@ export default class InterRDA extends Component {
     };
 
     draw = (isSaveArg) => {
-        let {
-            plot_data,
-            chartSet,
-            groupSet,
-            paramSet,
-            themeSet,
-            xAxisSet,
-            yAxisSet,
-            legendSet,
-        } = this.state;
+        let { plot_data, chartSet, groupSet, paramSet, themeSet, xAxisSet, yAxisSet, legendSet } = this.state;
         let colors = [];
         chartSet.category_color.forEach((item) => {
             colors.push(item.color);
@@ -793,21 +713,17 @@ export default class InterRDA extends Component {
     groupSetChange = (value, key, name) => {
         let state = this.state;
         if (key === 'groupcheckedSet' && typeof value === 'boolean') {
-            state[name][key] = value
-                ? Object.keys(state[name].groupCountSet)
-                : [];
+            state[name][key] = value ? Object.keys(state[name].groupCountSet) : [];
         } else {
             if (key === 'groupSymbolLeft') {
-                state[name].groupSymbolRight =
-                    state[name].groupSymbolSet[value];
+                state[name].groupSymbolRight = state[name].groupSymbolSet[value];
             } else if (key === 'groupSymbolRight') {
                 state[name].groupSymbolSet[state[name].groupSymbolLeft] = value;
             } else if (key === 'groupNameValue') {
                 state[name].groupNameCount = state[name].groupCountSet[value];
             } else if (key === 'groupNameCount') {
                 if (!groupCountRe.test(value)) return;
-                state[name].groupCountSet[state[name].groupNameValue] =
-                    Number(value);
+                state[name].groupCountSet[state[name].groupNameValue] = Number(value);
             }
             state[name][key] = value;
         }
@@ -949,11 +865,7 @@ export default class InterRDA extends Component {
                         <ReconstructionMultipleUploadComponent
                             tab={tab}
                             submitState={submitState}
-                            uploadFileTile={[
-                                '数据文件',
-                                '因子文件',
-                                '分组文件',
-                            ]}
+                            uploadFileTile={['数据文件', '因子文件', '分组文件']}
                             args={this.props.args}
                             submitImg={this.submitFn}
                             callBackFile={this.callBackFile}
@@ -982,9 +894,7 @@ export default class InterRDA extends Component {
                                 disabled={!!project_id}
                                 value={confidence_ellipse}
                                 selectArr={confidenceEllipse}
-                                selectChange={(value) =>
-                                    this.dataChange(value, 'confidence_ellipse')
-                                }
+                                selectChange={(value) => this.dataChange(value, 'confidence_ellipse')}
                                 selectStyle={{
                                     width: 210,
                                 }}
@@ -1001,9 +911,7 @@ export default class InterRDA extends Component {
                                 value={stand_species}
                                 selectArr={standSpecies}
                                 disabled={!!project_id}
-                                selectChange={(value) =>
-                                    this.dataChange(value, 'stand_species')
-                                }
+                                selectChange={(value) => this.dataChange(value, 'stand_species')}
                                 selectStyle={{
                                     width: 210,
                                 }}
@@ -1020,9 +928,7 @@ export default class InterRDA extends Component {
                                 value={scale_scores}
                                 selectArr={scaleScores}
                                 disabled={!!project_id}
-                                selectChange={(value) =>
-                                    this.dataChange(value, 'scale_scores')
-                                }
+                                selectChange={(value) => this.dataChange(value, 'scale_scores')}
                                 selectStyle={{
                                     width: 210,
                                 }}
@@ -1039,9 +945,7 @@ export default class InterRDA extends Component {
                                 value={sort_species}
                                 selectArr={sortSpecies}
                                 disabled={!!project_id}
-                                selectChange={(value) =>
-                                    this.dataChange(value, 'sort_species')
-                                }
+                                selectChange={(value) => this.dataChange(value, 'sort_species')}
                                 selectStyle={{
                                     width: 210,
                                 }}
@@ -1058,24 +962,14 @@ export default class InterRDA extends Component {
                         <AdjustmentContainer tab={tab}>
                             <Collapse
                                 className="chart-adjust-collapse-style"
-                                expandIcon={({ isActive }) => (
-                                    <Icon
-                                        type="caret-right"
-                                        rotate={isActive ? 90 : 0}
-                                    />
-                                )}
+                                expandIcon={({ isActive }) => <Icon type="caret-right" rotate={isActive ? 90 : 0} />}
                                 onChange={(key) => this.collapseChange(key)}
                             >
                                 <Panel
                                     key="chartSet"
                                     forceRender={true}
                                     className="header-new-location-set"
-                                    header={
-                                        <TooltipComponent
-                                            content="图表设置"
-                                            status={!!project_id}
-                                        />
-                                    }
+                                    header={<TooltipComponent content="图表设置" status={!!project_id} />}
                                     disabled={!project_id}
                                 >
                                     <InputAddComponent
@@ -1087,20 +981,8 @@ export default class InterRDA extends Component {
                                         inputAddonStyle={{
                                             marginBottom: 30,
                                         }}
-                                        onBlur={(e) =>
-                                            this.blurChange(
-                                                e.target.value,
-                                                'width',
-                                                'chartSet'
-                                            )
-                                        }
-                                        onChange={(e) =>
-                                            this.chartSetChange(
-                                                e.target.value,
-                                                'width',
-                                                'chartSet'
-                                            )
-                                        }
+                                        onBlur={(e) => this.blurChange(e.target.value, 'width', 'chartSet')}
+                                        onChange={(e) => this.chartSetChange(e.target.value, 'width', 'chartSet')}
                                     />
                                     <InputAddComponent
                                         addonAfter="%"
@@ -1112,33 +994,15 @@ export default class InterRDA extends Component {
                                             marginTop: 30,
                                             marginBottom: 30,
                                         }}
-                                        onBlur={(e) =>
-                                            this.blurChange(
-                                                e.target.value,
-                                                'height',
-                                                'chartSet'
-                                            )
-                                        }
-                                        onChange={(e) =>
-                                            this.chartSetChange(
-                                                e.target.value,
-                                                'height',
-                                                'chartSet'
-                                            )
-                                        }
+                                        onBlur={(e) => this.blurChange(e.target.value, 'height', 'chartSet')}
+                                        onChange={(e) => this.chartSetChange(e.target.value, 'height', 'chartSet')}
                                     />
                                     <ChartColorsComponent
                                         labelName="图表颜色"
                                         customColor={true}
                                         selectValue={chartSet.color_name}
                                         colorArrIcon={chartColorsArr}
-                                        selectChange={(value) =>
-                                            this.chartSetChange(
-                                                value,
-                                                'color_name',
-                                                'chartSet'
-                                            )
-                                        }
+                                        selectChange={(value) => this.chartSetChange(value, 'color_name', 'chartSet')}
                                         customColorChange={this.modalChange}
                                         selectStyle={{
                                             width: 210,
@@ -1162,34 +1026,22 @@ export default class InterRDA extends Component {
                                                 title: '散点图',
                                                 value: 'scatter',
                                                 icon: 'icon-g_scatter_plot',
-                                                iconActive:
-                                                    'icon-scatter_plot1',
-                                                disabled:
-                                                    plot_data.plots.type &&
-                                                    !plot_data.plots.type
-                                                        .scatter,
+                                                iconActive: 'icon-scatter_plot1',
+                                                disabled: plot_data.plots.type && !plot_data.plots.type.scatter,
                                             },
                                             {
                                                 title: '按组连线',
                                                 value: 'polygon',
                                                 icon: 'icon-g_group_connection',
-                                                iconActive:
-                                                    'icon-group_connection',
-                                                disabled:
-                                                    plot_data.plots.type &&
-                                                    !plot_data.plots.type
-                                                        .polygon,
+                                                iconActive: 'icon-group_connection',
+                                                disabled: plot_data.plots.type && !plot_data.plots.type.polygon,
                                             },
                                             {
                                                 title: '置信椭圆',
                                                 value: 'ellipse',
                                                 icon: 'icon-g_confidence_ellipse',
-                                                iconActive:
-                                                    'icon-confidence_ellipse',
-                                                disabled:
-                                                    plot_data.plots.type &&
-                                                    !plot_data.plots.type
-                                                        .ellipse,
+                                                iconActive: 'icon-confidence_ellipse',
+                                                disabled: plot_data.plots.type && !plot_data.plots.type.ellipse,
                                             },
                                         ]}
                                         checkedValue={chartSet.plot_type}
@@ -1216,29 +1068,16 @@ export default class InterRDA extends Component {
                                             alignItems: 'center',
                                         }}
                                         multiChange={(value, index) =>
-                                            this.commonChange(
-                                                value,
-                                                'plot_type',
-                                                'chartSet'
-                                            )
+                                            this.commonChange(value, 'plot_type', 'chartSet')
                                         }
                                     />
 
                                     <LineStyleComponent
                                         value={chartSet.line_type}
                                         lineShapeArr={lineShapeArr}
-                                        selectChange={(value) =>
-                                            this.commonChange(
-                                                value,
-                                                'line_type',
-                                                'chartSet'
-                                            )
-                                        }
+                                        selectChange={(value) => this.commonChange(value, 'line_type', 'chartSet')}
                                         lineStyleBox={{
-                                            display:
-                                                plotTypeWidthDisplay[
-                                                    chartSet.plot_type
-                                                ],
+                                            display: plotTypeWidthDisplay[chartSet.plot_type],
                                             marginTop: 0,
                                             paddingLeft: 0,
                                             marginBottom: 30,
@@ -1262,18 +1101,10 @@ export default class InterRDA extends Component {
                                                 width: 203,
                                             },
                                             transparencyStyle: {
-                                                display:
-                                                    plotTypeWidthDisplay[
-                                                        chartSet.plot_type
-                                                    ],
+                                                display: plotTypeWidthDisplay[chartSet.plot_type],
                                                 marginBottom: 24,
                                             },
-                                            onChange: (value) =>
-                                                this.commonChange(
-                                                    value,
-                                                    'opacity',
-                                                    'chartSet'
-                                                ),
+                                            onChange: (value) => this.commonChange(value, 'opacity', 'chartSet'),
                                         }}
                                     />
 
@@ -1286,8 +1117,7 @@ export default class InterRDA extends Component {
                                             },
                                             {
                                                 label: '添加中心点连线',
-                                                checked:
-                                                    chartSet.radial_line_enabled,
+                                                checked: chartSet.radial_line_enabled,
                                             },
                                         ]}
                                         checkedContainer={{
@@ -1301,11 +1131,7 @@ export default class InterRDA extends Component {
                                             marginBottom: 15,
                                         }}
                                         checkboxChartChange={(value, index) =>
-                                            this.commonChange(
-                                                value,
-                                                chartStyleKeys[index],
-                                                'chartSet'
-                                            )
+                                            this.commonChange(value, chartStyleKeys[index], 'chartSet')
                                         }
                                     />
 
@@ -1314,11 +1140,7 @@ export default class InterRDA extends Component {
                                         checkedName="显示"
                                         checked={chartSet.pvalue_title_enabled}
                                         checkedChange={(e) =>
-                                            this.commonChange(
-                                                e.target.checked,
-                                                'pvalue_title_enabled',
-                                                'chartSet'
-                                            )
+                                            this.commonChange(e.target.checked, 'pvalue_title_enabled', 'chartSet')
                                         }
                                         singleBoxStyle={{
                                             marginTop: 24,
@@ -1334,15 +1156,8 @@ export default class InterRDA extends Component {
                                         familyValue={chartSet.pvalue_title_font}
                                         colorClass="chartSet-pvalue-title-color"
                                         selectChange={(value, type) => {
-                                            let font =
-                                                type === 'size'
-                                                    ? 'pvalue_title_size'
-                                                    : 'pvalue_title_font';
-                                            this.commonChange(
-                                                value,
-                                                font,
-                                                'chartSet'
-                                            );
+                                            let font = type === 'size' ? 'pvalue_title_size' : 'pvalue_title_font';
+                                            this.commonChange(value, font, 'chartSet');
                                         }}
                                         fontStyle={{
                                             paddingLeft: 10,
@@ -1367,10 +1182,7 @@ export default class InterRDA extends Component {
                                             paddingLeft: 10,
                                         }}
                                         themeBox={{
-                                            display:
-                                                chartSet.pvalue_title_enabled
-                                                    ? 'block'
-                                                    : 'none',
+                                            display: chartSet.pvalue_title_enabled ? 'block' : 'none',
                                             marginTop: 20,
                                             paddingLeft: 10,
                                         }}
@@ -1380,52 +1192,31 @@ export default class InterRDA extends Component {
                                     key="groupSet"
                                     forceRender={true}
                                     className="header-new-location-set"
-                                    header={
-                                        <TooltipComponent
-                                            content="分组设置"
-                                            status={!!project_id}
-                                        />
-                                    }
+                                    header={<TooltipComponent content="分组设置" status={!!project_id} />}
                                     disabled={!project_id}
                                 >
                                     <CheckboxGroupList
                                         labelName="显示分组"
                                         checkedList={groupSet.groupcheckedSet}
-                                        checkedOptions={Object.keys(
-                                            groupSet.groupCountSet
-                                        )}
+                                        checkedOptions={Object.keys(groupSet.groupCountSet)}
                                         checkedChange={(value) =>
-                                            this.commonChange(
-                                                value,
-                                                'groupcheckedSet',
-                                                'groupSet'
-                                            )
+                                            this.commonChange(value, 'groupcheckedSet', 'groupSet')
                                         }
                                         checkedAllChange={(e) =>
-                                            this.groupSetChange(
-                                                e.target.checked,
-                                                'groupcheckedSet',
-                                                'groupSet'
-                                            )
+                                            this.groupSetChange(e.target.checked, 'groupcheckedSet', 'groupSet')
                                         }
                                     />
                                     <SelectComponent
                                         labelName="显示名称"
                                         value={groupSet.groupNameValue}
-                                        selectArr={Object.keys(
-                                            groupSet.groupCountSet
-                                        )}
+                                        selectArr={Object.keys(groupSet.groupCountSet)}
                                         selectBox={{
                                             paddingLeft: 0,
                                             marginBottom: 10,
                                         }}
                                         labelNameStyle={{ marginRight: 50 }}
                                         selectChange={(value) =>
-                                            this.groupSetChange(
-                                                value,
-                                                'groupNameValue',
-                                                'groupSet'
-                                            )
+                                            this.groupSetChange(value, 'groupNameValue', 'groupSet')
                                         }
                                     />
                                     <Input
@@ -1436,44 +1227,22 @@ export default class InterRDA extends Component {
                                             marginLeft: 106,
                                             marginBottom: 30,
                                         }}
-                                        onBlur={(e) =>
-                                            this.blurChange(
-                                                e.target.value,
-                                                'groupNameCount',
-                                                'groupSet'
-                                            )
-                                        }
+                                        onBlur={(e) => this.blurChange(e.target.value, 'groupNameCount', 'groupSet')}
                                         onChange={(e) =>
-                                            this.groupSetChange(
-                                                e.target.value,
-                                                'groupNameCount',
-                                                'groupSet'
-                                            )
+                                            this.groupSetChange(e.target.value, 'groupNameCount', 'groupSet')
                                         }
                                     />
                                     <MultiSelectComponent
                                         {...{
                                             labelName: '点的形状',
                                             selectRightArr: symbolArr,
-                                            selectLeftArr: Object.keys(
-                                                groupSet.groupCountSet
-                                            ),
-                                            selectLeftValue:
-                                                groupSet.groupSymbolLeft,
-                                            selectRightValue:
-                                                groupSet.groupSymbolRight,
+                                            selectLeftArr: Object.keys(groupSet.groupCountSet),
+                                            selectLeftValue: groupSet.groupSymbolLeft,
+                                            selectRightValue: groupSet.groupSymbolRight,
                                             selectLeftChange: (value) =>
-                                                this.groupSetChange(
-                                                    value,
-                                                    'groupSymbolLeft',
-                                                    'groupSet'
-                                                ),
+                                                this.groupSetChange(value, 'groupSymbolLeft', 'groupSet'),
                                             selectRightChange: (value) =>
-                                                this.groupSetChange(
-                                                    value,
-                                                    'groupSymbolRight',
-                                                    'groupSet'
-                                                ),
+                                                this.groupSetChange(value, 'groupSymbolRight', 'groupSet'),
                                             selectContainer: {
                                                 marginBottom: 30,
                                             },
@@ -1499,25 +1268,14 @@ export default class InterRDA extends Component {
                                             marginBottom: 30,
                                         }}
                                         labelNameStyle={{ marginRight: 50 }}
-                                        selectChange={(value) =>
-                                            this.commonChange(
-                                                value,
-                                                'dot_size',
-                                                'groupSet'
-                                            )
-                                        }
+                                        selectChange={(value) => this.commonChange(value, 'dot_size', 'groupSet')}
                                     />
                                 </Panel>
                                 <Panel
                                     key="paramSet"
                                     forceRender={true}
                                     className="header-new-location-set"
-                                    header={
-                                        <TooltipComponent
-                                            content="物种和因子设置"
-                                            status={!!project_id}
-                                        />
-                                    }
+                                    header={<TooltipComponent content="物种和因子设置" status={!!project_id} />}
                                     disabled={!project_id}
                                 >
                                     <ThemeSetRotateComponent
@@ -1528,15 +1286,8 @@ export default class InterRDA extends Component {
                                         familyValue={paramSet.species_text_font}
                                         colorClass="paramSet-species-color"
                                         selectChange={(value, type) => {
-                                            let font =
-                                                type === 'size'
-                                                    ? 'species_text_size'
-                                                    : 'species_text_font';
-                                            this.commonChange(
-                                                value,
-                                                font,
-                                                'paramSet'
-                                            );
+                                            let font = type === 'size' ? 'species_text_size' : 'species_text_font';
+                                            this.commonChange(value, font, 'paramSet');
                                         }}
                                         fontStyle={{
                                             paddingLeft: 10,
@@ -1574,19 +1325,9 @@ export default class InterRDA extends Component {
                                             marginTop: 30,
                                             marginBottom: 30,
                                         }}
-                                        onBlur={(e) =>
-                                            this.blurChange(
-                                                e.target.value,
-                                                'species_count',
-                                                'paramSet'
-                                            )
-                                        }
+                                        onBlur={(e) => this.blurChange(e.target.value, 'species_count', 'paramSet')}
                                         onChange={(e) =>
-                                            this.paramSetChange(
-                                                e.target.value,
-                                                'species_count',
-                                                'paramSet'
-                                            )
+                                            this.paramSetChange(e.target.value, 'species_count', 'paramSet')
                                         }
                                     />
                                     <ThemeSetRotateComponent
@@ -1597,15 +1338,8 @@ export default class InterRDA extends Component {
                                         familyValue={paramSet.factor_text_font}
                                         colorClass="paramSet-factor-color"
                                         selectChange={(value, type) => {
-                                            let font =
-                                                type === 'size'
-                                                    ? 'factor_text_size'
-                                                    : 'factor_text_font';
-                                            this.commonChange(
-                                                value,
-                                                font,
-                                                'paramSet'
-                                            );
+                                            let font = type === 'size' ? 'factor_text_size' : 'factor_text_font';
+                                            this.commonChange(value, font, 'paramSet');
                                         }}
                                         fontStyle={{
                                             paddingLeft: 10,
@@ -1640,19 +1374,9 @@ export default class InterRDA extends Component {
                                         checkboxGroupTitle="全部因子"
                                         checkedList={paramSet.factors}
                                         checkedOptions={paramSet.factorsAll}
-                                        checkedChange={(value) =>
-                                            this.commonChange(
-                                                value,
-                                                'factors',
-                                                'paramSet'
-                                            )
-                                        }
+                                        checkedChange={(value) => this.commonChange(value, 'factors', 'paramSet')}
                                         checkedAllChange={(e) =>
-                                            this.paramSetChange(
-                                                e.target.checked,
-                                                'factorsAll',
-                                                'paramSet'
-                                            )
+                                            this.paramSetChange(e.target.checked, 'factorsAll', 'paramSet')
                                         }
                                         boxStyle={{ marginLeft: 15 }}
                                         checkboxWrapStyle={{ marginLeft: 41 }}
@@ -1662,12 +1386,7 @@ export default class InterRDA extends Component {
                                     key="themeSet"
                                     forceRender={true}
                                     className="header-new-location-set"
-                                    header={
-                                        <TooltipComponent
-                                            content="主标题设置"
-                                            status={!!project_id}
-                                        />
-                                    }
+                                    header={<TooltipComponent content="主标题设置" status={!!project_id} />}
                                     disabled={!project_id}
                                 >
                                     <ThemeSetComponent
@@ -1676,23 +1395,10 @@ export default class InterRDA extends Component {
                                         sizeValue={themeSet.main_title_size}
                                         familyValue={themeSet.main_title_font}
                                         colorClass="themeSet-title-color"
-                                        inputChange={(e) =>
-                                            this.commonChange(
-                                                e.target.value,
-                                                'main_title',
-                                                'themeSet'
-                                            )
-                                        }
+                                        inputChange={(e) => this.commonChange(e.target.value, 'main_title', 'themeSet')}
                                         selectChange={(value, type) => {
-                                            let font =
-                                                type === 'size'
-                                                    ? 'main_title_size'
-                                                    : 'main_title_font';
-                                            this.commonChange(
-                                                value,
-                                                font,
-                                                'themeSet'
-                                            );
+                                            let font = type === 'size' ? 'main_title_size' : 'main_title_font';
+                                            this.commonChange(value, font, 'themeSet');
                                         }}
                                         themeBox={{ paddingLeft: 10 }}
                                         titleStyle={{
@@ -1730,12 +1436,7 @@ export default class InterRDA extends Component {
                                     key="xAxisSet"
                                     forceRender={true}
                                     className="header-new-location-set"
-                                    header={
-                                        <TooltipComponent
-                                            content="X轴设置"
-                                            status={!!project_id}
-                                        />
-                                    }
+                                    header={<TooltipComponent content="X轴设置" status={!!project_id} />}
                                     disabled={!project_id}
                                 >
                                     <ThemeSetComponent
@@ -1744,23 +1445,10 @@ export default class InterRDA extends Component {
                                         sizeValue={xAxisSet.x_title_size}
                                         familyValue={xAxisSet.x_title_font}
                                         colorClass="xAxisSet-title-color"
-                                        inputChange={(e) =>
-                                            this.commonChange(
-                                                e.target.value,
-                                                'x_title',
-                                                'xAxisSet'
-                                            )
-                                        }
+                                        inputChange={(e) => this.commonChange(e.target.value, 'x_title', 'xAxisSet')}
                                         selectChange={(value, type) => {
-                                            let font =
-                                                type === 'size'
-                                                    ? 'x_title_size'
-                                                    : 'x_title_font';
-                                            this.commonChange(
-                                                value,
-                                                font,
-                                                'xAxisSet'
-                                            );
+                                            let font = type === 'size' ? 'x_title_size' : 'x_title_font';
+                                            this.commonChange(value, font, 'xAxisSet');
                                         }}
                                         themeBox={{
                                             paddingLeft: 10,
@@ -1809,11 +1497,7 @@ export default class InterRDA extends Component {
                                                     : type === 'family'
                                                     ? 'x_text_font'
                                                     : 'x_text_rotate';
-                                            this.commonChange(
-                                                value,
-                                                font,
-                                                'xAxisSet'
-                                            );
+                                            this.commonChange(value, font, 'xAxisSet');
                                         }}
                                         fontStyle={{
                                             paddingLeft: 10,
@@ -1851,12 +1535,7 @@ export default class InterRDA extends Component {
                                     key="yAxisSet"
                                     forceRender={true}
                                     className="header-new-location-set"
-                                    header={
-                                        <TooltipComponent
-                                            content="Y轴设置"
-                                            status={!!project_id}
-                                        />
-                                    }
+                                    header={<TooltipComponent content="Y轴设置" status={!!project_id} />}
                                     disabled={!project_id}
                                 >
                                     <ThemeSetComponent
@@ -1865,23 +1544,10 @@ export default class InterRDA extends Component {
                                         sizeValue={yAxisSet.y_title_size}
                                         familyValue={yAxisSet.y_title_font}
                                         colorClass="yAxisSet-title-color"
-                                        inputChange={(e) =>
-                                            this.commonChange(
-                                                e.target.value,
-                                                'y_title',
-                                                'yAxisSet'
-                                            )
-                                        }
+                                        inputChange={(e) => this.commonChange(e.target.value, 'y_title', 'yAxisSet')}
                                         selectChange={(value, type) => {
-                                            let font =
-                                                type === 'size'
-                                                    ? 'y_title_size'
-                                                    : 'y_title_font';
-                                            this.commonChange(
-                                                value,
-                                                font,
-                                                'yAxisSet'
-                                            );
+                                            let font = type === 'size' ? 'y_title_size' : 'y_title_font';
+                                            this.commonChange(value, font, 'yAxisSet');
                                         }}
                                         themeBox={{
                                             paddingLeft: 10,
@@ -1923,15 +1589,8 @@ export default class InterRDA extends Component {
                                         familyValue={yAxisSet.y_text_font}
                                         colorClass="yAxisSet-text-color"
                                         selectChange={(value, type) => {
-                                            let font =
-                                                type === 'size'
-                                                    ? 'y_text_size'
-                                                    : 'y_text_font';
-                                            this.commonChange(
-                                                value,
-                                                font,
-                                                'yAxisSet'
-                                            );
+                                            let font = type === 'size' ? 'y_text_size' : 'y_text_font';
+                                            this.commonChange(value, font, 'yAxisSet');
                                         }}
                                         fontStyle={{
                                             paddingLeft: 10,
@@ -1965,39 +1624,21 @@ export default class InterRDA extends Component {
                                     key="legendSet"
                                     forceRender={true}
                                     className="header-new-location-set"
-                                    header={
-                                        <TooltipComponent
-                                            content="图例设置"
-                                            status={!!project_id}
-                                        />
-                                    }
+                                    header={<TooltipComponent content="图例设置" status={!!project_id} />}
                                     disabled={!project_id}
                                 >
                                     <ThemeSetComponent
                                         inputValue={legendSet.legend_title}
                                         colorBg={legendSet.legend_title_color}
                                         sizeValue={legendSet.legend_title_size}
-                                        familyValue={
-                                            legendSet.legend_title_font
-                                        }
+                                        familyValue={legendSet.legend_title_font}
                                         colorClass="legendSet-title-color"
                                         inputChange={(e) =>
-                                            this.commonChange(
-                                                e.target.value,
-                                                'legend_title',
-                                                'legendSet'
-                                            )
+                                            this.commonChange(e.target.value, 'legend_title', 'legendSet')
                                         }
                                         selectChange={(value, type) => {
-                                            let font =
-                                                type === 'size'
-                                                    ? 'legend_title_size'
-                                                    : 'legend_title_font';
-                                            this.commonChange(
-                                                value,
-                                                font,
-                                                'legendSet'
-                                            );
+                                            let font = type === 'size' ? 'legend_title_size' : 'legend_title_font';
+                                            this.commonChange(value, font, 'legendSet');
                                         }}
                                         themeBox={{
                                             paddingLeft: 10,
@@ -2039,15 +1680,8 @@ export default class InterRDA extends Component {
                                         familyValue={legendSet.legend_text_font}
                                         colorClass="legendSet-text-color"
                                         selectChange={(value, type) => {
-                                            let font =
-                                                type === 'size'
-                                                    ? 'legend_text_size'
-                                                    : 'legend_text_font';
-                                            this.commonChange(
-                                                value,
-                                                font,
-                                                'legendSet'
-                                            );
+                                            let font = type === 'size' ? 'legend_text_size' : 'legend_text_font';
+                                            this.commonChange(value, font, 'legendSet');
                                         }}
                                         fontStyle={{
                                             paddingLeft: 10,

@@ -38,7 +38,7 @@ class BsaAnalysisOverview extends Component {
           detail: ""
         },
         {
-          name: "合同号",
+          name: "合同编号",
           detail: ""
         },
         {
@@ -94,9 +94,9 @@ class BsaAnalysisOverview extends Component {
   }
 
   // 获取数据
-  projectInfo = (param) => {
+  projectInfo = param => {
     const { first_data } = this.state;
-    handleFetchGet(`/manager/projectinfo/${param.project_id}`).then((res) => {
+    handleFetchGet(`/manager/projectinfo/${param.project_id}`).then(res => {
       if (res.data.code == 2000) {
         const {
           base_info,
@@ -145,11 +145,11 @@ class BsaAnalysisOverview extends Component {
     });
   };
 
-  searchChangeDebounce = debounce((value) => {
+  searchChangeDebounce = debounce(value => {
     this.searchChange(value);
   });
 
-  searchChange = (value) => {
+  searchChange = value => {
     let arr = [];
     searchMethod(this.state.originalData, this.state.secondColumns, value, arr);
     this.setState({
@@ -158,7 +158,7 @@ class BsaAnalysisOverview extends Component {
     });
   };
 
-  checkBoxChange = (value) => {
+  checkBoxChange = value => {
     const new_columns = [];
     const columns_backend = this.state.columns_backend;
     checkBoxChangeMethod(value, columns_backend, new_columns);
@@ -264,13 +264,13 @@ class BsaAnalysisOverview extends Component {
   }
 }
 
-const mapStateToProps = (state) => {
+const mapStateToProps = state => {
   return {
     bsaAnalysis_data: state.bsaAnalysis.bsaAnalysis_data
   };
 };
 
-const mapDispatchToProps = (dispatch) => {
+const mapDispatchToProps = dispatch => {
   return {
     storageBsaAnalysisAction: bindActionCreators(storageBsa, dispatch)
   };
