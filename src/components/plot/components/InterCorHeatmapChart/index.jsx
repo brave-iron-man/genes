@@ -1,4 +1,10 @@
-import React, { useState, useEffect, useRef, useMemo } from "react";
+import React, {
+  useState,
+  useEffect,
+  useRef,
+  useMemo,
+  useLayoutEffect,
+} from "react";
 import * as d3 from "d3";
 import style from "./index.module.less";
 
@@ -56,7 +62,7 @@ const ChartImg = (props) => {
     y_text_color,
     y_text_italic,
     legend_font,
-    legend_size
+    legend_size,
   } = chartParam;
 
   const { chartWidth, chartHeight } = chartSize;
@@ -80,7 +86,7 @@ const ChartImg = (props) => {
     top: 50,
     bottom: x_text_rotate == 0 ? 100 : 230,
     left: 120,
-    right: 100
+    right: 100,
   });
 
   // 当前格子数据
@@ -102,6 +108,10 @@ const ChartImg = (props) => {
   const minValue = d3.min(chart_data, (item) => +item.rvalue);
   // 最大值
   const maxValue = d3.max(chart_data, (item) => +item.rvalue);
+  // 最小绝对值
+  const minABS = d3.min(chart_data, (item) => Math.abs(+item.rvalue));
+  // 最大绝对值
+  const maxABS = d3.max(chart_data, (item) => Math.abs(+item.rvalue));
   // x轴比例尺
   xScale.current = d3.scaleBand().domain(xAxisData).range([0, innerWidth]);
   // y轴比例尺
@@ -226,13 +236,13 @@ const ChartImg = (props) => {
       if (xWidth / 2 > 1) {
         const ryScale = d3
           .scaleLinear()
-          .domain([minValue, maxValue])
+          .domain([minABS, maxABS])
           .range([1, yHeight / 4]);
 
         groupsPlots
           .append("ellipse")
           .attr("rx", xWidth / 2)
-          .attr("ry", (item) => ryScale(item.rvalue))
+          .attr("ry", (item) => ryScale(Math.abs(+item.rvalue)))
           .attr("cx", xWidth / 2)
           .attr("cy", yHeight / 2)
           .attr("fill", (item) => colorScale.current(item.rvalue))
@@ -292,12 +302,12 @@ const ChartImg = (props) => {
       if (circle_size > 4) {
         const rScale = d3
           .scaleLinear()
-          .domain([minValue, maxValue])
+          .domain([minABS, maxABS])
           .range([4, circle_size]);
 
         groupsPlots
           .append("circle")
-          .attr("r", (item) => rScale(item.rvalue))
+          .attr("r", (item) => rScale(Math.abs(+item.rvalue)))
           .attr("fill", (item) => colorScale.current(item.rvalue))
           .attr("cx", xWidth / 2)
           .attr("cy", yHeight / 2)
@@ -351,16 +361,16 @@ const ChartImg = (props) => {
       if (square_size > 16) {
         const dScale = d3
           .scaleLinear()
-          .domain([minValue, maxValue])
+          .domain([minABS, maxABS])
           .range([16, square_size]);
 
         groupsPlots
           .append("rect")
-          .attr("width", (item) => dScale(item.rvalue))
-          .attr("height", (item) => dScale(item.rvalue))
+          .attr("width", (item) => dScale(Math.abs(+item.rvalue)))
+          .attr("height", (item) => dScale(Math.abs(+item.rvalue)))
           .attr("fill", (item) => colorScale.current(item.rvalue))
-          .attr("x", (item) => (xWidth - dScale(item.rvalue)) / 2)
-          .attr("y", (item) => (yHeight - dScale(item.rvalue)) / 2)
+          .attr("x", (item) => (xWidth - dScale(Math.abs(+item.rvalue))) / 2)
+          .attr("y", (item) => (yHeight - dScale(Math.abs(+item.rvalue))) / 2)
           .on("mousemove", (item) => {
             setCurrentData(item);
             const offsetX =
@@ -680,6 +690,26 @@ const ChartImg = (props) => {
       .attr("font-family", y_title_font);
   };
 
+  useLayoutEffect(() => {
+    const ynode = d3.select(".yAxisGroup").node();
+    const rightNode = d3.select(".linearGroup").node();
+    if (ynode) {
+      const left = ynode.getBoundingClientRect().width;
+
+      if (left > 0) {
+        margin.left = left + 30;
+        setMargin({ ...margin });
+      }
+    }
+    if (rightNode) {
+      const right = rightNode.getBoundingClientRect().width;
+      if (right > 0) {
+        margin.right = right + 15;
+        setMargin({ ...margin });
+      }
+    }
+  }, [chartParam]);
+
   useEffect(() => {
     if (svgRef.current) {
       d3.select("#interCorHeatmap").select("svg").remove();
@@ -692,33 +722,14 @@ const ChartImg = (props) => {
     }
   }, [chartParam, width, height, margin]);
 
-  useEffect(() => {
-    setTimeout(() => {
-      const ynode = d3.select(".yAxisGroup").node();
-      const rightNode = d3.select(".linearGroup").node();
-      if (ynode) {
-        const left = ynode.getBoundingClientRect().width;
-
-        if (left > 0) {
-          margin.left = left + 30;
-          setMargin({ ...margin });
-        }
-      }
-      if (rightNode) {
-        const right = rightNode.getBoundingClientRect().width;
-        if (right > 0) {
-          margin.right = right + 15;
-          setMargin({ ...margin });
-        }
-      }
-    }, 500);
-  }, [chartParam]);
-
   return (
     <>
       {chart_data.length > 0 && (
         <>
-          <div className={style.tips} id="interCorHeatmapTips">
+          <div
+            className={style.tips}
+            id="interCorHeatmapTips"
+          >
             <p>pvalue：{currentData.pvalue}</p>
             <p>rvalue：{currentData.rvalue}</p>
           </div>
@@ -727,7 +738,7 @@ const ChartImg = (props) => {
             style={{
               width: chartWidth,
               height: chartHeight,
-              overflow: "auto"
+              overflow: "auto",
             }}
             ref={wrapRef}
           />
