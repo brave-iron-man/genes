@@ -1677,8 +1677,10 @@ export const snpIndexCalculation_data = [
       table_notes: [
         "Chr：SNP位点所在染色体上的编号；",
         "Pos：SNP位点所在染色体上的物理位置（bp）；",
-        "F2DP：F2样本在该SNP位点上的总测序深度；",
-        "F2index：F2样本在该位点与野生亲本不一样的等位基因频率；"
+        "F2DP：突变混池在该SNP位点上的总测序深度；",
+        "F2index：突变混池在该位点的等位基因频率；",
+        "F1DP：野生在该SNP位点上的总测序深度；",
+        "F1index：野生混池在该位点的等位基因频率。"
       ]
     }
   }
@@ -1692,8 +1694,12 @@ export const snpIndexDistribution_data = [
   {
     title: "图表注解",
     content: {
-      graphic_annotation:
-        "横坐标为各条染色体的名称及其长度，图中的纵坐标代表SNP-index值，点即为每一个SNP对应的SNP-index值，红线为一定窗口中SNP-index的均值，橙色线为99%置信线，绿色线为95%置信线。",
+      graphic_annotation: [
+        "横坐标为各条染色体的名称及其长度，纵坐标代表SNP-index值，点即为SNP-index，红线为窗口下SNP-index的均值，橙色线为99%置信线，绿色线为95%置信线。",
+        "A图是突变混池（对应表格中为F2列）的SNP-index值；",
+        "B图是野生混池（对应表格中为F1列）的SNP-index值；",
+        "Delta_SNP_index图是A图-B图的SNP-index差值。"
+      ],
       table_notes: "无"
     }
   }
@@ -1707,8 +1713,13 @@ export const regionalAnalysisOfTargetTraits_data = [
   {
     title: "图表注解",
     content: {
-      graphic_annotation:
-        "圈图从外到内依次为：Ⅰ：染色体； Ⅱ：delta_index分布（绿色：95%置信线，黄色：99%置信线）； Ⅲ：蓝色线为野生混池的SNP-index分布；Ⅳ：绿色线为突变混池的SNP-index分布。",
+      graphic_annotation: [
+        "圈图从外到内依次为：",
+        "Ⅰ：染色体编号；",
+        " Ⅱ：delta_SNP_index分布（绿色：95%置信线，黄色：99%置信线）；",
+        "Ⅲ：蓝色线为突变混池（对应表格中为F2列）的SNP-index分布；",
+        " Ⅳ：绿色线为野生混池（（对应表格中为F1列））的SNP-index分布。"
+      ],
       table_notes: [
         "Chr：染色体编号",
         "Start：起始碱基在染色体上的位置；",

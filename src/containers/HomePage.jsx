@@ -10,7 +10,7 @@ import $ from "jquery";
 import "../style/home";
 import {
   HomeBannerCarousel,
-  HomeConsult,
+  HomeConsult
 } from "../components/common/plotCommon/PlotComponent";
 
 function getOperatingSystem() {
@@ -44,16 +44,16 @@ class HomePage extends Component {
       bannerList: [],
       modulesList: [],
       analysis: {
-        productList: [],
+        productList: []
       },
       chart: {
         hotList: [],
-        latestList: [],
+        latestList: []
       },
       cloudClassroom: {},
       distributionArr: [],
       footerList: [],
-      copyrightTime: "",
+      copyrightTime: ""
     };
     this.isFirstLoading = true;
   }
@@ -80,7 +80,7 @@ class HomePage extends Component {
         let productIndex = $(e.currentTarget).index();
 
         this.setState({
-          productIndex,
+          productIndex
         });
       })
       .on("mouseleave", () => {
@@ -166,9 +166,14 @@ class HomePage extends Component {
       );
     } else if (value == "https://www.wjx.cn/vm/htbNO7z.aspx#") {
       window.open("https://www.wjx.cn/vm/htbNO7z.aspx#", "_blank");
+    } else if (value == "https://mp.weixin.qq.com/s/nX--tR_Ka_-bxbnFughbDQ") {
+      window.open(
+        "https://mp.weixin.qq.com/s/nX--tR_Ka_-bxbnFughbDQ",
+        "_blank"
+      );
     } else {
       history.push({
-        pathname: value,
+        pathname: value
       });
     }
   };
@@ -194,8 +199,8 @@ class HomePage extends Component {
           chart: {
             ...other,
             hotList,
-            latestList,
-          },
+            latestList
+          }
         },
         () => {
           this.analyseCarousel();
@@ -208,7 +213,7 @@ class HomePage extends Component {
   getStatistics = () => {
     handleFetchGet(`common/site_info`).then((res) => {
       this.setState({
-        distributionArr: res.data,
+        distributionArr: res.data
       });
     });
   };
@@ -222,7 +227,7 @@ class HomePage extends Component {
 
     this.setState({
       analysis,
-      productIndex: index,
+      productIndex: index
     });
   };
 
@@ -237,7 +242,7 @@ class HomePage extends Component {
         ++productIndex;
       }
       this.setState({
-        productIndex,
+        productIndex
       });
     }, 3000);
   };
@@ -273,7 +278,7 @@ class HomePage extends Component {
       ++scrollIndex;
       this.setState({
         scrollIndex,
-        preScrollTop: scrollTop,
+        preScrollTop: scrollTop
       });
     }
 
@@ -288,7 +293,7 @@ class HomePage extends Component {
     this.setState({
       analyseState,
       scrollState,
-      scrollTopDis: scrollTop,
+      scrollTopDis: scrollTop
     });
   };
 
@@ -308,7 +313,7 @@ class HomePage extends Component {
       footerList,
       bannerList,
       copyrightTime,
-      distributionArr,
+      distributionArr
     } = this.state;
 
     return (
@@ -330,19 +335,10 @@ class HomePage extends Component {
           <div className="h-modules-box">
             <ul className="h-modules">
               {modulesList.map((item) => (
-                <li
-                  className="h-modules-item2"
-                  key={item.title}
-                >
-                  <Link
-                    to={item.path}
-                    target="_blank"
-                  >
+                <li className="h-modules-item2" key={item.title}>
+                  <Link to={item.path} target="_blank">
                     <div>
-                      <img
-                        src={item.img}
-                        style={{ width: 63 }}
-                      />
+                      <img src={item.img} style={{ width: 63 }} />
                       <div>
                         <div className="title">{item.title}</div>
                         <div className="txt">{item.synopsis}</div>
@@ -403,10 +399,7 @@ class HomePage extends Component {
                         <Link
                           to={analysis.productList[productIndex].path || ""}
                         >
-                          <div
-                            key="btn"
-                            className="analyse-advantage-button"
-                          >
+                          <div key="btn" className="analyse-advantage-button">
                             {analysis.productList[productIndex].button}
                           </div>
                         </Link>
@@ -458,14 +451,8 @@ class HomePage extends Component {
               <div className="h-section-part2-plots-top">
                 <ul>
                   {chart.hotList.map((item, index) => (
-                    <li
-                      key={index}
-                      onClick={() => this.gochart(item.img)}
-                    >
-                      <img
-                        src={item.img}
-                        style={{ width: "100%" }}
-                      />
+                    <li key={index} onClick={() => this.gochart(item.img)}>
+                      <img src={item.img} style={{ width: "100%" }} />
                     </li>
                   ))}
                 </ul>
@@ -473,14 +460,8 @@ class HomePage extends Component {
               <div className="h-section-part2-plots-bottom">
                 <ul>
                   {chart.latestList.map((item, index) => (
-                    <li
-                      key={index}
-                      onClick={() => this.gochart(item.img)}
-                    >
-                      <img
-                        src={item.img}
-                        style={{ width: "100%" }}
-                      />
+                    <li key={index} onClick={() => this.gochart(item.img)}>
+                      <img src={item.img} style={{ width: "100%" }} />
                     </li>
                   ))}
                 </ul>
@@ -584,10 +565,7 @@ class HomePage extends Component {
                               : ""
                           }`}
                         >
-                          <a
-                            href={item.path}
-                            target="_blank"
-                          >
+                          <a href={item.path} target="_blank">
                             {item.title}
                           </a>
                         </li>
@@ -610,7 +588,7 @@ class HomePage extends Component {
                         src={require("../image/派森诺基因云公众号.jpg")}
                         style={{
                           width: 75,
-                          height: 75,
+                          height: 75
                         }}
                       />
                     </div>
@@ -622,7 +600,7 @@ class HomePage extends Component {
                         src={require("../image/psn_code.png")}
                         style={{
                           width: 75,
-                          height: 75,
+                          height: 75
                         }}
                       />
                     </div>
@@ -644,7 +622,7 @@ class HomePage extends Component {
                     width: 20,
                     marginLeft: 30,
                     marginRight: 5,
-                    verticalAlign: "sub",
+                    verticalAlign: "sub"
                   }}
                 />
                 网安备案号: 沪公网安备 31011802003940号
