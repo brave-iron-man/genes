@@ -25,6 +25,7 @@ import {
     ChartColorsComponent,
     DownloadMenuComponent,
     ThemeSetRotateComponent,
+    InputAddComponent,
 } from '../common/plotCommon/PlotComponent';
 import {
     valueArr,
@@ -35,11 +36,7 @@ import {
 } from '../common/analysisCommon/FormComponent';
 import { getUrlParam } from '../../utils/commonMethod';
 import { AdjustmentContainer } from '../common/plotCommon/AdjustmentContainer';
-import {
-    handleFetchGet,
-    handleFetchPostJson,
-    handleFetchPut,
-} from '../../request/request';
+import { handleFetchGet, handleFetchPostJson, handleFetchPut } from '../../request/request';
 import cloudApi from '../../fetch/newCloudPlot';
 import { history } from '../../App';
 const { Panel } = Collapse;
@@ -69,6 +66,13 @@ const xyTwoArr = ['PC1', 'PC2'];
 const numRe = /^(0?|[1-9][0-9]*)$/;
 const xyThreeArr = ['PC1', 'PC2', 'PC3'];
 const padding = { top: 60, right: 150, bottom: 60, left: 80 };
+const widthRe = /^((0|[1-9]+[0-9]*)(\.[0-9]*)?)?$/;
+
+// 失焦默认值
+const blurDefault = {
+    widthPercent: 100,
+    heightPercent: 100,
+};
 
 export default class VFDB extends Component {
     state = {
@@ -105,6 +109,8 @@ export default class VFDB extends Component {
         groupClass: '.subsymbol-pca0',
 
         // 图表参数
+        widthPercent: 100,
+        heightPercent: 100,
         chartColor: 'first_color',
         topValue: '',
         bottomValue: '0',
@@ -203,8 +209,16 @@ export default class VFDB extends Component {
                     ...JSON.parse(sessionStorage.getItem('intePCA')),
                 },
                 () => {
-                    this.drawPCA();
-                    this.chartUpdate();
+                    this.setState(
+                        {
+                            width: this.container.clientWidth,
+                            height: this.container.clientHeight - 20,
+                        },
+                        () => {
+                            this.drawPCA();
+                            this.chartUpdate();
+                        }
+                    );
                 }
             );
         } else {
@@ -253,14 +267,10 @@ export default class VFDB extends Component {
         data.forEach((item, index) => {
             Object.keys(data[index].line).forEach((key, i) => {
                 data[index].line[key].hull.forEach((val, j) => {
-                    arr[index].line[addLine[key]].hull.push(
-                        JSON.parse(JSON.stringify(val)).reverse()
-                    );
+                    arr[index].line[addLine[key]].hull.push(JSON.parse(JSON.stringify(val)).reverse());
                 });
                 data[index].line[key].ellipse.forEach((val, j) => {
-                    arr[index].line[addLine[key]].ellipse.push(
-                        JSON.parse(JSON.stringify(val)).reverse()
-                    );
+                    arr[index].line[addLine[key]].ellipse.push(JSON.parse(JSON.stringify(val)).reverse());
                 });
             });
         });
@@ -434,33 +444,17 @@ export default class VFDB extends Component {
 
     // 返回X、Y轴的区间
     processData = () => {
-        let {
-            width,
-            height,
-            iconArr,
-            axisType,
-            endIndex,
-            chartType,
-            startIndex,
-            checkedArr,
-            initialData,
-        } = this.state;
+        let { width, height, iconArr, axisType, endIndex, chartType, startIndex, checkedArr, initialData } = this.state;
         let arr = [];
         let selectIndex = iconArr.findIndex((item) => item.checked === true);
         initialData.forEach((item) => {
             if (chartType === 'two' && selectIndex === 1) {
                 arr.push(...item.line[axisType].hull);
             } else if (chartType === 'three' && selectIndex === 2) {
-                arr.push(
-                    ...item.line[axisType].ellipse,
-                    ...item.line[axisType].hull
-                );
+                arr.push(...item.line[axisType].ellipse, ...item.line[axisType].hull);
             }
             item.data.forEach((val, i) => {
-                arr.push([
-                    Number(val[startIndex + 1]),
-                    Number(val[endIndex + 1]),
-                ]);
+                arr.push([Number(val[startIndex + 1]), Number(val[endIndex + 1])]);
             });
         });
         let minX = d3.min(arr, function (d) {
@@ -476,14 +470,8 @@ export default class VFDB extends Component {
             return d[1];
         });
 
-        this.xDomain = [
-            minX - (maxX - minX) * 0.05,
-            maxX + (maxX - minX) * 0.05,
-        ];
-        this.yDomain = [
-            minY - (maxY - minY) * 0.05,
-            maxY + (maxY - minY) * 0.05,
-        ];
+        this.xDomain = [minX - (maxX - minX) * 0.05, maxX + (maxX - minX) * 0.05];
+        this.yDomain = [minY - (maxY - minY) * 0.05, maxY + (maxY - minY) * 0.05];
 
         // x轴取值范围
         this.xScale = d3
@@ -500,17 +488,11 @@ export default class VFDB extends Component {
         // x轴
         this.xAxis = d3
             .axisBottom(this.xScale)
-            .tickSizeOuter(
-                checkedArr[3].checked
-                    ? padding.top + padding.bottom - height
-                    : 0
-            );
+            .tickSizeOuter(checkedArr[3].checked ? padding.top + padding.bottom - height : 0);
         // y轴
         this.yAxis = d3
             .axisLeft(this.yScale)
-            .tickSizeOuter(
-                checkedArr[3].checked ? padding.left + padding.right - width : 0
-            );
+            .tickSizeOuter(checkedArr[3].checked ? padding.left + padding.right - width : 0);
     };
 
     // 椭圆点转换
@@ -526,43 +508,26 @@ export default class VFDB extends Component {
     // 还原symbol和字体的颜色
     legendChild = () => {
         const { chartColor, initialData } = this.state;
-        d3.selectAll('.legend-pca text')
-            .attr('click', 'false')
-            .attr('fill', '#666');
+        d3.selectAll('.legend-pca text').attr('click', 'false').attr('fill', '#666');
 
         initialData.forEach((item, index) => {
             d3.select(`.icon-pca${index}`)
                 .attr('click', 'false')
-                .attr(
-                    'fill',
-                    valueArr[chartColor][index % valueArr[chartColor].length]
-                );
+                .attr('fill', valueArr[chartColor][index % valueArr[chartColor].length]);
         });
     };
 
     // 画椭圆
     ellipseFn = () => {
         d3.selectAll('.polygon-pca').attr('visibility', 'hidden');
-        const {
-            opacity,
-            iconArr,
-            axisType,
-            chartType,
-            lineShape,
-            chartColor,
-            initialData,
-        } = this.state;
+        const { opacity, iconArr, axisType, chartType, lineShape, chartColor, initialData } = this.state;
         if (chartType !== 'three' || !iconArr[2].checked) return;
         this.legendChild();
         d3.selectAll('.subsymbol-pca').attr('visibility', 'visible');
         d3.select('.hull-pca').attr('visible', 'false');
         d3.selectAll('.hull-pca polygon').attr('visibility', 'hidden');
         // 椭圆
-        let eUpdate = d3
-            .select('.ellipse-pca')
-            .attr('visible', 'true')
-            .selectAll('.polygon-pca')
-            .data(initialData);
+        let eUpdate = d3.select('.ellipse-pca').attr('visible', 'true').selectAll('.polygon-pca').data(initialData);
         let eEnter = eUpdate.enter();
         let eExit = eUpdate.exit();
         eUpdate
@@ -625,26 +590,12 @@ export default class VFDB extends Component {
     // 连线
     lineFn = () => {
         d3.selectAll('.subline-pca').attr('visibility', 'hidden');
-        const {
-            lineAdd,
-            endIndex,
-            chartColor,
-            startIndex,
-            checkedArr,
-            groupIndex,
-            initialData,
-        } = this.state;
+        const { lineAdd, endIndex, chartColor, startIndex, checkedArr, groupIndex, initialData } = this.state;
         if (!lineAdd || !checkedArr[1].checked) return;
-        let lUpdate = d3
-            .select('.line-pca')
-            .attr('visible', 'true')
-            .selectAll('.line-g-pca')
-            .data(initialData);
+        let lUpdate = d3.select('.line-pca').attr('visible', 'true').selectAll('.line-g-pca').data(initialData);
         let lEnter = lUpdate.enter();
         let lExit = lUpdate.exit();
-        let lUpdateChild = lUpdate
-            .selectAll('.subline-pca')
-            .data((d, i) => this.lineData(d.data, d.center, d.group));
+        let lUpdateChild = lUpdate.selectAll('.subline-pca').data((d, i) => this.lineData(d.data, d.center, d.group));
         let lEnterChild = lUpdateChild.enter();
         let lExitChild = lUpdateChild.exit();
         lUpdateChild
@@ -656,9 +607,7 @@ export default class VFDB extends Component {
                 return `subline-pca${groupIndex[d.group]} subline-pca`;
             })
             .attr('stroke', (d, i) => {
-                return valueArr[chartColor][
-                    groupIndex[d.group] % valueArr[chartColor].length
-                ];
+                return valueArr[chartColor][groupIndex[d.group] % valueArr[chartColor].length];
             })
             .attr('x1', (d, i) => {
                 return this.xScale(d.center[startIndex]) + padding.left;
@@ -667,9 +616,7 @@ export default class VFDB extends Component {
                 return this.yScale(d.center[endIndex]) + padding.top;
             })
             .attr('x2', (d) => {
-                return (
-                    this.xScale(Number(d.data[startIndex + 1])) + padding.left
-                );
+                return this.xScale(Number(d.data[startIndex + 1])) + padding.left;
             })
             .attr('y2', (d) => {
                 return this.yScale(Number(d.data[endIndex + 1])) + padding.top;
@@ -687,9 +634,7 @@ export default class VFDB extends Component {
                 return this.yScale(d.center[endIndex]) + padding.top;
             })
             .attr('x2', (d) => {
-                return (
-                    this.xScale(Number(d.data[startIndex + 1])) + padding.left
-                );
+                return this.xScale(Number(d.data[startIndex + 1])) + padding.left;
             })
             .attr('y2', (d) => {
                 return this.yScale(Number(d.data[endIndex + 1])) + padding.top;
@@ -699,9 +644,7 @@ export default class VFDB extends Component {
                 return `subline-pca${groupIndex[d.group]} subline-pca`;
             })
             .attr('stroke', (d, i) => {
-                return valueArr[chartColor][
-                    groupIndex[d.group] % valueArr[chartColor].length
-                ];
+                return valueArr[chartColor][groupIndex[d.group] % valueArr[chartColor].length];
             })
             .attr('stroke-opacity', 0.3);
         lEnter
@@ -721,9 +664,7 @@ export default class VFDB extends Component {
                 return this.yScale(d.center[endIndex]) + padding.top;
             })
             .attr('x2', (d) => {
-                return (
-                    this.xScale(Number(d.data[startIndex + 1])) + padding.left
-                );
+                return this.xScale(Number(d.data[startIndex + 1])) + padding.left;
             })
             .attr('y2', (d) => {
                 return this.yScale(Number(d.data[endIndex + 1])) + padding.top;
@@ -733,9 +674,7 @@ export default class VFDB extends Component {
                 return `subline-pca${groupIndex[d.group]} subline-pca`;
             })
             .attr('stroke', (d, i) => {
-                return valueArr[chartColor][
-                    groupIndex[d.group] % valueArr[chartColor].length
-                ];
+                return valueArr[chartColor][groupIndex[d.group] % valueArr[chartColor].length];
             })
             .attr('stroke-opacity', 0.3);
         lExit.remove();
@@ -745,28 +684,13 @@ export default class VFDB extends Component {
     // 画外围连线
     hullFn = () => {
         d3.selectAll('.subhull-pca').attr('visibility', 'hidden');
-        let {
-            initialData,
-            chartColor,
-            chartType,
-            axisType,
-            lineShape,
-            iconArr,
-            opacity,
-        } = this.state;
+        let { initialData, chartColor, chartType, axisType, lineShape, iconArr, opacity } = this.state;
         if (chartType === 'one' || !iconArr[1].checked) return;
         this.legendChild();
         d3.selectAll('.subsymbol-pca').attr('visibility', 'visible');
-        d3.select('.ellipse-pca')
-            .attr('visible', 'false')
-            .selectAll('.polygon-pca')
-            .attr('visibility', 'hidden');
+        d3.select('.ellipse-pca').attr('visible', 'false').selectAll('.polygon-pca').attr('visibility', 'hidden');
 
-        let hUpdate = d3
-            .select('.hull-pca')
-            .attr('visible', 'true')
-            .selectAll('.subhull-pca')
-            .data(initialData);
+        let hUpdate = d3.select('.hull-pca').attr('visible', 'true').selectAll('.subhull-pca').data(initialData);
         let hEnter = hUpdate.enter();
         let hExit = hUpdate.exit();
         hUpdate
@@ -818,14 +742,8 @@ export default class VFDB extends Component {
     ellHullLine = () => {
         this.legendChild();
         d3.selectAll('.subsymbol-pca').attr('visibility', 'visible');
-        d3.select('.ellipse-pca')
-            .attr('visible', 'false')
-            .selectAll('.polygon-pca')
-            .attr('visibility', 'hidden');
-        d3.select('.hull-pca')
-            .attr('visible', 'false')
-            .selectAll('.subhull-pca')
-            .attr('visibility', 'hidden');
+        d3.select('.ellipse-pca').attr('visible', 'false').selectAll('.polygon-pca').attr('visibility', 'hidden');
+        d3.select('.hull-pca').attr('visible', 'false').selectAll('.subhull-pca').attr('visibility', 'hidden');
     };
 
     // 图例
@@ -864,9 +782,7 @@ export default class VFDB extends Component {
                 return valueArr[chartColor][i % valueArr[chartColor].length];
             });
 
-        let enterBox = enter
-            .append('g')
-            .attr('class', (d, i) => `legend-pca-g legend-pca-g${i}`);
+        let enterBox = enter.append('g').attr('class', (d, i) => `legend-pca-g legend-pca-g${i}`);
         enterBox
             .append('path')
             .attr(
@@ -903,9 +819,7 @@ export default class VFDB extends Component {
 
         let r =
             (!d3.select('.legend-pca-g path').empty() &&
-                Math.ceil(
-                    d3.select('.legend-pca-g path').node().getBBox().width / 2
-                )) ||
+                Math.ceil(d3.select('.legend-pca-g path').node().getBBox().width / 2)) ||
             0;
         d3.selectAll('.legend-pca-g text').attr('x', r + 5);
         var sNumber = 0;
@@ -919,9 +833,7 @@ export default class VFDB extends Component {
             });
         });
         lHeight = (lArr.length && lArr[0].height) || 0;
-        sNumber = Math.floor(
-            (this.state.height - padding.top - padding.bottom) / (lHeight + 2)
-        );
+        sNumber = Math.floor((this.state.height - padding.top - padding.bottom) / (lHeight + 2));
         lArr.forEach((item, index) => {
             if (!sArr[Math.floor(index / sNumber)]) {
                 sArr[Math.floor(index / sNumber)] = [];
@@ -933,19 +845,11 @@ export default class VFDB extends Component {
         });
         d3.selectAll('.legend-pca-g').attr(
             'transform',
-            (d, i) =>
-                `translate(${widthSum(sArr, Math.floor(i / sNumber))}, ${
-                    (i % sNumber) * (lHeight + 2)
-                })`
+            (d, i) => `translate(${widthSum(sArr, Math.floor(i / sNumber))}, ${(i % sNumber) * (lHeight + 2)})`
         );
         let svgWidth =
             d3.select('.legend-pca').node().getBBox().width > 120
-                ? (100 *
-                      (width -
-                          120 +
-                          d3.select('.legend-pca').node().getBBox().width)) /
-                      width +
-                  '%'
+                ? (100 * (width - 120 + d3.select('.legend-pca').node().getBBox().width)) / width + '%'
                 : '100%';
         d3.select('.svg-pca').attr('width', svgWidth);
     };
@@ -964,26 +868,12 @@ export default class VFDB extends Component {
 
     // symbol符号
     symbolFn = () => {
-        const {
-            initialData,
-            chartColor,
-            groupIndex,
-            startIndex,
-            symbolObj,
-            endIndex,
-            nameObj,
-            dotSize,
-        } = this.state;
-        let sUpdate = d3
-            .select('.symbol-pca')
-            .selectAll('.subsymbol-g-pca')
-            .data(initialData);
+        const { initialData, chartColor, groupIndex, startIndex, symbolObj, endIndex, nameObj, dotSize } = this.state;
+        let sUpdate = d3.select('.symbol-pca').selectAll('.subsymbol-g-pca').data(initialData);
 
         let sEnter = sUpdate.enter();
         let sExit = sUpdate.exit();
-        let sUpdateChild = sUpdate
-            .selectAll('.subsymbol-pca')
-            .data((d, i) => this.symbolData(d.data, d.group));
+        let sUpdateChild = sUpdate.selectAll('.subsymbol-pca').data((d, i) => this.symbolData(d.data, d.group));
         let sEnterChild = sUpdateChild.enter();
         let sExitChild = sUpdateChild.exit();
 
@@ -998,23 +888,18 @@ export default class VFDB extends Component {
                     .size(realR[dotSize])
             )
             .attr('fill', (d, i) => {
-                return valueArr[chartColor][
-                    groupIndex[d.group] % valueArr[chartColor].length
-                ];
+                return valueArr[chartColor][groupIndex[d.group] % valueArr[chartColor].length];
             })
             .transition()
             .duration(1000)
             .ease(d3.easeLinear)
             .attr('class', (d, i) => {
-                return `subsymbol-pca${groupIndex[d.group]} subsymbol-pca ${
-                    d.group
-                }`;
+                return `subsymbol-pca${groupIndex[d.group]} subsymbol-pca ${d.group}`;
             })
             .attr('transform', (d, i) => {
                 return (
                     'translate(' +
-                    (this.xScale(Number(d.data[startIndex + 1])) +
-                        padding.left) +
+                    (this.xScale(Number(d.data[startIndex + 1])) + padding.left) +
                     ', ' +
                     (this.yScale(Number(d.data[endIndex + 1])) + padding.top) +
                     ')'
@@ -1033,38 +918,29 @@ export default class VFDB extends Component {
                     .size(realR[dotSize])
             )
             .attr('color', (d, i) => {
-                return valueArr[chartColor][
-                    groupIndex[d.group] % valueArr[chartColor].length
-                ];
+                return valueArr[chartColor][groupIndex[d.group] % valueArr[chartColor].length];
             })
             .attr('group', (d) => d.data[0])
             .attr('fill', (d, i) => {
-                return valueArr[chartColor][
-                    groupIndex[d.group] % valueArr[chartColor].length
-                ];
+                return valueArr[chartColor][groupIndex[d.group] % valueArr[chartColor].length];
             })
             .transition()
             .duration(1000)
             .ease(d3.easeLinear)
             .attr('class', (d, i) => {
-                return `subsymbol-pca${groupIndex[d.group]} subsymbol-pca ${
-                    d.group
-                }`;
+                return `subsymbol-pca${groupIndex[d.group]} subsymbol-pca ${d.group}`;
             })
             .attr('transform', (d, i) => {
                 return (
                     'translate(' +
-                    (this.xScale(Number(d.data[startIndex + 1])) +
-                        padding.left) +
+                    (this.xScale(Number(d.data[startIndex + 1])) + padding.left) +
                     ', ' +
                     (this.yScale(Number(d.data[endIndex + 1])) + padding.top) +
                     ')'
                 );
             });
 
-        let sTextUpdate = sUpdate
-            .selectAll('.subsymbol-pca-txt')
-            .data((d, i) => this.symbolData(d.data, d.group));
+        let sTextUpdate = sUpdate.selectAll('.subsymbol-pca-txt').data((d, i) => this.symbolData(d.data, d.group));
 
         let sTextEnter = sTextUpdate.enter();
         let sTextEixt = sTextUpdate.exit();
@@ -1072,9 +948,7 @@ export default class VFDB extends Component {
         sTextUpdate
             .text((d) => d.data[0])
             .attr('visibility', (d, i) => {
-                return i < nameObj[d.group].len && nameObj[d.group].checked
-                    ? 'visible'
-                    : 'hidden';
+                return i < nameObj[d.group].len && nameObj[d.group].checked ? 'visible' : 'hidden';
             })
             .attr('class', (d, i) => {
                 return i < nameObj[d.group].len
@@ -1087,13 +961,9 @@ export default class VFDB extends Component {
             .attr('transform', (d, i) => {
                 return (
                     'translate(' +
-                    (this.xScale(Number(d.data[startIndex + 1])) +
-                        padding.left) +
+                    (this.xScale(Number(d.data[startIndex + 1])) + padding.left) +
                     ', ' +
-                    (this.yScale(Number(d.data[endIndex + 1])) +
-                        padding.top -
-                        Number(dotSize) -
-                        5) +
+                    (this.yScale(Number(d.data[endIndex + 1])) + padding.top - Number(dotSize) - 5) +
                     ')'
                 );
             });
@@ -1106,9 +976,7 @@ export default class VFDB extends Component {
             })
             .text((d) => d.data[0])
             .attr('visibility', (d, i) => {
-                return i < nameObj[d.group].len && nameObj[d.group].checked
-                    ? 'visible'
-                    : 'hidden';
+                return i < nameObj[d.group].len && nameObj[d.group].checked ? 'visible' : 'hidden';
             })
             .attr('font-size', 10)
             .attr('text-anchor', 'middle')
@@ -1119,13 +987,9 @@ export default class VFDB extends Component {
             .attr('transform', (d, i) => {
                 return (
                     'translate(' +
-                    (this.xScale(Number(d.data[startIndex + 1])) +
-                        padding.left) +
+                    (this.xScale(Number(d.data[startIndex + 1])) + padding.left) +
                     ', ' +
-                    (this.yScale(Number(d.data[endIndex + 1])) +
-                        padding.top -
-                        Number(dotSize) -
-                        5) +
+                    (this.yScale(Number(d.data[endIndex + 1])) + padding.top - Number(dotSize) - 5) +
                     ')'
                 );
             });
@@ -1148,29 +1012,22 @@ export default class VFDB extends Component {
                     .size(realR[dotSize])
             )
             .attr('color', (d, i) => {
-                return valueArr[chartColor][
-                    groupIndex[d.group] % valueArr[chartColor].length
-                ];
+                return valueArr[chartColor][groupIndex[d.group] % valueArr[chartColor].length];
             })
             .attr('group', (d) => d.data[0])
             .attr('fill', (d, i) => {
-                return valueArr[chartColor][
-                    groupIndex[d.group] % valueArr[chartColor].length
-                ];
+                return valueArr[chartColor][groupIndex[d.group] % valueArr[chartColor].length];
             })
             .transition()
             .duration(1000)
             .ease(d3.easeLinear)
             .attr('class', (d, i) => {
-                return `subsymbol-pca${groupIndex[d.group]} subsymbol-pca ${
-                    d.group
-                }`;
+                return `subsymbol-pca${groupIndex[d.group]} subsymbol-pca ${d.group}`;
             })
             .attr('transform', (d, i) => {
                 return (
                     'translate(' +
-                    (this.xScale(Number(d.data[startIndex + 1])) +
-                        padding.left) +
+                    (this.xScale(Number(d.data[startIndex + 1])) + padding.left) +
                     ', ' +
                     (this.yScale(Number(d.data[endIndex + 1])) + padding.top) +
                     ')'
@@ -1189,9 +1046,7 @@ export default class VFDB extends Component {
             })
             .text((d) => d.data[0])
             .attr('visibility', (d, i) => {
-                return i < nameObj[d.group].len && nameObj[d.group].checked
-                    ? 'visible'
-                    : 'hidden';
+                return i < nameObj[d.group].len && nameObj[d.group].checked ? 'visible' : 'hidden';
             })
             .attr('font-size', 10)
             .attr('text-anchor', 'middle')
@@ -1202,13 +1057,9 @@ export default class VFDB extends Component {
             .attr('transform', (d, i) => {
                 return (
                     'translate(' +
-                    (this.xScale(Number(d.data[startIndex + 1])) +
-                        padding.left) +
+                    (this.xScale(Number(d.data[startIndex + 1])) + padding.left) +
                     ', ' +
-                    (this.yScale(Number(d.data[endIndex + 1])) +
-                        padding.top -
-                        Number(dotSize) -
-                        5) +
+                    (this.yScale(Number(d.data[endIndex + 1])) + padding.top - Number(dotSize) - 5) +
                     ')'
                 );
             });
@@ -1237,55 +1088,25 @@ export default class VFDB extends Component {
 
     visibilityFn = (i, bool, d) => {
         const { chartColor, checkedArr, nameObj } = this.state;
-        let ellipse =
-            d3.select('.ellipse-pca').attr('visible') === 'true' ? true : false;
-        let hull =
-            d3.select('.hull-pca').attr('visible') === 'true' ? true : false;
-        let line =
-            d3.select('.line-pca').attr('visible') === 'true' ? true : false;
+        let ellipse = d3.select('.ellipse-pca').attr('visible') === 'true' ? true : false;
+        let hull = d3.select('.hull-pca').attr('visible') === 'true' ? true : false;
+        let line = d3.select('.line-pca').attr('visible') === 'true' ? true : false;
         d3.selectAll(`.text-pca${i}`)
             .attr('fill', `${bool ? '#ccc' : '#666'}`)
             .attr('click', bool);
         d3.selectAll(`.icon-pca${i}`)
-            .attr(
-                'fill',
-                `${
-                    bool
-                        ? '#ccc'
-                        : valueArr[chartColor][i % valueArr[chartColor].length]
-                }`
-            )
+            .attr('fill', `${bool ? '#ccc' : valueArr[chartColor][i % valueArr[chartColor].length]}`)
             .attr('click', bool);
-        d3.selectAll(`.polygon-pca${i}`).attr(
-            'visibility',
-            `${ellipse ? (bool ? 'hidden' : 'visible') : 'hidden'}`
-        );
-        d3.selectAll(`.subhull-pca${i}`).attr(
-            'visibility',
-            `${hull ? (bool ? 'hidden' : 'visible') : 'hidden'}`
-        );
+        d3.selectAll(`.polygon-pca${i}`).attr('visibility', `${ellipse ? (bool ? 'hidden' : 'visible') : 'hidden'}`);
+        d3.selectAll(`.subhull-pca${i}`).attr('visibility', `${hull ? (bool ? 'hidden' : 'visible') : 'hidden'}`);
 
         d3.selectAll(`.subline-pca${i}`).attr(
             'visibility',
-            `${
-                line
-                    ? bool
-                        ? 'hidden'
-                        : checkedArr[1].checked
-                        ? 'visible'
-                        : 'hidden'
-                    : 'hidden'
-            }`
+            `${line ? (bool ? 'hidden' : checkedArr[1].checked ? 'visible' : 'hidden') : 'hidden'}`
         );
-        d3.selectAll(`.subsymbol-pca${i}`).attr(
-            'visibility',
-            `${bool ? 'hidden' : 'visible'}`
-        );
+        d3.selectAll(`.subsymbol-pca${i}`).attr('visibility', `${bool ? 'hidden' : 'visible'}`);
 
-        d3.selectAll(`.subsymbol-pca-txt-${d.group}`).attr(
-            'visibility',
-            bool ? 'hidden' : 'visible'
-        );
+        d3.selectAll(`.subsymbol-pca-txt-${d.group}`).attr('visibility', bool ? 'hidden' : 'visible');
         nameObj[d.group].checked = !bool;
         this.setState({
             nameObj,
@@ -1327,15 +1148,9 @@ export default class VFDB extends Component {
     lineOuter = () => {
         const { checkedArr } = this.state;
         // X轴的最外线
-        let lineXAxis = d3
-            .select('.svg-pca')
-            .append('g')
-            .attr('class', 'line-xAxis-pca');
+        let lineXAxis = d3.select('.svg-pca').append('g').attr('class', 'line-xAxis-pca');
         // Y轴的最外线
-        let lineYAxis = d3
-            .select('.svg-pca')
-            .append('g')
-            .attr('class', 'line-yAxis-pca');
+        let lineYAxis = d3.select('.svg-pca').append('g').attr('class', 'line-yAxis-pca');
         lineXAxis
             .append('line')
             .attr('x1', this.xScale(this.xDomain[0]) + padding.left)
@@ -1344,14 +1159,7 @@ export default class VFDB extends Component {
             .attr('y2', this.yScale(this.yDomain[1]) + padding.top)
             .attr('stroke', 'rgba(0, 0, 0, 0.2)')
             .attr('stroke-width', 1)
-            .attr(
-                'visibility',
-                `${
-                    checkedArr[0].checked || checkedArr[2].checked
-                        ? 'hidden'
-                        : 'hidden'
-                }`
-            );
+            .attr('visibility', `${checkedArr[0].checked || checkedArr[2].checked ? 'hidden' : 'hidden'}`);
 
         lineYAxis
             .append('line')
@@ -1361,28 +1169,15 @@ export default class VFDB extends Component {
             .attr('y2', this.yScale(this.yDomain[1]) + padding.top)
             .attr('stroke', 'rgba(0, 0, 0, 0.2)')
             .attr('stroke-width', 1)
-            .attr(
-                'visibility',
-                `${
-                    checkedArr[0].checked || checkedArr[2].checked
-                        ? 'hidden'
-                        : 'hidden'
-                }`
-            );
+            .attr('visibility', `${checkedArr[0].checked || checkedArr[2].checked ? 'hidden' : 'hidden'}`);
     };
 
     // X轴、Y轴零点线
     lineCenter = () => {
         // X轴的零点
-        let lineXAxisCenter = d3
-            .select('.svg-pca')
-            .append('g')
-            .attr('class', 'line-xcenter-pca');
+        let lineXAxisCenter = d3.select('.svg-pca').append('g').attr('class', 'line-xcenter-pca');
         // Y轴的零点
-        let lineYAxisCenter = d3
-            .select('.svg-pca')
-            .append('g')
-            .attr('class', 'line-ycenter-pca');
+        let lineYAxisCenter = d3.select('.svg-pca').append('g').attr('class', 'line-ycenter-pca');
         lineXAxisCenter
             .append('line')
             .attr('x1', this.xScale(this.xDomain[0]) + padding.left)
@@ -1428,24 +1223,12 @@ export default class VFDB extends Component {
 
     // 主题标题
     themeTitle = () => {
-        const {
-            width,
-            main_title,
-            main_title_color,
-            main_title_size,
-            main_title_font,
-        } = this.state;
-        let themeTitle = d3
-            .select('.svg-pca')
-            .append('g')
-            .attr('class', 't-title-pca');
+        const { width, main_title, main_title_color, main_title_size, main_title_font } = this.state;
+        let themeTitle = d3.select('.svg-pca').append('g').attr('class', 't-title-pca');
         themeTitle
             .append('text')
             .text(`${main_title}`)
-            .attr(
-                'x',
-                (width - padding.left - padding.right) / 2 + padding.left
-            )
+            .attr('x', (width - padding.left - padding.right) / 2 + padding.left)
             .attr('y', 40)
             .attr('text-anchor', 'middle')
             .attr('fill', `${main_title_color}`)
@@ -1455,27 +1238,12 @@ export default class VFDB extends Component {
 
     // X轴标题
     xAxisTitle = () => {
-        const {
-            width,
-            height,
-            varArr,
-            x_title,
-            startIndex,
-            x_title_size,
-            x_title_font,
-            x_title_color,
-        } = this.state;
-        let xAxisTitle = d3
-            .select('.svg-pca')
-            .append('g')
-            .attr('class', 'x-title-pca');
+        const { width, height, varArr, x_title, startIndex, x_title_size, x_title_font, x_title_color } = this.state;
+        let xAxisTitle = d3.select('.svg-pca').append('g').attr('class', 'x-title-pca');
         xAxisTitle
             .append('text')
             .text(`${x_title} [${varArr[startIndex]}%]`)
-            .attr(
-                'x',
-                (width - padding.left - padding.right) / 2 + padding.left
-            )
+            .attr('x', (width - padding.left - padding.right) / 2 + padding.left)
             .attr('y', `${height - 10}`)
             .attr('text-anchor', 'middle')
             .attr('fill', `${x_title_color}`)
@@ -1485,19 +1253,8 @@ export default class VFDB extends Component {
 
     // Y轴标题
     yAxisTitle = () => {
-        const {
-            varArr,
-            height,
-            y_title,
-            endIndex,
-            y_title_size,
-            y_title_font,
-            y_title_color,
-        } = this.state;
-        let yAxisTitle = d3
-            .select('.svg-pca')
-            .append('g')
-            .attr('class', 'y-title-pca');
+        const { varArr, height, y_title, endIndex, y_title_size, y_title_font, y_title_color } = this.state;
+        let yAxisTitle = d3.select('.svg-pca').append('g').attr('class', 'y-title-pca');
         yAxisTitle
             .append('text')
             .text(`${y_title} [${varArr[endIndex]}%]`)
@@ -1528,9 +1285,7 @@ export default class VFDB extends Component {
                 );
                 d3.select('.svgtooltip')
                     .html(
-                        `<div>X轴：${d.data[startIndex + 1]}</div><div>Y轴：${
-                            d.data[endIndex + 1]
-                        }</div><div>
+                        `<div>X轴：${d.data[startIndex + 1]}</div><div>Y轴：${d.data[endIndex + 1]}</div><div>
              group: ${d.group}</div><div>sample: ${d.data[0]}</div>`
                     )
                     .style('left', `${d3.event.pageX + 15}px`)
@@ -1554,43 +1309,29 @@ export default class VFDB extends Component {
 
         d3.selectAll('.legend-pca .icon-pca')
             .on('mouseover', function (d, i) {
-                d3.select(`.text-pca${i}`)
-                    .attr('fill', '#000')
-                    .style('font-weight', 'bold');
+                d3.select(`.text-pca${i}`).attr('fill', '#000').style('font-weight', 'bold');
                 _this.opacityChagne(i);
             })
             .on('mouseout', function (d, i) {
-                d3.select(`.text-pca${i}`)
-                    .attr('fill', '#666')
-                    .style('font-weight', 'normal');
+                d3.select(`.text-pca${i}`).attr('fill', '#666').style('font-weight', 'normal');
                 _this.opacityFn();
             });
         d3.selectAll('.legend-pca .text-pca')
             .on('mouseover', function (d, i) {
-                d3.select(this)
-                    .attr('fill', '#000')
-                    .style('font-weight', 'bold');
+                d3.select(this).attr('fill', '#000').style('font-weight', 'bold');
                 _this.opacityChagne(i);
             })
             .on('mouseout', function (d, i) {
-                d3.select(this)
-                    .attr('fill', '#666')
-                    .style('font-weight', 'normal');
+                d3.select(this).attr('fill', '#666').style('font-weight', 'normal');
                 _this.opacityFn();
             });
 
         d3.selectAll('.legend-pca text').on('click', function (d, i) {
-            var bool =
-                d3.selectAll(`.text-pca${i}`).attr('click') === 'false'
-                    ? true
-                    : false;
+            var bool = d3.selectAll(`.text-pca${i}`).attr('click') === 'false' ? true : false;
             _this.visibilityFn(i, bool, d);
         });
         d3.selectAll('.legend-pca .icon-pca').on('click', function (d, i) {
-            var bool =
-                d3.selectAll(`.text-pca${i}`).attr('click') === 'false'
-                    ? true
-                    : false;
+            var bool = d3.selectAll(`.text-pca${i}`).attr('click') === 'false' ? true : false;
             _this.visibilityFn(i, bool, d);
         });
     };
@@ -1629,30 +1370,17 @@ export default class VFDB extends Component {
         this.processData();
         // 画X轴
         d3.select('.xAxis-pca')
-            .attr(
-                'transform',
-                'translate(' +
-                    padding.left +
-                    ', ' +
-                    (height - padding.top) +
-                    ')'
-            )
+            .attr('transform', 'translate(' + padding.left + ', ' + (height - padding.top) + ')')
             .call(this.xAxis);
         // 画Y轴
         d3.select('.yAxis-pca')
             .attr('class', 'yAxis-pca')
-            .attr(
-                'transform',
-                'translate(' + padding.left + ', ' + padding.top + ')'
-            )
+            .attr('transform', 'translate(' + padding.left + ', ' + padding.top + ')')
             .call(this.yAxis);
         // 主题
         d3.select('.t-title-pca text')
             .text(`${main_title}`)
-            .attr(
-                'x',
-                (width - padding.left - padding.right) / 2 + padding.left
-            )
+            .attr('x', (width - padding.left - padding.right) / 2 + padding.left)
             .attr('y', 40)
             .attr('text-anchor', 'middle')
             .attr('fill', `${main_title_color}`)
@@ -1661,15 +1389,8 @@ export default class VFDB extends Component {
 
         // X、Y title
         d3.select('.x-title-pca text')
-            .text(
-                `${xyThreeArr.indexOf(x_title) !== -1 ? selectX : x_title} [${
-                    varArr[startIndex]
-                }%]`
-            )
-            .attr(
-                'x',
-                (width - padding.left - padding.right) / 2 + padding.left
-            )
+            .text(`${xyThreeArr.indexOf(x_title) !== -1 ? selectX : x_title} [${varArr[startIndex]}%]`)
+            .attr('x', (width - padding.left - padding.right) / 2 + padding.left)
             .attr('y', `${height - 10}`)
             .attr('text-anchor', 'middle')
             .attr('fill', `${x_title_color}`)
@@ -1677,11 +1398,7 @@ export default class VFDB extends Component {
             .attr('font-family', `${x_title_font}`);
 
         d3.select('.y-title-pca text')
-            .text(
-                `${xyThreeArr.indexOf(y_title) !== -1 ? selectY : y_title} [${
-                    varArr[endIndex]
-                }%]`
-            )
+            .text(`${xyThreeArr.indexOf(y_title) !== -1 ? selectY : y_title} [${varArr[endIndex]}%]`)
             .attr('x', -height / 2)
             .attr('y', '20')
             .attr('dominant-baseline', 'middle')
@@ -1732,23 +1449,13 @@ export default class VFDB extends Component {
         // 画X轴
         svg.append('g')
             .attr('class', 'xAxis-pca')
-            .attr(
-                'transform',
-                'translate(' +
-                    padding.left +
-                    ', ' +
-                    (height - padding.top) +
-                    ')'
-            )
+            .attr('transform', 'translate(' + padding.left + ', ' + (height - padding.top) + ')')
             .call(this.xAxis);
 
         // 画Y轴
         svg.append('g')
             .attr('class', 'yAxis-pca')
-            .attr(
-                'transform',
-                'translate(' + padding.left + ', ' + padding.top + ')'
-            )
+            .attr('transform', 'translate(' + padding.left + ', ' + padding.top + ')')
             .call(this.yAxis);
 
         this.gridXY();
@@ -1756,33 +1463,20 @@ export default class VFDB extends Component {
         this.lineCenter();
 
         // 椭圆
-        let ellipse = svg
-            .append('g')
-            .attr('class', 'ellipse-pca')
-            .attr('visible', 'false');
+        let ellipse = svg.append('g').attr('class', 'ellipse-pca').attr('visible', 'false');
         // .attr("fill-opacity", 0);
 
         // 外围连线
-        let hull = svg
-            .append('g')
-            .attr('class', 'hull-pca')
-            .attr('visible', 'false');
+        let hull = svg.append('g').attr('class', 'hull-pca').attr('visible', 'false');
 
         // 线段
-        let line = svg
-            .append('g')
-            .attr('class', 'line-pca')
-            .attr('visible', 'false');
+        let line = svg.append('g').attr('class', 'line-pca').attr('visible', 'false');
 
         // 画圈
         let symbol = svg.append('g').attr('class', 'symbol-pca');
 
         // 提示信息
-        let tooltip = d3
-            .select('body')
-            .append('div')
-            .attr('class', 'svgtooltip')
-            .style('visibility', 'hidden');
+        let tooltip = d3.select('body').append('div').attr('class', 'svgtooltip').style('visibility', 'hidden');
 
         // 图例
         let legend = svg.append('g').attr('class', 'legend-pca');
@@ -1805,16 +1499,25 @@ export default class VFDB extends Component {
         });
     };
 
+    // 图表设置事件-需要判断
+    chartSetChange = (value, key) => {
+        if (!widthRe.test(value)) return;
+        const state = this.state;
+        state[key] = value;
+        this.setState(state, this.resizeFn);
+    };
+
+    // 输入框失焦
+    blurChange = (value, key) => {
+        if (value) return;
+        const state = this.state;
+        state[key] = blurDefault[key];
+        this.setState(state, this.resizeFn);
+    };
+
     selectChange = (value, type, panel, subType) => {
-        const {
-            symbolObj,
-            groupClass,
-            symbolClass,
-            initialData,
-            legendClass,
-            selectLeftArr,
-            selectLeftValue,
-        } = this.state;
+        const { symbolObj, groupClass, symbolClass, initialData, legendClass, selectLeftArr, selectLeftValue } =
+            this.state;
         let obj = {};
         let tTitle = d3.select('.t-title-pca text');
         let xTitle = d3.select('.x-title-pca text');
@@ -1825,24 +1528,12 @@ export default class VFDB extends Component {
             obj[type] = value;
             initialData.forEach((item, index) => {
                 d3.selectAll(`.polygon-pca${index}`)
-                    .attr(
-                        'fill',
-                        `${valueArr[value][index % valueArr[value].length]}`
-                    )
-                    .attr(
-                        'stroke',
-                        `${valueArr[value][index % valueArr[value].length]}`
-                    );
+                    .attr('fill', `${valueArr[value][index % valueArr[value].length]}`)
+                    .attr('stroke', `${valueArr[value][index % valueArr[value].length]}`);
 
                 d3.selectAll(`.subhull-pca${index}`)
-                    .attr(
-                        'fill',
-                        `${valueArr[value][index % valueArr[value].length]}`
-                    )
-                    .attr(
-                        'stroke',
-                        `${valueArr[value][index % valueArr[value].length]}`
-                    );
+                    .attr('fill', `${valueArr[value][index % valueArr[value].length]}`)
+                    .attr('stroke', `${valueArr[value][index % valueArr[value].length]}`);
 
                 d3.selectAll(`.subline-pca${index}`).attr(
                     'stroke',
@@ -1850,24 +1541,13 @@ export default class VFDB extends Component {
                 );
 
                 d3.selectAll(`.subsymbol-pca${index}`)
-                    .attr(
-                        'fill',
-                        `${valueArr[value][index % valueArr[value].length]}`
-                    )
-                    .attr(
-                        'color',
-                        `${valueArr[value][index % valueArr[value].length]}`
-                    );
+                    .attr('fill', `${valueArr[value][index % valueArr[value].length]}`)
+                    .attr('color', `${valueArr[value][index % valueArr[value].length]}`);
 
-                d3.selectAll(`.icon-pca${index}`).attr(
-                    'fill',
-                    `${valueArr[value][index % valueArr[value].length]}`
-                );
+                d3.selectAll(`.icon-pca${index}`).attr('fill', `${valueArr[value][index % valueArr[value].length]}`);
             });
         } else if (type === 'selectLeftValue') {
-            let index = selectLeftArr.findIndex(
-                (item, index) => item.value === value
-            );
+            let index = selectLeftArr.findIndex((item, index) => item.value === value);
             obj = {
                 groupClass: value,
                 symbolClass: legendClass[value],
@@ -1875,19 +1555,11 @@ export default class VFDB extends Component {
                 selectRightValue: selectLeftArr[index].type,
             };
         } else if (type === 'selectRightValue') {
-            d3.selectAll(groupClass).attr(
-                'd',
-                d3.symbol().type(symbolIcon[value])
-            );
-            d3.selectAll(symbolClass).attr(
-                'd',
-                d3.symbol().type(symbolIcon[value])
-            );
+            d3.selectAll(groupClass).attr('d', d3.symbol().type(symbolIcon[value]));
+            d3.selectAll(symbolClass).attr('d', d3.symbol().type(symbolIcon[value]));
             symbolObj[selectLeftValue] = value;
             // symbolObj[selectLeftValue] = symbolIcon[value];
-            let index = selectLeftArr.findIndex(
-                (item, index) => item.name === selectLeftValue
-            );
+            let index = selectLeftArr.findIndex((item, index) => item.name === selectLeftValue);
             selectLeftArr[index].type = value;
             obj = {
                 symbolObj,
@@ -1990,35 +1662,20 @@ export default class VFDB extends Component {
         let { checkedArr, initialData } = this.state;
         checkedArr[index].checked = checked;
         if (!index) {
-            d3.selectAll('.x-grid-pca').attr(
-                'visibility',
-                checked ? 'visible' : 'hidden'
-            );
-            d3.selectAll('.y-grid-pca').attr(
-                'visibility',
-                checked ? 'visible' : 'hidden'
-            );
+            d3.selectAll('.x-grid-pca').attr('visibility', checked ? 'visible' : 'hidden');
+            d3.selectAll('.y-grid-pca').attr('visibility', checked ? 'visible' : 'hidden');
         } else if (index === 1) {
             if (checked) {
                 this.lineFn();
             } else {
-                d3.select('.line-pca')
-                    .attr('visible', 'false')
-                    .selectAll('.subline-pca')
-                    .attr('visibility', 'hidden');
+                d3.select('.line-pca').attr('visible', 'false').selectAll('.subline-pca').attr('visibility', 'hidden');
             }
         } else if (index === 2) {
             if (this.yDomain[0] <= 0 && this.yDomain[1] >= 0) {
-                d3.select('.line-xcenter-pca line').attr(
-                    'visibility',
-                    checked ? 'visible' : 'hidden'
-                );
+                d3.select('.line-xcenter-pca line').attr('visibility', checked ? 'visible' : 'hidden');
             }
             if (this.xDomain[0] <= 0 && this.xDomain[1] >= 0) {
-                d3.select('.line-ycenter-pca line').attr(
-                    'visibility',
-                    checked ? 'visible' : 'hidden'
-                );
+                d3.select('.line-ycenter-pca line').attr('visibility', checked ? 'visible' : 'hidden');
             }
         }
 
@@ -2036,8 +1693,7 @@ export default class VFDB extends Component {
     };
 
     checkedAllChange = (e) => {
-        let { groupcheckedArr, initialData, immutableData, groupIndex } =
-            this.state;
+        let { groupcheckedArr, initialData, immutableData, groupIndex } = this.state;
         groupIndex = {};
         if (e.target.checked) {
             initialData = JSON.parse(JSON.stringify(immutableData));
@@ -2087,9 +1743,7 @@ export default class VFDB extends Component {
         groupIndex = {};
         legendClass = {};
         groupcheckedArr[index].checked = e.target.checked;
-        let arr = groupcheckedArr.filter(
-            (item, index) => item.checked === true
-        );
+        let arr = groupcheckedArr.filter((item, index) => item.checked === true);
         arr.forEach((item, i) => {
             groupIndex[item.name] = i;
         });
@@ -2121,9 +1775,7 @@ export default class VFDB extends Component {
                 selectLeftArr,
                 legendClass,
                 checkedAll: arr.length === groupcheckedArr.length,
-                indeterminate: !(
-                    arr.length === groupcheckedArr.length || !arr.length
-                ),
+                indeterminate: !(arr.length === groupcheckedArr.length || !arr.length),
             },
             () => {
                 if (!arr.length) {
@@ -2179,11 +1831,7 @@ export default class VFDB extends Component {
     // 图表类型
     selectChart = (index) => {
         const { iconArr, chartType } = this.state;
-        if (
-            (chartType === 'one' && index !== 0) ||
-            (chartType === 'two' && index === 2)
-        )
-            return;
+        if ((chartType === 'one' && index !== 0) || (chartType === 'two' && index === 2)) return;
         iconArr.forEach((item, i) => {
             iconArr[i].checked = false;
         });
@@ -2206,13 +1854,9 @@ export default class VFDB extends Component {
         if (type === 'main_title') {
             d3.select('.t-title-pca text').text(value);
         } else if (type === 'x_title') {
-            d3.select('.x-title-pca text').text(
-                `${value} [${varArr[startIndex]}%]`
-            );
+            d3.select('.x-title-pca text').text(`${value} [${varArr[startIndex]}%]`);
         } else if (type === 'y_title') {
-            d3.select('.y-title-pca text').text(
-                `${value} [${varArr[endIndex]}%]`
-            );
+            d3.select('.y-title-pca text').text(`${value} [${varArr[endIndex]}%]`);
         } else if (type === 'opacity') {
             d3.selectAll('.hull-pca polygon').attr('fill-opacity', value);
             d3.selectAll('.ellipse-pca polygon').attr('fill-opacity', value);
@@ -2231,39 +1875,19 @@ export default class VFDB extends Component {
     collapseChange = (key) => {
         if (key.includes('themeSet')) {
             this.setState({}, () => {
-                this.bindColpickMethods(
-                    '#theme-set-title-color',
-                    'themeSet',
-                    'main_title_color'
-                );
+                this.bindColpickMethods('#theme-set-title-color', 'themeSet', 'main_title_color');
             });
         }
         if (key.includes('xAxisSet')) {
             this.setState({}, () => {
-                this.bindColpickMethods(
-                    '#xAxis-set-title-color',
-                    'xAxisSet',
-                    'x_title_color'
-                );
-                this.bindColpickMethods(
-                    '#xAxis-set-text-color',
-                    'xAxisSet',
-                    'x_text_color'
-                );
+                this.bindColpickMethods('#xAxis-set-title-color', 'xAxisSet', 'x_title_color');
+                this.bindColpickMethods('#xAxis-set-text-color', 'xAxisSet', 'x_text_color');
             });
         }
         if (key.includes('yAxisSet')) {
             this.setState({}, () => {
-                this.bindColpickMethods(
-                    '#yAxis-set-title-color',
-                    'yAxisSet',
-                    'y_title_color'
-                );
-                this.bindColpickMethods(
-                    '#yAxis-set-text-color',
-                    'yAxisSet',
-                    'y_text_color'
-                );
+                this.bindColpickMethods('#yAxis-set-title-color', 'yAxisSet', 'y_title_color');
+                this.bindColpickMethods('#yAxis-set-text-color', 'yAxisSet', 'y_text_color');
             });
         }
     };
@@ -2324,15 +1948,7 @@ export default class VFDB extends Component {
         const { initialData } = this.state;
         if (!initialData.length) return;
         let svg = document.querySelector('#svg-pca');
-        downloadImg(
-            svg,
-            '交互PCA分析',
-            type,
-            svg.clientWidth,
-            svg.clientHeight,
-            handleFetchPostJson,
-            message
-        );
+        downloadImg(svg, '交互PCA分析', type, svg.clientWidth, svg.clientHeight, handleFetchPostJson, message);
     };
 
     // 提交分析
@@ -2363,10 +1979,7 @@ export default class VFDB extends Component {
                             ...this.plotData(data.plot_data),
                         },
                         () => {
-                            if (
-                                !data.plot_data.list ||
-                                !data.plot_data.list.length
-                            ) {
+                            if (!data.plot_data.list || !data.plot_data.list.length) {
                                 message.error('暂无数据！');
                                 return;
                             } else if (d3.select('.svg-pca').empty()) {
@@ -2386,10 +1999,7 @@ export default class VFDB extends Component {
                     },
                     () => {
                         if (data.code === 2000) {
-                            sessionStorage.setItem(
-                                'intePCA',
-                                JSON.stringify(this.state)
-                            );
+                            sessionStorage.setItem('intePCA', JSON.stringify(this.state));
                         }
                     }
                 );
@@ -2413,10 +2023,7 @@ export default class VFDB extends Component {
             .then(({ data }) => {
                 if (data.code === 2000) {
                     history.replace(location.pathname);
-                    sessionStorage.setItem(
-                        'intePCA',
-                        JSON.stringify(this.state)
-                    );
+                    sessionStorage.setItem('intePCA', JSON.stringify(this.state));
                 }
             })
             .catch((err) => {
@@ -2449,6 +2056,8 @@ export default class VFDB extends Component {
             plot_file_path,
             plot_file_path2,
 
+            widthPercent,
+            heightPercent,
             xyAxis,
             topArr,
             iconArr,
@@ -2495,10 +2104,7 @@ export default class VFDB extends Component {
         return (
             <div className="plot">
                 <div className="plot-content">
-                    <div
-                        className="plot-content-item1"
-                        style={{ position: 'relative' }}
-                    >
+                    <div className="plot-content-item1" style={{ position: 'relative' }}>
                         {/* 绘图标题 */}
                         <CloudTitleComponent helpBool={true} />
                         {/* 表格数据 */}
@@ -2512,16 +2118,22 @@ export default class VFDB extends Component {
                                 downloadButton={this.downloadButton}
                             />
                             <div
-                                id="pc-img-box-svg"
-                                className="pc-img-box-svg"
                                 style={{
-                                    position: 'absolute',
-                                    top: 40,
-                                    width: '100%',
-                                    minHeight: 480,
-                                    height: 'calc(100% - 40px)',
+                                    position: 'relative',
+                                    minHeight: 400,
+                                    height: 'calc(100% - 39px)',
+                                    top: 35,
+                                    overflow: 'auto',
                                 }}
-                            ></div>
+                            >
+                                <div
+                                    id="pc-img-box-svg"
+                                    style={{
+                                        width: `${widthPercent || 0}%`,
+                                        height: `${heightPercent || 0}%`,
+                                    }}
+                                ></div>
+                            </div>
                         </div>
                     </div>
                     <div className="plot-content-item2">
@@ -2550,35 +2162,41 @@ export default class VFDB extends Component {
                             <Collapse
                                 onChange={this.collapseChange}
                                 className="chart-adjust-collapse-style"
-                                expandIcon={({ isActive }) => (
-                                    <Icon
-                                        type="caret-right"
-                                        rotate={isActive ? 90 : 0}
-                                    />
-                                )}
+                                expandIcon={({ isActive }) => <Icon type="caret-right" rotate={isActive ? 90 : 0} />}
                             >
                                 <Panel
                                     key="globalSet"
-                                    header={
-                                        <TooltipComponent
-                                            content="全局设置"
-                                            status={submitState}
-                                        />
-                                    }
-                                    disabled={
-                                        storageFn('token') && submitState
-                                            ? false
-                                            : true
-                                    }
+                                    header={<TooltipComponent content="全局设置" status={submitState} />}
+                                    disabled={storageFn('token') && submitState ? false : true}
                                 >
+                                    <InputAddComponent
+                                        addonAfter="%"
+                                        labelName="图表宽度"
+                                        inputValue={widthPercent}
+                                        inputStyle={{ width: 245 }}
+                                        labelNameStyle={{ marginLeft: 31, marginRight: 2 }}
+                                        inputAddonStyle={{
+                                            marginBottom: 30,
+                                        }}
+                                        onBlur={(e) => this.blurChange(e.target.value, 'widthPercent')}
+                                        onChange={(e) => this.chartSetChange(e.target.value, 'widthPercent')}
+                                    />
+                                    <InputAddComponent
+                                        addonAfter="%"
+                                        labelName="图表高度"
+                                        inputValue={heightPercent}
+                                        inputStyle={{ width: 245 }}
+                                        labelNameStyle={{ marginLeft: 31, marginRight: 2 }}
+                                        inputAddonStyle={{
+                                            marginTop: 30,
+                                            marginBottom: 30,
+                                        }}
+                                        onBlur={(e) => this.blurChange(e.target.value, 'heightPercent')}
+                                        onChange={(e) => this.chartSetChange(e.target.value, 'heightPercent')}
+                                    />
                                     <ChartColorsComponent
                                         selectValue={chartColor}
-                                        selectChange={(value) =>
-                                            this.selectChange(
-                                                value,
-                                                'chartColor'
-                                            )
-                                        }
+                                        selectChange={(value) => this.selectChange(value, 'chartColor')}
                                     />
                                     <MultiCheckboxComponent
                                         labelName="图表样式"
@@ -2595,9 +2213,7 @@ export default class VFDB extends Component {
                                             marginRight: 5,
                                             marginBottom: 15,
                                         }}
-                                        checkboxChartChange={
-                                            this.checkboxChartChange
-                                        }
+                                        checkboxChartChange={this.checkboxChartChange}
                                     />
 
                                     <CheckedGroup
@@ -2621,30 +2237,14 @@ export default class VFDB extends Component {
                                             marginBottom: 20,
                                         }}
                                     >
-                                        <span style={{ marginRight: 13 }}>
-                                            显示名称
-                                        </span>
-                                        <Select
-                                            value={topValue}
-                                            onChange={this.topChange}
-                                            style={{ width: 242 }}
-                                        >
+                                        <span style={{ marginRight: 13 }}>显示名称</span>
+                                        <Select value={topValue} onChange={this.topChange} style={{ width: 242 }}>
                                             {topArr.map((item, index) => (
                                                 <Select.Option
-                                                    value={
-                                                        typeof item === 'object'
-                                                            ? item.value
-                                                            : item
-                                                    }
-                                                    key={
-                                                        typeof item === 'object'
-                                                            ? item.value
-                                                            : item
-                                                    }
+                                                    value={typeof item === 'object' ? item.value : item}
+                                                    key={typeof item === 'object' ? item.value : item}
                                                 >
-                                                    {typeof item === 'object'
-                                                        ? item.name
-                                                        : item}
+                                                    {typeof item === 'object' ? item.name : item}
                                                 </Select.Option>
                                             ))}
                                         </Select>
@@ -2672,10 +2272,7 @@ export default class VFDB extends Component {
                     groupNameContainer={{ marginBottom: 30, paddingLeft: 30 }}
                   /> */}
 
-                                    <ChartTypeComponent
-                                        iconArr={iconArr}
-                                        selectChart={this.selectChart}
-                                    />
+                                    <ChartTypeComponent iconArr={iconArr} selectChart={this.selectChart} />
 
                                     <MultiSelectComponent
                                         {...{
@@ -2684,16 +2281,8 @@ export default class VFDB extends Component {
                                             selectLeftArr: selectLeftArr,
                                             selectLeftValue: selectLeftValue,
                                             selectRightValue: selectRightValue,
-                                            selectLeftChange: (value) =>
-                                                this.selectChange(
-                                                    value,
-                                                    'selectLeftValue'
-                                                ),
-                                            selectRightChange: (value) =>
-                                                this.selectChange(
-                                                    value,
-                                                    'selectRightValue'
-                                                ),
+                                            selectLeftChange: (value) => this.selectChange(value, 'selectLeftValue'),
+                                            selectRightChange: (value) => this.selectChange(value, 'selectRightValue'),
                                             selectContainer: {
                                                 paddingLeft: 30,
                                                 margin: '15px 0',
@@ -2719,22 +2308,12 @@ export default class VFDB extends Component {
                                             marginTop: 25,
                                         }}
                                         labelNameStyle={{ marginRight: 13 }}
-                                        selectChange={(value) =>
-                                            this.selectOtherChange(
-                                                value,
-                                                'dotSize'
-                                            )
-                                        }
+                                        selectChange={(value) => this.selectOtherChange(value, 'dotSize')}
                                     />
 
                                     <LineStyleComponent
                                         value={lineShape}
-                                        selectChange={(value) =>
-                                            this.selectOtherChange(
-                                                value,
-                                                'lineShape'
-                                            )
-                                        }
+                                        selectChange={(value) => this.selectOtherChange(value, 'lineShape')}
                                     />
 
                                     <Transparency
@@ -2754,70 +2333,35 @@ export default class VFDB extends Component {
                                                 marginTop: 25,
                                                 paddingLeft: 30,
                                             },
-                                            onChange: (value) =>
-                                                this.inputChange(
-                                                    value,
-                                                    'opacity'
-                                                ),
+                                            onChange: (value) => this.inputChange(value, 'opacity'),
                                         }}
                                     />
                                 </Panel>
                                 <Panel
                                     key="paramsSet"
-                                    header={
-                                        <TooltipComponent
-                                            status={submitState}
-                                        />
-                                    }
-                                    disabled={
-                                        storageFn('token') && submitState
-                                            ? false
-                                            : true
-                                    }
+                                    header={<TooltipComponent status={submitState} />}
+                                    disabled={storageFn('token') && submitState ? false : true}
                                 >
                                     <SelectComponent
                                         value={selectX}
                                         labelName="X轴"
                                         labelNameStyle={{ marginRight: 46 }}
-                                        selectArr={
-                                            xyAxis ? xyThreeArr : xyTwoArr
-                                        }
-                                        selectChange={(value) =>
-                                            this.selectOtherChange(
-                                                value,
-                                                'selectX'
-                                            )
-                                        }
+                                        selectArr={xyAxis ? xyThreeArr : xyTwoArr}
+                                        selectChange={(value) => this.selectOtherChange(value, 'selectX')}
                                     />
                                     <SelectComponent
                                         value={selectY}
                                         labelName="Y轴"
-                                        selectArr={
-                                            xyAxis ? xyThreeArr : xyTwoArr
-                                        }
+                                        selectArr={xyAxis ? xyThreeArr : xyTwoArr}
                                         selectBox={{ marginTop: 25 }}
                                         labelNameStyle={{ marginRight: 46 }}
-                                        selectChange={(value) =>
-                                            this.selectOtherChange(
-                                                value,
-                                                'selectY'
-                                            )
-                                        }
+                                        selectChange={(value) => this.selectOtherChange(value, 'selectY')}
                                     />
                                 </Panel>
                                 <Panel
                                     key="themeSet"
-                                    header={
-                                        <TooltipComponent
-                                            content="主标题设置"
-                                            status={submitState}
-                                        />
-                                    }
-                                    disabled={
-                                        storageFn('token') && submitState
-                                            ? false
-                                            : true
-                                    }
+                                    header={<TooltipComponent content="主标题设置" status={submitState} />}
+                                    disabled={storageFn('token') && submitState ? false : true}
                                 >
                                     <ThemeSetComponent
                                         inputValue={main_title}
@@ -2825,34 +2369,14 @@ export default class VFDB extends Component {
                                         sizeValue={main_title_size}
                                         familyValue={main_title_font}
                                         colorClass="theme-set-title-color"
-                                        inputChange={(e) =>
-                                            this.inputChange(
-                                                e.target.value,
-                                                'main_title'
-                                            )
-                                        }
-                                        selectChange={(value, type) =>
-                                            this.selectChange(
-                                                value,
-                                                type,
-                                                'theme'
-                                            )
-                                        }
+                                        inputChange={(e) => this.inputChange(e.target.value, 'main_title')}
+                                        selectChange={(value, type) => this.selectChange(value, type, 'theme')}
                                     />
                                 </Panel>
                                 <Panel
                                     key="xAxisSet"
-                                    header={
-                                        <TooltipComponent
-                                            content="X轴设置"
-                                            status={submitState}
-                                        />
-                                    }
-                                    disabled={
-                                        storageFn('token') && submitState
-                                            ? false
-                                            : true
-                                    }
+                                    header={<TooltipComponent content="X轴设置" status={submitState} />}
+                                    disabled={storageFn('token') && submitState ? false : true}
                                 >
                                     <ThemeSetComponent
                                         inputValue={x_title}
@@ -2860,20 +2384,8 @@ export default class VFDB extends Component {
                                         sizeValue={x_title_size}
                                         familyValue={x_title_font}
                                         colorClass="xAxis-set-title-color"
-                                        inputChange={(e) =>
-                                            this.inputChange(
-                                                e.target.value,
-                                                'x_title'
-                                            )
-                                        }
-                                        selectChange={(value, type) =>
-                                            this.selectChange(
-                                                value,
-                                                type,
-                                                'xAxis',
-                                                'title'
-                                            )
-                                        }
+                                        inputChange={(e) => this.inputChange(e.target.value, 'x_title')}
+                                        selectChange={(value, type) => this.selectChange(value, type, 'xAxis', 'title')}
                                     />
                                     <ThemeSetRotateComponent
                                         rotateHide={true}
@@ -2881,14 +2393,7 @@ export default class VFDB extends Component {
                                         sizeValue={x_text_size}
                                         familyValue={x_text_font}
                                         colorClass="xAxis-set-text-color"
-                                        selectChange={(value, type) =>
-                                            this.selectChange(
-                                                value,
-                                                type,
-                                                'xAxis',
-                                                'text'
-                                            )
-                                        }
+                                        selectChange={(value, type) => this.selectChange(value, type, 'xAxis', 'text')}
                                         themeBox={{
                                             marginTop: 50,
                                         }}
@@ -2896,17 +2401,8 @@ export default class VFDB extends Component {
                                 </Panel>
                                 <Panel
                                     key="yAxisSet"
-                                    header={
-                                        <TooltipComponent
-                                            content="Y轴设置"
-                                            status={submitState}
-                                        />
-                                    }
-                                    disabled={
-                                        storageFn('token') && submitState
-                                            ? false
-                                            : true
-                                    }
+                                    header={<TooltipComponent content="Y轴设置" status={submitState} />}
+                                    disabled={storageFn('token') && submitState ? false : true}
                                 >
                                     <ThemeSetComponent
                                         inputValue={y_title}
@@ -2914,20 +2410,8 @@ export default class VFDB extends Component {
                                         sizeValue={y_title_size}
                                         familyValue={y_title_font}
                                         colorClass="yAxis-set-title-color"
-                                        inputChange={(e) =>
-                                            this.inputChange(
-                                                e.target.value,
-                                                'y_title'
-                                            )
-                                        }
-                                        selectChange={(value, type) =>
-                                            this.selectChange(
-                                                value,
-                                                type,
-                                                'yAxis',
-                                                'title'
-                                            )
-                                        }
+                                        inputChange={(e) => this.inputChange(e.target.value, 'y_title')}
+                                        selectChange={(value, type) => this.selectChange(value, type, 'yAxis', 'title')}
                                     />
                                     <ThemeSetRotateComponent
                                         rotateHide={true}
@@ -2935,14 +2419,7 @@ export default class VFDB extends Component {
                                         sizeValue={y_text_size}
                                         familyValue={y_text_font}
                                         colorClass="yAxis-set-text-color"
-                                        selectChange={(value, type) =>
-                                            this.selectChange(
-                                                value,
-                                                type,
-                                                'yAxis',
-                                                'text'
-                                            )
-                                        }
+                                        selectChange={(value, type) => this.selectChange(value, type, 'yAxis', 'text')}
                                         themeBox={{
                                             marginTop: 50,
                                         }}

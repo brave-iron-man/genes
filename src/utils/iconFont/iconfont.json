@@ -6,6 +6,405 @@
   "description": "",
   "glyphs": [
     {
+      "icon_id": "43459808",
+      "name": "white_pai",
+      "font_class": "white_pai1",
+      "unicode": "ea88",
+      "unicode_decimal": 60040
+    },
+    {
+      "icon_id": "43413667",
+      "name": "new_paiseek",
+      "font_class": "new_paiseek",
+      "unicode": "ea87",
+      "unicode_decimal": 60039
+    },
+    {
+      "icon_id": "43404222",
+      "name": "gene_scoring",
+      "font_class": "gene_scoring",
+      "unicode": "ea82",
+      "unicode_decimal": 60034
+    },
+    {
+      "icon_id": "43404221",
+      "name": "cell_reports",
+      "font_class": "cell_reports",
+      "unicode": "ea83",
+      "unicode_decimal": 60035
+    },
+    {
+      "icon_id": "43404220",
+      "name": "cell_annotation",
+      "font_class": "cell_annotation",
+      "unicode": "ea84",
+      "unicode_decimal": 60036
+    },
+    {
+      "icon_id": "43404218",
+      "name": "analysis_module",
+      "font_class": "analysis_module",
+      "unicode": "ea85",
+      "unicode_decimal": 60037
+    },
+    {
+      "icon_id": "43404217",
+      "name": "cell_assemblies",
+      "font_class": "cell_assemblies",
+      "unicode": "ea86",
+      "unicode_decimal": 60038
+    },
+    {
+      "icon_id": "43404226",
+      "name": "gene_visual",
+      "font_class": "gene_visual",
+      "unicode": "ea7d",
+      "unicode_decimal": 60029
+    },
+    {
+      "icon_id": "43404225",
+      "name": "m3",
+      "font_class": "m3",
+      "unicode": "ea7e",
+      "unicode_decimal": 60030
+    },
+    {
+      "icon_id": "43404224",
+      "name": "cell_set",
+      "font_class": "cell_set",
+      "unicode": "ea7f",
+      "unicode_decimal": 60031
+    },
+    {
+      "icon_id": "43404223",
+      "name": "qc",
+      "font_class": "qc1",
+      "unicode": "ea80",
+      "unicode_decimal": 60032
+    },
+    {
+      "icon_id": "43404219",
+      "name": "differentiate",
+      "font_class": "differentiate",
+      "unicode": "ea81",
+      "unicode_decimal": 60033
+    },
+    {
+      "icon_id": "43404228",
+      "name": "gsea",
+      "font_class": "gsea1",
+      "unicode": "ea7b",
+      "unicode_decimal": 60027
+    },
+    {
+      "icon_id": "43404227",
+      "name": "m2",
+      "font_class": "m2",
+      "unicode": "ea7c",
+      "unicode_decimal": 60028
+    },
+    {
+      "icon_id": "43403972",
+      "name": "model",
+      "font_class": "model",
+      "unicode": "ea7a",
+      "unicode_decimal": 60026
+    },
+    {
+      "icon_id": "43403974",
+      "name": "think",
+      "font_class": "think",
+      "unicode": "ea78",
+      "unicode_decimal": 60024
+    },
+    {
+      "icon_id": "43403973",
+      "name": "complete",
+      "font_class": "complete",
+      "unicode": "ea79",
+      "unicode_decimal": 60025
+    },
+    {
+      "icon_id": "42914407",
+      "name": "m_example",
+      "font_class": "m_example",
+      "unicode": "ea77",
+      "unicode_decimal": 60023
+    },
+    {
+      "icon_id": "42899576",
+      "name": "recall",
+      "font_class": "recall",
+      "unicode": "ea76",
+      "unicode_decimal": 60022
+    },
+    {
+      "icon_id": "42899333",
+      "name": "clock",
+      "font_class": "clock",
+      "unicode": "ea75",
+      "unicode_decimal": 60021
+    },
+    {
+      "icon_id": "42838635",
+      "name": "revocation",
+      "font_class": "revocation",
+      "unicode": "ea74",
+      "unicode_decimal": 60020
+    },
+    {
+      "icon_id": "42697800",
+      "name": "share",
+      "font_class": "share",
+      "unicode": "ea73",
+      "unicode_decimal": 60019
+    },
+    {
+      "icon_id": "42602692",
+      "name": "g_stamp",
+      "font_class": "g_stamp",
+      "unicode": "ea71",
+      "unicode_decimal": 60017
+    },
+    {
+      "icon_id": "42602691",
+      "name": "stamp",
+      "font_class": "stamp1",
+      "unicode": "ea72",
+      "unicode_decimal": 60018
+    },
+    {
+      "icon_id": "42511173",
+      "name": "entrance",
+      "font_class": "entrance",
+      "unicode": "ea70",
+      "unicode_decimal": 60016
+    },
+    {
+      "icon_id": "42401791",
+      "name": "guide",
+      "font_class": "guide",
+      "unicode": "ea6b",
+      "unicode_decimal": 60011
+    },
+    {
+      "icon_id": "42401792",
+      "name": "document",
+      "font_class": "document",
+      "unicode": "ea6c",
+      "unicode_decimal": 60012
+    },
+    {
+      "icon_id": "42401789",
+      "name": "tv",
+      "font_class": "tv1",
+      "unicode": "ea6d",
+      "unicode_decimal": 60013
+    },
+    {
+      "icon_id": "42401788",
+      "name": "method",
+      "font_class": "method1",
+      "unicode": "ea6e",
+      "unicode_decimal": 60014
+    },
+    {
+      "icon_id": "42401790",
+      "name": "video",
+      "font_class": "video3",
+      "unicode": "ea6f",
+      "unicode_decimal": 60015
+    },
+    {
+      "icon_id": "42379397",
+      "name": "g_tree_map",
+      "font_class": "g_tree_map",
+      "unicode": "ea6a",
+      "unicode_decimal": 60010
+    },
+    {
+      "icon_id": "42379399",
+      "name": "loop_graph",
+      "font_class": "loop_graph",
+      "unicode": "ea67",
+      "unicode_decimal": 60007
+    },
+    {
+      "icon_id": "42379398",
+      "name": "g_loop_graph",
+      "font_class": "g_loop_graph",
+      "unicode": "ea68",
+      "unicode_decimal": 60008
+    },
+    {
+      "icon_id": "42379396",
+      "name": "tree_map",
+      "font_class": "tree_map",
+      "unicode": "ea69",
+      "unicode_decimal": 60009
+    },
+    {
+      "icon_id": "42244956",
+      "name": "divisor",
+      "font_class": "divisor",
+      "unicode": "ea5c",
+      "unicode_decimal": 59996
+    },
+    {
+      "icon_id": "42244957",
+      "name": "DS",
+      "font_class": "DS",
+      "unicode": "ea5d",
+      "unicode_decimal": 59997
+    },
+    {
+      "icon_id": "42244958",
+      "name": "difference",
+      "font_class": "difference2",
+      "unicode": "ea5e",
+      "unicode_decimal": 59998
+    },
+    {
+      "icon_id": "42244959",
+      "name": "feature",
+      "font_class": "feature",
+      "unicode": "ea5f",
+      "unicode_decimal": 59999
+    },
+    {
+      "icon_id": "42244960",
+      "name": "forecast",
+      "font_class": "forecast",
+      "unicode": "ea60",
+      "unicode_decimal": 60000
+    },
+    {
+      "icon_id": "42244961",
+      "name": "mesh",
+      "font_class": "mesh",
+      "unicode": "ea61",
+      "unicode_decimal": 60001
+    },
+    {
+      "icon_id": "42244962",
+      "name": "species_com",
+      "font_class": "species_com",
+      "unicode": "ea62",
+      "unicode_decimal": 60002
+    },
+    {
+      "icon_id": "42244963",
+      "name": "sequence",
+      "font_class": "sequence",
+      "unicode": "ea63",
+      "unicode_decimal": 60003
+    },
+    {
+      "icon_id": "42244964",
+      "name": "portrait",
+      "font_class": "portrait",
+      "unicode": "ea64",
+      "unicode_decimal": 60004
+    },
+    {
+      "icon_id": "42244965",
+      "name": "α",
+      "font_class": "a-",
+      "unicode": "ea65",
+      "unicode_decimal": 60005
+    },
+    {
+      "icon_id": "42244966",
+      "name": "β",
+      "font_class": "a-1",
+      "unicode": "ea66",
+      "unicode_decimal": 60006
+    },
+    {
+      "icon_id": "42244417",
+      "name": "g_Block_density",
+      "font_class": "g_Block_density",
+      "unicode": "ea56",
+      "unicode_decimal": 59990
+    },
+    {
+      "icon_id": "42244418",
+      "name": "Block_density",
+      "font_class": "Block_density",
+      "unicode": "ea57",
+      "unicode_decimal": 59991
+    },
+    {
+      "icon_id": "42244419",
+      "name": "g_Scatter_deposit",
+      "font_class": "g_Scatter_deposit",
+      "unicode": "ea58",
+      "unicode_decimal": 59992
+    },
+    {
+      "icon_id": "42244420",
+      "name": "Scatter_group",
+      "font_class": "Scatter_group",
+      "unicode": "ea59",
+      "unicode_decimal": 59993
+    },
+    {
+      "icon_id": "42244421",
+      "name": "Scatter_deposit",
+      "font_class": "Scatter_deposit",
+      "unicode": "ea5a",
+      "unicode_decimal": 59994
+    },
+    {
+      "icon_id": "42244422",
+      "name": "g_Scatter_group",
+      "font_class": "g_Scatter_group",
+      "unicode": "ea5b",
+      "unicode_decimal": 59995
+    },
+    {
+      "icon_id": "42244416",
+      "name": "Scatter_box",
+      "font_class": "Scatter_box",
+      "unicode": "ea50",
+      "unicode_decimal": 59984
+    },
+    {
+      "icon_id": "42244415",
+      "name": "Scatter_columnar",
+      "font_class": "Scatter_columnar",
+      "unicode": "ea51",
+      "unicode_decimal": 59985
+    },
+    {
+      "icon_id": "42244414",
+      "name": "g_Scatter_columnar",
+      "font_class": "g_Scatter_columnar",
+      "unicode": "ea52",
+      "unicode_decimal": 59986
+    },
+    {
+      "icon_id": "42244413",
+      "name": "g_Scatter_density",
+      "font_class": "g_Scatter_density",
+      "unicode": "ea53",
+      "unicode_decimal": 59987
+    },
+    {
+      "icon_id": "42244412",
+      "name": "Scatter_density",
+      "font_class": "Scatter_density",
+      "unicode": "ea54",
+      "unicode_decimal": 59988
+    },
+    {
+      "icon_id": "42244411",
+      "name": "g_Scatter_box",
+      "font_class": "g_Scatter_box",
+      "unicode": "ea55",
+      "unicode_decimal": 59989
+    },
+    {
       "icon_id": "42163183",
       "name": "all_videos",
       "font_class": "all_videos",

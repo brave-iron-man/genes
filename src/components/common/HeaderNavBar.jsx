@@ -155,22 +155,22 @@ const HeaderNavBar = memo((props) => {
               location.pathname === "/register" ||
               location.pathname === "/retrievepassword") && (
               <IconFontSymbol
-                icon="icon-blue_pai"
+                icon="icon-new_paiseek"
                 style={{
-                  fontSize: 50,
+                  width: "100px",
+                  height: "60px",
                   marginRight: 20,
-                  marginTop: 3,
                   cursor: "pointer",
                 }}
               />
             )}
             {location.pathname === "/chart/ChartOverview" && (
               <IconFontSymbol
-                icon="icon-white_pai"
+                icon="icon-white_pai1"
                 style={{
-                  fontSize: 50,
+                  width: "100px",
+                  height: "60px",
                   marginRight: 20,
-                  marginTop: 3,
                   cursor: "pointer",
                 }}
               />
