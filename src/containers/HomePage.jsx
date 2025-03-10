@@ -90,92 +90,39 @@ class HomePage extends Component {
 
   // banner跳转
   goModule = (value) => {
-    if (
-      value == "http://www.personalbio.cn/AboutUs_NewsCenterDetail.aspx?id=955"
-    ) {
-      window.open(
-        "http://www.personalbio.cn/AboutUs_NewsCenterDetail.aspx?id=955",
-        "_blank"
-      );
-    } else if (
-      value == "http://www.personalbio.cn/AboutUs_NewsCenterDetail.aspx?id=956"
-    ) {
-      window.open(
-        "http://www.personalbio.cn/AboutUs_NewsCenterDetail.aspx?id=956",
-        "_blank"
-      );
-    } else if (
-      value == "http://www.personalbio.cn/AboutUs_NewsCenterDetail.aspx?id=968"
-    ) {
-      window.open(
-        "http://www.personalbio.cn/AboutUs_NewsCenterDetail.aspx?id=968",
-        "_blank"
-      );
-    } else if (value == "https://www.genescloud.cn/openai") {
-      window.open("https://www.genescloud.cn/openai", "_blank");
-    } else if (
-      value == "http://www.personalbio.cn/AboutUs_NewsCenterDetail.aspx?id=996"
-    ) {
-      window.open(
-        "http://www.personalbio.cn/AboutUs_NewsCenterDetail.aspx?id=996",
-        "_blank"
-      );
-    } else if (
-      value == "http://www.personalbio.cn/AboutUs_NewsCenterDetail.aspx?id=991"
-    ) {
-      window.open(
-        "http://www.personalbio.cn/AboutUs_NewsCenterDetail.aspx?id=991",
-        "_blank"
-      );
-    } else if (
-      value == "http://www.personalbio.cn/AboutUs_NewsCenterDetail.aspx?id=995"
-    ) {
-      window.open(
-        "http://www.personalbio.cn/AboutUs_NewsCenterDetail.aspx?id=995",
-        "_blank"
-      );
-    } else if (value == "https://www.genescloud.cn/analysis/overView") {
-      window.open("https://www.genescloud.cn/analysis/overView", "_blank");
-    } else if (
-      value ==
-      "http://www.personalbio.cn/Market_TrainingCourseDetail.aspx?id=31"
-    ) {
-      window.open(
-        "http://www.personalbio.cn/Market_TrainingCourseDetail.aspx?id=31",
-        "_blank"
-      );
-    } else if (value == "https://mp.weixin.qq.com/s/nX--tR_Ka_-bxbnFughbDQ") {
-      window.open(
-        "https://mp.weixin.qq.com/s/nX--tR_Ka_-bxbnFughbDQ",
-        "_blank"
-      );
-    } else if (value == "PSN_Data_Browser") {
-      if (getOperatingSystem() == "Windows") {
-        window.open(
-          "https://genescloud.oss-cn-shanghai.aliyuncs.com/web/disk/%E6%B4%BE%E6%A3%AE%E8%AF%BA%E4%BA%91%E7%9B%98Setup.exe"
-        );
-      } else if (getOperatingSystem() == "macOS") {
-        window.open(
-          "https://genescloud.oss-cn-shanghai.aliyuncs.com/web/disk/%E6%B4%BE%E6%A3%AE%E8%AF%BA%E4%BA%91%E7%9B%98Setup.dmg"
-        );
-      }
-    } else if (value == "https://mp.weixin.qq.com/s/yjbAzZVgK3QrkDYzcw4E7Q") {
-      window.open(
-        "https://mp.weixin.qq.com/s/yjbAzZVgK3QrkDYzcw4E7Q",
-        "_blank"
-      );
-    } else if (value == "https://www.wjx.cn/vm/htbNO7z.aspx#") {
-      window.open("https://www.wjx.cn/vm/htbNO7z.aspx#", "_blank");
-    } else if (value == "https://mp.weixin.qq.com/s/nX--tR_Ka_-bxbnFughbDQ") {
-      window.open(
-        "https://mp.weixin.qq.com/s/nX--tR_Ka_-bxbnFughbDQ",
-        "_blank"
-      );
-    } else {
-      history.push({
-        pathname: value
-      });
+    const directOpenUrls = new Set([
+      "http://www.personalbio.cn/AboutUs_NewsCenterDetail.aspx?id=955",
+      "http://www.personalbio.cn/AboutUs_NewsCenterDetail.aspx?id=956",
+      "http://www.personalbio.cn/AboutUs_NewsCenterDetail.aspx?id=968",
+      "https://www.genescloud.cn/openai",
+      "http://www.personalbio.cn/AboutUs_NewsCenterDetail.aspx?id=996",
+      "http://www.personalbio.cn/AboutUs_NewsCenterDetail.aspx?id=991",
+      "http://www.personalbio.cn/AboutUs_NewsCenterDetail.aspx?id=995",
+      "https://www.genescloud.cn/analysis/overView",
+      "http://www.personalbio.cn/Market_TrainingCourseDetail.aspx?id=31",
+      "https://mp.weixin.qq.com/s/nX--tR_Ka_-bxbnFughbDQ",
+      "https://mp.weixin.qq.com/s/yjbAzZVgK3QrkDYzcw4E7Q",
+      "https://www.wjx.cn/vm/htbNO7z.aspx#"
+    ]);
+
+    if (directOpenUrls.has(value)) {
+      window.open(value, "_blank");
+      return;
     }
+
+    if (value === "PSN_Data_Browser") {
+      const os = getOperatingSystem();
+      const downloads = {
+        Windows:
+          "https://genescloud.oss-cn-shanghai.aliyuncs.com/web/disk/%E6%B4%BE%E6%A3%AE%E8%AF%BA%E4%BA%91%E7%9B%98Setup.exe",
+        macOS:
+          "https://genescloud.oss-cn-shanghai.aliyuncs.com/web/disk/%E6%B4%BE%E6%A3%AE%E8%AF%BA%E4%BA%91%E7%9B%98Setup.dmg"
+      };
+      window.open(downloads[os] || downloads.Windows);
+      return;
+    }
+
+    history.push({ pathname: value });
   };
 
   // 获取数据
