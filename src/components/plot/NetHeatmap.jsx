@@ -422,8 +422,8 @@ export default class NetHeatmap extends Component {
     handleFetchGet(`${cloudApi.NetHeatmap}/${id}`)
       .then(({ data }) => {
         if (data.code === 2000) {
-          const dataObj = columnsData(data.env_file);
-          const dataObj1 = columnsData(data.spec_file);
+          const dataObj = columnsData(data.spec_file);
+          const dataObj1 = columnsData(data.env_file);
 
           this.setState(
             {
