@@ -102,7 +102,8 @@ class HomePage extends Component {
       "http://www.personalbio.cn/Market_TrainingCourseDetail.aspx?id=31",
       "https://mp.weixin.qq.com/s/nX--tR_Ka_-bxbnFughbDQ",
       "https://mp.weixin.qq.com/s/yjbAzZVgK3QrkDYzcw4E7Q",
-      "https://www.wjx.cn/vm/htbNO7z.aspx#"
+      "https://www.wjx.cn/vm/htbNO7z.aspx#",
+      "https://mp.weixin.qq.com/s/oaJ8M_r0qDvQNC8idGZzkQ"
     ]);
 
     if (directOpenUrls.has(value)) {
