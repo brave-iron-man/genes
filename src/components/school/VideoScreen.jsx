@@ -6,7 +6,7 @@ import {
   SubjectVideo,
   ScreenComponent,
   VideoNodataComponent,
-  VideoSearchComponent,
+  VideoSearchComponent
 } from "../common/VideosComponent";
 import api from "../../fetch/cloudClass";
 import { IconFont } from "../common/IconFontComponent";
@@ -17,13 +17,13 @@ const tabItems = [
   {
     key: "1",
     title: "全部视频",
-    icon: "icon-all_videos",
+    icon: "icon-all_videos"
   },
   {
     key: "2",
     title: "专题视频",
-    icon: "icon-video_topics",
-  },
+    icon: "icon-video_topics"
+  }
 ];
 
 // 筛选事件
@@ -64,7 +64,7 @@ const screenParamsFn = (
         ? courseTypeArr[secIndex].type
         : courseTypeArr[secIndex].rank;
   }
-  if (proIndex > 0 && videoType === "subject") {
+  if (proIndex > 0) {
     params.product_type = product[proIndex].value;
   }
   if (couIndex > 0 && videoType === "single") {
@@ -82,39 +82,39 @@ export default class VideoScreen extends Component {
     productArr: [
       {
         value: "全部",
-        checked: true,
+        checked: true
       },
       {
         value: "微生物群落多样性组成谱分析",
-        checked: false,
+        checked: false
       },
       {
         value: "真核有参转录组分析",
-        checked: false,
-      },
+        checked: false
+      }
     ],
     courseTitle: "课程类型",
     courseArr: [
       {
         value: "全部",
-        checked: true,
+        checked: true
       },
       {
         value: "云端实战",
-        checked: false,
+        checked: false
       },
       {
         value: "分析解读",
-        checked: false,
+        checked: false
       },
       {
         value: "案例解析",
-        checked: false,
+        checked: false
       },
       {
         value: "QIIME2",
-        checked: false,
-      },
+        checked: false
+      }
     ],
     courseType: "排序类型",
     courseTypeArr: [
@@ -122,14 +122,14 @@ export default class VideoScreen extends Component {
         value: "最新",
         checked: true,
         type: "launch_time",
-        rank: "create_time",
+        rank: "create_time"
       },
       {
         value: "最热",
         checked: false,
         type: "page_view",
-        rank: "click",
-      },
+        rank: "click"
+      }
     ],
     videoList: [],
     page: 1,
@@ -137,7 +137,7 @@ export default class VideoScreen extends Component {
     total: 0,
     emptyBool: false,
     searchValue: "",
-    activeKey: "1",
+    activeKey: "1"
   };
 
   componentDidMount() {
@@ -145,7 +145,7 @@ export default class VideoScreen extends Component {
     this.videoListFn({
       page: 1,
       order_fileds: "launch_time",
-      order_regulation: "desc",
+      order_regulation: "desc"
     });
   }
 
@@ -156,64 +156,64 @@ export default class VideoScreen extends Component {
   // 产品列表
   productList = () => {
     handleFetchGet(api.product_list)
-      .then((res) => {
+      .then(res => {
         let arr = [
           {
             value: "全部",
-            checked: true,
-          },
+            checked: true
+          }
         ];
         if (res.data.code === 2000) {
-          res.data.product_list.forEach((item) => {
+          res.data.product_list.forEach(item => {
             arr.push({
               value: item,
-              checked: false,
+              checked: false
             });
           });
           this.setState({
-            productArr: arr,
+            productArr: arr
           });
         }
       })
-      .catch((err) => {});
+      .catch(err => {});
   };
 
   // 视频列表
-  videoListFn = (params) => {
+  videoListFn = params => {
     handleFetchPostJson(`${api.video_list}`, { ...params })
       .then(({ data }) => {
         if (data.code === 2000) {
           this.setState({
             total: data.count,
             videoList: data.video_list,
-            emptyBool: data.video_list.length ? false : true,
+            emptyBool: data.video_list.length ? false : true
           });
         } else {
           message.error(data.message);
         }
       })
-      .catch((err) => {});
+      .catch(err => {});
   };
 
   // 专题视频列表
-  subjectsFn = (params) => {
+  subjectsFn = params => {
     handleFetchPostJson(api.subjects, params)
       .then(({ data }) => {
         if (data.code === 2000) {
           this.setState({
             total: data.count,
             videoList: data.subject_list,
-            emptyBool: data.subject_list.length ? false : true,
+            emptyBool: data.subject_list.length ? false : true
           });
         } else {
           message.error(data.message);
         }
       })
-      .catch((err) => {});
+      .catch(err => {});
   };
 
   // 搜索
-  searchChange = (e) => {
+  searchChange = e => {
     let params = {};
     let value = e.target.value;
     if (value.length > 16) return;
@@ -237,7 +237,7 @@ export default class VideoScreen extends Component {
     }, 500);
     this.setState({
       page: 1,
-      searchValue: value,
+      searchValue: value
     });
   };
 
@@ -248,7 +248,7 @@ export default class VideoScreen extends Component {
     this.state[type][index].checked = true;
     this.setState({
       page: 1,
-      ...changeChecked(this.state[type], type, index),
+      ...changeChecked(this.state[type], type, index)
     });
     if (activeKey === "1") {
       this.videoListFn(
@@ -273,7 +273,7 @@ export default class VideoScreen extends Component {
     let { searchValue, courseTypeArr, productArr, courseArr, activeKey } =
       this.state;
     this.setState({
-      page,
+      page
     });
     if (activeKey === "1") {
       this.videoListFn(
@@ -294,15 +294,15 @@ export default class VideoScreen extends Component {
   };
 
   // 累加专题点击量
-  clicksFn = (name) => {
+  clicksFn = name => {
     handleFetchPostJson(api.clicks, {
-      special_name: name,
+      special_name: name
     })
-      .then((res) => {})
-      .catch((err) => {});
+      .then(res => {})
+      .catch(err => {});
   };
 
-  tabChange = (key) => {
+  tabChange = key => {
     const { productArr, courseArr, courseTypeArr } = this.state;
     const resetProductArr = productArr.map((item, index) => {
       item.checked = index === 0 ? true : false;
@@ -320,13 +320,13 @@ export default class VideoScreen extends Component {
       this.videoListFn({
         page: 1,
         order_fileds: "launch_time",
-        order_regulation: "desc",
+        order_regulation: "desc"
       });
     } else {
       this.subjectsFn({
         page: 1,
         order_fileds: "create_time",
-        order_regulation: "desc",
+        order_regulation: "desc"
       });
     }
     this.setState(
@@ -334,12 +334,12 @@ export default class VideoScreen extends Component {
         videoList: [],
         productArr: resetProductArr,
         courseArr: resetCourseArr,
-        resetCourseTypeArr: resetCourseTypeArr,
+        resetCourseTypeArr: resetCourseTypeArr
       },
       () => {
         setTimeout(() => {
           this.setState({
-            activeKey: key,
+            activeKey: key
           });
         }, 400);
       }
@@ -359,7 +359,7 @@ export default class VideoScreen extends Component {
       total,
       emptyBool,
       searchValue,
-      activeKey,
+      activeKey
     } = this.state;
     return (
       <div className="video-screen-container">
@@ -378,7 +378,7 @@ export default class VideoScreen extends Component {
             onChange={this.tabChange}
             destroyInactiveTabPane={true}
           >
-            {tabItems.map((item) => {
+            {tabItems.map(item => {
               return (
                 <Tabs.TabPane
                   key={item.key}
