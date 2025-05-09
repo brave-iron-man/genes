@@ -103,7 +103,8 @@ class HomePage extends Component {
       "https://mp.weixin.qq.com/s/nX--tR_Ka_-bxbnFughbDQ",
       "https://mp.weixin.qq.com/s/yjbAzZVgK3QrkDYzcw4E7Q",
       "https://www.wjx.cn/vm/htbNO7z.aspx#",
-      "https://mp.weixin.qq.com/s/oaJ8M_r0qDvQNC8idGZzkQ"
+      "https://mp.weixin.qq.com/s/oaJ8M_r0qDvQNC8idGZzkQ",
+      "https://mp.weixin.qq.com/s/4-ajrdt9Y2aoBUk5QAkukg?mpshare=1&scene=1&srcid=0509sJgFW1Ms62tYy5yp6IxK&sharer_shareinfo=7d660e3cc3bcd8d04c095fd456301abe&sharer_shareinfo_first=7d660e3cc3bcd8d04c095fd456301abe&version=4.1.36.70499&platform=mac#rd"
     ]);
 
     if (directOpenUrls.has(value)) {
