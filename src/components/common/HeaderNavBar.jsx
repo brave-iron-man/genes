@@ -119,7 +119,12 @@ const HeaderNavBar = memo(props => {
     <div className={`header-nav-bar header-nav-bar--${background}`}>
       <div className="nav-bar-block" style={{ width }}>
         <div className="bar-block-left">
-          <Link to="/" className="block-left-link">
+          <Link
+            className="block-left-link"
+            onClick={() => {
+              window.open("/home", "_self");
+            }}
+          >
             <IconFont icon="icon-logo_white" iconClass="block-left-white" />
           </Link>
           <div
@@ -129,10 +134,13 @@ const HeaderNavBar = memo(props => {
           >
             {headerRouteList.map(item => (
               <Link
-                to={item.route}
+                // to={item.route}
                 key={item.route}
                 className="left-module-link"
-                target="_blank"
+                // target="_blank"
+                onClick={() => {
+                  window.open(item.route, "_blank");
+                }}
               >
                 {item.title}
               </Link>
@@ -148,11 +156,19 @@ const HeaderNavBar = memo(props => {
                   <Menu>
                     <Menu.Item>
                       <Link
-                        to={
-                          window.location.pathname == "/login"
-                            ? "/en/login"
-                            : "/en/register"
-                        }
+                        // to={
+                        //   window.location.pathname == "/login"
+                        //     ? "/en/login"
+                        //     : "/en/register"
+                        // }
+                        onClick={() => {
+                          window.open(
+                            window.location.pathname == "/login"
+                              ? "/en/login"
+                              : "/en/register",
+                            "_self"
+                          );
+                        }}
                       >
                         EN
                       </Link>

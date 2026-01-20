@@ -1093,7 +1093,7 @@ class Register extends Component {
                 （可跳过，
                 <a
                   onClick={() => {
-                    window.open("/home", "self");
+                    window.open("/home", "_self");
                     // history.push({
                     //   pathname: "/home"
                     // });
