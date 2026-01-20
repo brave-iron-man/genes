@@ -20,7 +20,8 @@ class LogResNav extends React.Component {
   }
 
   goHome = () => {
-    history.push("/home");
+    // history.push("/home");
+    window.open("/home", "_self");
   };
 
   render() {
@@ -28,7 +29,7 @@ class LogResNav extends React.Component {
     return (
       <div className="lr-nav">
         <div className="nav">
-          <Link to="/">
+          <Link to="/home">
             <IconFont
               icon="icon-logo_white"
               style={{

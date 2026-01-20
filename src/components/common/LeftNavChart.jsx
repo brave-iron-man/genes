@@ -133,11 +133,11 @@ class LeftNav extends Component {
         }
       });
     });
-    routerContainer.unshift({
-      key: "ChartOverview",
-      name: "图表总览",
-      icon: "icon-chart"
-    });
+    // routerContainer.unshift({
+    //   key: "ChartOverview",
+    //   name: "图表总览",
+    //   icon: "icon-chart"
+    // });
     routerContainer.forEach(item => {
       if (item.childRoutes) {
         let arr = [];

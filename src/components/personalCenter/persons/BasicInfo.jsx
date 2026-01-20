@@ -158,6 +158,10 @@ export default class BasicInfo extends Component {
                 </div>
               </div>
               <div className="info-common">
+                <div className="info-left">研究方向</div>
+                <div className="info-right"></div>
+              </div>
+              <div className="info-common">
                 <div className="info-left">个人简介</div>
                 <div className="info-right">
                   {introduction ? introduction : "暂未填写个人简介"}

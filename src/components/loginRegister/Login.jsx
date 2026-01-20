@@ -70,9 +70,9 @@ class Login extends Component {
     let btn = document.querySelector(".btn-slider-left"),
       box = document.querySelector(".box-slider-container"),
       bg = document.querySelector(".bg-slider");
-    btn.onmousedown = (e) => {
+    btn.onmousedown = e => {
       let downX = e.clientX;
-      document.onmousemove = (e) => {
+      document.onmousemove = e => {
         let moveX = e.clientX - downX,
           value = box.offsetWidth - btn.offsetWidth;
         if (moveX > -2) {
@@ -123,7 +123,7 @@ class Login extends Component {
     document.removeEventListener("keypress", this.loginEnterKey);
   }
 
-  loginEnterKey = (e) => {
+  loginEnterKey = e => {
     if (e.keyCode === 13) {
       this.loginFn();
     }
@@ -172,7 +172,7 @@ class Login extends Component {
   };
 
   // 登录账号不能为空字符串
-  userFn = (e) => {
+  userFn = e => {
     if (!eRe.test(e.target.value)) {
       this.setState({
         userVal: e.target.value,
@@ -190,7 +190,7 @@ class Login extends Component {
   };
 
   //密码输入空字符串
-  passwordFn = (e) => {
+  passwordFn = e => {
     if (!eRe.test(e.target.value)) {
       this.setState({
         password: e.target.value,
@@ -208,7 +208,7 @@ class Login extends Component {
   };
 
   // 手机
-  telFn = (e) => {
+  telFn = e => {
     if (isElevenNum.test(e.target.value) || !e.target.value.length) {
       this.setState({
         tel: e.target.value
@@ -217,14 +217,14 @@ class Login extends Component {
   };
 
   // 手机聚焦
-  telFocus = (e) => {
+  telFocus = e => {
     this.setState({
       tState: 0
     });
   };
 
   // 验证码
-  verifyFn = (e) => {
+  verifyFn = e => {
     this.setState({
       verify: e.target.value
     });
@@ -238,7 +238,7 @@ class Login extends Component {
   };
 
   // 选中
-  checkedFn = (e) => {
+  checkedFn = e => {
     this.setState({
       checked: e.target.checked
     });
@@ -260,7 +260,7 @@ class Login extends Component {
       username: this.state.userVal,
       password: this.state.password
     };
-    handleFetchPostJson(api.login, params).then((res) => {
+    handleFetchPostJson(api.login, params).then(res => {
       if (res.data.code === 400) {
         this.setState({
           pState: 1,
@@ -291,7 +291,7 @@ class Login extends Component {
     this.setState({
       lStart: true
     });
-    GETSERIALIZE(api.telunique, this.state.tel).then((res) => {
+    GETSERIALIZE(api.telunique, this.state.tel).then(res => {
       if (res.data.code === 2000) {
         if (res.data.tel_count !== 0) {
           this.getVerifyBtn();
@@ -321,7 +321,7 @@ class Login extends Component {
       telephone: this.state.tel,
       mess_code: this.state.verify
     };
-    handleFetchPostJson(api.mcodeLogin, params).then((res) => {
+    handleFetchPostJson(api.mcodeLogin, params).then(res => {
       if (res.data.code !== 2000) {
         this.setState({
           tState: 1,
@@ -442,7 +442,8 @@ class Login extends Component {
     timer = setInterval(() => {
       if (localStorage.getItem("token")) {
         clearInterval(timer);
-        history.push("/");
+        // history.push("/");
+        window.open("/home", "_self");
       } else if (localStorage.getItem("wxLogin") === "1") {
         clearInterval(timer);
         this.setState({
@@ -460,7 +461,7 @@ class Login extends Component {
     }, 10);
   };
 
-  closeModal = (type) => {
+  closeModal = type => {
     localStorage.removeItem("wxError");
     localStorage.removeItem("wxLogin");
     if (type === "login") {

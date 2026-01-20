@@ -83,7 +83,8 @@ instance.interceptors.response.use(
     ) {
       storageFn("token", response.data.token);
       setTimeout(function () {
-        history.push("/home");
+        // history.push("/home");
+        window.open("/home", "_self");
       }, 500);
     }
     return response;

@@ -37,7 +37,7 @@ class regSuccess extends Component {
 
   // 返回注册前页面(目前是回到当前页)
   goLogin = () => {
-    history.push("/");
+    history.push("/login");
   };
 
   render() {

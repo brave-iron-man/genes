@@ -1,6 +1,6 @@
 import React, { useEffect, memo, useState, useCallback } from "react";
 import { Link } from "react-router-dom";
-import { Dropdown } from "antd";
+import { Dropdown, Menu, Icon } from "antd";
 import { IconFont, IconFontSymbol } from "@component/common/IconFontComponent";
 import { UserMenuComponent } from "@component/common/plotCommon/PlotComponent";
 import SigninModal from "@component/personalCenter/yunbei/SigninModal";
@@ -8,22 +8,23 @@ import { handleFetchGet } from "@/request/request";
 import {
   clearLocalStorage,
   getLocalStorage,
-  setLocalStorage,
+  setLocalStorage
 } from "@util/commonMethod";
 import {
   headerRouteList,
   loginRegisterList,
   marginRight5,
-  fontSize22,
+  fontSize22
 } from "@util/commonData";
 import api from "@api/fetch";
+import store from "@/redux/store";
 
 import "@style/headerNavBar.less";
 
 const quitRoute = ["/login", "/register"];
 const activeRoute = ["/login", "/retrievepassword"];
 
-const HeaderNavBar = memo((props) => {
+const HeaderNavBar = memo(props => {
   const { width = 1200 } = props;
   let [background, setBackgroud] = useState(props.background);
   let [menuVisible, setMenuVisible] = useState(
@@ -61,16 +62,16 @@ const HeaderNavBar = memo((props) => {
 
   // 签到回调
   const signinCallback = useCallback(
-    (user_yunbei) => {
+    user_yunbei => {
       setUserInfo({
         ...userInfo,
-        user_yunbei,
+        user_yunbei
       });
     },
     [userInfo]
   );
 
-  const getActiveClass = (route) => {
+  const getActiveClass = route => {
     let pathname = window.location.pathname;
     if (route === "/login" && activeRoute.indexOf(pathname) !== -1) {
       return "right-before-link--active";
@@ -116,26 +117,17 @@ const HeaderNavBar = memo((props) => {
 
   return (
     <div className={`header-nav-bar header-nav-bar--${background}`}>
-      <div
-        className="nav-bar-block"
-        style={{ width }}
-      >
+      <div className="nav-bar-block" style={{ width }}>
         <div className="bar-block-left">
-          <Link
-            to="/"
-            className="block-left-link"
-          >
-            <IconFont
-              icon="icon-logo_white"
-              iconClass="block-left-white"
-            />
+          <Link to="/" className="block-left-link">
+            <IconFont icon="icon-logo_white" iconClass="block-left-white" />
           </Link>
           <div
             className={`block-left-module ${
               menuVisible ? " " : " block-left-module--hidden"
             }`}
           >
-            {headerRouteList.map((item) => (
+            {headerRouteList.map(item => (
               <Link
                 to={item.route}
                 key={item.route}
@@ -148,6 +140,49 @@ const HeaderNavBar = memo((props) => {
           </div>
         </div>
         <div className="bar-block-right">
+          {(window.location.pathname == "/login" ||
+            window.location.pathname == "/register") && (
+            <div style={{ marginRight: "30px", color: "#000000" }}>
+              <Dropdown
+                overlay={
+                  <Menu>
+                    <Menu.Item>
+                      <Link
+                        to={
+                          window.location.pathname == "/login"
+                            ? "/en/login"
+                            : "/en/register"
+                        }
+                      >
+                        EN
+                      </Link>
+                    </Menu.Item>
+                    <Menu.Item>
+                      <Link
+                        to={
+                          window.location.pathname == "/login"
+                            ? "/login"
+                            : "/register"
+                        }
+                      >
+                        ZH
+                      </Link>
+                    </Menu.Item>
+                  </Menu>
+                }
+              >
+                <div style={{ cursor: "pointer" }}>
+                  <img
+                    src={require("../../image/translate.png")}
+                    style={{ width: "15px", marginRight: "5px" }}
+                  />
+                  ZH
+                  <Icon type="down" />
+                </div>
+              </Dropdown>
+            </div>
+          )}
+
           <div onClick={goAi}>
             {(location.pathname === "/home" ||
               location.pathname === "/cloudClassroom" ||
@@ -160,7 +195,7 @@ const HeaderNavBar = memo((props) => {
                   width: "100px",
                   height: "60px",
                   marginRight: 20,
-                  cursor: "pointer",
+                  cursor: "pointer"
                 }}
               />
             )}
@@ -171,7 +206,7 @@ const HeaderNavBar = memo((props) => {
                   width: "100px",
                   height: "60px",
                   marginRight: 20,
-                  cursor: "pointer",
+                  cursor: "pointer"
                 }}
               />
             )}
@@ -180,7 +215,24 @@ const HeaderNavBar = memo((props) => {
             <div className="block-right-after">
               <Link
                 target="_blank"
-                to="/work/workCenter/WorkList"
+                to={
+                  window.location.pathname.indexOf("analysisProcess") != -1
+                    ? `/work/workCenter/SubmitWork?project_id=${
+                        store.getState().param_data.project_id
+                      }`
+                    : window.location.pathname.indexOf(
+                        "transcriptomeProcess"
+                      ) != -1
+                    ? `/work/workCenter/SubmitWork?project_id=${
+                        store.getState().transcriptome_data.project_id
+                      }`
+                    : window.location.pathname.indexOf("bsaAnalysisProcess") !=
+                      -1
+                    ? `/work/workCenter/SubmitWork?project_id=${
+                        store.getState().bsaAnalysis_data.project_id
+                      }`
+                    : "/work/workCenter/WorkList"
+                }
                 className="right-after-sign"
               >
                 {location.pathname === "/home" ||
@@ -195,13 +247,10 @@ const HeaderNavBar = memo((props) => {
                     style={{ marginRight: 5 }}
                   />
                 )}
-                工单中心
+                问题反馈
               </Link>
 
-              <div
-                className="right-after-sign"
-                onClick={setSignin}
-              >
+              <div className="right-after-sign" onClick={setSignin}>
                 <IconFontSymbol
                   icon="icon-sign_in"
                   style={{ ...marginRight5, ...fontSize22 }}
@@ -218,10 +267,7 @@ const HeaderNavBar = memo((props) => {
                 }
                 className="right-after-project"
               >
-                <IconFont
-                  icon="icon-project"
-                  iconClass="after-project-icon"
-                />
+                <IconFont icon="icon-project" iconClass="after-project-icon" />
                 项目中心
               </Link>
               <Dropdown
@@ -240,7 +286,7 @@ const HeaderNavBar = memo((props) => {
             </div>
           ) : (
             <div className="block-right-before">
-              {loginRegisterList.map((item) => (
+              {loginRegisterList.map(item => (
                 <Link
                   to={item.route}
                   key={item.route}

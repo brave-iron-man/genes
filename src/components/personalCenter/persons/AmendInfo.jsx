@@ -195,6 +195,15 @@ export default class AmendInfo extends Component {
               />
             </li>
             <li>
+              <div className="subtitle">研究方向</div>
+              <Input
+                value={""}
+                // onChange={this.departmentFn}
+                placeholder="暂未设置研究方向"
+                className="in"
+              />
+            </li>
+            <li>
               <div className="subtitle">个人简介</div>
               <div className="textarea-box">
                 <TextArea

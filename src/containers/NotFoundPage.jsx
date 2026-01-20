@@ -4,7 +4,8 @@ import "../style/notFound";
 
 export default class SportContainer extends Component {
   goHome = () => {
-    history.push("/home");
+    // history.push("/home");
+    window.open("/home", "_self");
   };
 
   render() {

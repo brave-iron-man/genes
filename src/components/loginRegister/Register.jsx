@@ -15,6 +15,7 @@ import {
   excludeOther,
   storageFn
 } from "../../utils/utils";
+import { history } from "../../App";
 import {
   GETSERIALIZE,
   handleFetchGet,
@@ -404,7 +405,15 @@ class Register extends Component {
       failVal: "",
       rStart: false,
       modalVisible: false,
-      inviteCodeValid: false
+      inviteCodeValid: false,
+
+      token: "",
+      personalMessage: false,
+      personal_params: {
+        text1: "",
+        text2: "",
+        text3: ""
+      }
     };
   }
 
@@ -421,14 +430,14 @@ class Register extends Component {
     document.removeEventListener("keypress", this.registerEnterKey);
   }
 
-  registerEnterKey = (e) => {
+  registerEnterKey = e => {
     if (e.keyCode === 13) {
       this.registerFn();
     }
   };
 
   //手机号聚焦
-  telFocus = (e) => {
+  telFocus = e => {
     if (telRe.test(e.target.value)) {
       this.setState({
         tState: 0
@@ -447,7 +456,7 @@ class Register extends Component {
   };
 
   // 手机号失焦
-  telBlur = (e) => {
+  telBlur = e => {
     this.setState({
       tState: 0,
       tBlur:
@@ -458,7 +467,7 @@ class Register extends Component {
   };
 
   // 判断手机的正确性
-  telFn = (e) => {
+  telFn = e => {
     if (isElevenNum.test(e.target.value)) {
       if (telRe.test(e.target.value)) {
         this.setState({
@@ -518,7 +527,7 @@ class Register extends Component {
     this.setState({
       rStart: true
     });
-    GETSERIALIZE(api.telunique, this.state.tel).then((res) => {
+    GETSERIALIZE(api.telunique, this.state.tel).then(res => {
       if (res.data.code === 2000) {
         if (res.data.tel_count !== 0) {
           this.setState({
@@ -544,7 +553,7 @@ class Register extends Component {
 
   // 判断用户名的唯一性
   useruniqueFn = () => {
-    GETSERIALIZE(api.userunique, this.state.username).then((res) => {
+    GETSERIALIZE(api.userunique, this.state.username).then(res => {
       if (res.data.user_count !== 0) {
         this.setState({
           uState: 4
@@ -554,7 +563,7 @@ class Register extends Component {
   };
 
   // 验证码聚焦
-  verifyFocus = (e) => {
+  verifyFocus = e => {
     if (verifyRe.test(e.target.value)) {
       this.setState({
         vState: 0
@@ -573,7 +582,7 @@ class Register extends Component {
   };
 
   // 验证码失焦
-  verifyBlur = (e) => {
+  verifyBlur = e => {
     this.setState({
       vState: 0,
       vBlur:
@@ -584,7 +593,7 @@ class Register extends Component {
   };
 
   // 验证码
-  verifyFn = (e) => {
+  verifyFn = e => {
     if (isSixVerify.test(e.target.value)) {
       if (verifyRe.test(e.target.value)) {
         this.setState({
@@ -608,7 +617,7 @@ class Register extends Component {
   };
 
   //用户聚焦
-  userFocus = (e) => {
+  userFocus = e => {
     if (userLenRe.test(e.target.value) && !reD.test(e.target.value)) {
       this.setState({
         uState: this.state.uState !== 4 ? 2 : 4
@@ -627,7 +636,7 @@ class Register extends Component {
   };
 
   // 用户失焦
-  userBlur = (e) => {
+  userBlur = e => {
     if (this.state.uState !== 4) {
       this.setState({
         uState: 0,
@@ -641,7 +650,7 @@ class Register extends Component {
   };
 
   // 用户
-  userFn = (e) => {
+  userFn = e => {
     this.setState({
       username: e.target.value
     });
@@ -713,7 +722,7 @@ class Register extends Component {
   };
 
   // 密码聚焦
-  passwordFocus = (e) => {
+  passwordFocus = e => {
     if (
       passwordLenRe.test(e.target.value) &&
       !excludeOther.test(e.target.value)
@@ -735,7 +744,7 @@ class Register extends Component {
   };
 
   // 密码失焦
-  passwordBlur = (e) => {
+  passwordBlur = e => {
     if (
       e.target.value === this.state.affirmpass &&
       this.state.affirmpass.length !== 0
@@ -754,7 +763,7 @@ class Register extends Component {
   };
 
   // 密码
-  passwordFn = (e) => {
+  passwordFn = e => {
     if (!excludeOther.test(e.target.value) && e.target.value.length !== 0) {
       if (e.target.value.length >= 6 && e.target.value.length <= 20) {
         this.setState({
@@ -804,7 +813,7 @@ class Register extends Component {
   };
 
   // 确认密码聚焦
-  affirmFocus = (e) => {
+  affirmFocus = e => {
     if (e.target.value === this.state.password && e.target.value.length !== 0) {
       this.setState({
         aState: 0
@@ -823,7 +832,7 @@ class Register extends Component {
   };
 
   // 确认密码失焦
-  affirmBlur = (e) => {
+  affirmBlur = e => {
     this.setState({
       aState: 0,
       aBlur:
@@ -834,7 +843,7 @@ class Register extends Component {
   };
 
   // 确认密码
-  affirmFn = (e) => {
+  affirmFn = e => {
     if (e.target.value.length !== 0 && !excludeOther.test(e.target.value)) {
       if (e.target.value === this.state.password) {
         this.setState({
@@ -858,7 +867,7 @@ class Register extends Component {
   };
 
   // check框
-  checkFn = (e) => {
+  checkFn = e => {
     if (e.target.checked) {
       this.setState({
         checkState: 0
@@ -874,47 +883,11 @@ class Register extends Component {
   };
 
   // 邀请码验证
-  checkCode = (code) => {
+  checkCode = code => {
     handleFetchGet(`${api.checkcode}?code=${code}`).then(({ data }) => {
       this.setState({
         inviteCodeValid: data.code === 2000 ? true : false
       });
-    });
-  };
-
-  // 注册接口
-  registerApi = () => {
-    const { match } = this.props.props;
-
-    var params = {
-      telephone: this.state.tel,
-      mess_code: this.state.verify,
-      username: this.state.username,
-      password: this.state.password,
-      user_uuid: uuid()
-    };
-
-    if (this.state.inviteCodeValid) {
-      params.inviter = match.params.inviteCode;
-    } else {
-      params.password2 = this.state.affirmpass;
-      params.agree_deal = this.state.checkVal;
-    }
-
-    handleFetchPostJson(
-      this.state.inviteCodeValid ? api.user_register : api.register,
-      params
-    ).then((res) => {
-      if (res.data.code !== 2000) {
-        this.setState({
-          verify: "",
-          sState: 1,
-          failVal: res.data.message
-        });
-      } else {
-        storageFn("token", res.data.token);
-        this.props.data(this.state.username, reReplace(this.state.tel));
-      }
     });
   };
 
@@ -999,7 +972,7 @@ class Register extends Component {
     });
   };
 
-  handleCancel = (e) => {
+  handleCancel = e => {
     this.setState({
       modalVisible: false
     });
@@ -1009,6 +982,61 @@ class Register extends Component {
     this.setState({
       modalVisible: true
     });
+  };
+
+  // 注册接口
+  registerApi = () => {
+    const { match } = this.props.props;
+    var params = {
+      telephone: this.state.tel,
+      mess_code: this.state.verify,
+      username: this.state.username,
+      password: this.state.password,
+      user_uuid: uuid()
+    };
+
+    if (this.state.inviteCodeValid) {
+      params.inviter = match.params.inviteCode;
+    } else {
+      params.password2 = this.state.affirmpass;
+      params.agree_deal = this.state.checkVal;
+    }
+
+    handleFetchPostJson(
+      this.state.inviteCodeValid ? api.user_register : api.register,
+      params
+    ).then(res => {
+      if (res.data.code !== 2000) {
+        this.setState({
+          verify: "",
+          sState: 1,
+          failVal: res.data.message
+        });
+      } else {
+        // this.setState({
+        //   token: res.data.token,
+        //   personalMessage: true
+        // });
+        storageFn("token", res.data.token);
+        this.props.data(this.state.username, reReplace(this.state.tel));
+      }
+    });
+  };
+
+  personalChange = (e, name) => {
+    const params = {};
+    params[name] = e.target.value;
+    this.setState({
+      personal_params: params
+    });
+  };
+
+  submitPersonalMessage = () => {
+    console.log(this.state.personal_params);
+
+    return false;
+    storageFn("token", this.state.token);
+    this.props.data(this.state.username, reReplace(this.state.tel));
   };
 
   render() {
@@ -1040,7 +1068,8 @@ class Register extends Component {
       aState,
       checkState,
       sState,
-      failVal
+      failVal,
+      personal_params
     } = this.state;
     return (
       <div className="register-box register-retrieve">
@@ -1055,414 +1084,481 @@ class Register extends Component {
         >
           <ModalComponent />
         </Modal>
-        <div
-          className={`form-wrap ${
-            match.params.inviteCode ? " form-wrap--invite" : ""
-          }`}
-        >
-          <div className="form-box">
-            <div className="title">欢迎注册基因云</div>
-            <div className="tel-box">
-              <Input
-                value={tel}
-                onChange={this.telFn}
-                onFocus={this.telFocus}
-                onBlur={this.telBlur}
-                placeholder="请输入手机号码"
-                className={`tel${tBlur ? " fail-border" : ""}`}
-              />
-              <div
-                className={`r-error r-error-empty${tState ? " show" : " hide"}`}
-              >
-                <Icon type="caret-left" className="r-error-row" />
-                <div className="r-error-txt">
-                  <div className="empty">
-                    <span className="dot empty-item1"></span>
-                    <span
-                      className={`empty-item2${
-                        tState === 2 || tState === 3 ? " fail-color" : ""
-                      }`}
-                    >
-                      {tState === 1
-                        ? "请输入手机号"
-                        : tState === 2
-                        ? "请输入正确的手机号"
-                        : "该手机号已被注册"}
-                    </span>
-                  </div>
-                </div>
+
+        {this.state.personalMessage ? (
+          <div className="form-wrap personal-message-container">
+            <div className="personal-top-title">
+              <div className="left-text">完善信息</div>
+              <div className="right-text">
+                （可跳过，
+                <a
+                  onClick={() => {
+                    window.open("/home", "self");
+                    // history.push({
+                    //   pathname: "/home"
+                    // });
+                  }}
+                >
+                  立即体验&gt;
+                </a>
+                ）
               </div>
             </div>
-
-            <div className="verify-box">
-              <div className="verify-flex">
+            <div className="personal-tips">
+              可完善以下信息，将为您提供更精准的服务和个性化体验。
+            </div>
+            <div className="personal-form-message">
+              <div className="personal-detail">
+                <div className="label">所属单位/机构名称</div>
                 <Input
-                  value={verify}
-                  placeholder="请输入验证码"
-                  onChange={this.verifyFn}
-                  onBlur={this.verifyBlur}
-                  onFocus={this.verifyFocus}
-                  className={`verify${vBlur ? " fail-border" : ""}`}
+                  placeholder="请输入您的所属单位或机构名称"
+                  value={personal_params.text1}
+                  onChange={e => this.personalChange(e, "text1")}
                 />
-                <div className="verify-btn " onClick={this.teluniqueFn}>
-                  {timeState
-                    ? timeState === 1
-                      ? vCount + "s后重新发送"
-                      : "重新发送"
-                    : "获取验证码"}
-                </div>
               </div>
-              <div
-                className={`r-error r-error-empty${vState ? " show" : " hide"}`}
-              >
-                <Icon type="caret-left" className="r-error-row" />
-                <div className="r-error-txt">
-                  <div className="empty">
-                    <span className="dot empty-item1"></span>
-                    <span
-                      className={`empty-item2${
-                        vState === 2 || vState === 3 ? " fail-color" : ""
-                      }`}
-                    >
-                      {vState === 1
-                        ? "请输入验证码"
-                        : vState === 2
-                        ? "请输入6位验证码"
-                        : "请输入有效的验证码"}
-                    </span>
-                  </div>
-                </div>
+              <div className="personal-detail">
+                <div className="label">身份角色/职称</div>
+                <Input
+                  placeholder="请输入您的身份角色或职称"
+                  value={personal_params.text2}
+                  onChange={e => this.personalChange(e, "text2")}
+                />
               </div>
-            </div>
-
-            <div className="username-box">
-              <Input
-                placeholder="请设置您的用户名"
-                value={username}
-                onChange={this.userFn}
-                onBlur={this.userBlur}
-                onFocus={this.userFocus}
-                name="register_name"
-                autoComplete="new-username"
-                className={`username ${uBlur ? " fail-border" : ""}`}
-              />
-              <div
-                className={`r-error${
-                  uState
-                    ? uState === 3 || uState === 4
-                      ? " r-error-empty show"
-                      : " r-error-nonempty show"
-                    : " hide"
-                }`}
-              >
-                <Icon type="caret-left" className="r-error-row" />
-                <div className="r-error-txt">
-                  <div
-                    className={uState !== 3 && uState !== 4 ? "show" : "hide"}
-                  >
-                    <span
-                      className={`dot${
-                        uState === 1 ? " inline-show" : " hide"
-                      }`}
-                    ></span>
-                    <span
-                      className={`${uState === 2 ? " inline-show" : " hide"}`}
-                    >
-                      <Icon
-                        type={`${
-                          uStateOne && uState === 2
-                            ? "check-circle"
-                            : "close-circle"
-                        }`}
-                        className={`title-icon${
-                          uStateOne && uState === 2
-                            ? " success-color"
-                            : " fail-color"
-                        }`}
-                      />
-                    </span>
-                    <span>长度为6-32个字符</span>
-                  </div>
-                  <div
-                    className={uState !== 3 && uState !== 4 ? "show" : "hide"}
-                  >
-                    <span
-                      className={`dot${
-                        uState === 1 ? " inline-show" : " hide"
-                      }`}
-                    ></span>
-                    <span
-                      className={`${uState === 2 ? " inline-show" : " hide"}`}
-                    >
-                      <Icon
-                        type={`${
-                          uStateTwo && uState === 2
-                            ? "check-circle"
-                            : "close-circle"
-                        }`}
-                        className={`title-icon${
-                          uStateTwo && uState === 2
-                            ? " success-color"
-                            : " fail-color"
-                        }`}
-                      />
-                    </span>
-                    <span>不能为纯数字</span>
-                  </div>
-                  <div className={uState === 1 ? "show" : "hide"}>
-                    <span className="dot"></span>
-                    <span>用户名不可更改</span>
-                  </div>
-                  <div
-                    className={uState !== 3 && uState !== 4 ? "show" : "hide"}
-                  >
-                    <span
-                      className={`dot${
-                        uState === 1 ? " inline-show" : " hide"
-                      }`}
-                    ></span>
-                    <span
-                      className={`${uState === 2 ? " inline-show" : " hide"}`}
-                    >
-                      <Icon
-                        type={`${
-                          uStateThree && uState === 2
-                            ? "check-circle"
-                            : "close-circle"
-                        }`}
-                        className={`title-icon${
-                          uStateThree && uState === 2
-                            ? " success-color"
-                            : " fail-color"
-                        }`}
-                      />
-                    </span>
-                    <span>仅支持中英文、数字和下划线</span>
-                  </div>
-                  <div
-                    className={`empty${
-                      uState === 3 || uState === 4 ? " show " : " hide"
-                    }`}
-                  >
-                    <span className="dot empty-item1"></span>
-                    <span
-                      className={`empty-item2${
-                        uState === 3 || uState === 4 ? " fail-color" : ""
-                      }`}
-                    >
-                      {uState === 4
-                        ? "该用户名已被注册"
-                        : username.length !== 0
-                        ? "请输入正确的用户名"
-                        : "请设置您的用户名"}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="password-box">
-              <Input
-                type="password"
-                value={password}
-                onChange={this.passwordFn}
-                onBlur={this.passwordBlur}
-                onFocus={this.passwordFocus}
-                placeholder="请输入您的密码"
-                className={`password${pBlur ? " fail-border" : ""}`}
-                name="register-password"
-                autoComplete="new-password"
-              />
-              <div
-                className={`r-error ${
-                  pState
-                    ? pState === 3
-                      ? " r-error-empty show"
-                      : " r-error-nonempty show"
-                    : " hide"
-                }`}
-              >
-                <Icon type="caret-left" className="r-error-row" />
-                <div className="r-error-txt">
-                  <div className={pState !== 3 ? "show" : "hide"}>
-                    <span
-                      className={`dot${
-                        pState === 1 ? " inline-show" : " hide"
-                      }`}
-                    ></span>
-                    <span
-                      className={`${pState === 2 ? " inline-show" : " hide"}`}
-                    >
-                      <Icon
-                        type={`${
-                          pStateOne && pState === 2
-                            ? "check-circle"
-                            : "close-circle"
-                        }`}
-                        className={`title-icon${
-                          pStateOne && pState === 2
-                            ? " success-color"
-                            : " fail-color"
-                        }`}
-                      />
-                    </span>
-                    <span>长度为6-20个字符</span>
-                  </div>
-                  <div className={pState !== 3 ? "show" : "hide"}>
-                    <span
-                      className={`dot${
-                        pState === 1 ? " inline-show" : " hide"
-                      }`}
-                    ></span>
-                    <span
-                      className={`${pState === 2 ? " inline-show" : " hide"}`}
-                    >
-                      <Icon
-                        type={`${
-                          pStateTwo && pState === 2
-                            ? "check-circle"
-                            : "close-circle"
-                        }`}
-                        className={`title-icon${
-                          pStateTwo && pState === 2
-                            ? " success-color"
-                            : " fail-color"
-                        }`}
-                      />
-                    </span>
-                    <span>至少包含大小写字母、数字及特殊字符中的两种</span>
-                  </div>
-                  <div className={pState !== 3 ? "show" : "hide"}>
-                    <span
-                      className={`dot${
-                        pState === 1 ? " inline-show" : " hide"
-                      }`}
-                    ></span>
-                    <span
-                      className={`${pState === 2 ? " inline-show" : " hide"}`}
-                    >
-                      <Icon
-                        type={`${
-                          pStateThree && pState === 2
-                            ? "check-circle"
-                            : "close-circle"
-                        }`}
-                        className={`title-icon${
-                          pStateThree && pState === 2
-                            ? " success-color"
-                            : " fail-color"
-                        }`}
-                      />
-                    </span>
-                    <span>不能与用户名相同</span>
-                  </div>
-                  <div className={`empty${pState === 3 ? " show" : " hide"}`}>
-                    <span className="dot empty-item1"></span>
-                    <span
-                      className={`empty-item2${
-                        pState === 3 ? " fail-color" : ""
-                      }`}
-                    >
-                      {password.length !== 0
-                        ? "请输入正确的密码"
-                        : "请输入您的密码"}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="password-box">
-              <Input
-                type="password"
-                value={affirmpass}
-                onChange={this.affirmFn}
-                onFocus={this.affirmFocus}
-                onBlur={this.affirmBlur}
-                placeholder="请再次输入您的密码"
-                className={`password${aBlur ? " fail-border" : ""}`}
-              />
-              <div
-                className={`r-error r-error-empty${aState ? " show" : " hide"}`}
-              >
-                <Icon type="caret-left" className="r-error-row" />
-                <div className="r-error-txt">
-                  <div className="empty">
-                    <span className="dot empty-item1"></span>
-                    <span
-                      className={`empty-item2${
-                        aState ? (aState !== 1 ? " fail-color" : "") : ""
-                      }`}
-                    >
-                      {aState === 1
-                        ? "请再次输入您的密码"
-                        : affirmpass !== password && affirmpass.length !== 0
-                        ? "两次密码输入的不一样"
-                        : "请再次输入您的密码"}
-                    </span>
-                  </div>
-                </div>
+              <div className="personal-detail">
+                <div className="label">研究方向/关注领域</div>
+                <Input
+                  placeholder="请输入研究方向或关注领域"
+                  value={personal_params.text3}
+                  onChange={e => this.personalChange(e, "text3")}
+                />
               </div>
             </div>
 
             <div
-              className={`invite-code ${
-                match.params.inviteCode ? "" : " hide"
-              }`}
-            ></div>
-
-            <div className="protocol-box">
-              <Checkbox
-                onChange={this.checkFn}
-                className="protocol"
-                disabled={false}
-              ></Checkbox>
-              <span className="protocol-item1" onClick={this.protocolBox}>
-                《基因云用户协议》
-              </span>
-              <div
-                className={`r-error r-error-empty${
-                  checkState ? " show" : " hide"
-                }`}
-              >
-                <Icon type="caret-left" className="r-error-row" />
-                <div className="r-error-txt">
-                  <div className="empty">
-                    <span className="dot empty-item1"></span>
-                    <span className="empty-item2 fail-color">
-                      请勾选同意协议
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="register-btn linear-gradient-btn-hover">
-              <div className="register-btn-item" onClick={this.registerFn}>
-                注册
-              </div>
-              <div
-                className={`r-error r-error-empty${sState ? " show" : " hide"}`}
-              >
-                <Icon type="caret-left" className="r-error-row" />
-                <div className="r-error-txt">
-                  <div className="empty">
-                    <span className="dot empty-item1"></span>
-                    <span className="empty-item2 fail-color">{failVal}</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div className="recommend recommend-register">
-              <div className="recommend-left"></div>
-              <div className="recommend-center">
-                <span className="recommend-center-snow">*</span>
-                使用Google Chrome浏览器，体验更佳
-              </div>
-              <div className="recommend-right"></div>
+              className="personal-button"
+              onClick={this.submitPersonalMessage}
+            >
+              保存信息
             </div>
           </div>
-        </div>
+        ) : (
+          <div
+            className={`form-wrap ${
+              match.params.inviteCode ? " form-wrap--invite" : ""
+            }`}
+          >
+            <div className="form-box">
+              <div className="title">欢迎注册基因云</div>
+              <div className="tel-box">
+                <Input
+                  value={tel}
+                  onChange={this.telFn}
+                  onFocus={this.telFocus}
+                  onBlur={this.telBlur}
+                  placeholder="请输入手机号码"
+                  className={`tel${tBlur ? " fail-border" : ""}`}
+                />
+                <div
+                  className={`r-error r-error-empty${
+                    tState ? " show" : " hide"
+                  }`}
+                >
+                  <Icon type="caret-left" className="r-error-row" />
+                  <div className="r-error-txt">
+                    <div className="empty">
+                      <span className="dot empty-item1"></span>
+                      <span
+                        className={`empty-item2${
+                          tState === 2 || tState === 3 ? " fail-color" : ""
+                        }`}
+                      >
+                        {tState === 1
+                          ? "请输入手机号"
+                          : tState === 2
+                          ? "请输入正确的手机号"
+                          : "该手机号已被注册"}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="verify-box">
+                <div className="verify-flex">
+                  <Input
+                    value={verify}
+                    placeholder="请输入验证码"
+                    onChange={this.verifyFn}
+                    onBlur={this.verifyBlur}
+                    onFocus={this.verifyFocus}
+                    className={`verify${vBlur ? " fail-border" : ""}`}
+                  />
+                  <div className="verify-btn " onClick={this.teluniqueFn}>
+                    {timeState
+                      ? timeState === 1
+                        ? vCount + "s后重新发送"
+                        : "重新发送"
+                      : "获取验证码"}
+                  </div>
+                </div>
+                <div
+                  className={`r-error r-error-empty${
+                    vState ? " show" : " hide"
+                  }`}
+                >
+                  <Icon type="caret-left" className="r-error-row" />
+                  <div className="r-error-txt">
+                    <div className="empty">
+                      <span className="dot empty-item1"></span>
+                      <span
+                        className={`empty-item2${
+                          vState === 2 || vState === 3 ? " fail-color" : ""
+                        }`}
+                      >
+                        {vState === 1
+                          ? "请输入验证码"
+                          : vState === 2
+                          ? "请输入6位验证码"
+                          : "请输入有效的验证码"}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="username-box">
+                <Input
+                  placeholder="请设置您的用户名"
+                  value={username}
+                  onChange={this.userFn}
+                  onBlur={this.userBlur}
+                  onFocus={this.userFocus}
+                  name="register_name"
+                  autoComplete="new-username"
+                  className={`username ${uBlur ? " fail-border" : ""}`}
+                />
+                <div
+                  className={`r-error${
+                    uState
+                      ? uState === 3 || uState === 4
+                        ? " r-error-empty show"
+                        : " r-error-nonempty show"
+                      : " hide"
+                  }`}
+                >
+                  <Icon type="caret-left" className="r-error-row" />
+                  <div className="r-error-txt">
+                    <div
+                      className={uState !== 3 && uState !== 4 ? "show" : "hide"}
+                    >
+                      <span
+                        className={`dot${
+                          uState === 1 ? " inline-show" : " hide"
+                        }`}
+                      ></span>
+                      <span
+                        className={`${uState === 2 ? " inline-show" : " hide"}`}
+                      >
+                        <Icon
+                          type={`${
+                            uStateOne && uState === 2
+                              ? "check-circle"
+                              : "close-circle"
+                          }`}
+                          className={`title-icon${
+                            uStateOne && uState === 2
+                              ? " success-color"
+                              : " fail-color"
+                          }`}
+                        />
+                      </span>
+                      <span>长度为6-32个字符</span>
+                    </div>
+                    <div
+                      className={uState !== 3 && uState !== 4 ? "show" : "hide"}
+                    >
+                      <span
+                        className={`dot${
+                          uState === 1 ? " inline-show" : " hide"
+                        }`}
+                      ></span>
+                      <span
+                        className={`${uState === 2 ? " inline-show" : " hide"}`}
+                      >
+                        <Icon
+                          type={`${
+                            uStateTwo && uState === 2
+                              ? "check-circle"
+                              : "close-circle"
+                          }`}
+                          className={`title-icon${
+                            uStateTwo && uState === 2
+                              ? " success-color"
+                              : " fail-color"
+                          }`}
+                        />
+                      </span>
+                      <span>不能为纯数字</span>
+                    </div>
+                    <div className={uState === 1 ? "show" : "hide"}>
+                      <span className="dot"></span>
+                      <span>用户名不可更改</span>
+                    </div>
+                    <div
+                      className={uState !== 3 && uState !== 4 ? "show" : "hide"}
+                    >
+                      <span
+                        className={`dot${
+                          uState === 1 ? " inline-show" : " hide"
+                        }`}
+                      ></span>
+                      <span
+                        className={`${uState === 2 ? " inline-show" : " hide"}`}
+                      >
+                        <Icon
+                          type={`${
+                            uStateThree && uState === 2
+                              ? "check-circle"
+                              : "close-circle"
+                          }`}
+                          className={`title-icon${
+                            uStateThree && uState === 2
+                              ? " success-color"
+                              : " fail-color"
+                          }`}
+                        />
+                      </span>
+                      <span>仅支持中英文、数字和下划线</span>
+                    </div>
+                    <div
+                      className={`empty${
+                        uState === 3 || uState === 4 ? " show " : " hide"
+                      }`}
+                    >
+                      <span className="dot empty-item1"></span>
+                      <span
+                        className={`empty-item2${
+                          uState === 3 || uState === 4 ? " fail-color" : ""
+                        }`}
+                      >
+                        {uState === 4
+                          ? "该用户名已被注册"
+                          : username.length !== 0
+                          ? "请输入正确的用户名"
+                          : "请设置您的用户名"}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="password-box">
+                <Input
+                  type="password"
+                  value={password}
+                  onChange={this.passwordFn}
+                  onBlur={this.passwordBlur}
+                  onFocus={this.passwordFocus}
+                  placeholder="请输入您的密码"
+                  className={`password${pBlur ? " fail-border" : ""}`}
+                  name="register-password"
+                  autoComplete="new-password"
+                />
+                <div
+                  className={`r-error ${
+                    pState
+                      ? pState === 3
+                        ? " r-error-empty show"
+                        : " r-error-nonempty show"
+                      : " hide"
+                  }`}
+                >
+                  <Icon type="caret-left" className="r-error-row" />
+                  <div className="r-error-txt">
+                    <div className={pState !== 3 ? "show" : "hide"}>
+                      <span
+                        className={`dot${
+                          pState === 1 ? " inline-show" : " hide"
+                        }`}
+                      ></span>
+                      <span
+                        className={`${pState === 2 ? " inline-show" : " hide"}`}
+                      >
+                        <Icon
+                          type={`${
+                            pStateOne && pState === 2
+                              ? "check-circle"
+                              : "close-circle"
+                          }`}
+                          className={`title-icon${
+                            pStateOne && pState === 2
+                              ? " success-color"
+                              : " fail-color"
+                          }`}
+                        />
+                      </span>
+                      <span>长度为6-20个字符</span>
+                    </div>
+                    <div className={pState !== 3 ? "show" : "hide"}>
+                      <span
+                        className={`dot${
+                          pState === 1 ? " inline-show" : " hide"
+                        }`}
+                      ></span>
+                      <span
+                        className={`${pState === 2 ? " inline-show" : " hide"}`}
+                      >
+                        <Icon
+                          type={`${
+                            pStateTwo && pState === 2
+                              ? "check-circle"
+                              : "close-circle"
+                          }`}
+                          className={`title-icon${
+                            pStateTwo && pState === 2
+                              ? " success-color"
+                              : " fail-color"
+                          }`}
+                        />
+                      </span>
+                      <span>至少包含大小写字母、数字及特殊字符中的两种</span>
+                    </div>
+                    <div className={pState !== 3 ? "show" : "hide"}>
+                      <span
+                        className={`dot${
+                          pState === 1 ? " inline-show" : " hide"
+                        }`}
+                      ></span>
+                      <span
+                        className={`${pState === 2 ? " inline-show" : " hide"}`}
+                      >
+                        <Icon
+                          type={`${
+                            pStateThree && pState === 2
+                              ? "check-circle"
+                              : "close-circle"
+                          }`}
+                          className={`title-icon${
+                            pStateThree && pState === 2
+                              ? " success-color"
+                              : " fail-color"
+                          }`}
+                        />
+                      </span>
+                      <span>不能与用户名相同</span>
+                    </div>
+                    <div className={`empty${pState === 3 ? " show" : " hide"}`}>
+                      <span className="dot empty-item1"></span>
+                      <span
+                        className={`empty-item2${
+                          pState === 3 ? " fail-color" : ""
+                        }`}
+                      >
+                        {password.length !== 0
+                          ? "请输入正确的密码"
+                          : "请输入您的密码"}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="password-box">
+                <Input
+                  type="password"
+                  value={affirmpass}
+                  onChange={this.affirmFn}
+                  onFocus={this.affirmFocus}
+                  onBlur={this.affirmBlur}
+                  placeholder="请再次输入您的密码"
+                  className={`password${aBlur ? " fail-border" : ""}`}
+                />
+                <div
+                  className={`r-error r-error-empty${
+                    aState ? " show" : " hide"
+                  }`}
+                >
+                  <Icon type="caret-left" className="r-error-row" />
+                  <div className="r-error-txt">
+                    <div className="empty">
+                      <span className="dot empty-item1"></span>
+                      <span
+                        className={`empty-item2${
+                          aState ? (aState !== 1 ? " fail-color" : "") : ""
+                        }`}
+                      >
+                        {aState === 1
+                          ? "请再次输入您的密码"
+                          : affirmpass !== password && affirmpass.length !== 0
+                          ? "两次密码输入的不一样"
+                          : "请再次输入您的密码"}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div
+                className={`invite-code ${
+                  match.params.inviteCode ? "" : " hide"
+                }`}
+              ></div>
+
+              <div className="protocol-box">
+                <Checkbox
+                  onChange={this.checkFn}
+                  className="protocol"
+                  disabled={false}
+                ></Checkbox>
+                <span className="protocol-item1" onClick={this.protocolBox}>
+                  《基因云用户协议》
+                </span>
+                <div
+                  className={`r-error r-error-empty${
+                    checkState ? " show" : " hide"
+                  }`}
+                >
+                  <Icon type="caret-left" className="r-error-row" />
+                  <div className="r-error-txt">
+                    <div className="empty">
+                      <span className="dot empty-item1"></span>
+                      <span className="empty-item2 fail-color">
+                        请勾选同意协议
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="register-btn linear-gradient-btn-hover">
+                <div className="register-btn-item" onClick={this.registerFn}>
+                  注册
+                </div>
+                <div
+                  className={`r-error r-error-empty${
+                    sState ? " show" : " hide"
+                  }`}
+                >
+                  <Icon type="caret-left" className="r-error-row" />
+                  <div className="r-error-txt">
+                    <div className="empty">
+                      <span className="dot empty-item1"></span>
+                      <span className="empty-item2 fail-color">{failVal}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div className="recommend recommend-register">
+                <div className="recommend-left"></div>
+                <div className="recommend-center">
+                  <span className="recommend-center-snow">*</span>
+                  使用Google Chrome浏览器，体验更佳
+                </div>
+                <div className="recommend-right"></div>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     );
   }
