@@ -22,7 +22,8 @@ export default class AmendInfo extends Component {
       province: "", //省
       telephone: "", //电话
       username: "", //昵称
-      num: 0 //个人简介字数
+      num: 0, //个人简介字数
+      research_interests: ""
     };
   }
 
@@ -44,7 +45,8 @@ export default class AmendInfo extends Component {
           jobtitle,
           province,
           telephone,
-          username
+          username,
+          research_interests
         } = res.data;
         this.setState({
           address: address,
@@ -56,7 +58,8 @@ export default class AmendInfo extends Component {
           jobtitle: jobtitle,
           province: province,
           telephone: telephone,
-          username: username
+          username: username,
+          research_interests: research_interests
         });
       }
     });
@@ -93,6 +96,12 @@ export default class AmendInfo extends Component {
     });
   };
 
+  researchFn = e => {
+    this.setState({
+      research_interests: e.target.value
+    });
+  };
+
   // 保存
   save = () => {
     const {
@@ -103,7 +112,8 @@ export default class AmendInfo extends Component {
       province,
       city,
       district,
-      address
+      address,
+      research_interests
     } = this.state;
 
     var params = {
@@ -114,7 +124,8 @@ export default class AmendInfo extends Component {
       province: province,
       city: city,
       district: district,
-      address: address
+      address: address,
+      research_interests: research_interests
     };
     handleFetchPatch(api.modify, params).then(res => {
       if (res.data.code === 2000) {
@@ -137,7 +148,8 @@ export default class AmendInfo extends Component {
       introduction,
       num,
       country,
-      address
+      address,
+      research_interests
     } = this.state;
 
     return (
@@ -197,8 +209,8 @@ export default class AmendInfo extends Component {
             <li>
               <div className="subtitle">研究方向</div>
               <Input
-                value={""}
-                // onChange={this.departmentFn}
+                value={research_interests}
+                onChange={this.researchFn}
                 placeholder="暂未设置研究方向"
                 className="in"
               />

@@ -19,7 +19,8 @@ export default class BasicInfo extends Component {
       level: "", //用户等级
       telephone: "", //手机号码
       img: "",
-      avatar: ""
+      avatar: "",
+      research_interests: ""
     };
   }
 
@@ -39,7 +40,8 @@ export default class BasicInfo extends Component {
           department,
           introduction,
           telephone,
-          user_avatar
+          user_avatar,
+          research_interests
         } = res.data;
         this.setState({
           level: user_level,
@@ -49,6 +51,7 @@ export default class BasicInfo extends Component {
           department: department,
           introduction: introduction,
           telephone: telephone,
+          research_interests: research_interests,
           avatar: user_avatar + `?random=${new Date().getTime()}`
         });
       }
@@ -99,7 +102,8 @@ export default class BasicInfo extends Component {
       email,
       jobtitle,
       department,
-      introduction
+      introduction,
+      research_interests
     } = this.state;
     return (
       <div className="basic-info-box">
@@ -159,7 +163,9 @@ export default class BasicInfo extends Component {
               </div>
               <div className="info-common">
                 <div className="info-left">研究方向</div>
-                <div className="info-right"></div>
+                <div className="info-right">
+                  {research_interests ? research_interests : "暂未填写研究方向"}
+                </div>
               </div>
               <div className="info-common">
                 <div className="info-left">个人简介</div>

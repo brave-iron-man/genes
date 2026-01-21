@@ -410,9 +410,9 @@ class Register extends Component {
       token: "",
       personalMessage: false,
       personal_params: {
-        text1: "",
-        text2: "",
-        text3: ""
+        research_interests: "", //研究方向
+        department: "", //单位
+        jobtitle: "" //职称
       }
     };
   }
@@ -1112,24 +1112,24 @@ class Register extends Component {
                 <div className="label">所属单位/机构名称</div>
                 <Input
                   placeholder="请输入您的所属单位或机构名称"
-                  value={personal_params.text1}
-                  onChange={e => this.personalChange(e, "text1")}
+                  value={personal_params.department}
+                  onChange={e => this.personalChange(e, "department")}
                 />
               </div>
               <div className="personal-detail">
                 <div className="label">身份角色/职称</div>
                 <Input
                   placeholder="请输入您的身份角色或职称"
-                  value={personal_params.text2}
-                  onChange={e => this.personalChange(e, "text2")}
+                  value={personal_params.jobtitle}
+                  onChange={e => this.personalChange(e, "jobtitle")}
                 />
               </div>
               <div className="personal-detail">
                 <div className="label">研究方向/关注领域</div>
                 <Input
                   placeholder="请输入研究方向或关注领域"
-                  value={personal_params.text3}
-                  onChange={e => this.personalChange(e, "text3")}
+                  value={personal_params.research_interests}
+                  onChange={e => this.personalChange(e, "research_interests")}
                 />
               </div>
             </div>
