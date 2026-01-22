@@ -195,7 +195,7 @@ class LeftNav extends Component {
               <Menu.Item key={val.key}>
                 <div style={{ marginLeft: -4 }}>
                   <Link
-                    to="/chart/ChartOverview"
+                    to="/chart/chartOverview"
                     style={{
                       color: "#fff",
                       display: "flex"

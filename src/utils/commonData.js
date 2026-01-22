@@ -318,7 +318,7 @@ const headerRouteList = [
   },
   {
     title: "云图汇",
-    route: "/chart/ChartOverview"
+    route: "/chart/chartOverview"
   },
 
   {

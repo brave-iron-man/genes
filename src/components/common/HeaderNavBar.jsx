@@ -215,7 +215,7 @@ const HeaderNavBar = memo(props => {
                 }}
               />
             )}
-            {location.pathname === "/chart/ChartOverview" && (
+            {location.pathname === "/chart/chartOverview" && (
               <IconFontSymbol
                 icon="icon-white_pai1"
                 style={{
