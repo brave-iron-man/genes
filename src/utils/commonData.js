@@ -65,8 +65,6 @@ const markersArr = [
 ];
 
 // ======================== 云图汇start ==========================
-// 小工具暂无数据图片
-const nodataImg = require("@img/plot_nodata.png");
 
 // ChrCircos图图表类型列表
 const chrCircosChartType = [
@@ -93,126 +91,6 @@ const chrCircosChartType = [
     title: "柱状图",
     icon: require("./../image/g_histogram.svg"),
     iconActive: require("./../image/histogram.svg")
-  }
-];
-
-// 小工具类型
-const toolTypeArr = [
-  {
-    value: "全部",
-    checked: true
-  },
-  {
-    value: "热图",
-    checked: false
-  },
-  {
-    value: "降维分析",
-    checked: false
-  },
-  {
-    value: "箱线图",
-    checked: false
-  },
-  {
-    value: "关系图",
-    checked: false
-  },
-  {
-    value: "韦恩图",
-    checked: false
-  },
-  {
-    value: "密度图",
-    checked: false
-  },
-  {
-    value: "富集分析",
-    checked: false
-  },
-  {
-    value: "柱状图",
-    checked: false
-  },
-  {
-    value: "散点图",
-    checked: false
-  },
-  {
-    value: "面积图",
-    checked: false
-  },
-  {
-    value: "饼状图",
-    checked: false
-  },
-  {
-    value: "折线图",
-    checked: false
-  },
-  {
-    value: "树状图",
-    checked: false
-  },
-  {
-    value: "桑基图",
-    checked: false
-  },
-  {
-    value: "词云图",
-    checked: false
-  },
-  {
-    value: "注释类",
-    checked: false
-  },
-  {
-    value: "Circos图",
-    checked: false
-  },
-  {
-    value: "差异分析",
-    checked: false
-  }
-];
-
-// 小工具产品类型
-const productArr = [
-  {
-    value: "全部",
-    checked: true
-  },
-  {
-    value: "通用",
-    checked: false
-  },
-  {
-    value: "微生物",
-    checked: false
-  },
-  {
-    value: "转录组",
-    checked: false
-  }
-];
-
-// 小工具最新最热表头
-const hotRecentArr = [
-  {
-    checked: true,
-    type: "count",
-    icon: "icon-hot",
-    title: "最热图表",
-    class: "ssc-style-li-txt",
-    activeClass: "sscs-li-txt-active"
-  },
-  {
-    type: "ctime",
-    checked: false,
-    title: "最近更新",
-    icon: "icon-time",
-    class: "ssc-style-li-txt",
-    activeClass: "sscs-li-txt-active"
   }
 ];
 
@@ -263,10 +141,6 @@ const chrMarginDisplay = {
   track_margin: ["flex", "none"],
   chr_margin: ["none", "flex"]
 };
-
-const couldBannerList = [
-  { id: 1, banner_link: require("@img/cloud_default_banner.webp") }
-];
 
 // ======================== 云图汇end ==========================
 
@@ -376,14 +250,10 @@ export {
   rotate_common_list,
   markersArr,
   chrCircosChartType,
-  toolTypeArr,
-  productArr,
-  hotRecentArr,
   chrCircosType,
   barplotWidthDisplay,
   trackColorDisplay,
   chrMarginDisplay,
-  couldBannerList,
   marginBottom0,
   heightCalc268,
   marginTop5,
@@ -393,7 +263,6 @@ export {
   fontSize22,
   userLevelImg,
   personCenterList,
-  nodataImg,
   widthPercent60,
   grid,
   placeItemsCenter

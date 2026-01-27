@@ -1,5 +1,4 @@
 import React, { Component } from "react";
-import { Carousel } from "antd";
 import HeaderNavBar from "@/components/common/HeaderNavBar";
 import RetrievePassword from "../components/loginRegister/RetrievePassword";
 import UpdateSuccess from "../components/loginRegister/UpdateSuccess";
@@ -27,10 +26,7 @@ export default class RetrievePasswordContainer extends Component {
           width="80%"
         />
         <div className="retrieve-password-module">
-          <Carousel dots={false} autoplay>
-            <div className="login-bg1"></div>
-            <div className="login-bg2"></div>
-          </Carousel>
+          <div className="login-bg1"></div>
           <div className="retrieve-style">
             <RetrievePassword filter={this.filterFn} />
           </div>

@@ -4,7 +4,6 @@ import { message } from "antd";
 import { createBrowserHistory } from "history";
 import { Provider } from "react-redux";
 import store from "@/redux/store";
-import HomePage from "./containers/HomePage";
 import WxLogin from "./containers/WxLogin";
 import WxBind from "./containers/WxBind";
 import LoginContainer from "./containers/LoginContainer";
@@ -50,7 +49,6 @@ const App = () => {
     <Provider store={store}>
       <Router history={history}>
         <Switch>
-          {/* <Route path="/home" component={HomePage} /> */}
           <Route path="/dummy/web/wxlogin" component={WxLogin} />
           <Route path="/dummy/web/wxbind" component={WxBind} />
           <Route path="/cloudClassroom" component={CloudClassromContainer} />
@@ -79,7 +77,7 @@ const App = () => {
           <Route path="/sportContainer" component={SportContainer} />
           <Route path="/invite" component={InviteFriendsContainer} />
           <Route path="/questionnaire" component={Questionnaire} />
-          {/* <Redirect to="/home" /> */}
+          <Redirect to="/login" />
         </Switch>
       </Router>
     </Provider>
