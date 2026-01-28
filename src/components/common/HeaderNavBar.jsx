@@ -18,7 +18,6 @@ import {
 } from "@util/commonData";
 import api from "@api/fetch";
 import store from "@/redux/store";
-
 import "@style/headerNavBar.less";
 
 const quitRoute = ["/login", "/register"];
@@ -134,10 +133,8 @@ const HeaderNavBar = memo(props => {
           >
             {headerRouteList.map(item => (
               <Link
-                // to={item.route}
                 key={item.route}
                 className="left-module-link"
-                // target="_blank"
                 onClick={() => {
                   window.open(item.route, "_blank");
                 }}
@@ -156,11 +153,6 @@ const HeaderNavBar = memo(props => {
                   <Menu>
                     <Menu.Item>
                       <Link
-                        // to={
-                        //   window.location.pathname == "/login"
-                        //     ? "/en/login"
-                        //     : "/en/register"
-                        // }
                         onClick={() => {
                           window.open(
                             window.location.pathname == "/login"

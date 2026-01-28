@@ -23,7 +23,7 @@ const columns4 = [
   {
     title: "网站地址",
     dataIndex: "contents",
-    render: (value, row, index) => {
+    render: value => {
       return (
         <a target="_blank" rel="noopener noreferrer" href={value}>
           {value}
@@ -93,7 +93,6 @@ const MoreAnalysis = () => {
         <div className="content-body" style={{ paddingTop: "20px" }}>
           <div className="top-title">更多分析的可能性</div>
           <div className="content-body-details">
-            {/* <div className="article-container-title">Alpha多样性指数简介</div> */}
             <p className="article-container">
               在QIIME2中，每一个特定的功能都是由一个插件完成的，而QIIME2的本体其实是将这些插件的输入与输出统一为QZA和QZV的文件格式，进而可以衔接起来。QIIME2的脚本命令一般由四部分组成，即qiime
               + 插件名 + 功能名 + 参数。

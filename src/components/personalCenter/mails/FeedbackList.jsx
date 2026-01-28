@@ -38,7 +38,7 @@ adminColumns.splice(2, 0, {
 });
 
 // 组件
-const ButtonComponent = (props) => {
+const ButtonComponent = props => {
   return (
     <div onClick={props.fn} className={props.class}>
       {props.txt}
@@ -63,10 +63,10 @@ export default class Mail extends Component {
   }
 
   // 处理table数据
-  dataFn = (res) => {
+  dataFn = res => {
     let arr = [];
     let replyArr = [];
-    res.res_list.forEach((val) => {
+    res.res_list.forEach(val => {
       arr.push({
         key: val.mess_id,
         theme: (
@@ -92,7 +92,7 @@ export default class Mail extends Component {
     });
   };
   // 用户、管理员反馈列表
-  messList = (page) => {
+  messList = page => {
     this.setState({
       loading: true,
       page: page
@@ -101,7 +101,7 @@ export default class Mail extends Component {
     feedback = this.state.admin ? api.admin_feedback : api.mess_list;
     handleFetchPost(feedback, {
       page: page
-    }).then((res) => {
+    }).then(res => {
       if (res.data.code === 2000) {
         this.dataFn(res.data);
       }
@@ -114,7 +114,7 @@ export default class Mail extends Component {
     }
     handleFetchPost(api.mess_table, {
       feed_list: JSON.stringify(this.state.selectedRowKeys)
-    }).then((res) => {
+    }).then(res => {
       if (res.data.code === 2000) {
         let page = this.state.total;
         page =
@@ -134,14 +134,14 @@ export default class Mail extends Component {
   };
 
   // 标记已读未读
-  read = (type) => {
+  read = type => {
     if (!this.state.selectedRowKeys.length) {
       return;
     }
     handleFetchPatch(api.admin_mark_feedback, {
       type: type,
       mess_id_list: this.state.selectedRowKeys
-    }).then((res) => {
+    }).then(res => {
       if (res.data.code === 2000) {
         this.messList(this.state.page);
         this.setState({
@@ -154,7 +154,7 @@ export default class Mail extends Component {
   };
 
   // 判断是否显示回复按钮
-  isReply = (status) => {
+  isReply = status => {
     let bool;
     if (!this.state.admin || !status) {
       bool = true;
@@ -164,7 +164,7 @@ export default class Mail extends Component {
     return bool;
   };
   // 去详情页
-  goDetail = (val) => {
+  goDetail = val => {
     history.push({
       pathname: "/backend/mailWrap/mailDetail",
       state: {
@@ -176,7 +176,7 @@ export default class Mail extends Component {
   };
 
   // 分页
-  onPaginationChange = (page) => {
+  onPaginationChange = page => {
     this.messList(page);
   };
 
@@ -192,13 +192,13 @@ export default class Mail extends Component {
   checkKeys = () => {
     let keys = [];
     let data = [...this.state.adminChecks];
-    data.forEach((item) => {
+    data.forEach(item => {
       keys.push(item.mess_id);
     });
     return keys;
   };
   // 底部checkbox
-  checkboxChange = (e) => {
+  checkboxChange = e => {
     this.setState({
       selectedRowKeys: e.target.checked ? [...this.checkKeys()] : []
     });
@@ -208,12 +208,12 @@ export default class Mail extends Component {
     const { pageSize, total, selectedRowKeys, data, adminChecks, admin } =
       this.state;
     const rowSelection = {
-      onChange: (selectedRowKeys) => {
+      onChange: selectedRowKeys => {
         this.setState({
           selectedRowKeys: selectedRowKeys
         });
       },
-      getCheckboxProps: (record) => ({
+      getCheckboxProps: record => ({
         disabled: record.state === "已回复"
       }),
       selectedRowKeys: selectedRowKeys
@@ -272,14 +272,6 @@ export default class Mail extends Component {
                     <ButtonComponent
                       {...{
                         txt: "添加反馈",
-                        // fn: () => {
-                        //   history.push({
-                        //     pathname: "/backend/mailWrap/feedback",
-                        //     state: {
-                        //       status: "feedback"
-                        //     }
-                        //   });
-                        // },
                         class: `mstp-operate-del message-active${
                           admin ? " hide" : ""
                         }`
@@ -319,7 +311,7 @@ export default class Mail extends Component {
                   showQuickJumper
                   pageSize={pageSize}
                   onChange={this.onPaginationChange}
-                  showTotal={(count) => `共 ${count} 条`}
+                  showTotal={count => `共 ${count} 条`}
                 />
               </ConfigProvider>
             </div>

@@ -11,18 +11,16 @@ class SortElementChecked extends Component {
           cursor: "pointer"
         }}
       >
-        {
-          <div style={{ marginBottom: "5px" }}>
-            <Checkbox
-              onChange={e =>
-                this.props.checkElementChange(e, this.props.item.name)
-              }
-              checked={this.props.item.checked}
-            >
-              {this.props.item.name}
-            </Checkbox>
-          </div>
-        }
+        <div style={{ marginBottom: "5px" }}>
+          <Checkbox
+            onChange={e =>
+              this.props.checkElementChange(e, this.props.item.name)
+            }
+            checked={this.props.item.checked}
+          >
+            {this.props.item.name}
+          </Checkbox>
+        </div>
       </div>
     );
   }

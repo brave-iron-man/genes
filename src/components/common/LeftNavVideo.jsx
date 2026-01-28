@@ -28,7 +28,7 @@ class LeftNavVideo extends Component {
             <div className="lnv-portrait-txt">{name}</div>
           </div>
         </div>
-        {/* 图表工具总览 */}
+
         <Menu
           mode="inline"
           className="ln-video-menu"

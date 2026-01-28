@@ -1,7 +1,6 @@
 import React, { PureComponent } from "react";
-import { Select, Popover, message, Icon, Tooltip, Modal } from "antd";
+import { message } from "antd";
 import PubSub from "pubsub-js";
-import { IconFont } from "./IconFontComponent";
 import {
   GroupScheme,
   CorrespondGroup
@@ -41,7 +40,7 @@ export default class AnalysisSetComponent extends PureComponent {
   }
   componentDidUpdate(prevProps, prevState) {
     let value = this.state.recordValue;
-    let { recordValue, newPlan, planArr } = this.props;
+    let { recordValue, newPlan } = this.props;
     if (recordValue === "origin" && value !== recordValue) {
       this.groupDetail("origin", {
         project_id: this.props.project_id

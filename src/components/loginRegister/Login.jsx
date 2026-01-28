@@ -442,7 +442,6 @@ class Login extends Component {
     timer = setInterval(() => {
       if (localStorage.getItem("token")) {
         clearInterval(timer);
-        // history.push("/");
         window.open("/home", "_self");
       } else if (localStorage.getItem("wxLogin") === "1") {
         clearInterval(timer);
@@ -507,12 +506,6 @@ class Login extends Component {
     } = this.state;
     return (
       <div className="login">
-        {/* <HeaderNavBar
-          type="home"
-          width={1400}
-          menuVisible={false}
-          background="transparent"
-        /> */}
         <div className="official-accounts">
           <div className="attention">扫码关注基因云</div>
           <img

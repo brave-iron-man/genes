@@ -394,7 +394,6 @@ export default class VideoPlay extends Component {
       recommend,
       collect_tag,
       play_url,
-      // selectIndex,
       specialClass,
       video_id,
       activeKey,

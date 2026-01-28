@@ -289,55 +289,6 @@ const VideoNodataComponent = props => {
   );
 };
 
-// 单个标题（可选icon、查看更多）
-const TitleIconMore = props => {
-  const {
-    titleBoxBool,
-    titleBoxStyle,
-    icon,
-    iconBool,
-    iconType,
-    iconStyle,
-    title,
-    titleStyle,
-    moreTxt,
-    moreBool,
-    moreStyle,
-    moreFn,
-    route
-  } = props;
-  return (
-    <div
-      className={`title-icon-more-style ${titleBoxBool ? "" : " hide"}`}
-      style={{ ...titleBoxStyle }}
-    >
-      <div className="ti-more-style-left">
-        <span className={`tim-style-icon ${iconBool ? "" : " hide"}`}>
-          {iconType === "single" ? (
-            <IconFont icon={icon} style={iconStyle} />
-          ) : iconType === "symbol" ? (
-            <IconFontSymbol icon={icon} style={iconStyle} />
-          ) : iconType === "antd" ? (
-            <Icon type={icon} style={iconStyle} />
-          ) : (
-            ""
-          )}
-        </span>
-        <span className="tim-style-txt" style={{ ...titleStyle }}>
-          {title}
-        </span>
-      </div>
-      <div
-        onClick={() => moreFn(route)}
-        className={`ti-more-style-right ${moreBool ? "" : " hide"}`}
-        style={{ ...moreStyle }}
-      >
-        {moreTxt ? moreTxt : "查看更多"}&gt;
-      </div>
-    </div>
-  );
-};
-
 // 视频搜索
 const VideoSearchComponent = props => {
   const valueObj = props.dynamicBool
@@ -394,7 +345,6 @@ const NodataComponent = props => {
 export {
   SingleVideo,
   SubjectVideo,
-  TitleIconMore,
   ScreenComponent,
   NodataComponent,
   SecondScreenComponent,

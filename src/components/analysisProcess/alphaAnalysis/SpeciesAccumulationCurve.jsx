@@ -43,20 +43,6 @@ HighchartsMore(Highcharts);
 Exporting(Highcharts);
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
-const downloadType = {
-  png: {
-    type: "image/png",
-    filename: "物种累积曲线"
-  },
-  pdf: {
-    type: "application/pdf",
-    filename: "物种累积曲线"
-  },
-  svg: {
-    type: "image/svg+xml",
-    filename: "物种累积曲线"
-  }
-};
 const exportArr = [
   {
     value: "下载 png",

@@ -480,7 +480,6 @@ class PcoaAnalysis extends Component {
     });
   };
   // 纵坐标和数据处理
-  // params => value || obj
   propertionProcess = params => {
     this.setState({
       [params.type]: params.value
@@ -926,7 +925,7 @@ class PcoaAnalysis extends Component {
 
   // 图表样式
   checkboxChartChange = (checked, index) => {
-    let { checkedArr, initialData } = this.state;
+    let { checkedArr } = this.state;
     checkedArr[index].checked = checked;
     if (!index) {
       d3.selectAll(".x-grid-pca").attr(
@@ -1010,8 +1009,7 @@ class PcoaAnalysis extends Component {
     });
   };
   selectLeftSizeChange = value => {
-    const { symbolRadius, selectLeftSizeValue, selectRightSizeValue } =
-      this.state;
+    const { symbolRadius } = this.state;
     let obj = {};
     if (value !== "所有") {
       obj = {
@@ -1046,8 +1044,7 @@ class PcoaAnalysis extends Component {
   };
 
   selectRightSizeChange = value => {
-    const { symbolRadius, selectLeftSizeValue, selectRightSizeValue } =
-      this.state;
+    const { symbolRadius, selectLeftSizeValue } = this.state;
     if (selectLeftSizeValue === "所有") {
       for (let key in symbolRadius) {
         symbolRadius[key] = value;

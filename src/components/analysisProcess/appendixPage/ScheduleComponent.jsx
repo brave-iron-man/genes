@@ -22,7 +22,7 @@ const columns1 = [
   {
     title: "数值含义",
     dataIndex: "contents",
-    render: (value, row, index) => {
+    render: (value, _, index) => {
       const obj = {
         children: value,
         props: {}
@@ -64,7 +64,7 @@ const columns3 = [
   {
     title: "",
     dataIndex: "tips",
-    render: (value, row, index) => {
+    render: (value, _, index) => {
       const obj = {
         children: value,
         props: {}
@@ -112,8 +112,7 @@ const dataSource1 = [
   },
   {
     key: "3",
-    name:
-      "Shannon多样性指数(Shannon diversity index, Shannon-Wiener diversity index H`)",
+    name: "Shannon多样性指数(Shannon diversity index, Shannon-Wiener diversity index H`)",
     methods: "综合考虑了群落的丰富度和均匀度。",
     contents:
       "Shannon指数/Simpson指数值越高，表明群落的多样性越高。Shannon指数对群落的丰富度以及稀有ASV/OTU更敏感，更适用于复杂群落；而Simpson指数对均匀度和群落中的优势ASV/OTU更敏感，更适用于简单群落。"

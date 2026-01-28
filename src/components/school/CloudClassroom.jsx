@@ -8,7 +8,7 @@ import { HomeBannerCarousel } from "../common/plotCommon/PlotComponent";
 import { handleFetchGet } from "../../request/request";
 import "../../style/cloudClassroom";
 
-const DocList = (props) => {
+const DocList = props => {
   return (
     <Fragment>
       <div className="clbt-doc-icon clbt-doc-icon-container">
@@ -18,7 +18,7 @@ const DocList = (props) => {
             style={{
               marginRight: 5,
               fontWeight: "normal",
-              fontSize: 20,
+              fontSize: 20
             }}
           />
           {props.txt}
@@ -62,10 +62,7 @@ const DocList = (props) => {
         </ul>
       ) : (
         <div className="clbt-doc-nodata">
-          <Icon
-            type="exclamation-circle"
-            className="clbtd-nodata-icon"
-          />
+          <Icon type="exclamation-circle" className="clbtd-nodata-icon" />
           <span className="clbtd-nodata-txt">暂无内容</span>
         </div>
       )}
@@ -83,18 +80,18 @@ class CloudClassroom extends Component {
         {
           icon: "icon-drawing",
           txt: "云图汇",
-          arr: [],
+          arr: []
         },
         {
           icon: "icon-analysis",
           txt: "云分析",
-          arr: [],
+          arr: []
         },
         {
           icon: "icon-classroom",
           txt: "云课堂",
-          arr: [],
-        },
+          arr: []
+        }
       ],
       banner_list: [],
       recentArr: [],
@@ -103,7 +100,7 @@ class CloudClassroom extends Component {
       recentBool: true,
       subjectBool: true,
       hotBool: true,
-      sortTab: 0,
+      sortTab: 0
     };
   }
 
@@ -119,10 +116,10 @@ class CloudClassroom extends Component {
           title: "使用帮助",
           key: "使用帮助",
           selectable: false,
-          children: [],
-        },
-      ],
-    },
+          children: []
+        }
+      ]
+    }
   ];
   analysisArr = [
     {
@@ -134,10 +131,10 @@ class CloudClassroom extends Component {
           title: "使用帮助",
           key: "使用帮助",
           selectable: false,
-          children: [],
-        },
-      ],
-    },
+          children: []
+        }
+      ]
+    }
   ];
   schoolArr = [
     {
@@ -149,31 +146,21 @@ class CloudClassroom extends Component {
           title: "使用帮助",
           key: "使用帮助",
           selectable: false,
-          children: [],
-        },
-      ],
-    },
+          children: []
+        }
+      ]
+    }
   ];
   componentDidMount() {
     this.carmap();
     const { hash } = this.props.location;
-    // this.showList();
-    // this.videoListFn(
-    //   {
-    //     order_fileds: "launch_time",
-    //     order_regulation: "desc",
-    //     page: 1,
-    //   },
-    //   "recent"
-    // );
-
     this.setState({
-      activeKey: hash === "#key" ? "0" : "1",
+      activeKey: hash === "#key" ? "0" : "1"
     });
   }
 
   // 手动切换轮播
-  carouselChange = (type) => {
+  carouselChange = type => {
     this.carouselRef.current[type]();
   };
 
@@ -182,19 +169,19 @@ class CloudClassroom extends Component {
     handleFetchGet(api.carmap + "?type=college")
       .then(({ data }) => {
         if (data.code === 2000) {
-          const bannerList = data.banner_list.map((item) => {
+          const bannerList = data.banner_list.map(item => {
             return {
               ...item,
               img: item.banner_link,
-              path: item.link,
+              path: item.link
             };
           });
           this.setState({
-            banner_list: bannerList,
+            banner_list: bannerList
           });
         }
       })
-      .catch((err) => {});
+      .catch(err => {});
   };
 
   goBanner(path, item) {
@@ -211,11 +198,7 @@ class CloudClassroom extends Component {
 
     return (
       <div className="cloud-classroom-container">
-        <HeaderNavBar
-          type="school"
-          background="transparent"
-          width={1400}
-        />
+        <HeaderNavBar type="school" background="transparent" width={1400} />
         <div className="cloud-classroom">
           <div className="cloud-classroom-top">
             <HomeBannerCarousel
@@ -225,24 +208,6 @@ class CloudClassroom extends Component {
               routeChange={this.goBanner}
               height={"436px"}
             />
-            {/* <Carousel autoplay>
-              {banner_list.map((item) => (
-                <div
-                  key={item.id}
-                  className="cc-top-img"
-                  onClick={() => this.goBanner(item)}
-                >
-                  <div
-                    style={{
-                      width: "100%",
-                      height: "436px",
-                      background: `url(${item.banner_link}) no-repeat center`,
-                      backgroundSize: "cover",
-                    }}
-                  ></div>
-                </div>
-              ))}
-            </Carousel> */}
           </div>
           <VideoScreen />
         </div>

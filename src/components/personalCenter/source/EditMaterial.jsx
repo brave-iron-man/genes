@@ -219,14 +219,7 @@ class EditMaterial extends React.Component {
       banner_link: banner_link,
       id: imageId
     };
-    // if (name == "") {
-    //   message.warning("请输入图片名称");
-    //   return false;
-    // }
-    // if (title == "") {
-    //   message.warning("请输入图片描述");
-    //   return false;
-    // }
+
     if (this.state.link_intro == "") {
       message.warning("请选择跳转链接");
       return false;

@@ -241,10 +241,6 @@ class CourseDetails extends Component {
                 <span className="cdwhi-content-item1">主要内容：</span>
                 <span className="cdwhi-content-item2">{introduce}</span>
               </div>
-              {/* <div className="cdwh-introduce-lesson">
-                <span className="cdwhi-lesson-item1">35课时</span>
-                <span className="cdwhi-lesson-item2">100人学习过</span>
-              </div> */}
               <div className="cdwh-introduce-price">
                 <span className="cdwhi-price-item1">价格：</span>
                 <span className="cdwhi-price-item2">
@@ -308,9 +304,6 @@ class CourseDetails extends Component {
                               <span className="cdwclwc-title-item1">
                                 {item.title}
                               </span>
-                              {/* <span className="cdwclwc-title-item2">
-                                图表绘制
-                              </span> */}
                             </span>
                           }
                           key={item.title}
