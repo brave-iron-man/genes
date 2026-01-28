@@ -145,17 +145,6 @@ const chrMarginDisplay = {
 // ======================== 云图汇end ==========================
 
 // ======================== style start ========================
-const marginBottom0 = {
-  marginBottom: 0
-};
-
-const heightCalc268 = {
-  height: "calc(100% - 268px)"
-};
-
-const marginTop5 = {
-  marginTop: 5
-};
 
 const marginRight5 = {
   marginRight: 5
@@ -254,9 +243,6 @@ export {
   barplotWidthDisplay,
   trackColorDisplay,
   chrMarginDisplay,
-  marginBottom0,
-  heightCalc268,
-  marginTop5,
   headerRouteList,
   loginRegisterList,
   marginRight5,

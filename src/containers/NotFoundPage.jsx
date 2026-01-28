@@ -1,10 +1,8 @@
 import React, { Component } from "react";
-import { history } from "../App";
 import "../style/notFound";
 
 export default class SportContainer extends Component {
   goHome = () => {
-    // history.push("/home");
     window.open("/home", "_self");
   };
 

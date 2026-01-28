@@ -20,7 +20,6 @@ class LogResNav extends React.Component {
   }
 
   goHome = () => {
-    // history.push("/home");
     window.open("/home", "_self");
   };
 

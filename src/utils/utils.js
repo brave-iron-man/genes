@@ -26,8 +26,6 @@ export const userLenRe = /^[_\w\u4e00-\u9fa5]{6,32}$/i;
 
 //判断\S(多个)
 export const userRe = /^[\u4e00-\u9fa5a-zA-Z0-9_]+$/;
-// export const userRe = /^[_\w\u4e00-\u9fa5]+$/i;
-// export const userRe = /^\S+$/g;
 
 //中文
 export const chineseRe = /[\u4e00-\u9fa5]/;
@@ -66,7 +64,7 @@ export const forbidFile =
   /\.(php|php3|php5|phtml|asp|aspx|ascx|jsp|cfm|cfc|pl|bat|exe|dll|cgi|reg)$/i;
 
 //替换手机号中间五位
-export const reReplace = (str) => {
+export const reReplace = str => {
   if (!str) return;
   if (typeof str != "string") {
     str = str.toString();
@@ -75,7 +73,7 @@ export const reReplace = (str) => {
 };
 
 // 截取文件链接后缀前的内容
-export const urlPrefix = (str) => {
+export const urlPrefix = str => {
   if (!str) return;
   if (typeof str != "string") {
     str = str.toString();
@@ -84,7 +82,7 @@ export const urlPrefix = (str) => {
 };
 
 //去掉#
-export const colorPrefix = (str) => {
+export const colorPrefix = str => {
   if (!str) return;
   if (typeof str != "string") {
     str = str.toString();
@@ -120,7 +118,7 @@ export const storageDel = function (key) {
 };
 
 //数据表格
-export const columnsData = (arg) => {
+export const columnsData = arg => {
   if (!arg.show_data.length) {
     return {
       columns: [],
@@ -153,11 +151,11 @@ export const columnsData = (arg) => {
 };
 
 // 表格数据(以索引为标识)
-export const columnsDataIndex = (data) => {
+export const columnsDataIndex = data => {
   let columns = [];
   let dataSource = [];
   if (data && data.length) {
-    data.forEach((item) => {
+    data.forEach(item => {
       let obj = {};
       item.forEach((val, i) => {
         if (columns.length !== item.length) {
@@ -301,7 +299,7 @@ export const customPanelStyle = {
 };
 
 // 数组排序
-export const sort = (array) => {
+export const sort = array => {
   if (Object.prototype.toString.call(array) !== "[object Array]") return array;
   array.sort((a, b) => {
     if (a > b) {
@@ -316,8 +314,7 @@ export const sort = (array) => {
 };
 
 // 获取文件后缀
-export const getFileSuffix = (name) => {
-  // name.txt => [".txt", index: 4, input: "name.txt", groups: undefined]
+export const getFileSuffix = name => {
   let arr = /\.[^\.]+$/.exec(name);
   return arr[0];
 };
@@ -478,7 +475,7 @@ export const h12 = /<h[12].*>.*<\/h[12]>/g;
 // 获取标签里的内容
 export const getHtmlTxt = /[^><]+(?=<\/.+>)/gi;
 
-export const groupTranform = (params) => {
+export const groupTranform = params => {
   if (!params || !Object.keys(params).length) return;
   let arr = [];
   let key = Object.keys(params)[0];
@@ -515,20 +512,20 @@ export const downloadImg = (
     type: type,
     size: [width, height]
   })
-    .then((res) => {
+    .then(res => {
       if (res.data.errMsg === "ok") {
         window.location.href = res.data.file_url;
       } else {
         message.error("下载失败！");
       }
     })
-    .catch((err) => {
+    .catch(err => {
       message.error("下载失败！");
     });
 };
 
 // 单位转换
-export const unitConversion = (times) => {
+export const unitConversion = times => {
   if (times !== 0 && !times) return;
   let time = times;
   if (time >= 1000 && time < 10000) {
@@ -540,7 +537,7 @@ export const unitConversion = (times) => {
 };
 
 // 成功异步记录提示
-export const recordMsgSuccess = (rnumber) => {
+export const recordMsgSuccess = rnumber => {
   message.success(
     <span
       style={{
@@ -556,7 +553,7 @@ export const recordMsgSuccess = (rnumber) => {
 };
 
 // 云图汇异步成功提示
-export const cloudPlotMsgSuccess = (id) => {
+export const cloudPlotMsgSuccess = id => {
   message.config({
     top: 150
   });
@@ -719,7 +716,7 @@ export const fontSizeArr = [
   "19",
   "20"
 ];
-export const parseNewick = (a) => {
+export const parseNewick = a => {
   for (
     var e = [], r = {}, s = a.split(/\s*(;|\(|\)|,|:)\s*/), t = 0;
     t < s.length;
@@ -755,7 +752,7 @@ const parseObj = {
   error: "文件数据有问题！"
 };
 
-export const parseNewickBox = (str) => {
+export const parseNewickBox = str => {
   if (!str || Object.prototype.toString.call("str") !== "[object String]") {
     return parseObj;
   } else {
@@ -846,7 +843,7 @@ export const familyStaticArr = [
 export const fontSizeStaticArr = [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
 
 // 获取url参数
-export const GetQueryValue = (queryName) => {
+export const GetQueryValue = queryName => {
   var reg = new RegExp("(^|&)" + queryName + "=([^&]*)(&|$)", "i");
   var r = window.location.search.substr(1).match(reg);
   if (r != null) {

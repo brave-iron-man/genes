@@ -56,7 +56,6 @@ import {
 import YunbeiCountContainer from "./YunbeiCountContainer";
 import { history } from "@/App";
 import "../../../style/plotComponent";
-import { scaleSequential } from "d3";
 
 const { Option, OptGroup } = Select;
 

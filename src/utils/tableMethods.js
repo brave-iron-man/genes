@@ -47,13 +47,13 @@ const searchMethod = (dataSource, columns, value, filterData) => {
     columns_filter.push(columns[i]["dataIndex"]);
   }
   let df = new DataFrame(dataSource, columns_filter);
-  df.filter((row) => {
+  df.filter(row => {
     return (
       row.toArray().reduce((t, c) => {
         return t + c.toString().indexOf(value) + 1;
       }, 0) > 0
     );
-  }).map((item) => {
+  }).map(item => {
     filterData.push(item.toDict());
   });
 };
@@ -64,7 +64,7 @@ const dataReorganization = (asvOtuData, isSort) => {
   let newData = [];
   let number = [];
   const length = columnsData.length;
-  asvOtuData.forEach((item) => {
+  asvOtuData.forEach(item => {
     number.push(item.length);
   });
   let max = Math.max.apply(null, number);
@@ -79,7 +79,7 @@ const dataReorganization = (asvOtuData, isSort) => {
         columnsData[i] = i;
       }
     }
-    columnsData.forEach((item) => {
+    columnsData.forEach(item => {
       let value = item.trim();
       columns.push({
         title:
@@ -94,12 +94,12 @@ const dataReorganization = (asvOtuData, isSort) => {
             : value !== ""
             ? item.replace(reorganizationRe, metacharacter)
             : metacharacter,
-        align: "center",
+        align: "center"
       });
     });
   } else {
     if (isSort === false) {
-      columnsData.forEach((item) => {
+      columnsData.forEach(item => {
         let value = item.trim();
         columns.push({
           title: value !== "" ? item : metacharacter,
@@ -107,11 +107,11 @@ const dataReorganization = (asvOtuData, isSort) => {
             value !== ""
               ? item.replace(reorganizationRe, metacharacter)
               : metacharacter,
-          align: "center",
+          align: "center"
         });
       });
     } else {
-      columnsData.forEach((item) => {
+      columnsData.forEach(item => {
         let value = item.trim();
         columns.push({
           title: value !== "" ? item : metacharacter,
@@ -133,14 +133,14 @@ const dataReorganization = (asvOtuData, isSort) => {
                 return a[name] - b[name];
               }
             }
-          },
+          }
         });
       });
     }
   }
 
   if (max > length) {
-    asvOtuData.slice(1).forEach((item) => {
+    asvOtuData.slice(1).forEach(item => {
       let obj = {};
       item.forEach((items, index) => {
         obj[columns[index].dataIndex] = items;
@@ -148,7 +148,7 @@ const dataReorganization = (asvOtuData, isSort) => {
       newData.push(obj);
     });
   } else {
-    asvOtuData.slice(1).forEach((item) => {
+    asvOtuData.slice(1).forEach(item => {
       let obj = {};
       item.forEach((items, index) => {
         obj[
@@ -165,11 +165,11 @@ const dataReorganization = (asvOtuData, isSort) => {
   return {
     columns: columns,
     data: newData,
-    plainOptions: columnsData,
+    plainOptions: columnsData
   };
 };
 
-const formatDate = (now) => {
+const formatDate = now => {
   var year = now.getFullYear();
   var month = now.getMonth() + 1;
   var date = now.getDate();
@@ -191,7 +191,7 @@ const formatDate = (now) => {
   );
 };
 
-const splitParams = (str) => {
+const splitParams = str => {
   if (!str) return;
   let index = str.lastIndexOf("-");
   return str.substr(0, index + 4);
@@ -227,7 +227,7 @@ const renderOptionMethod = (tableOptions, isSplitParams) => {
   });
 };
 
-const colorRgb = (sColor) => {
+const colorRgb = sColor => {
   if (sColor) {
     sColor = sColor.toLowerCase();
     var reg = /^#([0-9a-fA-f]{3}|[0-9a-fA-f]{6})$/;
@@ -259,7 +259,7 @@ const removeColPickMethod = () => {
   }
 };
 
-const dataConversion = (dataSource) => {
+const dataConversion = dataSource => {
   let totalArr = [];
   let totalArr_other = [];
 
@@ -349,7 +349,7 @@ const dataJsonMethod = (dataJson, grouporder) => {
   }
 
   const group_backup = [];
-  groupArr.forEach((item) => {
+  groupArr.forEach(item => {
     group_backup.push(item.group);
   });
 
@@ -360,7 +360,7 @@ const dataJsonMethod = (dataJson, grouporder) => {
     uniqueArr = [...new Set(group_backup)];
   }
 
-  groupArr.forEach((item) => {
+  groupArr.forEach(item => {
     item["groupIndex"] = uniqueArr.indexOf(item.group);
   });
 
@@ -371,11 +371,11 @@ const dataJsonMethod = (dataJson, grouporder) => {
     colJSON: colJSON,
     rowJSON: rowJSON,
     groupArr: groupArr,
-    uniqueArr: uniqueArr,
+    uniqueArr: uniqueArr
   };
 };
 
-const dataStochasticMethod = (dataJson) => {
+const dataStochasticMethod = dataJson => {
   let dataArr = dataJson.matrix,
     yLabel = [],
     xLabel = [],
@@ -413,11 +413,11 @@ const dataStochasticMethod = (dataJson) => {
     xLabel: xLabel,
     yLabel: yLabel,
     heatMapData: dataSource,
-    importanceData: importanceData,
+    importanceData: importanceData
   };
 };
 
-const stripscript = (s) => {
+const stripscript = s => {
   var pattern = new RegExp(
     "[`~!@#$^&*()=|{}':;',\\[\\].<>/?~！@#￥……&*（）——|{}【】‘；：”“'。，、？% *]"
   );
@@ -428,7 +428,7 @@ const stripscript = (s) => {
   return rs;
 };
 
-const stripscript1 = (s) => {
+const stripscript1 = s => {
   var pattern = new RegExp(
     "[`~!@#$^&*()=|{}':;',\\[\\].<>/?~！@#￥……&*（）——|{}【】‘；：”“'。，、？% *]"
   );
@@ -461,11 +461,11 @@ const getGroupMethod = (num1, num2, marginRight, addRight) => {
   }
   return {
     arr: arr,
-    group: result,
+    group: result
   };
 };
 
-const deepcopy = (arr) => {
+const deepcopy = arr => {
   let result,
     type = Object.prototype.toString.call(arr);
   if (type == "[object Array]") {
@@ -503,13 +503,13 @@ const font_list = [
   { name: "宋体", value: "SimSun" },
   { name: "仿宋", value: "FangSong" },
   { name: "楷体", value: "KaiTi" },
-  { name: "黑体", value: "SimHei" },
+  { name: "黑体", value: "SimHei" }
 ];
 
 const font_list_image = [
   { name: "serif", value: "serif" },
   { name: "sans", value: "sans" },
-  { name: "mono", value: "mono" },
+  { name: "mono", value: "mono" }
 ];
 
 const fontsize_list = [
@@ -528,7 +528,7 @@ const fontsize_list = [
   "17",
   "18",
   "19",
-  "20",
+  "20"
 ];
 
 const gradualColor = [
@@ -545,7 +545,7 @@ const gradualColor = [
   { name: "BrBG", icon: "icon-BrBG" },
   { name: "coolwarm", icon: "icon-coolwarm" },
   { name: "PiYG", icon: "icon-PiYG" },
-  { name: "Spectral", icon: "icon-spectral" },
+  { name: "Spectral", icon: "icon-spectral" }
 ];
 
 const dispersedColor = [
@@ -561,7 +561,7 @@ const dispersedColor = [
   { name: "jet_r", icon: "icon-jet" },
   { name: "rainbow", icon: "icon-rainbow1" },
   { name: "terrain", icon: "icon-terrain" },
-  { name: "turbo", icon: "icon-turbo1" },
+  { name: "turbo", icon: "icon-turbo1" }
 ];
 
 const getRepeatColor = (arr, colors) => {
@@ -587,7 +587,7 @@ const setItem = (key, value) => {
   return sessionStorage.setItem(key, JSON.stringify(value));
 };
 
-const getItem = (key) => {
+const getItem = key => {
   if (sessionStorage.getItem(key)) {
     return JSON.parse(sessionStorage.getItem(key));
   } else {
@@ -595,19 +595,19 @@ const getItem = (key) => {
   }
 };
 
-const removeItem = (key) => {
+const removeItem = key => {
   return sessionStorage.removeItem(key);
 };
 
 const getOldMethod = (category_color, old_obj, color_arr, color_name) => {
   let pick_color = "";
-  category_color.forEach((item) => {
+  category_color.forEach(item => {
     if (item.selected) {
       pick_color = item.color;
     }
   });
   let column_color = [];
-  color_arr.forEach((item) => {
+  color_arr.forEach(item => {
     let obj = {};
     obj.color = item;
     if (pick_color == item) {
@@ -631,7 +631,7 @@ const getCategoryMethod = (arr, color_arr, isCor, name) => {
     category_color = [
       { name: "lower", color: "", selected: true },
       { name: "middle", color: "", selected: false },
-      { name: "high", color: "", selected: false },
+      { name: "high", color: "", selected: false }
     ];
     category_color.forEach((item, index) => {
       item.color = color_arr[index];
@@ -653,6 +653,11 @@ const getCategoryMethod = (arr, color_arr, isCor, name) => {
 };
 
 export {
+  fontsize_list,
+  font_list,
+  font_list_image,
+  dispersedColor,
+  gradualColor,
   checkBoxChangeMethod,
   searchMethod,
   dataReorganization,
@@ -668,16 +673,11 @@ export {
   getGroupMethod,
   deepcopy,
   debounceOther,
-  fontsize_list,
-  font_list,
-  font_list_image,
-  dispersedColor,
-  gradualColor,
   stripscript1,
   getRepeatColor,
   setItem,
   getItem,
   removeItem,
   getOldMethod,
-  getCategoryMethod,
+  getCategoryMethod
 };
