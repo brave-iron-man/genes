@@ -838,7 +838,6 @@ export default class NonLineRegPlot extends Component {
                       fontSize: 40
                     }}
                     iconContainerStyle={{
-                      // marginBottom: 15,
                       marginRight: 24
                     }}
                     multiCheckedIconStyle={{

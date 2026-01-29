@@ -3,21 +3,18 @@ import $ from "jquery";
 import React, { Component } from "react";
 import { Collapse, Icon, message } from "antd";
 import "../../utils/canvas2svg";
-
 import {
   handleFetchGet,
   handleFetchPut,
   handleFetchPostJson
 } from "../../request/request";
 import cloudApi from "../../fetch/newCloudPlot";
-
 import { storageFn, columnsData, fontSizeStaticArr } from "../../utils/utils";
 import { font_list } from "../../utils/commonData";
 import { vennDiscreteColorSet } from "../../utils/colorsSet";
 import { getSvgElBox } from "../../utils/utils";
 import "./../../style/diffVenn.less";
 import { getUrlParam } from "../../utils/commonMethod";
-
 import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";

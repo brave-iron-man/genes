@@ -192,8 +192,8 @@ class DiffStats extends Component {
         requestParams =
           data.state === "successful"
             ? {
-              record: data.name
-            }
+                record: data.name
+              }
             : {};
         recordParams = data.state === "successful" ? data.name : "origin";
       }

@@ -352,12 +352,6 @@ export default class IntCirEvoTree extends Component {
     d3.select("#tree-of-life svg").remove();
     let outerRadius = treeWidth / 2;
     this.innerRadius = outerRadius - 200;
-    // this.innerRadius = outerRadius - 170;
-    // let legendArr = ["Curriculum", "Community", "Facilities"];
-    // let color = d3
-    //   .scaleOrdinal()
-    //   .domain(legendArr)
-    //   .range(d3.schemeAccent);
 
     let cluster = d3
       .cluster()
@@ -365,14 +359,7 @@ export default class IntCirEvoTree extends Component {
       .separation((a, b) => 1);
 
     function setColor(d) {
-      // var name = d.data.name;
       d.color = topColor;
-      // d.color =
-      //   color.domain().indexOf(name) >= 0
-      //     ? color(name)
-      //     : d.parent
-      //     ? d.parent.color
-      //     : null;
       if (d.children) d.children.forEach(setColor);
     }
 
@@ -398,7 +385,6 @@ export default class IntCirEvoTree extends Component {
     setColor(root);
 
     const svg = d3
-      // .create("svg")
       .select("#tree-of-life")
       .append("svg")
       .attr("viewBox", [
@@ -409,38 +395,10 @@ export default class IntCirEvoTree extends Component {
       ])
       .attr("font-family", "sans-serif");
 
-    // .attr("font-size", 10);
-
-    // let legend = svg => {
-    //   const g = svg
-    //     .selectAll("g")
-    //     .data(color.domain())
-    //     .join("g")
-    //     .attr(
-    //       "transform",
-    //       (d, i) => `translate(${-outerRadius},${-outerRadius + i * 20})`
-    //     );
-
-    //   g.append("rect")
-    //     .attr("width", 18)
-    //     .attr("height", 18)
-    //     .attr("fill", color);
-
-    //   g.append("text")
-    //     .attr("x", 24)
-    //     .attr("y", 9)
-    //     .attr("dy", "0.35em")
-    //     .text(d => d);
-    // };
-
-    // svg.append("g").call(legend);
-
     svg
       .append("g")
       .selectAll(".symbol")
-      // .selectAll("circle")
       .data(root.leaves())
-      // .join("circle")
       .join("path")
       .attr(
         "d",
@@ -461,8 +419,6 @@ export default class IntCirEvoTree extends Component {
           }`
       )
       .attr("fill", topColor);
-    // .attr("fill", "rgba(160, 212, 190, 1)");
-    // .attr("r", 2.1);
 
     this.linkExtension = svg
       .append("g")
@@ -481,7 +437,6 @@ export default class IntCirEvoTree extends Component {
     this.link = svg
       .append("g")
       .attr("fill", "none")
-      // .attr("stroke", "#000")
       .selectAll("path")
       .data(root.links())
       .join("path")
@@ -490,7 +445,6 @@ export default class IntCirEvoTree extends Component {
         d.target.linkNode = this;
       })
       .attr("d", this.linkConstant)
-      // .attr("stroke", d => d.target.color);
       .attr("stroke", branchColor);
 
     svg
@@ -499,7 +453,6 @@ export default class IntCirEvoTree extends Component {
       .selectAll("text")
       .data(root.leaves())
       .join("text")
-      // .attr("font-size", 12)
       .attr("dy", ".31em")
       .attr(
         "transform",
@@ -944,7 +897,6 @@ export default class IntCirEvoTree extends Component {
                 >
                   <ThemeSetRotateComponent
                     rotateHide={true}
-                    // labelName="数值样式"
                     colorBg={l_text_color}
                     sizeValue={l_text_size}
                     familyValue={l_text_font}

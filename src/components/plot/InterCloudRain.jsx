@@ -5,13 +5,13 @@ import {
   CloudTitleComponent,
   NodeSizeInput,
   SelectInputComponent,
-  MultiCheckedIconOtherComponent,
+  MultiCheckedIconOtherComponent
 } from "../common/plotCommon/PlotComponent";
 import {
   CollapseContainer,
   AdjustmentContainer,
   PanelList,
-  PanelContainer,
+  PanelContainer
 } from "../common/plotCommon/AdjustmentContainer";
 import { IconFont } from "./../common/IconFontComponent";
 import { getUrlParam } from "../../utils/commonMethod";
@@ -27,20 +27,20 @@ import {
   ChartInputNumberPlot,
   ChartCheckBoxPlot,
   ChartRadioComponent,
-  SlideSwitch,
+  SlideSwitch
 } from "../common/analysisCommon/FormComponent";
 import {
   dataReorganization,
   setItem,
   getItem,
   removeItem,
-  getOldMethod,
+  getOldMethod
 } from "../../utils/tableMethods";
 import { cloudPlotMsgSuccess } from "../../utils/utils";
 import {
   handleFetchPostJson,
   handleFetchGet,
-  handleFetchPut,
+  handleFetchPut
 } from "../../request/request";
 import cloudApi from "../../fetch/newCloudPlot";
 import $ from "jquery";
@@ -50,16 +50,16 @@ import * as d3 from "d3";
 const downloadArr = [
   {
     type: "svg",
-    txt: "下载 SVG 文件",
+    txt: "下载 SVG 文件"
   },
   {
     type: "png",
-    txt: "下载 PNG 图片",
+    txt: "下载 PNG 图片"
   },
   {
     type: "pdf",
-    txt: "下载 PDF 文件",
-  },
+    txt: "下载 PDF 文件"
+  }
 ];
 
 const font_list = [
@@ -70,12 +70,12 @@ const font_list = [
   { name: "宋体", value: "SimSun" },
   { name: "仿宋", value: "FangSong" },
   { name: "楷体", value: "KaiTi" },
-  { name: "黑体", value: "SimHei" },
+  { name: "黑体", value: "SimHei" }
 ];
 
 const correlation_arr = [
   10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28,
-  29, 30,
+  29, 30
 ];
 
 const multipleArr = [
@@ -83,20 +83,20 @@ const multipleArr = [
     icon: "icon-g_cloud_rain_box",
     iconActive: "icon-cloud_rain_box",
     value: "cloud_rain_boxplot",
-    title: "云雨箱线图",
+    title: "云雨箱线图"
   },
   {
     icon: "icon-g_cloud_box",
     iconActive: "icon-cloud_box1",
     value: "cloud_boxplot",
-    title: "云箱线图",
+    title: "云箱线图"
   },
   {
     icon: "icon-g_yunyu",
     iconActive: "icon-yunyu",
     value: "cloud_rain",
-    title: "云雨图",
-  },
+    title: "云雨图"
+  }
 ];
 
 const symbolArr = [
@@ -107,7 +107,7 @@ const symbolArr = [
         style={{ color: "#ccc", fontSize: 13, marginLeft: 2 }}
       />
     ),
-    value: "circle",
+    value: "circle"
   },
   {
     name: (
@@ -116,7 +116,7 @@ const symbolArr = [
         style={{ color: "#ccc", fontSize: 13, marginLeft: 2 }}
       />
     ),
-    value: "square",
+    value: "square"
   },
   {
     name: (
@@ -125,7 +125,7 @@ const symbolArr = [
         style={{ color: "#ccc", fontSize: 13, marginLeft: 2 }}
       />
     ),
-    value: "triangle",
+    value: "triangle"
   },
   {
     name: (
@@ -134,7 +134,7 @@ const symbolArr = [
         style={{ color: "#ccc", fontSize: 13, marginLeft: 2 }}
       />
     ),
-    value: "empty-square",
+    value: "empty-square"
   },
   {
     name: (
@@ -143,7 +143,7 @@ const symbolArr = [
         style={{ color: "#ccc", fontSize: 13, marginLeft: 2 }}
       />
     ),
-    value: "empty-circle",
+    value: "empty-circle"
   },
   {
     name: (
@@ -152,11 +152,11 @@ const symbolArr = [
         style={{ color: "#ccc", fontSize: 13, marginLeft: 2 }}
       />
     ),
-    value: "empty-triangle",
-  },
+    value: "empty-triangle"
+  }
 ];
 
-const RightComponent = (props) => {
+const RightComponent = props => {
   const { state, updateState, args } = props;
   const {
     tab,
@@ -166,7 +166,7 @@ const RightComponent = (props) => {
     submitState,
     panelState,
     chartOpen,
-    plot_param,
+    plot_param
   } = state;
   const [activeKey, setActiveKey] = useState([]);
   const [modalVisible, setModalVisible] = useState(false);
@@ -174,13 +174,13 @@ const RightComponent = (props) => {
   const [old_obj1, setOld_obj1] = useState({});
   const stateRef = useRef(state);
 
-  const tabFnChange = (value) => {
+  const tabFnChange = value => {
     updateState({
-      tab: value,
+      tab: value
     });
   };
 
-  const collapseChange = (value) => {
+  const collapseChange = value => {
     setActiveKey(value);
   };
 
@@ -193,7 +193,7 @@ const RightComponent = (props) => {
         submitState: 0,
         data: obj.data,
         columns: obj.columns,
-        plot_file_path: obj.file_save_path,
+        plot_file_path: obj.file_save_path
       });
     }
   };
@@ -206,11 +206,11 @@ const RightComponent = (props) => {
   // 提交绘图
   const submitImg = () => {
     updateState({
-      submitState: 1,
+      submitState: 1
     });
     handleFetchPostJson(cloudApi.InterCloudRain, {
       data_file: state.plot_file_path,
-      plot_param: {},
+      plot_param: {}
     })
       .then(({ data }) => {
         if (data.code === 2000) {
@@ -218,13 +218,13 @@ const RightComponent = (props) => {
           if (plot_param.project_id) {
             setTimeout(() => {
               updateState({
-                tab: 1,
+                tab: 1
               });
             }, 500);
           }
         }
       })
-      .catch((err) => {
+      .catch(err => {
         message.error("提交绘图失败！");
       });
   };
@@ -239,15 +239,15 @@ const RightComponent = (props) => {
           ...stateRef.current,
           plot_param: {
             ...stateRef.current.plot_param,
-            [key]: "#" + args[1],
-          },
+            [key]: "#" + args[1]
+          }
         });
         $(val).colpickHide();
-      },
+      }
     });
   };
 
-  const bindColor = (param) => {
+  const bindColor = param => {
     colorSelect(param, "main_title_color", ".main_title_color");
     colorSelect(param, "x_title_color", ".x_title_color");
     colorSelect(param, "x_text_color", ".x_text_color");
@@ -256,11 +256,11 @@ const RightComponent = (props) => {
   };
 
   // 更新绘图
-  const updateImg = (param) => {
+  const updateImg = param => {
     handleFetchPut(cloudApi.InterCloudRain, {
       plot_param: param,
-      project_id: state.project_id,
-    }).catch((err) => {});
+      project_id: state.project_id
+    }).catch(err => {});
   };
 
   const plotParamChange = (value, key) => {
@@ -294,15 +294,15 @@ const RightComponent = (props) => {
       color_list: colorList,
       showRain: show_rain,
       showBoxplot: show_boxplot,
-      [key]: value,
+      [key]: value
     };
     updateImg(plotParam);
     updateState(
       {
         ...state,
-        plot_param: plotParam,
+        plot_param: plotParam
       },
-      (data) => {
+      data => {
         stateRef.current = data;
         setItem("InterCloudRain", { cacheState: data });
         setResetColor(true);
@@ -310,18 +310,18 @@ const RightComponent = (props) => {
     );
   };
 
-  const handleOk = (colorValue) => {
-    const list = colorValue.category_color.map((item) => item.color);
+  const handleOk = colorValue => {
+    const list = colorValue.category_color.map(item => item.color);
     updateState(
       {
         ...state,
         plot_param: {
           ...state.plot_param,
           color_list: list,
-          chart_color: colorValue.color_name,
-        },
+          chart_color: colorValue.color_name
+        }
       },
-      (data) => {
+      data => {
         updateImg(data.plot_param);
       }
     );
@@ -329,18 +329,18 @@ const RightComponent = (props) => {
     setModalVisible(false);
   };
 
-  const handleCancel = (value) => {
+  const handleCancel = value => {
     setModalVisible(value);
   };
 
   useEffect(() => {
     let backup_data = [...dispersedColorList[plot_param.chart_color]];
-    const types = [...new Set(plot_param.chartData.map((item) => item.type))];
+    const types = [...new Set(plot_param.chartData.map(item => item.type))];
     const category_color_arr = types.map((item, index) => {
       return {
         name: item.split(" ")[0],
         selected: !index,
-        color: plot_param.color_list[index],
+        color: plot_param.color_list[index]
       };
     });
     const old_data1 = getOldMethod(
@@ -367,10 +367,7 @@ const RightComponent = (props) => {
   return (
     <div className="plot-content-item2">
       {/* 图表切换 */}
-      <ChartTitleComponent
-        tabFn={tabFnChange}
-        tab={tab}
-      />
+      <ChartTitleComponent tabFn={tabFnChange} tab={tab} />
       {/* 图表数据 */}
       <ReconstructionUploadComponent
         tab={tab}
@@ -392,14 +389,14 @@ const RightComponent = (props) => {
           valueArr: dispersedColorList,
           color_name: plot_param.chart_color,
           reset: resetColor,
-          old_obj: old_obj1,
+          old_obj: old_obj1
         }}
       />
       <AdjustmentContainer tab={tab}>
         <CollapseContainer
           {...{
             collapseChange: collapseChange,
-            activeKey: activeKey,
+            activeKey: activeKey
           }}
         >
           {PanelContainer(
@@ -415,7 +412,7 @@ const RightComponent = (props) => {
                   formValueChange: plotParamChange,
                   selectList: dispersedIconList,
                   isModal: true,
-                  modalContent: showModal,
+                  modalContent: showModal
                 }}
               />
               <MultiCheckedIconOtherComponent
@@ -426,23 +423,23 @@ const RightComponent = (props) => {
                   display: "block",
                   width: 86,
                   minWidth: 86,
-                  marginRight: 10,
+                  marginRight: 10
                 }}
                 iconStyle={{
-                  fontSize: 35,
+                  fontSize: 35
                 }}
                 iconContainerStyle={{
                   marginBottom: 0,
-                  marginRight: 24,
+                  marginRight: 24
                 }}
                 multiCheckedIconStyle={{
                   paddingLeft: 0,
                   marginTop: 25,
                   marginRight: -30,
                   marginBottom: 0,
-                  alignItems: "center",
+                  alignItems: "center"
                 }}
-                multiChange={(value) => plotParamChange(value, "multiple")}
+                multiChange={value => plotParamChange(value, "multiple")}
               />
               <ChartRadioComponent
                 {...{
@@ -452,15 +449,15 @@ const RightComponent = (props) => {
                   radioArr: [
                     {
                       name: "水平",
-                      value: "level",
+                      value: "level"
                     },
                     {
                       name: "垂直",
-                      value: "vertical",
-                    },
+                      value: "vertical"
+                    }
                   ],
                   value: plot_param.direction,
-                  formValueChange: plotParamChange,
+                  formValueChange: plotParamChange
                 }}
               />
               <ChartInputNumberPlot
@@ -472,7 +469,7 @@ const RightComponent = (props) => {
                   max: 20,
                   step: 1,
                   formValueChange: plotParamChange,
-                  placeholder: "取值范围[0-20]，默认值1",
+                  placeholder: "取值范围[0-20]，默认值1"
                 }}
               />
               <ChartInputNumberPlot
@@ -484,7 +481,7 @@ const RightComponent = (props) => {
                   max: 20,
                   step: 1,
                   formValueChange: plotParamChange,
-                  placeholder: "取值范围[0-20]，默认值1",
+                  placeholder: "取值范围[0-20]，默认值1"
                 }}
               />
               <SlideSwitch
@@ -492,14 +489,14 @@ const RightComponent = (props) => {
                 checked={plot_param.showCloud}
                 switchContainer={{
                   marginTop: 25,
-                  justifyContent: "inherit",
+                  justifyContent: "inherit"
                 }}
                 labelNameStyle={{
                   display: "block",
                   width: 86,
-                  marginRight: 20,
+                  marginRight: 20
                 }}
-                switchChange={(value) => plotParamChange(value, "showCloud")}
+                switchChange={value => plotParamChange(value, "showCloud")}
               />
               {plot_param.showCloud && (
                 <>
@@ -512,10 +509,10 @@ const RightComponent = (props) => {
                       max: 20,
                       step: 1,
                       titleStyle: {
-                        paddingLeft: 0,
+                        paddingLeft: 0
                       },
                       formValueChange: plotParamChange,
-                      placeholder: "取值范围[0-20]，默认值18",
+                      placeholder: "取值范围[0-20]，默认值18"
                     }}
                   />
                   <NodeSizeInput
@@ -524,36 +521,36 @@ const RightComponent = (props) => {
                     sliderMax={1}
                     labelName="透明度"
                     sliderValue={plot_param.cloud_opacity}
-                    sliderChange={(value) => {
+                    sliderChange={value => {
                       plotParamChange(value, "cloud_opacity");
                     }}
                     inputValue={plot_param.cloud_opacity}
-                    inputChange={(e) =>
+                    inputChange={e =>
                       plotParamChange(e.target.value, "cloud_opacity")
                     }
                     radioStyle={{
-                      display: "none",
+                      display: "none"
                     }}
                     iconStyle={{
-                      display: "none",
+                      display: "none"
                     }}
                     nodeSizeStyle={{
                       marginTop: 30,
-                      paddingLeft: 0,
+                      paddingLeft: 0
                     }}
                     nodeSizeWrap={{
-                      marginTop: -7,
+                      marginTop: -7
                     }}
                     labelNameStyle={{
                       marginRight: -3,
-                      marginTop: -6,
+                      marginTop: -6
                     }}
                     inputStyle={{ width: 62 }}
                     sliderStyle={{
-                      width: 230,
+                      width: 230
                     }}
                     inputWrapStyle={{
-                      width: 230,
+                      width: 230
                     }}
                   />
                 </>
@@ -564,14 +561,14 @@ const RightComponent = (props) => {
                   checked={plot_param.showRain}
                   switchContainer={{
                     marginTop: 20,
-                    justifyContent: "inherit",
+                    justifyContent: "inherit"
                   }}
                   labelNameStyle={{
                     display: "block",
                     width: 86,
-                    marginRight: 20,
+                    marginRight: 20
                   }}
-                  switchChange={(value) => plotParamChange(value, "showRain")}
+                  switchChange={value => plotParamChange(value, "showRain")}
                 />
               )}
               {plot_param.showRain && (
@@ -585,10 +582,10 @@ const RightComponent = (props) => {
                       max: 50,
                       step: 1,
                       titleStyle: {
-                        paddingLeft: 0,
+                        paddingLeft: 0
                       },
                       formValueChange: plotParamChange,
-                      placeholder: "取值范围[0-50]，默认值30",
+                      placeholder: "取值范围[0-50]，默认值30"
                     }}
                   />
                   <SelectInputComponent
@@ -599,21 +596,19 @@ const RightComponent = (props) => {
                     selectArr={symbolArr}
                     selectInputBox={{
                       paddingTop: 25,
-                      paddingLeft: 0,
+                      paddingLeft: 0
                     }}
                     labelNameStyle={{
-                      marginRight: 7,
+                      marginRight: 7
                     }}
                     selectStyle={{
-                      width: 80,
+                      width: 80
                     }}
                     inputStyle={{
-                      width: 135,
+                      width: 135
                     }}
-                    selectChange={(value) =>
-                      plotParamChange(value, "rain_shape")
-                    }
-                    inputChange={(e) =>
+                    selectChange={value => plotParamChange(value, "rain_shape")}
+                    inputChange={e =>
                       plotParamChange(e.target.value, "rain_size")
                     }
                   />
@@ -623,36 +618,36 @@ const RightComponent = (props) => {
                     sliderMax={1}
                     labelName="透明度"
                     sliderValue={plot_param.rain_opacity}
-                    sliderChange={(value) => {
+                    sliderChange={value => {
                       plotParamChange(value, "rain_opacity");
                     }}
                     inputValue={plot_param.rain_opacity}
-                    inputChange={(e) =>
+                    inputChange={e =>
                       plotParamChange(e.target.value, "rain_opacity")
                     }
                     radioStyle={{
-                      display: "none",
+                      display: "none"
                     }}
                     iconStyle={{
-                      display: "none",
+                      display: "none"
                     }}
                     nodeSizeStyle={{
                       marginTop: 30,
-                      paddingLeft: 0,
+                      paddingLeft: 0
                     }}
                     nodeSizeWrap={{
-                      marginTop: -7,
+                      marginTop: -7
                     }}
                     labelNameStyle={{
                       marginRight: -3,
-                      marginTop: -6,
+                      marginTop: -6
                     }}
                     inputStyle={{ width: 62 }}
                     sliderStyle={{
-                      width: 230,
+                      width: 230
                     }}
                     inputWrapStyle={{
-                      width: 230,
+                      width: 230
                     }}
                   />
                 </>
@@ -663,16 +658,14 @@ const RightComponent = (props) => {
                   checked={plot_param.showBoxplot}
                   switchContainer={{
                     marginTop: 20,
-                    justifyContent: "inherit",
+                    justifyContent: "inherit"
                   }}
                   labelNameStyle={{
                     display: "block",
                     width: 86,
-                    marginRight: 20,
+                    marginRight: 20
                   }}
-                  switchChange={(value) =>
-                    plotParamChange(value, "showBoxplot")
-                  }
+                  switchChange={value => plotParamChange(value, "showBoxplot")}
                 />
               )}
               {plot_param.showBoxplot && (
@@ -686,10 +679,10 @@ const RightComponent = (props) => {
                       max: 50,
                       step: 1,
                       titleStyle: {
-                        paddingLeft: 0,
+                        paddingLeft: 0
                       },
                       formValueChange: plotParamChange,
-                      placeholder: "取值范围[-50,50]，默认值0",
+                      placeholder: "取值范围[-50,50]，默认值0"
                     }}
                   />
                   <ChartInputNumberPlot
@@ -701,10 +694,10 @@ const RightComponent = (props) => {
                       max: 60,
                       step: 1,
                       titleStyle: {
-                        paddingLeft: 0,
+                        paddingLeft: 0
                       },
                       formValueChange: plotParamChange,
-                      placeholder: "取值范围[0-60]，默认值30",
+                      placeholder: "取值范围[0-60]，默认值30"
                     }}
                   />
                   <NodeSizeInput
@@ -713,36 +706,36 @@ const RightComponent = (props) => {
                     sliderMax={1}
                     labelName="透明度"
                     sliderValue={plot_param.boxplot_opacity}
-                    sliderChange={(value) => {
+                    sliderChange={value => {
                       plotParamChange(value, "boxplot_opacity");
                     }}
                     inputValue={plot_param.boxplot_opacity}
-                    inputChange={(e) =>
+                    inputChange={e =>
                       plotParamChange(e.target.value, "boxplot_opacity")
                     }
                     radioStyle={{
-                      display: "none",
+                      display: "none"
                     }}
                     iconStyle={{
-                      display: "none",
+                      display: "none"
                     }}
                     nodeSizeStyle={{
                       marginTop: 30,
-                      paddingLeft: 0,
+                      paddingLeft: 0
                     }}
                     nodeSizeWrap={{
-                      marginTop: -7,
+                      marginTop: -7
                     }}
                     labelNameStyle={{
                       marginRight: -3,
-                      marginTop: -6,
+                      marginTop: -6
                     }}
                     inputStyle={{ width: 62 }}
                     sliderStyle={{
-                      width: 230,
+                      width: 230
                     }}
                     inputWrapStyle={{
-                      width: 230,
+                      width: 230
                     }}
                   />
                 </>
@@ -755,10 +748,10 @@ const RightComponent = (props) => {
                     {
                       name: "gridLine",
                       check_name: "显示网格线",
-                      checked: plot_param.gridLine,
-                    },
+                      checked: plot_param.gridLine
+                    }
                   ],
-                  formValueChange: plotParamChange,
+                  formValueChange: plotParamChange
                 }}
               />
               <ChartRadioComponent
@@ -769,15 +762,15 @@ const RightComponent = (props) => {
                   radioArr: [
                     {
                       name: "不显示",
-                      value: false,
+                      value: false
                     },
                     {
                       name: "显示",
-                      value: true,
-                    },
+                      value: true
+                    }
                   ],
                   value: plot_param.abnormal,
-                  formValueChange: plotParamChange,
+                  formValueChange: plotParamChange
                 }}
               />
             </PanelList>
@@ -792,7 +785,7 @@ const RightComponent = (props) => {
                 style={{
                   marginTop: "20px",
                   color: "#333333",
-                  fontWeight: "bold",
+                  fontWeight: "bold"
                 }}
               >
                 标题设置
@@ -802,7 +795,7 @@ const RightComponent = (props) => {
                   param: plot_param,
                   element_name: "标题",
                   name: "main_title",
-                  formValueChange: plotParamChange,
+                  formValueChange: plotParamChange
                 }}
               />
               <ChartSelectPlot
@@ -812,7 +805,7 @@ const RightComponent = (props) => {
                   formValueChange: plotParamChange,
                   selectArr: font_list,
                   element_name: "字体",
-                  style: { paddingTop: 0 },
+                  style: { paddingTop: 0 }
                 }}
               />
               <ChartSelectPlot
@@ -821,14 +814,14 @@ const RightComponent = (props) => {
                   name: "main_title_size",
                   formValueChange: plotParamChange,
                   selectArr: correlation_arr,
-                  element_name: "字号",
+                  element_name: "字号"
                 }}
               />
               <ColorColpickComponent
                 {...{
                   classType: "main_title_color",
                   colpick_color: plot_param.main_title_color,
-                  isChart: true,
+                  isChart: true
                 }}
               />
             </PanelList>
@@ -843,7 +836,7 @@ const RightComponent = (props) => {
                 style={{
                   marginTop: "20px",
                   color: "#333333",
-                  fontWeight: "bold",
+                  fontWeight: "bold"
                 }}
               >
                 标题设置
@@ -853,7 +846,7 @@ const RightComponent = (props) => {
                   param: plot_param,
                   element_name: "标题",
                   name: "x_title",
-                  formValueChange: plotParamChange,
+                  formValueChange: plotParamChange
                 }}
               />
               <ChartSelectPlot
@@ -863,7 +856,7 @@ const RightComponent = (props) => {
                   formValueChange: plotParamChange,
                   selectArr: font_list,
                   element_name: "字体",
-                  style: { paddingTop: 0 },
+                  style: { paddingTop: 0 }
                 }}
               />
               <ChartInputNumberPlot
@@ -875,21 +868,21 @@ const RightComponent = (props) => {
                   max: 50,
                   step: 1,
                   formValueChange: plotParamChange,
-                  placeholder: "取值范围[0-50]，默认值1",
+                  placeholder: "取值范围[0-50]，默认值1"
                 }}
               />
               <ColorColpickComponent
                 {...{
                   classType: "x_title_color",
                   colpick_color: plot_param.x_title_color,
-                  isChart: true,
+                  isChart: true
                 }}
               />
               <div
                 style={{
                   marginTop: "20px",
                   color: "#333333",
-                  fontWeight: "bold",
+                  fontWeight: "bold"
                 }}
               >
                 标签设置
@@ -903,14 +896,14 @@ const RightComponent = (props) => {
                   max: 50,
                   step: 1,
                   formValueChange: plotParamChange,
-                  placeholder: "取值范围[0-50]，默认值1",
+                  placeholder: "取值范围[0-50]，默认值1"
                 }}
               />
               <ColorColpickComponent
                 {...{
                   classType: "x_text_color",
                   colpick_color: plot_param.x_text_color,
-                  isChart: true,
+                  isChart: true
                 }}
               />
               <ChartSelectPlot
@@ -920,7 +913,7 @@ const RightComponent = (props) => {
                   formValueChange: plotParamChange,
                   selectArr: ["-90", "0", "90"],
                   element_name: "旋转角度",
-                  style: { paddingTop: 0 },
+                  style: { paddingTop: 0 }
                 }}
               />
             </PanelList>
@@ -935,7 +928,7 @@ const RightComponent = (props) => {
                 style={{
                   marginTop: "20px",
                   color: "#333333",
-                  fontWeight: "bold",
+                  fontWeight: "bold"
                 }}
               >
                 标题设置
@@ -945,7 +938,7 @@ const RightComponent = (props) => {
                   param: plot_param,
                   element_name: "标题",
                   name: "y_title",
-                  formValueChange: plotParamChange,
+                  formValueChange: plotParamChange
                 }}
               />
               <ChartSelectPlot
@@ -955,7 +948,7 @@ const RightComponent = (props) => {
                   formValueChange: plotParamChange,
                   selectArr: font_list,
                   element_name: "字体",
-                  style: { paddingTop: 0 },
+                  style: { paddingTop: 0 }
                 }}
               />
               <ChartInputNumberPlot
@@ -967,21 +960,21 @@ const RightComponent = (props) => {
                   max: 50,
                   step: 1,
                   formValueChange: plotParamChange,
-                  placeholder: "取值范围[0-50]，默认值12",
+                  placeholder: "取值范围[0-50]，默认值12"
                 }}
               />
               <ColorColpickComponent
                 {...{
                   classType: "y_title_color",
                   colpick_color: plot_param.y_title_color,
-                  isChart: true,
+                  isChart: true
                 }}
               />
               <div
                 style={{
                   marginTop: "20px",
                   color: "#333333",
-                  fontWeight: "bold",
+                  fontWeight: "bold"
                 }}
               >
                 标签设置
@@ -995,14 +988,14 @@ const RightComponent = (props) => {
                   max: 50,
                   step: 1,
                   formValueChange: plotParamChange,
-                  placeholder: "取值范围[0-50]，默认值12",
+                  placeholder: "取值范围[0-50]，默认值12"
                 }}
               />
               <ColorColpickComponent
                 {...{
                   classType: "y_text_color",
                   colpick_color: plot_param.y_text_color,
-                  isChart: true,
+                  isChart: true
                 }}
               />
               <ChartSelectPlot
@@ -1012,7 +1005,7 @@ const RightComponent = (props) => {
                   formValueChange: plotParamChange,
                   selectArr: ["-90", "0", "90"],
                   element_name: "旋转角度",
-                  style: { paddingTop: 0 },
+                  style: { paddingTop: 0 }
                 }}
               />
             </PanelList>
@@ -1032,7 +1025,7 @@ const RightComponent = (props) => {
                   max: 100,
                   step: 1,
                   formValueChange: plotParamChange,
-                  placeholder: "取值范围[0-100]，默认值30",
+                  placeholder: "取值范围[0-100]，默认值30"
                 }}
               />
             </PanelList>
@@ -1128,13 +1121,13 @@ class InterCloudRain extends Component {
         y_text_color: "#000000",
         y_text_rotate: 0,
         // 图例设置
-        legendSpace: 30,
-      },
+        legendSpace: 30
+      }
     };
   }
 
   // 下载
-  downloadButton = (type) => {
+  downloadButton = type => {
     const svg = document.querySelector("#InterCloudRain-svg");
     const { width, height } = svg.getBoundingClientRect();
     const xml = new XMLSerializer().serializeToString(svg);
@@ -1146,9 +1139,9 @@ class InterCloudRain extends Component {
       source: xml,
       prefix: "交互云雨图",
       type: type,
-      size: [width, height],
+      size: [width, height]
     })
-      .then((res) => {
+      .then(res => {
         if (res.data.errMsg === "ok") {
           window.location.href = window.location.origin + res.data.file_url;
         } else {
@@ -1170,22 +1163,22 @@ class InterCloudRain extends Component {
   };
 
   // get接口调用
-  getFetchData = (id) => {
+  getFetchData = id => {
     const url = !id
       ? `${cloudApi.InterCloudRain}`
       : `${cloudApi.InterCloudRain}/${id}`;
     handleFetchGet(url)
-      .then((res) => {
+      .then(res => {
         if (res.data.code === 2000) {
           const { data_file, plot_data, param_data, project_id } = res.data;
           const { plot_param } = this.state;
           const table = dataReorganization(data_file.show_data);
-          const types = [...new Set(plot_data.map((item) => item.type))];
+          const types = [...new Set(plot_data.map(item => item.type))];
           const category_color = types.map((item, index) => {
             return {
               name: item.split(" ")[0],
               selected: !index,
-              color: plot_param.color_list[index],
+              color: plot_param.color_list[index]
             };
           });
 
@@ -1211,8 +1204,8 @@ class InterCloudRain extends Component {
                 ...plot_param,
                 ...paramData,
                 chartData: plot_data,
-                category_color: category_color,
-              },
+                category_color: category_color
+              }
             },
             () => {
               if (isExample) {
@@ -1223,7 +1216,7 @@ class InterCloudRain extends Component {
           );
         }
       })
-      .catch((err) => {});
+      .catch(err => {});
   };
 
   getCurrentSize = () => {
@@ -1231,16 +1224,16 @@ class InterCloudRain extends Component {
     const height = d3.select("#chartBox").style("height");
     this.setState({
       width: `${parseInt(width) * 0.97}px`,
-      height: `${parseInt(height) * 0.8 - 10}px`,
+      height: `${parseInt(height) * 0.8 - 10}px`
     });
   };
 
-  projectCallBack = (value) => {
+  projectCallBack = value => {
     const id = typeof value === "boolean" ? "" : value;
     removeItem("InterCloudRain");
     this.setState(
       {
-        project_id: id,
+        project_id: id
       },
       () => {
         if (value) {
@@ -1275,10 +1268,7 @@ class InterCloudRain extends Component {
     return (
       <div className="plot">
         <div className="plot-content">
-          <div
-            className="plot-content-item1"
-            id="chartBox"
-          >
+          <div className="plot-content-item1" id="chartBox">
             {/* 绘图标题  */}
             <CloudTitleComponent
               helpBool={true}
@@ -1289,7 +1279,7 @@ class InterCloudRain extends Component {
             <ProjectSelectComponent
               {...{
                 project_id: this.state.project_id,
-                projectCallBack: this.projectCallBack,
+                projectCallBack: this.projectCallBack
               }}
             />
             {/* 绘图组件 */}

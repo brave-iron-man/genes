@@ -1,7 +1,7 @@
 import React, { useRef, useEffect } from "react";
 import * as d3 from "d3";
 
-const Index = (props) => {
+const Index = props => {
   const { chart_param, width, height } = props;
   const {
     tax_color_list,
@@ -13,7 +13,7 @@ const Index = (props) => {
     show_percent_axis,
     axis_fontsize,
     chart_data,
-    width_rate,
+    width_rate
   } = chart_param;
 
   const wrapRef = useRef();
@@ -44,24 +44,24 @@ const Index = (props) => {
     chord_data.groups = chord_data.groups.map((item, index) => {
       return {
         ...classification[index],
-        ...item,
+        ...item
       };
     });
 
     // 面积半径
     const ribbon = d3.ribbon().radius(outerRadius + 5);
 
-    const taxData = classification.filter((item) => item.type === "species");
-    const sampleData = classification.filter((item) => item.type === "sample");
+    const taxData = classification.filter(item => item.type === "species");
+    const sampleData = classification.filter(item => item.type === "sample");
 
     taxColorScale.current = d3
       .scaleOrdinal()
-      .domain(taxData.map((d) => d.name))
+      .domain(taxData.map(d => d.name))
       .range(tax_color_list);
 
     sampleColorScale.current = d3
       .scaleOrdinal()
-      .domain(sampleData.map((d) => d.name))
+      .domain(sampleData.map(d => d.name))
       .range(sample_color_list);
 
     // 刻度线数据
@@ -69,14 +69,14 @@ const Index = (props) => {
       let result = [];
       if (d.endAngle - d.startAngle > 0.25) {
         const k = (d.endAngle - d.startAngle) / d.rate;
-        result = d3.range(0, d.rate, step).map((item) => {
+        result = d3.range(0, d.rate, step).map(item => {
           return { ...d, angle: item * k + d.startAngle, rate: item };
         });
         if (result.length > 0) {
           result.push({
             ...d,
             angle: result[result.length - 1].endAngle,
-            endAngle: d.endAngle,
+            endAngle: d.endAngle
           });
         }
       } else {
@@ -84,12 +84,12 @@ const Index = (props) => {
           ...d,
           rate: 0,
           angle: d.startAngle,
-          endAngle: d.startAngle,
+          endAngle: d.startAngle
         });
         result.push({
           ...d,
           angle: d.endAngle,
-          endAngle: d.endAngle,
+          endAngle: d.endAngle
         });
       }
       return result;
@@ -121,13 +121,13 @@ const Index = (props) => {
       .append("path")
       .attr("d", arcOne)
       .attr("fill-opacity", 0.8)
-      .attr("fill", (d) => {
+      .attr("fill", d => {
         if (d.type === "species") {
           return taxColorScale.current(d.name);
         }
         return sampleColorScale.current(d.name);
       })
-      .attr("stroke", (d) => {
+      .attr("stroke", d => {
         if (d.type === "species") {
           return d3.rgb(taxColorScale.current(d.name)).darker();
         }
@@ -146,13 +146,13 @@ const Index = (props) => {
       const groupTick = groupOne
         .append("g")
         .selectAll("g")
-        .data((d) => {
+        .data(d => {
           return groupTicks(d, 10);
         })
         .join("g")
         .attr(
           "transform",
-          (d) =>
+          d =>
             ` rotate(${(d.angle * 180) / Math.PI - 90}) translate(${
               outerRadius + 30
             },0)`
@@ -167,7 +167,7 @@ const Index = (props) => {
 
       // 刻度字
       groupTick
-        .filter((d) => {
+        .filter(d => {
           const value = chord_data.groups[d.index];
           if (value.endAngle - value.startAngle > 0.1) {
             return d.rate % 20 === 0 || d.rate === value.rate;
@@ -177,11 +177,11 @@ const Index = (props) => {
         .attr("font-size", axis_fontsize)
         .attr("x", 8)
         .attr("dy", ".35em")
-        .attr("transform", (d) =>
+        .attr("transform", d =>
           d.angle > Math.PI ? "rotate(180) translate(-16)" : null
         )
-        .attr("text-anchor", (d) => (d.angle > Math.PI ? "end" : null))
-        .text((d) => formatValue(d.rate / 100));
+        .attr("text-anchor", d => (d.angle > Math.PI ? "end" : null))
+        .text(d => formatValue(d.rate / 100));
     }
 
     // 面积连接
@@ -192,7 +192,7 @@ const Index = (props) => {
       .join("path")
       .attr("d", ribbon)
       .attr("opacity", link_opacity)
-      .attr("fill", (d) => {
+      .attr("fill", d => {
         const data = chord_data.groups[d.source.index];
         if (data.type === "species") {
           return taxColorScale.current(data.name);
@@ -216,7 +216,7 @@ const Index = (props) => {
         .join("g")
         .attr(
           "transform",
-          (d) =>
+          d =>
             ` rotate(${
               (((d.startAngle + d.endAngle) / 2) * 180) / Math.PI - 90
             }) translate(${radius + 30},0)`
@@ -226,15 +226,15 @@ const Index = (props) => {
         .append("text")
         .attr("x", 8)
         .attr("dy", ".35em")
-        .attr("transform", (d) =>
+        .attr("transform", d =>
           (d.startAngle + d.endAngle) / 2 > Math.PI
             ? "rotate(180) translate(-16)"
             : null
         )
-        .text((d) => d.name)
+        .text(d => d.name)
         .attr("fill", label_fontcolor)
         .attr("font-size", label_fontsize)
-        .attr("text-anchor", (d) =>
+        .attr("text-anchor", d =>
           (d.startAngle + d.endAngle) / 2 > Math.PI ? "end" : null
         );
     }
@@ -252,7 +252,7 @@ const Index = (props) => {
       style={{
         width: `${width * 1.01}px`,
         height: `${height * 1.01}px`,
-        overflow: "auto",
+        overflow: "auto"
       }}
     ></div>
   );

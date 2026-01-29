@@ -29,7 +29,7 @@ class ReconstructionUploadComponent extends Component {
   clickBlank = () => {
     document.addEventListener(
       "click",
-      (event) => {
+      event => {
         const currentName = event.target.className;
         if (this.state.select && currentName !== "upload-btn") {
           this.setState({
@@ -68,7 +68,7 @@ class ReconstructionUploadComponent extends Component {
     this.clickBlank();
     handleFetchGet(
       `plottool/down_file/${location.pathname.split("/")[2]}`
-    ).then((res) => {
+    ).then(res => {
       let obj = { downdloadUrl: "" };
       if (res.data.code == 2000) {
         obj.downdloadUrl = res.data.sample_url[0];
@@ -83,8 +83,8 @@ class ReconstructionUploadComponent extends Component {
     clearTimeout(timeOut);
   }
 
-  getCloudData = (path) => {
-    getShowTableResponse(path).then((res) => {
+  getCloudData = path => {
+    getShowTableResponse(path).then(res => {
       let obj = getShowTable(res);
       obj.file_save_path = path;
       this.props.callBackFile(obj, "cloud", res.data);
@@ -111,7 +111,7 @@ class ReconstructionUploadComponent extends Component {
     });
   };
 
-  fileTab = (value) => {
+  fileTab = value => {
     this.setState({
       fileState: value,
       select: false
@@ -146,7 +146,7 @@ class ReconstructionUploadComponent extends Component {
     } else {
       handleFetchPostJson(api.down_sample, {
         sample_file: this.state.downdloadUrl
-      }).then((res) => {
+      }).then(res => {
         if (res.data.code === 2000) {
           location.href = res.data.sample_url;
         } else {
@@ -156,7 +156,7 @@ class ReconstructionUploadComponent extends Component {
     }
   };
 
-  handleChange = (value) => {
+  handleChange = value => {
     this.setState(
       {
         tableVisible: value
@@ -191,7 +191,7 @@ class ReconstructionUploadComponent extends Component {
     const uploadProps = {
       showUploadList: false,
       accept: ".txt, .csv, .tsv",
-      beforeUpload: (file) => {
+      beforeUpload: file => {
         var arr = [".txt", ".tsv", ".csv"];
         var name = file.name.substr(file.name.length - 4);
         if (arr.indexOf(name) === -1) {
@@ -213,7 +213,7 @@ class ReconstructionUploadComponent extends Component {
       },
       customRequest: ({ file, onError }) => {
         handleFetchGet(api.storage)
-          .then((res) => {
+          .then(res => {
             if (res.data.code === 2000) {
               let storage =
                 res.data.storage.indexOf("M") !== -1
@@ -232,7 +232,7 @@ class ReconstructionUploadComponent extends Component {
                     : "plot/uploadlocal/",
                   formData
                 )
-                  .then((res) => {
+                  .then(res => {
                     if (res.data.code === 2000) {
                       const show_data = res.data.show_data;
                       let dataSource;
@@ -271,7 +271,7 @@ class ReconstructionUploadComponent extends Component {
               }
             }
           })
-          .catch((err) => {
+          .catch(err => {
             message.error(err);
           });
       }
@@ -463,7 +463,7 @@ class ReconstructionUploadComponent extends Component {
                 columns={columns}
                 dataSource={data}
                 align="center"
-                rowKey={(record, index) => `tableKey${index}`}
+                rowKey={(_, index) => `tableKey${index}`}
               />
             </div>
           </div>

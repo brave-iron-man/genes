@@ -166,22 +166,20 @@ class CloudClassroom extends Component {
 
   // 获取帮乐乐
   carmap = () => {
-    handleFetchGet(api.carmap + "?type=college")
-      .then(({ data }) => {
-        if (data.code === 2000) {
-          const bannerList = data.banner_list.map(item => {
-            return {
-              ...item,
-              img: item.banner_link,
-              path: item.link
-            };
-          });
-          this.setState({
-            banner_list: bannerList
-          });
-        }
-      })
-      .catch(err => {});
+    handleFetchGet(api.carmap + "?type=college").then(({ data }) => {
+      if (data.code === 2000) {
+        const bannerList = data.banner_list.map(item => {
+          return {
+            ...item,
+            img: item.banner_link,
+            path: item.link
+          };
+        });
+        this.setState({
+          banner_list: bannerList
+        });
+      }
+    });
   };
 
   goBanner(path, item) {

@@ -204,25 +204,6 @@ const rdaChart = (options = {}) => {
           data[index].dragY = yFn(y);
         }
       });
-
-    // d3.js-7.8.4
-    // return d3
-    //   .drag()
-    //   .on("start", function (d, i, e) {
-    //     mouseX = e.sourceEvent.x;
-    //     mouseY = e.sourceEvent.y;
-    //   })
-    //   .on("drag", function (e, d, i) {
-    //     let dx = e.sourceEvent.x - mouseX;
-    //     let dy = e.sourceEvent.y - mouseY;
-    //     let x = Number(d3.select(this).attr("x"));
-    //     let y = Number(d3.select(this).attr("y"));
-    //     mouseX = e.sourceEvent.x;
-    //     mouseY = e.sourceEvent.y;
-    //     d3.select(this)
-    //       .attr("x", x + dx)
-    //       .attr("y", y + dy);
-    //   })
   }
 
   const {

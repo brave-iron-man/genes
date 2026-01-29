@@ -128,7 +128,7 @@ export default class AnalysisRecordComponentNot extends Component {
   renameOk = () => {
     const { renameArr } = this.props;
     const { modifyNameArr } = this.state;
-    let index = modifyNameArr.findIndex((item, index) => {
+    let index = modifyNameArr.findIndex(item => {
       return typeof item === "object" ? !item.value : !item;
     });
     if (!renameArr && !renameArr.length && !modifyNameArr.length) {

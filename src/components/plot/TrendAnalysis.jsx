@@ -28,7 +28,7 @@ import {
 } from "../common/analysisCommon/FormComponent";
 import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
 import cloudApi from "../../fetch/newCloudPlot";
-import { history } from "../../App"; //忘记这个会导致提交失败
+import { history } from "../../App";
 import $ from "jquery";
 
 const { Panel } = Collapse;

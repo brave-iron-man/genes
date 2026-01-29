@@ -134,7 +134,7 @@ class VolcanoPlot extends Component {
     }
   }
 
-  previewData = (project_id) => {
+  previewData = project_id => {
     let {
       chartParam,
       themeParam,
@@ -152,7 +152,7 @@ class VolcanoPlot extends Component {
       parameterParam: parameterParam
     };
 
-    handleFetchGet(`${cloudApi.Volcano}/${project_id}`).then((res) => {
+    handleFetchGet(`${cloudApi.Volcano}/${project_id}`).then(res => {
       if (res.data.code === 2000) {
         let data_file = res.data.data_file,
           resource = res.data.plot_data,
@@ -229,7 +229,7 @@ class VolcanoPlot extends Component {
   }
 
   sampleFn = () => {
-    handleFetchGet(cloudApi.Volcano).then((res) => {
+    handleFetchGet(cloudApi.Volcano).then(res => {
       if (res.data.code === 2000) {
         const data = res.data.data;
         const dataSource = dataReorganization(
@@ -254,13 +254,13 @@ class VolcanoPlot extends Component {
     });
   };
 
-  tabFn = (index) => {
+  tabFn = index => {
     this.setState({
       tab: index
     });
   };
 
-  tabChange = (value) => {
+  tabChange = value => {
     this.setState(
       {
         selectValue: value
@@ -324,7 +324,7 @@ class VolcanoPlot extends Component {
     );
   };
 
-  updateMethodTag = (type) => {
+  updateMethodTag = type => {
     const { xaxisParam, yaxisParam, selectValue, legendParam } = this.state;
     const charts =
       selectValue == "first-image"
@@ -354,7 +354,7 @@ class VolcanoPlot extends Component {
     }
   };
 
-  updateMethod = (type) => {
+  updateMethod = type => {
     const { themeParam, xaxisParam, yaxisParam, selectValue, legendParam } =
       this.state;
     const charts =
@@ -502,7 +502,7 @@ class VolcanoPlot extends Component {
     plot_param.ylimit =
       parameterParam.ylimit === "" ? "None" : parameterParam.ylimit;
     params.plot_param = plot_param;
-    handleFetchPut(cloudApi.Volcano, params).then((res) => {
+    handleFetchPut(cloudApi.Volcano, params).then(res => {
       if (res.data.code === 2000) {
         const resource = res.data.plot_data;
         this.setState(
@@ -556,7 +556,7 @@ class VolcanoPlot extends Component {
     this.setState({
       submitState: 2
     });
-    handleFetchPostJson(cloudApi.Volcano, this.paramsFn()).then((res) => {
+    handleFetchPostJson(cloudApi.Volcano, this.paramsFn()).then(res => {
       if (res.data.code === 2000) {
         const resource = res.data.plot_data;
         this.setState(
@@ -633,10 +633,10 @@ class VolcanoPlot extends Component {
       chartData.push(obj);
     }
     let regulationArr = [...new Set(regulationArr_other)];
-    const A_max = d3.max(chartData, (d) => {
+    const A_max = d3.max(chartData, d => {
         return d.A;
       }),
-      A_min = d3.min(chartData, (d) => {
+      A_min = d3.min(chartData, d => {
         return d.A;
       }),
       X_max = resource.x_max,
@@ -725,7 +725,7 @@ class VolcanoPlot extends Component {
       .attr("transform", `translate(0,${height - margin.bottom})`)
       .attr("class", "xAxis-container")
       .call(xAxis)
-      .call((g) => {
+      .call(g => {
         g.selectAll("text")
           .attr("class", "xAxis-text")
           .attr("fill", xaxisParam.x_text_color)
@@ -737,7 +737,7 @@ class VolcanoPlot extends Component {
       .attr("transform", `translate(${margin.left},0)`)
       .attr("class", "yAxis-container")
       .call(yAxis)
-      .call((g) => {
+      .call(g => {
         g.selectAll("text")
           .attr("class", "yAxis-text")
           .attr("fill", yaxisParam.y_text_color)
@@ -825,16 +825,16 @@ class VolcanoPlot extends Component {
         .enter()
         .append("line")
         .attr("class", "line-details")
-        .attr("x1", (d) => {
+        .attr("x1", d => {
           return d.x1;
         })
-        .attr("y1", (d) => {
+        .attr("y1", d => {
           return d.y1;
         })
-        .attr("x2", (d) => {
+        .attr("x2", d => {
           return d.x2;
         })
-        .attr("y2", (d) => {
+        .attr("y2", d => {
           return d.y2;
         })
         .attr("stroke", "#000000")
@@ -849,17 +849,17 @@ class VolcanoPlot extends Component {
       .data(chartData)
       .enter()
       .append("circle")
-      .attr("class", (d) => {
+      .attr("class", d => {
         return `circle-details-${stripscript(d.Regu)}`;
       })
-      .attr("cx", (d) => {
+      .attr("cx", d => {
         if (selectValue == "first-image") {
           return xScale(d.X);
         } else {
           return xScale(d.A);
         }
       })
-      .attr("cy", (d) => {
+      .attr("cy", d => {
         if (selectValue == "first-image") {
           return yScale(d.Y);
         } else {
@@ -867,7 +867,7 @@ class VolcanoPlot extends Component {
         }
       })
       .attr("r", chartParam.circle_size)
-      .attr("fill", (d) => {
+      .attr("fill", d => {
         return chartColor[regulationArr.indexOf(d.Regu)];
       })
       .attr("cursor", "pointer")
@@ -940,15 +940,15 @@ class VolcanoPlot extends Component {
       .enter()
       .append("text")
       .attr("class", "legend-text")
-      .text((d) => {
+      .text(d => {
         return d;
       })
       .attr("x", 30)
       .attr("y", (d, i) => {
         return 40 + 20 * i + 4;
       })
-      .on("mouseover", (e) => {
-        regulationArr.forEach((item) => {
+      .on("mouseover", e => {
+        regulationArr.forEach(item => {
           const chart =
             selectValue == "first-image"
               ? d3.select(".charts1")
@@ -981,7 +981,7 @@ class VolcanoPlot extends Component {
       .attr("font-family", legendParam.legend_text_font);
   };
 
-  downloadButton = (value) => {
+  downloadButton = value => {
     const { selectValue, width, height } = this.state;
     const svg = document.querySelector(
       selectValue == "first-image"
@@ -994,7 +994,7 @@ class VolcanoPlot extends Component {
       prefix: selectValue == "first-image" ? "volcano" : "MA",
       type: value,
       size: [width, height]
-    }).then((res) => {
+    }).then(res => {
       window.location.href = res.data.file_url;
     });
   };
@@ -1012,7 +1012,7 @@ class VolcanoPlot extends Component {
     }
   };
 
-  collapseChange = (value) => {
+  collapseChange = value => {
     this.setState(
       {
         activeKey: value

@@ -1,10 +1,10 @@
-import * as d3 from 'd3';
+import * as d3 from "d3";
 
 function manhattanRender(options = {}, callback = () => {}) {
   let defaultOptions = {
-    normalId: 'manhattan-normal',
-    circularId: 'manhattan-circular',
-    densityId: 'manhattan-density',
+    normalId: "manhattan-normal",
+    circularId: "manhattan-circular",
+    densityId: "manhattan-density",
 
     reset: false,
     isLog10: true,
@@ -15,63 +15,63 @@ function manhattanRender(options = {}, callback = () => {}) {
     right: 30,
     top: 30,
     bottom: 20,
-    plot_type: 'density',
-    colors: ['blue', 'pink', 'yellow'],
-    densityColors: ['#c51b7d', '#f8f0f4', '#4d9221'],
-    scatter_type: 'circle',
+    plot_type: "density",
+    colors: ["blue", "pink", "yellow"],
+    densityColors: ["#c51b7d", "#f8f0f4", "#4d9221"],
+    scatter_type: "circle",
     scatter_size: 5,
     is_density: true,
 
-    threshold: '',
-    thresholdList: ['0.5', '0.3'],
-    threshold_line_color: '#000000',
-    threshold_line_style: 'dashed',
+    threshold: "",
+    thresholdList: ["0.5", "0.3"],
+    threshold_line_color: "#000000",
+    threshold_line_style: "dashed",
     threshold_line_width: 1,
 
     is_signal: true,
     signal_scatter_size: 5,
-    signal_scatter_type: 'circle',
-    signal_scatter_color: '#2196f3',
+    signal_scatter_type: "circle",
+    signal_scatter_color: "#2196f3",
 
     highlightList: [],
-    highlight_mode: 'textarea',
-    highlight_textarea: '',
-    highlight_path: '',
-    highlight_scatter_type: 'circle',
+    highlight_mode: "textarea",
+    highlight_textarea: "",
+    highlight_path: "",
+    highlight_scatter_type: "circle",
     highlight_scatter_size: 6,
-    highlight_scatter_color: '#ff0000',
+    highlight_scatter_color: "#ff0000",
     is_highlight_label: true,
     highlight_label_size: 14,
-    highlight_label_font: 'sans',
-    highlight_label_color: '#000000',
+    highlight_label_font: "sans",
+    highlight_label_color: "#000000",
 
-    main_title: 'Manhattan Plot',
-    main_title_font: 'sans',
+    main_title: "Manhattan Plot",
+    main_title_font: "sans",
     main_title_size: 14,
-    main_title_color: '#000000',
+    main_title_color: "#000000",
 
-    x_title: 'Chr',
-    x_title_font: 'sans',
+    x_title: "Chr",
+    x_title_font: "sans",
     x_title_size: 16,
-    x_title_color: '#000000',
-    x_label_font: 'sans',
+    x_title_color: "#000000",
+    x_label_font: "sans",
     x_label_size: 14,
-    x_label_color: '#000000',
+    x_label_color: "#000000",
     x_label_rotate: 0,
 
-    y_title: '-log10(Pvalue)',
-    y_title_font: 'sans',
+    y_title: "-log10(Pvalue)",
+    y_title_font: "sans",
     y_title_size: 14,
-    y_title_color: '#000000',
-    y_label_font: 'sans',
+    y_title_color: "#000000",
+    y_label_font: "sans",
     y_label_size: 16,
-    y_label_color: '#000000',
+    y_label_color: "#000000",
 
     legend_label_size: 12,
-    legend_label_font: 'sans',
-    legend_label_color: '#000000',
+    legend_label_font: "sans",
+    legend_label_color: "#000000",
 
-    chrUnit: 'Mb',
+    chrUnit: "Mb",
     chrXMax: 295.554054,
     chrXMin: 0,
     pValueYMax: 1,
@@ -79,15 +79,15 @@ function manhattanRender(options = {}, callback = () => {}) {
     window_size: 1,
     chrDataMin: 0,
     chrDataMax: 4,
-    snpColor: '#e5e5e5',
+    snpColor: "#e5e5e5",
     data: [],
     chrData: [],
     densityChrLabel: [],
-    chrProportion: [],
+    chrProportion: []
   };
   options = {
     ...defaultOptions,
-    ...options,
+    ...options
   };
 
   function getLinearColors(colors, chrDataMax, chrDataMin) {
@@ -102,9 +102,9 @@ function manhattanRender(options = {}, callback = () => {}) {
     return d3.scaleLinear().domain(domain).range(colors);
   }
 
-  function getCanvasFontArr(text = '', font = '14px serif') {
-    const cvs = document.createElement('canvas');
-    const ctx = cvs.getContext('2d');
+  function getCanvasFontArr(text = "", font = "14px serif") {
+    const cvs = document.createElement("canvas");
+    const ctx = cvs.getContext("2d");
 
     ctx.font = font;
     const fontAttr = ctx.measureText(text);
@@ -114,25 +114,25 @@ function manhattanRender(options = {}, callback = () => {}) {
       actualBoundingBoxLeft,
       actualBoundingBoxRight,
       actualBoundingBoxAscent,
-      actualBoundingBoxDescent,
+      actualBoundingBoxDescent
     } = fontAttr;
 
     return {
       width: actualBoundingBoxLeft + actualBoundingBoxRight,
-      height: actualBoundingBoxAscent + actualBoundingBoxDescent,
+      height: actualBoundingBoxAscent + actualBoundingBoxDescent
     };
   }
 
   function getBorder(type, width) {
-    if (type === 'solid') {
+    if (type === "solid") {
       return [0, 0];
-    } else if (type === 'dashed') {
+    } else if (type === "dashed") {
       return [8, 8];
-    } else if (type === 'dotted') {
+    } else if (type === "dotted") {
       return [width, width];
-    } else if (type === 'dotdash') {
+    } else if (type === "dotdash") {
       return [10, 2, 2, 5];
-    } else if (type === 'longdash') {
+    } else if (type === "longdash") {
       return [20, 2, 2, 5];
     }
   }
@@ -147,7 +147,7 @@ function manhattanRender(options = {}, callback = () => {}) {
     let obj = {
       snpX: 0,
       snpIndex: 0,
-      snpTime: 0,
+      snpTime: 0
     };
     for (let i = 0; i < snpList.length; i++) {
       let snpTotalSpace = (i + 1) * perSnpSpace;
@@ -162,7 +162,7 @@ function manhattanRender(options = {}, callback = () => {}) {
         obj = {
           snpX: 0,
           snpIndex: 0,
-          snpTime: space / perSnpSpace,
+          snpTime: space / perSnpSpace
         };
         return obj;
       } else if (
@@ -173,7 +173,7 @@ function manhattanRender(options = {}, callback = () => {}) {
         obj = {
           snpIndex: i,
           snpTime: i + 1,
-          snpX: restSpace / snpWidthList[i],
+          snpX: restSpace / snpWidthList[i]
         };
         return obj;
       } else if (
@@ -184,7 +184,7 @@ function manhattanRender(options = {}, callback = () => {}) {
         obj = {
           snpX: 1,
           snpIndex: i,
-          snpTime: i + 1 + restSpace / perSnpSpace,
+          snpTime: i + 1 + restSpace / perSnpSpace
         };
         return obj;
       }
@@ -197,7 +197,7 @@ function manhattanRender(options = {}, callback = () => {}) {
       let item = highlightList[highlightList.length - 1 - i];
       let x = item.x * width;
       let y = item.y * height;
-      let isTop = item.textBaseline === 'top';
+      let isTop = item.textBaseline === "top";
       let isXRange =
         mouseX >= x - item.labelW / 2 && mouseX <= x + item.labelW / 2;
       let isYRange =
@@ -212,11 +212,11 @@ function manhattanRender(options = {}, callback = () => {}) {
   }
 
   let xMaxPositionList = [];
-  options.data.forEach((item) => {
+  options.data.forEach(item => {
     let value = item.length
       ? Math.max.apply(
           null,
-          item.map((value) => value.x)
+          item.map(value => value.x)
         )
       : 0;
     xMaxPositionList.push(value);
@@ -226,27 +226,10 @@ function manhattanRender(options = {}, callback = () => {}) {
     const canvas = document.querySelector(`#${options.normalId}`);
     canvas.width = options.width;
     canvas.height = options.height;
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext("2d");
     ctx.clearRect(0, 0, options.width, options.height);
     let highlightList = [];
     let thresholdList = options.thresholdList;
-
-    // let tmpThresholdValue = 0;
-    // const tmpPValueYMax = Math.ceil(options.pValueYMax * 1.1);
-    // if (thresholdList.length) {
-    //   thresholdList.sort((a, b) => {
-    //     return a - b;
-    //   });
-    //   // tmpThresholdValue = thresholdList[thresholdList.length - 1];
-    //   // if (tmpThresholdValue > tmpPValueYMax) {
-    //   if (thresholdList[thresholdList.length - 1] > options.pValueYMax) {
-    //     options.pValueYMax = Number(tmpThresholdValue);
-    //   }
-
-    //   if (thresholdList[0] < options.pValueYMin) {
-    //     options.pValueYMin = Number(thresholdList[0]);
-    //   }
-    // }
 
     const maxR = 10;
     const snpHeight = 28;
@@ -256,22 +239,22 @@ function manhattanRender(options = {}, callback = () => {}) {
     const snpXSpace = 15;
 
     const titleBubbleSpace = maxR + 5;
-    const titleFont = options.main_title_size + 'px ' + options.main_title_font;
+    const titleFont = options.main_title_size + "px " + options.main_title_font;
     const titleHeight = getCanvasFontArr(options.main_title, titleFont).height;
 
     const xTick = 6;
     const xTitleLabelSpace = 10;
     const xLabelTickSpace = 5;
     const xLabelStyleList = [];
-    const xLabelFont = options.x_label_size + 'px ' + options.x_label_font;
+    const xLabelFont = options.x_label_size + "px " + options.x_label_font;
 
-    options.chrProportion.forEach((item) => {
+    options.chrProportion.forEach(item => {
       xLabelStyleList.push(getCanvasFontArr(item.chr, xLabelFont));
     });
 
     const xLabelWidth = Math.max.apply(
       null,
-      xLabelStyleList.map((item) => item.width)
+      xLabelStyleList.map(item => item.width)
     );
     const xLabelHeight = xLabelStyleList[0].height;
 
@@ -279,14 +262,14 @@ function manhattanRender(options = {}, callback = () => {}) {
       Math.sin((Math.PI * options.x_label_rotate) / 180) * xLabelWidth +
       Math.cos((Math.PI * options.x_label_rotate) / 180) * xLabelHeight;
 
-    const xTitleFont = options.x_title_size + 'px ' + options.x_title_font;
+    const xTitleFont = options.x_title_size + "px " + options.x_title_font;
     const xTitleHeight = getCanvasFontArr(options.x_title, xTitleFont).height;
 
     const yTick = 6;
     const yLabelTickSpace = 5;
     const yTitleLabelSpace = 10;
 
-    const yTitleFont = options.y_title_size + 'px ' + options.y_title_font;
+    const yTitleFont = options.y_title_size + "px " + options.y_title_font;
     const yTitleWidth = getCanvasFontArr(options.y_title, yTitleFont).height;
 
     const yLabelList = [];
@@ -294,19 +277,6 @@ function manhattanRender(options = {}, callback = () => {}) {
     const yLabelDivide = 4;
     let pValueYMaxCeil = 0;
     let pValueYMinFloor = 0;
-    // const pValueYMaxCeil =
-    //   tmpPValueYMax > tmpThresholdValue
-    //     ? tmpPValueYMax
-    //     : Math.ceil(tmpThresholdValue);
-    // const pValueYMax = Number(options.pValueYMax);
-    // const pValueYMin = Number(options.pValueYMin);
-    // const tmpPValue = Math.abs(pValueYMax * 0.05);
-
-    // const pValueYMaxCeil =
-    //   pValueYMax + tmpPValue > 0
-    //     ? Math.ceil(pValueYMax + tmpPValue)
-    //     : Math.ceil(tmpPValue);
-    // const pValueYMinFloor = pValueYMin >= 0 ? 0 : Math.floor(pValueYMin);
 
     const pValueYMax = Number(options.pValueYMax);
     const pValueYMaxZoomIn = 1.2 * pValueYMax;
@@ -340,7 +310,7 @@ function manhattanRender(options = {}, callback = () => {}) {
     }
 
     const yLabelStep = (pValueYMaxCeil - pValueYMinFloor) / (yLabelDivide - 1);
-    const yLabelFont = options.y_label_size + 'px ' + options.y_label_font;
+    const yLabelFont = options.y_label_size + "px " + options.y_label_font;
     for (let i = 0; i < yLabelDivide; i++) {
       let value = pValueYMinFloor + i * yLabelStep;
       if (parseInt(value) !== value) {
@@ -352,7 +322,7 @@ function manhattanRender(options = {}, callback = () => {}) {
 
     const yLabelWidth = Math.max.apply(
       null,
-      yLabelStyleList.map((item) => item.width)
+      yLabelStyleList.map(item => item.width)
     );
 
     const legRectWdith = 15;
@@ -367,7 +337,7 @@ function manhattanRender(options = {}, callback = () => {}) {
     const legStep = (options.chrDataMax - options.chrDataMin) / (legDivide - 1);
 
     const legLabelFont =
-      options.legend_label_size + 'px ' + options.legend_label_font;
+      options.legend_label_size + "px " + options.legend_label_font;
     for (let i = 0; i < legDivide; i++) {
       let value = Math.ceil(options.chrDataMin + i * legStep);
       legLabelList.push(value);
@@ -377,7 +347,7 @@ function manhattanRender(options = {}, callback = () => {}) {
 
     const legLabelWidth = Math.max.apply(
       null,
-      legLabelStyleList.map((item) => item.width)
+      legLabelStyleList.map(item => item.width)
     );
 
     const yTitleTotalWidth = options.y_title
@@ -426,20 +396,10 @@ function manhattanRender(options = {}, callback = () => {}) {
     const proportionTotal = options.chrProportion.reduce((total, item) => {
       return total + item.proportion;
     }, 0);
-    options.chrProportion.forEach((item) => {
+    options.chrProportion.forEach(item => {
       let snpWidth = (realBubbleWidth * item.proportion) / proportionTotal;
       perSnpWidthList.push(snpWidth);
     });
-    // const bubbleTotal = options.data.reduce((total, item) => {
-    //   return total + item.length;
-    // }, 0);
-
-    // const snpSpaceTotal = perSnpSpace * options.data.length;
-    // const realBubbleWidth = bubbleWidth - snpSpaceTotal;
-    // options.data.forEach(item => {
-    //   let snpWidth = realBubbleWidth * (item.length / bubbleTotal);
-    //   perSnpWidthList.push(snpWidth);
-    // });
 
     function titleDraw() {
       if (!options.main_title) return;
@@ -455,7 +415,7 @@ function manhattanRender(options = {}, callback = () => {}) {
       const y = options.top + titleHeight;
       ctx.save();
       ctx.font = titleFont;
-      ctx.textAlign = 'center';
+      ctx.textAlign = "center";
       ctx.fillStyle = options.main_title_color;
       ctx.fillText(options.main_title, x, y);
       ctx.restore();
@@ -468,7 +428,7 @@ function manhattanRender(options = {}, callback = () => {}) {
         const titleY = options.left + yTitleWidth;
         ctx.save();
         ctx.rotate(-Math.PI / 2);
-        ctx.textAlign = 'center';
+        ctx.textAlign = "center";
         ctx.font = yTitleFont;
         ctx.fillStyle = options.y_title_color;
         ctx.fillText(options.y_title, -titleX, titleY);
@@ -501,7 +461,7 @@ function manhattanRender(options = {}, callback = () => {}) {
         ctx.stroke();
 
         ctx.font = yLabelFont;
-        ctx.textBaseline = 'middle';
+        ctx.textBaseline = "middle";
         ctx.fillStyle = options.y_label_color;
         ctx.fillText(
           yLabelList[i],
@@ -567,9 +527,9 @@ function manhattanRender(options = {}, callback = () => {}) {
         ctx.rotate((Math.PI * options.x_label_rotate) / 180);
 
         if (options.x_label_rotate) {
-          ctx.textBaseline = 'middle';
+          ctx.textBaseline = "middle";
         } else {
-          ctx.textAlign = 'center';
+          ctx.textAlign = "center";
         }
         ctx.font = xLabelFont;
         ctx.fillStyle = options.x_label_color;
@@ -579,7 +539,7 @@ function manhattanRender(options = {}, callback = () => {}) {
 
       if (options.x_title) {
         ctx.font = xTitleFont;
-        ctx.textAlign = 'center';
+        ctx.textAlign = "center";
         ctx.fillStyle = options.x_title_color;
         ctx.fillText(
           options.x_title,
@@ -611,11 +571,10 @@ function manhattanRender(options = {}, callback = () => {}) {
       const tmpThresholdList = [];
 
       let highlighFont =
-        options.highlight_label_size + 'px ' + options.highlight_label_font;
+        options.highlight_label_size + "px " + options.highlight_label_font;
 
       ctx.save();
       options.data.forEach((item, i) => {
-        // item.sort((a, b) => a.y - b.y);
         let color = options.colors[i % options.colors.length];
         snpStep += i ? perSnpWidthList[i - 1] : 0;
 
@@ -623,13 +582,7 @@ function manhattanRender(options = {}, callback = () => {}) {
           let lineX = x + snpStep + perSnpSpace * (1 + i);
           let lineY = y + snpBubbleSpace;
           ctx.fillStyle = options.snpColor;
-          ctx.fillRect(
-            lineX,
-            lineY,
-            perSnpWidthList[i],
-            // perSnpWidthList[i] * xMaxPositionList[i],
-            snpHeight
-          );
+          ctx.fillRect(lineX, lineY, perSnpWidthList[i], snpHeight);
           ctx.fill();
         }
         item.forEach((subItem, j) => {
@@ -649,7 +602,7 @@ function manhattanRender(options = {}, callback = () => {}) {
           let tmpHighlightList = [];
           let scatterColor = color;
           let scatterSize = options.scatter_size;
-          options.highlightList.forEach((value) => {
+          options.highlightList.forEach(value => {
             if (subItem.label.indexOf(value) !== -1) {
               tmpHighlightList.push(value);
             }
@@ -663,7 +616,7 @@ function manhattanRender(options = {}, callback = () => {}) {
             tmpThresholdList.push({
               x: circleX,
               y: circleY,
-              label: subItem.label,
+              label: subItem.label
             });
           } else if (!tmpHighlightList.length) {
             ctx.beginPath();
@@ -676,10 +629,10 @@ function manhattanRender(options = {}, callback = () => {}) {
             let x2 = 0,
               y2 = 0,
               locationObj = {},
-              textAlign = 'center',
-              textBaseline = 'alphabetic';
+              textAlign = "center",
+              textBaseline = "alphabetic";
             if (subItem.highlightList && subItem.highlightList.length) {
-              subItem.highlightList.forEach((grandItem) => {
+              subItem.highlightList.forEach(grandItem => {
                 let label = getCanvasFontArr(grandItem.label, highlighFont);
                 let snpTotalWidth =
                   grandItem.snpX * perSnpWidthList[grandItem.snpIndex] +
@@ -704,12 +657,12 @@ function manhattanRender(options = {}, callback = () => {}) {
                   snpX: grandItem.snpX,
                   snpTime: grandItem.snpTime,
                   snpIndex: grandItem.snpIndex,
-                  textBaseline: grandItem.textBaseline,
+                  textBaseline: grandItem.textBaseline
                 });
               });
             } else {
               subItem.highlightList = [];
-              tmpHighlightList.forEach((value) => {
+              tmpHighlightList.forEach(value => {
                 let label = getCanvasFontArr(value, highlighFont);
                 x2 =
                   circleX - label.width / 2 >= x &&
@@ -724,8 +677,8 @@ function manhattanRender(options = {}, callback = () => {}) {
                     : circleY + label.height + scatterSize;
                 textBaseline =
                   circleY - label.height - scatterSize > y - bubbleHeight
-                    ? 'alphabetic'
-                    : 'top';
+                    ? "alphabetic"
+                    : "top";
                 locationObj = getLabelLocation(
                   options.chrProportion,
                   perSnpWidthList,
@@ -739,7 +692,7 @@ function manhattanRender(options = {}, callback = () => {}) {
                   label: value,
                   y2: y2 / options.height,
                   labelX: x2,
-                  labelY: y2,
+                  labelY: y2
                 });
 
                 highlightList.push({
@@ -755,7 +708,7 @@ function manhattanRender(options = {}, callback = () => {}) {
                   labelW: label.width,
                   labelH: label.height,
                   x: x2 / options.width,
-                  y: y2 / options.height,
+                  y: y2 / options.height
                 });
               });
             }
@@ -803,7 +756,7 @@ function manhattanRender(options = {}, callback = () => {}) {
       }
 
       ctx.save();
-      tmpThresholdList.forEach((item) => {
+      tmpThresholdList.forEach(item => {
         ctx.beginPath();
         ctx.fillStyle = options.signal_scatter_color;
         ctx.arc(item.x, item.y, options.signal_scatter_size, 0, 2 * Math.PI);
@@ -811,10 +764,10 @@ function manhattanRender(options = {}, callback = () => {}) {
       });
       ctx.restore();
       ctx.save();
-      highlightList.forEach((item) => {
+      highlightList.forEach(item => {
         if (options.is_highlight_label) {
           ctx.beginPath();
-          ctx.strokeStyle = '#000';
+          ctx.strokeStyle = "#000";
           ctx.moveTo(item.circleX, item.circleY);
           ctx.lineTo(item.x * options.width, item.y * options.height);
           ctx.stroke();
@@ -832,7 +785,7 @@ function manhattanRender(options = {}, callback = () => {}) {
         ctx.fill();
         if (options.is_highlight_label) {
           ctx.font = highlighFont;
-          ctx.textAlign = 'center';
+          ctx.textAlign = "center";
           ctx.textBaseline = item.textBaseline;
           ctx.fillStyle = options.highlight_label_color;
           ctx.fillText(
@@ -880,8 +833,8 @@ function manhattanRender(options = {}, callback = () => {}) {
 
       legLabelList.forEach((item, i) => {
         ctx.font = legLabelFont;
-        ctx.textAlign = 'left';
-        ctx.textBaseline = 'middle';
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
         ctx.fillStyle = options.legend_label_color;
         ctx.fillText(
           item,
@@ -899,7 +852,7 @@ function manhattanRender(options = {}, callback = () => {}) {
       let tmpLX = 0;
       let tmpLY = 0;
       let currentLabel;
-      canvas.onmousemove = (e) => {
+      canvas.onmousemove = e => {
         if (!highlightList.length || !options.is_highlight_label) return;
 
         if (options.isDrag) {
@@ -921,8 +874,6 @@ function manhattanRender(options = {}, callback = () => {}) {
                 (Math.ceil(currentLabel.labelW / 2) - currentLabel.dx) ||
             e.offsetY <= defaultY + currentLabel.labelH - currentLabel.dy ||
             e.offsetY >= defaultY + bubbleHeight - currentLabel.dy
-            // e.offsetY <= defaultY + currentLabel.labelH  ||
-            // e.offsetY >= defaultY + bubbleHeight
           )
             return;
 
@@ -958,9 +909,7 @@ function manhattanRender(options = {}, callback = () => {}) {
 
           let dragElIndex = options.data[currentLabel.index][
             currentLabel.subIndex
-          ].highlightList.findIndex(
-            (item) => item.label === currentLabel.label
-          );
+          ].highlightList.findIndex(item => item.label === currentLabel.label);
           options.data[currentLabel.index][currentLabel.subIndex].highlightList[
             dragElIndex
           ].snpX = currentLabel.snpX;
@@ -991,10 +940,10 @@ function manhattanRender(options = {}, callback = () => {}) {
             options.width,
             options.height
           );
-          canvas.style.cursor = currentLabel ? 'move' : 'auto';
+          canvas.style.cursor = currentLabel ? "move" : "auto";
         }
       };
-      canvas.onmousedown = (e) => {
+      canvas.onmousedown = e => {
         if (!highlightList.length || !options.is_highlight_label) return;
         currentLabel = getMouseMoveLabel(
           highlightList,
@@ -1027,7 +976,7 @@ function manhattanRender(options = {}, callback = () => {}) {
         }
       };
 
-      canvas.onmouseup = (e) => {
+      canvas.onmouseup = e => {
         lX = 0;
         lY = 0;
         tmpLX = 0;
@@ -1052,39 +1001,22 @@ function manhattanRender(options = {}, callback = () => {}) {
     const canvas = document.querySelector(`#${options.circularId}`);
     canvas.width = options.width;
     canvas.height = options.height;
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext("2d");
     ctx.clearRect(0, 0, options.width, options.height);
     const thresholdList = options.thresholdList;
-
-    // let tmpThresholdValue = 0;
-    // const tmpPValueYMax = Math.ceil(options.pValueYMax * 1.1);
-    // if (thresholdList.length) {
-    //   thresholdList.sort((a, b) => {
-    //     return a - b;
-    //   });
-
-    //   tmpThresholdValue = thresholdList[thresholdList.length - 1];
-    //   if (tmpThresholdValue > tmpPValueYMax) {
-    //     options.pValueYMax = Number(tmpThresholdValue);
-    //   }
-
-    //   if (thresholdList[0] < options.pValueYMin) {
-    //     options.pValueYMin = Number(thresholdList[0]);
-    //   }
-    // }
 
     const maxR = 10;
     const angle = 2 * Math.PI;
 
     const titleBubbleSpace = maxR + 5;
-    const titleFont = options.main_title_size + 'px ' + options.main_title_font;
+    const titleFont = options.main_title_size + "px " + options.main_title_font;
     const titleHeight = getCanvasFontArr(options.main_title, titleFont).height;
 
     const xLabelSpace = 10;
     const xLabelStyleList = [];
-    const xLabelFont = options.x_label_size + 'px ' + options.x_label_font;
+    const xLabelFont = options.x_label_size + "px " + options.x_label_font;
 
-    options.chrProportion.forEach((item) => {
+    options.chrProportion.forEach(item => {
       xLabelStyleList.push(getCanvasFontArr(item.chr, xLabelFont));
     });
 
@@ -1094,21 +1026,6 @@ function manhattanRender(options = {}, callback = () => {}) {
     const yLabelSpace = 5;
     const yLabelDivide = 4;
     const yLabelList = [];
-    // const pValueYMaxCeil =
-    //   tmpPValueYMax > tmpThresholdValue
-    //     ? tmpPValueYMax
-    //     : Math.ceil(tmpThresholdValue);
-    // const pValueYMinFloor =
-    //   options.pValueYMin > 0 ? 0 : Math.floor(options.pValueYMin);
-    // const pValueYMax = Number(options.pValueYMax);
-    // const pValueYMin = Number(options.pValueYMin);
-    // const tmpPValue = Math.abs(pValueYMax * 0.05);
-    // const pValueYMaxCeil =
-    //   pValueYMax + tmpPValue > 0
-    //     ? Math.ceil(pValueYMax + tmpPValue)
-    //     : Math.ceil(tmpPValue);
-
-    // const pValueYMinFloor = pValueYMin >= 0 ? 0 : Math.floor(pValueYMin);
     const pValueYMax = Number(options.pValueYMax);
     const pValueYMaxZoomIn = 1.2 * pValueYMax;
     const pValueYMaxZoomOut = 0.2 * pValueYMax;
@@ -1141,22 +1058,6 @@ function manhattanRender(options = {}, callback = () => {}) {
           ? -0.1
           : Number(pValueYMinZoomIn.toFixed(2));
     }
-    // const pValueYMaxCeil =
-    //   pValueYMax >= 0
-    //     ? pValueYMax === 0
-    //       ? 0.1
-    //       : pValueYMaxZoomIn < 0.1
-    //       ? 0.1
-    //       : Number(pValueYMaxZoomIn.toFixed(2))
-    //     : pValueYMaxZoomOut < 0.1
-    //     ? 0.1
-    //     : Number(Math.abs(pValueYMaxZoomOut).toFixed(2));
-    // const pValueYMinFloor =
-    //   pValueYMin >= 0
-    //     ? 0
-    //     : Math.abs(pValueYMinZoomIn) < 0.1
-    //     ? -0.1
-    //     : Number(pValueYMinZoomIn.toFixed(2));
 
     const yLabelStep = (pValueYMaxCeil - pValueYMinFloor) / (yLabelDivide - 1);
 
@@ -1179,7 +1080,7 @@ function manhattanRender(options = {}, callback = () => {}) {
     const legStep = (options.chrDataMax - options.chrDataMin) / (legDivide - 1);
 
     const legLabelFont =
-      options.legend_label_size + 'px ' + options.legend_label_font;
+      options.legend_label_size + "px " + options.legend_label_font;
 
     for (let i = 0; i < legDivide; i++) {
       let value = Math.ceil(options.chrDataMin + i * legStep);
@@ -1190,7 +1091,7 @@ function manhattanRender(options = {}, callback = () => {}) {
 
     const legLabelWidth = Math.max.apply(
       null,
-      legLabelStyleList.map((item) => item.width)
+      legLabelStyleList.map(item => item.width)
     );
 
     const legWidth = options.is_density
@@ -1224,10 +1125,6 @@ function manhattanRender(options = {}, callback = () => {}) {
     const snpAngleSpace = Math.PI / 36;
     const snpAngleTotal =
       2 * Math.PI - (Math.PI * options.chrProportion.length) / 36;
-
-    // const bubbleTotal = options.data.reduce((total, item) => {
-    //   return total + item.length;
-    // }, 0);
     const proportionTotal = options.chrProportion.reduce((total, item) => {
       return total + item.proportion;
     }, 0);
@@ -1242,7 +1139,7 @@ function manhattanRender(options = {}, callback = () => {}) {
       if (!options.main_title) return;
       ctx.save();
       ctx.font = titleFont;
-      ctx.textAlign = 'center';
+      ctx.textAlign = "center";
       ctx.fillStyle = options.main_title_color;
       ctx.fillText(options.main_title, width / 2 + left, top + titleHeight);
       ctx.restore();
@@ -1256,8 +1153,6 @@ function manhattanRender(options = {}, callback = () => {}) {
         legRectWdith -
         legLabelWidth -
         legLabelRectSpace;
-      //   -
-      // legRightSpace;
 
       const y =
         top +
@@ -1284,7 +1179,7 @@ function manhattanRender(options = {}, callback = () => {}) {
 
       legLabelList.forEach((item, i) => {
         ctx.font = legLabelFont;
-        ctx.textBaseline = 'middle';
+        ctx.textBaseline = "middle";
         ctx.fillStyle = options.legend_label_color;
         ctx.fillText(
           item,
@@ -1301,12 +1196,12 @@ function manhattanRender(options = {}, callback = () => {}) {
 
       ctx.save();
       ctx.beginPath();
-      ctx.strokeStyle = '#ccc';
+      ctx.strokeStyle = "#ccc";
       ctx.arc(0, 0, densityOuterR, 0, angle);
       ctx.stroke();
 
       ctx.beginPath();
-      ctx.strokeStyle = '#ccc';
+      ctx.strokeStyle = "#ccc";
       ctx.arc(0, 0, densityInnerR, 0, angle);
       ctx.stroke();
       ctx.restore();
@@ -1325,10 +1220,7 @@ function manhattanRender(options = {}, callback = () => {}) {
           ? (snpAngleTotal * options.chrProportion[i - 1].proportion) /
             proportionTotal
           : 0;
-        // let currentSnpAngle = (snpAngleTotal * item.length) / bubbleTotal;
-        // let preSnpAngle = i
-        //   ? (snpAngleTotal * options.data[i - 1].length) / bubbleTotal
-        //   : 0;
+
         stepAngle +=
           snpAngleSpace / 2 + (i ? snpAngleSpace / 2 : 0) + preSnpAngle;
 
@@ -1347,7 +1239,6 @@ function manhattanRender(options = {}, callback = () => {}) {
             densityInnerR + 1 + (densityWidth - 1) / 2,
             0,
             currentSnpAngle
-            // currentSnpAngle * xMaxPositionList[i]
           );
           ctx.stroke();
           ctx.restore();
@@ -1378,7 +1269,7 @@ function manhattanRender(options = {}, callback = () => {}) {
             (yHeight * (subItem.y - pValueYMinFloor)) /
               (pValueYMaxCeil - pValueYMinFloor);
           let highlightList = [];
-          subItem.label.forEach((grandItem) => {
+          subItem.label.forEach(grandItem => {
             if (options.highlightList.indexOf(grandItem) !== -1) {
               highlightList.push(grandItem);
             }
@@ -1387,24 +1278,20 @@ function manhattanRender(options = {}, callback = () => {}) {
           let minThreshold = Math.min(...thresholdList);
 
           if (highlightList.length) {
-            // scatterSize = options.highlight_scatter_size;
-            // scatterColor = options.highlight_scatter_color;
             tmpHighlightList.push({
               y,
               label: highlightList,
-              rotate: currentAngle,
+              rotate: currentAngle
             });
           } else if (
             options.is_signal &&
             thresholdList.length &&
             subItem.y >= minThreshold
           ) {
-            // scatterSize = options.signal_scatter_size;
-            // scatterColor = options.signal_scatter_color;
             tmpThresholdList.push({
               y,
               label: subItem.label,
-              rotate: currentAngle,
+              rotate: currentAngle
             });
           } else {
             ctx.save();
@@ -1432,8 +1319,8 @@ function manhattanRender(options = {}, callback = () => {}) {
         ctx.rotate(xLabelAngle + currentSnpAngle / 2);
         ctx.beginPath();
         ctx.font = xLabelFont;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'top';
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
         ctx.fillStyle = options.x_label_color;
         ctx.fillText(
           options.chrProportion[i].chr,
@@ -1449,9 +1336,9 @@ function manhattanRender(options = {}, callback = () => {}) {
       for (let i = 0; i < yLabelList.length; i++) {
         ctx.save();
         ctx.beginPath();
-        ctx.strokeStyle = '#ccc';
+        ctx.strokeStyle = "#ccc";
         ctx.arc(0, 0, innerR + yStep * i, 0, angle);
-        ctx.globalCompositeOperation = 'destination-over';
+        ctx.globalCompositeOperation = "destination-over";
         ctx.stroke();
         ctx.restore();
 
@@ -1459,13 +1346,13 @@ function manhattanRender(options = {}, callback = () => {}) {
         ctx.beginPath();
         ctx.moveTo(0, -yHeight - innerR + yStep * i);
         ctx.lineTo(yTick, -yHeight - innerR + yStep * i);
-        ctx.strokeStyle = '#000';
+        ctx.strokeStyle = "#000";
         ctx.stroke();
 
-        ctx.textAlign = 'end';
-        ctx.textBaseline = 'middle';
+        ctx.textAlign = "end";
+        ctx.textBaseline = "middle";
         ctx.fillStyle = options.y_label_color;
-        ctx.font = options.y_label_size + 'px ' + options.y_label_font;
+        ctx.font = options.y_label_size + "px " + options.y_label_font;
         ctx.fillText(
           yLabelList[i],
           -yLabelSpace,
@@ -1477,7 +1364,7 @@ function manhattanRender(options = {}, callback = () => {}) {
       ctx.beginPath();
       ctx.moveTo(0, -innerR);
       ctx.lineTo(0, -yHeight - innerR);
-      ctx.strokeStyle = '#000';
+      ctx.strokeStyle = "#000";
       ctx.stroke();
       ctx.restore();
 
@@ -1490,10 +1377,9 @@ function manhattanRender(options = {}, callback = () => {}) {
               (pValueYMaxCeil - pValueYMinFloor);
 
           ctx.beginPath();
-          ctx.strokeStyle = '#ccc';
+          ctx.strokeStyle = "#ccc";
           ctx.lineWidth = options.threshold_line_width;
           ctx.strokeStyle = options.threshold_line_color;
-          // ctx.globalCompositeOperation = "destination-over";
           ctx.setLineDash(
             getBorder(
               options.threshold_line_style,
@@ -1506,7 +1392,7 @@ function manhattanRender(options = {}, callback = () => {}) {
         ctx.restore();
       }
 
-      tmpThresholdList.forEach((item) => {
+      tmpThresholdList.forEach(item => {
         ctx.save();
         ctx.rotate(item.rotate);
         ctx.beginPath();
@@ -1516,7 +1402,7 @@ function manhattanRender(options = {}, callback = () => {}) {
         ctx.restore();
       });
 
-      tmpHighlightList.forEach((item) => {
+      tmpHighlightList.forEach(item => {
         ctx.save();
         ctx.rotate(item.rotate);
         ctx.beginPath();
@@ -1540,10 +1426,10 @@ function manhattanRender(options = {}, callback = () => {}) {
     const canvas = document.querySelector(`#${options.densityId}`);
     canvas.width = options.width;
     canvas.height = options.height;
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext("2d");
     ctx.clearRect(0, 0, options.width, options.height);
 
-    const xTitleFont = options.x_title_size + 'px ' + options.x_title_font;
+    const xTitleFont = options.x_title_size + "px " + options.x_title_font;
     const xTitleHeight = getCanvasFontArr(options.x_title, xTitleFont).height;
 
     const xTick = 6;
@@ -1557,7 +1443,7 @@ function manhattanRender(options = {}, callback = () => {}) {
 
     const xLabelList = [];
     const xLabelStyleList = [];
-    const xLabelFont = options.x_label_size + 'px ' + options.x_label_font;
+    const xLabelFont = options.x_label_size + "px " + options.x_label_font;
     for (let i = 0; i < xLabelDivide; i++) {
       let value = xLabelMin + xLabelStep * i;
       if (parseInt(value) !== value) {
@@ -1570,28 +1456,28 @@ function manhattanRender(options = {}, callback = () => {}) {
     const xLabelHeight = xLabelStyleList[0].height;
     const xLabelWidth = Math.max.apply(
       null,
-      xLabelStyleList.map((item) => item.width)
+      xLabelStyleList.map(item => item.width)
     );
     const xLabelRotateHeight =
       Math.sin((Math.PI * options.x_label_rotate) / 180) * xLabelWidth +
       Math.cos((Math.PI * options.x_label_rotate) / 180) * xLabelHeight;
 
     const perSnpSpace = 12;
-    const yTitleFont = options.y_title_size + 'px ' + options.y_title_font;
+    const yTitleFont = options.y_title_size + "px " + options.y_title_font;
     const yTitleWidth = getCanvasFontArr(options.y_title, yTitleFont).height;
 
     const yLabelSpace = 10;
     const yTitleLabelSpace = 10;
     const yLabelStyleList = [];
 
-    const yLabelFont = options.y_label_size + 'px ' + options.y_label_font;
-    options.chrProportion.forEach((item) => {
+    const yLabelFont = options.y_label_size + "px " + options.y_label_font;
+    options.chrProportion.forEach(item => {
       yLabelStyleList.push(getCanvasFontArr(item.chr, yLabelFont));
     });
 
     const yLabelWidth = Math.max.apply(
       null,
-      yLabelStyleList.map((item) => item.width)
+      yLabelStyleList.map(item => item.width)
     );
 
     const legDivide = 4;
@@ -1603,7 +1489,7 @@ function manhattanRender(options = {}, callback = () => {}) {
     let legLabelList = [];
 
     const legLabelFont =
-      options.legend_label_size + 'px ' + options.legend_label_font;
+      options.legend_label_size + "px " + options.legend_label_font;
     const legStep = (options.chrDataMax - options.chrDataMin) / (legDivide - 1);
     for (let i = 0; i < legDivide; i++) {
       let value = Math.ceil(options.chrDataMin + i * legStep);
@@ -1614,7 +1500,7 @@ function manhattanRender(options = {}, callback = () => {}) {
 
     const legLabelWidth = Math.max.apply(
       null,
-      legLabelStyleList.map((item) => item.width)
+      legLabelStyleList.map(item => item.width)
     );
 
     let linearColors = getLinearColors(
@@ -1664,7 +1550,7 @@ function manhattanRender(options = {}, callback = () => {}) {
 
         ctx.save();
         ctx.font = xTitleFont;
-        ctx.textAlign = 'center';
+        ctx.textAlign = "center";
         ctx.fillStyle = options.x_title_color;
         ctx.fillText(options.x_title, x, y);
         ctx.restore();
@@ -1680,9 +1566,9 @@ function manhattanRender(options = {}, callback = () => {}) {
       ctx.save();
       ctx.font = xLabelFont;
       ctx.fillStyle = options.x_label_color;
-      ctx.textAlign = options.x_label_rotate ? 'end' : 'center';
+      ctx.textAlign = options.x_label_rotate ? "end" : "center";
       ctx.textBaseline =
-        options.x_label_rotate === 90 ? 'middle' : 'alphabetic';
+        options.x_label_rotate === 90 ? "middle" : "alphabetic";
       xLabelList.forEach((item, i) => {
         let tickX = x + xTickSpace * i;
         ctx.save();
@@ -1700,7 +1586,7 @@ function manhattanRender(options = {}, callback = () => {}) {
       ctx.beginPath();
       ctx.moveTo(x, tickY);
       ctx.lineTo(x + width, tickY);
-      ctx.globalCompositeOperation = 'xor';
+      ctx.globalCompositeOperation = "xor";
       ctx.stroke();
       ctx.restore();
     }
@@ -1712,7 +1598,7 @@ function manhattanRender(options = {}, callback = () => {}) {
 
         ctx.save();
         ctx.rotate(-Math.PI / 2);
-        ctx.textAlign = 'center';
+        ctx.textAlign = "center";
         ctx.font = yTitleFont;
         ctx.fillStyle = options.y_title_color;
         ctx.fillText(options.y_title, -titleX, titleY);
@@ -1737,8 +1623,8 @@ function manhattanRender(options = {}, callback = () => {}) {
         let currentWidth = width * options.chrProportion[i].proportion;
         ctx.save();
         ctx.font = yLabelFont;
-        ctx.textAlign = 'right';
-        ctx.textBaseline = 'middle';
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
         ctx.fillStyle = options.y_label_color;
         ctx.fillText(item.chr, x + yLabelWidth, lineY + snpHeight / 2);
         ctx.restore();
@@ -1749,7 +1635,6 @@ function manhattanRender(options = {}, callback = () => {}) {
           x + yLabelWidth + yLabelSpace,
           lineY,
           currentWidth,
-          // xMaxPositionList[i] * width,
           snpHeight
         );
         ctx.fill();
@@ -1801,7 +1686,7 @@ function manhattanRender(options = {}, callback = () => {}) {
 
       legLabelList.forEach((item, i) => {
         ctx.font = legLabelFont;
-        ctx.textBaseline = 'middle';
+        ctx.textBaseline = "middle";
         ctx.fillStyle = options.legend_label_color;
         ctx.fillText(
           item,
@@ -1821,11 +1706,11 @@ function manhattanRender(options = {}, callback = () => {}) {
     init();
   }
 
-  if (options.plot_type === 'normal') {
+  if (options.plot_type === "normal") {
     manhattanNormal(options);
-  } else if (options.plot_type === 'circular') {
+  } else if (options.plot_type === "circular") {
     manhattanCircular(options);
-  } else if (options.plot_type === 'density') {
+  } else if (options.plot_type === "density") {
     manhattanDensity(options);
   }
 }

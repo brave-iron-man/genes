@@ -15,7 +15,6 @@ import {
   excludeOther,
   storageFn
 } from "../../utils/utils";
-import { history } from "../../App";
 import {
   GETSERIALIZE,
   handleFetchGet,
@@ -1094,9 +1093,6 @@ class Register extends Component {
                 <a
                   onClick={() => {
                     window.open("/home", "_self");
-                    // history.push({
-                    //   pathname: "/home"
-                    // });
                   }}
                 >
                   立即体验&gt;

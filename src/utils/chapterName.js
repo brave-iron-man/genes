@@ -486,7 +486,7 @@ export const dataTransformMenu = (chapterObj, data, type) => {
     });
   });
 
-  arr = arr.filter((item, index) => {
+  arr = arr.filter(item => {
     if (item) {
       item.children = item.children.filter((val, i) => val);
     }

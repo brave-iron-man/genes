@@ -193,7 +193,7 @@ class GoEnrichmentPlot extends Component {
     }
   }
 
-  previewData = (project_id) => {
+  previewData = project_id => {
     let { chartParam, themeParam, xaxisParam, yaxisParam } = this.state;
     let param = {
       chartParam: chartParam,
@@ -201,7 +201,7 @@ class GoEnrichmentPlot extends Component {
       xaxisParam: xaxisParam,
       yaxisParam: yaxisParam
     };
-    handleFetchGet(`${cloudApi.GOenrich}/${project_id}`).then((res) => {
+    handleFetchGet(`${cloudApi.GOenrich}/${project_id}`).then(res => {
       if (res.data.code === 2000) {
         let annotation_data = res.data.annotation_data,
           genelist_data = res.data.genelist_data,
@@ -227,7 +227,7 @@ class GoEnrichmentPlot extends Component {
         );
 
         const term = plot_data.term;
-        const second_y_max_length = d3.max(term, (item) => {
+        const second_y_max_length = d3.max(term, item => {
           return item.length;
         });
         this.setState(
@@ -258,7 +258,7 @@ class GoEnrichmentPlot extends Component {
     });
   };
 
-  resizeChange = (name) => {
+  resizeChange = name => {
     let {
       second_y_max_length,
       imageType,
@@ -272,13 +272,13 @@ class GoEnrichmentPlot extends Component {
     } = this.state;
     const resize_node = document.getElementById("tabs-container");
 
-    const maxLength = d3.max(plot_data.term, (d) => {
+    const maxLength = d3.max(plot_data.term, d => {
       return d.length;
     });
-    const maxCategoryLength = d3.max(plot_data.category, (d) => {
+    const maxCategoryLength = d3.max(plot_data.category, d => {
       return d.length;
     });
-    const maxlogPvalue = d3.max(plot_data.logPvalue, (d) => {
+    const maxlogPvalue = d3.max(plot_data.logPvalue, d => {
       return d;
     });
 
@@ -385,7 +385,7 @@ class GoEnrichmentPlot extends Component {
     }
   };
 
-  tabChange = (value) => {
+  tabChange = value => {
     this.setState(
       {
         imageType: value == "first-image" ? true : false
@@ -402,7 +402,7 @@ class GoEnrichmentPlot extends Component {
   }
 
   sampleFn = () => {
-    handleFetchGet(cloudApi.GOenrich).then((res) => {
+    handleFetchGet(cloudApi.GOenrich).then(res => {
       if (res.data.code === 2000) {
         let data_origin = { show_data: res.data.annotation_data.show_data };
         let data_origin2 = { show_data: res.data.genelist_data.show_data };
@@ -415,7 +415,7 @@ class GoEnrichmentPlot extends Component {
         let newShow = [];
         newShow.push(["genelist"]);
         if (data_origin2.show_data.length > 0) {
-          data_origin2.show_data.slice(0, 51).forEach((item) => {
+          data_origin2.show_data.slice(0, 51).forEach(item => {
             let arr = [];
             arr[0] = item[0];
             newShow.push(arr);
@@ -425,7 +425,7 @@ class GoEnrichmentPlot extends Component {
 
         const plot_data = res.data.json;
         const term = plot_data.term;
-        const second_y_max_length = d3.max(term, (item) => {
+        const second_y_max_length = d3.max(term, item => {
           return item.length;
         });
 
@@ -487,7 +487,7 @@ class GoEnrichmentPlot extends Component {
       submitState: 2
     });
 
-    handleFetchPostJson(cloudApi.GOenrich, params).then((res) => {
+    handleFetchPostJson(cloudApi.GOenrich, params).then(res => {
       if (res.data.code === 2000) {
         cloudPlotMsgSuccess(res.data.project_id);
         this.setState({
@@ -515,7 +515,7 @@ class GoEnrichmentPlot extends Component {
       yaxisParam
     );
     params.plot_param = plot_param;
-    handleFetchPut(cloudApi.GOenrich, params).then((res) => {
+    handleFetchPut(cloudApi.GOenrich, params).then(res => {
       if (res.data.code === 2000) {
         this.saveArg();
       } else {
@@ -550,7 +550,7 @@ class GoEnrichmentPlot extends Component {
     setItem("GOEnrichmentPlot", plotparams);
   };
 
-  tabFn = (index) => {
+  tabFn = index => {
     this.setState({
       tab: index
     });
@@ -734,7 +734,7 @@ class GoEnrichmentPlot extends Component {
     this.colorSelect(".yaxis-text-color");
   };
 
-  fixColor = (val) => {
+  fixColor = val => {
     let { themeParam, chartParam, xaxisParam, yaxisParam } = this.state;
     if (val == ".theme-color") {
       return colorPrefix(themeParam.main_title_color);
@@ -751,7 +751,7 @@ class GoEnrichmentPlot extends Component {
     }
   };
 
-  colorSelect = (val) => {
+  colorSelect = val => {
     $(val).colpick({
       layout: "rgbhex",
       color: this.fixColor(val),
@@ -796,7 +796,7 @@ class GoEnrichmentPlot extends Component {
     });
   };
 
-  downloadButton = (value) => {
+  downloadButton = value => {
     let svg, width, height;
     if (this.state.imageType) {
       svg = document.querySelector("#goenrich");
@@ -819,7 +819,7 @@ class GoEnrichmentPlot extends Component {
       type: value,
       size: [width, height]
     })
-      .then((res) => {
+      .then(res => {
         if (res.data.errMsg === "ok") {
           window.location.href = res.data.file_url;
         } else {
@@ -831,7 +831,7 @@ class GoEnrichmentPlot extends Component {
       });
   };
 
-  dataMethod = (plot_data) => {
+  dataMethod = plot_data => {
     const Pvalue = plot_data.Pvalue,
       logPvalue = plot_data.logPvalue,
       term = plot_data.term,
@@ -839,7 +839,7 @@ class GoEnrichmentPlot extends Component {
       category1 = [...new Set(category)];
     let series = [];
     let obj_other = {};
-    category1.forEach((item) => {
+    category1.forEach(item => {
       obj_other[item] = [];
       category.forEach((data, index) => {
         if (item === data) {
@@ -854,12 +854,12 @@ class GoEnrichmentPlot extends Component {
     });
 
     for (let key in obj_other) {
-      obj_other[key].forEach((item) => {
+      obj_other[key].forEach(item => {
         series.push(item);
       });
     }
     let term_new = [];
-    series.forEach((item) => {
+    series.forEach(item => {
       term_new.push(item.term);
     });
     return { series: series, term: term_new, category: category1 };
@@ -918,7 +918,7 @@ class GoEnrichmentPlot extends Component {
       .data(data.category)
       .enter()
       .append("text")
-      .text((d) => {
+      .text(d => {
         return d;
       })
       .attr("x", 20)
@@ -950,7 +950,7 @@ class GoEnrichmentPlot extends Component {
         .attr("transform", `translate(${bar_margin.left},0)`)
         .attr("class", "bar-xAxis-container")
         .call(xAxis)
-        .call((g) => {
+        .call(g => {
           g.selectAll("text")
             .attr("class", "bar-xAxis-text")
             .attr("fill", xaxisParam.x_text_color)
@@ -963,7 +963,7 @@ class GoEnrichmentPlot extends Component {
         .attr("transform", `translate(0,${bar_height - bar_margin.bottom})`)
         .attr("class", "bar-yAxis-container")
         .call(yAxis)
-        .call((g) => {
+        .call(g => {
           g.selectAll("text")
             .attr("class", "bar-yAxis-text")
             .attr("fill", yaxisParam.y_text_color)
@@ -979,14 +979,14 @@ class GoEnrichmentPlot extends Component {
         .data(data.series)
         .enter()
         .append("text")
-        .text((d) => {
+        .text(d => {
           return d.logPvalue;
         })
         .attr("text-anchor", "middle")
-        .attr("x", (d) => {
+        .attr("x", d => {
           return yScale(d.logPvalue) - yScale(0) + 20;
         })
-        .attr("y", (d) => {
+        .attr("y", d => {
           return xScale(d.term) + xScale.bandwidth() / 2 + 5;
         })
         .attr("display", chartParam.number ? "block" : "none")
@@ -1001,7 +1001,7 @@ class GoEnrichmentPlot extends Component {
         .enter()
         .append("rect")
         .attr("x", 0)
-        .attr("y", (d) => {
+        .attr("y", d => {
           return xScale(d.term);
         })
         .attr("height", xScale.bandwidth())
@@ -1021,12 +1021,12 @@ class GoEnrichmentPlot extends Component {
         .on("mouseout", () => {
           d3.select(".tool-tips-container").style("display", "none");
         })
-        .attr("fill", (d) => {
+        .attr("fill", d => {
           return category_color[data.category.indexOf(d.category_tips)].color;
         })
         .transition()
         .duration(1000)
-        .attr("width", (d) => {
+        .attr("width", d => {
           return yScale(d.logPvalue) - yScale(0);
         });
 
@@ -1103,7 +1103,7 @@ class GoEnrichmentPlot extends Component {
         .attr("transform", `translate(${0},${bar_margin.top + rectHeight})`)
         .attr("class", "bar-xAxis-container")
         .call(xAxis)
-        .call((g) => {
+        .call(g => {
           g.selectAll("text")
             .attr("class", "bar-xAxis-text")
             .attr("transform", `rotate(90 1 13)`)
@@ -1118,7 +1118,7 @@ class GoEnrichmentPlot extends Component {
         .attr("transform", `translate(${bar_margin.left},${0})`)
         .attr("class", "bar-yAxis-container")
         .call(yAxis)
-        .call((g) => {
+        .call(g => {
           g.selectAll("text")
             .attr("class", "bar-yAxis-text")
             .attr("fill", yaxisParam.y_text_color)
@@ -1134,14 +1134,14 @@ class GoEnrichmentPlot extends Component {
         .data(data.series)
         .enter()
         .append("text")
-        .text((d) => {
+        .text(d => {
           return d.logPvalue;
         })
         .attr("text-anchor", "middle")
-        .attr("x", (d) => {
+        .attr("x", d => {
           return xScale(d.term) + xScale.bandwidth() / 2;
         })
-        .attr("y", (d) => {
+        .attr("y", d => {
           return (
             bar_margin.top + rectHeight - (-yScale(d.logPvalue) + yScale(0)) - 5
           );
@@ -1157,7 +1157,7 @@ class GoEnrichmentPlot extends Component {
         .data(data.series)
         .enter()
         .append("rect")
-        .attr("x", (d) => {
+        .attr("x", d => {
           return xScale(d.term);
         })
 
@@ -1177,18 +1177,18 @@ class GoEnrichmentPlot extends Component {
         .on("mouseout", () => {
           d3.select(".tool-tips-container").style("display", "none");
         })
-        .attr("fill", (d) => {
+        .attr("fill", d => {
           return category_color[data.category.indexOf(d.category_tips)].color;
         })
         .attr("y", yScale(0))
         .transition()
         .duration(1000)
-        .attr("y", (d) => {
+        .attr("y", d => {
           return (
             bar_margin.top + rectHeight - (-yScale(d.logPvalue) + yScale(0))
           );
         })
-        .attr("height", (d) => {
+        .attr("height", d => {
           return -yScale(d.logPvalue) + yScale(0);
         });
 
@@ -1244,7 +1244,7 @@ class GoEnrichmentPlot extends Component {
     }
   };
 
-  math_method = (value) => {
+  math_method = value => {
     let p = Math.floor(Math.log(value) / Math.LN10);
     let n = value * Math.pow(10, -p);
     return n + "e" + p;
@@ -1271,7 +1271,7 @@ class GoEnrichmentPlot extends Component {
       number = plot_data.number,
       adjustPvalue = plot_data.adjustPvalue,
       rich = plot_data.rich;
-    const second_x_max = d3.max(rich, (item) => {
+    const second_x_max = d3.max(rich, item => {
       return item;
     });
 
@@ -1279,11 +1279,11 @@ class GoEnrichmentPlot extends Component {
     const point_size = 8;
     const colors = heatMapColor[chartParam.color_name2];
     let value = chartParam.isPvalue == "Pvalue" ? Pvalue : adjustPvalue,
-      max_value = d3.max(value, (d) => {
+      max_value = d3.max(value, d => {
         return d;
       }),
       median_value =
-        d3.max(value, (d) => {
+        d3.max(value, d => {
           return d;
         }) / 2;
     const data_tip = [
@@ -1297,7 +1297,7 @@ class GoEnrichmentPlot extends Component {
     ];
     const colorScale = d3.scaleLinear().domain(data_tip).range(colors);
     const point_data = [];
-    let max = d3.max(number, (d) => {
+    let max = d3.max(number, d => {
       return d;
     });
     let number_tip =
@@ -1354,7 +1354,7 @@ class GoEnrichmentPlot extends Component {
       .attr("transform", `translate(0,${heightSecond - margin.bottom})`)
       .attr("class", "xAxis-container")
       .call(xAxis)
-      .call((g) => {
+      .call(g => {
         g.selectAll("text")
           .attr("class", "xAxis-text")
           .attr("fill", xaxisParam.x_text_color2)
@@ -1366,7 +1366,7 @@ class GoEnrichmentPlot extends Component {
       .attr("transform", `translate(${margin.left},0)`)
       .attr("class", "yAxis-container")
       .call(yAxis)
-      .call((g) => {
+      .call(g => {
         g.selectAll("text")
           .attr("class", "yAxis-text")
           .attr("fill", yaxisParam.y_text_color2)
@@ -1432,16 +1432,16 @@ class GoEnrichmentPlot extends Component {
       .data(point_data)
       .enter()
       .append("circle")
-      .attr("cx", (d) => {
+      .attr("cx", d => {
         return d.x;
       })
-      .attr("cy", (d) => {
+      .attr("cy", d => {
         return d.y + yScale.bandwidth() / 2;
       })
-      .attr("r", (d) => {
+      .attr("r", d => {
         return d.number;
       })
-      .attr("fill", (d) => {
+      .attr("fill", d => {
         return d.color;
       })
       .attr("cursor", "pointer");
@@ -1518,7 +1518,7 @@ class GoEnrichmentPlot extends Component {
       .enter()
       .append("text")
       .attr("class", "legend-text")
-      .text((d) => {
+      .text(d => {
         return d;
       })
       .attr("x", 15)
@@ -1600,7 +1600,7 @@ class GoEnrichmentPlot extends Component {
           return number_tip[2];
         }
       })
-      .attr("x", (d) => {
+      .attr("x", d => {
         return 0;
       })
       .attr("y", (d, i) => {
@@ -1626,13 +1626,13 @@ class GoEnrichmentPlot extends Component {
     });
   };
 
-  modalContent = (value) => {
+  modalContent = value => {
     this.setState({
       modalVisible: value
     });
   };
 
-  handleOk = (old_obj) => {
+  handleOk = old_obj => {
     const chartParam = this.state.chartParam;
     chartParam.color_name = old_obj.color_name;
     this.setState(
@@ -1695,7 +1695,7 @@ class GoEnrichmentPlot extends Component {
     }
   };
 
-  collapseChange = (value) => {
+  collapseChange = value => {
     this.setState(
       {
         activeKey: value
@@ -1842,7 +1842,7 @@ class GoEnrichmentPlot extends Component {
                       <Select
                         value={padjustMethod}
                         style={{ width: "180px" }}
-                        onChange={(value) =>
+                        onChange={value =>
                           this.valueChange(value, "padjustMethod")
                         }
                       >
@@ -1868,9 +1868,7 @@ class GoEnrichmentPlot extends Component {
                       </div>
                       <Input
                         value={topN}
-                        onChange={(e) =>
-                          this.valueChange(e.target.value, "topN")
-                        }
+                        onChange={e => this.valueChange(e.target.value, "topN")}
                         style={{ width: "180px" }}
                         placeholder="1~30之间的整数"
                       />
@@ -1900,7 +1898,7 @@ class GoEnrichmentPlot extends Component {
                             param: chartParam,
                             param_name: "chartParam",
                             name: "color_name",
-                            formValueChange: (value) => {
+                            formValueChange: value => {
                               this.formValueChange(
                                 value,
                                 "color_name",
@@ -1920,7 +1918,7 @@ class GoEnrichmentPlot extends Component {
                             name: "type",
                             param: chartParam,
                             param_name: "chartParam",
-                            formValueChange: (value) => {
+                            formValueChange: value => {
                               this.formValueChange(
                                 value,
                                 "type",
@@ -1937,7 +1935,7 @@ class GoEnrichmentPlot extends Component {
                             param_name: "chartParam",
                             name: "number",
                             element_name: "图形样式",
-                            formValueChange: (value) => {
+                            formValueChange: value => {
                               this.plotStyleFn(value, "number");
                             },
                             check_name: "显示数值",
@@ -1949,7 +1947,7 @@ class GoEnrichmentPlot extends Component {
                             param_name: "chartParam",
                             param: chartParam,
                             name: "bar_padding",
-                            formValueChange: (value) => {
+                            formValueChange: value => {
                               this.formValueChange(
                                 value,
                                 "bar_padding",
@@ -1975,7 +1973,7 @@ class GoEnrichmentPlot extends Component {
                               max={20}
                               step={0.5}
                               value={chartParam.coefficient}
-                              onChange={(value) =>
+                              onChange={value =>
                                 this.transparencyChange(value, "coefficient")
                               }
                               style={{
@@ -1997,7 +1995,7 @@ class GoEnrichmentPlot extends Component {
                               max={1.5}
                               step={0.1}
                               value={chartParam.coefficient2}
-                              onChange={(value) =>
+                              onChange={value =>
                                 this.transparencyChange(value, "coefficient2")
                               }
                               style={{
@@ -2014,7 +2012,7 @@ class GoEnrichmentPlot extends Component {
                             param: chartParam,
                             param_name: "chartParam",
                             name: "color_name2",
-                            formValueChange: (value) => {
+                            formValueChange: value => {
                               this.formValueChange(
                                 value,
                                 "color_name2",
@@ -2032,7 +2030,7 @@ class GoEnrichmentPlot extends Component {
                             param: chartParam,
                             name: "isPvalue",
                             element_name: "颜色映射",
-                            formValueChange: (value) => {
+                            formValueChange: value => {
                               this.radioChange(value, "isPvalue");
                             },
                             radioArr: [
@@ -2047,7 +2045,7 @@ class GoEnrichmentPlot extends Component {
                             param_name: "chartParam",
                             name: "height_coe",
                             element_name: "高度系数",
-                            formValueChange: (value) => {
+                            formValueChange: value => {
                               this.formValueChange(
                                 value,
                                 "height_coe",
@@ -2066,7 +2064,7 @@ class GoEnrichmentPlot extends Component {
                             param_name: "chartParam",
                             name: "width_coe",
                             element_name: "宽度系数",
-                            formValueChange: (value) => {
+                            formValueChange: value => {
                               this.formValueChange(
                                 value,
                                 "width_coe",

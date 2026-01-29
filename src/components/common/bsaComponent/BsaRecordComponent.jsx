@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Icon, Select, Tooltip, message, Dropdown, Menu } from "antd";
+import { Icon, Select, message, Dropdown, Menu } from "antd";
 import { IconFont } from "../IconFontComponent";
 import api from "../../../fetch/bsaAnalysisApi";
 import { handleFetchPostJson } from "../../../request/request";

@@ -128,14 +128,6 @@ class FunnelChartMethod {
     this._funnelWidth.max = this._width * 0.65;
 
     this._funnelWidth.min = this._width * 0.15;
-    /*
-      const ext = this._data.map(d => d.value);
-      if (this._streamlined)
-          this._funnelWidth.min = this._width * 0.15;
-      else {
-          this._funnelWidth.min = this._funnelWidth.max * ext[ext.length - 1] / ext[0];
-      }
-      */
 
     this._textBox = this._container
       .append("text")
@@ -253,7 +245,7 @@ class FunnelChartMethod {
       .data(data)
       .join("g")
       .attr("class", "label")
-      .attr("font-size", this._options.label_size) //this._font.size.label)
+      .attr("font-size", this._options.label_size)
       .attr("font-weight", "bold")
       .attr("fill", this._options.label_color)
       .attr("font-family", this._options.label_font)
@@ -317,26 +309,21 @@ class FunnelChartMethod {
 
     filtered.call(g => {
       g.append("text")
-        .attr("fill", this._options.number_color) //"white")
-        .attr("font-size", this._options.number_size) //this._font.size.value)
+        .attr("fill", this._options.number_color)
+        .attr("font-size", this._options.number_size)
         .attr("font-family", this._options.number_font)
         .attr("font-weight", "bold")
         .attr("text-anchor", "middle")
         .attr("transform", t)
-        .text(
-          (
-            d //d3.format(".3s")(
-          ) => {
-            return this._options.format ? d3.format(".3s")(d.value) : d.value;
-          }
-          //)
-        );
+        .text(d => {
+          return this._options.format ? d3.format(".3s")(d.value) : d.value;
+        });
 
       if (this._options.showPercentage) {
         g.append("text")
           .attr("fill", this._options.number_color)
           .attr("font-family", this._options.number_font)
-          .attr("font-size", this._options.number_size) //this._font.size.percentage)
+          .attr("font-size", this._options.number_size)
           .attr("text-anchor", "middle")
           .attr("transform", t)
           .attr("dy", "1em")
@@ -385,7 +372,7 @@ class FunnelChartMethod {
           y1 = that._streamlined
             ? that._y(d.vs) + (that._y(d.ve) - that._y(d.vs)) / 5
             : that._y(d.vs + d.value / 5),
-          w = (that._hw - left(y0)) * 1.5, // 2 * 0.75
+          w = (that._hw - left(y0)) * 1.5,
           x00 = i % 2 === 0 ? right(y0) : left(y0),
           x01 = i % 2 === 0 ? x00 - w : x00 + w,
           x10 = i % 2 === 0 ? right(y1) : left(y1);
@@ -635,21 +622,6 @@ class FunnelChartMethod {
         gr = this._g.node().getBoundingClientRect();
       p.x = params[0];
       p.y = params[1];
-      // const converted = p.matrixTransform(
-      //   this._g.node().getScreenCTM().inverse()
-      // );
-      // const left =
-      //     converted.x + box.width + gr.left > this._width
-      //       ? converted.x - box.width
-      //       : converted.x,
-      //   top =
-      //     converted.y + box.height + gr.top > this._height
-      //       ? converted.y - box.height
-      //       : converted.y;
-
-      // const left =
-      //     p.x + box.width + gr.left > this._width ? p.x - box.width : p.x,
-      //   top = p.y + box.height + gr.top > this._height ? p.y - box.height : p.y;
 
       this._infoBox.attr("transform", `translate(${p.x + 20},${p.y - 40})`);
     }

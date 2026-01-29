@@ -2,9 +2,6 @@ import React, { Component } from "react";
 import SortElement from "./SortElement";
 import { SortableContainer } from "react-sortable-hoc";
 class SortContainer extends Component {
-  constructor() {
-    super();
-  }
   render() {
     return (
       <div style={{ textAlign: "center" }}>

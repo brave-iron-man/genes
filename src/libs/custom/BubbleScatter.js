@@ -721,11 +721,6 @@ const BubbleScatter = (options = {}) => {
     .attr("r", (d, i) => {
       let r = getScatterR(d, minValue, maxValue, minRadius, maxRadius);
       return r;
-      // return (
-      //   ((d.label - maxRadius) / (maxValue - minValue)) *
-      //     (maxRadius - minRadius) +
-      //   minRadius
-      // );
     })
     .attr("fill", (d, i) => colors[i % colors.length])
     .attr("fill-opacity", 0)

@@ -3,7 +3,7 @@ import React, {
   useEffect,
   useRef,
   useMemo,
-  useLayoutEffect,
+  useLayoutEffect
 } from "react";
 import * as d3 from "d3";
 import style from "./index.module.less";
@@ -30,7 +30,7 @@ const EmptyComponent = () => {
   );
 };
 
-const ChartImg = (props) => {
+const ChartImg = props => {
   const { chartParam, chartSize } = props;
   const {
     chart_data,
@@ -62,7 +62,7 @@ const ChartImg = (props) => {
     y_text_color,
     y_text_italic,
     legend_font,
-    legend_size,
+    legend_size
   } = chartParam;
 
   const { chartWidth, chartHeight } = chartSize;
@@ -86,7 +86,7 @@ const ChartImg = (props) => {
     top: 50,
     bottom: x_text_rotate == 0 ? 100 : 230,
     left: 120,
-    right: 100,
+    right: 100
   });
 
   // 当前格子数据
@@ -101,17 +101,17 @@ const ChartImg = (props) => {
   }, [height, margin]);
 
   // x轴数据去重
-  const xAxisData = [...new Set(chart_data.map((item) => item.x))];
+  const xAxisData = [...new Set(chart_data.map(item => item.x))];
   // y轴数据去重
-  const yAxisData = [...new Set(chart_data.map((item) => item.y))];
+  const yAxisData = [...new Set(chart_data.map(item => item.y))];
   // 最小值
-  const minValue = d3.min(chart_data, (item) => +item.rvalue);
+  const minValue = d3.min(chart_data, item => +item.rvalue);
   // 最大值
-  const maxValue = d3.max(chart_data, (item) => +item.rvalue);
+  const maxValue = d3.max(chart_data, item => +item.rvalue);
   // 最小绝对值
-  const minABS = d3.min(chart_data, (item) => Math.abs(+item.rvalue));
+  const minABS = d3.min(chart_data, item => Math.abs(+item.rvalue));
   // 最大绝对值
-  const maxABS = d3.max(chart_data, (item) => Math.abs(+item.rvalue));
+  const maxABS = d3.max(chart_data, item => Math.abs(+item.rvalue));
   // x轴比例尺
   xScale.current = d3.scaleBand().domain(xAxisData).range([0, innerWidth]);
   // y轴比例尺
@@ -155,8 +155,7 @@ const ChartImg = (props) => {
       .join("g")
       .attr(
         "transform",
-        (item) =>
-          `translate(${xScale.current(item.x)},${yScale.current(item.y)})`
+        item => `translate(${xScale.current(item.x)},${yScale.current(item.y)})`
       );
 
     groupsPlots
@@ -168,13 +167,13 @@ const ChartImg = (props) => {
         return !shapeArr.includes(chart_shape) ? "#333" : "";
       })
       .attr("stroke-width", 0.5)
-      .attr("fill", (item) => {
+      .attr("fill", item => {
         const shapeArr = ["color", "shade"];
         return shapeArr.includes(chart_shape)
           ? colorScale.current(+item.rvalue)
           : "#fff";
       })
-      .on("mousemove", (item) => {
+      .on("mousemove", item => {
         setCurrentData(item);
         const offsetX =
           d3.event.x - (svgRef.current.scrollLeft || 0) - 200 + "px";
@@ -188,7 +187,7 @@ const ChartImg = (props) => {
         // 当前行列
         d3.select(".cellGroup")
           .selectAll("rect")
-          .attr("fill-opacity", (d) => {
+          .attr("fill-opacity", d => {
             if (d.x === item.x || d.y === item.y) {
               return "0.5";
             }
@@ -197,13 +196,13 @@ const ChartImg = (props) => {
         // x坐标文字
         d3.select(".xAxisGroup")
           .selectAll("text")
-          .attr("fill", (d) => {
+          .attr("fill", d => {
             return d === item.x ? "red" : "#000";
           });
         // y坐标文字
         d3.select(".yAxisGroup")
           .selectAll("text")
-          .attr("fill", (d) => {
+          .attr("fill", d => {
             return d === item.y ? "red" : "#000";
           });
       })
@@ -221,12 +220,12 @@ const ChartImg = (props) => {
       groupsPlots
         .append("text")
         .attr("fill", "#000")
-        .text((item) => {
+        .text(item => {
           return (+item.rvalue).toFixed(2);
         })
         .attr("x", xScale.current.bandwidth() / 2)
         .attr("y", yScale.current.bandwidth() / 2 + 2)
-        .attr("fill", (item) => colorScale.current(item.rvalue))
+        .attr("fill", item => colorScale.current(item.rvalue))
         .attr("text-anchor", "middle")
         .attr("alignment-baseline", "middle");
     }
@@ -242,11 +241,11 @@ const ChartImg = (props) => {
         groupsPlots
           .append("ellipse")
           .attr("rx", xWidth / 2)
-          .attr("ry", (item) => ryScale(Math.abs(+item.rvalue)))
+          .attr("ry", item => ryScale(Math.abs(+item.rvalue)))
           .attr("cx", xWidth / 2)
           .attr("cy", yHeight / 2)
-          .attr("fill", (item) => colorScale.current(item.rvalue))
-          .on("mousemove", (item) => {
+          .attr("fill", item => colorScale.current(item.rvalue))
+          .on("mousemove", item => {
             setCurrentData(item);
             const offsetX =
               d3.event.x - (svgRef.current.scrollLeft || 0) - 200 + "px";
@@ -260,7 +259,7 @@ const ChartImg = (props) => {
             // 当前行列
             d3.select(".cellGroup")
               .selectAll("rect")
-              .attr("fill-opacity", (d) => {
+              .attr("fill-opacity", d => {
                 if (d.x === item.x || d.y === item.y) {
                   return "0.5";
                 }
@@ -269,13 +268,13 @@ const ChartImg = (props) => {
             // x坐标文字
             d3.select(".xAxisGroup")
               .selectAll("text")
-              .attr("fill", (d) => {
+              .attr("fill", d => {
                 return d === item.x ? "red" : "#000";
               });
             // y坐标文字
             d3.select(".yAxisGroup")
               .selectAll("text")
-              .attr("fill", (d) => {
+              .attr("fill", d => {
                 return d === item.y ? "red" : "#000";
               });
           })
@@ -287,7 +286,7 @@ const ChartImg = (props) => {
             d3.select(".yAxisGroup").selectAll("text").attr("fill", "#000");
           })
           .style("cursor", "pointer")
-          .attr("transform", (item) => {
+          .attr("transform", item => {
             const angle = (Math.atan(yHeight / xWidth) * 180) / Math.PI;
             return `rotate(${item.rvalue > 0 ? -angle : angle},${xWidth / 2},${
               yHeight / 2
@@ -307,11 +306,11 @@ const ChartImg = (props) => {
 
         groupsPlots
           .append("circle")
-          .attr("r", (item) => rScale(Math.abs(+item.rvalue)))
-          .attr("fill", (item) => colorScale.current(item.rvalue))
+          .attr("r", item => rScale(Math.abs(+item.rvalue)))
+          .attr("fill", item => colorScale.current(item.rvalue))
           .attr("cx", xWidth / 2)
           .attr("cy", yHeight / 2)
-          .on("mousemove", (item) => {
+          .on("mousemove", item => {
             setCurrentData(item);
             const offsetX =
               d3.event.x - (svgRef.current.scrollLeft || 0) - 200 + "px";
@@ -325,7 +324,7 @@ const ChartImg = (props) => {
             // 当前行列
             d3.select(".cellGroup")
               .selectAll("rect")
-              .attr("fill-opacity", (d) => {
+              .attr("fill-opacity", d => {
                 if (d.x === item.x || d.y === item.y) {
                   return "0.5";
                 }
@@ -334,13 +333,13 @@ const ChartImg = (props) => {
             // x坐标文字
             d3.select(".xAxisGroup")
               .selectAll("text")
-              .attr("fill", (d) => {
+              .attr("fill", d => {
                 return d === item.x ? "red" : "#000";
               });
             // y坐标文字
             d3.select(".yAxisGroup")
               .selectAll("text")
-              .attr("fill", (d) => {
+              .attr("fill", d => {
                 return d === item.y ? "red" : "#000";
               });
           })
@@ -366,12 +365,12 @@ const ChartImg = (props) => {
 
         groupsPlots
           .append("rect")
-          .attr("width", (item) => dScale(Math.abs(+item.rvalue)))
-          .attr("height", (item) => dScale(Math.abs(+item.rvalue)))
-          .attr("fill", (item) => colorScale.current(item.rvalue))
-          .attr("x", (item) => (xWidth - dScale(Math.abs(+item.rvalue))) / 2)
-          .attr("y", (item) => (yHeight - dScale(Math.abs(+item.rvalue))) / 2)
-          .on("mousemove", (item) => {
+          .attr("width", item => dScale(Math.abs(+item.rvalue)))
+          .attr("height", item => dScale(Math.abs(+item.rvalue)))
+          .attr("fill", item => colorScale.current(item.rvalue))
+          .attr("x", item => (xWidth - dScale(Math.abs(+item.rvalue))) / 2)
+          .attr("y", item => (yHeight - dScale(Math.abs(+item.rvalue))) / 2)
+          .on("mousemove", item => {
             setCurrentData(item);
             const offsetX =
               d3.event.x - (svgRef.current.scrollLeft || 0) - 200 + "px";
@@ -385,7 +384,7 @@ const ChartImg = (props) => {
             // 当前行列
             d3.select(".cellGroup")
               .selectAll("rect")
-              .attr("fill-opacity", (d) => {
+              .attr("fill-opacity", d => {
                 if (d.x === item.x || d.y === item.y) {
                   return "0.5";
                 }
@@ -394,13 +393,13 @@ const ChartImg = (props) => {
             // x坐标文字
             d3.select(".xAxisGroup")
               .selectAll("text")
-              .attr("fill", (d) => {
+              .attr("fill", d => {
                 return d === item.x ? "red" : "#000";
               });
             // y坐标文字
             d3.select(".yAxisGroup")
               .selectAll("text")
-              .attr("fill", (d) => {
+              .attr("fill", d => {
                 return d === item.y ? "red" : "#000";
               });
           })
@@ -432,12 +431,12 @@ const ChartImg = (props) => {
         .append("rect")
         .attr("width", xWidth)
         .attr("height", yHeight)
-        .attr("fill", (item) => {
+        .attr("fill", item => {
           return item.rvalue < (maxValue + minValue) / 2
             ? "url(#shadeLine)"
             : "none";
         })
-        .on("mousemove", (item) => {
+        .on("mousemove", item => {
           setCurrentData(item);
           const offsetX =
             d3.event.x - (svgRef.current.scrollLeft || 0) - 200 + "px";
@@ -451,7 +450,7 @@ const ChartImg = (props) => {
           // 当前行列
           d3.select(".cellGroup")
             .selectAll("rect")
-            .attr("fill-opacity", (d) => {
+            .attr("fill-opacity", d => {
               if (d.x === item.x || d.y === item.y) {
                 return "0.5";
               }
@@ -460,13 +459,13 @@ const ChartImg = (props) => {
           // x坐标文字
           d3.select(".xAxisGroup")
             .selectAll("text")
-            .attr("fill", (d) => {
+            .attr("fill", d => {
               return d === item.x ? "red" : "#000";
             });
           // y坐标文字
           d3.select(".yAxisGroup")
             .selectAll("text")
-            .attr("fill", (d) => {
+            .attr("fill", d => {
               return d === item.y ? "red" : "#000";
             });
         })
@@ -485,7 +484,7 @@ const ChartImg = (props) => {
       groupsPlots
         .append("text")
         .attr("fill", star_color)
-        .text((item) => {
+        .text(item => {
           if (sig_level === 0.001) {
             if (item.pvalue < 0.001) {
               return "***";
@@ -523,26 +522,6 @@ const ChartImg = (props) => {
 
   //   绘制x轴y轴文字
   const drawAxisText = () => {
-    // x轴文字
-    // svgRef.current
-    //   .append("g")
-    //   .attr("class", "xAxisGroup")
-    //   .attr(
-    //     "transform",
-    //     `translate(${margin.left + xWidth / 2},${
-    //       margin.top + innerHeight + 20
-    //     })`
-    //   )
-    //   .selectAll("text")
-    //   .data(xAxisData)
-    //   .join("text")
-    //   .text((d) => d)
-    //   .attr("x", (d) => xScale.current(d))
-    //   .attr("font-size", x_text_size)
-    //   .attr("font-style", x_text_italic ? "italic" : "normal")
-    //   .attr("fill", x_text_color)
-    //   .attr("text-anchor", "middle");
-
     svgRef.current
       .append("g")
       .attr("class", "xAxisGroup")
@@ -555,8 +534,8 @@ const ChartImg = (props) => {
       .selectAll("text")
       .data(xAxisData)
       .join("text")
-      .text((d) => d)
-      .attr("x", (d) => xScale.current(d))
+      .text(d => d)
+      .attr("x", d => xScale.current(d))
       .attr("y", 0)
       .attr("dy", ".35em")
       .attr("font-size", x_text_size)
@@ -565,7 +544,7 @@ const ChartImg = (props) => {
       .attr("text-anchor", x_text_rotate == 0 ? "middle" : "start")
       .attr(
         "transform",
-        (d) => `rotate(${x_text_rotate} ${xScale.current(d)}, 0)`
+        d => `rotate(${x_text_rotate} ${xScale.current(d)}, 0)`
       );
 
     // y轴文字
@@ -579,8 +558,8 @@ const ChartImg = (props) => {
       .selectAll("text")
       .data(yAxisData)
       .join("text")
-      .text((d) => d)
-      .attr("y", (d) => yScale.current(d))
+      .text(d => d)
+      .attr("y", d => yScale.current(d))
       .attr("font-size", y_text_size)
       .attr("font-style", y_text_italic ? "italic" : "normal")
       .attr("fill", y_text_color)
@@ -726,10 +705,7 @@ const ChartImg = (props) => {
     <>
       {chart_data.length > 0 && (
         <>
-          <div
-            className={style.tips}
-            id="interCorHeatmapTips"
-          >
+          <div className={style.tips} id="interCorHeatmapTips">
             <p>pvalue：{currentData.pvalue}</p>
             <p>rvalue：{currentData.rvalue}</p>
           </div>
@@ -738,7 +714,7 @@ const ChartImg = (props) => {
             style={{
               width: chartWidth,
               height: chartHeight,
-              overflow: "auto",
+              overflow: "auto"
             }}
             ref={wrapRef}
           />

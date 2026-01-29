@@ -83,7 +83,7 @@ const downloadArr = [
   }
 ];
 
-const RightComponent = (props) => {
+const RightComponent = props => {
   const {
     fetchData,
     setFetchData,
@@ -114,12 +114,12 @@ const RightComponent = (props) => {
   const [old_obj1, setOld_obj1] = useState({});
   const [disabled, setDisabled] = useState(true);
   // tab切换
-  const tabFnChange = (index) => {
+  const tabFnChange = index => {
     setTab(index);
   };
 
   // 图表切换
-  const collapseChange = (value) => {
+  const collapseChange = value => {
     setActiveKey(value);
   };
 
@@ -169,11 +169,8 @@ const RightComponent = (props) => {
   };
 
   // 更新绘图
-  const updateImg = (param) => {
-    handleFetchPut(cloudApi.InterCorHeatmap, param)
-      // .then(({ data }) => {
-      // })
-      .catch((err) => {});
+  const updateImg = param => {
+    handleFetchPut(cloudApi.InterCorHeatmap, param);
   };
 
   // 上传文件回调
@@ -221,7 +218,7 @@ const RightComponent = (props) => {
           setLoadingData(loading);
         }
       })
-      .catch((err) => {
+      .catch(err => {
         message.error("提交绘图失败！");
       });
   };
@@ -241,7 +238,7 @@ const RightComponent = (props) => {
     });
   };
 
-  const bindColor = (chartParam) => {
+  const bindColor = chartParam => {
     colorSelect(chartParam, "star_color", ".sign-color");
     colorSelect(chartParam, "x_title_color", ".x_title_color");
     colorSelect(chartParam, "x_text_color", ".x_text_color");
@@ -262,8 +259,8 @@ const RightComponent = (props) => {
   };
 
   // 颜色确定
-  const handleOk = (colorValue) => {
-    const list = colorValue.category_color.map((item) => item.color);
+  const handleOk = colorValue => {
+    const list = colorValue.category_color.map(item => item.color);
     const param = {
       plot_param: {
         ...chartParam,
@@ -916,7 +913,7 @@ const init_param = {
   legend_size: 12
 };
 
-const InterCorHeatmap = (props) => {
+const InterCorHeatmap = props => {
   const cacheContent = getItem("InterCorHeatmap");
   const { args, location } = props;
   // 图表调整参数
@@ -964,7 +961,7 @@ const InterCorHeatmap = (props) => {
   });
 
   // 图片下载
-  const downloadButton = (type) => {
+  const downloadButton = type => {
     if (type === "table") {
       window.location.href = fetchData.result_zip;
       return;
@@ -982,7 +979,7 @@ const InterCorHeatmap = (props) => {
       type: type,
       size: [width, height]
     })
-      .then((res) => {
+      .then(res => {
         if (res.data.errMsg === "ok") {
           window.location.href = window.location.origin + res.data.file_url;
         } else {
@@ -995,12 +992,12 @@ const InterCorHeatmap = (props) => {
   };
 
   // get接口
-  const getFetchData = (id) => {
+  const getFetchData = id => {
     const url = !id
       ? `${cloudApi.InterCorHeatmap}`
       : `${cloudApi.InterCorHeatmap}/${id}`;
     handleFetchGet(url)
-      .then((res) => {
+      .then(res => {
         if (res.data.code === 2000) {
           const { data_file, factor_file, plot_data, param_data, project_id } =
             res.data;
@@ -1057,7 +1054,7 @@ const InterCorHeatmap = (props) => {
           });
         }
       })
-      .catch((err) => {});
+      .catch(err => {});
   };
 
   // 尺寸变化
@@ -1071,7 +1068,7 @@ const InterCorHeatmap = (props) => {
   };
 
   // 项目编号回调
-  const projectCallBack = (value) => {
+  const projectCallBack = value => {
     setProjectId(typeof value === "boolean" ? "" : value);
     getFetchData(typeof value === "boolean" ? "" : value);
   };

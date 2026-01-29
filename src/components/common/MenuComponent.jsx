@@ -38,13 +38,13 @@ class ListeningTaskMenu extends Component {
               title={item.name}
               className="ltc-style-menu-first"
             >
-              {item.children.map((child, i) => (
+              {item.children.map(child => (
                 <SubMenu
                   key={isBsa ? child.name_key : child.name}
                   title={child.name}
                   className="ltcs-menu-first-second"
                 >
-                  {child.children.map((val, j) => (
+                  {child.children.map(val => (
                     <Menu.Item
                       key={val.name}
                       className="ltcsm-first-second-submenu"

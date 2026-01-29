@@ -2,9 +2,6 @@ import React, { Component } from "react";
 import SortElementChecked from "./SortElementChecked";
 import { SortableContainer } from "react-sortable-hoc";
 class SortContainerChecked extends Component {
-  constructor() {
-    super();
-  }
   render() {
     return (
       <div>

@@ -189,142 +189,138 @@ export default class VideoPlay extends Component {
   subDetailFn = name => {
     handleFetchPostJson(api.sub_detail, {
       subject_name: name
-    })
-      .then(({ data }) => {
-        if (data.code === 2000) {
-          let activeKey = [];
-          let detailArr = [];
-          let title = "";
-          let subTitle = "";
-          let curIndex = 0;
-          let subCurIndex = 0;
-          let repeat = false;
-          data.video_list.forEach((item, index) => {
-            repeat = false;
-            if (!title) {
-              title = item.first_class;
-              detailArr[curIndex] = {
-                title,
-                arr: []
-              };
-              activeKey.push(item.first_class);
-            }
-            if (title === item.first_class) {
-              if (item.second_class === "null") {
-                detailArr[curIndex].arr.push({
-                  ...item,
-                  subArr: [],
-                  videoName: item.video_name
-                });
-                ++subCurIndex;
-              } else {
-                for (let i = 0; i < detailArr.length; i++) {
-                  for (let j = 0; j < detailArr[i].arr.length; j++) {
-                    if (
-                      detailArr[i].arr[j].subArr.length &&
-                      detailArr[i].arr[j].videoName === item.second_class
-                    ) {
-                      repeat = true;
-                      detailArr[i].arr[j].subArr.push({
-                        ...item,
-                        subVideoName: item.video_name
-                      });
-                      break;
-                    }
+    }).then(({ data }) => {
+      if (data.code === 2000) {
+        let activeKey = [];
+        let detailArr = [];
+        let title = "";
+        let subTitle = "";
+        let curIndex = 0;
+        let subCurIndex = 0;
+        let repeat = false;
+        data.video_list.forEach((item, index) => {
+          repeat = false;
+          if (!title) {
+            title = item.first_class;
+            detailArr[curIndex] = {
+              title,
+              arr: []
+            };
+            activeKey.push(item.first_class);
+          }
+          if (title === item.first_class) {
+            if (item.second_class === "null") {
+              detailArr[curIndex].arr.push({
+                ...item,
+                subArr: [],
+                videoName: item.video_name
+              });
+              ++subCurIndex;
+            } else {
+              for (let i = 0; i < detailArr.length; i++) {
+                for (let j = 0; j < detailArr[i].arr.length; j++) {
+                  if (
+                    detailArr[i].arr[j].subArr.length &&
+                    detailArr[i].arr[j].videoName === item.second_class
+                  ) {
+                    repeat = true;
+                    detailArr[i].arr[j].subArr.push({
+                      ...item,
+                      subVideoName: item.video_name
+                    });
+                    break;
                   }
                 }
-                if (repeat) return;
-                if (!subTitle) {
-                  subTitle = item.second_class;
-                  detailArr[curIndex].arr.push({
-                    videoName: subTitle,
-                    subArr: []
-                  });
-                }
-                if (subTitle === item.second_class) {
-                  detailArr[curIndex].arr[subCurIndex].subArr.push({
-                    ...item,
-                    subVideoName: item.video_name
-                  });
-                } else {
-                  subTitle = item.second_class;
-                  detailArr[curIndex].arr.push({
-                    videoName: subTitle,
-                    subArr: []
-                  });
-                  ++subCurIndex;
-                  detailArr[curIndex].arr[subCurIndex].subArr.push({
-                    ...item,
-                    subVideoName: item.video_name
-                  });
-                }
               }
-            } else {
-              ++curIndex;
-              subCurIndex = 0;
-              title = item.first_class;
-              activeKey.push(item.first_class);
-              if (item.second_class === "null") {
-                subTitle = "";
-                detailArr[curIndex] = {
-                  title,
-                  arr: [
-                    {
-                      ...item,
-                      subArr: [],
-                      videoName: item.video_name
-                    }
-                  ]
-                };
+              if (repeat) return;
+              if (!subTitle) {
+                subTitle = item.second_class;
+                detailArr[curIndex].arr.push({
+                  videoName: subTitle,
+                  subArr: []
+                });
+              }
+              if (subTitle === item.second_class) {
+                detailArr[curIndex].arr[subCurIndex].subArr.push({
+                  ...item,
+                  subVideoName: item.video_name
+                });
               } else {
                 subTitle = item.second_class;
-                detailArr[curIndex] = {
-                  title,
-                  arr: [
-                    {
-                      videoName: subTitle,
-                      subArr: [
-                        {
-                          ...item,
-                          subVideoName: item.video_name
-                        }
-                      ]
-                    }
-                  ]
-                };
+                detailArr[curIndex].arr.push({
+                  videoName: subTitle,
+                  subArr: []
+                });
+                ++subCurIndex;
+                detailArr[curIndex].arr[subCurIndex].subArr.push({
+                  ...item,
+                  subVideoName: item.video_name
+                });
               }
             }
+          } else {
+            ++curIndex;
+            subCurIndex = 0;
+            title = item.first_class;
+            activeKey.push(item.first_class);
+            if (item.second_class === "null") {
+              subTitle = "";
+              detailArr[curIndex] = {
+                title,
+                arr: [
+                  {
+                    ...item,
+                    subArr: [],
+                    videoName: item.video_name
+                  }
+                ]
+              };
+            } else {
+              subTitle = item.second_class;
+              detailArr[curIndex] = {
+                title,
+                arr: [
+                  {
+                    videoName: subTitle,
+                    subArr: [
+                      {
+                        ...item,
+                        subVideoName: item.video_name
+                      }
+                    ]
+                  }
+                ]
+              };
+            }
+          }
+        });
+        detailArr.sort((a, b) => {
+          return sortFn(a.title, b.title);
+        });
+        detailArr.forEach((item, index) => {
+          item.arr.sort((a, b) => {
+            return sortFn(a.videoName, b.videoName);
           });
-          detailArr.sort((a, b) => {
-            return sortFn(a.title, b.title);
-          });
-          detailArr.forEach((item, index) => {
-            item.arr.sort((a, b) => {
-              return sortFn(a.videoName, b.videoName);
+          item.arr.forEach((val, i) => {
+            detailArr[index].arr[i].subArr.sort((a, b) => {
+              return sortFn(a.subVideoName, b.subVideoName);
             });
-            item.arr.forEach((val, i) => {
-              detailArr[index].arr[i].subArr.sort((a, b) => {
-                return sortFn(a.subVideoName, b.subVideoName);
-              });
-            });
           });
+        });
 
-          this.setState({
-            activeKey,
-            specialClass: detailArr
-          });
-        }
-      })
-      .catch(err => {});
+        this.setState({
+          activeKey,
+          specialClass: detailArr
+        });
+      }
+    });
   };
 
   // 记录播放次数
   timesFn = id => {
     handleFetchPostJson(api.times, {
       video_id: id
-    })
-      .then(res => {})
-      .catch(err => {});
+    });
   };
 
   // 更新播放历史
@@ -332,30 +328,26 @@ export default class VideoPlay extends Component {
     let { video_id } = this.state;
     handleFetchPostJson(api.history, {
       video_id
-    })
-      .then(res => {})
-      .catch(err => {});
+    });
   };
 
   // 收藏状态
   colStatus = id => {
     handleFetchPostJson(api.col_status, {
       video_id: id
-    })
-      .then(({ data }) => {
-        if (data.code === 2000) {
-          this.setState(
-            {
-              collect_tag: data.collect_tag
-            },
-            () => {
-              this.collectionsFn("get");
-            }
-          );
-          sessionStorage.setItem("collect_tag", data.collect_tag);
-        }
-      })
-      .catch(err => {});
+    }).then(({ data }) => {
+      if (data.code === 2000) {
+        this.setState(
+          {
+            collect_tag: data.collect_tag
+          },
+          () => {
+            this.collectionsFn("get");
+          }
+        );
+        sessionStorage.setItem("collect_tag", data.collect_tag);
+      }
+    });
   };
 
   // 收藏、取消
@@ -369,21 +361,19 @@ export default class VideoPlay extends Component {
     handleFetchPostJson(api.collections, {
       video_id: video_id || params.id,
       tag: collect_tag
-    })
-      .then(res => {
-        if (res.data.code === 2000) {
-          this.setState({
-            collect_title: collect_tag ? "收藏" : "取消收藏",
-            collect_count: res.data.collect_count,
-            collect_tag,
-            upBool
-          });
-          sessionStorage.setItem("collect_tag", collect_tag);
-        } else {
-          message.error(`${collect_tag ? "取消收藏失败！" : "收藏失败！"}`);
-        }
-      })
-      .catch(err => {});
+    }).then(res => {
+      if (res.data.code === 2000) {
+        this.setState({
+          collect_title: collect_tag ? "收藏" : "取消收藏",
+          collect_count: res.data.collect_count,
+          collect_tag,
+          upBool
+        });
+        sessionStorage.setItem("collect_tag", collect_tag);
+      } else {
+        message.error(`${collect_tag ? "取消收藏失败！" : "收藏失败！"}`);
+      }
+    });
   };
 
   render() {

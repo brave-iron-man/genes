@@ -4,11 +4,10 @@ import "./../../style/qrcodeModal.less";
 
 export default class QrcodeModal extends Component {
   render() {
-    let { visible } = this.props;
     return (
       <Modal
         width={469}
-        visible={visible}
+        visible={this.props.visible}
         title="友情提示"
         footer={null}
         onCancel={() => this.props.closeModal("cancel")}

@@ -1,7 +1,6 @@
 import React, { Component } from "react";
 import { Collapse, Icon, message } from "antd";
 import $ from "jquery";
-
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import ProjectSelectComponent from "../common/plotCommon/ProjectSelectComponent";
 import ColorModalOtherComponent from "../common/plotCommon/ColorModalOtherComponent";

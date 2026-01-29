@@ -795,7 +795,7 @@ const DownloadMenuComponent = props => {
   const { downloadArr, downloadClass, downloadStyle, downloadButton } = props;
   const downMenu = (
     <Menu>
-      {downloadArr.map((item, index) => (
+      {downloadArr.map(item => (
         <Menu.Item key={item.type}>
           <a onClick={() => downloadButton(item.type)}>{item.txt}</a>
         </Menu.Item>
@@ -858,7 +858,7 @@ class SelectComponent extends Component {
           style={{ ...selectStyle }}
           className="cs-component-style-wrap"
         >
-          {(selectArr || []).map((item, index) => (
+          {(selectArr || []).map(item => (
             <Select.Option
               className="csc-style-wrap-option"
               key={typeof item === "object" ? item.value : item}
@@ -1292,7 +1292,7 @@ class ChartColorsComponent extends Component {
           style={{ ...selectStyle }}
           className="cc-component-style-select"
         >
-          {(colorArrIcon || coloArr).map((item, index) => (
+          {(colorArrIcon || coloArr).map(item => (
             <Select.Option value={item.value} key={item.value}>
               <span
                 style={{
@@ -1362,7 +1362,7 @@ class ChartColorsOtherComponent extends Component {
           className="cc-component-style-select"
           style={{ ...selectStyle }}
         >
-          {(selectArr || discreteColorsArr).map((item, index) => (
+          {(selectArr || discreteColorsArr).map(item => (
             <Select.Option value={item.value} key={item.value}>
               <span
                 style={{
@@ -1502,7 +1502,7 @@ class LineStyleComponent extends Component {
             style={{ ...selectStyle }}
             className="lsc-style-select-wrap"
           >
-            {(lineShapeArr || arr).map((item, index) => (
+            {(lineShapeArr || arr).map(item => (
               <Select.Option key={item.value}>
                 <img src={item.img} style={{ width: 190, ...selectImgStyle }} />
               </Select.Option>
@@ -2279,11 +2279,6 @@ class SingleCheckbox extends Component {
             {checkedName}
           </Checkbox>
           <Tooltip title={title} className={`${title ? "" : " hide"}`}>
-            {/* <Icon
-              type="question-circle"
-              style={{ color: "#999" }}
-              className="scs-checkbox-wrap"
-            /> */}
             <span>
               <IconFontSymbol
                 icon="icon-rule"
@@ -2554,7 +2549,6 @@ class VerticalMultiChecked extends Component {
       <div className="vertical-checked-component-box">
         <div className="vertical-checked-component-title">
           <span className="checked-component-title-txt">{labelName}</span>
-          {/* <span className="checked-component-title-txt">数据</span> */}
         </div>
         <div className="vertical-checked-component">
           <CheckboxGroup
@@ -2789,11 +2783,6 @@ class RelationModal extends Component {
           }}
         >
           {inputErr}
-          {/* {tooltipStatus ? ( */}
-          {/* <span className="tool-name-style">{inputErr}</span> */}
-          {/* ) : (
-            ""
-          )} */}
         </div>
 
         <div className="netheat-modal-spe-data-box">
@@ -3021,7 +3010,7 @@ class SelectBgComponent extends Component {
           style={{ ...selectStyle }}
           className="newcloud-component-style-wrap"
         >
-          {(selectArr || []).map((item, index) => (
+          {(selectArr || []).map(item => (
             <Select.Option
               key={typeof item === "object" ? item.value : item}
               value={typeof item === "object" ? item.value : item}
@@ -3128,7 +3117,7 @@ class SelectAndColorComponent extends Component {
             disabled={disabled}
             onChange={selectChange}
           >
-            {(selectArr || []).map((item, index) => (
+            {(selectArr || []).map(item => (
               <Option
                 value={typeof item === "object" ? item.value : item}
                 key={typeof item === "object" ? item.value : item}
@@ -3606,7 +3595,6 @@ const UserMenuComponent = memo(
               <IconFont icon={item.icon} iconClass="item-module-icon" />
               {item.title}
             </span>
-            {/* TODO 后期重构加上反馈列表的新消息个数 */}
           </Menu.Item>
         ))}
       </Menu>
@@ -3722,16 +3710,6 @@ class HomeConsult extends Component {
                     021-80118168
                   </div>
                 </li>
-                {/* <li>
-                <div className="icon-phone-box">
-                  <IconFont icon="icon-mailbox1" style={{ fontSize: 22 }} />
-                </div>
-                <div className="consult-phone-box">
-                  联系邮箱
-                  <br />
-                  gc_support@personalbio.cn
-                </div>
-              </li> */}
               </ul>
             }
           >

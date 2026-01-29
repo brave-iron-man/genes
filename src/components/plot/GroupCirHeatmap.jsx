@@ -419,7 +419,6 @@ export default class CirHeatmap extends Component {
           cloudPlotMsgSuccess(data.project_id);
           obj = {
             updateState: 0
-            // project_id: data.project_id,
           };
         } else {
           message.error(data.message);
@@ -511,7 +510,7 @@ export default class CirHeatmap extends Component {
   };
 
   // 选择类
-  selectChange = (value, name, type) => {
+  selectChange = (value, name) => {
     let obj = {};
 
     if (name === "shading_model") {

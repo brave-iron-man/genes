@@ -267,28 +267,26 @@ export default class AnalysisSetComponentOther extends PureComponent {
       handleFetchPostJson(processApi.del_treat, {
         project_id: this.props.project_id,
         tname
-      })
-        .then(({ data }) => {
-          if (data.code === 2000) {
-            message.success("删除成功！");
-            this.props.delGroupFn && this.props.delGroupFn(tname);
-            this.groupDetail("origin", {
-              project_id: this.props.project_id
-            });
-            this.treatLink();
-            PubSub.publish("delRecordAnalysis", {
-              analysisType: this.props.analysisType
-            });
-            PubSub.publish("delRecordTask", {
-              route: location.pathname,
-              operateType: "setDelete",
-              analysisType: this.props.analysisType
-            });
-          } else {
-            message.error(data.message);
-          }
-        })
-        .catch(err => {});
+      }).then(({ data }) => {
+        if (data.code === 2000) {
+          message.success("删除成功！");
+          this.props.delGroupFn && this.props.delGroupFn(tname);
+          this.groupDetail("origin", {
+            project_id: this.props.project_id
+          });
+          this.treatLink();
+          PubSub.publish("delRecordAnalysis", {
+            analysisType: this.props.analysisType
+          });
+          PubSub.publish("delRecordTask", {
+            route: location.pathname,
+            operateType: "setDelete",
+            analysisType: this.props.analysisType
+          });
+        } else {
+          message.error(data.message);
+        }
+      });
     }
     this.setState({
       groupVisible: false

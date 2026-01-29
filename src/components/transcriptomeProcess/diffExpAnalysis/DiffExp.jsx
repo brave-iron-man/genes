@@ -104,7 +104,7 @@ class DiffExp extends Component {
         ...requestParams,
         project_id: this.state.project_id
       });
-      this.setState((preState) => ({
+      this.setState(preState => ({
         recordValue: recordParams,
         activeKey:
           data.operateType === "taskRoute" && data.state === "successful"
@@ -118,10 +118,10 @@ class DiffExp extends Component {
     PubSub.unsubscribe(this.diffExpPubSub);
   }
 
-  onSelectChange = (value) => {
+  onSelectChange = value => {
     const { path_list } = this.state;
     let arr = [];
-    path_list.forEach((item) => {
+    path_list.forEach(item => {
       if (item.value === value) {
         arr.push(...item.data);
       }
@@ -132,8 +132,8 @@ class DiffExp extends Component {
     });
   };
 
-  createComparison = (obj) => {
-    handleFetchPostJson("trans/new_compare/", obj).then((res) => {
+  createComparison = obj => {
+    handleFetchPostJson("trans/new_compare/", obj).then(res => {
       if (res && res.data.code === 2000) {
         message.success(res.data.message);
         this.getMethod(
@@ -148,11 +148,11 @@ class DiffExp extends Component {
     });
   };
 
-  searchChangeDebounce = debounce((value) => {
+  searchChangeDebounce = debounce(value => {
     this.searchChange(value);
   });
 
-  searchChange = (value) => {
+  searchChange = value => {
     const arr = [];
     searchMethod(this.state.originalData, this.state.columns, value, arr);
     this.setState({
@@ -161,7 +161,7 @@ class DiffExp extends Component {
     });
   };
 
-  checkBoxChange = (value) => {
+  checkBoxChange = value => {
     const new_columns = [];
     const columns_backend = this.state.columns_backend;
     checkBoxChangeMethod(value, columns_backend, new_columns);
@@ -202,12 +202,12 @@ class DiffExp extends Component {
   };
 
   createPlan = () => {
-    this.setState((state) => ({
+    this.setState(state => ({
       newPlan: state.newPlan ? false : true
     }));
   };
 
-  saveAnalysisSet = (params) => {
+  saveAnalysisSet = params => {
     if (!params) return;
     let { arr, ...other } = params;
     let obj = params.method
@@ -238,7 +238,7 @@ class DiffExp extends Component {
   getMethod = (other, method_type) => {
     handleFetchPostJson("trans/compare_detail/", {
       project_id: this.state.project_id
-    }).then((res) => {
+    }).then(res => {
       if (res && res.data.code === 2000) {
         this.setState(
           {
@@ -257,9 +257,9 @@ class DiffExp extends Component {
   getMethodDetail = (treat, method_type) => {
     const { all_method_arr } = this.state;
     let newArr = [];
-    all_method_arr.forEach((item) => {
+    all_method_arr.forEach(item => {
       if (treat === item.tname) {
-        item.compare_list.forEach((items) => {
+        item.compare_list.forEach(items => {
           let obj = {};
           obj.name = items.compare_name;
           obj.value = items.compare_name;
@@ -270,7 +270,7 @@ class DiffExp extends Component {
     });
     let arr_list = [];
     if (method_type !== undefined) {
-      newArr.forEach((item) => {
+      newArr.forEach(item => {
         if (method_type === item.name) {
           arr_list = item.data;
         }
@@ -299,12 +299,12 @@ class DiffExp extends Component {
       treat: treat,
       arr: resultArr
     };
-    arr = arr.filter((item) => item.status === true);
-    arr.forEach((item) => {
+    arr = arr.filter(item => item.status === true);
+    arr.forEach(item => {
       if (item.status) {
         selected_arr.push(item.group);
       }
-      item.list.forEach((val) => {
+      item.list.forEach(val => {
         if (val.status) {
           smap.push(val.value);
         }
@@ -316,7 +316,7 @@ class DiffExp extends Component {
     }
 
     let method_detail_arr = [];
-    this.state.method_detail.forEach((item) => {
+    this.state.method_detail.forEach(item => {
       method_detail_arr.push(
         item.split("vs")[0].substring(0, item.split("vs")[0].length - 1)
       );
@@ -324,7 +324,7 @@ class DiffExp extends Component {
     });
     let method_detail_arr1 = [...new Set(method_detail_arr)];
     let other_arr = [];
-    method_detail_arr1.forEach((item) => {
+    method_detail_arr1.forEach(item => {
       if (selected_arr.indexOf(item) < 0) {
         other_arr.push(item);
       }
@@ -351,7 +351,7 @@ class DiffExp extends Component {
       method: method,
       compare_name: this.state.method_type,
       compare_detail: this.state.method_detail
-    }).then((res) => {
+    }).then(res => {
       if (res && res.data.code === 2000) {
         PubSub.publish("delRecordAnalysis", {
           analysisType: "transcriptome"
@@ -386,7 +386,7 @@ class DiffExp extends Component {
     this.setState({
       loading: true
     });
-    handleFetchPostJson("trans/diffExp_record/", params).then((res) => {
+    handleFetchPostJson("trans/diffExp_record/", params).then(res => {
       if (res.data && res.data.code === 2000) {
         let resource = res.data;
         const table_data = resource.res_data.show_data || [];
@@ -437,7 +437,7 @@ class DiffExp extends Component {
     this.sequence(params);
   };
 
-  downClick = (url) => {
+  downClick = url => {
     window.location.href = url;
   };
 
@@ -477,7 +477,7 @@ class DiffExp extends Component {
 
     let new_path_list = [];
     new_path_list.push({ name: "请选择", value: "none", data: [] });
-    path_list.forEach((item) => {
+    path_list.forEach(item => {
       new_path_list.push(item);
     });
     return (
@@ -564,17 +564,6 @@ class DiffExp extends Component {
                         结果文件下载（具体结果见下一章差异表达分析统计表格）
                       </span>
                     </div>
-                    {/* <div className="bottom-detail">
-                      {this.state.file_list.map((item, index) => {
-                        return (
-                          <div key={index}>
-                            <a onClick={() => this.downClick(item.down_url)}>
-                              {item.file_name}
-                            </a>
-                          </div>
-                        );
-                      })}
-                    </div> */}
                   </div>
                 </div>
               </TabPane>
@@ -583,7 +572,7 @@ class DiffExp extends Component {
           <div className="right-process-content">
             <Tabs
               activeKey={this.state.activeKey}
-              onChange={(key) => {
+              onChange={key => {
                 this.setState({
                   activeKey: key
                 });
@@ -618,9 +607,7 @@ class DiffExp extends Component {
                       value={method}
                       selectOptionsArr={method_option}
                       labelName="分析方法"
-                      selectChange={(value) =>
-                        this.selectChange("method", value)
-                      }
+                      selectChange={value => this.selectChange("method", value)}
                       isValue={true}
                     />
 

@@ -487,15 +487,6 @@ class InDel extends Component {
         lineColor: "#666",
         tickColor: "#666"
       },
-      // tooltip: {
-      //   formatter: function() {
-      //     return `<span>
-      //   <span>X: </span><span style="font-size: 14px; font-weight: bold">${this.key}</span>
-      //   <br />
-      //   <span>Y: </span><span>${this.point.y}</span>
-      // </span>`;
-      //   }
-      // },
       plotOptions: {
         column: {
           stacking: plotStyle[chartSet.index].stacking

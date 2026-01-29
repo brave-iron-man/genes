@@ -1477,7 +1477,6 @@ class PcoaAnalysis extends Component {
       .attr("y", 4)
       .text((d, i) => d.group)
       .attr("font-size", "12px")
-      // .attr("dominant-baseline", "middle")
       .attr("fill", "#666")
       .attr("click", "false")
       .attr("cursor", "pointer")

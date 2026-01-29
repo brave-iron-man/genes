@@ -22,7 +22,6 @@ class OwnNotification extends Component {
 
   //定时器
   timeFn = () => {
-    // time：延迟时间默认是3s
     this.state.timer = setTimeout(
       () => {
         this.props.notify.notifyFn();

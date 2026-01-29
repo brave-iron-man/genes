@@ -32,7 +32,7 @@ export default class AnalysisSetComponentNotDiff extends PureComponent {
           obj["group"] = Object.keys(item)[0];
           obj["status"] = true;
           groupArrOther.push(obj);
-          item[Object.keys(item)[0]].forEach((items, index) => {
+          item[Object.keys(item)[0]].forEach(items => {
             let objs = {};
             objs["value"] = items;
             objs["status"] = true;

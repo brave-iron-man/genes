@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo, memo } from "react";
 import * as d3 from "d3";
 
-const RocChart = (props) => {
+const RocChart = props => {
   const svgRef = useRef();
   const initRef = useRef(0);
   const { chartParam, width, height, project_id } = props;
@@ -31,14 +31,14 @@ const RocChart = (props) => {
     y_title_color,
     y_text_font,
     y_text_size,
-    y_text_color,
+    y_text_color
   } = chartParam;
 
   const [margin, setMargin] = useState({
     top: 50,
     bottom: 50,
     left: 82,
-    right: 200,
+    right: 200
   });
 
   // 参考线
@@ -49,7 +49,7 @@ const RocChart = (props) => {
     solid: "0",
     dashed: "20 5",
     dotted: "2",
-    dashdot: "2 2 20 2",
+    dashdot: "2 2 20 2"
   };
 
   const innerWidth = useMemo(() => {
@@ -63,16 +63,16 @@ const RocChart = (props) => {
     // 数据分组
     const groupData = d3
       .nest()
-      .key((item) => item.type)
+      .key(item => item.type)
       .entries(chartData);
     // x轴最小值
-    const xMinData = d3.min(chartData, (item) => item.xAxis);
+    const xMinData = d3.min(chartData, item => item.xAxis);
     // x轴最大值
-    const xMaxData = d3.max(chartData, (item) => item.xAxis);
+    const xMaxData = d3.max(chartData, item => item.xAxis);
     // y轴最小值
-    const yMinData = d3.min(chartData, (item) => item.yAxis);
+    const yMinData = d3.min(chartData, item => item.yAxis);
     // y轴最大值
-    const yMaxData = d3.max(chartData, (item) => item.yAxis);
+    const yMaxData = d3.max(chartData, item => item.yAxis);
     // x轴比例尺
     const xScale = d3
       .scaleLinear()
@@ -87,7 +87,7 @@ const RocChart = (props) => {
     // 颜色比例尺
     const colorScale = d3
       .scaleOrdinal()
-      .domain(groupData.map((item) => item.key))
+      .domain(groupData.map(item => item.key))
       .range(color_list);
     // 重绘
     d3.select(svgRef.current).select("svg") &&
@@ -109,9 +109,8 @@ const RocChart = (props) => {
     const line = d3
       .line()
       // 曲线样式
-      // .curve(d3.curveStep)
-      .x((d) => xScale(d.xAxis))
-      .y((d) => yScale(d.yAxis));
+      .x(d => xScale(d.xAxis))
+      .y(d => yScale(d.yAxis));
 
     // x坐标轴
     const xAxisMethod = d3.axisBottom(xScale).tickSizeOuter(-innerWidth);
@@ -147,7 +146,7 @@ const RocChart = (props) => {
       .selectAll("line")
       .attr("stroke-opacity", gridLine ? 0.15 : 1);
 
-    const drawChartLine = (data) => {
+    const drawChartLine = data => {
       initRef.current += 1;
       // 重新画线
       d3.select(".chartLine") && d3.select(".chartLine").remove();
@@ -157,9 +156,9 @@ const RocChart = (props) => {
         .selectAll("path")
         .data(data)
         .join("path")
-        .attr("d", (item) => line(item.values))
+        .attr("d", item => line(item.values))
         .attr("fill", "none")
-        .attr("stroke", (item) => colorScale(item.key))
+        .attr("stroke", item => colorScale(item.key))
         .attr("stroke-width", strokeWidth)
         .attr("stroke-dasharray", dashLine[line_style]);
 
@@ -178,14 +177,14 @@ const RocChart = (props) => {
     };
     drawChartLine(groupData);
     // 图例数据
-    const legendData = groupData.map((item) => {
+    const legendData = groupData.map(item => {
       return {
         type: item.key,
         color: colorScale(item.key),
-        active: false,
+        active: false
       };
     });
-    const showSet = new Set(groupData.map((item) => item.key));
+    const showSet = new Set(groupData.map(item => item.key));
     // 图例icon
     const legendGroup = group.append("g").attr("class", "legendGroup");
     legendGroup
@@ -199,7 +198,7 @@ const RocChart = (props) => {
       .attr("rx", 4)
       .attr("ry", 4)
       .style("cursor", "pointer")
-      .attr("fill", (item) => colorScale(item.type))
+      .attr("fill", item => colorScale(item.type))
       .attr("x", innerWidth + 20)
       .attr("y", (_, idx) => 20 * (idx + 1))
       .on("click", function (item) {
@@ -207,11 +206,11 @@ const RocChart = (props) => {
         if (item.active) {
           d3.select(this).attr("fill", "#ddd");
           showSet.delete(item.type);
-          const selectData = groupData.filter((d) => showSet.has(d.key));
+          const selectData = groupData.filter(d => showSet.has(d.key));
           drawChartLine(selectData);
         } else {
           showSet.add(item.type);
-          const selectData = groupData.filter((d) => showSet.has(d.key));
+          const selectData = groupData.filter(d => showSet.has(d.key));
           drawChartLine(selectData);
           d3.select(this).attr("fill", colorScale(item.type));
         }
@@ -223,7 +222,7 @@ const RocChart = (props) => {
       .selectAll("text")
       .data(legendData)
       .join("text")
-      .text((item) => item.type)
+      .text(item => item.type)
       .attr("fill", "#666")
       .attr("x", innerWidth + 60)
       .attr("y", (item, idx) => 20 * (idx + 1) + 9);
@@ -316,7 +315,7 @@ const RocChart = (props) => {
         width: width,
         height: height,
         overflow: "auto",
-        position: "relative",
+        position: "relative"
       }}
     ></div>
   );

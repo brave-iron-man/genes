@@ -475,9 +475,6 @@ export default class ToggleableChordDiagram extends Component {
     let labelHS = label.states.create("hover");
     labelHS.properties.fillOpacity = 1;
 
-    // nodeTemplate.clickable = false;
-    // nodeTemplate.draggable = false;
-
     nodeTemplate.cursorOverStyle = am4core.MouseCursorStyle.pointer;
 
     // link template
@@ -485,8 +482,6 @@ export default class ToggleableChordDiagram extends Component {
     linkTemplate.strokeOpacity = 0;
     linkTemplate.fillOpacity = 1 - linkOpacity / 100;
     linkTemplate.colorMode = linkColor;
-    // linkTemplate.middleLine.strokeWidth = 3;
-    // linkTemplate.middleLine.strokeOpacity = 0.4;
     linkTemplate.tooltipText = "{fromName} & {toName}:{value.value}";
 
     let hoverState = linkTemplate.states.create("hover");

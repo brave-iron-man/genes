@@ -877,7 +877,6 @@ export default class RingChart extends Component {
           .attr("stroke-dasharray", "1,2")
           .attr("x1", -inner)
           .attr("x2", -this.max)
-          // .attr("x2", -radius.max - 10)
           .attr("transform", d => `rotate(${(360 * scale(d)) / 100})`)
       )
       .call(g =>

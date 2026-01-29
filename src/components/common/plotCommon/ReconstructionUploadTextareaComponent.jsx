@@ -40,7 +40,7 @@ class ReconstructionUploadTextareaComponent extends Component {
   componentDidMount() {
     handleFetchGet(
       `plottool/down_file/${location.pathname.split("/")[2]}`
-    ).then((res) => {
+    ).then(res => {
       let obj = { downdloadUrl: "" };
       if (res.data.code == 2000) {
         obj.downdloadUrl = res.data.sample_url[0];
@@ -51,8 +51,8 @@ class ReconstructionUploadTextareaComponent extends Component {
     });
   }
 
-  getCloudData = (path) => {
-    getShowTableResponse(path).then((res) => {
+  getCloudData = path => {
+    getShowTableResponse(path).then(res => {
       let obj = {};
       obj.show_data = res.data.show_data.join("");
       obj.file_save_path = path;
@@ -84,7 +84,7 @@ class ReconstructionUploadTextareaComponent extends Component {
     });
   };
 
-  fileTab = (value) => {
+  fileTab = value => {
     this.setState({
       fileState: value,
       select: false
@@ -119,7 +119,7 @@ class ReconstructionUploadTextareaComponent extends Component {
     } else {
       handleFetchPostJson(api.down_sample, {
         sample_file: this.state.downdloadUrl
-      }).then((res) => {
+      }).then(res => {
         if (res.data.code === 2000) {
           location.href = res.data.sample_url;
         } else {
@@ -129,7 +129,7 @@ class ReconstructionUploadTextareaComponent extends Component {
     }
   };
 
-  handleChange = (value) => {
+  handleChange = value => {
     this.setState({
       tableVisible: value
     });
@@ -149,7 +149,7 @@ class ReconstructionUploadTextareaComponent extends Component {
       accept: this.props.acceptTypeArr
         ? this.props.acceptTypeArr.toString()
         : ".txt, .csv, .tsv",
-      beforeUpload: (file) => {
+      beforeUpload: file => {
         var arr = this.props.acceptTypeArr
           ? this.props.acceptTypeArr
           : [".txt", ".tsv", ".csv"];
@@ -173,7 +173,7 @@ class ReconstructionUploadTextareaComponent extends Component {
       },
       customRequest: ({ file, onError }) => {
         handleFetchGet(api.storage)
-          .then((res) => {
+          .then(res => {
             if (res.data.code === 2000) {
               let storage =
                 res.data.storage.indexOf("M") !== -1
@@ -187,7 +187,7 @@ class ReconstructionUploadTextareaComponent extends Component {
                 const formData = new FormData();
                 formData.append("localfile", file);
                 handleFetchPostJson("plot/uploadlocal/", formData)
-                  .then((res) => {
+                  .then(res => {
                     if (res.data.code === 2000) {
                       let obj = {};
                       obj.show_data = res.data.show_data.join("");
@@ -217,7 +217,7 @@ class ReconstructionUploadTextareaComponent extends Component {
               }
             }
           })
-          .catch((err) => {
+          .catch(err => {
             message.error(err);
           });
       }
@@ -231,8 +231,7 @@ class ReconstructionUploadTextareaComponent extends Component {
       onCancel,
       tab,
       acceptTypeTitle,
-      isSubmitTxt,
-      tooltips
+      isSubmitTxt
     } = this.props;
     const {
       isFontweight,

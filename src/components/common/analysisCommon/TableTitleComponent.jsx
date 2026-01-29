@@ -1,8 +1,8 @@
-import React, { Component } from 'react';
-import { Input, Icon, Menu, Dropdown, Checkbox, message, Tooltip } from 'antd';
-import { IconFont } from '../IconFontComponent';
-import { Parser } from 'json2csv';
-import '../../../style/tableTitleComponent';
+import React, { Component } from "react";
+import { Input, Icon, Menu, Dropdown, Checkbox, message, Tooltip } from "antd";
+import { IconFont } from "../IconFontComponent";
+import { Parser } from "json2csv";
+import "../../../style/tableTitleComponent";
 
 const CheckboxGroup = Checkbox.Group;
 
@@ -16,7 +16,7 @@ class TableTitleComponent extends Component {
       plainOptions: [],
       downloadOptions: [],
       dataSource: [],
-      columns: [],
+      columns: []
     };
   }
 
@@ -26,7 +26,7 @@ class TableTitleComponent extends Component {
       plainOptions: this.props.plainOptions,
       downloadOptions: this.props.downloadOptions || [],
       dataSource: this.props.dataSource,
-      columns: this.props.columns,
+      columns: this.props.columns
     });
   }
 
@@ -39,20 +39,20 @@ class TableTitleComponent extends Component {
         plainOptions: nextProps.plainOptions,
         downloadOptions: nextProps.downloadOptions || [],
         dataSource: nextProps.dataSource,
-        columns: nextProps.columns,
+        columns: nextProps.columns
       };
     }
     return null;
   }
 
-  onChange = (checkedList) => {
+  onChange = checkedList => {
     this.setState(
       {
         checkedList,
         indeterminate:
           !!checkedList.length &&
           checkedList.length < this.state.plainOptions.length,
-        checkAll: checkedList.length === this.state.plainOptions.length,
+        checkAll: checkedList.length === this.state.plainOptions.length
       },
       () => {
         this.props.checkBoxChange(this.state.checkedList);
@@ -60,12 +60,12 @@ class TableTitleComponent extends Component {
     );
   };
 
-  onCheckAllChange = (e) => {
+  onCheckAllChange = e => {
     this.setState(
       {
         checkedList: e.target.checked ? this.state.plainOptions : [],
         indeterminate: false,
-        checkAll: e.target.checked,
+        checkAll: e.target.checked
       },
       () => {
         this.props.checkBoxChange(this.state.checkedList);
@@ -73,51 +73,49 @@ class TableTitleComponent extends Component {
     );
   };
 
-  searchChange = (e) => {
+  searchChange = e => {
     this.props.searchChange(e.target.value);
   };
 
-  downloadButton1 = (value) => {
-    if (value !== '') {
+  downloadButton1 = value => {
+    if (value !== "") {
       window.location.href = value;
     } else {
-      message.warning('不能下载！');
+      message.warning("不能下载！");
     }
   };
 
-  downloadButton = (value) => {
+  downloadButton = value => {
     let fields = [];
     if (this.state.dataSource.length === 0) {
-      message.info('无数据不可使用！', 1);
+      message.info("无数据不可使用！", 1);
       return;
     }
-    this.state.columns.forEach((item) => {
+    this.state.columns.forEach(item => {
       fields.push(item.dataIndex);
     });
-    let json2csvParser = new Parser({ delimiter: '\t' });
+    let json2csvParser = new Parser({ delimiter: "\t" });
     const data = json2csvParser.parse(this.state.dataSource);
-    let blob = new Blob([data.replace(/\"/g, '')], { type: `text/${value}` });
-    let pom = document.createElement('a');
-    pom.setAttribute('href', URL.createObjectURL(blob));
-    pom.setAttribute('download', this.props.fileName + `.${value}`);
+    let blob = new Blob([data.replace(/\"/g, "")], { type: `text/${value}` });
+    let pom = document.createElement("a");
+    pom.setAttribute("href", URL.createObjectURL(blob));
+    pom.setAttribute("download", this.props.fileName + `.${value}`);
     if (document.createEvent) {
-      var event = document.createEvent('MouseEvents');
-      event.initEvent('click', true, true);
+      var event = document.createEvent("MouseEvents");
+      event.initEvent("click", true, true);
       pom.dispatchEvent(event);
     } else {
       pom.click();
     }
   };
 
-  handleVisibleChange1 = (value) => {
+  handleVisibleChange1 = value => {
     if (value) {
       if (this.state.plainOptions.length === 0) {
-        message.info('无数据不可使用！', 1);
+        message.info("无数据不可使用！", 1);
       }
     }
   };
-
-  handleVisibleChange2 = () => {};
 
   render() {
     const firstMenu = (
@@ -147,17 +145,17 @@ class TableTitleComponent extends Component {
     const secondMenu = (
       <Menu>
         <Menu.Item>
-          <a onClick={() => this.downloadButton('tsv')}>下载 tsv 文件</a>
+          <a onClick={() => this.downloadButton("tsv")}>下载 tsv 文件</a>
         </Menu.Item>
         <Menu.Item>
-          <a onClick={() => this.downloadButton('xls')}>下载 xls 文件</a>
+          <a onClick={() => this.downloadButton("xls")}>下载 xls 文件</a>
         </Menu.Item>
       </Menu>
     );
 
     const otherMenu = (
       <Menu>
-        {this.state.downloadOptions.map((item) => {
+        {this.state.downloadOptions.map(item => {
           return (
             <Menu.Item key={item.down_format}>
               <a onClick={() => this.downloadButton1(item.down_url)}>
@@ -175,16 +173,16 @@ class TableTitleComponent extends Component {
     return (
       <div className="table-titles-container">
         <div className="title-text">
-          {this.props.title ? this.props.title : '样本表格'}
+          {this.props.title ? this.props.title : "样本表格"}
         </div>
         <div className="search-content">
           {this.props.isQuestion && (
             <div
               style={{
-                marginRight: '10px',
-                position: 'relative',
-                top: '5px',
-                cursor: 'pointer',
+                marginRight: "10px",
+                position: "relative",
+                top: "5px",
+                cursor: "pointer"
               }}
             >
               <Tooltip title="本表仅展示部分数据，可点击下载全部数据">
@@ -207,7 +205,7 @@ class TableTitleComponent extends Component {
             <div className="drop-tips">
               <IconFont
                 icon="icon-select"
-                style={{ marginRight: '3px', fontSize: '10px' }}
+                style={{ marginRight: "3px", fontSize: "10px" }}
               />
               <Icon type="down" />
             </div>
@@ -220,7 +218,7 @@ class TableTitleComponent extends Component {
             placement="bottomCenter"
           >
             <div className="drop-tips">
-              <IconFont icon="icon-download" style={{ fontSize: '10px' }} />
+              <IconFont icon="icon-download" style={{ fontSize: "10px" }} />
               <Icon type="down" />
             </div>
           </Dropdown>

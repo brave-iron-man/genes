@@ -523,7 +523,6 @@ class FpkmDistribution extends Component {
       chartSet.selected[i] = false;
     }
     chartSet.selected[index] = true;
-    // chartSet.inverted = index ? true : false;
     if (index === 1) {
       chartSet.inverted = true;
       chartSet.option3dBar = false;

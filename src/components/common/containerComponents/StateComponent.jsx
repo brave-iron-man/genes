@@ -594,7 +594,6 @@ class IntelligentGuideMask extends Component {
     scrollObj: {
       0: 200,
       1: 500,
-      // 1: 364,
       4: 0
     },
     submitUpdate: false,

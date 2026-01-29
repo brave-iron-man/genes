@@ -26,7 +26,7 @@ import {
 } from "../common/analysisCommon/FormComponent";
 import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
 import cloudApi from "../../fetch/newCloudPlot";
-import { history } from "../../App"; //忘记这个会导致提交失败
+import { history } from "../../App";
 import $ from "jquery";
 
 const { Panel } = Collapse;
@@ -361,7 +361,6 @@ export default class GSEA extends Component {
         };
     handleFetchPostJson(cloudApi.GSEA, {
       fc: plot_file_path,
-      // env_file: plot_file_path1,
       plot_param: {
         ...params,
         ...obj
@@ -660,7 +659,6 @@ export default class GSEA extends Component {
       columns,
       geneColumns,
       geneDataSource,
-      groupColumns,
       activeKey,
       project_id,
 
@@ -671,12 +669,10 @@ export default class GSEA extends Component {
       minGSSize,
       maxGSSize,
       plot_num,
-      plot_layout,
       plotlayoutArr,
       isShow,
       gmt_list,
-      gmt,
-      custom_gmt
+      gmt
     } = this.state;
     return (
       <div className="plot">

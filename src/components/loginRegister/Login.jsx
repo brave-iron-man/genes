@@ -11,7 +11,6 @@ import {
   handleFetchGet
 } from "../../request/request";
 import redirectUrl from "./../../request/axios";
-import HeaderNavBar from "@/components/common/HeaderNavBar";
 import {
   eRe,
   isElevenNum,

@@ -477,9 +477,6 @@ export default class DiffVenn extends Component {
               ...data.plot_param,
               width: this.container.offsetWidth,
               height: this.container.offsetHeight
-
-              // plotImg:
-              //   data.plot_data.png.preview + "?random=" + new Date().getTime(),
             },
             () => {
               sessionStorage.setItem("DiffVenn", JSON.stringify(this.state));
@@ -652,17 +649,8 @@ export default class DiffVenn extends Component {
 
   bindColpickMethods = (type, obj_name, name) => {
     const obj = this.state;
-    let {
-      selectArr,
-      colors,
-      labelColors,
-      sample,
-      sampleBg,
-      venn_data,
-      flower_data,
-      barCircle,
-      tabChartKey
-    } = this.state;
+    let { selectArr, colors, labelColors, venn_data, flower_data, barCircle } =
+      this.state;
     $(type).colpick({
       layout: "rgbhex",
       livePreview: true,
@@ -707,16 +695,8 @@ export default class DiffVenn extends Component {
 
   // 绘图导出或打印文件
   exportFile = type => {
-    const {
-      width,
-      height,
-      barCircle,
-      venn_data,
-      flower_data,
-      chartSet,
-      plot_mode,
-      tabChartKey
-    } = this.state;
+    const { width, height, barCircle, venn_data, flower_data, tabChartKey } =
+      this.state;
     if (
       (tabChartKey === "1" && !venn_data.length) ||
       (tabChartKey === "2" && !flower_data.length) ||
@@ -823,7 +803,6 @@ export default class DiffVenn extends Component {
     } else {
       this.setState({
         submitState: 0
-        // [`plot_file_path${number}`]: obj.file_save_path,
       });
 
       if (index == 0) {
@@ -833,8 +812,6 @@ export default class DiffVenn extends Component {
         upFileList.push(filePathArr.slice(-1).toString());
         inputFileList.push(obj.file_save_path);
         this.setState({
-          //   dataSource: obj.data,
-          //   columns: obj.columns,
           upFileList,
           inputFileList
         });
@@ -930,8 +907,6 @@ export default class DiffVenn extends Component {
       center_size,
       center_family,
       center_color1,
-      // chartSet,
-      // labelSet,
       flower_data,
       flower_center
     } = this.state;
@@ -1394,14 +1369,12 @@ export default class DiffVenn extends Component {
       barCircle,
       barSample,
 
-      xAxisSet,
       x_text_size,
       x_text_font,
       x_text_color,
       y_text_size,
       y_text_font,
-      y_text_color,
-      yAxisSet
+      y_text_color
     } = this.state;
     width = width - 50;
     height = height - 50;
@@ -1636,8 +1609,7 @@ export default class DiffVenn extends Component {
 
   // Y轴标题
   yAxisFn = () => {
-    const { yAxisSet, y_title, y_title_size, y_title_color, y_title_font } =
-      this.state;
+    const { y_title, y_title_size, y_title_color, y_title_font } = this.state;
     d3.select(".y-title")
       .text(y_title)
       .attr("opaction", 0)
@@ -1651,8 +1623,7 @@ export default class DiffVenn extends Component {
 
   // X轴标题
   xAxisFn = () => {
-    const { xAxisSet, x_title, x_title_size, x_title_font, x_title_color } =
-      this.state;
+    const { x_title, x_title_size, x_title_font, x_title_color } = this.state;
     d3.select(".x-title")
       .text(x_title)
       .attr("opacity", 0)
@@ -1667,8 +1638,7 @@ export default class DiffVenn extends Component {
 
   // 样品名称
   sampleNameFn = () => {
-    const { barSample, yAxisSet, y_title_size, y_title_font, y_title_color } =
-      this.state;
+    const { barSample, y_title_size, y_title_font, y_title_color } = this.state;
     let sampleUpdate = d3
       .select(".sample-box")
       .selectAll("text")
@@ -1710,7 +1680,7 @@ export default class DiffVenn extends Component {
 
   // 上部柱状图
   topBar = () => {
-    const { barCircle, chartSet, chartBg, numberBool } = this.state;
+    const { barCircle, chartBg, numberBool } = this.state;
     let barRectUpdate = d3
       .select(".bar-rect-box")
       .selectAll(".bar-rect-g")
@@ -1797,7 +1767,7 @@ export default class DiffVenn extends Component {
 
   // 底部左侧条形图
   leftBarFn = () => {
-    let { height, barSample, chartSet, chartBg } = this.state;
+    let { height, barSample, chartBg } = this.state;
     height = height - 50;
     d3.select(".v-g").attr(
       "transform",
@@ -1942,7 +1912,7 @@ export default class DiffVenn extends Component {
     let circle = circleBoxUpdate
       .selectAll("circle")
       .data((d, i) => {
-        return d.circle.filter((item, index) => Number(item.subValue) === 0);
+        return d.circle.filter(item => Number(item.subValue) === 0);
       })
       .attr("fill", "rgba(204, 204, 204, 0.5)")
       .attr("r", this.r)
@@ -1958,9 +1928,6 @@ export default class DiffVenn extends Component {
         return (
           -d.childrenIndex *
           ((this.bottomHeight - bottomHeightDis) / barSample.length)
-          //   +
-          // (this.bottomHeight - bottomHeightDis) / barSample.length / 2 / 2 -
-          // this.dif
         );
       });
     let circleEnter = circle.enter();
@@ -1983,9 +1950,6 @@ export default class DiffVenn extends Component {
         return (
           -d.childrenIndex *
           ((this.bottomHeight - bottomHeightDis) / barSample.length)
-          //    +
-          // (this.bottomHeight - bottomHeightDis) / barSample.length / 2 / 2 -
-          // this.dif
         );
       });
 
@@ -2016,9 +1980,6 @@ export default class DiffVenn extends Component {
         return (
           -d.childrenIndex *
           ((this.bottomHeight - bottomHeightDis) / barSample.length)
-          //   +
-          // (this.bottomHeight - bottomHeightDis) / barSample.length / 2 / 2 -
-          // this.dif
         );
       });
 
@@ -2027,7 +1988,7 @@ export default class DiffVenn extends Component {
 
   // 底部连线
   lineFn = () => {
-    let { height, barSample, barCircle, chartSet, dotBg } = this.state;
+    let { height, barSample, barCircle, dotBg } = this.state;
     height = height - 50;
     let lineUpdate = d3
       .select(".line-box")
@@ -2270,9 +2231,6 @@ export default class DiffVenn extends Component {
         return (
           -d.childrenIndex *
           ((this.bottomHeight - bottomHeightDis) / barSample.length)
-          //   +
-          // (this.bottomHeight - bottomHeightDis) / barSample.length / 2 / 2 -
-          // this.dif
         );
       });
     let circleEnter = circle.enter();
@@ -2442,24 +2400,16 @@ export default class DiffVenn extends Component {
     const {
       tab,
       tabChartKey,
-      loading,
       updateState,
       plot_file_path,
-
-      plotImg,
       submitState,
       dataSource,
       columns,
-
       activeKey,
       upFileList,
-
       color_name1,
       color_name2,
-
       selectArr,
-
-      chartColor,
       flowerWidth,
       center_color,
       opacity,
@@ -2467,40 +2417,31 @@ export default class DiffVenn extends Component {
       main_title_font,
       main_title_size,
       main_title_color,
-
       show_node_label,
       class_size,
       class_family,
       class_color,
-
       show_number_label,
       number_size,
       number_family,
       number_color,
-
       show_center_label,
       center_size,
       center_family,
       center_color1,
-
-      // heatmap_location,
       displayMode,
       size,
       family,
-
       chartBg,
       dotBg,
       checkedArr,
-
       x_title,
       x_title_font,
       x_title_size,
       x_text_size,
       x_text_font,
-      x_text_rotate,
       x_title_color,
       x_text_color,
-
       y_title,
       y_title_font,
       y_title_size,
@@ -2508,7 +2449,6 @@ export default class DiffVenn extends Component {
       y_text_font,
       y_title_color,
       y_text_color,
-
       sample,
       sampleBg,
       sample_color,

@@ -1,4 +1,4 @@
-d3.sankey = function() {
+d3.sankey = function () {
   var fixedlayout = [];
   var parallelrendering = false;
   var sankey = {},
@@ -9,37 +9,37 @@ d3.sankey = function() {
     links = [],
     components = [];
 
-  sankey.nodeWidth = function(_) {
+  sankey.nodeWidth = function (_) {
     if (!arguments.length) return nodeWidth;
     nodeWidth = +_;
     return sankey;
   };
 
-  sankey.nodePadding = function(_) {
+  sankey.nodePadding = function (_) {
     if (!arguments.length) return nodePadding;
     nodePadding = +_;
     return sankey;
   };
 
-  sankey.nodes = function(_) {
+  sankey.nodes = function (_) {
     if (!arguments.length) return nodes;
     nodes = _;
     return sankey;
   };
 
-  sankey.links = function(_) {
+  sankey.links = function (_) {
     if (!arguments.length) return links;
     links = _;
     return sankey;
   };
 
-  sankey.size = function(_) {
+  sankey.size = function (_) {
     if (!arguments.length) return size;
     size = _;
     return sankey;
   };
 
-  sankey.layout = function(iterations) {
+  sankey.layout = function (iterations) {
     computeNodeLinks();
     computeNodeValues();
 
@@ -52,39 +52,14 @@ d3.sankey = function() {
     return sankey;
   };
 
-  sankey.relayout = function() {
+  sankey.relayout = function () {
     computeLinkDepths();
     return sankey;
   };
 
-  // A more involved path generator that requires 3 elements to render --
-  // It draws a starting element, intermediate and end element that are useful
-  // while drawing reverse links to get an appropriate fill.
-  //
-  // Each link is now an area and not a basic spline and no longer guarantees
-  // fixed width throughout.
-  //
-  // Sample usage:
-  //
-  //  linkNodes = this._svg.append("g").selectAll(".link")
-  //      .data(this.links)
-  //    .enter().append("g")
-  //      .attr("fill", "none")
-  //      .attr("class", ".link")
-  //      .sort(function(a, b) { return b.dy - a.dy; });
-  //
-  //  linkNodePieces = [];
-  //  for (var i = 0; i < 3; i++) {
-  //    linkNodePieces[i] = linkNodes.append("path")
-  //      .attr("class", ".linkPiece")
-  //      .attr("d", path(i))
-  //      .attr("fill", ...)
-  //  }
-  sankey.reversibleLink = function() {
+  sankey.reversibleLink = function () {
     var curvature = 0.5;
 
-    // Used when source is behind target, the first and last paths are simple
-    // lines at the start and end node while the second path is the spline
     function forwardLink(part, d) {
       var x0 = d.source.x + d.source.dx,
         x1 = d.target.x,
@@ -223,8 +198,8 @@ d3.sankey = function() {
       }
     }
 
-    return function(part) {
-      return function(d) {
+    return function (part) {
+      return function (d) {
         if (d.source.x < d.target.x) {
           return forwardLink(part, d);
         } else {
@@ -236,7 +211,7 @@ d3.sankey = function() {
 
   // The standard link path using a constant width spline that needs a
   // single path element.
-  sankey.link = function() {
+  sankey.link = function () {
     var curvature = 0.5;
 
     function link(d) {
@@ -267,7 +242,7 @@ d3.sankey = function() {
       );
     }
 
-    link.curvature = function(_) {
+    link.curvature = function (_) {
       if (!arguments.length) return curvature;
       curvature = +_;
       return link;
@@ -279,12 +254,12 @@ d3.sankey = function() {
   // Populate the sourceLinks and targetLinks for each node.
   // Also, if the source and target are not objects, assume they are indices.
   function computeNodeLinks() {
-    nodes.forEach(function(node) {
+    nodes.forEach(function (node) {
       node.sourceLinks = [];
       node.targetLinks = [];
     });
 
-    links.forEach(function(link) {
+    links.forEach(function (link) {
       var source = link.source,
         target = link.target;
 
@@ -297,7 +272,7 @@ d3.sankey = function() {
 
   // Compute the value (size) of each node by summing the associated links.
   function computeNodeValues() {
-    nodes.forEach(function(node) {
+    nodes.forEach(function (node) {
       if (!node.value)
         //if not already given
         node.value = Math.max(
@@ -316,7 +291,7 @@ d3.sankey = function() {
     var nodeStack = [],
       index = 0;
 
-    nodes.forEach(function(node) {
+    nodes.forEach(function (node) {
       if (!node.index) {
         connect(node);
       }
@@ -329,7 +304,7 @@ d3.sankey = function() {
       nodeStack.push(node);
 
       if (node.sourceLinks) {
-        node.sourceLinks.forEach(function(sourceLink) {
+        node.sourceLinks.forEach(function (sourceLink) {
           var target = sourceLink.target;
           if (!target.hasOwnProperty("index")) {
             connect(target);
@@ -355,9 +330,9 @@ d3.sankey = function() {
       }
     }
 
-    components.forEach(function(component, i) {
+    components.forEach(function (component, i) {
       component.index = i;
-      component.scc.forEach(function(node) {
+      component.scc.forEach(function (node) {
         node.component = i;
       });
     });
@@ -367,13 +342,13 @@ d3.sankey = function() {
   // followed by assigning breadth within the component.
   function computeNodeBreadths() {
     layerComponents();
-    components.forEach(function(component, i) {
-      bfs(component.root, function(node) {
+    components.forEach(function (component, i) {
+      bfs(component.root, function (node) {
         var result = node.sourceLinks
-          .filter(function(sourceLink) {
+          .filter(function (sourceLink) {
             return sourceLink.target.component == i;
           })
-          .map(function(sourceLink) {
+          .map(function (sourceLink) {
             return sourceLink.target;
           });
         return result;
@@ -383,21 +358,21 @@ d3.sankey = function() {
     var max = 0;
     var componentsByBreadth = d3
       .nest()
-      .key(function(d) {
+      .key(function (d) {
         return d.x;
       })
       .sortKeys(d3.ascending)
       .entries(components)
-      .map(function(d) {
+      .map(function (d) {
         return d.values;
       });
 
     var max = -1,
       nextMax = -1;
-    componentsByBreadth.forEach(function(c) {
-      c.forEach(function(component) {
+    componentsByBreadth.forEach(function (c) {
+      c.forEach(function (component) {
         component.x = max + 1;
-        component.scc.forEach(function(node) {
+        component.scc.forEach(function (node) {
           if (node.layer) node.x = node.layer;
           else node.x = component.x + node.x;
           nextMax = Math.max(nextMax, node.x);
@@ -407,13 +382,13 @@ d3.sankey = function() {
     });
 
     nodes
-      .filter(function(node) {
-        var outLinks = node.sourceLinks.filter(function(link) {
+      .filter(function (node) {
+        var outLinks = node.sourceLinks.filter(function (link) {
           return link.source.name != link.target.name;
         });
         return outLinks.length == 0;
       })
-      .forEach(function(node) {
+      .forEach(function (node) {
         node.x = node.layer ? node.x : max;
       });
 
@@ -433,11 +408,11 @@ d3.sankey = function() {
         nextComponents = [];
         visitedIndex = {};
 
-        remainingComponents.forEach(function(component) {
+        remainingComponents.forEach(function (component) {
           component.x = x;
 
-          component.scc.forEach(function(n) {
-            n.sourceLinks.forEach(function(l) {
+          component.scc.forEach(function (n) {
+            n.sourceLinks.forEach(function (l) {
               if (
                 !visitedIndex.hasOwnProperty(l.target.component) &&
                 l.target.component != component.index
@@ -485,17 +460,17 @@ d3.sankey = function() {
 
     //extra code for fixed layout - x part
     if (fixedlayout.length > 0) {
-      sankey.nodes().forEach(function(d, i) {
+      sankey.nodes().forEach(function (d, i) {
         d.x = fixedlayout[i][0];
       });
     }
   }
 
   function moveSourcesRight() {
-    nodes.forEach(function(node) {
+    nodes.forEach(function (node) {
       if (!node.targetLinks.length) {
         node.x =
-          d3.min(node.sourceLinks, function(d) {
+          d3.min(node.sourceLinks, function (d) {
             return d.target.x;
           }) - 1;
       }
@@ -503,7 +478,7 @@ d3.sankey = function() {
   }
 
   function moveSinksRight(x) {
-    nodes.forEach(function(node) {
+    nodes.forEach(function (node) {
       if (!node.sourceLinks.length) {
         node.x = x - 1;
       }
@@ -511,7 +486,7 @@ d3.sankey = function() {
   }
 
   function scaleNodeBreadths(kx) {
-    nodes.forEach(function(node) {
+    nodes.forEach(function (node) {
       node.x *= kx;
     });
   }
@@ -519,12 +494,12 @@ d3.sankey = function() {
   function computeNodeDepths(iterations) {
     var nodesByBreadth = d3
       .nest()
-      .key(function(d) {
+      .key(function (d) {
         return d.x;
       })
       .sortKeys(d3.ascending)
       .entries(nodes)
-      .map(function(d) {
+      .map(function (d) {
         return d.values;
       });
 
@@ -539,27 +514,27 @@ d3.sankey = function() {
     }
 
     function initializeNodeDepth() {
-      var ky = d3.min(nodesByBreadth, function(nodes) {
+      var ky = d3.min(nodesByBreadth, function (nodes) {
         return (
           (size[1] - (nodes.length - 1) * nodePadding) / d3.sum(nodes, value)
         );
       });
 
-      nodesByBreadth.forEach(function(nodes) {
-        nodes.forEach(function(node, i) {
+      nodesByBreadth.forEach(function (nodes) {
+        nodes.forEach(function (node, i) {
           node.y = i;
           node.dy = node.value * ky;
         });
       });
 
-      links.forEach(function(link) {
+      links.forEach(function (link) {
         link.dy = link.value * ky;
       });
     }
 
     function relaxLeftToRight(alpha) {
-      nodesByBreadth.forEach(function(nodes, breadth) {
-        nodes.forEach(function(node) {
+      nodesByBreadth.forEach(function (nodes, breadth) {
+        nodes.forEach(function (node) {
           if (node.targetLinks.length) {
             var y =
               d3.sum(node.targetLinks, weightedSource) /
@@ -578,8 +553,8 @@ d3.sankey = function() {
       nodesByBreadth
         .slice()
         .reverse()
-        .forEach(function(nodes) {
-          nodes.forEach(function(node) {
+        .forEach(function (nodes) {
+          nodes.forEach(function (node) {
             if (node.sourceLinks.length) {
               var y =
                 d3.sum(node.sourceLinks, weightedTarget) /
@@ -595,7 +570,7 @@ d3.sankey = function() {
     }
 
     function resolveCollisions() {
-      nodesByBreadth.forEach(function(nodes) {
+      nodesByBreadth.forEach(function (nodes) {
         var node,
           dy,
           y0 = 0,
@@ -633,28 +608,26 @@ d3.sankey = function() {
 
     //extra code for fixed layout - y part
     if (fixedlayout.length > 0) {
-      sankey.nodes().forEach(function(d, i) {
+      sankey.nodes().forEach(function (d, i) {
         d.y = fixedlayout[i][1];
       });
     }
   }
 
   function computeLinkDepths() {
-    nodes.forEach(function(node) {
-      // node.sourceLinks.sort(ascendingTargetDepth);
-      // node.targetLinks.sort(ascendingSourceDepth);
+    nodes.forEach(function (node) {
       if (parallelrendering) {
       } else node.sourceLinks.sort(ascendingTargetDepth);
       node.targetLinks.sort(ascendingSourceDepth);
     });
-    nodes.forEach(function(node) {
+    nodes.forEach(function (node) {
       var sy = 0,
         ty = 0;
-      node.sourceLinks.forEach(function(link) {
+      node.sourceLinks.forEach(function (link) {
         link.sy = sy;
         sy += link.dy;
       });
-      node.targetLinks.forEach(function(link) {
+      node.targetLinks.forEach(function (link) {
         link.ty = ty;
         ty += link.dy;
       });

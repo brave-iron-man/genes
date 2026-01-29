@@ -38,7 +38,7 @@ export default class AnalysisSetComponent extends PureComponent {
       });
     }
   }
-  componentDidUpdate(prevProps, prevState) {
+  componentDidUpdate(prevProps) {
     let value = this.state.recordValue;
     let { recordValue, newPlan } = this.props;
     if (recordValue === "origin" && value !== recordValue) {
@@ -120,7 +120,7 @@ export default class AnalysisSetComponent extends PureComponent {
           this.props.saveAnalysisSet(res.data.detail);
         } else {
           let arr = [];
-          res.data.detail.forEach((item, index) => {
+          res.data.detail.forEach(item => {
             arr.push(Object.keys(item)[0]);
           });
           obj = {
@@ -188,7 +188,7 @@ export default class AnalysisSetComponent extends PureComponent {
   groupFn = (bool, index) => {
     let arr = [...JSON.parse(JSON.stringify(this.state.groupArr))];
     arr[index].status = !bool;
-    arr[index].list.forEach((item, i) => {
+    arr[index].list.forEach((_, i) => {
       arr[index].list[i].status = !bool;
     });
     this.setState({
@@ -223,28 +223,26 @@ export default class AnalysisSetComponent extends PureComponent {
       handleFetchPostJson(processApi.del_treat, {
         project_id: this.props.project_id,
         tname
-      })
-        .then(({ data }) => {
-          if (data.code === 2000) {
-            message.success("删除成功！");
-            this.props.delGroupFn && this.props.delGroupFn(tname);
-            this.groupDetail("origin", {
-              project_id: this.props.project_id
-            });
-            this.treatLink();
-            PubSub.publish("delRecordAnalysis", {
-              analysisType: this.props.analysisType
-            });
-            PubSub.publish("delRecordTask", {
-              route: location.pathname,
-              operateType: "setDelete",
-              analysisType: this.props.analysisType
-            });
-          } else {
-            message.error(data.message);
-          }
-        })
-        .catch(err => {});
+      }).then(({ data }) => {
+        if (data.code === 2000) {
+          message.success("删除成功！");
+          this.props.delGroupFn && this.props.delGroupFn(tname);
+          this.groupDetail("origin", {
+            project_id: this.props.project_id
+          });
+          this.treatLink();
+          PubSub.publish("delRecordAnalysis", {
+            analysisType: this.props.analysisType
+          });
+          PubSub.publish("delRecordTask", {
+            route: location.pathname,
+            operateType: "setDelete",
+            analysisType: this.props.analysisType
+          });
+        } else {
+          message.error(data.message);
+        }
+      });
     }
     this.setState({
       groupVisible: false
