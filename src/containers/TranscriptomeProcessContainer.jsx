@@ -1,7 +1,6 @@
 import React, { Component } from "react";
 import HeaderNavBar from "@/components/common/HeaderNavBar";
 import LeftNavBack from "../components/common/LeftNavBack";
-import { HomeConsult } from "../components/common/plotCommon/PlotComponent";
 import TranscriptomeProcessRouter from "../routers/TranscriptomeProcessRouter";
 import { TranscriptomeProcessRoutes } from "../utils/routes-config.js";
 import { GlobalIntelligentAnalysis } from "./../components/common/containerComponents/StateComponent";
@@ -58,11 +57,6 @@ class TranscriptomeProcessContainer extends Component {
           project_id={
             this.props.location.state && this.props.location.state.project_id
           }
-        />
-        <HomeConsult
-          consultBox={{ right: 0, zIndex: 11, top: true ? "85%" : "70%" }}
-          qrcode={true}
-          telphone={true}
         />
       </div>
     );

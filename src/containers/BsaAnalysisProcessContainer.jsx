@@ -1,7 +1,6 @@
 import React, { Component } from "react";
 import HeaderNavBar from "@/components/common/HeaderNavBar";
 import LeftNavBack from "../components/common/LeftNavBack";
-import { HomeConsult } from "../components/common/plotCommon/PlotComponent";
 import BsaAnalysisProcessRouter from "../routers/BsaAnalysisProcessRouter";
 import { BsaAnalysisProcessRouters } from "../utils/routes-config.js";
 import { storageFn } from "../utils/utils";
@@ -85,11 +84,6 @@ class BsaAnalysisProcessContainer extends Component {
         >
           <BsaAnalysisProcessRouter webSocket={this.webSocket} />
         </div>
-        <HomeConsult
-          consultBox={{ right: 0, zIndex: 11, top: true ? "85%" : "70%" }}
-          qrcode={true}
-          telphone={true}
-        />
       </div>
     );
   }

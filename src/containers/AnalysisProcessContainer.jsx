@@ -1,6 +1,5 @@
 import React, { Component } from "react";
 import HeaderNavBar from "@/components/common/HeaderNavBar";
-import { HomeConsult } from "../components/common/plotCommon/PlotComponent";
 import LeftNavBack from "../components/common/LeftNavBack";
 import AnalysisProcessRouter from "../routers/AnalysisProcessRouter";
 import { AnalysisProcessRoutes } from "../utils/routes-config.js";
@@ -55,11 +54,6 @@ class AnalysisProcessContainer extends Component {
         >
           <AnalysisProcessRouter />
         </div>
-        <HomeConsult
-          consultBox={{ right: 0, zIndex: 11, top: true ? "85%" : "70%" }}
-          qrcode={true}
-          telphone={true}
-        />
       </div>
     );
   }
