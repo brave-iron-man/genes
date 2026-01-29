@@ -644,14 +644,11 @@ class PcoaAnalysis extends Component {
             : yAxisSet.y_title
         } [${title[endIndex]}%]`
       )
-      // .attr("x", "10")
-      // .attr("y", "51%")
       .attr("x", -height / 2)
       .attr("y", "20")
       .attr("dominant-baseline", "middle")
       .attr("text-anchor", "middle")
       .attr("transform", "rotate(-90)")
-      // .attr("transform-origin", "10px center")
       .attr("fill", `${yAxisSet.y_title_color}`)
       .attr("font-size", `${yAxisSet.y_title_size}`)
       .attr("font-family", `${yAxisSet.y_title_font}`);
@@ -1302,8 +1299,8 @@ class PcoaAnalysis extends Component {
       selected
     } = this.state;
     let arr = [];
-    let selectIndex = selected.findIndex((item, index) => item === true);
-    initialData.forEach((item, index) => {
+    let selectIndex = selected.findIndex(item => item === true);
+    initialData.forEach(item => {
       if (chartType === "two" && selectIndex === 1) {
         arr.push(...item.line[axisType].hull);
       } else if (chartType === "three" && selectIndex === 2) {
@@ -1649,7 +1646,6 @@ class PcoaAnalysis extends Component {
       .attr("y", 4)
       .text(d => d.group)
       .attr("font-size", "12px");
-    // .attr("dominant-baseline", "middle");
     update.select("path").attr(
       "d",
       d3
@@ -1688,7 +1684,6 @@ class PcoaAnalysis extends Component {
       .attr("y", 4)
       .text((d, i) => d.group)
       .attr("font-size", "12px")
-      // .attr("dominant-baseline", "middle")
       .attr("fill", "#666")
       .attr("click", "false")
       .attr("cursor", "pointer")
@@ -2227,7 +2222,6 @@ class PcoaAnalysis extends Component {
       .call(this.yAxis);
 
     this.gridXY();
-    // this.lineOuter();
     this.lineCenter();
 
     // 椭圆
@@ -2235,7 +2229,6 @@ class PcoaAnalysis extends Component {
       .append("g")
       .attr("class", "ellipse-pca")
       .attr("visible", "false");
-    // .attr("fill-opacity", 0);
 
     // 外围连线
     let hull = svg
@@ -2261,7 +2254,6 @@ class PcoaAnalysis extends Component {
 
     // 图例
     let legend = svg.append("g").attr("class", "legend-pca");
-    // .attr("transform", "translate(0, 17)");
     this.legendFn();
     this.symbolFn();
     this.xAxisStyle();

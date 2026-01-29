@@ -253,7 +253,7 @@ class AbundanceGradeCurve extends Component {
     });
   };
 
-  selectChartChange = (value, obj_name, name) => {
+  selectChartChange = (value, _, name) => {
     const chartSet = this.state.chartSet;
     chartSet[name] = value;
     if (name == "color_name") {

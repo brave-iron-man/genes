@@ -885,7 +885,6 @@ class ZipiPage extends Component {
         } else {
           this.state.message_tip = false;
           const chartData = [...res.data.table.plot_data],
-            // line = res.data.table.line || [0.7, 2.5],
             words = res.data.table.words || [
               "Module hubs",
               "Networks hubs",
@@ -923,7 +922,6 @@ class ZipiPage extends Component {
               yScale_min: yScale_min,
               max_size: max_size,
               chartData: chartData,
-              // line: line,
               words: words,
               level: res.data.level
             },

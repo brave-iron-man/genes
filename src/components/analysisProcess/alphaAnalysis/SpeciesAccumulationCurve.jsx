@@ -1035,7 +1035,6 @@ class SpeciesAccumulationCurve extends Component {
   };
 
   // 纵坐标和数据处理
-  // params => value || obj
   propertionProcess = params => {
     this.setState({
       [params.type]: params.value

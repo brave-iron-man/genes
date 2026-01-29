@@ -1438,7 +1438,6 @@ class PcoaAnalysis extends Component {
       .attr("y", 4)
       .text((d, i) => d.group)
       .attr("font-size", "12px");
-    // .attr("dominant-baseline", "middle");
     update.select("path").attr(
       "d",
       d3
@@ -1462,12 +1461,12 @@ class PcoaAnalysis extends Component {
           })
           .size(90)
       )
-      .attr("fill", (d, i) => {
+      .attr("fill", (_, i) => {
         return category_color[i % valueArr[chartSet.color_name].length].color;
       })
       .attr("click", "false")
       .attr("cursor", "pointer")
-      .attr("class", (d, i) => {
+      .attr("class", (_, i) => {
         return `icon-pca${i} icon-pca`;
       });
 
@@ -1475,12 +1474,12 @@ class PcoaAnalysis extends Component {
       .append("text")
       .attr("x", 6)
       .attr("y", 4)
-      .text((d, i) => d.group)
+      .text(d => d.group)
       .attr("font-size", "12px")
       .attr("fill", "#666")
       .attr("click", "false")
       .attr("cursor", "pointer")
-      .attr("class", (d, i) => {
+      .attr("class", (_, i) => {
         return `text-pca${i} text-pca`;
       });
     exit.remove();

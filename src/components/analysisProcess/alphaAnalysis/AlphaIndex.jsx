@@ -605,11 +605,7 @@ class AlphaIndex extends Component {
       message.warn("请选择多样性指数！");
       return;
     }
-    let isGroup = false,
-      isSamples = false;
-    if (arr.length >= 2) {
-      isGroup = true;
-    }
+
     arr.forEach(item => {
       item.statusArr = [];
       item.list.forEach(data => {
@@ -617,9 +613,6 @@ class AlphaIndex extends Component {
           item.statusArr.push(true);
         }
       });
-    });
-    isSamples = arr.every(item => {
-      return item.statusArr.length >= 1;
     });
 
     const chartSetBack_up = { ...chartSet };
