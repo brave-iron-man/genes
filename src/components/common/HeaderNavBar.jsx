@@ -8,7 +8,8 @@ import { handleFetchGet } from "@/request/request";
 import {
   clearLocalStorage,
   getLocalStorage,
-  setLocalStorage
+  setLocalStorage,
+  getUrlParam
 } from "@util/commonMethod";
 import {
   headerRouteList,
@@ -226,18 +227,24 @@ const HeaderNavBar = memo(props => {
                 to={
                   window.location.pathname.indexOf("analysisProcess") != -1
                     ? `/work/workCenter/SubmitWork?project_id=${
-                        store.getState().param_data.project_id
+                        getUrlParam("project_id") != undefined
+                          ? getUrlParam("project_id")
+                          : store.getState().param_data.project_id
                       }`
                     : window.location.pathname.indexOf(
                         "transcriptomeProcess"
                       ) != -1
                     ? `/work/workCenter/SubmitWork?project_id=${
-                        store.getState().transcriptome_data.project_id
+                        getUrlParam("project_id") != undefined
+                          ? getUrlParam("project_id")
+                          : store.getState().transcriptome_data.project_id
                       }`
                     : window.location.pathname.indexOf("bsaAnalysisProcess") !=
                       -1
                     ? `/work/workCenter/SubmitWork?project_id=${
-                        store.getState().bsaAnalysis_data.project_id
+                        getUrlParam("project_id") != undefined
+                          ? getUrlParam("project_id")
+                          : store.getState().bsaAnalysis_data.project_id
                       }`
                     : "/work/workCenter/WorkList"
                 }
