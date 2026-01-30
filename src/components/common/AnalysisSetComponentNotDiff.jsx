@@ -97,7 +97,7 @@ export default class AnalysisSetComponentNotDiff extends PureComponent {
                 >
                   {groupArr !== undefined &&
                     !!groupArr.length &&
-                    groupArr.map((item, i) => (
+                    groupArr.map(item => (
                       <Popover
                         key={item.group}
                         overlayClassName="analysis-set-overlay"
@@ -105,7 +105,7 @@ export default class AnalysisSetComponentNotDiff extends PureComponent {
                           <ul className="analysis-set-popover">
                             {item &&
                               !!item.list.length &&
-                              item.list.map((child, j) => (
+                              item.list.map(child => (
                                 <li
                                   className={`as-popover-li${
                                     child.status ? " as-popover-li-active" : ""

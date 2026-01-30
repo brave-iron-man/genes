@@ -836,64 +836,63 @@ export default class VFDB extends Component {
       .data(initialData);
     let enter = update.enter();
     let exit = update.exit();
-    update.attr("class", (d, i) => `legend-pca-g legend-pca-g${i}`);
+    update.attr("class", (_, i) => `legend-pca-g legend-pca-g${i}`);
     update
       .select("text")
       .attr("x", 6)
       .attr("y", 4)
-      .text((d, i) => d.group)
+      .text(d => d.group)
       .attr("font-size", "12px");
-    // .attr("dominant-baseline", "middle");
     update
       .select("path")
       .attr(
         "d",
         d3
           .symbol()
-          .type((d, i) => {
+          .type(d => {
             return symbolIcon[symbolObj[d.group]];
           })
           .size(90)
       )
-      .attr("class", (d, i) => {
+      .attr("class", (_, i) => {
         return `icon-pca${i} icon-pca`;
       })
-      .attr("fill", (d, i) => {
+      .attr("fill", (_, i) => {
         return valueArr[chartColor][i % valueArr[chartColor].length];
       });
 
     let enterBox = enter
       .append("g")
-      .attr("class", (d, i) => `legend-pca-g legend-pca-g${i}`);
+      .attr("class", (_, i) => `legend-pca-g legend-pca-g${i}`);
     enterBox
       .append("path")
       .attr(
         "d",
         d3
           .symbol()
-          .type((d, i) => {
+          .type(d => {
             return symbolIcon[symbolObj[d.group]];
           })
           .size(90)
       )
-      .attr("fill", (d, i) => {
+      .attr("fill", (_, i) => {
         return valueArr[chartColor][i % valueArr[chartColor].length];
       })
       .attr("click", "false")
       .attr("cursor", "pointer")
-      .attr("class", (d, i) => {
+      .attr("class", (_, i) => {
         return `icon-pca${i} icon-pca`;
       });
     enterBox
       .append("text")
       .attr("x", 6)
       .attr("y", 4)
-      .text((d, i) => d.group)
+      .text(d => d.group)
       .attr("font-size", "12px")
       .attr("fill", "#666")
       .attr("click", "false")
       .attr("cursor", "pointer")
-      .attr("class", (d, i) => {
+      .attr("class", (_, i) => {
         return `text-pca${i} text-pca`;
       });
     exit.remove();
@@ -909,7 +908,7 @@ export default class VFDB extends Component {
     var lArr = [];
     var sArr = [];
     var lHeight = 0;
-    d3.selectAll(".legend-pca-g")._groups[0].forEach((item, index) => {
+    d3.selectAll(".legend-pca-g")._groups[0].forEach(item => {
       lArr.push({
         width: item.getBBox().width,
         height: item.getBBox().height
@@ -925,12 +924,12 @@ export default class VFDB extends Component {
       }
       sArr[Math.floor(index / sNumber)].push(item.width);
     });
-    sArr.forEach((item, index) => {
+    sArr.forEach(item => {
       item.sort((a, b) => b - a);
     });
     d3.selectAll(".legend-pca-g").attr(
       "transform",
-      (d, i) =>
+      (_, i) =>
         `translate(${widthSum(sArr, Math.floor(i / sNumber))}, ${
           (i % sNumber) * (lHeight + 2)
         })`
@@ -1053,7 +1052,7 @@ export default class VFDB extends Component {
 
     let sTextUpdate = sUpdate
       .selectAll(".subsymbol-pca-txt")
-      .data((d, i) => this.symbolData(d.data, d.group));
+      .data(d => this.symbolData(d.data, d.group));
 
     let sTextEnter = sTextUpdate.enter();
     let sTextEixt = sTextUpdate.exit();
@@ -1073,7 +1072,7 @@ export default class VFDB extends Component {
       .transition()
       .duration(1000)
       .ease(d3.easeLinear)
-      .attr("transform", (d, i) => {
+      .attr("transform", d => {
         return (
           "translate(" +
           (this.xScale(Number(d.data[startIndex + 1])) + padding.left) +
@@ -1129,7 +1128,7 @@ export default class VFDB extends Component {
         "d",
         d3
           .symbol()
-          .type((d, i) => {
+          .type(d => {
             return symbolIcon[symbolObj[d.group]];
           })
           .size(realR[dotSize])
@@ -1140,7 +1139,7 @@ export default class VFDB extends Component {
         ];
       })
       .attr("group", d => d.data[0])
-      .attr("fill", (d, i) => {
+      .attr("fill", d => {
         return valueArr[chartColor][
           groupIndex[d.group] % valueArr[chartColor].length
         ];
@@ -1148,7 +1147,7 @@ export default class VFDB extends Component {
       .transition()
       .duration(1000)
       .ease(d3.easeLinear)
-      .attr("class", (d, i) => {
+      .attr("class", d => {
         return `subsymbol-pca${groupIndex[d.group]} subsymbol-pca ${d.group}`;
       })
       .attr("transform", d => {
@@ -1163,7 +1162,7 @@ export default class VFDB extends Component {
 
     sEnterUpdate
       .selectAll("text")
-      .data((d, i) => this.symbolData(d.data, d.group))
+      .data(d => this.symbolData(d.data, d.group))
       .enter()
       .append("text")
       .attr("class", (d, i) => {
@@ -1183,7 +1182,7 @@ export default class VFDB extends Component {
       .transition()
       .duration(1000)
       .ease(d3.easeLinear)
-      .attr("transform", (d, i) => {
+      .attr("transform", d => {
         return (
           "translate(" +
           (this.xScale(Number(d.data[startIndex + 1])) + padding.left) +
@@ -1481,13 +1480,13 @@ export default class VFDB extends Component {
     const { startIndex, endIndex, dotSize, symbolObj } = this.state;
     let _this = this;
     d3.selectAll(".symbol-pca path")
-      .on("mouseover", function (d, i) {
+      .on("mouseover", function (d) {
         d3.select(this).attr(
           "d",
           d3
             .symbol()
             .size(hoverR[dotSize])
-            .type((d, i) => {
+            .type(d => {
               return symbolIcon[symbolObj[d.group]];
             })
         );
@@ -1504,13 +1503,13 @@ export default class VFDB extends Component {
           .style("visibility", "visible")
           .style("border-color", d3.select(this).attr("color"));
       })
-      .on("mouseout", function (d, i) {
+      .on("mouseout", function () {
         d3.select(this).attr(
           "d",
           d3
             .symbol()
             .size(realR[dotSize])
-            .type((d, i) => {
+            .type(d => {
               return symbolIcon[symbolObj[d.group]];
             })
         );
@@ -1518,24 +1517,24 @@ export default class VFDB extends Component {
       });
 
     d3.selectAll(".legend-pca .icon-pca")
-      .on("mouseover", function (d, i) {
+      .on("mouseover", function (_, i) {
         d3.select(`.text-pca${i}`)
           .attr("fill", "#000")
           .style("font-weight", "bold");
         _this.opacityChagne(i);
       })
-      .on("mouseout", function (d, i) {
+      .on("mouseout", function (_, i) {
         d3.select(`.text-pca${i}`)
           .attr("fill", "#666")
           .style("font-weight", "normal");
         _this.opacityFn();
       });
     d3.selectAll(".legend-pca .text-pca")
-      .on("mouseover", function (d, i) {
+      .on("mouseover", function (_, i) {
         d3.select(this).attr("fill", "#000").style("font-weight", "bold");
         _this.opacityChagne(i);
       })
-      .on("mouseout", function (d, i) {
+      .on("mouseout", function () {
         d3.select(this).attr("fill", "#666").style("font-weight", "normal");
         _this.opacityFn();
       });
@@ -1691,7 +1690,6 @@ export default class VFDB extends Component {
       .call(this.yAxis);
 
     this.gridXY();
-    // this.lineOuter();
     this.lineCenter();
 
     // 椭圆
@@ -1699,7 +1697,6 @@ export default class VFDB extends Component {
       .append("g")
       .attr("class", "ellipse-pca")
       .attr("visible", "false");
-    // .attr("fill-opacity", 0);
 
     // 外围连线
     let hull = svg
@@ -1778,7 +1775,7 @@ export default class VFDB extends Component {
     let yStyle = d3.selectAll(".yAxis-pca text");
     if (type === "chartColor") {
       obj[type] = value;
-      initialData.forEach((item, index) => {
+      initialData.forEach((_, index) => {
         d3.selectAll(`.polygon-pca${index}`)
           .attr("fill", `${valueArr[value][index % valueArr[value].length]}`)
           .attr("stroke", `${valueArr[value][index % valueArr[value].length]}`);
@@ -1802,9 +1799,7 @@ export default class VFDB extends Component {
         );
       });
     } else if (type === "selectLeftValue") {
-      let index = selectLeftArr.findIndex(
-        (item, index) => item.value === value
-      );
+      let index = selectLeftArr.findIndex(item => item.value === value);
       obj = {
         groupClass: value,
         symbolClass: legendClass[value],
@@ -1816,7 +1811,7 @@ export default class VFDB extends Component {
       d3.selectAll(symbolClass).attr("d", d3.symbol().type(symbolIcon[value]));
       symbolObj[selectLeftValue] = value;
       let index = selectLeftArr.findIndex(
-        (item, index) => item.name === selectLeftValue
+        item => item.name === selectLeftValue
       );
       selectLeftArr[index].type = value;
       obj = {
@@ -1911,7 +1906,7 @@ export default class VFDB extends Component {
 
   // 图表样式
   checkboxChartChange = (checked, index) => {
-    let { checkedArr, initialData } = this.state;
+    let { checkedArr } = this.state;
     checkedArr[index].checked = checked;
     if (!index) {
       d3.selectAll(".x-grid-pca").attr(
@@ -1996,7 +1991,7 @@ export default class VFDB extends Component {
     );
   };
 
-  checkedChange = (e, name, index) => {
+  checkedChange = (e, _, index) => {
     let initialData = [];
     let {
       groupcheckedArr,
@@ -2011,7 +2006,7 @@ export default class VFDB extends Component {
     groupIndex = {};
     legendClass = {};
     groupcheckedArr[index].checked = e.target.checked;
-    let arr = groupcheckedArr.filter((item, index) => item.checked === true);
+    let arr = groupcheckedArr.filter(item => item.checked === true);
     arr.forEach((item, i) => {
       groupIndex[item.name] = i;
     });
@@ -2028,7 +2023,7 @@ export default class VFDB extends Component {
         symbolClass = symbolKey;
       }
     });
-    groupcheckedArr.forEach((item, i) => {
+    groupcheckedArr.forEach((_, i) => {
       if (groupcheckedArr[i].checked) {
         initialData.push(immutableData[i]);
       }
@@ -2062,7 +2057,7 @@ export default class VFDB extends Component {
 
   topChange = value => {
     const { topArr } = this.state;
-    let index = topArr.findIndex((item, i) => item.name === value);
+    let index = topArr.findIndex(item => item.name === value);
     this.setState(
       {
         topValue: value,
@@ -2104,7 +2099,7 @@ export default class VFDB extends Component {
       (chartType === "two" && index === 2)
     )
       return;
-    iconArr.forEach((item, i) => {
+    iconArr.forEach((_, i) => {
       iconArr[i].checked = false;
     });
     iconArr[index].checked = true;
@@ -2326,7 +2321,7 @@ export default class VFDB extends Component {
           sessionStorage.setItem("intePCA", JSON.stringify(this.state));
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("更新失败！");
       });
   };

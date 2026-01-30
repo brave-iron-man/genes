@@ -673,7 +673,7 @@ class HorizontalGroupBarPlot extends Component {
 
     //纵向的白色线条
     const line_arr = [];
-    scale_arr.forEach((item, index) => {
+    scale_arr.forEach((_, index) => {
       let obj = {};
       obj.x1 = translate_num + index * scale_num;
       obj.y1 = 0;
@@ -720,7 +720,7 @@ class HorizontalGroupBarPlot extends Component {
       .text(d => {
         return d;
       })
-      .attr("x", (d, i) => {
+      .attr("x", (_, i) => {
         return translate_num + i * scale_num;
       })
       .attr("y", 15)
@@ -740,11 +740,11 @@ class HorizontalGroupBarPlot extends Component {
       .data(scale_arr)
       .enter()
       .append("line")
-      .attr("x1", (d, i) => {
+      .attr("x1", (_, i) => {
         return translate_num + i * scale_num;
       })
       .attr("y1", 0)
-      .attr("x2", (d, i) => {
+      .attr("x2", (_, i) => {
         return translate_num + i * scale_num;
       })
       .attr("y2", scale)

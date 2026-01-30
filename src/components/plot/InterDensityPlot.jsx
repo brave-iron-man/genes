@@ -641,7 +641,6 @@ export default class InterDensityPlot extends Component {
       .scaleOrdinal()
       .domain(groupData.map(item => item.key))
       .range(dispersedColorList[chartBg]);
-    // const fillColor = d3.scaleOrdinal(ColorMap[chartBg])
     // x轴最小值
     const xDataMin = d3.min(chartData, item => item.xAxis);
     // x轴最大值
@@ -1027,7 +1026,6 @@ export default class InterDensityPlot extends Component {
   render() {
     const {
       tab,
-      loading,
       updateState,
       submitState,
       tableVisible,

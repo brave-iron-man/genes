@@ -278,12 +278,12 @@ export default class ArcDiagram extends Component {
   multiChange = (value, index, type) => {
     let { iconArr, chartTypeArr, chartColorArr } = this.state;
     if (type === "chartType") {
-      chartTypeArr.forEach((item, i) => {
+      chartTypeArr.forEach((_, i) => {
         chartTypeArr[i].checked = false;
       });
       chartTypeArr[index].checked = true;
     } else if (type === "chartColor") {
-      chartColorArr.forEach((item, i) => {
+      chartColorArr.forEach((_, i) => {
         chartColorArr[i].checked = false;
       });
       chartColorArr[index].checked = true;
@@ -327,7 +327,7 @@ export default class ArcDiagram extends Component {
     }
   };
 
-  bindColpickMethods = (type, obj_name, name) => {
+  bindColpickMethods = (type, _, name) => {
     const obj = this.state;
     $(type).colpick({
       layout: "rgbhex",
@@ -408,7 +408,7 @@ export default class ArcDiagram extends Component {
     }));
 
     for (const link of links) {
-      const { source, target, value } = link;
+      const { source, target } = link;
       source.sourceLinks.push(link);
       target.targetLinks.push(link);
     }
@@ -628,7 +628,7 @@ export default class ArcDiagram extends Component {
 
     this.label
       .transition(t)
-      .delay((d, i) => i * 20)
+      .delay((_, i) => i * 20)
       .attrTween("transform", d => {
         const i = d3.interpolateNumber(this.x(d.id), d.x);
         return t =>

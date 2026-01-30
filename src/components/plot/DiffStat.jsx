@@ -6,7 +6,6 @@ import { cloudPlotMsgSuccess } from "../../utils/utils";
 import ProjectSelectComponent from "../common/plotCommon/ProjectSelectComponent";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import ReconstructionMultipleUploadComponent from "../common/plotCommon/ReconstructionMultipleUploadComponent";
-
 import {
   handleFetchGet,
   handleFetchPut,
@@ -252,7 +251,7 @@ export default class DiffStat extends Component {
     }
   };
 
-  bindColpickMethods = (type, obj_name, name) => {
+  bindColpickMethods = (type, _, name) => {
     const obj = this.state;
     $(type).colpick({
       layout: "rgbhex",
@@ -302,14 +301,14 @@ export default class DiffStat extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("获取数据失败！");
       });
   };
 
   // 提交分析
   submitImg = () => {
-    const { loading, plot_file_path, plot_file_path1, groups } = this.state;
+    const { loading, plot_file_path, plot_file_path1 } = this.state;
     if (loading) {
       return;
     } else if (!plot_file_path && !plot_file_path1) {
@@ -348,7 +347,7 @@ export default class DiffStat extends Component {
           }
         );
       })
-      .catch(err => {
+      .catch(() => {
         message.error("提交失败！");
         this.setState({
           submitState: 0,
@@ -435,7 +434,7 @@ export default class DiffStat extends Component {
           }
         );
       })
-      .catch(err => {
+      .catch(() => {
         this.setState({
           updateState: 2,
           loading: false,
@@ -463,17 +462,9 @@ export default class DiffStat extends Component {
   };
 
   // 选择类
-  selectChange = (value, name, type) => {
-    const { dunn, groupsLen } = this.state;
-    // let obj = {};
-    // obj[name] = value;
-    // if (name === "plot_file_path1") {
-    //   obj.submitState = 0;
-    // }
+  selectChange = (value, name) => {
     this.setState({
-      // ...obj,
       [name]: value
-      // dunn: groupsLen <= 2 ? false : true,
     });
   };
 
@@ -584,7 +575,7 @@ export default class DiffStat extends Component {
     };
   };
 
-  callBackFile = (obj, type, index, originData) => {
+  callBackFile = (obj, type, index) => {
     let number = index >= 1 ? index : "";
     if (type == obj) {
       this.sampleFn("default");

@@ -80,7 +80,7 @@ class GlobalIntelligentAnalysis extends Component {
     this.records();
     this.intelligentPubSub = PubSub.subscribe(
       "intelligentRecord",
-      (type, data) => {
+      (_, data) => {
         if (data.type === "intelligentSubmit") {
           this.setState({
             recordValue: data.record
@@ -357,7 +357,7 @@ class GlobalIntelligentAnalysis extends Component {
           </div>
           <div
             className={`gia-component-block-content ${
-              modalVisible ? " " : " hide"
+              modalVisible ? "" : "hide"
             }`}
           >
             <div className="giac-block-content-title">一键分析结果快捷访问</div>

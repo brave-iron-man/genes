@@ -17,7 +17,6 @@ const style = {
 };
 
 const BreadcrumbOwn = props => {
-  // 返回
   const goBack = index => {
     if (
       !index ||
@@ -26,7 +25,6 @@ const BreadcrumbOwn = props => {
     ) {
       return;
     } else {
-      // 回退几步
       let n = props.breadcrumb.length - index - 1;
       if (props.goBack && typeof props.goBack === "function") {
         props.goBack();
@@ -36,7 +34,6 @@ const BreadcrumbOwn = props => {
     }
   };
 
-  // 添加加粗及手形
   const active = index => {
     if (index + 1 === props.breadcrumb.length) {
       return style.active;

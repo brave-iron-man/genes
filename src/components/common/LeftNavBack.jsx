@@ -195,7 +195,7 @@ export default class LeftNav extends Component {
                 }
                 inlineCollapsed={true}
               >
-                {val.childRoutes.map((value, i) => (
+                {val.childRoutes.map(value => (
                   <Menu.Item key={value.key}>
                     <div className={`sub-menu-item`}>
                       <Link

@@ -77,14 +77,11 @@ export default class AssoNetWorkPlot extends Component {
     plot_file_path: "",
     plot_file_path2: "",
     updateTxt: "更新分析",
-
     project_id: "",
     networkImage: "",
     downloadUrlObj: {},
-
     edge_color: "BrBG",
     node_color: "AAAS",
-
     freq_num: "5",
     top_num: "100",
     node_size: "5",
@@ -94,11 +91,9 @@ export default class AssoNetWorkPlot extends Component {
     qval_cutoff: "1",
     node_anno: "module",
     corr_coef: "spearman",
-
     show_label: true,
     node_text_size: "12",
     node_text_font: "sans",
-
     legend_pos: "right",
     legend_text_size: "12",
     legend_text_font: "sans"
@@ -202,7 +197,7 @@ export default class AssoNetWorkPlot extends Component {
           });
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("获取失败！");
       });
   };
@@ -432,12 +427,9 @@ export default class AssoNetWorkPlot extends Component {
       submitState,
       plot_file_path,
       plot_file_path2,
-
       networkImage,
-
       node_color,
       edge_color,
-
       top_num,
       freq_num,
       node_size,
@@ -447,11 +439,9 @@ export default class AssoNetWorkPlot extends Component {
       coef_cutoff,
       pval_cutoff,
       qval_cutoff,
-
       show_label,
       node_text_size,
       node_text_font,
-
       legend_pos,
       legend_text_size,
       legend_text_font

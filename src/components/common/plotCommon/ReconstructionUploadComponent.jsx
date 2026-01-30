@@ -287,6 +287,7 @@ class ReconstructionUploadComponent extends Component {
       tab,
       previewDisable
     } = this.props;
+
     const {
       isFontweight,
       select,
@@ -295,6 +296,7 @@ class ReconstructionUploadComponent extends Component {
       error,
       tableVisible
     } = this.state;
+
     const isToken = storageFn("token");
     return (
       <div className={`chart-data chart-tab-left "${!tab ? " show" : " hide"}`}>

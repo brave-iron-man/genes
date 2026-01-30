@@ -533,17 +533,12 @@ export default class GSEA extends Component {
   };
 
   // 图表类型、样式
-  multiChange = (value, index, type) => {
+  multiChange = (value, index) => {
     let { plotlayoutArr } = this.state;
     plotlayoutArr[index].checked = value;
-    this.setState(
-      {
-        plotlayoutArr
-      }
-      // () => {
-      //   this.updateFn();
-      // }
-    );
+    this.setState({
+      plotlayoutArr
+    });
   };
 
   stateChange = () => {
@@ -579,7 +574,6 @@ export default class GSEA extends Component {
       tab,
       loading,
       iconArr,
-      // plot_file_path,
       plotImg,
       submitState,
       updateState,
@@ -596,8 +590,6 @@ export default class GSEA extends Component {
       groupDataSource,
       uploadState1,
       activeKey,
-      // gmt_list,
-
       ...other
     } = this.state;
 
@@ -759,7 +751,7 @@ export default class GSEA extends Component {
                         style={{ width: 200 }}
                         onChange={value => this.selectChange(value, "gmt")}
                       >
-                        {gmt_list.map((item, index) => (
+                        {gmt_list.map(item => (
                           <Select.Option
                             value={typeof item === "object" ? item.value : item}
                             key={typeof item === "object" ? item.value : item}

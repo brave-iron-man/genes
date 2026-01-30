@@ -274,7 +274,7 @@ export default class ToggleableChordDiagram extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("获取失败！");
       });
   };
@@ -287,11 +287,11 @@ export default class ToggleableChordDiagram extends Component {
   };
 
   // 选择类
-  selectChange = (value, name, type) => {
+  selectChange = (value, name) => {
     let obj = {};
     let { chartType } = this.state;
     if (name === "chartType") {
-      chartType.forEach((item, index) => {
+      chartType.forEach((_, index) => {
         chartType[index].checked = false;
       });
       chartType[value].checked = true;
@@ -334,7 +334,7 @@ export default class ToggleableChordDiagram extends Component {
     }
   };
 
-  bindColpickMethods = (type, obj_name, name) => {
+  bindColpickMethods = (type, _, name) => {
     const obj = this.state;
     $(type).colpick({
       layout: "rgbhex",
@@ -421,12 +421,10 @@ export default class ToggleableChordDiagram extends Component {
     chart.fontSize = 10;
 
     let nodeTemplate = chart.nodes.template;
-    // nodeTemplate.readerTitle = "Click to show/hide or drag to rearrange";
     nodeTemplate.showSystemTooltip = true;
     nodeTemplate.propertyFields.fill = "color";
     nodeTemplate.tooltipText = "{name}: {total}";
 
-    // when rolled over the node, make all the links rolled-over
     nodeTemplate.events.on("over", function (event) {
       let node = event.target;
       node.outgoingDataItems.each(function (dataItem) {
@@ -445,7 +443,6 @@ export default class ToggleableChordDiagram extends Component {
       node.label.isHover = true;
     });
 
-    // when rolled out from the node, make all the links rolled-out
     nodeTemplate.events.on("out", function (event) {
       let node = event.target;
       node.outgoingDataItems.each(function (dataItem) {
@@ -625,7 +622,7 @@ export default class ToggleableChordDiagram extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("更新失败！");
       });
   };
@@ -648,10 +645,8 @@ export default class ToggleableChordDiagram extends Component {
       tab,
       submitState,
       plot_file_path,
-
       columns,
       dataSource,
-
       width,
       height,
       chartColor,
@@ -661,7 +656,6 @@ export default class ToggleableChordDiagram extends Component {
       linkOpacity,
       speedValue,
       linkColor,
-
       l_text_font,
       l_text_size,
       l_text_color,

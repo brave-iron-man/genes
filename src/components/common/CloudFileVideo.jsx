@@ -127,7 +127,7 @@ class CloudFile extends Component {
   };
 
   // 面包屑
-  breadcrumbFn = (tab, index) => {
+  breadcrumbFn = (_, index) => {
     if (
       this.state.perBread.length == 1 ||
       this.state.perBread.length - 1 == index ||

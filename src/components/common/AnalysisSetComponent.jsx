@@ -86,7 +86,7 @@ export default class AnalysisSetComponent extends PureComponent {
     }).then(res => {
       if (res.data.code === 2000) {
         let arr = [];
-        res.data.detail.forEach((item, index) => {
+        res.data.detail.forEach(item => {
           arr.push(Object.keys(item)[0]);
         });
         this.setState({

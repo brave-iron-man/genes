@@ -181,7 +181,6 @@ const createLinear = params => {
       let elBox = getSvgElBox(12, 12);
       return elBox.height + elBox.y;
     });
-  // .attr("dominant-baseline", "middle");
 };
 
 let zoom = d3.zoom().scaleExtent([0.5, 10]).on("zoom", zoomed);
@@ -796,7 +795,7 @@ export default class ProvincialBubbleMap extends Component {
     );
   };
 
-  inputBlur = (value, type) => {
+  inputBlur = (_, type) => {
     if (!this.state[type]) {
       this.setState(
         {
@@ -874,7 +873,7 @@ export default class ProvincialBubbleMap extends Component {
     }
   };
 
-  bindColpickMethods = (type, obj_name, name) => {
+  bindColpickMethods = (type, _, name) => {
     const obj = this.state;
     $(type).colpick({
       layout: "rgbhex",
@@ -1205,7 +1204,7 @@ export default class ProvincialBubbleMap extends Component {
       .style("fill-opacity", map_opacity)
       .style("fill", (d, i) => map_data[i].color)
       .style("stroke", map_sideline_color)
-      .on("mousemove", function (d, i) {
+      .on("mousemove", function (_, i) {
         tooltipInfo(
           map_data[i].name,
           map_data[i].count,
@@ -1215,7 +1214,7 @@ export default class ProvincialBubbleMap extends Component {
         d3.select(this).style("fill-opacity", map_opacity == 0.5 ? 0.7 : 0.5);
         currentProvince = map_data[i];
       })
-      .on("mouseout", function (d, i) {
+      .on("mouseout", function () {
         currentProvince = null;
         $(".pcii-bullet-tooltip").addClass("hide");
         d3.select(this).style("fill-opacity", map_opacity);
@@ -1229,7 +1228,7 @@ export default class ProvincialBubbleMap extends Component {
       .data(bubble_data)
       .enter()
       .append("g")
-      .on("mousemove", function (d, i) {
+      .on("mousemove", function (d) {
         currentProvince = d;
         tooltipInfo(d.name, d.count, d3.event.pageY, d3.event.pageX);
       })
@@ -1254,7 +1253,7 @@ export default class ProvincialBubbleMap extends Component {
       .attr("stroke-width", bubbleType ? 1 : 0)
       .attr("fill-opacity", bubble_opacity)
       .attr("stroke", d => d.color)
-      .style("fill", (d, i) => {
+      .style("fill", d => {
         return bubbleType
           ? d.color
           : bubble_pattern === "single"
@@ -1314,7 +1313,7 @@ export default class ProvincialBubbleMap extends Component {
       .attr("fill", label_color)
       .style("cursor", "pointer")
       .attr("font-size", label_size)
-      .attr("dy", (d, i) => {
+      .attr("dy", () => {
         let elBox = getSvgElBox(label_size, "d.name");
         return elBox.height + elBox.y;
       })

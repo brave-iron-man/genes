@@ -342,9 +342,7 @@ export default class InterFlowerPlot extends Component {
       .attr("r", Math.ceil(width / 38)) //小圆半径
       .attr("fill", center_color)
       .attr("fill-opacity", opacity)
-      // .attr("stroke", center_color)
       .attr("visibility", labelSelect[2].checked ? "visible" : "hidden");
-    // .attr("stroke-opacity", 0.8);
 
     d3.select(".circle")
       .append("text")
@@ -375,7 +373,6 @@ export default class InterFlowerPlot extends Component {
       flowerWidth,
       number_size,
       number_color,
-      labelSelect,
       class_size,
       class_family,
       class_color,
@@ -390,7 +387,6 @@ export default class InterFlowerPlot extends Component {
       show_node_label,
       show_number_label,
       show_center_label,
-      color_name1,
       number_family
     } = this.state;
     if (!flower_data.length) return;
@@ -451,10 +447,6 @@ export default class InterFlowerPlot extends Component {
         return flower_colors[i % flower_colors.length];
       })
       .attr("fill-opacity", 0.5);
-    // .attr("stroke", (d, i) => {
-    //   return flower_colors[i % flower_colors.length];
-    // })
-    // .attr("stroke-opacity", 0.4);
 
     //  花瓣里面 文字和文字动画
     entered
@@ -466,19 +458,19 @@ export default class InterFlowerPlot extends Component {
       .attr("font-size", number_size)
       .attr("font-family", number_family)
       .attr("fill", number_color)
-      .attr("text-anchor", (d, i) => {
+      .attr("text-anchor", (_, i) => {
         let deg = (360 * i) / flower_data.length;
         return deg > 90 && deg <= 270 ? "start" : "end";
       })
       .attr("dominant-baseline", "middle")
-      .attr("transform", (d, i) => {
+      .attr("transform", (_, i) => {
         let deg = (360 * i) / flower_data.length;
         return `rotate(${deg > 90 && deg <= 270 ? 180 : 0})`;
       })
       .transition()
       .duration(1000)
       .ease(d3.easeLinear)
-      .attr("dx", (d, i) => {
+      .attr("dx", (_, i) => {
         let deg = (360 * i) / flower_data.length;
         return deg > 90 && deg <= 270
           ? -parseInt(width / 12)
@@ -491,7 +483,7 @@ export default class InterFlowerPlot extends Component {
     entered
       .append("text")
       .attr("class", "g-textgroup-subflower")
-      .text((d, i) => {
+      .text((_, i) => {
         return flower_data[i].sample;
       })
       .attr("font-size", class_size)
@@ -499,7 +491,7 @@ export default class InterFlowerPlot extends Component {
       .attr("fill", class_color)
       .attr("text-anchor", "middle")
       .attr("dominant-baseline", "middle")
-      .attr("transform", (d, i) => {
+      .attr("transform", (_, i) => {
         let deg = (360 * i) / flower_data.length;
         return `rotate(${deg > 90 && deg <= 270 ? 180 : 0})`;
       })
@@ -507,14 +499,14 @@ export default class InterFlowerPlot extends Component {
       .transition()
       .duration(1000)
       .ease(d3.easeLinear)
-      .attr("dx", (d, i) => {
+      .attr("dx", (_, i) => {
         let deg = (360 * i) / flower_data.length;
         return deg > 90 && deg <= 270
           ? -parseInt(width / 9)
           : parseInt(width / 9);
       })
       .attr("visibility", show_node_label ? "visible" : "hidden")
-      .attr("text-anchor", (d, i) => {
+      .attr("text-anchor", (_, i) => {
         let deg = (360 * i) / flower_data.length;
         return deg > 90 && deg <= 270 ? "end" : "start";
       });
@@ -527,27 +519,27 @@ export default class InterFlowerPlot extends Component {
       .ease(d3.easeLinear)
       .attr("rx", parseInt(width / 10))
       .attr("ry", flowerWidth)
-      .attr("fill", function (d, i) {
+      .attr("fill", function () {
         let index = d3.select(this.parentNode).attr("index");
         return flower_colors[index % flower_colors.length];
       })
       .attr("fill-opacity", 0.5);
     update
       .selectAll(".g-textsample-subflower")
-      .text(function (d, i) {
+      .text(function () {
         let index = d3.select(this.parentNode).attr("index");
         return flower_data[index].value;
       })
       .attr("font-size", number_size)
       .attr("font-family", number_family)
       .attr("fill", number_color)
-      .attr("text-anchor", function (d, i) {
+      .attr("text-anchor", function () {
         let index = d3.select(this.parentNode).attr("index");
         let deg = (360 * index) / flower_data.length;
         return deg > 90 && deg <= 270 ? "start" : "end";
       })
       .attr("dominant-baseline", "middle")
-      .attr("transform", function (d, i) {
+      .attr("transform", function () {
         let index = d3.select(this.parentNode).attr("index");
         let deg = (360 * index) / flower_data.length;
         return `rotate(${deg > 90 && deg <= 270 ? 180 : 0})`;
@@ -555,7 +547,7 @@ export default class InterFlowerPlot extends Component {
       .transition()
       .duration(1000)
       .ease(d3.easeLinear)
-      .attr("dx", function (d, i) {
+      .attr("dx", function () {
         let index = d3.select(this.parentNode).attr("index");
         let deg = (360 * index) / flower_data.length;
         return deg > 90 && deg <= 270
@@ -567,7 +559,7 @@ export default class InterFlowerPlot extends Component {
 
     update
       .selectAll(".g-textgroup-subflower")
-      .text(function (d, i) {
+      .text(function () {
         let index = d3.select(this.parentNode).attr("index");
         return flower_data[index].sample;
       })
@@ -576,7 +568,7 @@ export default class InterFlowerPlot extends Component {
       .attr("fill", class_color)
       .attr("text-anchor", "middle")
       .attr("dominant-baseline", "middle")
-      .attr("transform", function (d, i) {
+      .attr("transform", function () {
         let index = d3.select(this.parentNode).attr("index");
         let deg = (360 * index) / flower_data.length;
         return `rotate(${deg > 90 && deg <= 270 ? 180 : 0})`;
@@ -585,7 +577,7 @@ export default class InterFlowerPlot extends Component {
       .transition()
       .duration(1000)
       .ease(d3.easeLinear)
-      .attr("dx", function (d, i) {
+      .attr("dx", function () {
         let index = d3.select(this.parentNode).attr("index");
         let deg = (360 * index) / flower_data.length;
         return deg > 90 && deg <= 270
@@ -593,7 +585,7 @@ export default class InterFlowerPlot extends Component {
           : parseInt(width / 9);
       })
       .attr("visibility", show_node_label ? "visible" : "hidden")
-      .attr("text-anchor", function (d, i) {
+      .attr("text-anchor", function () {
         let index = d3.select(this.parentNode).attr("index");
         let deg = (360 * index) / flower_data.length;
         return deg > 90 && deg <= 270 ? "end" : "start";
@@ -632,25 +624,24 @@ export default class InterFlowerPlot extends Component {
 
   mouseFn = () => {
     d3.selectAll(".g-ellipse-subflower, .g-textsample-subflower")
-      .on("mouseover", function (d, i) {
+      .on("mouseover", function () {
         d3.selectAll(".g-subflower").attr("opacity", 0.5);
         d3.select(this.parentNode).attr("opacity", 1);
       })
-      .on("mouseout", function (d, i) {
+      .on("mouseout", function () {
         d3.selectAll(".g-subflower").attr("opacity", 1);
       });
 
     d3.select(".circle")
-      .on("mouseover", function (d, i) {
+      .on("mouseover", function () {
         d3.selectAll(".g-subflower").attr("opacity", 0.5);
       })
-      .on("mouseout", function (d, i) {
+      .on("mouseout", function () {
         d3.selectAll(".g-subflower").attr("opacity", 1);
       });
   };
 
   sliderChange = (value, name) => {
-    let { flower_data } = this.state;
     this.setState(
       {
         [name]: value
@@ -710,7 +701,7 @@ export default class InterFlowerPlot extends Component {
     });
   };
 
-  bindColpickMethods = (type, obj_name, name) => {
+  bindColpickMethods = (type, _, name) => {
     const obj = this.state;
     $(type).colpick({
       layout: "rgbhex",
@@ -756,7 +747,7 @@ export default class InterFlowerPlot extends Component {
   };
 
   // 选择类
-  selectChange = (value, name, type) => {
+  selectChange = (value, name) => {
     let obj = {};
     if (name === "color_name1") {
       obj = this.dataFn(value, this.state.flower_data);
@@ -883,7 +874,6 @@ export default class InterFlowerPlot extends Component {
 
   render() {
     const {
-      chartParam,
       tab,
       updateState,
       plot_file_path,

@@ -908,9 +908,6 @@ class InterHeatmapBar extends Component {
       .on("mouseout", () => {
         d3.select(".tips-content").style("display", "none");
       })
-      // .attr("width", 0)
-      // .transition()
-      // .duration(1500)
       .attr("width", d => {
         return d.w;
       });
@@ -1257,12 +1254,12 @@ class InterHeatmapBar extends Component {
         .enter()
         .append("rect")
         .attr("x", 0)
-        .attr("y", (d, i) => {
+        .attr("y", (_, i) => {
           return i * 20;
         })
         .attr("height", 20)
         .attr("width", 20)
-        .style("fill", (d, i) => {
+        .style("fill", (_, i) => {
           return category_color_group[i].color;
         });
 
@@ -1275,7 +1272,7 @@ class InterHeatmapBar extends Component {
         .text(d => {
           return d.name;
         })
-        .attr("y", (d, i) => {
+        .attr("y", (_, i) => {
           return i * 20 + 15;
         })
         .attr("x", 25)

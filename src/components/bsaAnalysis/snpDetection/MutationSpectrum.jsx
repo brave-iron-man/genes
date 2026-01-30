@@ -30,7 +30,6 @@ import {
 } from "../../common/analysisCommon/StorageReport";
 import api from "../../../fetch/bsaAnalysisApi";
 import $ from "jquery";
-import { attr } from "highcharts";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;

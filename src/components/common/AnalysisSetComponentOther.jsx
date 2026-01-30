@@ -246,18 +246,16 @@ export default class AnalysisSetComponentOther extends PureComponent {
     handleFetchPostJson(processApi.record_count, {
       project_id: this.props.project_id,
       tname
-    })
-      .then(({ data }) => {
-        if (data.code === 2000) {
-          this.setState({
-            groupVisible: true,
-            recordCount: data.del_record_count
-          });
-        } else {
-          message.error(data.message);
-        }
-      })
-      .catch(err => {});
+    }).then(({ data }) => {
+      if (data.code === 2000) {
+        this.setState({
+          groupVisible: true,
+          recordCount: data.del_record_count
+        });
+      } else {
+        message.error(data.message);
+      }
+    });
   };
 
   // 删除分组

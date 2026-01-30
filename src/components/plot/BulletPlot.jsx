@@ -227,7 +227,7 @@ export default class BulletPlot extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("获取失败！");
       });
   };
@@ -363,7 +363,7 @@ export default class BulletPlot extends Component {
   };
 
   // 选择类
-  selectChange = (value, name, type) => {
+  selectChange = (value, name) => {
     let obj = {};
     let { plot_data } = this.state;
     if (name === "color_name") {
@@ -460,7 +460,7 @@ export default class BulletPlot extends Component {
     }
   };
 
-  bindColpickMethods = (type, obj_name, name) => {
+  bindColpickMethods = (type, _, name) => {
     const obj = this.state;
     $(type).colpick({
       layout: "rgbhex",
@@ -738,7 +738,7 @@ export default class BulletPlot extends Component {
     var allEnter = enter
       .append("g")
       .attr("class", "bullet-group")
-      .attr("transform", (d, i) => {
+      .attr("transform", (_, i) => {
         var axisHeight = 0;
         for (let k = 0; k < i; k++) {
           axisHeight += axisHeightArr[k];
@@ -923,7 +923,7 @@ export default class BulletPlot extends Component {
       .attr("class", "bullet-legend-g")
       .attr(
         "transform",
-        (d, i) =>
+        (_, i) =>
           `translate(${
             centerWidth +
             svgMarigin +
@@ -969,7 +969,7 @@ export default class BulletPlot extends Component {
     d3.selectAll(
       ".bullet-group-range, .bullect-group-real, .bullet-group-target"
     )
-      .on("mousemove", function (d) {
+      .on("mousemove", function () {
         d3.select(".bullet-container-tooltip")
           .style("left", d3.event.pageX + 5 + "px")
           .style("top", d3.event.pageY + 5 + "px");
@@ -992,7 +992,7 @@ export default class BulletPlot extends Component {
           .style("left", d3.event.pageX + 5 + "px")
           .style("top", d3.event.pageY + 5 + "px");
       })
-      .on("mouseout", function (d) {
+      .on("mouseout", function () {
         d3.select(".bullet-container-tooltip").classed("hide", true);
       });
   };

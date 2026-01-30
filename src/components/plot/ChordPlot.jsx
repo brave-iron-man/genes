@@ -601,7 +601,6 @@ export default class Chordplot extends Component {
         data: obj.data,
         columns: obj.columns,
         plot_file_path: obj.file_save_path,
-
         series: plot_data,
         otherSeries: plot_data
       });

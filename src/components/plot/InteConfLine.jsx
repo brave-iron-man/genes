@@ -628,12 +628,7 @@ class LineConfidenceInterval extends Component {
       xDomain.push(item.x);
     });
     let new_xDomain = [...new Set(xDomain)];
-    // const yMax = max_sample;
     const maxValueY = chartParam.y_max;
-    // d3.ticks(0, yMax, 10)[d3.ticks(0, yMax, 10).length - 1] +
-    // d3.tickStep(0, yMax, 10) +
-    // d3.tickStep(0, yMax, 10) * 3;
-
     d3.selectAll(".LineConfidenceInterval").select("svg").remove();
     const svg = d3
       .select(".LineConfidenceInterval")

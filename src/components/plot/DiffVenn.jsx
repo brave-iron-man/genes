@@ -978,7 +978,6 @@ export default class DiffVenn extends Component {
       number_size,
       number_family,
       number_color,
-      labelSelect,
       class_size,
       class_family,
       class_color,
@@ -987,9 +986,6 @@ export default class DiffVenn extends Component {
       center_color1,
       center_size,
       center_family,
-      // chartSet,
-      // themeSet,
-      // labelSet,
       flower_data,
       flower_center,
       show_node_label,
@@ -1019,12 +1015,12 @@ export default class DiffVenn extends Component {
       .select(".g-flower")
       .selectAll(".g-subflower")
       .data(flower_data)
-      .attr("transform", (d, i) => {
+      .attr("transform", (_, i) => {
         return `rotate(${(360 * i) / flower_data.length}) translate(${parseInt(
           width / 13.5
         )}, 0)`;
       })
-      .attr("index", (d, i) => i);
+      .attr("index", (_, i) => i);
 
     let enter = update.enter();
     let exit = update.exit();
@@ -1036,14 +1032,14 @@ export default class DiffVenn extends Component {
       .ease(d3.easeLinear)
       .attr("rx", parseInt(width / 10))
       .attr("ry", flowerWidth)
-      .attr("fill", function (d, i) {
+      .attr("fill", function () {
         let index = d3.select(this.parentNode).attr("index");
         return discreateColorSpecies[
           color_name1
         ][index % discreateColorSpecies[color_name1].length];
       })
       .attr("fill-opacity", 0.5)
-      .attr("stroke", function (d, i) {
+      .attr("stroke", function () {
         let index = d3.select(this.parentNode).attr("index");
         return discreateColorSpecies[
           color_name1
@@ -1053,20 +1049,20 @@ export default class DiffVenn extends Component {
 
     update
       .selectAll(".g-textsample-subflower")
-      .text(function (d, i) {
+      .text(function () {
         let index = d3.select(this.parentNode).attr("index");
         return flower_data[index].value;
       })
       .attr("font-size", number_size)
       .attr("font-family", number_family)
       .attr("fill", number_color)
-      .attr("text-anchor", function (d, i) {
+      .attr("text-anchor", function () {
         let index = d3.select(this.parentNode).attr("index");
         let deg = (360 * index) / flower_data.length;
         return deg > 90 && deg <= 270 ? "start" : "end";
       })
       .attr("dominant-baseline", "middle")
-      .attr("transform", function (d, i) {
+      .attr("transform", function () {
         let index = d3.select(this.parentNode).attr("index");
         let deg = (360 * index) / flower_data.length;
         return `rotate(${deg > 90 && deg <= 270 ? 180 : 0})`;
@@ -1074,7 +1070,7 @@ export default class DiffVenn extends Component {
       .transition()
       .duration(1000)
       .ease(d3.easeLinear)
-      .attr("dx", function (d, i) {
+      .attr("dx", function () {
         let index = d3.select(this.parentNode).attr("index");
         let deg = (360 * index) / flower_data.length;
         return deg > 90 && deg <= 270
@@ -1086,7 +1082,7 @@ export default class DiffVenn extends Component {
 
     update
       .selectAll(".g-textgroup-subflower")
-      .text(function (d, i) {
+      .text(function () {
         let index = d3.select(this.parentNode).attr("index");
         return flower_data[index].sample;
       })
@@ -1095,7 +1091,7 @@ export default class DiffVenn extends Component {
       .attr("fill", class_color)
       .attr("text-anchor", "middle")
       .attr("dominant-baseline", "middle")
-      .attr("transform", function (d, i) {
+      .attr("transform", function () {
         let index = d3.select(this.parentNode).attr("index");
         let deg = (360 * index) / flower_data.length;
         return `rotate(${deg > 90 && deg <= 270 ? 180 : 0})`;
@@ -1104,7 +1100,7 @@ export default class DiffVenn extends Component {
       .transition()
       .duration(1000)
       .ease(d3.easeLinear)
-      .attr("dx", function (d, i) {
+      .attr("dx", function () {
         let index = d3.select(this.parentNode).attr("index");
         let deg = (360 * index) / flower_data.length;
         return deg > 90 && deg <= 270
@@ -1112,7 +1108,7 @@ export default class DiffVenn extends Component {
           : parseInt(width / 9);
       })
       .attr("visibility", show_node_label ? "visible" : "hidden")
-      .attr("text-anchor", function (d, i) {
+      .attr("text-anchor", function () {
         let index = d3.select(this.parentNode).attr("index");
         let deg = (360 * index) / flower_data.length;
         return deg > 90 && deg <= 270 ? "end" : "start";
@@ -1121,12 +1117,12 @@ export default class DiffVenn extends Component {
     let entered = enter
       .append("g")
       .attr("class", "g-subflower")
-      .attr("transform", (d, i) => {
+      .attr("transform", (_, i) => {
         return `rotate(${(360 * i) / flower_data.length}) translate(${parseInt(
           width / 13.5
         )}, 0)`;
       })
-      .attr("index", (d, i) => i);
+      .attr("index", (_, i) => i);
 
     entered
       .append("ellipse")
@@ -1152,25 +1148,25 @@ export default class DiffVenn extends Component {
     entered
       .append("text")
       .attr("class", "g-textsample-subflower")
-      .text((d, i) => {
+      .text((_, i) => {
         return flower_data[i].value;
       })
       .attr("font-size", number_size)
       .attr("font-family", number_family)
       .attr("fill", number_color)
-      .attr("text-anchor", (d, i) => {
+      .attr("text-anchor", (_, i) => {
         let deg = (360 * i) / flower_data.length;
         return deg > 90 && deg <= 270 ? "start" : "end";
       })
       .attr("dominant-baseline", "middle")
-      .attr("transform", (d, i) => {
+      .attr("transform", (_, i) => {
         let deg = (360 * i) / flower_data.length;
         return `rotate(${deg > 90 && deg <= 270 ? 180 : 0})`;
       })
       .transition()
       .duration(1000)
       .ease(d3.easeLinear)
-      .attr("dx", (d, i) => {
+      .attr("dx", (_, i) => {
         let deg = (360 * i) / flower_data.length;
         return deg > 90 && deg <= 270
           ? -parseInt(width / 12)
@@ -1181,7 +1177,7 @@ export default class DiffVenn extends Component {
     entered
       .append("text")
       .attr("class", "g-textgroup-subflower")
-      .text((d, i) => {
+      .text((_, i) => {
         return flower_data[i].sample;
       })
       .attr("font-size", class_size)
@@ -1189,7 +1185,7 @@ export default class DiffVenn extends Component {
       .attr("fill", class_color)
       .attr("text-anchor", "middle")
       .attr("dominant-baseline", "middle")
-      .attr("transform", (d, i) => {
+      .attr("transform", (_, i) => {
         let deg = (360 * i) / flower_data.length;
         return `rotate(${deg > 90 && deg <= 270 ? 180 : 0})`;
       })
@@ -1197,14 +1193,14 @@ export default class DiffVenn extends Component {
       .transition()
       .duration(1000)
       .ease(d3.easeLinear)
-      .attr("dx", (d, i) => {
+      .attr("dx", (_, i) => {
         let deg = (360 * i) / flower_data.length;
         return deg > 90 && deg <= 270
           ? -parseInt(width / 9)
           : parseInt(width / 9);
       })
       .attr("visibility", show_node_label ? "visible" : "hidden")
-      .attr("text-anchor", (d, i) => {
+      .attr("text-anchor", (_, i) => {
         let deg = (360 * i) / flower_data.length;
         return deg > 90 && deg <= 270 ? "end" : "start";
       });
@@ -1244,19 +1240,19 @@ export default class DiffVenn extends Component {
 
   mouseFn = () => {
     d3.selectAll(".g-ellipse-subflower, .g-textsample-subflower")
-      .on("mouseover", function (d, i) {
+      .on("mouseover", function () {
         d3.selectAll(".g-subflower").attr("opacity", 0.5);
         d3.select(this.parentNode).attr("opacity", 1);
       })
-      .on("mouseout", function (d, i) {
+      .on("mouseout", function () {
         d3.selectAll(".g-subflower").attr("opacity", 1);
       });
 
     d3.select(".circle")
-      .on("mouseover", function (d, i) {
+      .on("mouseover", function () {
         d3.selectAll(".g-subflower").attr("opacity", 0.5);
       })
-      .on("mouseout", function (d, i) {
+      .on("mouseout", function () {
         d3.selectAll(".g-subflower").attr("opacity", 1);
       });
   };
@@ -1264,12 +1260,8 @@ export default class DiffVenn extends Component {
   //绘图venn
   vennFn = () => {
     const {
-      // chartSet,
-      // classSet,
-      // themeSet,
       colors,
       labelColors,
-      color_name2,
       venn_data,
       displayMode,
       main_title,
@@ -1557,7 +1549,7 @@ export default class DiffVenn extends Component {
   };
   // 网格线X轴、网格线Y轴
   gridXY = () => {
-    let { chartSet, checkedArr } = this.state;
+    let { checkedArr } = this.state;
     d3.selectAll(".bar-xaxis-grid").remove();
     d3.selectAll(".bar-yaxis-grid").remove();
     // 网格线X轴
@@ -1589,13 +1581,8 @@ export default class DiffVenn extends Component {
 
   // 主标题
   themeFn = () => {
-    const {
-      themeSet,
-      main_title,
-      main_title_size,
-      main_title_font,
-      main_title_color
-    } = this.state;
+    const { main_title, main_title_size, main_title_font, main_title_color } =
+      this.state;
     d3.select(".theme")
       .text(main_title)
       .attr("opacity", 0)
@@ -1685,7 +1672,7 @@ export default class DiffVenn extends Component {
       .select(".bar-rect-box")
       .selectAll(".bar-rect-g")
       .data(barCircle)
-      .attr("transform", (d, i) => {
+      .attr("transform", (_, i) => {
         return `translate(${
           this.xScale(2 * i + 1) +
           this.leftWidth +
@@ -1724,7 +1711,7 @@ export default class DiffVenn extends Component {
     let barRectEnterEnd = barRectEnter
       .append("g")
       .attr("class", "bar-rect-g")
-      .attr("transform", (d, i) => {
+      .attr("transform", (_, i) => {
         return `translate(${
           this.xScale(2 * i + 1) +
           this.leftWidth +
@@ -1735,7 +1722,7 @@ export default class DiffVenn extends Component {
       });
     barRectEnterEnd
       .append("rect")
-      .attr("class", (d, i) => {
+      .attr("class", (_, i) => {
         return `bar-rect bar-rect${i}`;
       })
       .attr("width", this.rightWidth / (barCircle.length * 2))
@@ -1748,7 +1735,7 @@ export default class DiffVenn extends Component {
       });
     barRectEnterEnd
       .append("text")
-      .attr("class", (d, i) => {
+      .attr("class", (_, i) => {
         return `bar-text bar-text${i}`;
       })
       .text(d => d.value)
@@ -1791,14 +1778,14 @@ export default class DiffVenn extends Component {
           this.leftWidth - topWidthDis - bottomWidthDis - this.vxScale(d.value)
         );
       })
-      .attr("height", d => {
+      .attr("height", () => {
         return (this.bottomHeight - bottomHeightDis) / barSample.length / 2;
       })
       .attr("fill", chartBg)
       .attr("x", d => {
         return this.vxScale(d.value);
       })
-      .attr("y", (d, i) => {
+      .attr("y", (_, i) => {
         return (
           -(2 * i + 1) *
             ((this.bottomHeight - bottomHeightDis) / barSample.length / 2) +
@@ -1810,20 +1797,20 @@ export default class DiffVenn extends Component {
 
     vEnter
       .append("rect")
-      .attr("class", (d, i) => `v-rect v-rect${i}`)
+      .attr("class", (_, i) => `v-rect v-rect${i}`)
       .attr("width", d => {
         return (
           this.leftWidth - topWidthDis - bottomWidthDis - this.vxScale(d.value)
         );
       })
-      .attr("height", d => {
+      .attr("height", () => {
         return (this.bottomHeight - bottomHeightDis) / barSample.length / 2;
       })
       .attr("fill", chartBg)
       .attr("x", d => {
         return this.vxScale(d.value);
       })
-      .attr("y", (d, i) => {
+      .attr("y", (_, i) => {
         return (
           -(2 * i + 1) *
             ((this.bottomHeight - bottomHeightDis) / barSample.length / 2) +
@@ -1854,13 +1841,13 @@ export default class DiffVenn extends Component {
       .selectAll("rect")
       .data(barSample)
       .attr("x", padding.left + this.leftWidth + this.sampleWidth)
-      .attr("y", (d, i) => {
+      .attr("y", (_, i) => {
         return (
           -i * ((this.bottomHeight - bottomHeightDis) / barSample.length) -
           (this.bottomHeight - bottomHeightDis) / barSample.length / 2
         );
       })
-      .attr("fill", (d, i) => {
+      .attr("fill", (_, i) => {
         return i % 2 ? "rgba(204, 204, 204, 0.3)" : "#fff";
       })
       .attr("width", this.rightWidth)
@@ -1872,13 +1859,13 @@ export default class DiffVenn extends Component {
       .append("rect")
       .attr("class", "rect")
       .attr("x", padding.left + this.leftWidth + this.sampleWidth)
-      .attr("y", (d, i) => {
+      .attr("y", (_, i) => {
         return (
           -i * ((this.bottomHeight - bottomHeightDis) / barSample.length) -
           (this.bottomHeight - bottomHeightDis) / barSample.length / 2
         );
       })
-      .attr("fill", (d, i) => {
+      .attr("fill", (_, i) => {
         return i % 2 ? "#fff" : "rgba(204, 204, 204, 0.3)";
       })
       .attr("width", this.rightWidth)
@@ -1911,7 +1898,7 @@ export default class DiffVenn extends Component {
 
     let circle = circleBoxUpdate
       .selectAll("circle")
-      .data((d, i) => {
+      .data(d => {
         return d.circle.filter(item => Number(item.subValue) === 0);
       })
       .attr("fill", "rgba(204, 204, 204, 0.5)")
@@ -1924,7 +1911,7 @@ export default class DiffVenn extends Component {
           this.sampleWidth
         );
       })
-      .attr("cy", (d, i) => {
+      .attr("cy", d => {
         return (
           -d.childrenIndex *
           ((this.bottomHeight - bottomHeightDis) / barSample.length)
@@ -1946,7 +1933,7 @@ export default class DiffVenn extends Component {
           this.sampleWidth
         );
       })
-      .attr("cy", (d, i) => {
+      .attr("cy", d => {
         return (
           -d.childrenIndex *
           ((this.bottomHeight - bottomHeightDis) / barSample.length)
@@ -1962,7 +1949,7 @@ export default class DiffVenn extends Component {
       .append("g")
       .attr("class", "circle-column")
       .selectAll("circle")
-      .data(d => d.circle.filter((item, index) => Number(item.subValue) === 0))
+      .data(d => d.circle.filter(item => Number(item.subValue) === 0))
       .enter()
       .append("circle")
       .attr("class", "circle")
@@ -2010,7 +1997,7 @@ export default class DiffVenn extends Component {
     let lineChild = lineUpdate
       .selectAll("line")
       .data(d => {
-        let arr = d.circle.filter((item, i) => Number(item.subValue) === 1);
+        let arr = d.circle.filter(item => Number(item.subValue) === 1);
         let arrAxis = [];
         if (arr.length === 1) {
           arrAxis = [
@@ -2188,7 +2175,7 @@ export default class DiffVenn extends Component {
 
   // 底部圆点(高亮)
   bottomHighlightCircle = () => {
-    let { height, barSample, barCircle, chartSet, dotBg } = this.state;
+    let { height, barSample, barCircle, dotBg } = this.state;
     height = height - 50;
     d3.select(".circle-highlight-box").attr(
       "transform",
@@ -2211,7 +2198,7 @@ export default class DiffVenn extends Component {
     let circle = circleBoxUpdate
       .selectAll("circle")
       .data((d, i) => {
-        return d.circle.filter((item, index) => Number(item.subValue) === 1);
+        return d.circle.filter(item => Number(item.subValue) === 1);
       })
       .attr(
         "class",
@@ -2251,7 +2238,7 @@ export default class DiffVenn extends Component {
           this.sampleWidth
         );
       })
-      .attr("cy", (d, i) => {
+      .attr("cy", d => {
         return (
           -d.childrenIndex *
           ((this.bottomHeight - bottomHeightDis) / barSample.length)
@@ -2265,12 +2252,12 @@ export default class DiffVenn extends Component {
       .append("g")
       .attr("class", "circle-column")
       .selectAll("circle")
-      .data(d => d.circle.filter((item, index) => Number(item.subValue) === 1))
+      .data(d => d.circle.filter(item => Number(item.subValue) === 1))
       .enter()
       .append("circle")
       .attr(
         "class",
-        (d, i) => `circle circle-top${d.index} circle-left${d.childrenIndex}`
+        d => `circle circle-top${d.index} circle-left${d.childrenIndex}`
       )
       .attr("fill", dotBg)
       .attr("r", this.r)
@@ -2282,7 +2269,7 @@ export default class DiffVenn extends Component {
           this.sampleWidth
         );
       })
-      .attr("cy", (d, i) => {
+      .attr("cy", d => {
         return (
           -d.childrenIndex *
           ((this.bottomHeight - bottomHeightDis) / barSample.length)
@@ -2296,13 +2283,13 @@ export default class DiffVenn extends Component {
   mouseDifferenceFn = () => {
     // 柱状图hover
     d3.selectAll(".bar-rect-g rect")
-      .on("mouseover", (d, i) => {
+      .on("mouseover", (_, i) => {
         d3.select(`.bar-rect${i}`).attr("fill-opacity", 0.7);
         d3.select(`.bar-text${i}`).attr("fill-opacity", 0.7);
         d3.selectAll(`.circle-top${i}`).attr("fill-opacity", 0.7);
         d3.selectAll(`.line-top${i}`).attr("stroke-opacity", 0.7);
       })
-      .on("mouseout", (d, i) => {
+      .on("mouseout", (_, i) => {
         d3.select(`.bar-rect${i}`).attr("fill-opacity", 1);
         d3.select(`.bar-text${i}`).attr("fill-opacity", 1);
         d3.selectAll(`.circle-top${i}`).attr("fill-opacity", 1);
@@ -2311,13 +2298,13 @@ export default class DiffVenn extends Component {
 
     // 柱状图文字hover
     d3.selectAll(".bar-rect-g text")
-      .on("mouseover", (d, i) => {
+      .on("mouseover", (_, i) => {
         d3.select(`.bar-rect${i}`).attr("fill-opacity", 0.7);
         d3.select(`.bar-text${i}`).attr("fill-opacity", 0.7);
         d3.selectAll(`.circle-top${i}`).attr("fill-opacity", 0.7);
         d3.selectAll(`.line-top${i}`).attr("stroke-opacity", 0.7);
       })
-      .on("mouseout", (d, i) => {
+      .on("mouseout", (_, i) => {
         d3.select(`.bar-rect${i}`).attr("fill-opacity", 1);
         d3.select(`.bar-text${i}`).attr("fill-opacity", 1);
         d3.selectAll(`.circle-top${i}`).attr("fill-opacity", 1);
@@ -2326,24 +2313,24 @@ export default class DiffVenn extends Component {
 
     // 左侧柱状图hover
     d3.selectAll(".v-g rect")
-      .on("mouseover", (d, i) => {
+      .on("mouseover", (_, i) => {
         d3.select(`.v-rect${i}`).attr("fill-opacity", 0.7);
         d3.selectAll(`.circle-left${i}`).attr("fill-opacity", 0.7);
       })
-      .on("mouseout", (d, i) => {
+      .on("mouseout", (_, i) => {
         d3.select(`.v-rect${i}`).attr("fill-opacity", 1);
         d3.selectAll(`.circle-left${i}`).attr("fill-opacity", 1);
       });
 
     // 高亮圆点hover
     d3.selectAll(".circle-highlight-box circle")
-      .on("mouseover", function (d, i) {
+      .on("mouseover", function (d) {
         d3.select(this).attr("fill-opacity", 0.7);
         d3.select(`.v-g .v-rect${d.childrenIndex}`).attr("fill-opacity", 0.7);
         d3.select(`.bar-rect .bar-rect${d.index}`).attr("fill-opacity", 0.7);
         d3.select(`.bar-rect .bar-text${d.index}`).attr("fill-opacity", 0.7);
       })
-      .on("mouseout", function (d, i) {
+      .on("mouseout", function (d) {
         d3.select(this).attr("fill-opacity", 1);
         d3.select(`.v-g .v-rect${d.childrenIndex}`).attr("fill-opacity", 1);
         d3.select(`.bar-rect .bar-rect${d.index}`).attr("fill-opacity", 1);
@@ -2466,7 +2453,6 @@ export default class DiffVenn extends Component {
               downloadState={true}
               downloadButton={this.exportFile}
             />
-            {/* <InteractionTabs /> */}
             <div className="tabs-box">
               <Tabs
                 type="card"

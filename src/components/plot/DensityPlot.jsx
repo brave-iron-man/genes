@@ -792,7 +792,6 @@ export default class DensityPlot extends Component {
                       fontSize: 40
                     }}
                     iconContainerStyle={{
-                      // marginBottom: 15,
                       marginRight: 24
                     }}
                     multiCheckedIconStyle={{
@@ -802,28 +801,9 @@ export default class DensityPlot extends Component {
                       marginBottom: 0,
                       alignItems: "center"
                     }}
-                    multiChange={(value, index) =>
-                      this.selectChange(value, "multiple")
-                    }
+                    multiChange={value => this.selectChange(value, "multiple")}
                   />
-                  {/* <SelectComponent
-                    labelName="图表风格"
-                    value={style}
-                    selectArr={styleArr}
-                    labelNameStyle={{
-                      display: "inline-block",
-                      width: 86,
-                      marginRight: 10
-                    }}
-                    selectStyle={{
-                      width: 210
-                    }}
-                    selectBox={{
-                      marginTop: 25,
-                      paddingLeft: 25
-                    }}
-                    selectChange={value => this.selectChange(value, "style")}
-                  /> */}
+
                   <SingleCheckbox
                     labelName="填充"
                     checkedName="显示"

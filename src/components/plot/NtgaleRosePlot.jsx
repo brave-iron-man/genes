@@ -574,7 +574,7 @@ class NtgaleRosePlot extends Component {
       .scaleLinear()
       .domain([0, (groupArr.length - 1) / 2, groupArr.length - 1])
       .range(gradient_color);
-    groupArr.forEach((item, index) => {
+    groupArr.forEach((_, index) => {
       new_color.push(colorMethod(index));
     });
 

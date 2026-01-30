@@ -338,7 +338,7 @@ export default class CylinderPlot extends Component {
       y_title_color
     } = this.state;
     var data = [];
-    // Create chart instance
+
     var chart = am4core.create("pc-img-box-diagram", am4charts.XYChart3D);
     let t_value_one = plot_data.name[0];
     let t_value_two = plot_data.name[1];
@@ -348,10 +348,7 @@ export default class CylinderPlot extends Component {
         ...this.dataFn(item.value, t_value_one, t_value_two)
       });
     });
-
-    // Add data
     chart.data = data;
-    // Create axes
     var categoryAxis = chart.xAxes.push(new am4charts.CategoryAxis());
     categoryAxis.dataFields.category = "category";
     categoryAxis.renderer.grid.template.location = 0;

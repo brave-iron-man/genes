@@ -86,7 +86,7 @@ class ReconstructionMultipleUploadComponent extends Component {
   }
 
   getCloudData = (path, index) => {
-    getShowTableResponse(path).then((res) => {
+    getShowTableResponse(path).then(res => {
       let obj = getShowTable(res);
       obj.file_save_path = path;
       this.props.callBackFile(obj, "cloud", index, res.data);
@@ -109,7 +109,7 @@ class ReconstructionMultipleUploadComponent extends Component {
   componentDidMount() {
     handleFetchGet(
       `plottool/down_file/${location.pathname.split("/")[2]}`
-    ).then((res) => {
+    ).then(res => {
       let obj = { downdloadUrl: "", downdloadUrl2: "", downdloadUrl3: "" };
       if (res.data.code == 2000) {
         res.data.sample_url.forEach((item, index) => {
@@ -130,7 +130,7 @@ class ReconstructionMultipleUploadComponent extends Component {
     clearTimeout(timeOut);
   }
 
-  showUpload = (index) => {
+  showUpload = index => {
     this.setState({
       [`select${index >= 1 ? index + 1 : ""}`]:
         !this.state[`select${index >= 1 ? index + 1 : ""}`],
@@ -161,7 +161,7 @@ class ReconstructionMultipleUploadComponent extends Component {
     }
   };
 
-  download = (index) => {
+  download = index => {
     this.setState({
       [`select${index >= 1 ? index + 1 : ""}`]: false
     });
@@ -170,7 +170,7 @@ class ReconstructionMultipleUploadComponent extends Component {
     } else {
       handleFetchPostJson(api.down_sample, {
         sample_file: this.state[`downdloadUrl${index >= 1 ? index + 1 : ""}`]
-      }).then((res) => {
+      }).then(res => {
         if (res.data.code === 2000) {
           location.href = res.data.sample_url;
         } else {
@@ -188,12 +188,12 @@ class ReconstructionMultipleUploadComponent extends Component {
     this.props.submitImg();
   };
 
-  uploadSetFunction = (index) => {
+  uploadSetFunction = index => {
     const that = this;
     return {
       showUploadList: false,
       accept: ".txt, .csv, .tsv",
-      beforeUpload: (file) => {
+      beforeUpload: file => {
         var arr = [".txt", ".tsv", ".csv"];
         var name = file.name.substr(file.name.length - 4);
         if (arr.indexOf(name) === -1) {
@@ -215,7 +215,7 @@ class ReconstructionMultipleUploadComponent extends Component {
       },
       customRequest: ({ file, onError }) => {
         handleFetchGet(api.storage)
-          .then((res) => {
+          .then(res => {
             if (res.data.code === 2000) {
               let storage =
                 res.data.storage.indexOf("M") !== -1
@@ -229,7 +229,7 @@ class ReconstructionMultipleUploadComponent extends Component {
                 const formData = new FormData();
                 formData.append("localfile", file);
                 handleFetchPostJson(api.uploadlocal, formData)
-                  .then((res) => {
+                  .then(res => {
                     if (res.data.code === 2000) {
                       let show_data = res.data.show_data;
                       let dataSource = dataReorganization(
@@ -464,7 +464,6 @@ class ReconstructionMultipleUploadComponent extends Component {
                   }`}
                 >
                   <div className="top">
-                    {/* 本地上传 */}
                     <div
                       onClick={() => this.fileTab(index, "local")}
                       className={`local-box${
@@ -665,7 +664,7 @@ class ReconstructionMultipleUploadComponent extends Component {
                   this.props[`data${index_tip >= 1 ? index_tip + 1 : ""}`]
                 }
                 align="center"
-                rowKey={(record, indexs) => `tableKey${indexs}`}
+                rowKey={(_, indexs) => `tableKey${indexs}`}
               />
             </div>
           </div>

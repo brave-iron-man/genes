@@ -462,7 +462,6 @@ export default class ChrCircos extends Component {
 
           obj = {
             updateState: 0
-            // project_id: data.project_id,
           };
         } else {
           message.error(data.message);
@@ -534,7 +533,7 @@ export default class ChrCircos extends Component {
 
   plotDataFn = data => {
     let { plotData } = this.state;
-    plotData.forEach((item, index) => {
+    plotData.forEach((_, index) => {
       plotData[index].value = index ? data[0] : [...data];
     });
     this.setState({
@@ -558,7 +557,7 @@ export default class ChrCircos extends Component {
   };
 
   // 选择类
-  selectChange = (value, name, type) => {
+  selectChange = (value, name) => {
     let obj = {};
     if (name === "shading_model") {
       obj[name] = value;
@@ -567,7 +566,6 @@ export default class ChrCircos extends Component {
       obj[name] = showTextReverse[value];
     } else if (name === "track_color") {
       obj[name] = colorValue[value];
-      // obj[name] = value;
       obj[name] = value;
     } else {
       obj[name] = value;
@@ -604,7 +602,6 @@ export default class ChrCircos extends Component {
     } else {
       if (key === "color_name") {
         // 热图颜色
-        // obj[data][index][key] = colorValue[value];
         obj[data][index][key] = value;
       } else if (key === "barplot_width_type") {
         // 宽度系数
@@ -623,7 +620,7 @@ export default class ChrCircos extends Component {
     });
   };
 
-  multiSelectBlurChange = (value, index, data, key, type) => {
+  multiSelectBlurChange = (value, index, data, key) => {
     let obj = {};
     obj[data] = [...this.state[data]];
     if (key === "point_size" && !(value && scatterSizeRe.test(value))) {
@@ -647,7 +644,7 @@ export default class ChrCircos extends Component {
     });
   };
 
-  inputBlur = (value, type) => {
+  inputBlur = (_, type) => {
     if (!this.state[type]) {
       this.setState({
         [type]: blurObj[type]

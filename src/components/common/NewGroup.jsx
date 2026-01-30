@@ -1,10 +1,10 @@
 import React, { PureComponent } from "react";
 import { Modal, Input, Select, Icon, Popover, Checkbox, message } from "antd";
-import $ from "jquery";
 import { SortableContainer, SortableElement } from "react-sortable-hoc";
 import arrayMove from "array-move";
 import { IconFont } from "./IconFontComponent";
 import { handleFetchPostJson } from "../../request/request";
+import $ from "jquery";
 import api from "../../fetch/processApi";
 import "../../style/newGroup";
 const groupRe = /^(?![0-9_])(?!.*[-_]$)[a-zA-Z0-9_-]{1,8}$/i;
@@ -380,7 +380,7 @@ export default class NewGroup extends PureComponent {
       });
       item[Object.keys(item)[0]].forEach(val => {
         arr[index].arr.push(val);
-        origin = origin.filter((value, j) => value !== val);
+        origin = origin.filter(value => value !== val);
         if (!index) {
           detail.push(val);
         }
@@ -416,7 +416,7 @@ export default class NewGroup extends PureComponent {
     } else if (type === "groupAdd") {
       if (groupRe.test(e.target.value)) {
         let group = [...JSON.parse(JSON.stringify(this.state.groupArr))];
-        let index = group.findIndex((item, i) => item.value === e.target.value);
+        let index = group.findIndex(item => item.value === e.target.value);
         if (index !== -1) {
           params.groupNameErr = "分组名已存在！";
         } else {
@@ -445,7 +445,7 @@ export default class NewGroup extends PureComponent {
       message.warn("分组名称不能为NA或na！");
       return;
     }
-    group.forEach((item, index) => {
+    group.forEach((_, index) => {
       group[index].select = false;
     });
     group.push({
@@ -471,7 +471,7 @@ export default class NewGroup extends PureComponent {
       defaultInput = e.target.value;
     }
     let group = [...JSON.parse(JSON.stringify(this.state.groupArr))];
-    let findIndex = group.findIndex((item, i) => item.value === defaultInput);
+    let findIndex = group.findIndex(item => item.value === defaultInput);
     group[index].editValue = defaultInput;
     group[index].error =
       findIndex !== -1
@@ -508,7 +508,7 @@ export default class NewGroup extends PureComponent {
   // 分组切换
   groupTabFn = index => {
     let group = [...JSON.parse(JSON.stringify(this.state.groupArr))];
-    group.forEach((item, i) => {
+    group.forEach((_, i) => {
       group[i].select = false;
     });
     group[index].select = true;
@@ -535,7 +535,7 @@ export default class NewGroup extends PureComponent {
   checkAllChange = e => {
     let check = e.target.checked;
     let group = [...JSON.parse(JSON.stringify(this.state.groupArr))];
-    group.forEach((item, index) => {
+    group.forEach((_, index) => {
       group[index].check = check;
     });
     this.setState({
@@ -606,7 +606,7 @@ export default class NewGroup extends PureComponent {
       sample = [...this.state.sampleArr];
     }
     let groupDetail = [...this.state.groupDetailArr];
-    let findIndex = group.findIndex((item, i) => item.select === true);
+    let findIndex = group.findIndex(item => item.select === true);
     if (findIndex === -1) return;
     group[findIndex].arr.push(sample[index]);
     groupDetail.push(sample[index]);
@@ -672,7 +672,7 @@ export default class NewGroup extends PureComponent {
   // 编辑分组名
   groudNameEdit = (bool, index) => {
     let group = [...JSON.parse(JSON.stringify(this.state.groupArr))];
-    group.forEach((item, i) => {
+    group.forEach((_, i) => {
       group[i].popover = false;
     });
     group[index].popover = !bool;
@@ -726,7 +726,7 @@ export default class NewGroup extends PureComponent {
     }
     if (this.state.createBool) return;
     group.forEach((item, i) => {
-      item.arr.forEach((val, j) => {
+      item.arr.forEach(val => {
         params.info[val] = group[i].value;
       });
       arr.push({
@@ -837,7 +837,7 @@ export default class NewGroup extends PureComponent {
                 value={groupName}
                 enterButton={<Icon type="plus" />}
                 onChange={e => this.planGroupName(e, "groupAdd")}
-                onSearch={e => this.addGroup("add")}
+                onSearch={() => this.addGroup("add")}
                 className={`gntl-bottom-input${
                   groupName.length ? "" : " gntl-bottom-input-disabled"
                 }`}

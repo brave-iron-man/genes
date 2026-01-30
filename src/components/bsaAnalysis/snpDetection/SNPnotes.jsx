@@ -75,7 +75,7 @@ class SNPnotes extends Component {
         type: "one"
       },
       themeSet: {
-        main_title: "SNP在全基因组上注释位置分布图", //SNP在外显子上注释类型分布图
+        main_title: "SNP在全基因组上注释位置分布图",
         main_title_font: "SimSun",
         main_title_size: 16,
         main_title_color: "#000000"
@@ -83,7 +83,7 @@ class SNPnotes extends Component {
       width: 0,
       height: 0,
       isFold: false,
-      drawType: "gene", //exon
+      drawType: "gene",
       gene_chart: [],
       exon_chart: [],
       category_color: [],

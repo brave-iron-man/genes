@@ -285,7 +285,7 @@ export default class CirHeatmap extends Component {
         this.bindColpickMethods(
           "#clabelSet-title-color",
           "labelSet",
-          "colnames_fontcolor" //行列的class不可相同 会影响
+          "colnames_fontcolor"
         );
       });
     }
@@ -300,7 +300,7 @@ export default class CirHeatmap extends Component {
     }
   };
 
-  bindColpickMethods = (type, obj_name, name) => {
+  bindColpickMethods = (type, _, name) => {
     const obj = this.state;
     $(type).colpick({
       layout: "rgbhex",
@@ -345,7 +345,7 @@ export default class CirHeatmap extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("获取数据失败！");
       });
   };
@@ -387,7 +387,7 @@ export default class CirHeatmap extends Component {
 
   // 提交分析
   submitImg = () => {
-    const { loading, submitState, plot_file_path } = this.state;
+    const { loading, plot_file_path } = this.state;
     if (loading) {
       return;
     } else if (!plot_file_path) {
@@ -411,7 +411,6 @@ export default class CirHeatmap extends Component {
           cloudPlotMsgSuccess(data.project_id);
           obj = {
             updateState: 0
-            // project_id: data.project_id,
           };
         } else {
           message.error(data.message);
@@ -429,7 +428,7 @@ export default class CirHeatmap extends Component {
           }
         );
       })
-      .catch(err => {
+      .catch(() => {
         message.error("提交失败！");
         this.setState({
           submitState: 0,
@@ -497,7 +496,7 @@ export default class CirHeatmap extends Component {
   };
 
   // 选择类
-  selectChange = (value, name, type) => {
+  selectChange = (value, name) => {
     let obj = {};
 
     if (name === "shading_model") {
@@ -649,7 +648,6 @@ export default class CirHeatmap extends Component {
       show_colnames,
       colnames_fontcolor,
       colnames_fontsize,
-      rownames_side,
       show_legend,
       legend_title,
       legend_direction,

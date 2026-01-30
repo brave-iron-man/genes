@@ -58,7 +58,7 @@ class RegionalAnalysisOfTargetTraits extends Component {
       loading: false,
       reSet: false,
       xls_url: "",
-      type: "default", //custom
+      type: "default",
       set_param: {
         chrlist: "",
         significant: 0.95,

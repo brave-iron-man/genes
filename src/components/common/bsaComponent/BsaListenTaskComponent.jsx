@@ -235,7 +235,6 @@ class BsaListenTaskComponent extends Component {
         className="listen-task-component-style"
         id="listen-task-component-style"
       >
-        {/* 头部 */}
         <ul className="lt-component-style-ul">
           {headerArr.map((item, index) => (
             <li
@@ -255,7 +254,6 @@ class BsaListenTaskComponent extends Component {
             </li>
           ))}
         </ul>
-        {/* 内容 */}
         <div
           className={`lt-component-style-content ${
             taskAlert ? " lt-component-style-content-active" : ""

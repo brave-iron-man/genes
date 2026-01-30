@@ -32,7 +32,6 @@ class ColorModalOtherComponent extends Component {
       categoryColor: [],
       modalVisible: false,
       pick_color: "#000000",
-
       switch: true
     };
   }

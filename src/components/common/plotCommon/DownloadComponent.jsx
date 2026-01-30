@@ -21,7 +21,6 @@ class DownloadComponent extends Component {
             src={require("../../../image/download.png")}
             onClick={this.downloadFn}
             className="download-btn-child"
-            alt=""
           />
         </div>
         <ul

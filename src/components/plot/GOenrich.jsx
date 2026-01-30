@@ -1319,7 +1319,6 @@ class GoEnrichmentPlot extends Component {
 
     let xScale = d3
         .scaleLinear()
-        // .range([margin.left, margin.left + middleRect])
         .range([margin.left, widthSecond - margin.right])
         .domain([0 - second_x_max * 0.1, second_x_max + second_x_max * 0.1]),
       yScale = d3
@@ -1561,7 +1560,7 @@ class GoEnrichmentPlot extends Component {
       .attr("cx", () => {
         return 5;
       })
-      .attr("cy", (d, i) => {
+      .attr("cy", (_, i) => {
         if (i == 0) {
           return 0;
         } else if (i == 1) {
@@ -1572,7 +1571,7 @@ class GoEnrichmentPlot extends Component {
           );
         }
       })
-      .attr("r", (d, i) => {
+      .attr("r", (_, i) => {
         if (i == 0) {
           return point_size / 2;
         } else if (i == 1) {
@@ -1591,7 +1590,7 @@ class GoEnrichmentPlot extends Component {
       .data(number_tip)
       .enter()
       .append("text")
-      .text((d, i) => {
+      .text((_, i) => {
         if (i == 0) {
           return number_tip[0];
         } else if (i == 1) {
@@ -1600,10 +1599,10 @@ class GoEnrichmentPlot extends Component {
           return number_tip[2];
         }
       })
-      .attr("x", d => {
+      .attr("x", () => {
         return 0;
       })
-      .attr("y", (d, i) => {
+      .attr("y", (_, i) => {
         if (i == 0) {
           return 0;
         } else if (i == 1) {

@@ -224,7 +224,7 @@ const RightComponent = props => {
           }
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("提交绘图失败！");
       });
   };
