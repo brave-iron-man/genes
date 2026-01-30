@@ -1,5 +1,5 @@
-import $ from "jquery";
 import * as d3 from "d3";
+import $ from "jquery";
 import PubSub from "pubsub-js";
 import React, { Component } from "react";
 import { Tabs, Icon, Collapse, Tooltip, message, Dropdown, Menu } from "antd";
@@ -354,7 +354,7 @@ class PPI extends Component {
     this.statsRlist();
     $(window).bind("resize", this.resizeFn);
 
-    this.ppiPubSub = PubSub.subscribe("delRecordTask", (type, data) => {
+    this.ppiPubSub = PubSub.subscribe("delRecordTask", (_, data) => {
       let requestParams = {};
       let recordParams = "origin";
       let { state } = this.props.location;
@@ -406,7 +406,7 @@ class PPI extends Component {
     }).then(({ data }) => {
       if (data.code === 2000) {
         let record_list = [];
-        data.record_list.forEach((item, index) => {
+        data.record_list.forEach(item => {
           record_list.push({
             ...item,
             name: item.record,
@@ -646,7 +646,7 @@ class PPI extends Component {
       .attr("visibility", "hidden")
       .selectAll(".legend-network-ppi-child")
       .data(colorsArr)
-      .attr("transform", (d, index) => `translate(0, ${index * 20})`);
+      .attr("transform", (_, index) => `translate(0, ${index * 20})`);
 
     legend
       .select("path")
@@ -672,7 +672,7 @@ class PPI extends Component {
     const legendUpdateBox = legendUpdate
       .append("g")
       .attr("class", "legend-network-ppi-child")
-      .attr("transform", (d, index) => `translate(0, ${index * 20})`);
+      .attr("transform", (_, index) => `translate(0, ${index * 20})`);
 
     legendUpdateBox
       .append("path")
@@ -710,8 +710,6 @@ class PPI extends Component {
       .attr("class", "theme-network-ppi")
       .attr("transform", `translate(${width / 2}, 15)`)
       .attr("text-anchor", "middle");
-
-    const tHeight = d3.select(".theme-network-ppi").node().getBBox().height;
 
     const simulation = d3
       .forceSimulation()
@@ -779,21 +777,17 @@ class PPI extends Component {
         d3
           .symbol()
           .type(d => {
-            let index = colorsArr.findIndex(
-              (item, index) => item.name === d.group
-            );
+            let index = colorsArr.findIndex(item => item.name === d.group);
             return symbolIcon[colorsArr[index].symbol];
           })
           .size(d => {
-            let index = colorsArr.findIndex(
-              (item, index) => item.name === d.group
-            );
+            let index = colorsArr.findIndex(item => item.name === d.group);
             return realR[colorsArr[index].size];
           })
       )
       .attr("class", d => `symbol-network-ppi symbol-network-ppi-${d.group}`)
       .attr("fill", function (d) {
-        let index = colorsArr.findIndex((item, index) => item.name === d.group);
+        let index = colorsArr.findIndex(item => item.name === d.group);
         return colorsArr[index].color;
       })
       .on("mouseover", function (d) {
@@ -930,8 +924,7 @@ class PPI extends Component {
 
   bindColpickMethods = (type, obj_name, name) => {
     const obj = this.state;
-    const { chartSet, themeSet, labelSet, colorsArr, nodesArr, linksArr } =
-      this.state;
+    const { chartSet, themeSet, labelSet, colorsArr, nodesArr } = this.state;
     $(type).colpick({
       layout: "rgbhex",
       livePreview: true,
@@ -1323,7 +1316,7 @@ class PPI extends Component {
     } = this.state;
     const menu = (
       <Menu>
-        {flatArr.map((item, index) => (
+        {flatArr.map(item => (
           <Menu.Item key={item.type}>
             <div
               style={{

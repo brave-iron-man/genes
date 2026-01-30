@@ -1,5 +1,5 @@
-import $ from "jquery";
 import React, { Component } from "react";
+import $ from "jquery";
 import { Tabs, Icon, Collapse, message } from "antd";
 import Highcharts from "highcharts";
 import Exporting from "highcharts/modules/exporting";
@@ -833,8 +833,6 @@ class FpkmDistribution extends Component {
       reSet,
       loading,
       activeKey,
-      sampleList,
-      selectValue,
       isFold
     } = this.state;
     return (

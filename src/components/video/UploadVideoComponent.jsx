@@ -381,19 +381,17 @@ export default class UploadVideo extends Component {
   // 产品列表
   productList = () => {
     const { state } = this.props.location;
-    handleFetchGet(api.product_list)
-      .then(res => {
-        if (res.data.code === 2000) {
-          this.setState({
-            productValue:
-              state && state.type !== "new"
-                ? state.to_project
-                : res.data.product_list[0],
-            productArr: res.data.product_list
-          });
-        }
-      })
-      .catch(err => {});
+    handleFetchGet(api.product_list).then(res => {
+      if (res.data.code === 2000) {
+        this.setState({
+          productValue:
+            state && state.type !== "new"
+              ? state.to_project
+              : res.data.product_list[0],
+          productArr: res.data.product_list
+        });
+      }
+    });
   };
 
   // 专题目录
@@ -401,54 +399,52 @@ export default class UploadVideo extends Component {
     const { state } = this.props.location;
     handleFetchPostJson(api.subiect_content, {
       ...params
-    })
-      .then(res => {
-        if (res.data.code === 2000) {
-          if (type === "subject") {
-            this.setState({
-              subject: state
+    }).then(res => {
+      if (res.data.code === 2000) {
+        if (type === "subject") {
+          this.setState({
+            subject: state
+              ? state.special_class
                 ? state.special_class
-                  ? state.special_class
-                  : res.data.content_list[0]
-                : res.data.content_list[0],
-              subjectArr: res.data.content_list
-            });
-            if (res.data.content_list.length) {
+                : res.data.content_list[0]
+              : res.data.content_list[0],
+            subjectArr: res.data.content_list
+          });
+          if (res.data.content_list.length) {
+            this.subiectContent(
+              {
+                parent: state ? state.special_class : res.data.content_list[0]
+              },
+              "title"
+            );
+            if (state) {
               this.subiectContent(
                 {
-                  parent: state ? state.special_class : res.data.content_list[0]
+                  parent: state.first_class,
+                  sname: state.special_class
                 },
-                "title"
+                "subTitle"
               );
-              if (state) {
-                this.subiectContent(
-                  {
-                    parent: state.first_class,
-                    sname: state.special_class
-                  },
-                  "subTitle"
-                );
-              }
             }
-          } else if (type === "title") {
-            let titleObj = {};
-            if (state && state.first_class && !select) {
-              titleObj = {
-                title: state.first_class
-              };
-            }
-            this.setState({
-              ...titleObj,
-              titleArr: res.data.content_list
-            });
-          } else if (type === "subTitle") {
-            this.setState({
-              subTitleArr: res.data.content_list
-            });
           }
+        } else if (type === "title") {
+          let titleObj = {};
+          if (state && state.first_class && !select) {
+            titleObj = {
+              title: state.first_class
+            };
+          }
+          this.setState({
+            ...titleObj,
+            titleArr: res.data.content_list
+          });
+        } else if (type === "subTitle") {
+          this.setState({
+            subTitleArr: res.data.content_list
+          });
         }
-      })
-      .catch(err => {});
+      }
+    });
   };
 
   // 标签列表
@@ -599,7 +595,7 @@ export default class UploadVideo extends Component {
       };
     }
     let tag_list = [];
-    arr.forEach((item, index) => {
+    arr.forEach(item => {
       tag_list.push(item.value);
     });
     if (state && state.type !== "new") {
@@ -636,7 +632,7 @@ export default class UploadVideo extends Component {
             start: true
           });
         })
-        .catch(err => {
+        .catch(() => {
           this.setState({
             start: true
           });

@@ -44,14 +44,12 @@ class UploadCover extends Component {
   avatar = img => {
     const formData = new FormData();
     formData.append("user_avatar", img);
-    handleFetchPostJson(fetchApi.avatar, formData)
-      .then(res => {
-        this.result({
-          code: res.data.code,
-          surface: res.data.avatar
-        });
-      })
-      .catch(() => {});
+    handleFetchPostJson(fetchApi.avatar, formData).then(res => {
+      this.result({
+        code: res.data.code,
+        surface: res.data.avatar
+      });
+    });
   };
 
   // 视频、专题封面
@@ -120,7 +118,7 @@ class UploadCover extends Component {
                   dragCrop={true}
                   responsive={true}
                   center={true}
-                  aspectRatio={type === "avatar" ? 1 / 1 : 19 / 10} // 这个是设置比例的参数 我这里设置的1:1
+                  aspectRatio={type === "avatar" ? 1 / 1 : 19 / 10}
                   guides={false}
                   preview=".uccmc-right-preview"
                   background={false}

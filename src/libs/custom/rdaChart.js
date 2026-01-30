@@ -922,7 +922,7 @@ const rdaChart = (options = {}) => {
             `1px solid ${d3.select(this.parentElement).attr("fill")}`
           );
       })
-      .on("mouseout", function (d, i, elList) {
+      .on("mouseout", function () {
         let index = d3.select(this.parentElement).attr("index");
         let group = data.groups[index].group;
         let type = groupSymbolSet[group];
@@ -942,13 +942,13 @@ const rdaChart = (options = {}) => {
       .data(data.groups)
       .enter()
       .append("g")
-      .attr("index", (d, i) => i)
-      .attr("visibility", (d, i) =>
+      .attr("index", (_, i) => i)
+      .attr("visibility", d =>
         groupcheckedSet.indexOf(d.group) !== -1 ? "visible" : "hidden"
       )
       .attr(
         "class",
-        (d, i) => `svg-groups-label-group svg-groups-label-group${i}`
+        (_, i) => `svg-groups-label-group svg-groups-label-group${i}`
       )
       .selectAll("text")
       .data(d => d.data.scatter)
@@ -968,15 +968,15 @@ const rdaChart = (options = {}) => {
         let offsetY = d.dragY === undefined ? dot_size : 0;
         return yScale(y) - offsetY;
       })
-      .attr("visibility", function (d, i) {
+      .attr("visibility", function (_, i) {
         let index = d3.select(this.parentElement).attr("index");
         let group = data.groups[index].group;
         return i + 1 > groupCountSet[group] ? "hidden" : "visible";
       })
-      .on("mouseover", function (d, i) {
+      .on("mouseover", function () {
         d3.select(this).attr("cursor", "move");
       })
-      .on("mouseout", function (d, i) {
+      .on("mouseout", function () {
         d3.select(this).attr("cursor", "default");
       })
       .call(dragChange(data.groups, xReverseScale, yReverseScale, "scatter"));
@@ -1002,8 +1002,6 @@ const rdaChart = (options = {}) => {
     .attr("orient", "auto")
     .append("polyline")
     .attr("points", "0,0 4,2 0,4")
-    // .attr('stroke-wdith', 1.5)
-    // .attr('stroke-opacity', 0.8)
     .attr("stroke", species_text_color);
 
   // 连线
@@ -1047,10 +1045,10 @@ const rdaChart = (options = {}) => {
     .attr("dominant-baseline", d =>
       d.y >= 0 ? "ideographic" : "text-before-edge"
     )
-    .on("mouseover", function (d, i) {
+    .on("mouseover", function () {
       d3.select(this).attr("cursor", "move");
     })
-    .on("mouseout", function (d, i) {
+    .on("mouseout", function () {
       d3.select(this).attr("cursor", "default");
     })
     .call(dragChange(data.species, xReverseScale, yReverseScale, "species"));
@@ -1078,8 +1076,6 @@ const rdaChart = (options = {}) => {
     .attr("orient", "auto")
     .append("polyline")
     .attr("points", "0,0 4,2 0,4")
-    // .attr('stroke-width', 2)
-    // .attr('stroke-opacity', 0.8)
     .attr("stroke", factor_text_color);
 
   // 连线
@@ -1123,10 +1119,10 @@ const rdaChart = (options = {}) => {
     .attr("dominant-baseline", d =>
       d.y >= 0 ? "ideographic" : "text-before-edge"
     )
-    .on("mouseover", function (d, i) {
+    .on("mouseover", function () {
       d3.select(this).attr("cursor", "move");
     })
-    .on("mouseout", function (d, i) {
+    .on("mouseout", function () {
       d3.select(this).attr("cursor", "default");
     })
     .call(dragChange(data.factors, xReverseScale, yReverseScale, "factors"));

@@ -39,26 +39,26 @@ function spiralHeatmap(chartRadius, margin) {
         .text(function (d) {
           return data[d][arcLabel];
         })
-        .attr("x", function (d, i) {
+        .attr("x", function (_, i) {
           let labelAngle = i * arcAngle + arcAngle / 2;
           return x(labelAngle, labelRadius);
         })
-        .attr("y", function (d, i) {
+        .attr("y", function (_, i) {
           let labelAngle = i * arcAngle + arcAngle / 2;
           return y(labelAngle, labelRadius);
         })
-        .style("text-anchor", function (d, i) {
+        .style("text-anchor", function (_, i) {
           return i < arcLabelsArray.length / 2 ? "start" : "end";
         });
 
       arcLabelsG
         .append("line")
-        .attr("x2", function (d, i) {
+        .attr("x2", function (_, i) {
           let lineAngle = i * arcAngle;
           let lineRadius = chartRadius + 10;
           return x(lineAngle, lineRadius);
         })
-        .attr("y2", function (d, i) {
+        .attr("y2", function (_, i) {
           let lineAngle = i * arcAngle;
           let lineRadius = chartRadius + 10;
           return y(lineAngle, lineRadius);

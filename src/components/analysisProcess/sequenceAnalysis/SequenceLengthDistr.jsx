@@ -178,7 +178,7 @@ class SequentialDenoising extends Component {
       ...requestParams,
       project_id: this.project_id
     });
-    this.seqLengthPubSub = PubSub.subscribe("delRecordTask", (type, data) => {
+    this.seqLengthPubSub = PubSub.subscribe("delRecordTask", (_, data) => {
       requestParams = {};
       let recordParams = "origin";
       let { state } = this.props.location;
@@ -716,9 +716,9 @@ class SequentialDenoising extends Component {
       treat: treat,
       arr: resultArr
     };
-    arr = arr.filter((item, index) => item.status === true);
-    arr.forEach((item, index) => {
-      item.list.forEach((val, i) => {
+    arr = arr.filter(item => item.status === true);
+    arr.forEach(item => {
+      item.list.forEach(val => {
         if (val.status) {
           smap.push(val.value);
         }
@@ -784,7 +784,7 @@ class SequentialDenoising extends Component {
           runBool: false
         });
       })
-      .catch(err => {
+      .catch(() => {
         this.setState({
           runBool: false
         });
@@ -837,7 +837,6 @@ class SequentialDenoising extends Component {
               originalData: originalResponse.data,
               columns_backend: originalResponse.columns,
               plainOptions: originalResponse.plainOptions,
-              // downloadOptions: res.data.table.down_table,
               dataSource: originalResponse.data,
               plotData: res.data.table.plot_data.plot,
               loading: false,
@@ -859,7 +858,7 @@ class SequentialDenoising extends Component {
           message.error(res.data.message);
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("获取数据失败!");
       });
   };

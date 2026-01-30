@@ -217,10 +217,7 @@ class VideoInputUpload extends Component {
         });
       },
       // 文件上传进度，单位：字节, 可以在这个函数中拿到上传进度并显示在页面上
-      onUploadProgress: (uploadInfo, totalSize, progress) => {
-        // let progressPercent = Math.ceil(progress * 100);
-        // self.authProgress = progressPercent
-      },
+      onUploadProgress: (uploadInfo, totalSize, progress) => {},
       // 上传凭证超时
       onUploadTokenExpired: () => {
         message.error("上传凭证超时！");
@@ -410,7 +407,7 @@ class VideoCharge extends Component {
               className="vcca-radio-group"
               style={{ ...radioStyle }}
             >
-              {radioArr.map((item, index) => (
+              {radioArr.map(item => (
                 <Radio
                   disabled={typeof item === "object" ? item.disabled : false}
                   value={typeof item === "object" ? item.value : item}
@@ -464,7 +461,7 @@ class VideoRadioGroup extends Component {
             {...other}
             style={{ ...radioStyle }}
           >
-            {radioArr.map((item, index) => (
+            {radioArr.map(item => (
               <Radio
                 value={typeof item === "object" ? item.value : item}
                 key={typeof item === "object" ? item.value : item}
@@ -817,7 +814,7 @@ class AddCatalog extends Component {
       } else {
         item.children.forEach((val, i) => {
           if (val.subModify) {
-            let fIndex = arrAll.findIndex((val, i) => val === val.subValue);
+            let fIndex = arrAll.findIndex(val => val === val.subValue);
             if (
               !(
                 catalogArr[index].children[i].subValue.length <= 16 &&
@@ -1219,7 +1216,7 @@ class SelectAdd extends Component {
           onChange={productChange}
           className="sa-component-select"
         >
-          {arr.map((item, index) => (
+          {arr.map(item => (
             <Option value={item} key={item}>
               {item}
             </Option>

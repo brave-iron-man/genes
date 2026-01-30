@@ -1926,20 +1926,17 @@ class NodeSizeInput extends Component {
       title,
       placement,
       tooltipStatus,
-
       radioArr,
       radioBool,
       radioValue,
       radioChange,
       radioDisabled,
-
       sliderMin,
       sliderMax,
       sliderBool,
       sliderValue,
       sliderChange,
       sliderDisabled,
-
       endMax,
       startMin,
       inputBool,
@@ -1947,7 +1944,6 @@ class NodeSizeInput extends Component {
       inputChange,
       inputDisabled,
       inputBlur,
-
       inputStyle,
       radioStyle,
       sliderStyle,
@@ -1956,7 +1952,6 @@ class NodeSizeInput extends Component {
       inputWrapStyle,
       labelNameStyle,
       radioGroupStyle,
-
       iconType,
       iconLeft,
       iconRight,
@@ -2014,7 +2009,7 @@ class NodeSizeInput extends Component {
               className="nsis-wrap-radio-group"
             >
               {radioArr &&
-                radioArr.map((item, index) => (
+                radioArr.map(item => (
                   <Radio
                     value={typeof item === "object" ? item.value : item}
                     key={typeof item === "object" ? item.value : item}
@@ -2114,7 +2109,6 @@ class WidthHeightComponent extends Component {
       labelNameStyle,
       widthHeightWrap,
       widthHeightStyle,
-
       inputChange
     } = this.props;
     const leftObj = leftBool
@@ -2173,10 +2167,8 @@ class ChartWidthComponent extends Component {
       defaultBool,
       labelNameStyle,
       chartWidthStyle,
-
       formatter,
       inputChange,
-
       ...other
     } = this.props;
     const valueObj = defaultBool
@@ -2340,7 +2332,7 @@ class SelectInputComponent extends Component {
             className="sic-style-wrap-slect"
             style={{ ...selectStyle }}
           >
-            {selectArr.map((item, index) => (
+            {selectArr.map(item => (
               <Select.Option
                 value={typeof item === "object" ? item.value : item}
                 key={typeof item === "object" ? item.value : item}
@@ -2435,7 +2427,7 @@ class DiscreteGradientComponent extends Component {
                   ...discreteColors_second,
                   ...discreteColors_first
                 ]
-              ).map((item, index) => (
+              ).map(item => (
                 <Option
                   key={typeof item === "object" ? item.name : item}
                   value={
@@ -2460,7 +2452,7 @@ class DiscreteGradientComponent extends Component {
               ))}
             </OptGroup>
             <OptGroup key="gradient" label="渐变型">
-              {(gradientArr || gradientColor_first).map((item, index) => (
+              {(gradientArr || gradientColor_first).map(item => (
                 <Option
                   key={typeof item === "object" ? item.name : item}
                   value={
@@ -2881,7 +2873,7 @@ class FontSizeComponent extends Component {
               className="tscs-select-wrap-first"
               onChange={value => selectChange(value, "family")}
             >
-              {(familyArr || fontFamilyArr).map((item, index) => (
+              {(familyArr || fontFamilyArr).map(item => (
                 <Select.Option
                   value={typeof item === "object" ? item.value : item}
                   key={typeof item === "object" ? item.value : item}
@@ -2896,7 +2888,7 @@ class FontSizeComponent extends Component {
               className="tscs-select-wrap-second"
               onChange={value => selectChange(value, "size")}
             >
-              {(sizeArr || fontSizeArr).map((item, index) => (
+              {(sizeArr || fontSizeArr).map(item => (
                 <Select.Option
                   value={typeof item === "object" ? item.value : item}
                   key={typeof item === "object" ? item.value : item}
@@ -3547,7 +3539,7 @@ class BlankComponent extends Component {
 // 用户信息下拉菜单
 const UserMenuComponent = memo(
   props => {
-    const menuChange = (type, route) => {
+    const menuChange = (_, route) => {
       history.push(route);
     };
     const { userInfo = {} } = props;
@@ -3779,13 +3771,10 @@ class CheckboxGroupList extends Component {
     const {
       labelName,
       checkboxGroupTitle,
-
       checkedList,
       checkedOptions,
-
       checkedChange,
       checkedAllChange,
-
       boxStyle,
       labelStyle,
       checkboxWrapStyle,
@@ -3825,45 +3814,42 @@ class CheckboxGroupList extends Component {
 }
 
 export {
-  MultiCheckedIconOtherComponent,
-  MultiCheckedSvgIconComponent,
   gradientColorsCollectionOther,
   disGraColorsCollectionOther,
-  MultiCheckedIconComponent,
-  ChartColorsOtherComponent,
-  DiscreteGradientComponent,
   discreteColorsCollection,
   gradientColorsCollection,
   TitleTooltipFnComponent,
-  ThemeSetRotateComponent,
   disGraColorsCollection,
+  discreteColorsArr,
+  gradientColorsArr,
+  heatMapColorsArr,
+  disGraColorsArr,
+  heatMapColors,
+  UserMenuComponent,
+  MultiCheckedIconOtherComponent,
+  MultiCheckedSvgIconComponent,
+  MultiCheckedIconComponent,
+  ChartColorsOtherComponent,
+  DiscreteGradientComponent,
+  ThemeSetRotateComponent,
   DecimalDigitsComponent,
-  DownloadMenuComponent,
   InviteBorderComponent,
   ChartColorsComponent,
-  CloudUpdateComponent,
   CustomColorComponent,
   WidthHeightComponent,
   SelectInputComponent,
   VerticalMultiChecked,
-  CloudTitleComponent,
   ChartWidthComponent,
   ChartTypeComponent,
   LineStyleComponent,
   ThemeSetComponent,
-  discreteColorsArr,
-  gradientColorsArr,
-  TooltipComponent,
-  heatMapColorsArr,
   ZoomOutComponent,
   SelectComponent,
   SliderComponent,
-  disGraColorsArr,
   SwitchComponnet,
   SingleCheckbox,
   NodeSizeInput,
   RelationModal,
-  heatMapColors,
   TableModal,
   SelectNode,
   FontSizeComponent,
@@ -3876,8 +3862,11 @@ export {
   TagModalComponent,
   InputAddComponent,
   BlankComponent,
-  UserMenuComponent,
-  HomeBannerCarousel,
   HomeConsult,
-  CheckboxGroupList
+  CheckboxGroupList,
+  DownloadMenuComponent,
+  CloudUpdateComponent,
+  CloudTitleComponent,
+  TooltipComponent,
+  HomeBannerCarousel
 };

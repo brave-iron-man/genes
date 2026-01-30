@@ -1,6 +1,5 @@
 import React from "react";
 import { history } from "../../App";
-
 const yao_img = require("../../image/invitation_gift.gif");
 const InviteRewardComponent = props => {
   const inviteClick = () => {

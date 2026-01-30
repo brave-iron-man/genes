@@ -77,8 +77,6 @@ export default class AnalysisRecordComponentNot extends Component {
     copyBool: false
   };
 
-  componentDidMount() {}
-
   componentWillUnmount() {
     clearTimeout(this.timer);
   }

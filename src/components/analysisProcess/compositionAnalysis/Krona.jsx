@@ -54,7 +54,7 @@ class Krona extends Component {
       ...requestParams,
       project_id: this.state.project_id
     });
-    this.kronaPubSub = PubSub.subscribe("delRecordTask", (type, data) => {
+    this.kronaPubSub = PubSub.subscribe("delRecordTask", (_, data) => {
       requestParams = {};
       let recordParams = "origin";
       let { state } = this.props.location;

@@ -16,7 +16,7 @@ class ColorModalComponent extends Component {
       color_name: "",
       pick_color: "#000000",
       reLoad: false,
-      checkAll: false,
+      checkAll: false
     };
     this.timeOut = null;
   }
@@ -41,13 +41,13 @@ class ColorModalComponent extends Component {
           obj["selected"] = index == 0 ? true : false;
           column_color.push(obj);
         });
-        category_color1.forEach((item) => {
+        category_color1.forEach(item => {
           if (item.selected) {
             selected_color = item.color;
           }
         });
         if (state.checkAll) {
-          category_color1.forEach((item) => {
+          category_color1.forEach(item => {
             item.color = category_color1[0].color;
           });
         }
@@ -58,7 +58,7 @@ class ColorModalComponent extends Component {
           obj["selected"] = index == 0 ? true : false;
           column_color.push(obj);
         });
-        props.category_color.forEach((item) => {
+        props.category_color.forEach(item => {
           if (item.selected) {
             selected_color = item.color;
           }
@@ -70,11 +70,11 @@ class ColorModalComponent extends Component {
         category_color: state.reLoad ? category_color1 : props.category_color,
         color_name: state.reLoad ? state.color_name : props.color_name,
         pick_color: selected_color,
-        checkAll: props.old_obj.checkAll,
+        checkAll: props.old_obj.checkAll
       };
     } else {
       return {
-        modalVisible: props.modalVisible,
+        modalVisible: props.modalVisible
       };
     }
   }
@@ -92,14 +92,14 @@ class ColorModalComponent extends Component {
 
     let category_color1 = [],
       column_color1 = [];
-    category_color.forEach((item) => {
+    category_color.forEach(item => {
       let obj = {};
       obj.name = item.name;
       obj.color = item.color;
       obj.selected = item.selected;
       category_color1.push(obj);
     });
-    column_color.forEach((item) => {
+    column_color.forEach(item => {
       let obj = {};
       obj.color = item.color;
       obj.selcted = item.selected;
@@ -107,7 +107,7 @@ class ColorModalComponent extends Component {
     });
 
     const color_arr = [];
-    category_color1.forEach((item) => {
+    category_color1.forEach(item => {
       color_arr.push(item.color);
     });
     color_arr.reverse();
@@ -117,7 +117,7 @@ class ColorModalComponent extends Component {
         pick_color = item.color;
       }
     });
-    column_color1.forEach((item) => {
+    column_color1.forEach(item => {
       if (pick_color == item.color) {
         item.selected = true;
       } else {
@@ -127,7 +127,7 @@ class ColorModalComponent extends Component {
     this.setState({
       category_color: category_color1,
       pick_color: pick_color,
-      column_color: column_color1,
+      column_color: column_color1
     });
   };
 
@@ -142,14 +142,14 @@ class ColorModalComponent extends Component {
         const { category_color, column_color, checkAll } = this.state;
         let category_color1 = [],
           column_color1 = [];
-        category_color.forEach((item) => {
+        category_color.forEach(item => {
           let obj = {};
           obj.name = item.name;
           obj.color = item.color;
           obj.selected = item.selected;
           category_color1.push(obj);
         });
-        column_color.forEach((item) => {
+        column_color.forEach(item => {
           let obj = {};
           obj.color = item.color;
           obj.selcted = item.selected;
@@ -158,58 +158,58 @@ class ColorModalComponent extends Component {
 
         let pick_color = "#" + args[1];
         if (checkAll) {
-          category_color1.forEach((item) => {
+          category_color1.forEach(item => {
             item.color = pick_color;
           });
         } else {
-          category_color1.forEach((item) => {
+          category_color1.forEach(item => {
             if (item.selected) {
               item.color = pick_color;
             }
           });
         }
 
-        column_color1.forEach((item) => {
+        column_color1.forEach(item => {
           item.selected = item.color == pick_color ? true : false;
         });
 
         this.setState({
           pick_color: pick_color,
           category_color: category_color1,
-          column_color: column_color1,
+          column_color: column_color1
         });
         $(".modal-color").colpickHide();
-      },
+      }
     });
   };
 
-  formValueChange = (value) => {
+  formValueChange = value => {
     this.setState(
       {
         color_name: value,
-        reLoad: true,
+        reLoad: true
       },
       () => {
         this.setState({
-          reLoad: false,
+          reLoad: false
         });
       }
     );
   };
 
-  checkboxChange = (e) => {
+  checkboxChange = e => {
     let { category_color, color_name, pick_color, column_color } = this.state;
     const value = e.target.checked;
     let category_color1 = [],
       column_color1 = [];
-    category_color.forEach((item) => {
+    category_color.forEach(item => {
       let obj = {};
       obj.name = item.name;
       obj.color = item.color;
       obj.selected = item.selected;
       category_color1.push(obj);
     });
-    column_color.forEach((item) => {
+    column_color.forEach(item => {
       let obj = {};
       obj.color = item.color;
       obj.selcted = item.selected;
@@ -218,13 +218,13 @@ class ColorModalComponent extends Component {
 
     if (value) {
       let selcted_color = "";
-      category_color1.forEach((item) => {
+      category_color1.forEach(item => {
         item.color = pick_color;
         if (item.selected) {
           selcted_color = item.color;
         }
       });
-      column_color1.forEach((item) => {
+      column_color1.forEach(item => {
         if (item.color == selcted_color) {
           item.selected = true;
           pick_color = item.color;
@@ -237,12 +237,12 @@ class ColorModalComponent extends Component {
         item.color = this.props.valueArr[color_name][index];
       });
       let selcted_color = "";
-      category_color1.forEach((item) => {
+      category_color1.forEach(item => {
         if (item.selected) {
           selcted_color = item.color;
         }
       });
-      column_color1.forEach((item) => {
+      column_color1.forEach(item => {
         if (item.color == selcted_color) {
           item.selected = true;
           pick_color = item.color;
@@ -256,7 +256,7 @@ class ColorModalComponent extends Component {
       category_color: category_color1,
       column_color: column_color1,
       checkAll: e.target.checked,
-      pick_color: pick_color,
+      pick_color: pick_color
     });
   };
 
@@ -268,7 +268,7 @@ class ColorModalComponent extends Component {
         pick_color: old_obj.pick_color,
         column_color: old_obj.column_color,
         color_name: old_obj.color_name,
-        checkAll: old_obj.checkAll,
+        checkAll: old_obj.checkAll
       });
     }
     this.props.handleCancel(false);
@@ -282,7 +282,7 @@ class ColorModalComponent extends Component {
       category_color: category_color,
       column_color: column_color,
       pick_color: pick_color,
-      color_name: color_name,
+      color_name: color_name
     };
     this.props.handleOk(old_obj);
   };
@@ -292,52 +292,52 @@ class ColorModalComponent extends Component {
     let category_color1 = [],
       column_color1 = [];
 
-    category_color.forEach((item) => {
+    category_color.forEach(item => {
       let obj = {};
       obj.name = item.name;
       obj.color = item.color;
       obj.selected = item.selected;
       category_color1.push(obj);
     });
-    category_color1.forEach((item) => {
+    category_color1.forEach(item => {
       item.selected = item.name == name ? true : false;
       if (item.name == name) {
         pick_color = item.color;
       }
     });
 
-    column_color.forEach((item) => {
+    column_color.forEach(item => {
       let obj = {};
       obj.color = item.color;
       obj.selcted = item.selected;
       column_color1.push(obj);
     });
-    column_color1.forEach((item) => {
+    column_color1.forEach(item => {
       item.selected = item.color == color ? true : false;
     });
 
     this.setState({
       category_color: category_color1,
       column_color: column_color1,
-      pick_color: pick_color,
+      pick_color: pick_color
     });
   };
 
-  selectDetailColor = (color) => {
+  selectDetailColor = color => {
     let { category_color, column_color, pick_color } = this.state;
     let column_color1 = [],
       category_color1 = [];
-    column_color.forEach((item) => {
+    column_color.forEach(item => {
       let obj = {};
       obj.color = item.color;
       obj.selected = item.selected;
       column_color1.push(obj);
     });
-    column_color1.forEach((item) => {
+    column_color1.forEach(item => {
       item.selected = item.color == color ? true : false;
     });
 
-    category_color.forEach((item) => {
+    category_color.forEach(item => {
       let obj = {};
       obj.name = item.name;
       obj.color = item.color;
@@ -346,14 +346,14 @@ class ColorModalComponent extends Component {
     });
 
     if (!this.state.checkAll) {
-      category_color1.forEach((item) => {
+      category_color1.forEach(item => {
         if (item.selected) {
           item.color = color;
           pick_color = color;
         }
       });
     } else {
-      category_color1.forEach((item) => {
+      category_color1.forEach(item => {
         item.color = color;
         pick_color = color;
       });
@@ -362,7 +362,7 @@ class ColorModalComponent extends Component {
     this.setState({
       category_color: category_color1,
       column_color: column_color1,
-      pick_color: pick_color,
+      pick_color: pick_color
     });
   };
 
@@ -373,7 +373,7 @@ class ColorModalComponent extends Component {
       color_name,
       category_color,
       pick_color,
-      checkAll,
+      checkAll
     } = this.state;
     return (
       <Modal
@@ -390,14 +390,14 @@ class ColorModalComponent extends Component {
           <div className="left-container">
             <div className="title">数值类别</div>
             <div className="color-list">
-              {category_color.map((item) => {
+              {category_color.map(item => {
                 return (
                   <div
                     className="list-detail"
                     key={item.name}
                     style={{
                       cursor: "pointer",
-                      background: item.selected ? "#E7E7E7" : "#ffffff",
+                      background: item.selected ? "#E7E7E7" : "#ffffff"
                     }}
                     onClick={() => this.selectColor(item.name, item.color)}
                   >
@@ -416,10 +416,7 @@ class ColorModalComponent extends Component {
               })}
             </div>
 
-            <div
-              className="mec-footer-block"
-              onClick={this.colorReverse}
-            >
+            <div className="mec-footer-block" onClick={this.colorReverse}>
               <IconFont icon="icon-paixu" />
               <span className="mecf-block-txt">颜色反转</span>
             </div>
@@ -434,14 +431,11 @@ class ColorModalComponent extends Component {
                 <Select
                   value={color_name}
                   className="chart-color-select new-right-element"
-                  onChange={(value) => this.formValueChange(value)}
+                  onChange={value => this.formValueChange(value)}
                 >
                   {this.props.coloArr.map((item, index) => {
                     return (
-                      <Option
-                        key={index}
-                        value={item.value}
-                      >
+                      <Option key={index} value={item.value}>
                         <div className="select-icon-column">
                           <IconFontSymbol icon={item.icon} />
                           <span> {item.name}</span>
@@ -490,10 +484,7 @@ class ColorModalComponent extends Component {
             </div>
 
             <div className="select-all">
-              <Checkbox
-                checked={checkAll}
-                onChange={this.checkboxChange}
-              >
+              <Checkbox checked={checkAll} onChange={this.checkboxChange}>
                 应用所有
               </Checkbox>
             </div>

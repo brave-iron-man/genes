@@ -64,8 +64,6 @@ const markersArr = [
   }
 ];
 
-// ======================== 云图汇start ==========================
-
 // ChrCircos图图表类型列表
 const chrCircosChartType = [
   {
@@ -142,10 +140,6 @@ const chrMarginDisplay = {
   chr_margin: ["none", "flex"]
 };
 
-// ======================== 云图汇end ==========================
-
-// ======================== style start ========================
-
 const marginRight5 = {
   marginRight: 5
 };
@@ -165,13 +159,9 @@ const grid = {
 const placeItemsCenter = {
   placeItems: "center"
 };
-// ======================== style end ==========================
-
-// ======================== img start ==========================
 
 // 用户等级图片
 const userLevelImg = require("@img/grade.png");
-// ======================== img end   ==========================
 
 // 头部导航栏路由
 const headerRouteList = [
@@ -247,9 +237,9 @@ export {
   loginRegisterList,
   marginRight5,
   fontSize22,
-  userLevelImg,
   personCenterList,
   widthPercent60,
   grid,
-  placeItemsCenter
+  placeItemsCenter,
+  userLevelImg
 };

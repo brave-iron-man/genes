@@ -767,7 +767,6 @@ class GoEnrichment extends Component {
           ? Pvalue[index]
           : adjustPvalue[index]
       );
-      // obj.number = (number[index] * point_size) / number_tip[2];
       obj.number = Number(
         ((number[index] * point_size) / number_tip[2]).toFixed(0)
       );
@@ -825,8 +824,6 @@ class GoEnrichment extends Component {
 
     let numberText = [];
     let numberTextArr = [];
-
-    // number.sort((a, b) => a - b);
 
     let uniqueNumber = [...new Set(number)];
 
@@ -954,11 +951,6 @@ class GoEnrichment extends Component {
         return d.y + yScale.bandwidth() / 2;
       })
       .attr("r", d => {
-        // return (
-        //   ((d.number - chartSetSecond.minRadius) / (maxValue - minValue)) *
-        //     (chartSetSecond.maxRadius - chartSetSecond.minRadius) +
-        //   chartSetSecond.minRadius
-        // );
         if (maxValue - minValue == 0) {
           return (
             ((d.number - chartSetSecond.minRadius) / minValue) *
@@ -1123,7 +1115,7 @@ class GoEnrichment extends Component {
             );
           }
         })
-        .attr("r", (d, i) => {
+        .attr("r", d => {
           return d.number;
         })
         .attr("fill", "#000000");
@@ -1194,7 +1186,7 @@ class GoEnrichment extends Component {
       .data(numberTextArr)
       .enter()
       .append("text")
-      .text((d, i) => {
+      .text((_, i) => {
         if (maxValue - minValue == 0) {
           if (i == 0) {
             return Number(numberTextArr[0]) - Number(0.5);
@@ -1213,9 +1205,7 @@ class GoEnrichment extends Component {
           }
         }
       })
-      .attr("x", d => {
-        return 0;
-      })
+      .attr("x", 0)
       .attr("y", (d, i) => {
         if (i == 0) {
           return 0;
@@ -1347,7 +1337,7 @@ class GoEnrichment extends Component {
         return d;
       })
       .attr("x", 20)
-      .attr("y", (d, index) => {
+      .attr("y", (_, index) => {
         return 25 * index + 22;
       });
 
@@ -1670,7 +1660,7 @@ class GoEnrichment extends Component {
     }
   };
 
-  chartTypeChange = (e, value) => {
+  chartTypeChange = (_, value) => {
     this.setState(
       {
         selectValue: value

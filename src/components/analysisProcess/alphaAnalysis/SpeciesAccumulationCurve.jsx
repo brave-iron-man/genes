@@ -380,7 +380,7 @@ class SpeciesAccumulationCurve extends Component {
           type: "arearange",
           lineWidth: 0,
           visible: chartSet.arearangeVisible,
-          linkedTo: ":previous", // 与上一个数据列进行关联，或者直接赋值 0
+          linkedTo: ":previous",
           fillColor: chartSet.arearangeRgba,
           zIndex: 0,
           marker: {

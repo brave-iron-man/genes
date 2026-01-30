@@ -76,7 +76,7 @@ class MetagenomeSeq extends Component {
         store.getState().paramData.param_data &&
         store.getState().paramData.param_data.project_id,
       chartSet: {
-        color_name: "first_color", //NPG
+        color_name: "first_color",
         bottom_lab: "phylum",
         bottom_n: "5",
         bottom_by_abund: false,

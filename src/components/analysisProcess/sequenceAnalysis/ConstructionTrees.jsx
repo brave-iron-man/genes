@@ -52,7 +52,7 @@ class ConstructionTrees extends Component {
       .then(res => {
         if (res && res.data.code === 2000) {
           let dataSource = [];
-          res.data.table.forEach((item, index) => {
+          res.data.table.forEach(item => {
             dataSource.push({
               key: item.name,
               name: treeObj[item.name],

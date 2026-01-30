@@ -202,7 +202,7 @@ export default class MyCollection extends Component {
     });
   };
   // 单个删除
-  singleDel = (id, index, time) => {
+  singleDel = (id, _, time) => {
     if (time) {
       this.delHis([id]);
     } else {
@@ -251,7 +251,7 @@ export default class MyCollection extends Component {
           });
         }
       })
-      .catch(err => {
+      .catch(() => {
         this.setState({
           empty: true
         });
@@ -296,7 +296,7 @@ export default class MyCollection extends Component {
           });
         }
       })
-      .catch(err => {
+      .catch(() => {
         this.setState({
           empty: true
         });
@@ -307,15 +307,13 @@ export default class MyCollection extends Component {
   delCol = arr => {
     handleFetchPostJson(api.del_col, {
       id_list: arr
-    })
-      .then(res => {
-        if (res.data.code === 2000) {
-          this.colList();
-        } else {
-          message.error(res.data.message);
-        }
-      })
-      .catch(err => {});
+    }).then(res => {
+      if (res.data.code === 2000) {
+        this.colList();
+      } else {
+        message.error(res.data.message);
+      }
+    });
   };
 
   render() {
@@ -425,7 +423,7 @@ export default class MyCollection extends Component {
                   singleDel={this.singleDel}
                 />
               ) : (
-                historyArr.map((item, index) => (
+                historyArr.map(item => (
                   <Fragment key={item.time}>
                     <div className="mccc-history-title">
                       <IconFont

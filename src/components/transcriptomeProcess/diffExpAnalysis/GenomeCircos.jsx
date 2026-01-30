@@ -141,7 +141,7 @@ class GenomeCircos extends Component {
     }).then(({ data }) => {
       if (data.code === 2000) {
         let record_list = [];
-        data.record_list.forEach((item, index) => {
+        data.record_list.forEach(item => {
           record_list.push({
             ...item,
             name: item.record,

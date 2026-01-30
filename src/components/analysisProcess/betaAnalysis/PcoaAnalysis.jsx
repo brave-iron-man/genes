@@ -2577,7 +2577,6 @@ class PcoaAnalysis extends Component {
       isTree,
       xls_url,
       delGroup,
-
       modalVisible,
       category_color,
       old_obj,

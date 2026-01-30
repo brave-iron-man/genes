@@ -159,6 +159,7 @@ const SortableItem = SortableElement(
     );
   }
 );
+
 const SortableList = SortableContainer(
   ({
     defaultInput,
@@ -241,6 +242,7 @@ const SortableGroupDetailList = SortableContainer(
     </ul>
   )
 );
+
 export default class NewGroup extends PureComponent {
   state = {
     planName: "",
@@ -257,7 +259,6 @@ export default class NewGroup extends PureComponent {
     recordArr: ["origin", ...this.props.plan],
     recordValue: "origin",
     createBool: false,
-
     searchValue: "",
     searchArr: [],
     searchBool: false,
@@ -274,7 +275,7 @@ export default class NewGroup extends PureComponent {
       for (let i = 0; i < arr.length; i++) {
         if (!icon && !popover && !arr[i].contains(e.target)) {
           let group = [...JSON.parse(JSON.stringify(this.state.groupArr))];
-          group.forEach((item, index) => {
+          group.forEach((_, index) => {
             group[index].popover = false;
           });
           this.setState({

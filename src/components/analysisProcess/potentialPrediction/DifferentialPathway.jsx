@@ -2,7 +2,6 @@ import React, { Component } from "react";
 import * as d3 from "d3";
 import PubSub from "pubsub-js";
 import { Tabs, Icon, Collapse, message, Select } from "antd";
-import "../../../style/InteStripBarplot";
 import HeaderComponent from "../../common/analysisCommon/HeaderComponent";
 import ColorModalComponent from "../../common/plotCommon/ColorModalComponent";
 import CollapseComponent from "../../common/analysisCommon/CollapseComponent";
@@ -30,6 +29,7 @@ import {
   IconFoldComponent,
   RadioComponent
 } from "../../common/analysisCommon/FormComponent";
+import { history } from "../../../App";
 import TableTitleComponent from "../../common/analysisCommon/TableTitleComponent";
 import TableComponent from "../../common/analysisCommon/TableComponent";
 import { differentialPathway_data } from "../../../utils/collapseData";
@@ -41,7 +41,7 @@ import {
   storageRequest
 } from "../../common/analysisCommon/StorageReport";
 import $ from "jquery";
-import { history } from "../../../App";
+import "../../../style/InteStripBarplot";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;
@@ -180,7 +180,7 @@ class DifferentialPathway extends Component {
       project_id: this.state.project_id
     });
     this.getPathwayList();
-    this.path2taxaPubSub = PubSub.subscribe("delRecordTask", (type, data) => {
+    this.path2taxaPubSub = PubSub.subscribe("delRecordTask", (_, data) => {
       requestParams = {};
       let recordParams = "origin";
       let { state } = this.props.location;
@@ -307,7 +307,7 @@ class DifferentialPathway extends Component {
         ) {
           let color_group = valueArr[chartSet.group_color_name];
           let backup_color_group = [...valueArr[chartSet.group_color_name]];
-          groupDetail2.arr.forEach((item, index) => {
+          groupDetail2.arr.forEach((_, index) => {
             if (index >= 2) {
               color_group = color_group.concat(backup_color_group);
             }
@@ -826,7 +826,7 @@ class DifferentialPathway extends Component {
     const newDrawDataArr = [];
     newDataArr.forEach((item, index) => {
       newDrawDataArr[index] = [];
-      item.forEach((data, i) => {
+      item.forEach((_, i) => {
         let sumArr = item.slice(0, i + 1);
         let sum = sumArr.reduce((prev, cur) => {
           return prev + cur;

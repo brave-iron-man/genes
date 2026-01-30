@@ -81,13 +81,11 @@ const HeaderNavBar = memo(props => {
     return "";
   };
 
-  // TODO 信息通知因目前状态管理不合理暂时去掉 后期重构时再添加上
   // 获取用户信息接口
   const getUserInfo = () => {
     handleFetchGet(api.userindex).then(({ data }) => {
       if (data.code === 2000) {
         setUserInfo(data);
-        // HACK 这块逻辑后期重构时需要重写
         setLocalStorage("user_info", data);
         setLocalStorage("role", data.role);
         setLocalStorage("admin", data.is_admin);

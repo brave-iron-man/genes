@@ -1,5 +1,5 @@
-import $ from "jquery";
 import React, { Component } from "react";
+import $ from "jquery";
 import { Tabs, Icon, Collapse, message } from "antd";
 import Highcharts from "highcharts";
 import Highcharts3D from "highcharts/highcharts-3d";
@@ -868,7 +868,6 @@ class FpkmDistribution extends Component {
     const params = {
       project_info: {
         project_id: this.project_id,
-        // record_id: "origin",
         record_id: this.state.selectValue + "_origin",
         chapter: long_chapter
       },

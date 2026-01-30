@@ -2945,7 +2945,6 @@ class GroupDiff extends Component {
       xAxisSet,
       yAxisSet,
       activeKey,
-      // differenceArr,
       record_list,
       record,
       compare_name,
@@ -3157,7 +3156,6 @@ class GroupDiff extends Component {
                           }}
                         />
                       </div>
-                      {/* </div> */}
                     </div>
                     <div
                       id="difference-container"

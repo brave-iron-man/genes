@@ -722,6 +722,7 @@ const bsaDataProcessing = (menuList, headerArr, listData) => {
 };
 
 export {
+  longChapter,
   SelectBsaComponent,
   InputBsaComponent,
   ButtonBsa,
@@ -732,6 +733,5 @@ export {
   SliderChartInputComponent,
   getRecordList,
   getAnalysisDetails,
-  longChapter,
   bsaDataProcessing
 };

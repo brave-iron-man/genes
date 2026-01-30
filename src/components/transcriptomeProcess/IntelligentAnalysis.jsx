@@ -555,17 +555,15 @@ export default class IntelligentAnalysis extends Component {
 
   // 一键分析记录页引导
   autoguide = () => {
-    handleFetchGet(api.auto_guide)
-      .then(({ data }) => {
-        if (data.code === 2000) {
-          this.setState({
-            activeKey: "2",
-            paramsCollapse: !data.tag,
-            recordState: !!data.tag
-          });
-        }
-      })
-      .catch(err => {});
+    handleFetchGet(api.auto_guide).then(({ data }) => {
+      if (data.code === 2000) {
+        this.setState({
+          activeKey: "2",
+          paramsCollapse: !data.tag,
+          recordState: !!data.tag
+        });
+      }
+    });
   };
 
   // 提交分析、分析记录切换

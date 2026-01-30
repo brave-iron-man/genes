@@ -21,6 +21,7 @@ import InviteFriendsContainer from "./containers/InviteFriends";
 import Questionnaire from "./components/personalCenter/yunbei/Questionnaire";
 import "./style/base";
 import "./style/appendixPage";
+
 export const history = createBrowserHistory();
 
 message.config({

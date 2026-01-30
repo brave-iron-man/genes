@@ -129,10 +129,7 @@ const BubbleScatter = (options = {}) => {
 
     colors = ["blue", "green", "red", "yellow"],
     checkedArr = [],
-    border_enabled = false,
-    grid_enabled = true,
     isDisperse = false,
-    isPrefix = false,
     maxRadius = 10,
     minRadius = 1,
     topPadding = 0.2,
@@ -182,8 +179,7 @@ const BubbleScatter = (options = {}) => {
     legend_title_font2 = "Arial",
     legend_text_color2 = "#000",
     legend_text_font2 = "Arial",
-    legend_text_size2 = 12,
-    legend_size2 = 7
+    legend_text_size2 = 12
   } = options;
 
   const box = document.querySelector(container);
@@ -633,20 +629,19 @@ const BubbleScatter = (options = {}) => {
     .data(legendList)
     .enter()
     .append("circle")
-    // .attr("cx", 10)
-    .attr("cx", (d, i) => {
+    .attr("cx", (_, i) => {
       let tmpI = Math.floor(i / c);
       return (
         10 + (iconR + labelR + cSpace + labelMaxW + lableSpace + iconR) * tmpI
       );
     })
-    .attr("cy", (d, i) => {
+    .attr("cy", (_, i) => {
       let tmpI = i % c;
 
       return legendTitleSpace + lMaxH / 2 + (lMaxH + lableSpace) * tmpI;
     })
     .attr("r", 4)
-    .attr("fill", (d, i) => colors[i % colors.length]);
+    .attr("fill", (_, i) => colors[i % colors.length]);
 
   // 分组图例标签
   legendEl
@@ -662,7 +657,7 @@ const BubbleScatter = (options = {}) => {
     .attr("font-size", legend_text_size)
     .attr("font-family", legend_text_font)
     .style("font-style", legend_text_style)
-    .attr("x", (d, i) => {
+    .attr("x", (_, i) => {
       let tmpI = Math.floor(i / c);
       return (
         10 +
@@ -671,7 +666,7 @@ const BubbleScatter = (options = {}) => {
         lableSpace
       );
     })
-    .attr("y", (d, i) => {
+    .attr("y", (_, i) => {
       let tmpI = i % c;
       return legendTitleSpace + lMaxH / 2 + (lMaxH + lableSpace) * tmpI;
     });
@@ -707,10 +702,6 @@ const BubbleScatter = (options = {}) => {
     .attr("cx", 35)
     .attr("cy", (d, i) => {
       let r = getScatterR(d, minValue, maxValue, minRadius, maxRadius);
-      // let r =
-      //   ((d.label - maxRadius) / (maxValue - minValue)) *
-      //     (maxRadius - minRadius) +
-      //   minRadius;
       return (
         legendTitleSpace +
         (legendLabelH + r / 2 + legendBottomSpace) * (i % legendStep) +
@@ -718,11 +709,11 @@ const BubbleScatter = (options = {}) => {
         25
       );
     })
-    .attr("r", (d, i) => {
+    .attr("r", d => {
       let r = getScatterR(d, minValue, maxValue, minRadius, maxRadius);
       return r;
     })
-    .attr("fill", (d, i) => colors[i % colors.length])
+    .attr("fill", (_, i) => colors[i % colors.length])
     .attr("fill-opacity", 0)
     .attr("stroke", "black");
 
@@ -750,9 +741,6 @@ const BubbleScatter = (options = {}) => {
       );
     });
 
-  // 获取两例整体宽高
-  let legendSumheight = d3.select(".svg-legend").node().getBoundingClientRect();
-
   // 画点
   let group = svg
     .append("g")
@@ -761,8 +749,8 @@ const BubbleScatter = (options = {}) => {
     .data(data)
     .enter()
     .append("g")
-    .attr("class", (d, i) => `circle-group circle-group${i}`)
-    .attr("fill", (d, i) => colors[i % colors.length])
+    .attr("class", (_, i) => `circle-group circle-group${i}`)
+    .attr("fill", (_, i) => colors[i % colors.length])
     .attr("fill-opacity", 1);
 
   let circleY = main_title ? titleTotalH : 0;
@@ -773,7 +761,7 @@ const BubbleScatter = (options = {}) => {
     .data(d => d.data)
     .enter()
     .append("circle")
-    .attr("r", (d, i) => {
+    .attr("r", d => {
       let dif = d.size - minRadius;
       let numerator = dif > 0 ? dif : 0;
       return (

@@ -168,8 +168,8 @@ class GlobalIntelligentAnalysis extends Component {
 
   // 记录列表
   records = type => {
-    handleFetchGet(api.records + `?project_id=${this.project_id}`)
-      .then(({ data }) => {
+    handleFetchGet(api.records + `?project_id=${this.project_id}`).then(
+      ({ data }) => {
         if (data.code === 2000) {
           if (type) {
             let obj = {};
@@ -197,34 +197,27 @@ class GlobalIntelligentAnalysis extends Component {
             }
           }
         }
-      })
-      .catch(err => {});
+      }
+    );
   };
 
   // 参数信息
   record_info = record => {
-    handleFetchGet(api.record_info + "?record=" + record)
-      .then(({ data }) => {
-        if (data.code === 2000) {
-          this.setState(
-            {
-              jmap: data.record_info.map_detail,
-              treat: data.record_info.map,
-              method: data.record_info.method,
-              FC: data.record_info.FC,
-              sigMethod: data.record_info.sigMethod,
-              sigLevel: data.record_info.sigLevel,
-              compare_detail: data.record_info.compare_detail || [],
-              compare_name: data.record_info.compare_name,
-              chapters: data.record_info.chapters
-            },
-            () => {
-              // this.analysisList(record);
-            }
-          );
-        }
-      })
-      .catch(err => {});
+    handleFetchGet(api.record_info + "?record=" + record).then(({ data }) => {
+      if (data.code === 2000) {
+        this.setState({
+          jmap: data.record_info.map_detail,
+          treat: data.record_info.map,
+          method: data.record_info.method,
+          FC: data.record_info.FC,
+          sigMethod: data.record_info.sigMethod,
+          sigLevel: data.record_info.sigLevel,
+          compare_detail: data.record_info.compare_detail || [],
+          compare_name: data.record_info.compare_name,
+          chapters: data.record_info.chapters
+        });
+      }
+    });
   };
 
   // 任务列表
@@ -683,7 +676,7 @@ class IntelligentGuideMask extends Component {
   recordFn = (index, type) => {
     let { recordArr, scrollObj } = this.state;
     if (type === "button" && index !== recordArr.length - 1) {
-      recordArr.forEach((item, i) => {
+      recordArr.forEach((_, i) => {
         recordArr[i] = false;
       });
       recordArr[index + 1] = true;
@@ -691,7 +684,7 @@ class IntelligentGuideMask extends Component {
         this.props.scroll(scrollObj[index]);
       }
     } else {
-      recordArr.forEach((item, i) => {
+      recordArr.forEach((_, i) => {
         recordArr[i] = false;
       });
     }

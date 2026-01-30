@@ -922,12 +922,12 @@ class FlowerComponent extends Component {
     let entered = enter
       .append("g")
       .attr("class", "g-subflower")
-      .attr("transform", (d, i) => {
+      .attr("transform", (_, i) => {
         return `rotate(${(360 * i) / flower_data.length}) translate(${parseInt(
           width / 13.5
         )}, 0)`;
       })
-      .attr("index", (d, i) => i);
+      .attr("index", (_, i) => i);
 
     entered
       .append("ellipse")
@@ -937,16 +937,13 @@ class FlowerComponent extends Component {
       .ease(d3.easeLinear)
       .attr("rx", parseInt(width / 10))
       .attr("ry", chartSet.flowerWidth)
-      .attr("fill", (d, i) => {
-        // return this.colors[i];
-        // return this.scaleSequential(i);
+      .attr("fill", (_, i) => {
         return flowerColors[chartSet.color_name1][
           i % flowerColors[chartSet.color_name1].length
         ];
       })
       .attr("fill-opacity", 0.5)
-      .attr("stroke", (d, i) => {
-        // return this.scaleSequential(i);
+      .attr("stroke", (_, i) => {
         return flowerColors[chartSet.color_name1][
           i % flowerColors[chartSet.color_name1].length
         ];
@@ -956,25 +953,25 @@ class FlowerComponent extends Component {
     entered
       .append("text")
       .attr("class", "g-textsample-subflower")
-      .text((d, i) => {
+      .text((_, i) => {
         return flower_data[i].value;
       })
       .attr("font-size", labelSet.number_size)
       .attr("font-family", labelSet.number_family)
       .attr("fill", labelSet.number_color)
-      .attr("text-anchor", (d, i) => {
+      .attr("text-anchor", (_, i) => {
         let deg = (360 * i) / flower_data.length;
         return deg > 90 && deg <= 270 ? "start" : "end";
       })
       .attr("dominant-baseline", "middle")
-      .attr("transform", (d, i) => {
+      .attr("transform", (_, i) => {
         let deg = (360 * i) / flower_data.length;
         return `rotate(${deg > 90 && deg <= 270 ? 180 : 0})`;
       })
       .transition()
       .duration(1000)
       .ease(d3.easeLinear)
-      .attr("dx", (d, i) => {
+      .attr("dx", (_, i) => {
         let deg = (360 * i) / flower_data.length;
         return deg > 90 && deg <= 270
           ? -parseInt(width / 12)
@@ -985,7 +982,7 @@ class FlowerComponent extends Component {
     entered
       .append("text")
       .attr("class", "g-textgroup-subflower")
-      .text((d, i) => {
+      .text((_, i) => {
         return flower_data[i].sample;
       })
       .attr("font-size", labelSet.class_size)
@@ -993,7 +990,7 @@ class FlowerComponent extends Component {
       .attr("fill", labelSet.class_color)
       .attr("text-anchor", "middle")
       .attr("dominant-baseline", "middle")
-      .attr("transform", (d, i) => {
+      .attr("transform", (_, i) => {
         let deg = (360 * i) / flower_data.length;
         return `rotate(${deg > 90 && deg <= 270 ? 180 : 0})`;
       })
@@ -1001,14 +998,14 @@ class FlowerComponent extends Component {
       .transition()
       .duration(1000)
       .ease(d3.easeLinear)
-      .attr("dx", (d, i) => {
+      .attr("dx", (_, i) => {
         let deg = (360 * i) / flower_data.length;
         return deg > 90 && deg <= 270
           ? -parseInt(width / 9)
           : parseInt(width / 9);
       })
       .attr("visibility", labelSelect[0].checked ? "visible" : "hidden")
-      .attr("text-anchor", (d, i) => {
+      .attr("text-anchor", (_, i) => {
         let deg = (360 * i) / flower_data.length;
         return deg > 90 && deg <= 270 ? "end" : "start";
       });
@@ -1047,18 +1044,18 @@ class FlowerComponent extends Component {
 
   mouseFn = () => {
     d3.selectAll(".g-ellipse-subflower, .g-textsample-subflower")
-      .on("mouseover", function (d, i) {
+      .on("mouseover", function () {
         d3.selectAll(".g-subflower").attr("opacity", 0.5);
         d3.select(this.parentNode).attr("opacity", 1);
       })
-      .on("mouseout", function (d, i) {
+      .on("mouseout", function () {
         d3.selectAll(".g-subflower").attr("opacity", 1);
       });
     d3.select(".circle")
-      .on("mouseover", function (d, i) {
+      .on("mouseover", function () {
         d3.selectAll(".g-subflower").attr("opacity", 0.5);
       })
-      .on("mouseout", function (d, i) {
+      .on("mouseout", function () {
         d3.selectAll(".g-subflower").attr("opacity", 1);
       });
   };
@@ -1076,9 +1073,9 @@ class FlowerComponent extends Component {
       arr: resultArr,
       freq: freq
     };
-    arr = arr.filter((item, index) => item.status === true);
-    arr.forEach((item, index) => {
-      item.list.forEach((val, i) => {
+    arr = arr.filter(item => item.status === true);
+    arr.forEach(item => {
+      item.list.forEach(val => {
         if (val.status) {
           smap.push(val.value);
         }
@@ -1109,7 +1106,7 @@ class FlowerComponent extends Component {
           let index = store
             .getState()
             .paramData.param_record.findIndex(
-              (item, i) => item.record === res.data.rnumber
+              item => item.record === res.data.rnumber
             );
           if (
             res.data.is_async ||
@@ -1138,7 +1135,7 @@ class FlowerComponent extends Component {
           runBool: false
         });
       })
-      .catch(err => {
+      .catch(() => {
         this.setState({
           runBool: false
         });
@@ -1168,11 +1165,11 @@ class FlowerComponent extends Component {
             !json_data.venn_data.length &&
             this.state.chartSet.plot_mode !== "flower"
           ) {
-            selected.forEach((item, index) => {
+            selected.forEach((_, index) => {
               selected[index] = false;
             });
             selected[2] = true;
-            labelSelect.forEach((item, i) => {
+            labelSelect.forEach((_, i) => {
               labelSelect[i].checked = true;
               labelSelect[i].disabled = false;
             });
@@ -1191,7 +1188,7 @@ class FlowerComponent extends Component {
             json_data.venn_data.length <= 6
               ? false
               : true;
-          json_data.flower_data.forEach((item, index) => {
+          json_data.flower_data.forEach(item => {
             selectArr.push(item.sample);
           });
           let winWidth = window.screen.width;
@@ -1264,7 +1261,7 @@ class FlowerComponent extends Component {
           message.error(res.data.message);
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("获取数据失败！");
       });
   };
@@ -1318,7 +1315,7 @@ class FlowerComponent extends Component {
             message.error("下载失败！");
           }
         })
-        .catch(err => {
+        .catch(() => {
           message.error("下载失败！");
         });
     }
@@ -1403,7 +1400,6 @@ class FlowerComponent extends Component {
         chapter: long_chapter
       },
       args_info: {
-        // source: xml,
         ...vennEl,
         prefix: "ASV/OTU韦恩图",
         size: [w, h]
@@ -1434,16 +1430,13 @@ class FlowerComponent extends Component {
       activeKey,
       newPlan,
       recordValue,
-      resultArr,
       chartSet,
       classSet,
       themeSet,
-      numberSet,
       labelSet,
       iconSelectedArr,
       selected,
       labelSelect,
-      radioArr,
       exportArr,
       selectArr,
       downloadOptions,

@@ -1673,30 +1673,29 @@ class PCA extends Component {
       .select("text")
       .attr("x", 6)
       .attr("y", 4)
-      .text((d, i) => d.group)
+      .text(d => d.group)
       .attr("font-size", "12px");
-    // .attr("dominant-baseline", "middle");
     update
       .select("path")
       .attr(
         "d",
         d3
           .symbol()
-          .type((d, i) => {
+          .type(d => {
             return symbolObj[d.group];
           })
           .size(90)
       )
-      .attr("class", (d, i) => {
+      .attr("class", (_, i) => {
         return `icon-pca${i} icon-pca`;
       })
-      .attr("fill", (d, i) => {
+      .attr("fill", (_, i) => {
         return category_color[i % valueArr[chartSet.color_name].length].color;
       });
 
     let enterBox = enter
       .append("g")
-      .attr("class", (d, i) => `legend-pca-g legend-pca-g${i}`);
+      .attr("class", (_, i) => `legend-pca-g legend-pca-g${i}`);
     enterBox
       .append("path")
       .attr(
@@ -1708,25 +1707,24 @@ class PCA extends Component {
           })
           .size(90)
       )
-      .attr("fill", (d, i) => {
+      .attr("fill", (_, i) => {
         return category_color[i % valueArr[chartSet.color_name].length].color;
       })
       .attr("click", "false")
       .attr("cursor", "pointer")
-      .attr("class", (d, i) => {
+      .attr("class", (_, i) => {
         return `icon-pca${i} icon-pca`;
       });
     enterBox
       .append("text")
       .attr("x", 6)
       .attr("y", 4)
-      .text((d, i) => d.group)
+      .text(d => d.group)
       .attr("font-size", "12px")
-      // .attr("dominant-baseline", "middle")
       .attr("fill", "#666")
       .attr("click", "false")
       .attr("cursor", "pointer")
-      .attr("class", (d, i) => {
+      .attr("class", (_, i) => {
         return `text-pca${i} text-pca`;
       });
     exit.remove();
@@ -1742,7 +1740,7 @@ class PCA extends Component {
     var lArr = [];
     var sArr = [];
     var lHeight = 0;
-    d3.selectAll(".legend-pca-g")._groups[0].forEach((item, index) => {
+    d3.selectAll(".legend-pca-g")._groups[0].forEach(item => {
       lArr.push({
         width: item.getBBox().width,
         height: item.getBBox().height
@@ -1781,7 +1779,7 @@ class PCA extends Component {
   symbolData = (data, type) => {
     let arrData = JSON.parse(JSON.stringify(data));
     let arr = [];
-    arrData.forEach((item, i) => {
+    arrData.forEach(item => {
       arr.push({
         data: item,
         group: type
@@ -1810,7 +1808,7 @@ class PCA extends Component {
     let sExit = sUpdate.exit();
     let sUpdateChild = sUpdate
       .selectAll(".subsymbol-pca")
-      .data((d, i) => this.symbolData(d.data, d.group));
+      .data(d => this.symbolData(d.data, d.group));
     let sEnterChild = sUpdateChild.enter();
     let sExitChild = sUpdateChild.exit();
 
@@ -1819,7 +1817,7 @@ class PCA extends Component {
         "d",
         d3
           .symbol()
-          .type((d, i) => {
+          .type(d => {
             return symbolObj[d.group];
           })
           .size(realR[chartSet.dotSize])
@@ -1827,15 +1825,15 @@ class PCA extends Component {
       .transition()
       .duration(1000)
       .ease(d3.easeLinear)
-      .attr("fill", (d, i) => {
+      .attr("fill", d => {
         return category_color[
           groupIndex[d.group] % valueArr[chartSet.color_name].length
         ].color;
       })
-      .attr("class", (d, i) => {
+      .attr("class", d => {
         return `subsymbol-pca${groupIndex[d.group]} subsymbol-pca ${d.group}`;
       })
-      .attr("transform", (d, i) => {
+      .attr("transform", d => {
         return (
           "translate(" +
           (this.xScale(Number(d.data[startIndex + 1])) + padding.left) +
@@ -1851,18 +1849,18 @@ class PCA extends Component {
         "d",
         d3
           .symbol()
-          .type((d, i) => {
+          .type(d => {
             return symbolObj[d.group];
           })
           .size(realR[chartSet.dotSize])
       )
-      .attr("color", (d, i) => {
+      .attr("color", d => {
         return category_color[
           groupIndex[d.group] % valueArr[chartSet.color_name].length
         ].color;
       })
       .attr("group", d => d.data[0])
-      .attr("fill", (d, i) => {
+      .attr("fill", d => {
         return category_color[
           groupIndex[d.group] % valueArr[chartSet.color_name].length
         ].color;
@@ -1870,10 +1868,10 @@ class PCA extends Component {
       .transition()
       .duration(1000)
       .ease(d3.easeLinear)
-      .attr("class", (d, i) => {
+      .attr("class", d => {
         return `subsymbol-pca${groupIndex[d.group]} subsymbol-pca ${d.group}`;
       })
-      .attr("transform", (d, i) => {
+      .attr("transform", d => {
         return (
           "translate(" +
           (this.xScale(Number(d.data[startIndex + 1])) + padding.left) +
@@ -1905,7 +1903,7 @@ class PCA extends Component {
       .transition()
       .duration(1000)
       .ease(d3.easeLinear)
-      .attr("transform", (d, i) => {
+      .attr("transform", d => {
         return (
           "translate(" +
           (this.xScale(Number(d.data[startIndex + 1])) + padding.left) +
@@ -1936,7 +1934,7 @@ class PCA extends Component {
       .transition()
       .duration(1000)
       .ease(d3.easeLinear)
-      .attr("transform", (d, i) => {
+      .attr("transform", d => {
         return (
           "translate(" +
           (this.xScale(Number(d.data[startIndex + 1])) + padding.left) +
@@ -1949,7 +1947,7 @@ class PCA extends Component {
         );
       });
 
-    let sEnterUpdate = sEnter.append("g").attr("class", (d, i) => {
+    let sEnterUpdate = sEnter.append("g").attr("class", (_, i) => {
       return `subsymbol-g-pca${i} subsymbol-g-pca`;
     });
     sEnterUpdate
@@ -1966,13 +1964,13 @@ class PCA extends Component {
           })
           .size(realR[chartSet.dotSize])
       )
-      .attr("color", (d, i) => {
+      .attr("color", d => {
         return category_color[
           groupIndex[d.group] % valueArr[chartSet.color_name].length
         ].color;
       })
       .attr("group", d => d.data[0])
-      .attr("fill", (d, i) => {
+      .attr("fill", d => {
         return category_color[
           groupIndex[d.group] % valueArr[chartSet.color_name].length
         ].color;
@@ -1980,10 +1978,10 @@ class PCA extends Component {
       .transition()
       .duration(1000)
       .ease(d3.easeLinear)
-      .attr("class", (d, i) => {
+      .attr("class", d => {
         return `subsymbol-pca${groupIndex[d.group]} subsymbol-pca ${d.group}`;
       })
-      .attr("transform", (d, i) => {
+      .attr("transform", d => {
         return (
           "translate(" +
           (this.xScale(Number(d.data[startIndex + 1])) + padding.left) +
@@ -1995,7 +1993,7 @@ class PCA extends Component {
 
     sEnterUpdate
       .selectAll("text")
-      .data((d, i) => this.symbolData(d.data, d.group))
+      .data(d => this.symbolData(d.data, d.group))
       .enter()
       .append("text")
       .attr("class", (d, i) => {
@@ -2015,7 +2013,7 @@ class PCA extends Component {
       .transition()
       .duration(1000)
       .ease(d3.easeLinear)
-      .attr("transform", (d, i) => {
+      .attr("transform", d => {
         return (
           "translate(" +
           (this.xScale(Number(d.data[startIndex + 1])) + padding.left) +
@@ -2287,7 +2285,7 @@ class PCA extends Component {
     const { startIndex, endIndex, chartSet } = this.state;
     let _this = this;
     d3.selectAll(".symbol-pca path")
-      .on("mouseover", function (d, i) {
+      .on("mouseover", function (d) {
         d3.select(this).attr("d", d3.symbol().size(hoverR[chartSet.dotSize]));
         d3.select(".svgtooltip")
           .html(
@@ -2302,30 +2300,30 @@ class PCA extends Component {
           .style("visibility", "visible")
           .style("border-color", d3.select(this).attr("color"));
       })
-      .on("mouseout", function (d, i) {
+      .on("mouseout", function () {
         d3.select(this).attr("d", d3.symbol().size(realR[chartSet.dotSize]));
         d3.select(".svgtooltip").style("visibility", "hidden");
       });
 
     d3.selectAll(".legend-pca .icon-pca")
-      .on("mouseover", function (d, i) {
+      .on("mouseover", function (_, i) {
         d3.select(`.text-pca${i}`)
           .attr("fill", "#000")
           .style("font-weight", "bold");
         _this.opacityChagne(i);
       })
-      .on("mouseout", function (d, i) {
+      .on("mouseout", function (_, i) {
         d3.select(`.text-pca${i}`)
           .attr("fill", "#666")
           .style("font-weight", "normal");
         _this.opacityFn();
       });
     d3.selectAll(".legend-pca .text-pca")
-      .on("mouseover", function (d, i) {
+      .on("mouseover", function (_, i) {
         d3.select(this).attr("fill", "#000").style("font-weight", "bold");
         _this.opacityChagne(i);
       })
-      .on("mouseout", function (d, i) {
+      .on("mouseout", function () {
         d3.select(this).attr("fill", "#666").style("font-weight", "normal");
         _this.opacityFn();
       });
@@ -2418,22 +2416,22 @@ class PCA extends Component {
   // 数据格式转换
   dataTransform = data => {
     let arr = JSON.parse(JSON.stringify(data));
-    data.forEach((item, index) => {
-      Object.keys(data[index].line).forEach((key, i) => {
+    data.forEach((_, index) => {
+      Object.keys(data[index].line).forEach(key => {
         arr[index].line[addLine[key]] = {
           hull: [],
           ellipse: []
         };
       });
     });
-    data.forEach((item, index) => {
-      Object.keys(data[index].line).forEach((key, i) => {
-        data[index].line[key].hull.forEach((val, j) => {
+    data.forEach((_, index) => {
+      Object.keys(data[index].line).forEach(key => {
+        data[index].line[key].hull.forEach(val => {
           arr[index].line[addLine[key]].hull.push(
             JSON.parse(JSON.stringify(val)).reverse()
           );
         });
-        data[index].line[key].ellipse.forEach((val, j) => {
+        data[index].line[key].ellipse.forEach(val => {
           arr[index].line[addLine[key]].ellipse.push(
             JSON.parse(JSON.stringify(val)).reverse()
           );
@@ -2445,7 +2443,7 @@ class PCA extends Component {
 
   // 画散点图
   drawScatter = () => {
-    const { width, height, taxaScore } = this.state;
+    const { taxaScore } = this.state;
     if (!taxaScore.length) return;
     let svg = d3
       .select("#pcoa-container")
@@ -2476,7 +2474,7 @@ class PCA extends Component {
   scatterData = params => {
     const { startIndex, endIndex, width, height } = this.state;
     let arr = [];
-    params.forEach((item, index) => {
+    params.forEach(item => {
       arr.push([Number(item[startIndex + 1]), Number(item[endIndex + 1])]);
     });
     let minX = d3.min(arr, function (d) {
@@ -2575,19 +2573,19 @@ class PCA extends Component {
       .transition()
       .duration(1000)
       .ease(d3.easeLinear)
-      .text(function (d, i) {
+      .text(function (d) {
         return d[0];
       })
       .attr("font-size", 10)
-      .attr("x", (d, i) => {
+      .attr("x", d => {
         return (
           this.sxScale(Number(d[startIndex + 1])) + scatterPadding.left + 20
         );
       })
-      .attr("y", (d, i) => {
+      .attr("y", d => {
         return this.syScale(Number(d[endIndex + 1])) + scatterPadding.top;
       })
-      .attr("visibility", function (d, i) {
+      .attr("visibility", function (_, i) {
         return Number(chartSet.scatterRange) && i <= chartSet.scatterRange - 1
           ? "visible"
           : "hidden";
@@ -2600,19 +2598,19 @@ class PCA extends Component {
       .transition()
       .duration(1000)
       .ease(d3.easeLinear)
-      .text(function (d, i) {
+      .text(function (d) {
         return d[0];
       })
       .attr("font-size", 10)
-      .attr("x", (d, i) => {
+      .attr("x", d => {
         return (
           this.sxScale(Number(d[startIndex + 1])) + scatterPadding.left + 20
         );
       })
-      .attr("y", (d, i) => {
+      .attr("y", d => {
         return this.syScale(Number(d[endIndex + 1])) + scatterPadding.top;
       })
-      .attr("visibility", function (d, i) {
+      .attr("visibility", function (_, i) {
         return Number(chartSet.scatterRange) && i <= chartSet.scatterRange - 1
           ? "visible"
           : "hidden";
@@ -2629,10 +2627,10 @@ class PCA extends Component {
       .transition()
       .duration(1000)
       .ease(d3.easeLinear)
-      .attr("class", (d, i) => {
+      .attr("class", (_, i) => {
         return `subsymbol-scatter${i} subsymbol-scatter`;
       })
-      .attr("transform", (d, i) => {
+      .attr("transform", d => {
         return (
           "translate(" +
           (this.sxScale(Number(d[startIndex + 1])) + scatterPadding.left + 20) +
@@ -2650,10 +2648,10 @@ class PCA extends Component {
       .transition()
       .duration(1000)
       .ease(d3.easeLinear)
-      .attr("class", (d, i) => {
+      .attr("class", (_, i) => {
         return `subsymbol-scatter${i} subsymbol-scatter`;
       })
-      .attr("transform", (d, i) => {
+      .attr("transform", d => {
         return (
           "translate(" +
           (this.sxScale(Number(d[startIndex + 1])) + scatterPadding.left + 20) +
@@ -2679,7 +2677,7 @@ class PCA extends Component {
   scatterMouse = () => {
     const { startIndex, endIndex } = this.state;
     d3.selectAll(".symbol-scatter path")
-      .on("mouseover", function (d, i) {
+      .on("mouseover", function (d) {
         d3.select(this).attr("d", d3.symbol().size(100));
         d3.select(".svgtooltip")
           .html(
@@ -2693,7 +2691,7 @@ class PCA extends Component {
           .style("visibility", "visible")
           .style("border-color", d3.select(this).attr("color"));
       })
-      .on("mouseout", function (d, i) {
+      .on("mouseout", function () {
         d3.select(this).attr("d", d3.symbol().size(50));
         d3.select(".svgtooltip").style("visibility", "hidden");
       });
@@ -2779,9 +2777,9 @@ class PCA extends Component {
       arr: resultArr,
       topN
     };
-    arr = arr.filter((item, index) => item.status === true);
-    arr.forEach((item, index) => {
-      item.list.forEach((val, i) => {
+    arr = arr.filter(item => item.status === true);
+    arr.forEach(item => {
+      item.list.forEach(val => {
         if (val.status) {
           smap.push(val.value);
         }
@@ -2896,7 +2894,7 @@ class PCA extends Component {
             });
             groupIndex[item.group] = index;
           });
-          checkedArr.forEach((item, index) => {
+          checkedArr.forEach((_, index) => {
             checkedArr[index].checked = index === 3 ? true : false;
             selected[index] = index ? false : true;
           });
@@ -3031,7 +3029,7 @@ class PCA extends Component {
           });
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("获取数据失败！");
       });
   };
@@ -3087,7 +3085,7 @@ class PCA extends Component {
           message.error("下载失败！");
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("下载失败！");
       });
   };
@@ -3264,7 +3262,7 @@ class PCA extends Component {
     groupIndex = {};
     legendClass = {};
     groupcheckedArr[index].checked = e.target.checked;
-    let arr = groupcheckedArr.filter((item, index) => item.checked === true);
+    let arr = groupcheckedArr.filter(item => item.checked === true);
     arr.forEach((item, i) => {
       groupIndex[item.name] = i;
     });
@@ -3367,7 +3365,7 @@ class PCA extends Component {
 
   topChange = value => {
     const { topArr } = this.state;
-    let index = topArr.findIndex((item, i) => item.name === value);
+    let index = topArr.findIndex(item => item.name === value);
     this.setState({
       topValue: value,
       bottomValue: topArr[index].input,
@@ -3377,7 +3375,7 @@ class PCA extends Component {
   bottomChange = e => {
     const { topArr, topValue, nameObj } = this.state;
     if (!numRe.test(e.target.value)) return;
-    let index = topArr.findIndex((item, i) => item.name === topValue);
+    let index = topArr.findIndex(item => item.name === topValue);
     topArr[index].input = e.target.value;
     nameObj[topValue].len = e.target.value;
     for (let key in nameObj) {
@@ -3413,7 +3411,7 @@ class PCA extends Component {
       },
       () => {
         const { initialData, chartSet, category_color } = this.state;
-        initialData.forEach((item, index) => {
+        initialData.forEach((_, index) => {
           d3.selectAll(`.polygon-pca${index}`)
             .attr(
               "fill",
@@ -3860,16 +3858,6 @@ class PCA extends Component {
                                 marginLeft: 99
                               }}
                             />
-                            {/* <ShowGroupName
-                              groupNameContainer={{ marginBottom: 30 }}
-                              labelName="显示名称"
-                              topArr={topArr}
-                              topValue={topValue}
-                              bottomValue={bottomValue}
-                              placeholder={placeholder}
-                              topChange={this.topChange}
-                              bottomChange={this.bottomChange}
-                            /> */}
 
                             <span
                               className="form-label"

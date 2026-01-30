@@ -260,7 +260,7 @@ class HeatMapComponent extends Component {
       backup_yLines: [],
       analysisVisible: false,
       groupHeight: 20,
-      treeDepth_num: 10, //树状图的每层深度
+      treeDepth_num: 10,
       heatMapData: [],
       colJSON: [],
       rowJSON: [],
@@ -414,7 +414,7 @@ class HeatMapComponent extends Component {
           ) {
             let color = valueArr[chartSet.column_color_name];
             let backup_color = [...valueArr[chartSet.column_color_name]];
-            groupDetail.arr.forEach((item, index) => {
+            groupDetail.arr.forEach((_, index) => {
               if (index >= 2) {
                 color = color.concat(backup_color);
               }
@@ -2259,7 +2259,7 @@ class HeatMapComponent extends Component {
         .text(d => {
           return d.new;
         })
-        .attr("transform", (d, i) => {
+        .attr("transform", (_, i) => {
           return `translate(${
             i * this.state.gridSizeWidth +
             5 +

@@ -1436,7 +1436,7 @@ class PcoaAnalysis extends Component {
       .attr("y", 4)
       .text((d, i) => d.group)
       .attr("font-size", "12px");
-    // .attr("dominant-baseline", "middle");
+
     update.select("path").attr(
       "d",
       d3
@@ -1475,7 +1475,6 @@ class PcoaAnalysis extends Component {
       .attr("y", 4)
       .text(d => d.group)
       .attr("font-size", "12px")
-      // .attr("dominant-baseline", "middle")
       .attr("fill", "#666")
       .attr("click", "false")
       .attr("cursor", "pointer")
@@ -1628,7 +1627,7 @@ class PcoaAnalysis extends Component {
 
     sEnter
       .append("g")
-      .attr("class", (d, i) => {
+      .attr("class", (_, i) => {
         return `subsymbol-g-pca${i} subsymbol-g-pca`;
       })
       .selectAll("path")
@@ -1947,26 +1946,26 @@ class PcoaAnalysis extends Component {
           .style("visibility", "visible")
           .style("border-color", d3.select(this).attr("color"));
       })
-      .on("mouseout", function (d, i) {
+      .on("mouseout", function () {
         d3.select(this).attr("d", d3.symbol().size(realR[chartSet.dotSize]));
         d3.select(".svgtooltip").style("visibility", "hidden");
       });
 
     d3.selectAll(".legend-pca .icon-pca")
-      .on("mouseover", function (d, i) {
+      .on("mouseover", function (_, i) {
         d3.select(`.text-pca${i}`)
           .attr("fill", "#000")
           .style("font-weight", "bold");
         _this.opacityChagne(i);
       })
-      .on("mouseout", function (d, i) {
+      .on("mouseout", function (_, i) {
         d3.select(`.text-pca${i}`)
           .attr("fill", "#666")
           .style("font-weight", "normal");
         _this.opacityFn();
       });
     d3.selectAll(".legend-pca .text-pca")
-      .on("mouseover", function (d, i) {
+      .on("mouseover", function (_, i) {
         d3.select(this).attr("fill", "#000").style("font-weight", "bold");
         _this.opacityChagne(i);
       })
@@ -1975,12 +1974,12 @@ class PcoaAnalysis extends Component {
         _this.opacityFn();
       });
 
-    d3.selectAll(".legend-pca text").on("click", function (d, i) {
+    d3.selectAll(".legend-pca text").on("click", function (_, i) {
       var bool =
         d3.selectAll(`.text-pca${i}`).attr("click") === "false" ? true : false;
       _this.visibilityFn(i, bool);
     });
-    d3.selectAll(".legend-pca .icon-pca").on("click", function (d, i) {
+    d3.selectAll(".legend-pca .icon-pca").on("click", function (_, i) {
       var bool =
         d3.selectAll(`.text-pca${i}`).attr("click") === "false" ? true : false;
       _this.visibilityFn(i, bool);
@@ -2063,7 +2062,7 @@ class PcoaAnalysis extends Component {
   // 数据格式转换
   dataTransform = data => {
     let arr = JSON.parse(JSON.stringify(data));
-    data.forEach((item, index) => {
+    data.forEach((_, index) => {
       Object.keys(data[index].line).forEach(key => {
         arr[index].line[addLine[key]] = {
           hull: [],
@@ -2071,7 +2070,7 @@ class PcoaAnalysis extends Component {
         };
       });
     });
-    data.forEach((item, index) => {
+    data.forEach((_, index) => {
       Object.keys(data[index].line).forEach(key => {
         data[index].line[key].hull.forEach(val => {
           arr[index].line[addLine[key]].hull.push(
@@ -2206,7 +2205,7 @@ class PcoaAnalysis extends Component {
             });
             groupIndex[item.group] = index;
           });
-          checkedArr.forEach((item, index) => {
+          checkedArr.forEach((_, index) => {
             checkedArr[index].checked = index === 3 ? true : false;
             selected[index] = index ? false : true;
           });
@@ -2408,7 +2407,7 @@ class PcoaAnalysis extends Component {
           message.error("下载失败！");
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("下载失败！");
       });
   };
@@ -2496,7 +2495,7 @@ class PcoaAnalysis extends Component {
       },
       () => {
         const { initialData, chartSet, category_color } = this.state;
-        initialData.forEach((item, index) => {
+        initialData.forEach((_, index) => {
           d3.selectAll(`.polygon-pca${index}`)
             .attr(
               "fill",

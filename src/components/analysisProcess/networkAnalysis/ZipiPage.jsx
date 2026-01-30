@@ -726,7 +726,7 @@ class ZipiPage extends Component {
       .enter()
       .append("text")
       .attr("class", "words-details")
-      .text((d, i) => {
+      .text((_, i) => {
         return words[i];
       })
       .attr("x", d => {
@@ -735,7 +735,7 @@ class ZipiPage extends Component {
       .attr("y", d => {
         return d.y;
       })
-      .attr("text-anchor", (d, i) => {
+      .attr("text-anchor", (_, i) => {
         if (i == 0 || i == 2) {
           return "start";
         } else {
@@ -771,7 +771,7 @@ class ZipiPage extends Component {
         return 40 + 20 * i;
       })
       .attr("r", "6")
-      .attr("fill", (d, i) => {
+      .attr("fill", (_, i) => {
         return category_color[i].color;
       });
 
@@ -785,7 +785,7 @@ class ZipiPage extends Component {
         return d;
       })
       .attr("x", 45)
-      .attr("y", (d, i) => {
+      .attr("y", (_, i) => {
         return 40 + 20 * i + 4;
       })
       .on("mouseover", e => {
@@ -803,7 +803,7 @@ class ZipiPage extends Component {
           }
         });
       })
-      .on("mouseout", e => {
+      .on("mouseout", () => {
         d3.select(".circle-container").selectAll("circle").attr("opacity", "1");
       })
       .attr("text-anchor", "start")
@@ -1001,7 +1001,7 @@ class ZipiPage extends Component {
           message.error("下载失败！");
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("下载失败！");
       });
   };

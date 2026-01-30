@@ -186,7 +186,7 @@ class Hclust extends Component {
       project_id: this.project_id
     });
     this.methodsFn();
-    this.hclustPubSub = PubSub.subscribe("delRecordTask", (type, data) => {
+    this.hclustPubSub = PubSub.subscribe("delRecordTask", (_, data) => {
       requestParams = {};
       let recordParams = "origin";
       let { state } = this.props.location;

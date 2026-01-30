@@ -9,7 +9,7 @@ const multiDifferenceVolcano = (options = {}) => {
     scatter_up_color = "#f44336",
     scatter_down_color = "#2196f3",
 
-    scatter_type = "manual", // 手动选择-manual，根据pvalue(-log10pvalue)
+    scatter_type = "manual",
     scatter_minradius = 1,
     scatter_maxradius = 11,
 
@@ -47,9 +47,6 @@ const multiDifferenceVolcano = (options = {}) => {
     x_title_size = 14,
     x_title_font = "Arial",
     x_title_color = "#000000",
-    x_text_size = 12,
-    x_text_font = "Arial",
-    x_text_color = "#000000",
 
     y_title = "",
     y_title_size = 14,
@@ -58,10 +55,6 @@ const multiDifferenceVolcano = (options = {}) => {
     y_text_size = 12,
     y_text_font = "Arial",
     y_text_color = "#000000",
-
-    legend_sequence_size = 12,
-    legend_sequence_color = "#fff",
-    legend_sequence_font = "Arial",
 
     legend_scatter_text_size = 12,
     legend_scatter_text_font = "Arial",
@@ -271,7 +264,6 @@ const multiDifferenceVolcano = (options = {}) => {
 
   // 散点图形放大倍数
   const symbolZoomTimes = 10;
-  const symbolZoomTimesHover = 15;
 
   // 散点类型
   const symbolTypes = {
@@ -313,9 +305,8 @@ const multiDifferenceVolcano = (options = {}) => {
 
   const yData = [];
   const groupMaxMin = [];
-  // const sequenceLabelStyleList = [];
   const groupLegendStyleList = [];
-  data.forEach((item, i) => {
+  data.forEach(item => {
     let min = d3.min(item.data, d => d.y);
     let max = d3.max(item.data, d => d.y);
     let tmpMin = min >= 0 ? 0 : min + min * 0.1;
@@ -682,17 +673,17 @@ const multiDifferenceVolcano = (options = {}) => {
     .data(groupMaxMin)
     .enter()
     .append("rect")
-    .attr("x", (d, i) => {
+    .attr("x", (_, i) => {
       const x = barSpace + barSpace * i + barWidth * i;
       return x;
     })
-    .attr("y", (d, i) => {
+    .attr("y", d => {
       const y =
         topSpace + titleTotalH + yScale(d.max > 0 ? d.max : noDiffValue);
       return y;
     })
     .attr("width", barWidth)
-    .attr("height", (d, i) => {
+    .attr("height", d => {
       const h =
         yScale(d.min < 0 ? d.min : -noDiffValue) -
         yScale(d.max > 0 ? d.max : noDiffValue);
@@ -711,17 +702,17 @@ const multiDifferenceVolcano = (options = {}) => {
     .enter()
     .append("rect")
     .attr("fill-opacity", compare_opacity)
-    .attr("x", (d, i) => {
+    .attr("x", (_, i) => {
       const x = barSpace + barSpace * i + barWidth * i;
       return x;
     })
-    .attr("y", (d, i) => topSpace + titleTotalH + yScale(yPositiveMin))
+    .attr("y", () => topSpace + titleTotalH + yScale(yPositiveMin))
     .attr("width", barWidth)
-    .attr("height", (d, i) => {
+    .attr("height", () => {
       const h = yScale(yNagetiveMax) - yScale(yPositiveMin);
       return h;
     })
-    .attr("fill", (d, i) => compare_colors[i % compare_colors.length]);
+    .attr("fill", (_, i) => compare_colors[i % compare_colors.length]);
 
   // 比较组
   svg
@@ -740,11 +731,11 @@ const multiDifferenceVolcano = (options = {}) => {
     .attr("font-family", compare_label_font)
     .attr("font-weight", compare_label_weight)
     .attr("font-size", compare_label_size + "px")
-    .attr("x", (d, i) => {
+    .attr("x", (_, i) => {
       const x = barSpace + barSpace * i + barWidth / 2 + barWidth * i;
       return x;
     })
-    .attr("y", (d, i) => topSpace + titleTotalH + yScale(0));
+    .attr("y", () => topSpace + titleTotalH + yScale(0));
 
   // 散点和标签
   svg
@@ -755,8 +746,8 @@ const multiDifferenceVolcano = (options = {}) => {
     .data(data)
     .enter()
     .append("g")
-    .attr("index", (d, i) => i)
-    .attr("transform", (d, i) => {
+    .attr("index", (_, i) => i)
+    .attr("transform", (_, i) => {
       const x = barSpace + barSpace * i + barWidth * i;
       const y = topSpace + titleTotalH;
       return `translate(${x}, ${y})`;
@@ -795,7 +786,7 @@ const multiDifferenceVolcano = (options = {}) => {
         .enter()
         .append("path")
         .attr("fiil-opacity", scatter_opacity)
-        .attr("d", (d, i) => {
+        .attr("d", d => {
           let size = 0;
           if (scatter_type === "manual") {
             size = scatter_size;
@@ -810,12 +801,12 @@ const multiDifferenceVolcano = (options = {}) => {
           }
           return getSymbol(symbolTypes[scatter_symbol], size * symbolZoomTimes);
         })
-        .attr("transform", (d, i) => {
+        .attr("transform", d => {
           const x = d.x * barWidth;
           const y = yScale(d.y);
           return `translate(${x}, ${y})`;
         })
-        .attr("fill", (d, i) => {
+        .attr("fill", d => {
           return d.regulation === "Up" ? scatter_up_color : scatter_down_color;
         });
 
@@ -831,7 +822,7 @@ const multiDifferenceVolcano = (options = {}) => {
         .append("text")
         .text(d => d.label)
         .style("cursor", "move")
-        .attr("index", (d, i) => i)
+        .attr("index", (_, i) => i)
         .attr("text-anchor", "middle")
         .attr("x", d => {
           let x = d.labelX !== undefined ? xScale(d.labelX) : d.x * barWidth;
@@ -923,7 +914,7 @@ const multiDifferenceVolcano = (options = {}) => {
             .size(scatterLegendR * symbolZoomTimes);
           return symbol();
         })
-        .attr("transform", (d, i) => {
+        .attr("transform", (_, i) => {
           const x = scatterLegendSymbolR;
           const y =
             scatterLegendSymbolR +
@@ -938,7 +929,7 @@ const multiDifferenceVolcano = (options = {}) => {
         .append("text")
         .text(d => d.label)
         .attr("x", scatterLegendSymbolR * 2 + scatterLegendCircleLabelSpace)
-        .attr("y", (d, i) => {
+        .attr("y", (_, i) => {
           const y =
             scatterLegendSymbolR +
             scatterLegendCicleSpace * i +
@@ -1008,7 +999,7 @@ const multiDifferenceVolcano = (options = {}) => {
         .attr("d", d => {
           return getSymbol(symbolTypes[scatter_symbol], d * symbolZoomTimes);
         })
-        .attr("transform", (d, i) => {
+        .attr("transform", (_, i) => {
           let x = pvalueLegendCircleR;
           let rSum = 0;
           let arr = pvalueLegendCircleSymbolRList.slice(0, i + 1);
@@ -1034,8 +1025,8 @@ const multiDifferenceVolcano = (options = {}) => {
         .attr("fill", legend_pvalue_text_color)
         .attr("font-family", legend_pvalue_text_font)
         .attr("font-size", legend_pvalue_text_size + "px")
-        .attr("x", d => pvalueLegendCircleR * 2 + pvalueLegendCircleLabelSpace)
-        .attr("y", (d, i) => {
+        .attr("x", () => pvalueLegendCircleR * 2 + pvalueLegendCircleLabelSpace)
+        .attr("y", (_, i) => {
           let rSum = 0;
           let arr = pvalueLegendCircleSymbolRList.slice(0, i + 1);
           arr.forEach((item, j) => {
@@ -1104,39 +1095,39 @@ const multiDifferenceVolcano = (options = {}) => {
         .attr("fill-opacity", compare_opacity)
         .attr("class", "svg-group-legend-circle")
         .attr("r", sequenceCircleR)
-        .attr("cx", (d, i) => {
+        .attr("cx", (_, i) => {
           const x =
             sequenceCircleR +
             groupLegendColumnW * Math.floor(i / groupLegendRowCount);
           return x;
         })
-        .attr("cy", (d, i) => {
+        .attr("cy", (_, i) => {
           const y =
             sequenceCircleR + groupLegendRowH * (i % groupLegendRowCount);
           return y;
         })
-        .attr("fill", (d, i) => compare_colors[i % compare_colors.length])
-        .attr("stroke", (d, i) => compare_colors[i % compare_colors.length]);
+        .attr("fill", (_, i) => compare_colors[i % compare_colors.length])
+        .attr("stroke", (_, i) => compare_colors[i % compare_colors.length]);
 
       // 标签
       g.selectAll(".svg-group-legend-label")
         .data(data)
         .enter()
         .append("text")
-        .text((d, i) => d.group)
+        .text(d => d.group)
         .attr("dominant-baseline", "central")
         .attr("fill", legend_group_text_color)
         .attr("font-family", legend_group_text_font)
         .attr("font-size", legend_group_text_size + "px")
         .attr("class", "svg-group-legend-label")
-        .attr("x", (d, i) => {
+        .attr("x", (_, i) => {
           const x =
             sequenceCircleR * 2 +
             groupLegendCircleLabelSpace +
             groupLegendColumnW * Math.floor(i / groupLegendRowCount);
           return x;
         })
-        .attr("y", (d, i) => {
+        .attr("y", (_, i) => {
           const y =
             sequenceCircleR + groupLegendRowH * (i % groupLegendRowCount);
           return y;

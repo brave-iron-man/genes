@@ -257,42 +257,40 @@ class NewTranscript extends Component {
   newTranscriptFn = () => {
     handleFetchPostJson(api.newTranscript, {
       project_id: this.project_id
-    })
-      .then(({ data }) => {
-        if (data.code === 2000) {
-          let table = dataReorganization(
-            data.res.Transcript_table.show_data || []
-          );
-          let downloadOptions = [];
+    }).then(({ data }) => {
+      if (data.code === 2000) {
+        let table = dataReorganization(
+          data.res.Transcript_table.show_data || []
+        );
+        let downloadOptions = [];
 
-          Object.keys(data.res).forEach((item, index) => {
-            if (index <= 3)
-              downloadOptions.push({
-                down_txt: `下载${fileNameArr[index]}文件`,
-                down_format: fileNameArr[index],
-                down_url: data.res[item].down_link
-              });
-          });
-          this.setState(
-            {
-              downloadOptions,
-              columns: table.columns,
-              originalData: table.data,
-              dataSource: table.data,
-              columns_backend: table.columns,
-              plainOptions: table.plainOptions,
-              pieData: data.res.json_file.plot_data.pie_plot,
-              barData: data.res.json_file.plot_data.bar_plot
-            },
-            () => {
-              this.resizeChange("color_name");
-            }
-          );
-        } else {
-          message.error(data.message);
-        }
-      })
-      .catch(err => {});
+        Object.keys(data.res).forEach((item, index) => {
+          if (index <= 3)
+            downloadOptions.push({
+              down_txt: `下载${fileNameArr[index]}文件`,
+              down_format: fileNameArr[index],
+              down_url: data.res[item].down_link
+            });
+        });
+        this.setState(
+          {
+            downloadOptions,
+            columns: table.columns,
+            originalData: table.data,
+            dataSource: table.data,
+            columns_backend: table.columns,
+            plainOptions: table.plainOptions,
+            pieData: data.res.json_file.plot_data.pie_plot,
+            barData: data.res.json_file.plot_data.bar_plot
+          },
+          () => {
+            this.resizeChange("color_name");
+          }
+        );
+      } else {
+        message.error(data.message);
+      }
+    });
   };
   // 绘图方法饼图
   highchartsPieFn = () => {
@@ -793,7 +791,6 @@ class NewTranscript extends Component {
   };
   // 图表类型
   selectClick = index => {
-    let params = {};
     let { chartSet, activeTab, pieData, barData } = this.state;
     if (activeTab === "firstTab") {
       chartSet.selectPie.forEach((value, i) => {

@@ -1,5 +1,5 @@
-import $ from "jquery";
 import React, { Component } from "react";
+import $ from "jquery";
 import { Tabs, Icon, Collapse, message } from "antd";
 import Highcharts from "highcharts";
 import Exporting from "highcharts/modules/exporting";
@@ -975,8 +975,7 @@ class Transcript extends Component {
       legendSet,
       labelSet,
       plotDataMul,
-      plotData,
-      activeTab
+      plotData
     } = this.state;
     $(type).colpick({
       layout: "rgbhex",
@@ -1098,9 +1097,9 @@ class Transcript extends Component {
   };
 
   // 图表类型
-  selectClickMul = (index, item) => {
+  selectClickMul = index => {
     let { chartSet, plotDataMul } = this.state;
-    chartSet.iconSelectedArrMul.forEach((item, i) => {
+    chartSet.iconSelectedArrMul.forEach((_, i) => {
       chartSet.iconSelectedArrMul[i].selected = false;
     });
     chartSet.iconSelectedArrMul[index].selected = true;

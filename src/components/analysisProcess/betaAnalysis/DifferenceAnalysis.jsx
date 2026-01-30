@@ -192,7 +192,7 @@ class DifferenceAnalysis extends Component {
         message.error(res.data.message);
       }
     });
-    this.groupDiffPubSub = PubSub.subscribe("delRecordTask", (type, data) => {
+    this.groupDiffPubSub = PubSub.subscribe("delRecordTask", (_, data) => {
       requestParams = {};
       let recordParams = "origin";
       let { state } = this.props.location;

@@ -1,6 +1,6 @@
+import React, { Component } from "react";
 import $ from "jquery";
 import PubSub from "pubsub-js";
-import React, { Component } from "react";
 import { Tabs, Icon, Collapse, message } from "antd";
 import Highcharts from "highcharts";
 import Exporting from "highcharts/modules/exporting";
@@ -621,7 +621,6 @@ class InDel extends Component {
           beta: 25,
           depth: 70
         }
-        // inverted: chartSet.inverted
       },
       colors: colors,
       credits: {
@@ -987,9 +986,9 @@ class InDel extends Component {
   };
 
   // 图表类型
-  selectClick = (index, obj) => {
+  selectClick = index => {
     let { chartSet, plotData } = this.state;
-    chartSet.iconSelectedArr.forEach((item, i) => {
+    chartSet.iconSelectedArr.forEach((_, i) => {
       chartSet.iconSelectedArr[i].selected = false;
     });
     chartSet.iconSelectedArr[index].selected = true;
@@ -1312,18 +1311,8 @@ class InDel extends Component {
     this.PPIGroup(params, "record");
   };
 
-  resizeChange = name => {
-    const {
-      plotData
-      // chartSet, category_color, old_obj
-    } = this.state;
-    // let category_arr = [];
-    // if (plotData !== undefined) {
-    //   plotData.forEach(item => {
-    //     category_arr.push(item.name);
-    //   });
-    // }
-
+  resizeChange = () => {
+    const { plotData } = this.state;
     const resize_node = document.getElementById("left-process-content");
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;

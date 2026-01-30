@@ -644,10 +644,10 @@ class AbundanceGradeCurve extends Component {
 
     let lineGenOrigin = d3
       .line()
-      .x(function (d) {
+      .x(function () {
         return xScale(0);
       })
-      .y(function (d) {
+      .y(function () {
         return yScale(0);
       });
 

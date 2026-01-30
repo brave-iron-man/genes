@@ -1,6 +1,6 @@
 import React from "react";
 import { Table } from "antd";
-// 满足文件格式加手形
+
 const cursorFn = (file, record, folder) => {
   if (record.type === "file") {
     return file && file.indexOf(record.suffix) === -1 ? "" : " cursor";

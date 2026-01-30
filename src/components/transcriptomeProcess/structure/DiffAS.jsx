@@ -1,5 +1,5 @@
-import $ from "jquery";
 import React, { Component } from "react";
+import $ from "jquery";
 import { Tabs, Icon, Collapse, message } from "antd";
 import Highcharts from "highcharts";
 import Exporting from "highcharts/modules/exporting";
@@ -308,77 +308,73 @@ class InDel extends Component {
   diffASFn = () => {
     handleFetchPostJson(api.diffAS, {
       project_id: this.project_id
-    })
-      .then(({ data }) => {
-        if (data.code === 2000) {
-          let compareGroup = Object.keys(data.res.plot_data);
-          this.setState(
-            {
-              compareGroup,
-              selectValue: compareGroup[0],
-              plotDataObj: data.res.plot_data,
-              plotData: data.res.plot_data[compareGroup[0]],
-              categories: data.res.categories
-            },
-            () => {
-              this.resizeChange("color_name");
-            }
-          );
-          this.diffASTable({
-            project_id: this.project_id,
-            compare_group: compareGroup[0]
-          });
-        } else {
-          message.error(data.message);
-        }
-      })
-      .catch(err => {});
+    }).then(({ data }) => {
+      if (data.code === 2000) {
+        let compareGroup = Object.keys(data.res.plot_data);
+        this.setState(
+          {
+            compareGroup,
+            selectValue: compareGroup[0],
+            plotDataObj: data.res.plot_data,
+            plotData: data.res.plot_data[compareGroup[0]],
+            categories: data.res.categories
+          },
+          () => {
+            this.resizeChange("color_name");
+          }
+        );
+        this.diffASTable({
+          project_id: this.project_id,
+          compare_group: compareGroup[0]
+        });
+      } else {
+        message.error(data.message);
+      }
+    });
   };
 
   // 差异可变剪切分析表格数据获取
   diffASTable = params => {
-    handleFetchPostJson(api.diffAS_table, params)
-      .then(({ data }) => {
-        if (data.code === 2000) {
-          let A3SSTable = dataReorganization(data.res.A3SS.show_data || []);
-          let A5SSTable = dataReorganization(data.res.A5SS.show_data || []);
-          let MXETable = dataReorganization(data.res.MXE.show_data || []);
-          let RITable = dataReorganization(data.res.RI.show_data || []);
-          let SETable = dataReorganization(data.res.SE.show_data || []);
-          let downloadOptions = [];
-          for (let key in data.res) {
-            downloadOptions.push({
-              down_format: `${key}.xls`,
-              down_url: data.res[key].down_link
+    handleFetchPostJson(api.diffAS_table, params).then(({ data }) => {
+      if (data.code === 2000) {
+        let A3SSTable = dataReorganization(data.res.A3SS.show_data || []);
+        let A5SSTable = dataReorganization(data.res.A5SS.show_data || []);
+        let MXETable = dataReorganization(data.res.MXE.show_data || []);
+        let RITable = dataReorganization(data.res.RI.show_data || []);
+        let SETable = dataReorganization(data.res.SE.show_data || []);
+        let downloadOptions = [];
+        for (let key in data.res) {
+          downloadOptions.push({
+            down_format: `${key}.xls`,
+            down_url: data.res[key].down_link
+          });
+        }
+
+        this.setState(
+          {
+            A3SSTable,
+            A5SSTable,
+            MXETable,
+            RITable,
+            SETable,
+            downloadOptions,
+            columns: A3SSTable.columns,
+            originalData: A3SSTable.data,
+            dataSource: A3SSTable.data,
+            columns_backend: A3SSTable.columns,
+            plainOptions: A3SSTable.plainOptions,
+            reSet: true
+          },
+          () => {
+            this.setState({
+              reSet: false
             });
           }
-
-          this.setState(
-            {
-              A3SSTable,
-              A5SSTable,
-              MXETable,
-              RITable,
-              SETable,
-              downloadOptions,
-              columns: A3SSTable.columns,
-              originalData: A3SSTable.data,
-              dataSource: A3SSTable.data,
-              columns_backend: A3SSTable.columns,
-              plainOptions: A3SSTable.plainOptions,
-              reSet: true
-            },
-            () => {
-              this.setState({
-                reSet: false
-              });
-            }
-          );
-        } else {
-          message.error(data.message);
-        }
-      })
-      .catch(err => {});
+        );
+      } else {
+        message.error(data.message);
+      }
+    });
   };
 
   // 绘图方法
@@ -779,9 +775,9 @@ class InDel extends Component {
   };
 
   // 图表类型
-  selectClick = (index, obj) => {
+  selectClick = index => {
     let { chartSet, plotData } = this.state;
-    chartSet.iconSelectedArr.forEach((item, i) => {
+    chartSet.iconSelectedArr.forEach((_, i) => {
       chartSet.iconSelectedArr[i].selected = false;
     });
     chartSet.iconSelectedArr[index].selected = true;

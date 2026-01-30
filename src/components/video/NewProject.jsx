@@ -166,16 +166,14 @@ export default class UploadVideo extends Component {
   // 产品列表
   productList = () => {
     const { state } = this.props.location;
-    handleFetchGet(api.product_list)
-      .then(res => {
-        if (res.data.code === 2000) {
-          this.setState({
-            productValue: state ? state.to_project : res.data.product_list[0],
-            productArr: res.data.product_list
-          });
-        }
-      })
-      .catch(err => {});
+    handleFetchGet(api.product_list).then(res => {
+      if (res.data.code === 2000) {
+        this.setState({
+          productValue: state ? state.to_project : res.data.product_list[0],
+          productArr: res.data.product_list
+        });
+      }
+    });
   };
 
   // 默认封面
@@ -272,7 +270,7 @@ export default class UploadVideo extends Component {
           start: false
         });
       })
-      .catch(err => {
+      .catch(() => {
         this.setState({
           start: false
         });
