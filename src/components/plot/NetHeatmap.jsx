@@ -782,7 +782,7 @@ export default class NetHeatmap extends Component {
     };
   };
 
-  callBackFile = (obj, type, index, originData) => {
+  callBackFile = (obj, type, index) => {
     let number = index >= 1 ? index : "";
     if (type == obj) {
       this.sampleFn("default");
@@ -880,14 +880,12 @@ export default class NetHeatmap extends Component {
       cor_legend_title,
       r_legend_title,
       p_legend_title,
-      legend_title,
       legend_title_font,
       legend_title_size,
       legend_text_font,
       legend_text_size,
       project_id,
-      activeKey,
-      activeKey1
+      activeKey
     } = this.state;
 
     return (

@@ -37,7 +37,6 @@ import { history } from "../../App"; //忘记这个会导致提交失败
 import $ from "jquery";
 
 const { Panel } = Collapse;
-const speciesImg = require("./../../image/speciesImg.svg");
 
 const axisFontsizeRe = /^([1-9]|10)?$/;
 const fontSizeRe = /^(([1-3][0-9]?)?|[1-9]|40)$/;
@@ -219,8 +218,6 @@ export default class SpeciesCircos extends Component {
     } else {
       this.sampleFn("default");
     }
-
-    // this.collapseChange(["dataSet", "chartSet", "spaceSet", "lineSet", "outlabelSet", "scaleSet"]);
   }
 
   componentWillUnmount() {
@@ -344,7 +341,7 @@ export default class SpeciesCircos extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("获取数据失败！");
       });
   };
@@ -450,7 +447,6 @@ export default class SpeciesCircos extends Component {
           obj = {
             updateState: 0,
             submitState: 0
-            // caculationStatus: !!plot_file_path1,
           };
         } else {
           message.error(data.message);
@@ -516,7 +512,7 @@ export default class SpeciesCircos extends Component {
           }
         );
       })
-      .catch(err => {
+      .catch(() => {
         this.setState({
           loading: false
         });
@@ -535,7 +531,7 @@ export default class SpeciesCircos extends Component {
   };
 
   // 选择类
-  selectChange = (value, name, type) => {
+  selectChange = (value, name) => {
     let obj = {};
     if (
       name === "show_axis" ||
@@ -701,7 +697,6 @@ export default class SpeciesCircos extends Component {
       plot_file_path1,
 
       plotImg,
-      tableVisible,
       updateTxt,
       submitState,
       columns,
@@ -717,7 +712,6 @@ export default class SpeciesCircos extends Component {
       tax_color,
       sample_color,
       gap,
-      small_gap,
 
       link_directional,
       direction_type,
@@ -734,7 +728,6 @@ export default class SpeciesCircos extends Component {
       label_fontsize,
       label_facing,
 
-      multiTableActive,
       caculationStatus,
       project_id,
       activeKey

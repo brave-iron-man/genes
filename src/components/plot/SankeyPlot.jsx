@@ -253,7 +253,7 @@ export default class SankeyPlot extends Component {
   };
 
   // 选择类
-  selectChange = (value, name, type) => {
+  selectChange = (value, name) => {
     let obj = {};
     if (name === "chartColors") {
       obj[name] = value;
@@ -376,7 +376,7 @@ export default class SankeyPlot extends Component {
     }
   };
 
-  bindColpickMethods = (type, obj_name, name) => {
+  bindColpickMethods = (type, _, name) => {
     const obj = this.state;
     $(type).colpick({
       layout: "rgbhex",
@@ -466,17 +466,11 @@ export default class SankeyPlot extends Component {
         return i.dy - j.dy;
       });
 
-    let h = g
-      .append("path") //path0
-      .attr("d", path(0));
-    let f = g
-      .append("path") //path1
-      .attr("d", path(1));
-    let e = g
-      .append("path") //path2
-      .attr("d", path(2));
+    let h = g.append("path").attr("d", path(0));
+    let f = g.append("path").attr("d", path(1));
+    let e = g.append("path").attr("d", path(2));
 
-    g.attr("fill", function (i, index) {
+    g.attr("fill", function (i) {
       if (i.fill) return i.fill;
       else if (i.source.fill) return i.source.fill;
       else {
@@ -489,10 +483,10 @@ export default class SankeyPlot extends Component {
       }
     })
       .attr("opacity", opacity)
-      .on("mouseover", function (d) {
+      .on("mouseover", function () {
         d3.select(this).style("opacity", 0.7);
       })
-      .on("mouseout", function (d) {
+      .on("mouseout", function () {
         d3.select(this).style("opacity", opacity);
       })
       .append("title") //link

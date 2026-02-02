@@ -3,14 +3,12 @@ import Highcharts from "highcharts";
 import VariwideLib from "highcharts/modules/variwide";
 import $ from "jquery";
 import { Collapse, Icon, message } from "antd";
-
 import {
   handleFetchGet,
   handleFetchPut,
   handleFetchPostJson
 } from "../../request/request";
 import cloudApi from "../../fetch/newCloudPlot";
-
 import { storageFn, columnsData, fontSizeStaticArr } from "../../utils/utils";
 import {
   discreteColors_first,
@@ -20,7 +18,6 @@ import {
 import { font_list } from "../../utils/commonData";
 import { getUrlParam } from "../../utils/commonMethod";
 import "./../../style/diffVenn.less";
-
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
 import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";

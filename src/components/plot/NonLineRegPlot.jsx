@@ -361,7 +361,7 @@ export default class NonLineRegPlot extends Component {
   };
 
   // 选择类
-  selectChange = (value, name, type) => {
+  selectChange = (value, name) => {
     this.setState(
       {
         [name]: value
@@ -403,7 +403,7 @@ export default class NonLineRegPlot extends Component {
     );
   };
 
-  inputBlur = (value, type) => {
+  inputBlur = (_, type) => {
     if (!this.state[type]) {
       this.setState(
         {
@@ -477,7 +477,7 @@ export default class NonLineRegPlot extends Component {
     }
   };
 
-  bindColpickMethods = (type, obj_name, name) => {
+  bindColpickMethods = (type, _, name) => {
     const obj = this.state;
     $(type).colpick({
       layout: "rgbhex",

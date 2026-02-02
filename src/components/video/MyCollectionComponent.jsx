@@ -93,12 +93,12 @@ export default class MyCollection extends Component {
     let { batch, historyArr, collectionArr } = this.state;
     if (batch) {
       if (this.props.type === "collection") {
-        collectionArr.forEach((item, index) => {
+        collectionArr.forEach((_, index) => {
           collectionArr[index].checked = false;
         });
       } else {
         historyArr.forEach((item, index) => {
-          item.arr.forEach((value, i) => {
+          item.arr.forEach((_, i) => {
             historyArr[index].arr[i].checked = false;
           });
         });
@@ -117,12 +117,12 @@ export default class MyCollection extends Component {
     let { historyArr, collectionArr, select } = this.state;
     select = select ? false : true;
     if (this.props.type === "collection") {
-      collectionArr.forEach((item, index) => {
+      collectionArr.forEach((_, index) => {
         collectionArr[index].checked = select;
       });
     } else {
       historyArr.forEach((item, index) => {
-        item.arr.forEach((val, i) => {
+        item.arr.forEach((_, i) => {
           historyArr[index].arr[i].checked = select;
         });
       });
@@ -139,7 +139,7 @@ export default class MyCollection extends Component {
     let { collectionArr, historyArr } = this.state;
     if (this.props.type === "collection") {
       let arr = [];
-      collectionArr.forEach((item, index) => {
+      collectionArr.forEach(item => {
         if (item.checked) {
           arr.push(item.id);
         }

@@ -202,11 +202,11 @@ export default class TraceSankeyPlot extends Component {
   };
 
   // 选择类
-  selectChange = (value, name, type) => {
+  selectChange = (value, name) => {
     let obj = {};
     let { chartType } = this.state;
     if (name === "chartType") {
-      chartType.forEach((item, index) => {
+      chartType.forEach((_, index) => {
         chartType[index].checked = false;
       });
       chartType[value].checked = true;
@@ -261,7 +261,7 @@ export default class TraceSankeyPlot extends Component {
     }
   };
 
-  bindColpickMethods = (type, obj_name, name) => {
+  bindColpickMethods = (type, _, name) => {
     const obj = this.state;
     $(type).colpick({
       layout: "rgbhex",

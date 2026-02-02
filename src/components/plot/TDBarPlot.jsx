@@ -1,7 +1,6 @@
 import React, { Component } from "react";
 import { Collapse, Icon, message } from "antd";
 import echarts from "echarts/lib/echarts";
-import echartsGL from "echarts-gl";
 import "echarts/lib/component/tooltip";
 import "echarts/lib/component/title";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
@@ -171,7 +170,7 @@ export default class BarDiagram3D extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("获取数据失败！");
       });
   };
@@ -247,7 +246,7 @@ export default class BarDiagram3D extends Component {
   };
 
   // 图表类型、样式
-  multiChange = (value, index, type) => {
+  multiChange = (value, index) => {
     let { chartStyleArr } = this.state;
     chartStyleArr[index].checked = value;
     this.setState(
@@ -261,7 +260,7 @@ export default class BarDiagram3D extends Component {
   };
 
   // 花瓣形状、大小、间隙
-  sliderChange = (value, name, type) => {
+  sliderChange = (value, name, _) => {
     let obj = {};
     if (name === "left") {
       obj.chartWidth = value;
@@ -338,7 +337,7 @@ export default class BarDiagram3D extends Component {
     }
   };
 
-  bindColpickMethods = (type, obj_name, name) => {
+  bindColpickMethods = (type, _, name) => {
     const obj = this.state;
     $(type).colpick({
       layout: "rgbhex",

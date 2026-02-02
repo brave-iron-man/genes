@@ -330,7 +330,7 @@ class PriSecPiePlot extends Component {
       maxOpacity = 0.9,
       minOpacity = 0.2,
       stepOpacity = (maxOpacity - minOpacity) / colorLength;
-    otherData.forEach((item, index) => {
+    otherData.forEach((_, index) => {
       colorArr.push(
         getHexOpacityColor({
           color: new_color[mainData.length - 1],
@@ -421,7 +421,7 @@ class PriSecPiePlot extends Component {
           fontSize: labelParam.other_label_size,
           fontFamily: labelParam.other_label_font
         },
-        formatter: function formatter(text, item) {
+        formatter: function formatter(_, item) {
           var d = item.point;
           return (
             d.type +

@@ -334,7 +334,7 @@ export default class WafflePlot extends Component {
   };
 
   // 选择类
-  selectChange = (value, name, type) => {
+  selectChange = (value, name) => {
     let obj = {};
     let { legendColor } = this.state;
     if (name === "color_name") {
@@ -385,7 +385,7 @@ export default class WafflePlot extends Component {
     }
   };
 
-  bindColpickMethods = (type, obj_name, name) => {
+  bindColpickMethods = (type, _, name) => {
     const obj = this.state;
     $(type).colpick({
       layout: "rgbhex",

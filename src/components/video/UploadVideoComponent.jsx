@@ -267,7 +267,7 @@ export default class UploadVideo extends Component {
   selectTags = index => {
     let tagsArr = [...JSON.parse(JSON.stringify(this.state.tagsArr))];
     tagsArr[index].checked = tagsArr[index].checked ? false : true;
-    let arr = tagsArr.filter((item, index) => item.checked === true);
+    let arr = tagsArr.filter(item => item.checked === true);
     if (arr.length > 3) {
       message.warn("最多只能选择3个标签！");
       return;

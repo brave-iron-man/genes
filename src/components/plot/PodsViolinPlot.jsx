@@ -366,7 +366,7 @@ export default class PodViolin extends Component {
   };
 
   // 选择类
-  selectChange = (value, name, type) => {
+  selectChange = (value, name) => {
     if (name === "gridsize") {
       if (!gRe.test(value)) return;
     }
@@ -384,7 +384,7 @@ export default class PodViolin extends Component {
     });
   };
 
-  inputBlur = (value, type) => {
+  inputBlur = (_, type) => {
     if (!this.state[type]) {
       this.setState({
         [type]: blurObj[type]
@@ -432,7 +432,7 @@ export default class PodViolin extends Component {
     }
   };
 
-  bindColpickMethods = (type, obj_name, name) => {
+  bindColpickMethods = (type, _, name) => {
     const obj = this.state;
     $(type).colpick({
       layout: "rgbhex",
@@ -475,7 +475,6 @@ export default class PodViolin extends Component {
       updateState,
       plot_file_path,
       downloadUrl,
-
       ...other
     } = this.state;
     return {

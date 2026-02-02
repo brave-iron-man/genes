@@ -1,6 +1,6 @@
+import React, { Component } from "react";
 import * as d3 from "d3";
 import $ from "jquery";
-import React, { Component } from "react";
 import { Collapse, Icon, message } from "antd";
 import "../../utils/canvas2svg";
 import {
@@ -218,7 +218,7 @@ export default class upset extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("获取数据失败！");
       });
   };
@@ -534,7 +534,7 @@ export default class upset extends Component {
       .select(".bar-rect-box")
       .selectAll(".bar-rect-g")
       .data(barCircle)
-      .attr("transform", (d, i) => {
+      .attr("transform", (_, i) => {
         return `translate(${
           this.xScale(2 * i + 1) +
           this.leftWidth +
@@ -575,7 +575,7 @@ export default class upset extends Component {
     let barRectEnterEnd = barRectEnter
       .append("g")
       .attr("class", "bar-rect-g")
-      .attr("transform", (d, i) => {
+      .attr("transform", (_, i) => {
         return `translate(${
           this.xScale(2 * i + 1) +
           this.leftWidth +
@@ -587,7 +587,7 @@ export default class upset extends Component {
       });
     barRectEnterEnd
       .append("rect")
-      .attr("class", (d, i) => {
+      .attr("class", (_, i) => {
         return `bar-rect bar-rect${i}`;
       })
       .attr("width", this.rightWidth / (barCircle.length * 2))
@@ -600,7 +600,7 @@ export default class upset extends Component {
       });
     barRectEnterEnd
       .append("text")
-      .attr("class", (d, i) => {
+      .attr("class", (_, i) => {
         return `bar-text bar-text${i}`;
       })
       .text(d => d.value)
@@ -665,14 +665,14 @@ export default class upset extends Component {
           this.leftWidth - topWidthDis - bottomWidthDis - this.vxScale(d.value)
         );
       })
-      .attr("height", d => {
+      .attr("height", () => {
         return (this.bottomHeight - bottomHeightDis) / barSample.length / 2;
       })
       .attr("fill", chartBg)
       .attr("x", d => {
         return this.vxScale(d.value);
       })
-      .attr("y", (d, i) => {
+      .attr("y", (_, i) => {
         return (
           -(2 * i + 1) *
             ((this.bottomHeight - bottomHeightDis) / barSample.length / 2) +
@@ -684,7 +684,7 @@ export default class upset extends Component {
 
     vEnter
       .append("rect")
-      .attr("class", (d, i) => `v-rect v-rect${i}`)
+      .attr("class", (_, i) => `v-rect v-rect${i}`)
       .transition()
       .duration(300)
       .ease(d3.easeLinear)
@@ -693,14 +693,14 @@ export default class upset extends Component {
           this.leftWidth - topWidthDis - bottomWidthDis - this.vxScale(d.value)
         );
       })
-      .attr("height", d => {
+      .attr("height", () => {
         return (this.bottomHeight - bottomHeightDis) / barSample.length / 2;
       })
       .attr("fill", chartBg)
       .attr("x", d => {
         return this.vxScale(d.value);
       })
-      .attr("y", (d, i) => {
+      .attr("y", (_, i) => {
         return (
           -(2 * i + 1) *
             ((this.bottomHeight - bottomHeightDis) / barSample.length / 2) +
@@ -751,7 +751,7 @@ export default class upset extends Component {
           (this.bottomHeight - bottomHeightDis) / barSample.length / 2
         );
       })
-      .attr("fill", (d, i) => {
+      .attr("fill", (_, i) => {
         return i % 2 ? "#fff" : "rgba(204, 204, 204, 0.3)";
       })
       .attr("width", this.rightWidth)
@@ -794,7 +794,7 @@ export default class upset extends Component {
     let circle = circleBoxUpdate
       .selectAll("circle")
       .data((d, i) => {
-        return d.circle.filter((item, index) => Number(item.subValue) === 0);
+        return d.circle.filter(item => Number(item.subValue) === 0);
       })
       .attr("fill", "rgba(204, 204, 204, 0.5)")
       .attr("r", this.r)
@@ -806,7 +806,7 @@ export default class upset extends Component {
           this.sampleWidth
         );
       })
-      .attr("cy", (d, i) => {
+      .attr("cy", d => {
         return (
           -d.childrenIndex *
           ((this.bottomHeight - bottomHeightDis) / barSample.length)
@@ -830,7 +830,7 @@ export default class upset extends Component {
           this.sampleWidth
         );
       })
-      .attr("cy", (d, i) => {
+      .attr("cy", d => {
         return (
           -d.childrenIndex *
           ((this.bottomHeight - bottomHeightDis) / barSample.length)
@@ -845,7 +845,7 @@ export default class upset extends Component {
       .append("g")
       .attr("class", "circle-column")
       .selectAll("circle")
-      .data(d => d.circle.filter((item, index) => Number(item.subValue) === 0))
+      .data(d => d.circle.filter(item => Number(item.subValue) === 0))
       .enter()
       .append("circle")
       .attr("class", "circle")
@@ -862,7 +862,7 @@ export default class upset extends Component {
           this.sampleWidth
         );
       })
-      .attr("cy", (d, i) => {
+      .attr("cy", d => {
         return (
           -d.childrenIndex *
           ((this.bottomHeight - bottomHeightDis) / barSample.length)
@@ -1095,7 +1095,7 @@ export default class upset extends Component {
     let circle1 = circleBoxUpdate1
       .selectAll("circle")
       .data((d, i) => {
-        return d.circle.filter((item, index) => Number(item.subValue) === 1);
+        return d.circle.filter(item => Number(item.subValue) === 1);
       })
       .attr(
         "class",
@@ -1111,7 +1111,7 @@ export default class upset extends Component {
           this.sampleWidth
         );
       })
-      .attr("cy", (d, i) => {
+      .attr("cy", d => {
         return (
           -d.childrenIndex *
           ((this.bottomHeight - bottomHeightDis) / barSample.length)
@@ -1185,13 +1185,13 @@ export default class upset extends Component {
     // 鼠标hover部分
     // 柱状图hover
     d3.selectAll(".bar-rect-g rect")
-      .on("mouseover", (d, i) => {
+      .on("mouseover", (_, i) => {
         d3.select(`.bar-rect${i}`).attr("fill-opacity", 0.7);
         d3.select(`.bar-text${i}`).attr("fill-opacity", 0.7);
         d3.selectAll(`.circle-top${i}`).attr("fill-opacity", 0.7);
         d3.selectAll(`.line-top${i}`).attr("stroke-opacity", 0.7);
       })
-      .on("mouseout", (d, i) => {
+      .on("mouseout", (_, i) => {
         d3.select(`.bar-rect${i}`).attr("fill-opacity", 1);
         d3.select(`.bar-text${i}`).attr("fill-opacity", 1);
         d3.selectAll(`.circle-top${i}`).attr("fill-opacity", 1);
@@ -1200,13 +1200,13 @@ export default class upset extends Component {
 
     // 柱状图文字hover
     d3.selectAll(".bar-rect-g text")
-      .on("mouseover", (d, i) => {
+      .on("mouseover", (_, i) => {
         d3.select(`.bar-rect${i}`).attr("fill-opacity", 0.7);
         d3.select(`.bar-text${i}`).attr("fill-opacity", 0.7);
         d3.selectAll(`.circle-top${i}`).attr("fill-opacity", 0.7);
         d3.selectAll(`.line-top${i}`).attr("stroke-opacity", 0.7);
       })
-      .on("mouseout", (d, i) => {
+      .on("mouseout", (_, i) => {
         d3.select(`.bar-rect${i}`).attr("fill-opacity", 1);
         d3.select(`.bar-text${i}`).attr("fill-opacity", 1);
         d3.selectAll(`.circle-top${i}`).attr("fill-opacity", 1);
@@ -1215,24 +1215,24 @@ export default class upset extends Component {
 
     // 左侧柱状图hover
     d3.selectAll(".v-g rect")
-      .on("mouseover", (d, i) => {
+      .on("mouseover", (_, i) => {
         d3.select(`.v-rect${i}`).attr("fill-opacity", 0.7);
         d3.selectAll(`.circle-left${i}`).attr("fill-opacity", 0.7);
       })
-      .on("mouseout", (d, i) => {
+      .on("mouseout", (_, i) => {
         d3.select(`.v-rect${i}`).attr("fill-opacity", 1);
         d3.selectAll(`.circle-left${i}`).attr("fill-opacity", 1);
       });
 
     // 高亮圆点hover
     d3.selectAll(".circle-highlight-box circle")
-      .on("mouseover", function (d, i) {
+      .on("mouseover", function (d) {
         d3.select(this).attr("fill-opacity", 0.7);
         d3.select(`.v-g .v-rect${d.childrenIndex}`).attr("fill-opacity", 0.7);
         d3.select(`.bar-rect-g .bar-rect${d.index}`).attr("fill-opacity", 0.7);
         d3.select(`.bar-rect-g .bar-text${d.index}`).attr("fill-opacity", 0.7);
       })
-      .on("mouseout", function (d, i) {
+      .on("mouseout", function (d) {
         d3.select(this).attr("fill-opacity", 1);
         d3.select(`.v-g .v-rect${d.childrenIndex}`).attr("fill-opacity", 1);
         d3.select(`.bar-rect-g .bar-rect${d.index}`).attr("fill-opacity", 1);
@@ -1364,7 +1364,7 @@ export default class upset extends Component {
       .selectAll("text")
       .data(barSample)
       .text(d => d.name)
-      .attr("y", (d, i) => {
+      .attr("y", (_, i) => {
         return (
           -(2 * i + 1) *
           ((this.bottomHeight - bottomHeightDis) / barSample.length / 2)
@@ -1382,7 +1382,7 @@ export default class upset extends Component {
       .append("text")
       .attr("class", "text")
       .text(d => d.name)
-      .attr("y", (d, i) => {
+      .attr("y", (_, i) => {
         return (
           -(2 * i + 1) *
           ((this.bottomHeight - bottomHeightDis) / barSample.length / 2)
@@ -1413,7 +1413,7 @@ export default class upset extends Component {
       .selectAll("text")
       .data(barSample)
       .text(d => d.value)
-      .attr("y", (d, i) => {
+      .attr("y", (_, i) => {
         return (
           -(2 * i + 1) *
           ((this.bottomHeight - bottomHeightDis) / barSample.length / 2)
@@ -1430,7 +1430,7 @@ export default class upset extends Component {
       .append("text")
       .attr("class", "text")
       .text(d => d.value)
-      .attr("y", (d, i) => {
+      .attr("y", (_, i) => {
         return (
           -(2 * i + 1) *
           ((this.bottomHeight - bottomHeightDis) / barSample.length / 2)
@@ -1498,7 +1498,7 @@ export default class upset extends Component {
     });
   };
 
-  bindColpickMethods = (type, obj_name, name) => {
+  bindColpickMethods = (type, _, name) => {
     const obj = this.state;
     $(type).colpick({
       layout: "rgbhex",
@@ -1585,7 +1585,7 @@ export default class upset extends Component {
     }, 1000);
   };
 
-  selectChange = (value, name, type) => {
+  selectChange = (value, name) => {
     let { selectArr, colors } = this.state;
     let obj = {};
     if (

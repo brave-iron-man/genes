@@ -308,7 +308,6 @@ export default class Pieplot extends Component {
       plotOptions: {
         pie: {
           depth: 25,
-          // size: '60%',
           cursor: "pointer",
           allowPointSelect: true,
           innerSize: this.state.innerSize,

@@ -303,7 +303,7 @@ export default class PosNegBarplot extends Component {
   };
 
   // 选择类
-  selectChange = (value, name, type) => {
+  selectChange = (value, name) => {
     let obj = {};
     let { plot_data } = this.state;
     if (name === "color_name") {
@@ -360,7 +360,7 @@ export default class PosNegBarplot extends Component {
     }
   };
 
-  bindColpickMethods = (type, obj_name, name) => {
+  bindColpickMethods = (type, _, name) => {
     const obj = this.state;
     $(type).colpick({
       layout: "rgbhex",
@@ -428,7 +428,6 @@ export default class PosNegBarplot extends Component {
       dataSource,
       submitState,
       plot_file_path,
-
       ...other
     } = this.state;
     return {
@@ -443,18 +442,15 @@ export default class PosNegBarplot extends Component {
       category,
       sort,
       position,
-
       main_title,
       main_title_font,
       main_title_size,
       main_title_color,
-
       x_label_font,
       x_label_size,
       x_label_color,
       x_label_rotate,
       x_position,
-
       y_label_font,
       y_label_size,
       y_label_color
@@ -584,13 +580,11 @@ export default class PosNegBarplot extends Component {
       main_title_font,
       main_title_size,
       main_title_color,
-
       x_label_font,
       x_label_size,
       x_label_color,
       x_label_rotate,
       x_position,
-
       y_label_font,
       y_label_size,
       y_label_color

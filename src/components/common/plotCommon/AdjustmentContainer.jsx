@@ -28,99 +28,6 @@ class ItemListContainer extends Component {
   }
 }
 
-class AdjustmentListContainer extends Component {
-  render() {
-    const { children, tab } = this.props;
-    return (
-      <div
-        className={`chart-adjust chart-tab-right${
-          tab === 1 ? " show" : " hide"
-        }`}
-      >
-        <ul className="tab-right-ul">{children}</ul>
-      </div>
-    );
-  }
-}
-
-class CommonSetList extends Component {
-  constructor(props) {
-    super(props);
-    this.state = {
-      tips: "",
-      visible: false,
-    };
-  }
-
-  static getDerivedStateFromProps(nextProps) {
-    if (storageFn("token")) {
-      if (nextProps.chartOpen !== undefined) {
-        if (nextProps.chartOpen) {
-          return {
-            visible: false,
-          };
-        } else {
-          return {
-            visible: true,
-            tips: "尚未生成绘图结果，请先提交绘图！",
-          };
-        }
-      } else {
-        return {
-          visible: false,
-        };
-      }
-    } else {
-      return {
-        tips: "您还未登陆，不可点击！",
-        visible: true,
-      };
-    }
-  }
-
-  diagramFn = (value) => {
-    this.props.diagramFn(value);
-  };
-  render() {
-    const { tips, visible } = this.state;
-    const { commonState, name, children, common_name } = this.props;
-    return (
-      <div>
-        <li
-          onClick={() => this.diagramFn(common_name)}
-          className="tagSet"
-        >
-          {visible ? (
-            <Popover
-              content={<div>{tips}</div>}
-              placement="bottomLeft"
-            >
-              <div className="tagSet-item1">
-                <Icon
-                  type="caret-right"
-                  className={`tagSet-icon${commonState ? " icon-active" : ""}`}
-                />
-                <div className="tagSet-txt">{name}</div>
-              </div>
-            </Popover>
-          ) : (
-            <div className="tagSet-item1">
-              <Icon
-                type="caret-right"
-                className={`tagSet-icon${commonState ? " icon-active" : ""}`}
-              />
-              <div className="tagSet-txt">{name}</div>
-            </div>
-          )}
-        </li>
-        <li className={`chart-content${commonState ? " show" : " hide"}`}>
-          {children}
-        </li>
-      </div>
-    );
-  }
-}
-
 class CollapseContainer extends Component {
   render() {
     const { children, activeKey } = this.props;
@@ -129,12 +36,9 @@ class CollapseContainer extends Component {
         bordered={false}
         activeKey={activeKey}
         expandIcon={({ isActive }) => (
-          <Icon
-            type="caret-right"
-            rotate={isActive ? 90 : 0}
-          />
+          <Icon type="caret-right" rotate={isActive ? 90 : 0} />
         )}
-        onChange={(key) => this.props.collapseChange(key)}
+        onChange={key => this.props.collapseChange(key)}
         className="collapse-chart-container"
       >
         {children}
@@ -154,7 +58,7 @@ class PanelPopover extends Component {
     super(props);
     this.state = {
       tips: "",
-      visible: false,
+      visible: false
     };
   }
   static getDerivedStateFromProps(nextProps) {
@@ -162,23 +66,23 @@ class PanelPopover extends Component {
       if (nextProps.chartOpen !== undefined) {
         if (nextProps.chartOpen) {
           return {
-            visible: false,
+            visible: false
           };
         } else {
           return {
             visible: true,
-            tips: "尚未生成绘图结果，请先提交绘图！",
+            tips: "尚未生成绘图结果，请先提交绘图！"
           };
         }
       } else {
         return {
-          visible: false,
+          visible: false
         };
       }
     } else {
       return {
         tips: "您还未登陆，不可点击！",
-        visible: true,
+        visible: true
       };
     }
   }
@@ -188,10 +92,7 @@ class PanelPopover extends Component {
     return (
       <div>
         {visible ? (
-          <Popover
-            content={<div>{tips}</div>}
-            placement="bottomLeft"
-          >
+          <Popover content={<div>{tips}</div>} placement="bottomLeft">
             <div>{name}</div>
           </Popover>
         ) : (
@@ -205,12 +106,7 @@ class PanelPopover extends Component {
 const PanelContainer = (name, key, panelState, chartOpen, component) => {
   return (
     <Panel
-      header={
-        <PanelPopover
-          name={name}
-          chartOpen={chartOpen}
-        />
-      }
+      header={<PanelPopover name={name} chartOpen={chartOpen} />}
       key={key}
       disabled={panelState}
     >
@@ -222,10 +118,8 @@ const PanelContainer = (name, key, panelState, chartOpen, component) => {
 export {
   AdjustmentContainer,
   ItemListContainer,
-  AdjustmentListContainer,
-  CommonSetList,
   CollapseContainer,
   PanelList,
   PanelPopover,
-  PanelContainer,
+  PanelContainer
 };
