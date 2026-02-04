@@ -69,10 +69,8 @@ class BsaAnalysisOverview extends Component {
       downloadOptions: [],
       columns_backend: [],
       originalData: [],
-
       thirdColumns: [],
       third_data: [],
-
       annotation_url: "",
       project_id: ""
     };
@@ -243,7 +241,7 @@ class BsaAnalysisOverview extends Component {
                     bordered
                     pagination={false}
                     showHeader={false}
-                    rowKey={(record, index) => `tableKey${index}`}
+                    rowKey={(_, index) => `tableKey${index}`}
                   />
                 </div>
               </TabPane>

@@ -216,7 +216,6 @@ class PriSecPiePlot extends Component {
             }
           );
         }
-
         this.setState(
           {
             width: clientWidth * 0.98,

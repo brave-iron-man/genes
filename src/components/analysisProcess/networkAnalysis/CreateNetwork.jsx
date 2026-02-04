@@ -652,7 +652,7 @@ class CreateNetwork extends Component {
           ? width - margin.right + 10
           : width - margin.right - 130
       )
-      .attr("y1", (d, i) => {
+      .attr("y1", (_, i) => {
         return legend_pos == "outside"
           ? margin.top + 20 * i + 100
           : margin.top + 20 * i + 20;
@@ -663,12 +663,12 @@ class CreateNetwork extends Component {
           ? width - margin.right + 50
           : width - margin.right - 80
       )
-      .attr("y2", (d, i) => {
+      .attr("y2", (_, i) => {
         return legend_pos == "outside"
           ? margin.top + 20 * i + 100
           : margin.top + 20 * i + 20;
       })
-      .attr("stroke", (d, i) => {
+      .attr("stroke", (_, i) => {
         return colorArr[i];
       })
       .style("stroke-dasharray", "5,5")
@@ -682,12 +682,12 @@ class CreateNetwork extends Component {
       .text(d => {
         return d.name.split("=")[0].toUpperCase();
       })
-      .attr("x", (d, i) => {
+      .attr("x", () => {
         return legend_pos == "outside"
           ? width - margin.right + 55
           : width - margin.right - 80;
       })
-      .attr("y", (d, i) => {
+      .attr("y", (_, i) => {
         return legend_pos == "outside"
           ? margin.top + 20 * i + 100 + 5
           : margin.top + 20 * i + 20 + 5;
@@ -705,12 +705,12 @@ class CreateNetwork extends Component {
       .text(d => {
         return "=" + d.name.split("=")[1];
       })
-      .attr("x", (d, i) => {
+      .attr("x", () => {
         return legend_pos == "outside"
           ? width - margin.right + 55 + 10
           : width - margin.right - 80 + 10;
       })
-      .attr("y", (d, i) => {
+      .attr("y", (_, i) => {
         return legend_pos == "outside"
           ? margin.top + 20 * i + 100 + 5
           : margin.top + 20 * i + 20 + 5;
@@ -795,7 +795,7 @@ class CreateNetwork extends Component {
           let index = store
             .getState()
             .paramData.param_record.findIndex(
-              (item, i) => item.record === res.data.rnumber
+              item => item.record === res.data.rnumber
             );
           if (
             res.data.is_async ||
@@ -826,7 +826,7 @@ class CreateNetwork extends Component {
           runBool: false
         });
       })
-      .catch(err => {
+      .catch(() => {
         this.setState({
           runBool: false
         });
@@ -943,7 +943,7 @@ class CreateNetwork extends Component {
           message.error("下载失败！");
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("下载失败！");
       });
   };

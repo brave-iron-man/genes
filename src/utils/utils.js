@@ -519,7 +519,7 @@ export const downloadImg = (
         message.error("下载失败！");
       }
     })
-    .catch(err => {
+    .catch(() => {
       message.error("下载失败！");
     });
 };

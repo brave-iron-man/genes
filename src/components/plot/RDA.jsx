@@ -345,10 +345,8 @@ class RdaAnalysis extends Component {
           isFactor: !this.state.parameterParam.show_factor,
           checkedList: first_factor,
           plainOptions: first_factor,
-
           checkedList2: [...new Set(second_group)],
           plainOptions2: [...new Set(second_group)],
-
           parameterParam: parameterParam,
           is_show_species: parameterParam.show_species
         });

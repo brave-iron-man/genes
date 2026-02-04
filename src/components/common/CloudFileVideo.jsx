@@ -109,11 +109,9 @@ class CloudFile extends Component {
     });
     handleFetchPostJson(api.yun_path, {
       ...obj
-    })
-      .then(res => {
-        this.dataFn(res.data.result_list);
-      })
-      .catch(err => {});
+    }).then(res => {
+      this.dataFn(res.data.result_list);
+    });
   };
 
   //选中当前行

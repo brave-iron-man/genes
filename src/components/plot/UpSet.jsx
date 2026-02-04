@@ -1674,16 +1674,13 @@ export default class upset extends Component {
       dataSource,
       columns,
       activeKey,
-
       chartBg,
       dotBg,
       checkedArr,
-
       main_title_color,
       main_title_font,
       main_title_size,
       main_title,
-
       x_title,
       x_title_font,
       x_title_size,
@@ -1691,7 +1688,6 @@ export default class upset extends Component {
       x_text_font,
       x_title_color,
       x_text_color,
-
       y_title,
       y_title_font,
       y_title_size,

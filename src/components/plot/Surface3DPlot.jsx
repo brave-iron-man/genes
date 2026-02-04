@@ -83,41 +83,33 @@ export default class SurfacePlot extends Component {
     project_id: "",
     submitState: 0,
     plot_file_path: "",
-
     zoomIn: false,
     columns: [],
     plot_data: [],
     dataSource: [],
-
     colorsArr: gradientColorsCollectionOther["Bwr"],
     color_name: "Bwr",
     projection: "perspective",
-
     wireframe_color: "#222222",
     wireframe_size: 1,
     wireframe_opacity: 1,
     wireframe_shading: "color",
-
     main_title: "",
     main_title_font: "Arial",
     main_title_size: 14,
     main_title_color: "#000000",
-
     x_title: "",
     x_title_font: "Arial",
     x_title_size: 14,
     x_title_color: "#000000",
-
     y_title: "",
     y_title_font: "Arial",
     y_title_size: 14,
     y_title_color: "#000000",
-
     z_title: "",
     z_title_font: "Arial",
     z_title_size: 14,
     z_title_color: "#000000",
-
     axis_label_font: "Arial",
     axis_label_size: 12,
     axis_label_color: "#000000"
@@ -299,7 +291,7 @@ export default class SurfacePlot extends Component {
   };
 
   // 选择类
-  selectChange = (value, name, type) => {
+  selectChange = (value, name) => {
     let obj = {};
     if (name === "color_name") {
       obj = {
@@ -343,7 +335,7 @@ export default class SurfacePlot extends Component {
     );
   };
 
-  inputBlur = (value, type) => {
+  inputBlur = (_, type) => {
     if (!this.state[type]) {
       this.setState(
         {
@@ -415,7 +407,7 @@ export default class SurfacePlot extends Component {
     }
   };
 
-  bindColpickMethods = (type, obj_name, name) => {
+  bindColpickMethods = (type, _, name) => {
     const obj = this.state;
     $(type).colpick({
       layout: "rgbhex",
@@ -493,27 +485,22 @@ export default class SurfacePlot extends Component {
       colorsArr,
       plot_data,
       projection,
-
       wireframe_color,
       wireframe_size,
       wireframe_opacity,
       wireframe_shading,
-
       x_title,
       x_title_font,
       x_title_size,
       x_title_color,
-
       y_title,
       y_title_font,
       y_title_size,
       y_title_color,
-
       z_title,
       z_title_font,
       z_title_size,
       z_title_color,
-
       axis_label_font,
       axis_label_size,
       axis_label_color
@@ -606,7 +593,6 @@ export default class SurfacePlot extends Component {
       ]
     };
     this.myEcharts.setOption(options);
-    // echarts自适应
     window.onresize = this.myEcharts.resize;
   };
 
@@ -633,27 +619,22 @@ export default class SurfacePlot extends Component {
       dataSource,
       color_name,
       projection,
-
       wireframe_color,
       wireframe_size,
       wireframe_opacity,
       wireframe_shading,
-
       x_title,
       x_title_font,
       x_title_size,
       x_title_color,
-
       y_title,
       y_title_font,
       y_title_size,
       y_title_color,
-
       z_title,
       z_title_font,
       z_title_size,
       z_title_color,
-
       axis_label_font,
       axis_label_size,
       axis_label_color

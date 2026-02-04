@@ -159,7 +159,7 @@ export default class EmailBind extends Component {
   };
 
   // 手机聚焦
-  telFocus = e => {
+  telFocus = () => {
     this.setState({
       telErr: "",
       resErr: ""
@@ -237,7 +237,7 @@ export default class EmailBind extends Component {
   };
 
   // 获取手机验证码
-  telVerifyBtn = e => {
+  telVerifyBtn = () => {
     if (!this.state.tState || this.state.timeState === 1) return;
     this.verifyBtn();
     GETSERIALIZE(api.sendModifyMobile, this.state.tel);

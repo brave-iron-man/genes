@@ -83,12 +83,6 @@ export default class LeftNav extends Component {
 
   //左侧跳转
   menuFn = obj => {
-    let path = "";
-    if (obj.keyPath[1]) {
-      path = `/${obj.keyPath[1]}/${obj.keyPath[0]}`;
-    } else {
-      path = `/${obj.keyPath[0]}`;
-    }
     sessionStorage.setItem(this.state.openKeys, JSON.stringify([obj.key]));
   };
 

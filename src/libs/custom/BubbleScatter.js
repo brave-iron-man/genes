@@ -120,13 +120,11 @@ const BubbleScatter = (options = {}) => {
 
   let {
     container = "#bubble-scatter",
-
     top = 40,
     left = 40,
     right = 30,
     bottom = 30,
     data = {},
-
     colors = ["blue", "green", "red", "yellow"],
     checkedArr = [],
     isDisperse = false,
@@ -134,36 +132,29 @@ const BubbleScatter = (options = {}) => {
     minRadius = 1,
     topPadding = 0.2,
     leftPadding = 0.2,
-
     taxonomy = "",
     taxonomy_clade = "",
-
     main_title = "",
     main_title_color = "#000",
     main_title_font = "Arial",
     main_title_size = 14,
-
     x_title = "",
     x_title_color = "#000",
     x_title_font = "Arial",
     x_title_size = 14,
-
     x_text_color = "#000",
     x_text_font = "Arial",
     x_text_size = 12,
     x_text_rotate = 0,
-
     y_title = "",
     y_title_color = "#000",
     y_title_font = "Arial",
     y_title_size = 14,
-
     y_text_color = "#000",
     y_text_font = "Arial",
     y_text_size = 12,
     y_text_rotate = 0,
     y_text_style = "normal",
-
     legend_title = "",
     legend_title_color = "#000",
     legend_title_size = 14,
@@ -264,7 +255,6 @@ const BubbleScatter = (options = {}) => {
 
   xAxisData = [...new Set(xAxisData)];
   yAxisData = [...new Set(yAxisData)];
-
   yAxisData = yAxisData.reverse();
 
   // 主标题高度
@@ -314,14 +304,6 @@ const BubbleScatter = (options = {}) => {
 
   // 分组图例标题
   const legendTitleSpace = 10;
-  const legendTitleStyle = getSvgTextStyle({
-    text: legend_title,
-    fontSize: legend_title_size,
-    fontFamily: legend_title_font
-  });
-  const legendTitleW = legendTitleStyle.width;
-  const legendTitleH = legendTitleStyle.height;
-  const legendTitleTotalH = legendTitleH ? legendTitleH + legendTitleSpace : 0;
 
   // 大小图例标题
   const legendTitleStyle2 = getSvgTextStyle({
@@ -329,7 +311,6 @@ const BubbleScatter = (options = {}) => {
     fontSize: legend_title_size2,
     fontFamily: legend_title_font2
   });
-  const legendTitleW2 = legendTitleStyle2.width;
   const legendTitleH2 = legendTitleStyle2.height;
 
   const legend2TitleTotalH = legendTitleH2
@@ -395,23 +376,16 @@ const BubbleScatter = (options = {}) => {
 
   sizeLegend.push(sizeLegendArr[sizeLegendArr.length - 1]);
 
-  const legendLabelSpace = 5;
   const legendBottomSpace = 8;
-  const legendRightSpace = 10;
   const legendLeftSpace = 20;
 
   const legendLabelH = legendList.length
     ? Math.max(legendList[0].height, legend_size * 2)
     : 0;
-  const legendLabelW = d3.max(legendList, d => d.width) + 70 || 0;
 
   const legendEachH = legendLabelH + legendBottomSpace;
-  const legendEachW =
-    legendLabelW + legend_size * 2 + legendLabelSpace + legendRightSpace;
-
   const chartHeight = height - top - bottom - titleTotalH - xAxisAllWidth;
   const legendStep = Math.floor(chartHeight / legendEachH);
-  const legendColumn = Math.ceil(legendList.length / legendStep);
 
   const legendTotalNum =
     height - top - bottom - titleTotalH - xAxisAllWidth - 150; //能画图例总高度

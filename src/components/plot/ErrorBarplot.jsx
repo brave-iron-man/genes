@@ -47,7 +47,6 @@ import $ from "jquery";
 import { history } from "../../App";
 
 const { Panel } = Collapse;
-
 const re = /^(0|[1-9]+[0-9]*)$/;
 const capsizeRe = /^(0\.?|0\.0[0-9]*|0\.1?)$/;
 const percentRe = /^(0\.?|0\.0[0-9]*|0\.1?|[1-9][0-9]?(\.?|\.[0-9]*)|100)$/;
@@ -144,40 +143,32 @@ export default class ErrorBarplot extends Component {
     submitState: 0,
     plot_file_path: "",
     tableVisible: false,
-
     columns: [],
     dataSource: [],
     plotImg: "",
-
     settings_style: "color",
     chartColor: "NPG",
-
     draw_params_alpha: 0.75,
     settings_bar_pad: 0.2,
     draw_params_width: 0.8,
-
     barSwitch: true,
     draw_params_ls: "solid",
     draw_params_edgecolor: "#666666",
     draw_params_lw: 1,
-
     gridSwitch: true,
     grid_params_ls: "longdashdot",
     grid_params_color: "#000000",
     grid_params_lw: 0,
-
     errorSwitch: true,
     draw_params_ci: "percent",
     errorInput: 95,
     draw_params_errcolor: "#000000",
     draw_params_errwidth: 2,
     draw_params_capsize: 0.03,
-
     checkedAll: false,
     indeterminate: false,
     draw_params_hue_order: [],
     plainOptions: [],
-
     x_label_params_title: "",
     x_label_params_font: "Arial",
     x_label_params_fontsize: 16,
@@ -186,7 +177,6 @@ export default class ErrorBarplot extends Component {
     x_tick_params_labelsize: 12,
     x_tick_params_labelcolor: "#000000",
     x_tick_params_labelrotation: 45,
-
     y_label_params_title: "",
     y_label_params_font: "Arial",
     y_label_params_fontsize: 16,
@@ -194,7 +184,6 @@ export default class ErrorBarplot extends Component {
     y_tick_params_labelfont: "Arial",
     y_tick_params_labelsize: 12,
     y_tick_params_labelcolor: "#000000",
-
     legend_parmas_title: "",
     legend_parmas_title_size: 16,
     legend_parmas_title_font: "Arial",
@@ -310,7 +299,7 @@ export default class ErrorBarplot extends Component {
         if (data.code === 2000) {
           const dataObj = columnsData(data.data_file);
           var draw_params_hue_order = [];
-          data.param_data.plainOptions.forEach((item, index) => {
+          data.param_data.plainOptions.forEach(item => {
             draw_params_hue_order.push({
               name: item.name,
               checked:
@@ -387,7 +376,7 @@ export default class ErrorBarplot extends Component {
     let obj = {};
     let { chartType } = this.state;
     if (name === "chartType") {
-      chartType.forEach((item, index) => {
+      chartType.forEach((_, index) => {
         chartType[index].checked = false;
       });
       chartType[value].checked = true;
@@ -554,7 +543,7 @@ export default class ErrorBarplot extends Component {
     }
   };
 
-  bindColpickMethods = (type, obj_name, name) => {
+  bindColpickMethods = (type, _, name) => {
     const obj = this.state;
     $(type).colpick({
       layout: "rgbhex",
@@ -605,10 +594,8 @@ export default class ErrorBarplot extends Component {
       imgHeight,
       imgParentHeight,
       plot_file_path,
-
       chartColor,
       errorInput,
-
       settings_style,
       draw_params_lw,
       grid_params_lw,
@@ -618,7 +605,6 @@ export default class ErrorBarplot extends Component {
       draw_params_capsize,
       draw_params_hue_order,
       draw_params_width,
-
       ...other
     } = this.state;
     var arr = [];
@@ -766,11 +752,9 @@ export default class ErrorBarplot extends Component {
       plot_file_path,
       imgHeight,
       imgParentHeight,
-
       plotImg,
       columns,
       dataSource,
-
       settings_style,
       chartColor,
       settings_bar_pad,
@@ -793,7 +777,6 @@ export default class ErrorBarplot extends Component {
       indeterminate,
       draw_params_hue_order,
       draw_params_width,
-
       x_label_params_title,
       x_label_params_font,
       x_label_params_fontsize,
@@ -802,7 +785,6 @@ export default class ErrorBarplot extends Component {
       x_tick_params_labelsize,
       x_tick_params_labelcolor,
       x_tick_params_labelrotation,
-
       y_label_params_title,
       y_label_params_font,
       y_label_params_fontsize,
@@ -810,7 +792,6 @@ export default class ErrorBarplot extends Component {
       y_tick_params_labelfont,
       y_tick_params_labelsize,
       y_tick_params_labelcolor,
-
       legend_parmas_title,
       legend_parmas_title_size,
       legend_parmas_title_font,

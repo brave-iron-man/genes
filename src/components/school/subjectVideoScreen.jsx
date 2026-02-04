@@ -126,52 +126,46 @@ export default class VideoScreen extends Component {
 
   // 产品列表
   productList = () => {
-    handleFetchGet(api.product_list)
-      .then(res => {
-        let arr = [
-          {
-            value: "全部",
-            checked: true
-          }
-        ];
-        if (res.data.code === 2000) {
-          res.data.product_list.forEach(item => {
-            arr.push({
-              value: item,
-              checked: false
-            });
-          });
-          this.setState({
-            productArr: arr
-          });
+    handleFetchGet(api.product_list).then(res => {
+      let arr = [
+        {
+          value: "全部",
+          checked: true
         }
-      })
-      .catch(err => {});
+      ];
+      if (res.data.code === 2000) {
+        res.data.product_list.forEach(item => {
+          arr.push({
+            value: item,
+            checked: false
+          });
+        });
+        this.setState({
+          productArr: arr
+        });
+      }
+    });
   };
   // 专题视频列表
   subjectsFn = params => {
-    handleFetchPostJson(api.subjects, params)
-      .then(({ data }) => {
-        if (data.code === 2000) {
-          this.setState({
-            total: data.count,
-            videoList: data.subject_list,
-            emptyBool: data.subject_list.length ? false : true
-          });
-        } else {
-          message.error(data.message);
-        }
-      })
-      .catch(err => {});
+    handleFetchPostJson(api.subjects, params).then(({ data }) => {
+      if (data.code === 2000) {
+        this.setState({
+          total: data.count,
+          videoList: data.subject_list,
+          emptyBool: data.subject_list.length ? false : true
+        });
+      } else {
+        message.error(data.message);
+      }
+    });
   };
 
   // 累加专题点击量
   clicksFn = name => {
     handleFetchPostJson(api.clicks, {
       special_name: name
-    })
-      .then(res => {})
-      .catch(err => {});
+    });
   };
 
   // 搜索
@@ -213,7 +207,7 @@ export default class VideoScreen extends Component {
   // 二级筛选条件事件
   secondScreenFn = index => {
     const { secondScreenArr, productArr, chargeArr, searchValue } = this.state;
-    secondScreenArr.forEach((item, i) => {
+    secondScreenArr.forEach((_, i) => {
       secondScreenArr[i].checked = false;
     });
     secondScreenArr[index].checked = true;
@@ -227,7 +221,7 @@ export default class VideoScreen extends Component {
   };
 
   // 分页
-  paginationChange = (page, pageSize) => {
+  paginationChange = page => {
     let { searchValue, secondScreenArr, productArr, chargeArr } = this.state;
     this.setState({
       page

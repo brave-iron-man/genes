@@ -54,16 +54,13 @@ export default class CylinderPlot extends Component {
     project_id: "",
     submitState: 0,
     plot_file_path: "",
-
     columns: [],
     plot_data: [],
     dataSource: [],
-
     barTopColor: "#3bf2ff",
     barBottomColor: "#65bdfc",
     barBorderColor: "#7ab8ff",
     barWidth: 50,
-
     chartType: [
       {
         checked: true,
@@ -78,7 +75,6 @@ export default class CylinderPlot extends Component {
         iconActive: "icon-parallel"
       }
     ],
-
     x_title: "",
     x_text_font: "Arial",
     x_text_size: "12",
@@ -87,7 +83,6 @@ export default class CylinderPlot extends Component {
     x_title_size: "12",
     x_title_color: "#000000",
     x_text_rotation: 0,
-
     y_title: "",
     y_text_font: "Arial",
     y_text_size: "12",
@@ -191,11 +186,11 @@ export default class CylinderPlot extends Component {
   };
 
   // 选择类
-  selectChange = (value, name, type) => {
+  selectChange = (value, name) => {
     let obj = {};
     let { chartType } = this.state;
     if (name === "chartType") {
-      chartType.forEach((item, index) => {
+      chartType.forEach((_, index) => {
         chartType[index].checked = false;
       });
       chartType[value].checked = true;
@@ -276,7 +271,7 @@ export default class CylinderPlot extends Component {
     }
   };
 
-  bindColpickMethods = (type, obj_name, name) => {
+  bindColpickMethods = (type, _, name) => {
     const obj = this.state;
     $(type).colpick({
       layout: "rgbhex",
@@ -313,13 +308,11 @@ export default class CylinderPlot extends Component {
   draw = () => {
     const {
       plot_data,
-
       barWidth,
       chartType,
       barTopColor,
       barBottomColor,
       barBorderColor,
-
       x_title,
       x_text_font,
       x_text_size,
@@ -328,7 +321,6 @@ export default class CylinderPlot extends Component {
       x_title_size,
       x_title_color,
       x_text_rotation,
-
       y_title,
       y_text_font,
       y_text_size,
@@ -342,7 +334,7 @@ export default class CylinderPlot extends Component {
     var chart = am4core.create("pc-img-box-diagram", am4charts.XYChart3D);
     let t_value_one = plot_data.name[0];
     let t_value_two = plot_data.name[1];
-    plot_data.data.forEach((item, index) => {
+    plot_data.data.forEach(item => {
       data.push({
         ...item,
         ...this.dataFn(item.value, t_value_one, t_value_two)
@@ -538,16 +530,13 @@ export default class CylinderPlot extends Component {
       tab,
       submitState,
       plot_file_path,
-
       columns,
       dataSource,
-
       barWidth,
       chartType,
       barTopColor,
       barBottomColor,
       barBorderColor,
-
       x_title,
       x_text_font,
       x_text_size,
@@ -556,7 +545,6 @@ export default class CylinderPlot extends Component {
       x_title_size,
       x_title_color,
       x_text_rotation,
-
       y_title,
       y_text_font,
       y_text_size,

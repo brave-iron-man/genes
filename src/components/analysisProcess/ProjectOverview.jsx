@@ -233,7 +233,7 @@ class ProjectOverview extends Component {
                     bordered
                     pagination={false}
                     showHeader={false}
-                    rowKey={(record, index) => `tableKey${index}`}
+                    rowKey={(_, index) => `tableKey${index}`}
                   />
                 </div>
               </TabPane>
@@ -268,7 +268,7 @@ class ProjectOverview extends Component {
                     bordered
                     pagination={false}
                     showHeader={false}
-                    rowKey={(record, index) => `tableKey${index}`}
+                    rowKey={(_, index) => `tableKey${index}`}
                   />
                 </div>
               </TabPane>

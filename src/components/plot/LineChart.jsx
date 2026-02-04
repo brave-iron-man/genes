@@ -107,7 +107,6 @@ export default class LineChart extends Component {
     project_id: "",
     submitState: 0,
     plot_file_path: "",
-
     zoomIn: false,
     columns: [],
     dataSource: [],
@@ -116,14 +115,12 @@ export default class LineChart extends Component {
     legendColor: [],
     modalVisible: false,
     colorArr: discreteColorsCollection["NPG"],
-
     color_name: "NPG",
     type: "line",
     line_style: "solid",
     line_width: 1,
     symbol_radius: 4,
     fillOpacity: 0.4,
-
     main_title: "",
     main_title_font: "Arial",
     main_title_size: 14,
@@ -136,7 +133,6 @@ export default class LineChart extends Component {
     x_label_size: 12,
     x_label_color: "#000000",
     x_label_rotate: 0,
-
     y_title: "",
     y_title_font: "Arial",
     y_title_size: 12,
@@ -144,7 +140,6 @@ export default class LineChart extends Component {
     y_label_font: "Arial",
     y_label_size: 12,
     y_label_color: "#000000",
-
     legend_label_color: "#000000",
     legend_label_font: "Arial",
     legend_label_size: 12
@@ -240,7 +235,7 @@ export default class LineChart extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("获取失败！");
       });
   };
@@ -291,7 +286,7 @@ export default class LineChart extends Component {
           }
         );
       })
-      .catch(err => {
+      .catch(() => {
         this.setState({
           submitState: 0
         });
@@ -317,7 +312,7 @@ export default class LineChart extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("更新失败！");
       });
   };
@@ -342,7 +337,7 @@ export default class LineChart extends Component {
   };
 
   // 选择类
-  selectChange = (value, name, type) => {
+  selectChange = (value, name) => {
     let obj = {};
     let { plot_data } = this.state;
     if (name === "color_name") {
@@ -453,7 +448,7 @@ export default class LineChart extends Component {
     }
   };
 
-  bindColpickMethods = (type, obj_name, name) => {
+  bindColpickMethods = (type, _, name) => {
     const obj = this.state;
     $(type).colpick({
       layout: "rgbhex",
@@ -545,7 +540,6 @@ export default class LineChart extends Component {
       submitState,
       modalVisible,
       plot_file_path,
-
       ...other
     } = this.state;
     return {
@@ -575,7 +569,6 @@ export default class LineChart extends Component {
       colorArr,
       category,
       plot_data,
-
       type,
       line_style,
       line_width,
@@ -593,7 +586,6 @@ export default class LineChart extends Component {
       x_label_size,
       x_label_color,
       x_label_rotate,
-
       y_title,
       y_title_font,
       y_title_size,
@@ -601,12 +593,11 @@ export default class LineChart extends Component {
       y_label_font,
       y_label_size,
       y_label_color,
-
       legend_label_color,
       legend_label_font,
       legend_label_size
     } = this.state;
-    Highcharts.error = function (code) {
+    Highcharts.error = function () {
       this.chartPlot = "failed";
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
@@ -741,23 +732,19 @@ export default class LineChart extends Component {
       tab,
       submitState,
       plot_file_path,
-
       zoomIn,
       columns,
       dataSource,
-
       color_name,
       type,
       line_style,
       line_width,
       symbol_radius,
       fillOpacity,
-
       main_title,
       main_title_font,
       main_title_size,
       main_title_color,
-
       x_title,
       x_title_font,
       x_title_size,
@@ -766,7 +753,6 @@ export default class LineChart extends Component {
       x_label_size,
       x_label_color,
       x_label_rotate,
-
       y_title,
       y_title_font,
       y_title_size,
@@ -774,11 +760,9 @@ export default class LineChart extends Component {
       y_label_font,
       y_label_size,
       y_label_color,
-
       legend_label_color,
       legend_label_font,
       legend_label_size,
-
       legendColor,
       modalVisible
     } = this.state;
@@ -891,7 +875,6 @@ export default class LineChart extends Component {
                       fontSize: 40
                     }}
                     iconContainerStyle={{
-                      // marginBottom: 15,
                       marginRight: 24
                     }}
                     multiCheckedIconStyle={{
@@ -900,15 +883,11 @@ export default class LineChart extends Component {
                       marginBottom: 0,
                       alignItems: "center"
                     }}
-                    multiChange={(value, index) =>
-                      this.selectChange(value, "type")
-                    }
+                    multiChange={value => this.selectChange(value, "type")}
                   />
                   <NodeSizeInput
                     endMax={1}
                     step={0.1}
-                    // startMin={0.1}
-                    // sliderMin={0.1}
                     sliderMax={1}
                     labelName="透明度"
                     sliderValue={Number(fillOpacity)}

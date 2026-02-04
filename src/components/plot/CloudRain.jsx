@@ -232,15 +232,12 @@ export default class CloudRain extends Component {
     pointChecked: false,
     boxplotChecked: false,
     updateTxt: "更新绘图",
-
     columns: [],
     dataSource: [],
     plotImg: "",
     downloadUrl: {},
-
     color_name: "NPG",
     type: "A",
-
     iconArr: [
       {
         type: "A",
@@ -287,12 +284,10 @@ export default class CloudRain extends Component {
     boxplot_width: 20,
     boxplot_colour: "#000000",
     outlier_shape: false,
-
     main_title: "",
     main_title_font: "sans",
     main_title_size: 16,
     main_title_color: "#000000",
-
     x_title: "Value",
     x_title_font: "sans",
     x_title_size: 14,
@@ -301,7 +296,6 @@ export default class CloudRain extends Component {
     x_label_size: 12,
     x_label_color: "#000000",
     x_label_rotation: 0,
-
     y_title: "Variable",
     y_title_font: "sans",
     y_title_size: 14,
@@ -310,7 +304,6 @@ export default class CloudRain extends Component {
     y_label_size: 12,
     y_label_color: "#000000",
     y_label_rotation: 0,
-
     legend_title: "Variable",
     legend_title_font: "sans",
     legend_title_size: 14,
@@ -508,7 +501,7 @@ export default class CloudRain extends Component {
           }
         );
       })
-      .catch(err => {
+      .catch(() => {
         this.setState({
           loading: false
         });
@@ -524,14 +517,14 @@ export default class CloudRain extends Component {
   };
 
   // 选择类
-  selectChange = (value, name, type) => {
+  selectChange = (value, name) => {
     this.setState({
       [name]: name === "color_name" ? bpColor[value] : value
     });
   };
 
   // 图标类型
-  selectChartChange = (bool, index) => {
+  selectChartChange = (_, index) => {
     let { iconArr } = this.state;
     iconArr.forEach(item => {
       item.checked = false;
@@ -623,7 +616,7 @@ export default class CloudRain extends Component {
     }
   };
 
-  bindColpickMethods = (type, obj_name, name) => {
+  bindColpickMethods = (type, _, name) => {
     const obj = this.state;
     $(type).colpick({
       layout: "rgbhex",
@@ -716,11 +709,9 @@ export default class CloudRain extends Component {
       pointChecked,
       boxplotChecked,
       plot_file_path,
-
       plotImg,
       columns,
       dataSource,
-
       color_name,
       iconArr,
       dirArr,
@@ -738,12 +729,10 @@ export default class CloudRain extends Component {
       boxplot_width,
       boxplot_colour,
       outlier_shape,
-
       main_title,
       main_title_font,
       main_title_size,
       main_title_color,
-
       x_title,
       x_title_font,
       x_title_size,
@@ -752,7 +741,6 @@ export default class CloudRain extends Component {
       x_label_size,
       x_label_color,
       x_label_rotation,
-
       y_title,
       y_title_font,
       y_title_size,
@@ -761,7 +749,6 @@ export default class CloudRain extends Component {
       y_label_size,
       y_label_color,
       y_label_rotation,
-
       legend_title,
       legend_title_font,
       legend_title_size,

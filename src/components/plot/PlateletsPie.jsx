@@ -411,8 +411,8 @@ export default class FancyPie extends Component {
       .shape(iconArr[0].checked ? "platelet" : "triangleShape")
       .label("type", {
         textStyle: {
-          fill: l_title_color, // 文本的颜色
-          fontSize: l_title_size, // 文本大小
+          fill: l_title_color,
+          fontSize: l_title_size,
           fontFamily: l_title_font
         },
         formatter: function (value) {

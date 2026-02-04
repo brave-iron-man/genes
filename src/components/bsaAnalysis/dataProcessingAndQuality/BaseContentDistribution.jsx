@@ -140,7 +140,6 @@ class BaseContentDistribution extends Component {
       series: [],
       categories: [],
       plot_data: [],
-
       category_color: [],
       modalVisible: false,
       old_obj: {}
@@ -764,8 +763,6 @@ class BaseContentDistribution extends Component {
     );
   };
 
-  monitoringCallback = () => {};
-
   render() {
     const {
       width,
@@ -801,7 +798,7 @@ class BaseContentDistribution extends Component {
         <BsaHeaderComponent
           firstTitle="数据整理与质控"
           secondTitle="碱基含量分布"
-          monitoringCallback={this.monitoringCallback}
+          monitoringCallback={() => {}}
         />
         <div className="analysis-process-content">
           <div className="left-process-content" id="left-process-content-trend">

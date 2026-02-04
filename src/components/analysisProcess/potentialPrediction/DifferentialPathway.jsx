@@ -268,7 +268,7 @@ class DifferentialPathway extends Component {
         ) {
           let color = valueArr[chartSet.color_name];
           let backup_color = [...valueArr[chartSet.color_name]];
-          groupDetail1.arr.forEach((item, index) => {
+          groupDetail1.arr.forEach((_, index) => {
             if (index >= 2) {
               color = color.concat(backup_color);
             }

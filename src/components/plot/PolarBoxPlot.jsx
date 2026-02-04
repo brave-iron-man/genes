@@ -499,17 +499,13 @@ export default class PolarBoxPlot extends Component {
     const {
       colorArr,
       plot_data,
-
       inner_radius,
-
       inner_label_color,
       inner_label_font,
       inner_label_size,
-
       outer_label_color,
       outer_label_font,
       outer_label_size,
-
       legend_label_color,
       legend_label_font,
       legend_label_size

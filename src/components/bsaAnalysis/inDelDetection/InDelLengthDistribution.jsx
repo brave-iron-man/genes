@@ -615,8 +615,6 @@ class InDelLengthDistribution extends Component {
     );
   };
 
-  monitoringCallback = () => {};
-
   render() {
     const {
       width,
@@ -657,7 +655,7 @@ class InDelLengthDistribution extends Component {
         <BsaHeaderComponent
           firstTitle="InDel检测"
           secondTitle="InDel长度分布"
-          monitoringCallback={this.monitoringCallback}
+          monitoringCallback={() => {}}
         />
         <div className="analysis-process-content">
           <div className="left-process-content" id="left-process-content-trend">

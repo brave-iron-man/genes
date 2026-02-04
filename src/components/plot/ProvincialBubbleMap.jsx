@@ -264,7 +264,6 @@ export default class ProvincialBubbleMap extends Component {
     bubble_data_color: [],
     modalVisible: false,
     scale: 0.65,
-
     map_linear: [],
     map_range: [],
     bubble_range: [],
@@ -273,7 +272,6 @@ export default class ProvincialBubbleMap extends Component {
     bubbleMultiColor: discreteColorsCollection["AAAS"],
     mapGradientColor: getColorRule(mapColors["Life_green"], 8),
     bubbleGradientColor: getColorRule(mapColors["Vitality_bl"], 5),
-
     map_opacity: 1,
     map_color_rule: 8,
     map_bubble_type: "map",
@@ -282,7 +280,6 @@ export default class ProvincialBubbleMap extends Component {
     map_single_color: "#d9c8fa",
     map_sideline_color: "#999",
     map_gradient_color: "Life_green",
-
     bubble_type: "2D",
     bubble_opacity: 0.6,
     bubble_color_rule: 5,
@@ -292,28 +289,23 @@ export default class ProvincialBubbleMap extends Component {
     bubble_multi_color: "AAAS",
     bubble_single_color: "#ffffff",
     bubble_gradient_color: "Vitality_bl",
-
     main_title: "",
     main_title_size: 14,
     main_title_font: "宋体",
     main_title_color: "#000000",
-
     label_size: 12,
     label_enable: false,
     label_font: "宋体",
     label_color: "#000000",
-
     number_size: 12,
     number_font: "Arial",
     number_enable: true,
     number_color: "#000000",
-
     legend_map_enable: true,
     legend_map_title_size: 12,
     legend_map_title: "地图图例",
     legend_map_title_font: "宋体",
     legend_map_title_color: "#000000",
-
     legend_bubble_enable: true,
     legend_bubble_title_size: 12,
     legend_bubble_title: "气泡图例",
@@ -546,7 +538,7 @@ export default class ProvincialBubbleMap extends Component {
     return arr;
   };
 
-  getGradientRange = (data, rule) => {
+  getGradientRange = data => {
     let range = [];
     let arr = JSON.parse(JSON.stringify(data));
     arr.sort((a, b) => {
@@ -558,7 +550,7 @@ export default class ProvincialBubbleMap extends Component {
 
   provinceDataFn = data => {
     let arr = [];
-    provinceData.forEach((item, index) => {
+    provinceData.forEach(item => {
       let i = data.findIndex(val => item.name.indexOf(val.name) !== -1);
       arr.push({
         ...item,
@@ -601,7 +593,6 @@ export default class ProvincialBubbleMap extends Component {
       map_color_rule,
       map_single_color,
       mapGradientColor,
-
       bubble_pattern,
       bubbleMultiColor,
       bubble_color_rule,
@@ -953,11 +944,9 @@ export default class ProvincialBubbleMap extends Component {
       bubble_data,
       map_range,
       bubble_range,
-
       map_single_color,
       mapMultiColor,
       mapGradientColor,
-
       bubble_single_color,
       bubbleMultiColor,
       bubbleGradientColor
@@ -1054,10 +1043,8 @@ export default class ProvincialBubbleMap extends Component {
       scale,
       map_data,
       bubble_data,
-
       map_linear,
       map_pattern,
-
       map_data_color,
       bubble_data_color,
       map_opacity,
@@ -1069,28 +1056,23 @@ export default class ProvincialBubbleMap extends Component {
       bubble_size_type,
       map_sideline_color,
       bubble_single_color,
-
       main_title,
       main_title_font,
       main_title_size,
       main_title_color,
-
       label_font,
       label_size,
       label_color,
       label_enable,
-
       number_font,
       number_size,
       number_color,
       number_enable,
-
       legend_map_title,
       legend_map_enable,
       legend_map_title_size,
       legend_map_title_font,
       legend_map_title_color,
-
       legend_bubble_title,
       legend_bubble_enable,
       legend_bubble_title_size,
@@ -1431,7 +1413,6 @@ export default class ProvincialBubbleMap extends Component {
       tab,
       submitState,
       plot_file_path,
-
       zoomIn,
       columns,
       dataSource,
@@ -1439,16 +1420,13 @@ export default class ProvincialBubbleMap extends Component {
       bubble_data,
       map_data_color,
       bubble_data_color,
-
       map_bubble_type,
-
       map_pattern,
       map_opacity,
       map_color_rule,
       map_multi_color,
       map_single_color,
       map_gradient_color,
-
       bubble_type,
       bubble_enable,
       bubble_opacity,
@@ -1459,34 +1437,28 @@ export default class ProvincialBubbleMap extends Component {
       bubble_multi_color,
       bubble_single_color,
       bubble_gradient_color,
-
       main_title,
       main_title_font,
       main_title_size,
       main_title_color,
-
       label_font,
       label_size,
       label_color,
       label_enable,
-
       number_font,
       number_size,
       number_color,
       number_enable,
-
       legend_map_title,
       legend_map_enable,
       legend_map_title_size,
       legend_map_title_font,
       legend_map_title_color,
-
       legend_bubble_title,
       legend_bubble_enable,
       legend_bubble_title_size,
       legend_bubble_title_font,
       legend_bubble_title_color,
-
       modalVisible
     } = this.state;
     return (

@@ -743,8 +743,6 @@ class MutationSpectrum extends Component {
     );
   };
 
-  monitoringCallback = () => {};
-
   render() {
     const {
       chartSet,
@@ -777,7 +775,7 @@ class MutationSpectrum extends Component {
         <BsaHeaderComponent
           firstTitle="SNP检测"
           secondTitle="SNP突变频谱分析"
-          monitoringCallback={this.monitoringCallback}
+          monitoringCallback={() => {}}
         />
         <div className="analysis-process-content">
           <div className="left-process-content" id="left-process-content-trend">

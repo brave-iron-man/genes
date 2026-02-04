@@ -4,14 +4,11 @@ import { Table } from "antd";
 import BsaHeaderComponent from "../../common/analysisCommon/BsaHeaderComponent";
 
 const snpIndexIntroduce_img = require("../../../image/snpIndexIntroduce_img.png");
-
 const first_data = [
   { orderId: 1, sort: "保留两个亲本基因型纯合且不一致的SNP位点" },
   { orderId: 2, sort: "去除亲本深度低于5x的位点" },
   { orderId: 3, sort: "去除子代混池深度低于5x的位点" }
 ];
-
-const monitoringCallback = () => {};
 
 const SNPindexIntroduce = () => {
   return (
@@ -19,7 +16,7 @@ const SNPindexIntroduce = () => {
       <BsaHeaderComponent
         firstTitle="SNPindex分析"
         secondTitle="分析介绍"
-        monitoringCallback={monitoringCallback}
+        monitoringCallback={() => {}}
       />
       <div className="analysis-content">
         <div className="modal-content">

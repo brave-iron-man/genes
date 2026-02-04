@@ -2,8 +2,6 @@ import React, { Component } from "react";
 import UploadVideoComponent from "./UploadVideoComponent";
 
 export default class UploadVideo extends Component {
-  state = {};
-
   render() {
     return <UploadVideoComponent {...this.props} />;
   }

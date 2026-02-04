@@ -168,7 +168,6 @@ class SpeciesClassification extends Component {
       reSet: false,
       runBool: false,
       isFold: false,
-
       chartSet: {
         ...chartSet
       },
@@ -184,7 +183,6 @@ class SpeciesClassification extends Component {
       legendSet: {
         ...legendSet
       },
-
       recordValue: "origin",
       newPlan: true,
       activeKey: "1",
@@ -206,7 +204,6 @@ class SpeciesClassification extends Component {
       renameVisible: false,
       downloadUrl: "",
       delGroup: "",
-
       category_color: [],
       modalVisible: false,
       old_obj: {}
@@ -233,7 +230,7 @@ class SpeciesClassification extends Component {
       ...requestParams,
       project_id: this.project_id
     });
-    this.annotatePubSub = PubSub.subscribe("delRecordTask", (type, data) => {
+    this.annotatePubSub = PubSub.subscribe("delRecordTask", (_, data) => {
       requestParams = {};
       let recordParams = "origin";
       let { state } = this.props.location;
@@ -276,7 +273,7 @@ class SpeciesClassification extends Component {
   }
 
   // 绘图方法
-  highchartsFn = index => {
+  highchartsFn = () => {
     const {
       chartSet,
       themeSet,
@@ -293,7 +290,7 @@ class SpeciesClassification extends Component {
       colors.push(item.color);
     });
 
-    Highcharts.error = function (code) {
+    Highcharts.error = function () {
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
         .attr({
@@ -884,8 +881,8 @@ class SpeciesClassification extends Component {
       treat: treat,
       arr: resultArr
     };
-    arr = arr.filter((item, index) => item.status === true);
-    arr.forEach((item, index) => {
+    arr = arr.filter(item => item.status === true);
+    arr.forEach(item => {
       item.list.forEach((val, i) => {
         if (val.status) {
           smap.push(val.value);
@@ -1034,15 +1031,13 @@ class SpeciesClassification extends Component {
   levelTable = () => {
     handleFetchPostJson(processApi.level_table, {
       project_id: this.project_id
-    })
-      .then(res => {
-        if (res.data.code === 2000) {
-          this.setState({
-            downloadUrl: res.data.file_path
-          });
-        }
-      })
-      .catch(err => {});
+    }).then(res => {
+      if (res.data.code === 2000) {
+        this.setState({
+          downloadUrl: res.data.file_path
+        });
+      }
+    });
   };
 
   // 保留分析设置参数

@@ -128,7 +128,6 @@ class SequentialDenoising extends Component {
       selected: [true, false],
       selectedValue: ["v", "h"],
       reSet: false,
-
       recordValue:
         this.props.location.state &&
         this.props.location.state.state === "successful"
@@ -143,7 +142,6 @@ class SequentialDenoising extends Component {
       runBool: false,
       isFold: false,
       delGroup: "",
-
       chartSet: {
         ...chartSet
       },

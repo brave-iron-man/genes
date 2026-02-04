@@ -1,6 +1,6 @@
 import React, { Component } from "react";
-import { Collapse, Icon, message } from "antd";
 import * as d3 from "d3";
+import { Collapse, Icon, message } from "antd";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import {
   parseNewickBox,
@@ -67,9 +67,7 @@ export default class IntCirEvoTree extends Component {
     submitState: 0,
     sample_path: "",
     plot_file_path: "",
-
     plotData: "",
-
     treeWidth: 800,
     branchWidth: 1,
     topShapeArr: [
@@ -126,7 +124,6 @@ export default class IntCirEvoTree extends Component {
     branchLength: true,
     topColor: "#FF5C77",
     branchColor: "#53A9FF",
-
     l_text_size: "10",
     l_text_font: "Arial",
     l_text_color: "#000000"
@@ -187,7 +184,7 @@ export default class IntCirEvoTree extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("获取数据失败！");
       });
   };
@@ -252,7 +249,7 @@ export default class IntCirEvoTree extends Component {
   // 移动模式
   multiChange = (checked, index) => {
     let { topShapeArr } = this.state;
-    topShapeArr.forEach((item, i) => {
+    topShapeArr.forEach((_, i) => {
       topShapeArr[i].checked = false;
     });
     topShapeArr[index].checked = !checked;
@@ -312,7 +309,7 @@ export default class IntCirEvoTree extends Component {
     }
   };
 
-  bindColpickMethods = (type, obj_name, name) => {
+  bindColpickMethods = (type, _, name) => {
     const obj = this.state;
     $(type).colpick({
       layout: "rgbhex",
@@ -342,13 +339,12 @@ export default class IntCirEvoTree extends Component {
       branchColor,
       branchWidth,
       branchLength,
-
       l_text_size,
       l_text_font,
       l_text_color
     } = this.state;
 
-    let index = topShapeArr.findIndex((item, i) => item.checked === true);
+    let index = topShapeArr.findIndex(item => item.checked === true);
     d3.select("#tree-of-life svg").remove();
     let outerRadius = treeWidth / 2;
     this.innerRadius = outerRadius - 200;
@@ -356,7 +352,7 @@ export default class IntCirEvoTree extends Component {
     let cluster = d3
       .cluster()
       .size([360, this.innerRadius])
-      .separation((a, b) => 1);
+      .separation(() => 1);
 
     function setColor(d) {
       d.color = topColor;
@@ -470,7 +466,7 @@ export default class IntCirEvoTree extends Component {
       .on("mouseout", this.mouseovered(false));
 
     var textWidth = 0;
-    d3.selectAll(".tree-text text")._groups[0].forEach((item, index) => {
+    d3.selectAll(".tree-text text")._groups[0].forEach(item => {
       var eleObj = d3.select(item).node().getBBox();
       textWidth =
         eleObj.width > eleObj.height
@@ -657,7 +653,7 @@ export default class IntCirEvoTree extends Component {
 
   // 改变状态
   callbackFn = params => {
-    handleFetchPostJson("plottool/callback/", params).then(() => {});
+    handleFetchPostJson("plottool/callback/", params);
   };
 
   // 更新
@@ -677,7 +673,7 @@ export default class IntCirEvoTree extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("更新失败！");
       });
   };
@@ -700,14 +696,12 @@ export default class IntCirEvoTree extends Component {
       textarea,
       submitState,
       plot_file_path,
-
       topColor,
       treeWidth,
       branchWidth,
       topShapeArr,
       branchLength,
       branchColor,
-
       l_text_size,
       l_text_font,
       l_text_color
@@ -735,7 +729,6 @@ export default class IntCirEvoTree extends Component {
                   position: "absolute",
                   top: 40,
                   width: "100%",
-                  // minHeight: 480,
                   height: "calc(100% - 40px)",
                   overflow: "auto"
                 }}

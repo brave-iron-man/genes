@@ -93,7 +93,6 @@ export default class VFDB extends Component {
     topArr: [],
     nameObj: {},
     endIndex: 1,
-
     startIndex: 0,
     xyAxis: false,
     symbolObj: {},
@@ -111,7 +110,6 @@ export default class VFDB extends Component {
     indeterminate: false,
     symbolClass: ".icon-pca0",
     groupClass: ".subsymbol-pca0",
-
     // 图表参数
     widthPercent: 100,
     heightPercent: 100,
@@ -168,17 +166,14 @@ export default class VFDB extends Component {
         iconActive: "icon-confidence_ellipse"
       }
     ],
-
     // 参数调整
     selectX: "PC1",
     selectY: "PC2",
-
     // 主标题参数
     main_title: "",
     main_title_size: "12",
     main_title_font: "Arial",
     main_title_color: "#000000",
-
     // X轴参数
     x_title: "PC1",
     x_text_size: "12",
@@ -187,7 +182,6 @@ export default class VFDB extends Component {
     x_title_font: "Arial",
     x_text_color: "#000000",
     x_title_color: "#000000",
-
     // Y轴参数
     y_title: "PC2",
     y_text_size: "12",
@@ -260,22 +254,22 @@ export default class VFDB extends Component {
   // 数据格式转换
   dataTransform = data => {
     let arr = JSON.parse(JSON.stringify(data));
-    data.forEach((item, index) => {
-      Object.keys(data[index].line).forEach((key, i) => {
+    data.forEach((_, index) => {
+      Object.keys(data[index].line).forEach(key => {
         arr[index].line[addLine[key]] = {
           hull: [],
           ellipse: []
         };
       });
     });
-    data.forEach((item, index) => {
-      Object.keys(data[index].line).forEach((key, i) => {
-        data[index].line[key].hull.forEach((val, j) => {
+    data.forEach((_, index) => {
+      Object.keys(data[index].line).forEach(key => {
+        data[index].line[key].hull.forEach(val => {
           arr[index].line[addLine[key]].hull.push(
             JSON.parse(JSON.stringify(val)).reverse()
           );
         });
-        data[index].line[key].ellipse.forEach((val, j) => {
+        data[index].line[key].ellipse.forEach(val => {
           arr[index].line[addLine[key]].ellipse.push(
             JSON.parse(JSON.stringify(val)).reverse()
           );
@@ -320,10 +314,10 @@ export default class VFDB extends Component {
       });
     });
 
-    iconArr.forEach((item, index) => {
+    iconArr.forEach((_, index) => {
       iconArr[index].checked = index ? false : true;
     });
-    checkedArr.forEach((item, index) => {
+    checkedArr.forEach((_, index) => {
       checkedArr[index].checked = index === 3 ? true : false;
     });
     checkedArr[1].disabled = obj.line_add ? false : true;
@@ -471,7 +465,7 @@ export default class VFDB extends Component {
       } else if (chartType === "three" && selectIndex === 2) {
         arr.push(...item.line[axisType].ellipse, ...item.line[axisType].hull);
       }
-      item.data.forEach((val, i) => {
+      item.data.forEach(val => {
         arr.push([Number(val[startIndex + 1]), Number(val[endIndex + 1])]);
       });
     });
@@ -534,7 +528,7 @@ export default class VFDB extends Component {
       .attr("click", "false")
       .attr("fill", "#666");
 
-    initialData.forEach((item, index) => {
+    initialData.forEach((_, index) => {
       d3.select(`.icon-pca${index}`)
         .attr("click", "false")
         .attr(
@@ -574,17 +568,17 @@ export default class VFDB extends Component {
       .duration(300)
       .ease(d3.easeLinear)
       .attr("visibility", "visible")
-      .attr("points", (d, i) => {
+      .attr("points", d => {
         return this.ellipseTrans(d.line[axisType].ellipse).join(" ");
       })
-      .attr("class", (d, i) => {
+      .attr("class", (_, i) => {
         return `polygon-pca${i} polygon-pca`;
       })
-      .attr("fill", (d, i) => {
+      .attr("fill", (_, i) => {
         return valueArr[chartColor][i % valueArr[chartColor].length];
       })
       .attr("fill-opacity", opacity)
-      .attr("stroke", (d, i) => {
+      .attr("stroke", (_, i) => {
         return valueArr[chartColor][i % valueArr[chartColor].length];
       })
       .style("stroke-dasharray", lineShape);
@@ -593,17 +587,17 @@ export default class VFDB extends Component {
       .transition()
       .duration(1000)
       .ease(d3.easeLinear)
-      .attr("points", (d, i) => {
+      .attr("points", d => {
         return this.ellipseTrans(d.line[axisType].ellipse).join(" ");
       })
-      .attr("class", (d, i) => {
+      .attr("class", (_, i) => {
         return `polygon-pca${i} polygon-pca`;
       })
-      .attr("fill", (d, i) => {
+      .attr("fill", (_, i) => {
         return valueArr[chartColor][i % valueArr[chartColor].length];
       })
       .attr("fill-opacity", opacity)
-      .attr("stroke", (d, i) => {
+      .attr("stroke", (_, i) => {
         return valueArr[chartColor][i % valueArr[chartColor].length];
       })
       .attr("stroke-opacity", 0.6)
@@ -616,7 +610,7 @@ export default class VFDB extends Component {
     let arr = [];
     let arrData = JSON.parse(JSON.stringify(data));
     let centerData = JSON.parse(JSON.stringify(center));
-    arrData.forEach((item, i) => {
+    arrData.forEach(item => {
       arr.push({
         data: item,
         group: group,
@@ -648,7 +642,7 @@ export default class VFDB extends Component {
     let lExit = lUpdate.exit();
     let lUpdateChild = lUpdate
       .selectAll(".subline-pca")
-      .data((d, i) => this.lineData(d.data, d.center, d.group));
+      .data(d => this.lineData(d.data, d.center, d.group));
     let lEnterChild = lUpdateChild.enter();
     let lExitChild = lUpdateChild.exit();
     lUpdateChild
@@ -656,18 +650,18 @@ export default class VFDB extends Component {
       .duration(300)
       .ease(d3.easeLinear)
       .attr("visibility", checkedArr[1].checked ? "visible" : "hidden")
-      .attr("class", (d, i) => {
+      .attr("class", d => {
         return `subline-pca${groupIndex[d.group]} subline-pca`;
       })
-      .attr("stroke", (d, i) => {
+      .attr("stroke", d => {
         return valueArr[chartColor][
           groupIndex[d.group] % valueArr[chartColor].length
         ];
       })
-      .attr("x1", (d, i) => {
+      .attr("x1", d => {
         return this.xScale(d.center[startIndex]) + padding.left;
       })
-      .attr("y1", (d, i) => {
+      .attr("y1", d => {
         return this.yScale(d.center[endIndex]) + padding.top;
       })
       .attr("x2", d => {
@@ -682,10 +676,10 @@ export default class VFDB extends Component {
       .transition()
       .duration(500)
       .ease(d3.easeLinear)
-      .attr("x1", (d, i) => {
+      .attr("x1", d => {
         return this.xScale(d.center[startIndex]) + padding.left;
       })
-      .attr("y1", (d, i) => {
+      .attr("y1", d => {
         return this.yScale(d.center[endIndex]) + padding.top;
       })
       .attr("x2", d => {
@@ -695,10 +689,10 @@ export default class VFDB extends Component {
         return this.yScale(Number(d.data[endIndex + 1])) + padding.top;
       })
       .attr("visibility", checkedArr[1].checked ? "visible" : "hidden")
-      .attr("class", (d, i) => {
+      .attr("class", d => {
         return `subline-pca${groupIndex[d.group]} subline-pca`;
       })
-      .attr("stroke", (d, i) => {
+      .attr("stroke", d => {
         return valueArr[chartColor][
           groupIndex[d.group] % valueArr[chartColor].length
         ];
@@ -706,18 +700,18 @@ export default class VFDB extends Component {
       .attr("stroke-opacity", 0.3);
     lEnter
       .append("g")
-      .attr("class", (d, i) => `line-g-pca${i} line-g-pca`)
+      .attr("class", (_, i) => `line-g-pca${i} line-g-pca`)
       .selectAll("line")
-      .data((d, i) => this.lineData(d.data, d.center, d.group))
+      .data(d => this.lineData(d.data, d.center, d.group))
       .enter()
       .append("line")
       .transition()
       .duration(500)
       .ease(d3.easeLinear)
-      .attr("x1", (d, i) => {
+      .attr("x1", d => {
         return this.xScale(d.center[startIndex]) + padding.left;
       })
-      .attr("y1", (d, i) => {
+      .attr("y1", d => {
         return this.yScale(d.center[endIndex]) + padding.top;
       })
       .attr("x2", d => {
@@ -727,10 +721,10 @@ export default class VFDB extends Component {
         return this.yScale(Number(d.data[endIndex + 1])) + padding.top;
       })
       .attr("visibility", checkedArr[1].checked ? "visible" : "hidden")
-      .attr("class", (d, i) => {
+      .attr("class", d => {
         return `subline-pca${groupIndex[d.group]} subline-pca`;
       })
-      .attr("stroke", (d, i) => {
+      .attr("stroke", d => {
         return valueArr[chartColor][
           groupIndex[d.group] % valueArr[chartColor].length
         ];
@@ -772,17 +766,17 @@ export default class VFDB extends Component {
       .duration(300)
       .ease(d3.easeLinear)
       .attr("visibility", "visible")
-      .attr("points", (d, i) => {
+      .attr("points", d => {
         return this.ellipseTrans(d.line[axisType].hull).join(" ");
       })
-      .attr("class", (d, i) => {
+      .attr("class", (_, i) => {
         return `subhull-pca${i} subhull-pca`;
       })
-      .attr("fill", (d, i) => {
+      .attr("fill", (_, i) => {
         return valueArr[chartColor][i % valueArr[chartColor].length];
       })
       .attr("fill-opacity", opacity)
-      .attr("stroke", (d, i) => {
+      .attr("stroke", (_, i) => {
         return valueArr[chartColor][i % valueArr[chartColor].length];
       })
       .style("stroke-dasharray", lineShape);
@@ -791,17 +785,17 @@ export default class VFDB extends Component {
       .transition()
       .duration(1000)
       .ease(d3.easeLinear)
-      .attr("points", (d, i) => {
+      .attr("points", d => {
         return this.ellipseTrans(d.line[axisType].hull).join(" ");
       })
-      .attr("class", (d, i) => {
+      .attr("class", (_, i) => {
         return `subhull-pca${i} subhull-pca`;
       })
-      .attr("fill", (d, i) => {
+      .attr("fill", (_, i) => {
         return valueArr[chartColor][i % valueArr[chartColor].length];
       })
       .attr("fill-opacity", opacity)
-      .attr("stroke", (d, i) => {
+      .attr("stroke", (_, i) => {
         return valueArr[chartColor][i % valueArr[chartColor].length];
       })
       .attr("stroke-width", 1)
@@ -947,7 +941,7 @@ export default class VFDB extends Component {
   symbolData = (data, type) => {
     let arrData = JSON.parse(JSON.stringify(data));
     let arr = [];
-    arrData.forEach((item, i) => {
+    arrData.forEach(item => {
       arr.push({
         data: item,
         group: type
@@ -1133,7 +1127,7 @@ export default class VFDB extends Component {
           })
           .size(realR[dotSize])
       )
-      .attr("color", (d, i) => {
+      .attr("color", d => {
         return valueArr[chartColor][
           groupIndex[d.group] % valueArr[chartColor].length
         ];
@@ -2072,7 +2066,7 @@ export default class VFDB extends Component {
   bottomChange = e => {
     const { topArr, topValue, nameObj } = this.state;
     if (!numRe.test(e.target.value)) return;
-    let index = topArr.findIndex((item, i) => item.name === topValue);
+    let index = topArr.findIndex(item => item.name === topValue);
     topArr[index].input = e.target.value;
     nameObj[topValue].len = e.target.value;
     for (let key in nameObj) {
@@ -2350,7 +2344,6 @@ export default class VFDB extends Component {
       submitState,
       plot_file_path,
       plot_file_path2,
-
       widthPercent,
       heightPercent,
       xyAxis,
@@ -2370,15 +2363,12 @@ export default class VFDB extends Component {
       groupcheckedArr,
       selectLeftValue,
       selectRightValue,
-
       selectX,
       selectY,
-
       main_title,
       main_title_font,
       main_title_size,
       main_title_color,
-
       x_title,
       x_text_size,
       x_text_font,
@@ -2386,7 +2376,6 @@ export default class VFDB extends Component {
       x_title_size,
       x_text_color,
       x_title_color,
-
       y_title,
       y_text_font,
       y_text_size,
@@ -2436,7 +2425,6 @@ export default class VFDB extends Component {
             <ChartTitleComponent tabFn={this.tabFn} tab={tab} />
 
             {/* 上传+表格+提交按钮 */}
-
             <ReconstructionMultipleUploadComponent
               tab={tab}
               submitState={submitState}

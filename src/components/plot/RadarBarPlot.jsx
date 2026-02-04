@@ -284,7 +284,7 @@ class RadialBarChart extends Component {
           ? chartDataBack.series
           : chartParam.sortType == "name"
           ? newOtherSeries
-          : chartData.series, //1.按正常的渲染时此处为chartData 2.按数值排序的此处为chartDataBack 3.按名称排序此处为newOtherSeries
+          : chartData.series,
       categories =
         chartParam.sortType == "number"
           ? chartDataBack.categories

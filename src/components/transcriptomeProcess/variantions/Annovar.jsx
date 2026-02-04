@@ -160,7 +160,6 @@ class Annovar extends Component {
       ascBarData: [],
       pieData: [],
       ascPieData: [],
-
       activeKey: "1",
       isFold: false,
       columns_backend: [],
@@ -254,7 +253,7 @@ class Annovar extends Component {
     category_color.forEach(item => {
       colors.push(item.color);
     });
-    Highcharts.error = function (code) {
+    Highcharts.error = function () {
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
         .attr({
@@ -624,7 +623,7 @@ class Annovar extends Component {
   upChange = (e, index) => {
     let { chartSet, barData } = this.state;
     chartSet.upArr[index].checked = e.target.checked;
-    chartSet.downArr.forEach((item, i) => {
+    chartSet.downArr.forEach((_, i) => {
       chartSet.downArr[i].disabled = !e.target.checked;
     });
     this.setState(

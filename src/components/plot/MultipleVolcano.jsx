@@ -250,7 +250,6 @@ const chart = {
   chartSet: {
     width: 100,
     height: 100,
-
     scatter_up_color: "#f44336",
     scatter_down_color: "#2196f3"
   },
@@ -319,7 +318,6 @@ export default class MultipleVolcano extends Component {
     data: [],
     data_file: "",
     plot_data: [],
-
     ...analysis,
     no_diff_value: analysis.FC,
 
@@ -328,7 +326,6 @@ export default class MultipleVolcano extends Component {
 
   componentDidMount() {
     if (getSessionStorage("MultipleVolcano")) {
-      // 从本地获取数据
       this.setState(
         {
           ...getSessionStorage("MultipleVolcano", true)
@@ -338,7 +335,6 @@ export default class MultipleVolcano extends Component {
         }
       );
     } else {
-      // 获取已有项目数据
       let project_id = getUrlParam("project_id");
       this.getResultFn(project_id);
     }
@@ -376,7 +372,6 @@ export default class MultipleVolcano extends Component {
       plot_param: {
         FC,
         sigLevel,
-
         ...chartSet,
         ...scatterSet,
         ...geneSet,
@@ -461,7 +456,7 @@ export default class MultipleVolcano extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("获取失败！");
       });
   };
@@ -544,10 +539,8 @@ export default class MultipleVolcano extends Component {
       selector: "#multi-difference-volcano",
       data: plot_data,
       no_diff_value,
-
       gene_labels,
       compare_colors,
-
       ...chartSet,
       ...scatterSet,
       ...geneSet,
@@ -763,12 +756,9 @@ export default class MultipleVolcano extends Component {
       data_file,
       submitState,
       project_id,
-
       modalVisible,
-
       FC,
       sigLevel,
-
       chartSet,
       scatterSet,
       geneSet,

@@ -200,7 +200,6 @@ export default class Barplot extends Component {
       x_label_fontsize: "14",
       x_label_color: "#666666",
       x_label_colorrgb: "RGB(102, 102, 102)",
-
       y_axis_title: "", //
       y_axis_font: "Arial", //Y轴字体
       y_axis_fontsize: "14", //Y轴字体大小
@@ -925,7 +924,7 @@ export default class Barplot extends Component {
   // 切换图表类型
   chartTypeFn = index => {
     let { chartType, plotStyle } = this.state;
-    chartType.forEach((item, i) => {
+    chartType.forEach((_, i) => {
       chartType[i].select = false;
     });
     chartType[index].select = true;
@@ -1454,7 +1453,6 @@ export default class Barplot extends Component {
         data: obj.data,
         columns: obj.columns,
         plot_file_path: obj.file_save_path,
-
         series: plot_data.serials,
         otherSeries: plot_data.serials,
         categories: plot_data.category,

@@ -121,7 +121,7 @@ class Heatmap extends Component {
       backup_xLines: [],
       backup_yLines: [],
       groupHeight: 20,
-      treeDepth_num: 1, //树状图的每层深度
+      treeDepth_num: 1,
       heatMapData: [],
       colJSON: [],
       rowJSON: [],

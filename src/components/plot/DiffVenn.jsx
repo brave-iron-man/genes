@@ -217,18 +217,13 @@ export default class DiffVenn extends Component {
     upFileList: [],
     inputFileList: [],
     downloadUrl: {},
-
     tabChartKey: "1",
-
     ...labelSet,
     ...chartSet,
     ...classSet,
     ...themeSet,
-
     ...xAxisSet,
-
     ...yAxisSet,
-
     selectArr: [],
     colors: [],
     labelColors: [],
@@ -454,7 +449,7 @@ export default class DiffVenn extends Component {
           }
         );
       })
-      .catch(err => {
+      .catch(() => {
         this.setState({
           updateState: 2,
           loading: false,
@@ -487,7 +482,7 @@ export default class DiffVenn extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("获取失败！");
       });
   };
@@ -647,7 +642,7 @@ export default class DiffVenn extends Component {
     );
   };
 
-  bindColpickMethods = (type, obj_name, name) => {
+  bindColpickMethods = (type, _, name) => {
     const obj = this.state;
     let { selectArr, colors, labelColors, venn_data, flower_data, barCircle } =
       this.state;
@@ -734,7 +729,7 @@ export default class DiffVenn extends Component {
         });
     }
   };
-  selectChange = (value, name, type) => {
+  selectChange = (value, name) => {
     let { flower_data, venn_data, barCircle, tabChartKey, selectArr, colors } =
       this.state;
     let obj = {};
@@ -782,7 +777,7 @@ export default class DiffVenn extends Component {
   selectClick = index => {
     let { chartSet, venn_data } = this.state;
     if (!venn_data.length) return;
-    chartSet.selected.forEach((item, i) => {
+    chartSet.selected.forEach((_, i) => {
       chartSet.selected[i] = false;
     });
     chartSet.selected[index] = true;
@@ -849,7 +844,6 @@ export default class DiffVenn extends Component {
       loading,
       width,
       height,
-
       plotImg,
       submitState,
       updateState,
@@ -866,7 +860,6 @@ export default class DiffVenn extends Component {
       groupDataSource,
       uploadState1,
       activeKey,
-
       ...other
     } = this.state;
     return {
@@ -1132,13 +1125,13 @@ export default class DiffVenn extends Component {
       .ease(d3.easeLinear)
       .attr("rx", parseInt(width / 10))
       .attr("ry", flowerWidth)
-      .attr("fill", (d, i) => {
+      .attr("fill", (_, i) => {
         return discreateColorSpecies[color_name1][
           i % discreateColorSpecies[color_name1].length
         ];
       })
       .attr("fill-opacity", 0.5)
-      .attr("stroke", (d, i) => {
+      .attr("stroke", (_, i) => {
         return discreateColorSpecies[color_name1][
           i % discreateColorSpecies[color_name1].length
         ];
@@ -1360,7 +1353,6 @@ export default class DiffVenn extends Component {
       height,
       barCircle,
       barSample,
-
       x_text_size,
       x_text_font,
       x_text_color,
@@ -1631,7 +1623,7 @@ export default class DiffVenn extends Component {
       .selectAll("text")
       .data(barSample)
       .text(d => d.name)
-      .attr("y", (d, i) => {
+      .attr("y", (_, i) => {
         return (
           -(2 * i + 1) *
           ((this.bottomHeight - bottomHeightDis) / barSample.length / 2)
@@ -1649,7 +1641,7 @@ export default class DiffVenn extends Component {
       .append("text")
       .attr("class", "text")
       .text(d => d.name)
-      .attr("y", (d, i) => {
+      .attr("y", (_, i) => {
         return (
           -(2 * i + 1) *
           ((this.bottomHeight - bottomHeightDis) / barSample.length / 2)
@@ -1963,7 +1955,7 @@ export default class DiffVenn extends Component {
           this.sampleWidth
         );
       })
-      .attr("cy", (d, i) => {
+      .attr("cy", d => {
         return (
           -d.childrenIndex *
           ((this.bottomHeight - bottomHeightDis) / barSample.length)
@@ -2092,7 +2084,7 @@ export default class DiffVenn extends Component {
       .attr("class", "line-column")
       .selectAll("line")
       .data(d => {
-        let arr = d.circle.filter((item, i) => Number(item.subValue) === 1);
+        let arr = d.circle.filter(item => Number(item.subValue) === 1);
         let arrAxis = [];
         if (arr.length === 1) {
           arrAxis = [

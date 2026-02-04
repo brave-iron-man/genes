@@ -42,7 +42,6 @@ export default class GanttPlot extends Component {
     project_id: "",
     submitState: 0,
     plot_file_path: "",
-
     zoomIn: false,
     columns: [],
     dataSource: [],
@@ -50,23 +49,18 @@ export default class GanttPlot extends Component {
     legendColor: [],
     modalVisible: false,
     colorArr: discreteColorsCollection["Lancet"],
-
     color_name: "Lancet",
-
     x_label_font: "Arial",
     x_label_size: 12,
     x_label_color: "#000000",
     x_label_rotate: 0,
-
     y_label_font: "Arial",
     y_label_size: 12,
     y_label_color: "#000000",
-
     data_label_visible: true,
     data_label_font: "Arial",
     data_label_size: 12,
     data_label_color: "#000000",
-
     legend_label_color: "#000000",
     legend_label_font: "Arial",
     legend_label_size: 12
@@ -265,7 +259,7 @@ export default class GanttPlot extends Component {
   };
 
   // 选择类
-  selectChange = (value, name, type) => {
+  selectChange = (value, name) => {
     let obj = {};
     let { legendColor } = this.state;
     if (name === "color_name") {
@@ -335,7 +329,7 @@ export default class GanttPlot extends Component {
     }
   };
 
-  bindColpickMethods = (type, obj_name, name) => {
+  bindColpickMethods = (type, _, name) => {
     const obj = this.state;
     $(type).colpick({
       layout: "rgbhex",
@@ -455,21 +449,17 @@ export default class GanttPlot extends Component {
     const {
       colorArr,
       plot_data,
-
       x_label_font,
       x_label_size,
       x_label_color,
       x_label_rotate,
-
       y_label_font,
       y_label_size,
       y_label_color,
-
       data_label_font,
       data_label_size,
       data_label_color,
       data_label_visible,
-
       legend_label_color,
       legend_label_font,
       legend_label_size
@@ -531,7 +521,6 @@ export default class GanttPlot extends Component {
     } else {
       chart.interval().position("task*range").color("status", colorArr);
     }
-
     chart.render();
   };
 
@@ -553,30 +542,24 @@ export default class GanttPlot extends Component {
       tab,
       submitState,
       plot_file_path,
-
       zoomIn,
       columns,
       dataSource,
-
       color_name,
       x_label_font,
       x_label_size,
       x_label_color,
       x_label_rotate,
-
       y_label_font,
       y_label_size,
       y_label_color,
-
       data_label_font,
       data_label_size,
       data_label_color,
       data_label_visible,
-
       legend_label_color,
       legend_label_font,
       legend_label_size,
-
       legendColor,
       modalVisible
     } = this.state;

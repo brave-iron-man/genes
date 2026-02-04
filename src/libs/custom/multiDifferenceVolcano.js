@@ -5,22 +5,17 @@ const multiDifferenceVolcano = (options = {}) => {
     selector = "#multi-difference-scatter",
     data = [],
     no_diff_value = 2,
-
     scatter_up_color = "#f44336",
     scatter_down_color = "#2196f3",
-
     scatter_type = "manual",
     scatter_minradius = 1,
     scatter_maxradius = 11,
-
     scatter_symbol = "circle",
     scatter_size = 5,
     scatter_opacity = 1,
-
     bar_color = "#ddd",
     bar_opacity = 0.4,
     bar_space = 10,
-
     compare_colors = ["yellow", "pink", "green"],
     compare_opacity = 1,
     compare_label_enabled = true,
@@ -28,26 +23,21 @@ const multiDifferenceVolcano = (options = {}) => {
     compare_label_color = "#fff",
     compare_label_font = "Arial",
     compare_label_weight = "500",
-
     gene_labels = ["ab2", "ac2", "ad2"],
     gene_label_size = 12,
     gene_label_font = "Arial",
     gene_label_color = "#000",
     gene_label_weight = "500",
-
     scatter_line_width = 1,
     scatter_line_color = "#000",
-
     main_title = "",
     main_title_size = 14,
     main_title_font = "Arial",
     main_title_color = "#000000",
-
     x_title = "",
     x_title_size = 14,
     x_title_font = "Arial",
     x_title_color = "#000000",
-
     y_title = "",
     y_title_size = 14,
     y_title_font = "Arial",
@@ -55,11 +45,9 @@ const multiDifferenceVolcano = (options = {}) => {
     y_text_size = 12,
     y_text_font = "Arial",
     y_text_color = "#000000",
-
     legend_scatter_text_size = 12,
     legend_scatter_text_font = "Arial",
     legend_scatter_text_color = "#000",
-
     legend_pvalue_color = "#999",
     legend_pvalue_title = "-log10pvalue",
     legend_pvalue_title_size = 14,
@@ -68,7 +56,6 @@ const multiDifferenceVolcano = (options = {}) => {
     legend_pvalue_text_size = 12,
     legend_pvalue_text_font = "Arial",
     legend_pvalue_text_color = "#000",
-
     legend_group_enabled = true,
     legend_group_text_size = 12,
     legend_group_text_font = "Arial",

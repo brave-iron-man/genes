@@ -5,7 +5,6 @@ function manhattanRender(options = {}, callback = () => {}) {
     normalId: "manhattan-normal",
     circularId: "manhattan-circular",
     densityId: "manhattan-density",
-
     reset: false,
     isLog10: true,
     isDrag: false,
@@ -21,18 +20,15 @@ function manhattanRender(options = {}, callback = () => {}) {
     scatter_type: "circle",
     scatter_size: 5,
     is_density: true,
-
     threshold: "",
     thresholdList: ["0.5", "0.3"],
     threshold_line_color: "#000000",
     threshold_line_style: "dashed",
     threshold_line_width: 1,
-
     is_signal: true,
     signal_scatter_size: 5,
     signal_scatter_type: "circle",
     signal_scatter_color: "#2196f3",
-
     highlightList: [],
     highlight_mode: "textarea",
     highlight_textarea: "",
@@ -44,12 +40,10 @@ function manhattanRender(options = {}, callback = () => {}) {
     highlight_label_size: 14,
     highlight_label_font: "sans",
     highlight_label_color: "#000000",
-
     main_title: "Manhattan Plot",
     main_title_font: "sans",
     main_title_size: 14,
     main_title_color: "#000000",
-
     x_title: "Chr",
     x_title_font: "sans",
     x_title_size: 16,
@@ -58,7 +52,6 @@ function manhattanRender(options = {}, callback = () => {}) {
     x_label_size: 14,
     x_label_color: "#000000",
     x_label_rotate: 0,
-
     y_title: "-log10(Pvalue)",
     y_title_font: "sans",
     y_title_size: 14,
@@ -66,11 +59,9 @@ function manhattanRender(options = {}, callback = () => {}) {
     y_label_font: "sans",
     y_label_size: 16,
     y_label_color: "#000000",
-
     legend_label_size: 12,
     legend_label_font: "sans",
     legend_label_color: "#000000",
-
     chrUnit: "Mb",
     chrXMax: 295.554054,
     chrXMin: 0,
@@ -94,11 +85,10 @@ function manhattanRender(options = {}, callback = () => {}) {
     let domain = [];
     let domainStep = (chrDataMax - chrDataMin) / (colors.length - 1);
 
-    colors.forEach((item, i) => {
+    colors.forEach((_, i) => {
       let value = chrDataMin + i * domainStep;
       domain.push(value);
     });
-
     return d3.scaleLinear().domain(domain).range(colors);
   }
 
@@ -734,7 +724,7 @@ function manhattanRender(options = {}, callback = () => {}) {
 
       if (thresholdList.length) {
         ctx.save();
-        thresholdList.forEach((item, i) => {
+        thresholdList.forEach(item => {
           let thresholdY =
             y -
             (bubbleHeight * (item - pValueYMinFloor)) /

@@ -75,7 +75,7 @@ class SequentialDenoising extends Component {
           message.error(res.data.message);
         }
       })
-      .catch(err => {
+      .catch(() => {
         this.setState({
           downloadUrl: ""
         });

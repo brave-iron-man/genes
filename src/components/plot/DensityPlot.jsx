@@ -148,14 +148,12 @@ export default class DensityPlot extends Component {
     plot_file_path: "",
     tableVisible: false,
     updateTxt: "更新绘图",
-
     columns: [],
     dataSource: [],
     plot_data: [],
     plotImg: "",
     downloadUrl: {},
     submitStatus: false,
-
     color: "#2e9ec7",
     palette: "tab20",
     linewidth: 1,
@@ -167,17 +165,14 @@ export default class DensityPlot extends Component {
     gridsize: 200,
     alpha: 0.6,
     multiple: "layer",
-
     title: "",
     title_font: "Arial",
     title_fontsize: 14,
     title_color: "#000000",
-
     x_title: "",
     x_title_font: "Arial",
     x_title_size: 12,
     x_title_color: "#000000",
-
     y_title: "",
     y_title_font: "Arial",
     y_title_size: 12,
@@ -484,7 +479,7 @@ export default class DensityPlot extends Component {
     }
   };
 
-  bindColpickMethods = (type, obj_name, name) => {
+  bindColpickMethods = (type, _, name) => {
     const obj = this.state;
     $(type).colpick({
       layout: "rgbhex",
@@ -531,7 +526,6 @@ export default class DensityPlot extends Component {
       downloadUrl,
       plot_data,
       submitStatus,
-
       ...other
     } = this.state;
     return {
@@ -572,11 +566,9 @@ export default class DensityPlot extends Component {
       submitState,
       tableVisible,
       plot_file_path,
-
       plotImg,
       columns,
       dataSource,
-
       color,
       multiple,
       log_scale,
@@ -588,22 +580,18 @@ export default class DensityPlot extends Component {
       alpha,
       shade,
       linestyle,
-
       title,
       title_font,
       title_fontsize,
       title_color,
-
       x_title,
       x_title_font,
       x_title_size,
       x_title_color,
-
       y_title,
       y_title_font,
       y_title_size,
       y_title_color,
-
       submitStatus
     } = this.state;
     return (

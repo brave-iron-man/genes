@@ -47,22 +47,18 @@ export default class VideoMange extends Component {
 
   // 视频列表
   editList = () => {
-    handleFetchGet(api.edit_list)
-      .then(res => {
-        if (res.data.code === 2000) {
-          this.setState({
-            isEmpty: res.data.video_list.length ? false : true,
-            arr: res.data.video_list
-          });
-        } else {
-          message.err(res.data.message);
-        }
-      })
-      .catch(err => {});
+    handleFetchGet(api.edit_list).then(res => {
+      if (res.data.code === 2000) {
+        this.setState({
+          isEmpty: res.data.video_list.length ? false : true,
+          arr: res.data.video_list
+        });
+      } else {
+        message.err(res.data.message);
+      }
+    });
   };
 
-  // 删除视频
-  // 删除
   del = id => {
     handleFetchDelete(`${api.del_videos}?video_id=${id}`).then(res => {
       if (res.data.code === 2000) {

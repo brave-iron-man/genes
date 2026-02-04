@@ -36,7 +36,7 @@ import {
   discreateColorIconSpecies,
   gradientColor_second
 } from "./../../utils/colorsSet";
-import { history } from "../../App"; //忘记这个会导致提交失败
+import { history } from "../../App";
 import $ from "jquery";
 
 const { Panel } = Collapse;
@@ -345,7 +345,7 @@ export default class NetHeatmap extends Component {
     }
   };
 
-  bindColpickMethods = (type, obj_name, name) => {
+  bindColpickMethods = (type, _, name) => {
     const obj = this.state;
     $(type).colpick({
       layout: "rgbhex",
@@ -432,11 +432,9 @@ export default class NetHeatmap extends Component {
               project_id: id,
               updateState: 2,
               submitState: 1,
-              // activeKey:["heatSet"], 展开一级分组
               downloadUrl: {
                 ...data.plot_data
               },
-
               ...data.param_data,
               columns: dataObj.columns,
               dataSource: dataObj.data,
@@ -456,7 +454,7 @@ export default class NetHeatmap extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("获取失败！");
       });
   };
@@ -584,7 +582,7 @@ export default class NetHeatmap extends Component {
   };
 
   // 选择类
-  selectChange = (value, name, type) => {
+  selectChange = (value, name) => {
     let obj = {};
     if (
       name === "env_scale" ||
@@ -745,7 +743,6 @@ export default class NetHeatmap extends Component {
       uploadState1,
       activeKey,
       activeKey1,
-
       ...other
     } = this.state;
     let spec_select = [];
@@ -843,12 +840,10 @@ export default class NetHeatmap extends Component {
       specSelect,
       specSelectList,
       relationVisible,
-
       groupDataSource,
       dataSource,
       columns,
       groupColumns,
-
       spec_dist_method,
       mantel_fun,
       env_scale,
@@ -874,7 +869,6 @@ export default class NetHeatmap extends Component {
       show_link_label,
       link_label_color,
       link_label_size,
-
       show_legend,
       legend_position,
       cor_legend_title,

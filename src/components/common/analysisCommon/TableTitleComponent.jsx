@@ -169,14 +169,12 @@ class TableTitleComponent extends Component {
       </Menu>
     );
 
-    const { downloadDropdownDisabled = false } = this.props;
+    const { downloadDropdownDisabled = false, isQuestion, title } = this.props;
     return (
       <div className="table-titles-container">
-        <div className="title-text">
-          {this.props.title ? this.props.title : "样本表格"}
-        </div>
+        <div className="title-text">{title ? title : "样本表格"}</div>
         <div className="search-content">
-          {this.props.isQuestion && (
+          {isQuestion && (
             <div
               style={{
                 marginRight: "10px",

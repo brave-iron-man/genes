@@ -202,15 +202,12 @@ export default class DumbbellPlot extends Component {
     submitState: 0,
     plot_file_path: "",
     updateTxt: "更新绘图",
-
     columns: [],
     dataSource: [],
     plotImg: "",
     downloadUrl: {},
-
     sort: true,
     ascending: true,
-
     marker: "o",
     markeralpha: 1,
     markersize: 100,
@@ -218,12 +215,10 @@ export default class DumbbellPlot extends Component {
     markercolor1: "#3da9fc",
     markercolor2: "#ff824d",
     markeredgecolor: "#094067",
-
     linealpha: 1,
     linewidth: 1,
     stems_linestyle: "solid",
     stems_linecolor: "#696969",
-
     mark: true,
     mark_group: "",
     mark_size: 200,
@@ -232,23 +227,19 @@ export default class DumbbellPlot extends Component {
     mark_linecolor: "#969696",
     mark_linestyle: "dashdot",
     mark_edgecolor: "#2b2b2b",
-
     loc: "center",
     title: "Main Title",
     title_font: "Arial",
     title_fontsize: 12,
     title_color: "#000000",
-
     x_font: "Arial",
     x_fontsize: 12,
     x_title: "X Title",
     x_color: "#000000",
-
     y_font: "Arial",
     y_fontsize: 12,
     y_title: "Y Title",
     y_color: "#000000",
-
     markGroup: [],
     markGroupOrigin: [],
     markGroupState: false
@@ -565,7 +556,7 @@ export default class DumbbellPlot extends Component {
   };
 
   // 选择类
-  selectChange = (value, name, type) => {
+  selectChange = (value, name) => {
     if (name === "ascending") {
       this.setState({
         sort: !!value,
@@ -668,7 +659,7 @@ export default class DumbbellPlot extends Component {
     }
   };
 
-  bindColpickMethods = (type, obj_name, name) => {
+  bindColpickMethods = (type, _, name) => {
     const obj = this.state;
     $(type).colpick({
       layout: "rgbhex",
@@ -752,7 +743,6 @@ export default class DumbbellPlot extends Component {
       columns,
       dataSource,
       ascending,
-
       marker,
       markersize,
       markercolor1,
@@ -760,12 +750,10 @@ export default class DumbbellPlot extends Component {
       markeredgecolor,
       markeredgewidth,
       markeralpha,
-
       stems_linecolor,
       stems_linestyle,
       linewidth,
       linealpha,
-
       mark,
       mark_group,
       mark_linecolor,
@@ -774,23 +762,19 @@ export default class DumbbellPlot extends Component {
       mark_edgewidth,
       mark_size,
       mark_edgecolor,
-
       title,
       loc,
       title_font,
       title_fontsize,
       title_color,
-
       x_title,
       x_font,
       x_fontsize,
       x_color,
-
       y_title,
       y_font,
       y_fontsize,
       y_color,
-
       markGroup
     } = this.state;
     return (

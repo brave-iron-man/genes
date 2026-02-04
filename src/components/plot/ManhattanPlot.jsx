@@ -260,7 +260,7 @@ export default class ManhattanPlot extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("获取数据失败！");
       });
   };
@@ -308,7 +308,7 @@ export default class ManhattanPlot extends Component {
           }
         );
       })
-      .catch(err => {
+      .catch(() => {
         message.error("提交失败！");
         this.setState({
           submitState: 0,
@@ -340,7 +340,6 @@ export default class ManhattanPlot extends Component {
       project_id: project_id,
       plot_param: {
         ...params,
-        // highlight: highlight_str,
         highlight: add_method === "file" ? highlight_str : highlight.toString(),
         threshold: threshold.map(Number),
         draw_density: plot_type === "density" ? true : draw_density
@@ -366,7 +365,7 @@ export default class ManhattanPlot extends Component {
           }
         );
       })
-      .catch(err => {
+      .catch(() => {
         this.setState({
           updateState: 2,
           loading: false,
@@ -404,7 +403,6 @@ export default class ManhattanPlot extends Component {
                 ...data.plot_data
               },
               ...data.param_data,
-              // highlight: highlightArr,
               highlight:
                 data.param_data.add_method === "text"
                   ? highlightArr
@@ -424,7 +422,7 @@ export default class ManhattanPlot extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("获取失败！");
       });
   };
@@ -503,7 +501,7 @@ export default class ManhattanPlot extends Component {
     });
   };
 
-  bindColpickMethods = (type, obj_name, name) => {
+  bindColpickMethods = (type, _, name) => {
     const obj = this.state;
     $(type).colpick({
       layout: "rgbhex",
@@ -662,7 +660,7 @@ export default class ManhattanPlot extends Component {
     });
   };
   // 选择类
-  selectChange = (value, name, type) => {
+  selectChange = (value, name) => {
     let obj = {};
     if (name === "add_method") {
       obj.highlightDetails = "";
@@ -701,7 +699,6 @@ export default class ManhattanPlot extends Component {
       plot_data,
       highlightDetails,
       thresholdDetails,
-
       ...other
     } = this.state;
 
@@ -744,7 +741,6 @@ export default class ManhattanPlot extends Component {
       columns,
       project_id,
       activeKey,
-
       plot_type,
       LOG10,
       color_name,
@@ -1502,7 +1498,6 @@ export default class ManhattanPlot extends Component {
                       </div>
                       <div>
                         <Input
-                          // value={highlight}
                           value={highlight_str}
                           disabled={true}
                           style={{
@@ -1741,11 +1736,6 @@ export default class ManhattanPlot extends Component {
                 </Panel>
                 <Panel
                   className="header-new-location-set"
-                  // className={`isShow ${
-                  //   plot_type === "manhattan"
-                  //     ? "header-new-location-set"
-                  //     : "hide"
-                  // }`}
                   key="YSet"
                   forceRender={true}
                   header={

@@ -1,6 +1,6 @@
 import React, { Component } from "react";
 import { Collapse, Icon, message } from "antd";
-import $ from "jquery";
+import * as d3 from "d3";
 import ChartTitleComponent from "../common/plotCommon/ChartTitleComponent";
 import ColorModalOtherComponent from "../common/plotCommon/ColorModalOtherComponent";
 import ReconstructionUploadComponent from "../common/plotCommon/ReconstructionUploadComponent";
@@ -33,8 +33,8 @@ import { MultiSelectComponent } from "../common/analysisCommon/FormComponent";
 import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
 import cloudApi from "../../fetch/newCloudPlot";
 import { getUrlParam } from "../../utils/commonMethod";
-import * as d3 from "d3";
 import { history } from "../../App";
+import $ from "jquery";
 const { Panel } = Collapse;
 
 let timerResize = null;
@@ -103,32 +103,26 @@ export default class BulletPlot extends Component {
     dataSource: [],
     plot_data: [],
     modalVisible: false,
-
     opactiy: 1,
     color_name: "JAMA",
     tick_enable: true,
     colorsArr: discreteColorsCollection["JAMA"],
-
     main_title: "",
     main_title_font: "Arial",
     main_title_size: 14,
     main_title_color: "#000000",
-
     x_label_font: "Arial",
     x_label_size: 12,
     x_label_color: "#000000",
     x_label_rotation: 0,
-
     y_label_font: "Arial",
     y_label_size: 12,
     y_label_color: "#000000",
-
     number_enable: false,
     number_font: "Arial",
     number_size: 12,
     number_real_color: "#ffffff",
     number_target_color: "#000000",
-
     legend_label_color: "#000000",
     legend_label_font: "Arial",
     legend_label_size: 12
@@ -579,30 +573,24 @@ export default class BulletPlot extends Component {
       plot_data,
       legendArr,
       colorsArr,
-
       opactiy,
       tick_enable,
-
       main_title,
       main_title_font,
       main_title_size,
       main_title_color,
-
       x_label_font,
       x_label_size,
       x_label_color,
       x_label_rotation,
-
       y_label_font,
       y_label_size,
       y_label_color,
-
       number_font,
       number_size,
       number_enable,
       number_real_color,
       number_target_color,
-
       legend_label_size,
       legend_label_font,
       legend_label_color
@@ -698,7 +686,7 @@ export default class BulletPlot extends Component {
     plot_data.forEach((item, i) => {
       var scale = axis([item.min, item.max], [0, axisRealWidth]);
       item.scale = scale;
-      item.ranges.forEach((val, j) => {
+      item.ranges.forEach((_, j) => {
         item.ranges[j].scale = scale;
         item.ranges[j].index = i;
       });
@@ -858,7 +846,7 @@ export default class BulletPlot extends Component {
       .attr("fill", y_label_color)
       .attr(
         "transform",
-        (d, i) => `translate(${-gruopNameArr[i] - groupNameMargin}, 0)`
+        (_, i) => `translate(${-gruopNameArr[i] - groupNameMargin}, 0)`
       )
       .attr("y", "1.5em");
 
@@ -1015,39 +1003,31 @@ export default class BulletPlot extends Component {
       tab,
       submitState,
       plot_file_path,
-
       zoomIn,
       columns,
       dataSource,
-
       opactiy,
       color_name,
       tick_enable,
-
       main_title,
       main_title_font,
       main_title_size,
       main_title_color,
-
       x_label_font,
       x_label_size,
       x_label_color,
       x_label_rotation,
-
       y_label_font,
       y_label_size,
       y_label_color,
-
       number_enable,
       number_font,
       number_size,
       number_real_color,
       number_target_color,
-
       legend_label_color,
       legend_label_font,
       legend_label_size,
-
       legendArr,
       modalVisible
     } = this.state;

@@ -80,7 +80,6 @@ export default class SankeyPlot extends Component {
       links: [],
       nodes: []
     },
-
     nodeValue: "0",
     linkValue: "0",
     opacity: 0.3,
@@ -114,12 +113,10 @@ export default class SankeyPlot extends Component {
       }
     ],
     chartColors: "first_color",
-
     main_title: "",
     main_title_size: "12",
     main_title_font: "Arial",
     main_title_color: "#000000",
-
     l_text_size: "12",
     l_title_size: "12",
     l_text_font: "Arial",
@@ -643,7 +640,6 @@ export default class SankeyPlot extends Component {
       .attr("dominant-baseline", "middle");
 
     function b(i) {
-      //dragmove
       if (iconArr[1].checked) {
         if (iconArr[0].checked) {
           d3.select(this).attr(
@@ -813,12 +809,10 @@ export default class SankeyPlot extends Component {
       linkValue,
       chartColors,
       chartStyleArr,
-
       main_title,
       main_title_font,
       main_title_size,
       main_title_color,
-
       l_text_size,
       l_title_size,
       l_text_font,

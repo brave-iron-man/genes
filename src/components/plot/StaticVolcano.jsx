@@ -721,8 +721,6 @@ class StaticVolcano extends Component {
                         param_name: "chartParam",
                         name: "height",
                         element_name: "图片高度",
-                        // max: 12,
-                        // min: 5,
                         step: 1,
                         formValueChange: this.formValueChange,
                         placeholder: "默认值5，取值范围[5,12]"

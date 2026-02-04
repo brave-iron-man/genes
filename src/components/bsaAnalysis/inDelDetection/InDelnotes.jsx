@@ -75,7 +75,7 @@ class InDelnotes extends Component {
         type: "one"
       },
       themeSet: {
-        main_title: "InDel 在全基因组上注释位置分布图", //InDel 在外显子上注释类型分布图
+        main_title: "InDel 在全基因组上注释位置分布图",
         main_title_font: "SimSun",
         main_title_size: 16,
         main_title_color: "#000000"
@@ -83,7 +83,7 @@ class InDelnotes extends Component {
       width: 0,
       height: 0,
       isFold: false,
-      drawType: "variant", //exon
+      drawType: "variant",
       variant_chart: [],
       exon_chart: [],
       category_color: [],
@@ -470,8 +470,6 @@ class InDelnotes extends Component {
     );
   };
 
-  monitoringCallback = () => {};
-
   render() {
     const {
       width,
@@ -509,7 +507,7 @@ class InDelnotes extends Component {
         <BsaHeaderComponent
           firstTitle="InDel检测"
           secondTitle="InDel注释及结果统计"
-          monitoringCallback={this.monitoringCallback}
+          monitoringCallback={() => {}}
         />
         <div className="analysis-process-content">
           <div className="left-process-content" id="left-process-content">

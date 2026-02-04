@@ -52,13 +52,11 @@ export default class BarDiagram3D extends Component {
     project_id: "",
     submitState: 0,
     plot_file_path: "",
-
     columns: [],
     x_label: [],
     y_label: [],
     plot_data: [],
     dataSource: [],
-
     depth: 60,
     chartWidth: 150,
     chartHeight: 80,
@@ -73,12 +71,10 @@ export default class BarDiagram3D extends Component {
         txt: "显示分割区域"
       }
     ],
-
     main_title: "",
     main_title_size: "16",
     main_title_font: "Arial",
     main_title_color: "#000000",
-
     x_title: "",
     x_title_size: "12",
     x_title_margin: 20,
@@ -89,7 +85,6 @@ export default class BarDiagram3D extends Component {
     x_text_font: "Arial",
     x_text_interval: "0",
     x_text_color: "#000000",
-
     y_title: "",
     y_title_size: "12",
     y_title_margin: 20,
@@ -100,7 +95,6 @@ export default class BarDiagram3D extends Component {
     y_text_font: "Arial",
     y_text_interval: "0",
     y_text_color: "#000000",
-
     z_title: "",
     z_title_size: "12",
     z_title_margin: 20,
@@ -232,7 +226,7 @@ export default class BarDiagram3D extends Component {
   };
 
   // 选择类
-  selectChange = (value, name, type) => {
+  selectChange = (value, name) => {
     let obj = {};
     if (name === "family" || name === "size") {
       obj[name === "family" ? "l_title_font" : "l_title_size"] = value;
@@ -363,18 +357,15 @@ export default class BarDiagram3D extends Component {
       x_label,
       y_label,
       plot_data,
-
       depth,
       chartWidth,
       chartColor,
       chartHeight,
       chartStyleArr,
-
       main_title,
       main_title_size,
       main_title_font,
       main_title_color,
-
       x_title,
       x_title_font,
       x_title_size,
@@ -385,7 +376,6 @@ export default class BarDiagram3D extends Component {
       x_text_color,
       x_text_margin,
       x_text_interval,
-
       y_title,
       y_title_font,
       y_title_size,
@@ -396,7 +386,6 @@ export default class BarDiagram3D extends Component {
       y_text_color,
       y_text_margin,
       y_text_interval,
-
       z_title,
       z_title_font,
       z_title_size,
@@ -538,7 +527,7 @@ export default class BarDiagram3D extends Component {
   };
 
   // 下载
-  downloadButton = type => {
+  downloadButton = () => {
     let canvas = document.querySelector("#pc-img-box-diagram canvas");
     if (!canvas) {
       message.warning("暂无数据！");
@@ -663,21 +652,17 @@ export default class BarDiagram3D extends Component {
       tab,
       submitState,
       plot_file_path,
-
       columns,
       dataSource,
-
       depth,
       chartWidth,
       chartColor,
       chartHeight,
       chartStyleArr,
-
       main_title,
       main_title_font,
       main_title_size,
       main_title_color,
-
       x_title,
       x_title_font,
       x_title_size,
@@ -688,7 +673,6 @@ export default class BarDiagram3D extends Component {
       x_text_margin,
       x_title_margin,
       x_text_interval,
-
       y_title,
       y_title_font,
       y_title_size,
@@ -699,7 +683,6 @@ export default class BarDiagram3D extends Component {
       y_text_margin,
       y_title_margin,
       y_text_interval,
-
       z_title,
       z_title_font,
       z_title_size,

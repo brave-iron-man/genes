@@ -77,16 +77,13 @@ export default class InterFlowerPlot extends Component {
     modalVisible: false,
     category: [],
     linearArr: [],
-
     flower_data: [],
     flower_center: 0,
-
     color_name1: "Summer",
     flowerWidth: 50,
     flowerLength: 60,
     center_color: "rgb(241, 43, 11)",
     opacity: 0.5,
-
     flower_colors: [],
     class_family: "Arial",
     class_size: "12",
@@ -108,12 +105,10 @@ export default class InterFlowerPlot extends Component {
         checked: true
       }
     ],
-
     main_title: "",
     main_title_color: "#333333",
     main_title_size: "12",
     main_title_font: "Arial",
-
     show_node_label: true,
     show_number_label: true,
     show_center_label: true
@@ -413,12 +408,12 @@ export default class InterFlowerPlot extends Component {
       .select(".g-flower")
       .selectAll(".g-subflower")
       .data(flower_data)
-      .attr("transform", (d, i) => {
+      .attr("transform", (_, i) => {
         return `rotate(${(360 * i) / flower_data.length}) translate(${parseInt(
           width / 13.5
         )}, 0)`;
       })
-      .attr("index", (d, i) => i);
+      .attr("index", (_, i) => i);
 
     let enter = update.enter();
     let exit = update.exit();
@@ -427,12 +422,12 @@ export default class InterFlowerPlot extends Component {
     let entered = enter
       .append("g")
       .attr("class", "g-subflower")
-      .attr("transform", (d, i) => {
+      .attr("transform", (_, i) => {
         return `rotate(${(360 * i) / flower_data.length}) translate(${parseInt(
           width / 13.5
         )}, 0)`;
       })
-      .attr("index", (d, i) => i);
+      .attr("index", (_, i) => i);
 
     //   g-ellipse-subflower 花瓣
     entered
@@ -443,7 +438,7 @@ export default class InterFlowerPlot extends Component {
       .ease(d3.easeLinear)
       .attr("rx", parseInt(width / 10))
       .attr("ry", flowerWidth)
-      .attr("fill", (d, i) => {
+      .attr("fill", (_, i) => {
         return flower_colors[i % flower_colors.length];
       })
       .attr("fill-opacity", 0.5);
@@ -452,7 +447,7 @@ export default class InterFlowerPlot extends Component {
     entered
       .append("text")
       .attr("class", "g-textsample-subflower")
-      .text((d, i) => {
+      .text((_, i) => {
         return flower_data[i].value;
       })
       .attr("font-size", number_size)
@@ -866,7 +861,6 @@ export default class InterFlowerPlot extends Component {
       barData,
       lineGroup,
       flower_data,
-
       ...other
     } = this.state;
     return other;
@@ -881,33 +875,26 @@ export default class InterFlowerPlot extends Component {
       dataSource,
       columns,
       activeKey,
-
       color_name1,
       flowerWidth,
       center_color,
       opacity,
-
       main_title_color,
       main_title_font,
       main_title_size,
       main_title,
-
       class_size,
       class_family,
       class_color,
-
       number_size,
       number_family,
       number_color,
-
       center_size,
       center_family,
       center_color1,
-
       show_node_label,
       show_number_label,
       show_center_label,
-
       modalVisible,
       linearArr
     } = this.state;

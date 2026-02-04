@@ -276,7 +276,6 @@ class InDel extends Component {
       legendSet: {
         ...legendSet
       },
-
       categories: [],
       plotData: [],
       compareArr: [],
@@ -288,7 +287,6 @@ class InDel extends Component {
       sigMethod: "",
       sigLevel: "",
       FC: "",
-
       activeKey: "1",
       columns_backend: [],
       plainOptions: [],
@@ -299,7 +297,6 @@ class InDel extends Component {
       loading: false,
       searchValue: "",
       isFold: false,
-
       recordValue: "origin",
       newPlan: true,
       treat: "",
@@ -448,60 +445,58 @@ class InDel extends Component {
               ...legendSet
             }
           };
-    handleFetchPostJson(api.diff_tf_record, params)
-      .then(({ data }) => {
-        if (data.code === 2000) {
-          if (data.table && data.table.messages) {
-            message.error(data.table.messages);
-            return;
-          }
-          let table = dataReorganization(data.res.deg_file.show_data || []);
-          let downloadOptions = [
-            {
-              down_txt: "下载全部数据（.xls）",
-              down_format: data.res.deg_file.file_name,
-              down_url: data.res.deg_file.down_link
-            },
-            {
-              down_txt: "下载全部数据（.xls）",
-              down_format: data.res.deg_stat_file.file_name,
-              down_url: data.res.deg_stat_file.down_link
-            }
-          ];
-          this.setState(
-            {
-              ...stateObj,
-              categories: data.res.json_data[params.compare_group].categories,
-              plotData: data.res.json_data[params.compare_group].value,
-              compare_group: params.compare_group,
-              FC: data.FC,
-              score: data.score,
-              record: data.base_record || "origin",
-              sigLevel: data.sigLevel,
-              sigMethod: data.sigMethod,
-              compare_name: data.compare_name,
-              compare_detail: data.compare_detail,
-              compareArr: data.compare_detail,
-              downloadOptions,
-              columns: table.columns,
-              originalData: table.data,
-              dataSource: table.data,
-              columns_backend: table.columns,
-              plainOptions: table.plainOptions,
-              reSet: true
-            },
-            () => {
-              this.setState({
-                reSet: false
-              });
-              this.resizeChange("color_name");
-            }
-          );
-        } else {
-          message.error(data.message);
+    handleFetchPostJson(api.diff_tf_record, params).then(({ data }) => {
+      if (data.code === 2000) {
+        if (data.table && data.table.messages) {
+          message.error(data.table.messages);
+          return;
         }
-      })
-      .catch(err => {});
+        let table = dataReorganization(data.res.deg_file.show_data || []);
+        let downloadOptions = [
+          {
+            down_txt: "下载全部数据（.xls）",
+            down_format: data.res.deg_file.file_name,
+            down_url: data.res.deg_file.down_link
+          },
+          {
+            down_txt: "下载全部数据（.xls）",
+            down_format: data.res.deg_stat_file.file_name,
+            down_url: data.res.deg_stat_file.down_link
+          }
+        ];
+        this.setState(
+          {
+            ...stateObj,
+            categories: data.res.json_data[params.compare_group].categories,
+            plotData: data.res.json_data[params.compare_group].value,
+            compare_group: params.compare_group,
+            FC: data.FC,
+            score: data.score,
+            record: data.base_record || "origin",
+            sigLevel: data.sigLevel,
+            sigMethod: data.sigMethod,
+            compare_name: data.compare_name,
+            compare_detail: data.compare_detail,
+            compareArr: data.compare_detail,
+            downloadOptions,
+            columns: table.columns,
+            originalData: table.data,
+            dataSource: table.data,
+            columns_backend: table.columns,
+            plainOptions: table.plainOptions,
+            reSet: true
+          },
+          () => {
+            this.setState({
+              reSet: false
+            });
+            this.resizeChange("color_name");
+          }
+        );
+      } else {
+        message.error(data.message);
+      }
+    });
   };
 
   // 运行
@@ -577,7 +572,7 @@ class InDel extends Component {
           runBool: false
         });
       })
-      .catch(err => {
+      .catch(() => {
         this.setState({
           runBool: false
         });
@@ -595,7 +590,7 @@ class InDel extends Component {
       plotData
     } = this.state;
     let colors = [chartSet.up_color, chartSet.down_color];
-    Highcharts.error = function (code) {
+    Highcharts.error = function () {
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
         .attr({

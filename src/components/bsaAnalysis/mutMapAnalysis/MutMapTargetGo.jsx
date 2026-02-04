@@ -116,7 +116,6 @@ class MutMapTargetGo extends Component {
       adjustPvalue: [],
       number: [],
       rich: [],
-
       chart_type: "bar",
       chartSet: {
         color_name: "first_color",
@@ -445,12 +444,12 @@ class MutMapTargetGo extends Component {
       .enter()
       .append("rect")
       .attr("x", 0)
-      .attr("y", (d, index) => {
+      .attr("y", (_, index) => {
         return 25 * index + 10;
       })
       .attr("width", 15)
       .attr("height", 15)
-      .attr("fill", (d, index) => {
+      .attr("fill", (_, index) => {
         return category_color[index].color;
       });
 
@@ -463,7 +462,7 @@ class MutMapTargetGo extends Component {
         return d;
       })
       .attr("x", 20)
-      .attr("y", (d, index) => {
+      .attr("y", (_, index) => {
         return 25 * index + 22;
       });
 
@@ -1030,7 +1029,7 @@ class MutMapTargetGo extends Component {
         return d;
       })
       .attr("x", 15)
-      .attr("y", (d, i) => {
+      .attr("y", (_, i) => {
         if (i === 0) {
           return 110;
         } else if (i === 1) {
@@ -1066,10 +1065,10 @@ class MutMapTargetGo extends Component {
       .data(number_tip)
       .enter()
       .append("circle")
-      .attr("cx", d => {
+      .attr("cx", () => {
         return 5;
       })
-      .attr("cy", (d, i) => {
+      .attr("cy", (_, i) => {
         if (i == 0) {
           return 0;
         } else if (i == 1) {
@@ -1080,7 +1079,7 @@ class MutMapTargetGo extends Component {
           );
         }
       })
-      .attr("r", (d, i) => {
+      .attr("r", (_, i) => {
         if (i == 0) {
           return point_size / 3;
         } else if (i == 1) {
@@ -1099,7 +1098,7 @@ class MutMapTargetGo extends Component {
       .data(number_tip)
       .enter()
       .append("text")
-      .text((d, i) => {
+      .text((_, i) => {
         if (i == 0) {
           return number_tip[0];
         } else if (i == 1) {
@@ -1108,10 +1107,10 @@ class MutMapTargetGo extends Component {
           return number_tip[2];
         }
       })
-      .attr("x", d => {
+      .attr("x", () => {
         return 0;
       })
-      .attr("y", (d, i) => {
+      .attr("y", (_, i) => {
         if (i == 0) {
           return 0;
         } else if (i == 1) {

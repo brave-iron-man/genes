@@ -279,7 +279,6 @@ class HeatMapComponent extends Component {
       group_max_length: 0,
       max_x_length: 0,
       delGroup: "",
-
       category_color: [],
       category_color_group: [],
       modalVisible: false,
@@ -308,7 +307,7 @@ class HeatMapComponent extends Component {
       ...requestParams,
       project_id: this.state.project_id
     });
-    this.heatmapPubSub = PubSub.subscribe("delRecordTask", (type, data) => {
+    this.heatmapPubSub = PubSub.subscribe("delRecordTask", (_, data) => {
       requestParams = {};
       let recordParams = "origin";
       let { state } = this.props.location;
@@ -999,7 +998,7 @@ class HeatMapComponent extends Component {
       .text(d => {
         return d;
       })
-      .attr("transform", (d, i) => {
+      .attr("transform", (_, i) => {
         return `translate(${xLines.length * gridSizeWidth + 5 + toRight},${
           i * gridSizeHeight + gridSizeHeight / 2 + toBottom + 5
         })`;
@@ -1031,7 +1030,7 @@ class HeatMapComponent extends Component {
       .text(d => {
         return d.new;
       })
-      .attr("transform", (d, i) => {
+      .attr("transform", (_, i) => {
         return `translate(${
           i * gridSizeWidth + 5 + gridSizeWidth / 2 + toRight
         },${yLines.length * gridSizeHeight + 6 + toBottom})rotate(-90)`;
@@ -1223,7 +1222,7 @@ class HeatMapComponent extends Component {
         return d;
       })
       .attr("x", 15)
-      .attr("y", (d, i) => {
+      .attr("y", (_, i) => {
         if (i === 0) {
           return 110;
         } else if (i === 1) {
@@ -2005,7 +2004,7 @@ class HeatMapComponent extends Component {
         let index = store
           .getState()
           .paramData.param_record.findIndex(
-            (item, i) => item.record === res.data.rnumber
+            item => item.record === res.data.rnumber
           );
         if (
           res.data.is_async ||

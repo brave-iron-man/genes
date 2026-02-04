@@ -136,33 +136,26 @@ const transformArr = [
 ];
 let states = {
   activeKey: [],
-
   columns: [],
   dataSource: [],
-
   groupColumns: [],
   groupDataSource: [],
   plot_data: [],
-
   color_name: "AAAS",
   plot_type: "boxplot_violin",
   add_grid: true,
   box_height: 80,
-
   test_method: "auto",
   test_method2: "auto",
-
   transform: "log10",
   dunn: true,
   posthoc_method: "Dunn",
   adjust_method: "BH",
   filter_pvalue: 1,
-
   main_title: "",
   main_title_font: "serif",
   main_title_color: "#000000",
   main_title_size: 12,
-
   x_title1: "",
   x_title2: "",
   x_title3: "P-value",
@@ -173,7 +166,6 @@ let states = {
   x_text_size: 10,
   x_text_color: "#000000",
   x_text_rotate: 90,
-
   y_title: "",
   y_title_size: 12,
   y_title_font: "serif",
@@ -182,7 +174,6 @@ let states = {
   y_text_size: 12,
   y_text_color: "#000000",
   y_text_rotate: 45,
-
   legend_title: "",
   legend_title_size: 12,
   legend_title_font: "serif",
@@ -201,7 +192,6 @@ export default class DiffStat extends Component {
     plot_file_path1: "",
     updateTxt: "更新绘图",
     tableVisible: false,
-
     ...JSON.parse(JSON.stringify(states))
   };
   componentDidMount() {
@@ -375,7 +365,6 @@ export default class DiffStat extends Component {
               downloadUrl: {
                 ...data.plot_data
               },
-
               ...data.param_data,
               columns: dataObj.columns,
               dataSource: dataObj.data,
@@ -558,7 +547,6 @@ export default class DiffStat extends Component {
       plot_data,
       test_method,
       test_method2,
-
       ...other
     } = this.state;
 
@@ -617,7 +605,6 @@ export default class DiffStat extends Component {
       dataSource,
       columns,
       groupColumns,
-
       color_name,
       box_height,
       add_grid,

@@ -103,7 +103,7 @@ class LEfSe extends Component {
       isDisplay: false,
       activeKey: "1",
       chartSet_first: {
-        color_name: "first_color", //NPG
+        color_name: "first_color",
         level_max: "genus",
         lda: "2",
         abund_aft: "0.05",
@@ -139,7 +139,7 @@ class LEfSe extends Component {
         legend_pos2: "right"
       },
       chartSet_second: {
-        color_name: "first_color", //NPG
+        color_name: "first_color",
         level_max: "genus",
         lda: "2",
         top: "200",
@@ -223,7 +223,7 @@ class LEfSe extends Component {
       project_id: this.state.project_id,
       plot_type: this.state.selectValue == "first_image" ? 0 : 1
     });
-    this.lefsePubSub = PubSub.subscribe("delRecordTask", (type, data) => {
+    this.lefsePubSub = PubSub.subscribe("delRecordTask", (_, data) => {
       requestParams = {};
       let recordParams = "origin";
       let { state } = this.props.location;
@@ -320,7 +320,7 @@ class LEfSe extends Component {
     }
   };
 
-  checkboxChartChange = (value, obj_name, name) => {
+  checkboxChartChange = (value, _, name) => {
     const { chartSet_second } = this.state;
     chartSet_second[name] = value;
     this.setState({

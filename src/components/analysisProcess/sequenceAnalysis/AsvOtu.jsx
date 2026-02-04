@@ -64,7 +64,7 @@ class AsvOtu extends Component {
         let download = [];
         let table_data = res.data.show_data || [];
         let originalResponse = dataReorganization(table_data);
-        res.data.down_file.forEach((item, index) => {
+        res.data.down_file.forEach(item => {
           download.push({
             down_format: `丰度信息表(.${item.format})`,
             down_url: item.url
@@ -134,7 +134,7 @@ class AsvOtu extends Component {
       this.state;
     const menu = (
       <Menu>
-        {flatArr.map((item, index) => (
+        {flatArr.map(item => (
           <Menu.Item key={item.type}>
             <div
               style={{

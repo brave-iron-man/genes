@@ -221,7 +221,6 @@ const themeSet = {
   main_title_size: "14",
   main_title_color: "#333333"
 };
-
 const xAxisSet = {
   x_title: "Event type",
   x_title_font: "Arial",
@@ -395,7 +394,7 @@ class InDel extends Component {
       colors.push(item.color);
     });
 
-    Highcharts.error = function (code) {
+    Highcharts.error = function () {
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
         .attr({

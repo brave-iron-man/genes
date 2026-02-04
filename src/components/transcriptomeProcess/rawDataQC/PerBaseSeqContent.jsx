@@ -46,7 +46,6 @@ const exportArr = [
     type: "svg"
   }
 ];
-
 const lineShapeArr = [
   {
     value: "Solid",
@@ -152,7 +151,6 @@ class PerBaseSeqContent extends Component {
       series: [],
       categories: [],
       plot_data: [],
-
       category_color: [],
       modalVisible: false,
       old_obj: {}

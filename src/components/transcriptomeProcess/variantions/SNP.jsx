@@ -415,7 +415,6 @@ class Transcript extends Component {
       labelSet: {
         ...labelSet
       },
-
       categories: ["S1", "S2", "S3", "S4", "S5"],
       plotDataMul: [
         {
@@ -427,13 +426,11 @@ class Transcript extends Component {
           data: [321, 348, 321, 348, 335]
         }
       ],
-
       sampleList: [],
       selectValue: "",
       plotDataObj,
       plotData: [],
       sampleObj: {},
-
       activeTab: "firstTab",
       activeKey: "1",
       columns_backend: [],
@@ -467,53 +464,51 @@ class Transcript extends Component {
   snpFn = () => {
     handleFetchPostJson(api.snp, {
       project_id: this.project_id
-    })
-      .then(({ data }) => {
-        if (data.code === 2000) {
-          let sampleList = [];
-          sampleList = Object.keys(data.res.json_file.distr_plot);
-          let table = dataReorganization(data.res.snp_table.show_data || []);
-          let downloadOptions = [
-            {
-              down_txt: "下载全部数据（.xls）",
-              down_format: "snp.xls",
-              down_url: data.res.snp_table.down_link
+    }).then(({ data }) => {
+      if (data.code === 2000) {
+        let sampleList = [];
+        sampleList = Object.keys(data.res.json_file.distr_plot);
+        let table = dataReorganization(data.res.snp_table.show_data || []);
+        let downloadOptions = [
+          {
+            down_txt: "下载全部数据（.xls）",
+            down_format: "snp.xls",
+            down_url: data.res.snp_table.down_link
+          }
+        ];
+        this.setState(
+          {
+            ...transformData(data.res.json_file.distr_plot[sampleList[0]]),
+            sampleList,
+            selectValue: sampleList[0],
+            plotDataObj: data.res.json_file.distr_plot,
+            plotDataMul: data.res.json_file.type_plot,
+            categories: data.res.json_file.categories,
+            downloadOptions,
+            columns: table.columns,
+            originalData: table.data,
+            dataSource: table.data,
+            columns_backend: table.columns,
+            plainOptions: table.plainOptions,
+            reSet: true
+          },
+          () => {
+            this.setState({
+              reSet: false
+            });
+            this.resizeChange("color_name");
+            if (
+              this.state.activeTab === "secondTab" &&
+              !$("#highcharts-bar svg").length
+            ) {
+              this.highchartsFn();
             }
-          ];
-          this.setState(
-            {
-              ...transformData(data.res.json_file.distr_plot[sampleList[0]]),
-              sampleList,
-              selectValue: sampleList[0],
-              plotDataObj: data.res.json_file.distr_plot,
-              plotDataMul: data.res.json_file.type_plot,
-              categories: data.res.json_file.categories,
-              downloadOptions,
-              columns: table.columns,
-              originalData: table.data,
-              dataSource: table.data,
-              columns_backend: table.columns,
-              plainOptions: table.plainOptions,
-              reSet: true
-            },
-            () => {
-              this.setState({
-                reSet: false
-              });
-              this.resizeChange("color_name");
-              if (
-                this.state.activeTab === "secondTab" &&
-                !$("#highcharts-bar svg").length
-              ) {
-                this.highchartsFn();
-              }
-            }
-          );
-        } else {
-          message.error(data.message);
-        }
-      })
-      .catch(err => {});
+          }
+        );
+      } else {
+        message.error(data.message);
+      }
+    });
   };
   // 绘图方法
   highchartsMulFn = () => {
@@ -532,7 +527,7 @@ class Transcript extends Component {
     category_color.forEach(item => {
       colors.push(item.color);
     });
-    Highcharts.error = function (code) {
+    Highcharts.error = function () {
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
         .attr({
@@ -695,7 +690,7 @@ class Transcript extends Component {
       sampleObj
     } = this.state;
 
-    Highcharts.error = function (code) {
+    Highcharts.error = function () {
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
         .attr({
@@ -1591,14 +1586,8 @@ class Transcript extends Component {
   };
 
   resizeChange = name => {
-    const {
-      activeTab,
-      plotDataMul,
-      plotData,
-      chartSet,
-      category_color,
-      old_obj
-    } = this.state;
+    const { plotDataMul, plotData, chartSet, category_color, old_obj } =
+      this.state;
     const resize_node = document.getElementById("left-process-content");
     let category_arr = [];
     plotDataMul.forEach(item => {

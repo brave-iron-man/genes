@@ -967,7 +967,7 @@ class ThemeSetComponent extends Component {
               className="tscs-select-wrap-first"
               onChange={value => selectChange(value, "family")}
             >
-              {(familyArr || fontFamilyArr).map((item, index) => (
+              {(familyArr || fontFamilyArr).map(item => (
                 <Select.Option
                   value={typeof item === "object" ? item.value : item}
                   key={typeof item === "object" ? item.value : item}
@@ -983,7 +983,7 @@ class ThemeSetComponent extends Component {
               className="tscs-select-wrap-second"
               onChange={value => selectChange(value, "size")}
             >
-              {(sizeArr || fontSizeArr).map((item, index) => (
+              {(sizeArr || fontSizeArr).map(item => (
                 <Select.Option
                   value={typeof item === "object" ? item.value : item}
                   key={typeof item === "object" ? item.value : item}
@@ -1140,7 +1140,7 @@ class ThemeSetRotateComponent extends Component {
               className="tscs-select-wrap-first"
               onChange={value => selectChange(value, "family")}
             >
-              {(familyArr || fontFamilyArr).map((item, index) => (
+              {(familyArr || fontFamilyArr).map(item => (
                 <Select.Option
                   value={typeof item === "object" ? item.value : item}
                   key={typeof item === "object" ? item.value : item}
@@ -1156,7 +1156,7 @@ class ThemeSetRotateComponent extends Component {
               className="tscs-select-wrap-second"
               onChange={value => selectChange(value, "size")}
             >
-              {(sizeArr || fontSizeArr).map((item, index) => (
+              {(sizeArr || fontSizeArr).map(item => (
                 <Select.Option
                   value={typeof item === "object" ? item.value : item}
                   key={typeof item === "object" ? item.value : item}
@@ -1235,7 +1235,7 @@ class ThemeSetRotateComponent extends Component {
               className="tsc-style-rotate-select"
               onChange={value => selectChange(value, "rotate")}
             >
-              {rotateArr.map((item, index) => (
+              {rotateArr.map(item => (
                 <Select.Option
                   value={typeof item === "object" ? item.value : item}
                   key={typeof item === "object" ? item.value : item}

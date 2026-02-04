@@ -67,7 +67,6 @@ export default class VFDB extends Component {
     plot_file_path: "",
     updateTxt: "更新分析",
     updateTitle: "您还未提交绘图，不可点击！",
-
     columns: [],
     reSet: false,
     loading: false,
@@ -76,7 +75,6 @@ export default class VFDB extends Component {
     plainOptions: [],
     originalData: [],
     columns_backend: [],
-
     project_id: "",
     identity: "45",
     gap_ratio: "0.1",
@@ -134,7 +132,7 @@ export default class VFDB extends Component {
           });
         });
       })
-      .catch(err => {
+      .catch(() => {
         this.setState({
           loading: false
         });
@@ -173,7 +171,7 @@ export default class VFDB extends Component {
           project_id: id
         });
       })
-      .catch(err => {
+      .catch(() => {
         this.setState({
           loading: false
         });
@@ -298,7 +296,7 @@ export default class VFDB extends Component {
           }
         );
       })
-      .catch(err => {
+      .catch(() => {
         message.error("提交失败！");
         this.setState({
           submitState: 0
@@ -343,7 +341,7 @@ export default class VFDB extends Component {
           }
         );
       })
-      .catch(err => {
+      .catch(() => {
         message.error("更新失败！");
       });
   };
@@ -393,7 +391,6 @@ export default class VFDB extends Component {
       submitState,
       updateState,
       plot_file_path,
-
       reSet,
       loading,
       columns,

@@ -407,12 +407,9 @@ class BarChartRace extends Component {
 
     chart.zoomOutButton.disabled = true;
 
-    this.seriesOther.columns.template.adapter.add(
-      "fill",
-      function (fill, target) {
-        return colorArr[target.dataItem.index];
-      }
-    );
+    this.seriesOther.columns.template.adapter.add("fill", function (_, target) {
+      return colorArr[target.dataItem.index];
+    });
 
     let year = 0;
     label.text = chartData[0].category;

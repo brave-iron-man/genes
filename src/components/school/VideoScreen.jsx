@@ -155,61 +155,55 @@ export default class VideoScreen extends Component {
 
   // 产品列表
   productList = () => {
-    handleFetchGet(api.product_list)
-      .then(res => {
-        let arr = [
-          {
-            value: "全部",
-            checked: true
-          }
-        ];
-        if (res.data.code === 2000) {
-          res.data.product_list.forEach(item => {
-            arr.push({
-              value: item,
-              checked: false
-            });
-          });
-          this.setState({
-            productArr: arr
-          });
+    handleFetchGet(api.product_list).then(res => {
+      let arr = [
+        {
+          value: "全部",
+          checked: true
         }
-      })
-      .catch(err => {});
+      ];
+      if (res.data.code === 2000) {
+        res.data.product_list.forEach(item => {
+          arr.push({
+            value: item,
+            checked: false
+          });
+        });
+        this.setState({
+          productArr: arr
+        });
+      }
+    });
   };
 
   // 视频列表
   videoListFn = params => {
-    handleFetchPostJson(`${api.video_list}`, { ...params })
-      .then(({ data }) => {
-        if (data.code === 2000) {
-          this.setState({
-            total: data.count,
-            videoList: data.video_list,
-            emptyBool: data.video_list.length ? false : true
-          });
-        } else {
-          message.error(data.message);
-        }
-      })
-      .catch(err => {});
+    handleFetchPostJson(`${api.video_list}`, { ...params }).then(({ data }) => {
+      if (data.code === 2000) {
+        this.setState({
+          total: data.count,
+          videoList: data.video_list,
+          emptyBool: data.video_list.length ? false : true
+        });
+      } else {
+        message.error(data.message);
+      }
+    });
   };
 
   // 专题视频列表
   subjectsFn = params => {
-    handleFetchPostJson(api.subjects, params)
-      .then(({ data }) => {
-        if (data.code === 2000) {
-          this.setState({
-            total: data.count,
-            videoList: data.subject_list,
-            emptyBool: data.subject_list.length ? false : true
-          });
-        } else {
-          message.error(data.message);
-        }
-      })
-      .catch(err => {});
+    handleFetchPostJson(api.subjects, params).then(({ data }) => {
+      if (data.code === 2000) {
+        this.setState({
+          total: data.count,
+          videoList: data.subject_list,
+          emptyBool: data.subject_list.length ? false : true
+        });
+      } else {
+        message.error(data.message);
+      }
+    });
   };
 
   // 搜索
@@ -269,7 +263,7 @@ export default class VideoScreen extends Component {
   };
 
   // 分页
-  paginationChange = (page, pageSize) => {
+  paginationChange = page => {
     let { searchValue, courseTypeArr, productArr, courseArr, activeKey } =
       this.state;
     this.setState({
@@ -297,9 +291,7 @@ export default class VideoScreen extends Component {
   clicksFn = name => {
     handleFetchPostJson(api.clicks, {
       special_name: name
-    })
-      .then(res => {})
-      .catch(err => {});
+    });
   };
 
   tabChange = key => {

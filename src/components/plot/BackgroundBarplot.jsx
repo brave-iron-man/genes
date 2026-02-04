@@ -104,38 +104,31 @@ export default class BackgroundBarplot extends Component {
     dataSource: [],
     categoryOrigin: [],
     modalVisible: false,
-
     color_type: "single",
     single_color: "#188df0",
     linear_color: "first_color",
     bg_color: "#000",
     bg_opacity: 0.05,
     sort_type: "no",
-
     main_title: "",
     main_title_size: 14,
     main_title_font: "Arial",
     main_title_color: "#000000",
-
     x_title: "",
     x_title_size: 14,
     x_title_font: "Arial",
     x_title_color: "#000000",
-
     x_label_size: 14,
     x_label_rotate: 0,
     x_label_font: "Arial",
     x_label_color: "#999999",
-
     y_title: "",
     y_title_size: 14,
     y_title_font: "Arial",
     y_title_color: "#000000",
-
     y_label_size: 14,
     y_label_font: "Arial",
     y_label_color: "#999999",
-
     label_size: 14,
     label_rotate: 0,
     label_font: "Arial",
@@ -402,7 +395,7 @@ export default class BackgroundBarplot extends Component {
     );
   };
 
-  inputBlur = (value, type) => {
+  inputBlur = (_, type) => {
     if (!this.state[type]) {
       this.setState(
         {
@@ -476,7 +469,7 @@ export default class BackgroundBarplot extends Component {
     }
   };
 
-  bindColpickMethods = (type, obj_name, name) => {
+  bindColpickMethods = (type, _, name) => {
     const obj = this.state;
     $(type).colpick({
       layout: "rgbhex",
@@ -575,7 +568,6 @@ export default class BackgroundBarplot extends Component {
       modalVisible,
       plot_file_path,
       categoryOrigin,
-
       ...other
     } = this.state;
     return {
@@ -607,17 +599,14 @@ export default class BackgroundBarplot extends Component {
       plot_data,
       category,
       linearArr,
-
       color_type,
       single_color,
       bg_color,
       bg_opacity,
-
       main_title,
       main_title_font,
       main_title_size,
       main_title_color,
-
       x_title,
       x_title_font,
       x_title_size,
@@ -626,7 +615,6 @@ export default class BackgroundBarplot extends Component {
       x_label_size,
       x_label_color,
       x_label_rotate,
-
       y_title,
       y_title_font,
       y_title_size,
@@ -634,7 +622,6 @@ export default class BackgroundBarplot extends Component {
       y_label_font,
       y_label_size,
       y_label_color,
-
       label_font,
       label_size,
       label_color,
@@ -781,24 +768,20 @@ export default class BackgroundBarplot extends Component {
       tab,
       submitState,
       plot_file_path,
-
       zoomIn,
       columns,
       linearArr,
       dataSource,
-
       color_type,
       single_color,
       linear_color,
       bg_color,
       bg_opacity,
       sort_type,
-
       main_title,
       main_title_font,
       main_title_size,
       main_title_color,
-
       x_title,
       x_title_font,
       x_title_size,
@@ -807,7 +790,6 @@ export default class BackgroundBarplot extends Component {
       x_label_size,
       x_label_color,
       x_label_rotate,
-
       y_title,
       y_title_font,
       y_title_size,
@@ -815,13 +797,11 @@ export default class BackgroundBarplot extends Component {
       y_label_font,
       y_label_size,
       y_label_color,
-
       label_enable,
       label_size,
       label_font,
       label_color,
       label_rotate,
-
       modalVisible
     } = this.state;
 

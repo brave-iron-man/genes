@@ -4,15 +4,13 @@ import BsaHeaderComponent from "../../common/analysisCommon/BsaHeaderComponent";
 
 const edAnalysisIntroduce_img = require("../../../image/edAnalysisIntroduce_img.png");
 
-const monitoringCallback = () => {};
-
 const EDAnalysisIntroduce = () => {
   return (
     <div className="analysis-container">
       <BsaHeaderComponent
         firstTitle="ED分析"
         secondTitle="分析介绍"
-        monitoringCallback={monitoringCallback}
+        monitoringCallback={() => {}}
       />
       <div className="analysis-content">
         <div className="modal-content">

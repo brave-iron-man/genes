@@ -200,7 +200,6 @@ class GoEnrichment extends Component {
         legend_text_size: 12,
         legend_text_color: "#000000"
       },
-
       bar_width: 0,
       bar_height: 0,
       bar_margin: {
@@ -209,7 +208,6 @@ class GoEnrichment extends Component {
         bottom: 0,
         left: 0
       },
-
       margin: {
         top: 40,
         right: 120,
@@ -270,45 +268,42 @@ class GoEnrichment extends Component {
         project_id: this.state.project_id
       });
     }
-    this.goEnrichmenttPubSub = PubSub.subscribe(
-      "delRecordTask",
-      (type, data) => {
-        let requestParams = {};
-        let recordParams = "origin";
-        let { state } = this.props.location;
-        if (data.route !== location.pathname) return;
-        if (
-          data.operateType === "recordDelete" ||
-          data.operateType === "setDelete"
-        ) {
-          if (state) {
-            history.push(location.pathname);
-          }
-          return;
-        } else if (data.operateType === "taskRoute") {
-          requestParams =
-            data.state === "successful"
-              ? {
-                  record: data.name
-                }
-              : { record: null };
-          recordParams = data.state === "successful" ? data.name : "origin";
+    this.goEnrichmenttPubSub = PubSub.subscribe("delRecordTask", (_, data) => {
+      let requestParams = {};
+      let recordParams = "origin";
+      let { state } = this.props.location;
+      if (data.route !== location.pathname) return;
+      if (
+        data.operateType === "recordDelete" ||
+        data.operateType === "setDelete"
+      ) {
+        if (state) {
+          history.push(location.pathname);
         }
-        history.push(location.pathname);
-        this.setState(preState => ({
-          recordValue: recordParams,
-          activeKey:
-            data.operateType === "taskRoute" && data.state === "successful"
-              ? "2"
-              : preState.activeKey
-        }));
-
-        this.getDetailList({
-          ...requestParams,
-          project_id: this.state.project_id
-        });
+        return;
+      } else if (data.operateType === "taskRoute") {
+        requestParams =
+          data.state === "successful"
+            ? {
+                record: data.name
+              }
+            : { record: null };
+        recordParams = data.state === "successful" ? data.name : "origin";
       }
-    );
+      history.push(location.pathname);
+      this.setState(preState => ({
+        recordValue: recordParams,
+        activeKey:
+          data.operateType === "taskRoute" && data.state === "successful"
+            ? "2"
+            : preState.activeKey
+      }));
+
+      this.getDetailList({
+        ...requestParams,
+        project_id: this.state.project_id
+      });
+    });
   }
 
   foldCallBack = value => {
@@ -1101,10 +1096,10 @@ class GoEnrichment extends Component {
         .data(point_data2)
         .enter()
         .append("circle")
-        .attr("cx", d => {
+        .attr("cx", () => {
           return 5;
         })
-        .attr("cy", (d, i) => {
+        .attr("cy", (_, i) => {
           if (i == 0) {
             return 0;
           } else if (i == 1) {
@@ -1125,10 +1120,10 @@ class GoEnrichment extends Component {
         .data(uniquePoint_data)
         .enter()
         .append("circle")
-        .attr("cx", d => {
+        .attr("cx", () => {
           return 5;
         })
-        .attr("cy", (d, i) => {
+        .attr("cy", (_, i) => {
           if (i == 0) {
             return 0;
           } else if (i == 1) {
@@ -1139,7 +1134,7 @@ class GoEnrichment extends Component {
             );
           }
         })
-        .attr("r", (d, i) => {
+        .attr("r", d => {
           return (
             ((d.number - chartSetSecond.minRadius) /
               (maxValue * 5 - minValue * 5)) *
@@ -1154,10 +1149,10 @@ class GoEnrichment extends Component {
         .data(uniquePoint_data)
         .enter()
         .append("circle")
-        .attr("cx", d => {
+        .attr("cx", () => {
           return 5;
         })
-        .attr("cy", (d, i) => {
+        .attr("cy", (_, i) => {
           if (i == 0) {
             return 0;
           } else if (i == 1) {
@@ -1168,7 +1163,7 @@ class GoEnrichment extends Component {
             );
           }
         })
-        .attr("r", (d, i) => {
+        .attr("r", d => {
           return (
             ((d.number - chartSetSecond.minRadius) / (maxValue - minValue)) *
               (chartSetSecond.maxRadius - chartSetSecond.minRadius) +
@@ -1206,7 +1201,7 @@ class GoEnrichment extends Component {
         }
       })
       .attr("x", 0)
-      .attr("y", (d, i) => {
+      .attr("y", (_, i) => {
         if (i == 0) {
           return 0;
         } else if (i == 1) {
@@ -1319,7 +1314,7 @@ class GoEnrichment extends Component {
       .enter()
       .append("rect")
       .attr("x", 0)
-      .attr("y", (d, index) => {
+      .attr("y", (_, index) => {
         return 25 * index + 10;
       })
       .attr("width", 15)
@@ -1544,7 +1539,7 @@ class GoEnrichment extends Component {
 
       svg
         .append("g")
-        .attr("transform", `translate(${0},${0})`)
+        .attr("transform", `translate(0,0)`)
         .attr("class", "bar-text-container")
         .selectAll(".bar-text-details")
         .data(data.series)
@@ -1567,7 +1562,7 @@ class GoEnrichment extends Component {
 
       svg
         .append("g")
-        .attr("transform", `translate(${0},${0})`)
+        .attr("transform", `translate(0,0)`)
         .attr("class", "bar-container")
         .selectAll(".bar-detail")
         .data(data.series)

@@ -91,7 +91,6 @@ export default class BubblePlot extends Component {
     submitState: 0,
     plot_file_path: "",
     tableVisible: false,
-
     zoomIn: false,
     columns: [],
     dataSource: [],
@@ -100,22 +99,18 @@ export default class BubblePlot extends Component {
     modalVisible: false,
     plot_data_origin: [],
     colorArr: discreteColorsCollection["NPG"],
-
     group_status: true,
     shading_model: "group",
     color_name: "NPG",
     grid_line: false,
     data_enable: true,
-
     data_font: "Arial",
     data_size: 12,
     data_color: "#000000",
-
     main_title: "",
     main_title_font: "Arial",
     main_title_size: 14,
     main_title_color: "#000000",
-
     x_title: "",
     x_title_font: "Arial",
     x_title_size: 12,
@@ -124,7 +119,6 @@ export default class BubblePlot extends Component {
     x_label_size: 12,
     x_label_color: "#000000",
     x_label_rotation: 0,
-
     y_title: "",
     y_title_font: "Arial",
     y_title_size: 12,
@@ -132,7 +126,6 @@ export default class BubblePlot extends Component {
     y_label_font: "Arial",
     y_label_size: 12,
     y_label_color: "#000000",
-
     legend_label_color: "#000000",
     legend_label_font: "Arial",
     legend_label_size: 12,
@@ -514,7 +507,7 @@ export default class BubblePlot extends Component {
     }
   };
 
-  bindColpickMethods = (type, obj_name, name) => {
+  bindColpickMethods = (type, _, name) => {
     const obj = this.state;
     $(type).colpick({
       layout: "rgbhex",
@@ -638,21 +631,17 @@ export default class BubblePlot extends Component {
     const {
       colorArr,
       plot_data,
-
       group_status,
       shading_model,
       grid_line,
       data_enable,
-
       data_font,
       data_size,
       data_color,
-
       main_title,
       main_title_font,
       main_title_size,
       main_title_color,
-
       x_title,
       x_title_font,
       x_title_size,
@@ -661,7 +650,6 @@ export default class BubblePlot extends Component {
       x_label_size,
       x_label_color,
       x_label_rotation,
-
       y_title,
       y_title_font,
       y_title_size,
@@ -669,7 +657,6 @@ export default class BubblePlot extends Component {
       y_label_font,
       y_label_size,
       y_label_color,
-
       legend_label_color,
       legend_label_font,
       legend_label_size,
@@ -825,11 +812,9 @@ export default class BubblePlot extends Component {
       submitState,
       tableVisible,
       plot_file_path,
-
       zoomIn,
       columns,
       dataSource,
-
       group_status,
       shading_model,
       color_name,
@@ -838,12 +823,10 @@ export default class BubblePlot extends Component {
       data_font,
       data_size,
       data_color,
-
       main_title,
       main_title_font,
       main_title_size,
       main_title_color,
-
       x_title,
       x_title_font,
       x_title_size,
@@ -852,7 +835,6 @@ export default class BubblePlot extends Component {
       x_label_size,
       x_label_color,
       x_label_rotation,
-
       y_title,
       y_title_font,
       y_title_size,
@@ -860,12 +842,10 @@ export default class BubblePlot extends Component {
       y_label_font,
       y_label_size,
       y_label_color,
-
       legend_label_color,
       legend_label_font,
       legend_label_size,
       legend_location,
-
       modalVisible,
       category_color
     } = this.state;

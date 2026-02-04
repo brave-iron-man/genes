@@ -151,7 +151,6 @@ class Hclust extends Component {
       img_data: "",
       download: {},
       tre_url: "",
-
       recordValue: "origin",
       newPlan: true,
       activeKey: "1",
@@ -249,7 +248,6 @@ class Hclust extends Component {
     });
   };
 
-  // 图表样式
   checkboxChartChange = (checked, index) => {
     let { checkedArr } = this.state;
     checkedArr[index].checked = checked;
@@ -585,12 +583,11 @@ class Hclust extends Component {
           message.error(res.data.message);
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("获取数据失败！");
       });
   };
 
-  // 数据更新
   hclusPlot = () => {
     let {
       recordValue,
@@ -903,7 +900,7 @@ class Hclust extends Component {
                           )
                         </p>
                         <p>
-                          TopiaryExplorer ({" "}
+                          TopiaryExplorer (
                           <a
                             target="_blank"
                             rel="noopener noreferrer"

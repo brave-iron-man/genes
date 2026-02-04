@@ -147,24 +147,20 @@ class Trend extends Component {
         y_text_font: "Arial",
         y_text_color: "#000000"
       },
-
       width: 0,
       height: 0,
       isFold: false,
-
       updateing: false,
       recordValue: "origin",
       newPlan: true,
       treat: "",
       refresh: true,
       treat_detail: [],
-
       FC: "",
       sigMethod: "",
       sigLevel: "",
       base_record: "",
       recordArr: [],
-
       subcluster: "9",
       data_processing: false,
       scale: "row",
@@ -172,7 +168,6 @@ class Trend extends Component {
       clustering_method_option: ["complete", "average", "single"],
       clustering_distance: "euclidean",
       clustering_distance_option: ["euclidean", "manhattan"],
-
       searchValue: "",
       plainOptions: [],
       columns: [],
@@ -182,7 +177,6 @@ class Trend extends Component {
       loading: false,
       reSet: false,
       xls_url: "",
-
       series_arr: [],
       categories: [],
       series: [],

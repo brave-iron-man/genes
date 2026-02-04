@@ -104,8 +104,6 @@ class GenomeSorting extends Component {
     );
   };
 
-  monitoringCallback = () => {};
-
   render() {
     const {
       plainOptions,
@@ -121,7 +119,7 @@ class GenomeSorting extends Component {
         <BsaHeaderComponent
           firstTitle="比对分析"
           secondTitle="参考基因组整理"
-          monitoringCallback={this.monitoringCallback}
+          monitoringCallback={() => {}}
         />
         <div className="analysis-process-content">
           <div className="left-process-content">

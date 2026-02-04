@@ -643,7 +643,6 @@ export default class Networkplot extends Component {
         dataSource: obj.data,
         columns: obj.columns,
         plot_file_path: obj.file_save_path,
-
         max_key: this.findMost(originData.show_data.flat(Infinity)),
         series: originData.show_data,
         otherSeries: originData.show_data

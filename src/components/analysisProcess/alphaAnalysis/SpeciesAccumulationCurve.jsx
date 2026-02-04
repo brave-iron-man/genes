@@ -166,7 +166,6 @@ class SpeciesAccumulationCurve extends Component {
       opacity: 1,
       runBool: false,
       isFold: false,
-
       chartSet: {
         ...chartSet
       },
@@ -243,7 +242,7 @@ class SpeciesAccumulationCurve extends Component {
     removeColPickMethod();
     PubSub.unsubscribe(this.specaccumPubSub);
   }
-  // 绘图方法
+
   highchartsFn = () => {
     let {
       arange_data,
@@ -592,7 +591,6 @@ class SpeciesAccumulationCurve extends Component {
   selecteOtherChange = (value, type, obj_name, style) => {
     let params = {};
     const { themeSet, xAxisSet, yAxisSet, boxplot_data } = this.state;
-
     if (obj_name === "themeSet") {
       type === "font"
         ? (themeSet["main_title_font"] = value)
@@ -939,7 +937,7 @@ class SpeciesAccumulationCurve extends Component {
           let index = store
             .getState()
             .paramData.param_record.findIndex(
-              (item, i) => item.record === res.data.rnumber
+              item => item.record === res.data.rnumber
             );
           if (
             res.data.is_async ||
@@ -968,7 +966,7 @@ class SpeciesAccumulationCurve extends Component {
           runBool: false
         });
       })
-      .catch(err => {
+      .catch(() => {
         this.setState({
           runBool: false
         });

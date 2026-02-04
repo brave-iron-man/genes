@@ -111,7 +111,7 @@ export default class CloudEditor extends Component {
               });
             }
           })
-          .catch(err => {
+          .catch(() => {
             this.setState({
               error: ""
             });
@@ -124,7 +124,7 @@ export default class CloudEditor extends Component {
       tag: value
     });
   };
-  handleEditorChange = ({ html, text }) => {
+  handleEditorChange = ({ text }) => {
     this.setState({
       md: text
     });

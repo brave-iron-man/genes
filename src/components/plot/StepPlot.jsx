@@ -138,7 +138,6 @@ export default class StepPlot extends Component {
       });
   };
 
-  // 结果预览
   resultPreview = id => {
     handleFetchGet(`${cloudApi.StepPlot}/${id}`)
       .then(({ data }) => {
@@ -264,7 +263,7 @@ export default class StepPlot extends Component {
   };
 
   // 选择类
-  selectChange = (value, name, type) => {
+  selectChange = (value, name) => {
     this.setState(
       {
         [name]: value
@@ -279,7 +278,7 @@ export default class StepPlot extends Component {
     );
   };
 
-  inputBlur = (value, type) => {
+  inputBlur = (_, type) => {
     if (!this.state[type]) {
       this.setState(
         {
@@ -369,7 +368,7 @@ export default class StepPlot extends Component {
     }
   };
 
-  bindColpickMethods = (type, obj_name, name) => {
+  bindColpickMethods = (type, _, name) => {
     const obj = this.state;
     $(type).colpick({
       layout: "rgbhex",
@@ -414,7 +413,6 @@ export default class StepPlot extends Component {
       dataSource,
       submitState,
       plot_file_path,
-
       ...other
     } = this.state;
     return {
@@ -443,16 +441,13 @@ export default class StepPlot extends Component {
   amchartsFn = () => {
     const {
       plot_data,
-
       area_color,
       area_opacity,
       step_color,
-
       main_title,
       main_title_font,
       main_title_size,
       main_title_color,
-
       x_title,
       x_title_font,
       x_title_size,
@@ -460,7 +455,6 @@ export default class StepPlot extends Component {
       x_label_font,
       x_label_size,
       x_label_color,
-
       y_title,
       y_title_font,
       y_title_size,
@@ -596,20 +590,16 @@ export default class StepPlot extends Component {
       tab,
       submitState,
       plot_file_path,
-
       zoomIn,
       columns,
       dataSource,
-
       area_color,
       area_opacity,
       step_color,
-
       main_title,
       main_title_font,
       main_title_size,
       main_title_color,
-
       x_title,
       x_title_font,
       x_title_size,
@@ -617,7 +607,6 @@ export default class StepPlot extends Component {
       x_label_font,
       x_label_size,
       x_label_color,
-
       y_title,
       y_title_font,
       y_title_size,

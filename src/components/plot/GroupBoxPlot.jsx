@@ -38,7 +38,6 @@ import { history } from "../../App";
 const { Panel } = Collapse;
 
 let timerSelect = null;
-
 const rotateArr = [0, 30, 45, 60, 90];
 const layoutArr = [
   {
@@ -374,7 +373,7 @@ export default class GroupBoxPlot extends Component {
     }
   };
 
-  bindColpickMethods = (type, obj_name, name) => {
+  bindColpickMethods = (type, _, name) => {
     const obj = this.state;
     $(type).colpick({
       layout: "rgbhex",
@@ -667,7 +666,6 @@ export default class GroupBoxPlot extends Component {
       series: series
     };
     this.myEcharts.setOption(options);
-    // echarts自适应
     window.onresize = this.myEcharts.resize;
   };
 

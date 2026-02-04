@@ -119,7 +119,6 @@ class TaxonomicTree extends Component {
       tableTitle: "OTU表格",
       reset: false,
       isFold: false,
-
       chartSet: {
         ...chartSet
       },
@@ -136,11 +135,9 @@ class TaxonomicTree extends Component {
       download: {},
       runBool: false,
       updateBool: false,
-
       level_max: "genus",
       abund_top: "100",
       calculation: "sample",
-
       recordValue: "origin",
       newPlan: true,
       activeKey: "1",
@@ -170,7 +167,7 @@ class TaxonomicTree extends Component {
       ...requestParams,
       project_id: this.project_id
     });
-    this.taxaTreePubSub = PubSub.subscribe("delRecordTask", (type, data) => {
+    this.taxaTreePubSub = PubSub.subscribe("delRecordTask", (_, data) => {
       requestParams = {};
       let recordParams = "origin";
       let { state } = this.props.location;
@@ -528,7 +525,7 @@ class TaxonomicTree extends Component {
           runBool: false
         });
       })
-      .catch(err => {
+      .catch(() => {
         this.setState({
           runBool: false
         });
@@ -582,7 +579,7 @@ class TaxonomicTree extends Component {
           updateBool: false
         });
       })
-      .catch(err => {
+      .catch(() => {
         message.error("获取数据失败！");
         this.setState({
           updateBool: false
@@ -630,7 +627,7 @@ class TaxonomicTree extends Component {
           updateBool: false
         });
       })
-      .catch(err => {
+      .catch(() => {
         this.setState({
           updateBool: false
         });

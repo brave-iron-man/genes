@@ -200,10 +200,8 @@ export default class Pcaplot extends Component {
   colorSelectWrap = () => {
     // 主题颜色
     this.colorSelect(".theme-color", ".theme-color-colpick");
-
     // X轴颜色
     this.colorSelect(".xaxis-color", ".xaxis-color-colpick");
-
     // Y轴颜色
     this.colorSelect(".yaxis-color", ".yaxis-color-colpick");
   };

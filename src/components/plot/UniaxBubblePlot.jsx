@@ -477,13 +477,6 @@ class UniaxBubblePlot extends Component {
         containLabel: true
       },
       color: chartParam.color,
-      // visualMap: {
-      //   min: 50,
-      //   max: 510,
-      //   inRange: {
-      //     color: ["rgba(0, 0, 255, 0)", "rgba(0, 0, 255, 1)"]
-      //   }
-      // },
       xAxis: {
         type: "category",
         data: new_xAxis_arr,

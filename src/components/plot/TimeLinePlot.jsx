@@ -101,7 +101,6 @@ export default class TimeLinePlot extends Component {
     plot_data: [],
     dataSource: [],
     chartColor: "interpolateTurbo",
-
     x_title: "",
     x_text_font: "Arial",
     x_text_size: "12",
@@ -110,7 +109,6 @@ export default class TimeLinePlot extends Component {
     x_title_size: "12",
     x_title_color: "#000000",
     x_text_rotate: "30",
-
     y_title: "",
     y_text_font: "Arial",
     y_text_size: "12",
@@ -242,11 +240,11 @@ export default class TimeLinePlot extends Component {
   };
 
   // 选择类
-  selectChange = (value, name, type) => {
+  selectChange = (value, name) => {
     let obj = {};
     let { chartType } = this.state;
     if (name === "chartType") {
-      chartType.forEach((item, index) => {
+      chartType.forEach((_, index) => {
         chartType[index].checked = false;
       });
       chartType[value].checked = true;
@@ -292,7 +290,7 @@ export default class TimeLinePlot extends Component {
     }
   };
 
-  bindColpickMethods = (type, obj_name, name) => {
+  bindColpickMethods = (type, _, name) => {
     const obj = this.state;
     $(type).colpick({
       layout: "rgbhex",
@@ -332,7 +330,6 @@ export default class TimeLinePlot extends Component {
       height,
       plot_data,
       chartColor,
-
       x_title,
       x_text_font,
       x_text_size,
@@ -341,7 +338,6 @@ export default class TimeLinePlot extends Component {
       x_title_size,
       x_title_color,
       x_text_rotate,
-
       y_title,
       y_text_font,
       y_text_size,
@@ -354,7 +350,7 @@ export default class TimeLinePlot extends Component {
     $("#pc-img-box-diagram svg").remove();
     var data = [];
 
-    plot_data.forEach((item, index) => {
+    plot_data.forEach(item => {
       data.push({
         date: new Date(item.date),
         value: item.value
@@ -700,7 +696,6 @@ export default class TimeLinePlot extends Component {
       columns,
       dataSource,
       chartColor,
-
       x_title,
       x_text_font,
       x_text_size,
@@ -709,7 +704,6 @@ export default class TimeLinePlot extends Component {
       x_title_size,
       x_title_color,
       x_text_rotate,
-
       y_title,
       y_text_font,
       y_text_size,

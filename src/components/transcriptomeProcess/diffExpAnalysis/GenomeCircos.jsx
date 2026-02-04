@@ -49,7 +49,6 @@ class GenomeCircos extends Component {
       compare_name: "",
       img_data: "",
       download: {},
-
       activeKey: "1",
       recordValue: "origin",
       newPlan: true,
@@ -254,7 +253,7 @@ class GenomeCircos extends Component {
           runBool: false
         });
       })
-      .catch(err => {
+      .catch(() => {
         this.setState({
           runBool: false
         });

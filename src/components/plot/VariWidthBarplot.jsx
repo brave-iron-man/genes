@@ -88,7 +88,6 @@ export default class VariWidthBarplot extends Component {
     chartColor: "NPG",
     numberVisible: false,
     add_grid: true,
-
     checkedArr: [
       {
         txt: "添加网络线",
@@ -99,12 +98,10 @@ export default class VariWidthBarplot extends Component {
         checked: false
       }
     ],
-
     main_title: "",
     main_title_color: "#333333",
     main_title_size: "12",
     main_title_font: "Arial",
-
     x_title: "",
     x_title_font: "Arial",
     x_title_size: 12,
@@ -113,7 +110,6 @@ export default class VariWidthBarplot extends Component {
     x_text_rotate: 0,
     x_title_color: "#333333",
     x_text_color: "#000000",
-
     y_title: "",
     y_title_font: "Arial",
     y_title_size: 12,
@@ -283,7 +279,6 @@ export default class VariWidthBarplot extends Component {
       });
   };
 
-  //VariWidthBarplot绘图
   drawVariwide = type => {
     const {
       columns,
@@ -291,12 +286,10 @@ export default class VariWidthBarplot extends Component {
       add_grid,
       numberVisible,
       chartType,
-
       main_title,
       main_title_color,
       main_title_size,
       main_title_font,
-
       x_title,
       x_title_font,
       x_title_size,
@@ -305,7 +298,6 @@ export default class VariWidthBarplot extends Component {
       x_text_rotate,
       x_title_color,
       x_text_color,
-
       y_title,
       y_title_font,
       y_title_size,
@@ -313,7 +305,6 @@ export default class VariWidthBarplot extends Component {
       y_text_font,
       y_title_color,
       y_text_color,
-
       barData
     } = this.state;
     if (!barData.length) return;
@@ -393,7 +384,6 @@ export default class VariWidthBarplot extends Component {
             formatter: function () {
               return `${columns[1].title}: ${this.point.y}<br/>${columns[2].title}: ${this.point.z}`;
             },
-
             style: {
               fontWeight: 0,
               fontSize: "10px",
@@ -470,7 +460,7 @@ export default class VariWidthBarplot extends Component {
     });
   };
 
-  bindColpickMethods = (type, obj_name, name) => {
+  bindColpickMethods = (type, _, name) => {
     const obj = this.state;
     $(type).colpick({
       layout: "rgbhex",
@@ -516,7 +506,7 @@ export default class VariWidthBarplot extends Component {
   };
 
   // 选择类
-  selectChange = (value, name, type) => {
+  selectChange = (value, name) => {
     if (name === "subtitleSet") {
     }
     this.setState(
@@ -562,7 +552,6 @@ export default class VariWidthBarplot extends Component {
       activeKey,
       plot_data,
       barData,
-
       ...other
     } = this.state;
     return other;

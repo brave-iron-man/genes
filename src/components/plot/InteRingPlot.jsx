@@ -116,12 +116,10 @@ export default class RingChart extends Component {
     submitState: 0,
     plot_file_path: "",
     project_id: "",
-
     keys: [],
     columns: [],
     plot_data: [],
     dataSource: [],
-
     width: 0,
     outer: 0,
     height: 0,
@@ -129,7 +127,6 @@ export default class RingChart extends Component {
     name: "name",
     isArc: false,
     isSeq: false,
-
     palette: [],
     percent: 0.64,
     showLine: false,
@@ -159,19 +156,15 @@ export default class RingChart extends Component {
       }
     ],
     nodeColor: "second_color",
-
     sort: "desc",
     reverse: false,
     showZero: false,
-
     legend_text_size: 13,
     legend_text_font: "Arial",
     legend_text_color: "#666666",
     legend_text_location: "center",
-
     tick_fontSize: 13,
     tick_color: "#666666",
-
     fixedNodeRadius: 0,
     chartType: "rankmap",
     clickAction: "highlight"
@@ -418,7 +411,6 @@ export default class RingChart extends Component {
       columns,
       plot_data,
       dataSource,
-
       width,
       outer,
       height,
@@ -427,14 +419,11 @@ export default class RingChart extends Component {
       isArc,
       isSeq,
       nodeStyleArr,
-
       tick_color,
       tick_fontSize,
-
       fixedNodeRadius,
       chartType,
       clickAction,
-
       ...other
     } = this.state;
     return other;
@@ -469,7 +458,7 @@ export default class RingChart extends Component {
     let countY = 0;
     var drag = document.querySelector("#dragIcon");
     var dragBox = document.querySelector("#panel");
-    drag.onmousedown = function (ev) {
+    drag.onmousedown = function () {
       let lastX = null;
       let lastY = null;
       document.onmousemove = function (ev) {
@@ -618,7 +607,7 @@ export default class RingChart extends Component {
     }
 
     inner = inner - (1 - percent) * scale - 50;
-    keys.forEach((item, index) => {
+    keys.forEach((_, index) => {
       palette.push(valueArr[nodeColor][index % keys.length]);
     });
     return {
@@ -780,7 +769,7 @@ export default class RingChart extends Component {
     const line = d3
       .lineRadial()
       .curve(d3.curveLinearClosed)
-      .angle((d, i) => this._xb(i) + a)
+      .angle((_, i) => this._xb(i) + a)
       .radius(d => this._y(d.index) + r);
 
     const opacity = showLine ? 1 : 0;
@@ -791,7 +780,7 @@ export default class RingChart extends Component {
       .attr("class", "line")
       .attr("fill", "none")
       .attr("opacity", opacity)
-      .attr("stroke", (d, i) => this._color(this._sortedKeys[i]))
+      .attr("stroke", (_, i) => this._color(this._sortedKeys[i]))
       .attr("stroke-width", 2)
       .attr("d", d => line(d.series));
   };
@@ -799,10 +788,10 @@ export default class RingChart extends Component {
   _renderArcs = () => {
     const arc = d3
       .arc()
-      .innerRadius((d, i) => {
+      .innerRadius((_, i) => {
         return this._y(i);
       })
-      .outerRadius((d, i) => this._y(i) + this._bandwidth.y)
+      .outerRadius((_, i) => this._y(i) + this._bandwidth.y)
       .startAngle(d => this._xb(d.index))
       .endAngle(d => this._xb(d.index) + this._bandwidth.x);
 
@@ -827,7 +816,7 @@ export default class RingChart extends Component {
       .selectAll("g")
       .data(this._chartData)
       .join("g")
-      .attr("transform", (d, i) => `rotate(${this._xl(i) - 90})`);
+      .attr("transform", (_, i) => `rotate(${this._xl(i) - 90})`);
 
     if (nodeStyle === "circle") {
       this._dots = g
@@ -835,7 +824,7 @@ export default class RingChart extends Component {
         .data(d => d.values)
         .join("circle")
         .attr("fill", d => this._getColor(d))
-        .attr("cx", (d, i) => (stickyNode ? i * x + inner : this._y(i)))
+        .attr("cx", (_, i) => (stickyNode ? i * x + inner : this._y(i)))
         .attr("r", this.node);
     } else {
       const w = this.node * 2,
@@ -888,7 +877,7 @@ export default class RingChart extends Component {
           .append("textPath")
           .attr("xlink:href", "#" + id)
           .attr("startOffset", d => scale(d) + "%")
-          .text((d, i) => {
+          .text(d => {
             const s = this._chartData[d].tick;
             return s;
           })
@@ -926,7 +915,7 @@ export default class RingChart extends Component {
 
   _renderAxisY = () => {
     let { keys, tick_color, tick_fontSize } = this.state;
-    keys.forEach((d, i) => {
+    keys.forEach((_, i) => {
       const id = `axisY${i}_${uniqueId}`;
       this._drawCircle(id, this._y(i));
     });
@@ -947,7 +936,7 @@ export default class RingChart extends Component {
           .attr("fill", "none")
           .call(t => {
             t.append("textPath")
-              .attr("xlink:href", (d, i) => `#axisY${i}_${uniqueId}`)
+              .attr("xlink:href", (_, i) => `#axisY${i}_${uniqueId}`)
               .text(d => d);
           })
           .clone(true)
@@ -1003,7 +992,7 @@ export default class RingChart extends Component {
       .join("g")
       .attr("class", "ring-sublegend")
       .style("cursor", "pointer")
-      .attr("transform", (d, i) => {
+      .attr("transform", (_, i) => {
         let spaceX = 0;
         let step = Math.floor(i / 8);
         let arr = lArr.slice(0, step);
@@ -1057,7 +1046,7 @@ export default class RingChart extends Component {
     let { clickAction } = this.state;
     selections
       .attr("opacity", 1)
-      .on("click", (e, d) => {
+      .on("click", e => {
         if (clickAction === "none") return;
 
         const f = this._focus;
@@ -1070,12 +1059,12 @@ export default class RingChart extends Component {
         }
         d3.event.stopPropagation();
       })
-      .on("mouseenter", (e, d) => {
+      .on("mouseenter", e => {
         if (!this._focus) {
           this._highlight(e);
         }
       })
-      .on("mouseleave", (e, d) => {
+      .on("mouseleave", () => {
         if (!this._focus) this._cancel();
       });
 
@@ -1343,7 +1332,6 @@ export default class RingChart extends Component {
       nodeColor,
       stickyNode,
       nodeStyleArr,
-
       legend_text_font,
       legend_text_color,
       legend_text_size,

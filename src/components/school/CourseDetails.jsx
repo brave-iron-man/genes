@@ -48,168 +48,164 @@ class CourseDetails extends Component {
   subDetailFn = name => {
     handleFetchPostJson(api.sub_detail, {
       subject_name: name
-    })
-      .then(({ data }) => {
-        if (data.code === 2000) {
-          let activeKey = [];
-          let detailArr = [];
-          let title = "";
-          let subTitle = "";
-          let curIndex = 0;
-          let subCurIndex = 0;
-          let repeat = false;
-          data.video_list.forEach((item, index) => {
-            repeat = false;
-            if (!title) {
-              title = item.first_class;
-              detailArr[curIndex] = {
-                title,
-                arr: []
-              };
-              activeKey.push(item.first_class);
-            }
-            if (title === item.first_class) {
-              if (item.second_class === "null") {
+    }).then(({ data }) => {
+      if (data.code === 2000) {
+        let activeKey = [];
+        let detailArr = [];
+        let title = "";
+        let subTitle = "";
+        let curIndex = 0;
+        let subCurIndex = 0;
+        let repeat = false;
+        data.video_list.forEach((item, index) => {
+          repeat = false;
+          if (!title) {
+            title = item.first_class;
+            detailArr[curIndex] = {
+              title,
+              arr: []
+            };
+            activeKey.push(item.first_class);
+          }
+          if (title === item.first_class) {
+            if (item.second_class === "null") {
+              detailArr[curIndex].arr.push({
+                id: item.id,
+                video_id: item.video_id,
+                video_time: item.video_time,
+                videoName: item.video_name,
+                subArr: []
+              });
+              ++subCurIndex;
+            } else {
+              for (let i = 0; i < detailArr.length; i++) {
+                for (let j = 0; j < detailArr[i].arr.length; j++) {
+                  if (
+                    detailArr[i].arr[j].subArr.length &&
+                    detailArr[i].arr[j].videoName === item.second_class
+                  ) {
+                    repeat = true;
+                    detailArr[i].arr[j].subArr.push({
+                      id: item.id,
+                      video_id: item.video_id,
+                      video_time: item.video_time,
+                      subVideoName: item.video_name
+                    });
+                    break;
+                  }
+                }
+              }
+              if (repeat) return;
+              if (!subTitle) {
+                subTitle = item.second_class;
                 detailArr[curIndex].arr.push({
+                  videoName: subTitle,
+                  subArr: []
+                });
+              }
+              if (subTitle === item.second_class) {
+                detailArr[curIndex].arr[subCurIndex].subArr.push({
                   id: item.id,
                   video_id: item.video_id,
                   video_time: item.video_time,
-                  videoName: item.video_name,
+                  subVideoName: item.video_name
+                });
+              } else {
+                subTitle = item.second_class;
+                detailArr[curIndex].arr.push({
+                  videoName: subTitle,
                   subArr: []
                 });
                 ++subCurIndex;
-              } else {
-                for (let i = 0; i < detailArr.length; i++) {
-                  for (let j = 0; j < detailArr[i].arr.length; j++) {
-                    if (
-                      detailArr[i].arr[j].subArr.length &&
-                      detailArr[i].arr[j].videoName === item.second_class
-                    ) {
-                      repeat = true;
-                      detailArr[i].arr[j].subArr.push({
+                detailArr[curIndex].arr[subCurIndex].subArr.push({
+                  id: item.id,
+                  video_id: item.video_id,
+                  video_time: item.video_time,
+                  subVideoName: item.video_name
+                });
+              }
+            }
+          } else {
+            activeKey.push(item.first_class);
+            ++curIndex;
+            subCurIndex = 0;
+            title = item.first_class;
+            if (item.second_class === "null") {
+              subTitle = "";
+              detailArr[curIndex] = {
+                title,
+                arr: [
+                  {
+                    id: item.id,
+                    video_id: item.video_id,
+                    video_time: item.video_time,
+                    videoName: item.video_name,
+                    subArr: []
+                  }
+                ]
+              };
+            } else {
+              subTitle = item.second_class;
+              detailArr[curIndex] = {
+                title,
+                arr: [
+                  {
+                    videoName: subTitle,
+                    subArr: [
+                      {
                         id: item.id,
                         video_id: item.video_id,
                         video_time: item.video_time,
                         subVideoName: item.video_name
-                      });
-                      break;
-                    }
+                      }
+                    ]
                   }
-                }
-                if (repeat) return;
-                if (!subTitle) {
-                  subTitle = item.second_class;
-                  detailArr[curIndex].arr.push({
-                    videoName: subTitle,
-                    subArr: []
-                  });
-                }
-                if (subTitle === item.second_class) {
-                  detailArr[curIndex].arr[subCurIndex].subArr.push({
-                    id: item.id,
-                    video_id: item.video_id,
-                    video_time: item.video_time,
-                    subVideoName: item.video_name
-                  });
-                } else {
-                  subTitle = item.second_class;
-                  detailArr[curIndex].arr.push({
-                    videoName: subTitle,
-                    subArr: []
-                  });
-                  ++subCurIndex;
-                  detailArr[curIndex].arr[subCurIndex].subArr.push({
-                    id: item.id,
-                    video_id: item.video_id,
-                    video_time: item.video_time,
-                    subVideoName: item.video_name
-                  });
-                }
-              }
-            } else {
-              activeKey.push(item.first_class);
-              ++curIndex;
-              subCurIndex = 0;
-              title = item.first_class;
-              if (item.second_class === "null") {
-                subTitle = "";
-                detailArr[curIndex] = {
-                  title,
-                  arr: [
-                    {
-                      id: item.id,
-                      video_id: item.video_id,
-                      video_time: item.video_time,
-                      videoName: item.video_name,
-                      subArr: []
-                    }
-                  ]
-                };
-              } else {
-                subTitle = item.second_class;
-                detailArr[curIndex] = {
-                  title,
-                  arr: [
-                    {
-                      videoName: subTitle,
-                      subArr: [
-                        {
-                          id: item.id,
-                          video_id: item.video_id,
-                          video_time: item.video_time,
-                          subVideoName: item.video_name
-                        }
-                      ]
-                    }
-                  ]
-                };
-              }
+                ]
+              };
             }
+          }
+        });
+        detailArr.sort((a, b) => {
+          return sortFn(a.title, b.title);
+        });
+        detailArr.forEach((_, i) => {
+          detailArr[i].arr.sort((a, b) => {
+            return sortFn(a.videoName, b.videoName);
           });
-          detailArr.sort((a, b) => {
-            return sortFn(a.title, b.title);
-          });
-          detailArr.forEach((item, i) => {
-            detailArr[i].arr.sort((a, b) => {
-              return sortFn(a.videoName, b.videoName);
+          detailArr[i].arr.forEach((_, j) => {
+            detailArr[i].arr[j].subArr.sort((a, b) => {
+              return sortFn(a.subVideoName, b.subVideoName);
             });
-            detailArr[i].arr.forEach((subItem, j) => {
-              detailArr[i].arr[j].subArr.sort((a, b) => {
-                return sortFn(a.subVideoName, b.subVideoName);
-              });
-            });
           });
+        });
 
-          this.setState({
-            subject_name: data.subject_info.subject_name,
-            introduce: data.subject_info.introduce,
-            is_free: data.subject_info.is_free,
-            price: data.subject_info.price,
-            surface: data.subject_info.surface,
-            click: data.subject_info.click,
-            specialArr: detailArr,
-            activeKey
-          });
-        } else {
-          message.error(data.message);
-        }
-      })
-      .catch(err => {});
+        this.setState({
+          subject_name: data.subject_info.subject_name,
+          introduce: data.subject_info.introduce,
+          is_free: data.subject_info.is_free,
+          price: data.subject_info.price,
+          surface: data.subject_info.surface,
+          click: data.subject_info.click,
+          specialArr: detailArr,
+          activeKey
+        });
+      } else {
+        message.error(data.message);
+      }
+    });
   };
 
   // 推荐列表
   videoList = () => {
-    handleFetchPostJson(api.video_list)
-      .then(({ data }) => {
-        if (data.code === 2000) {
-          this.setState({
-            recommendArr: data.video_list
-          });
-        } else {
-          message.error(data.message);
-        }
-      })
-      .catch(err => {});
+    handleFetchPostJson(api.video_list).then(({ data }) => {
+      if (data.code === 2000) {
+        this.setState({
+          recommendArr: data.video_list
+        });
+      } else {
+        message.error(data.message);
+      }
+    });
   };
   render() {
     const {
@@ -220,7 +216,6 @@ class CourseDetails extends Component {
       is_free,
       price,
       surface,
-      click,
       activeKey
     } = this.state;
     return (
@@ -297,7 +292,7 @@ class CourseDetails extends Component {
                       className="cdwcl-wrap-collapse"
                       defaultActiveKey={activeKey}
                     >
-                      {specialArr.map((item, index) => (
+                      {specialArr.map(item => (
                         <Panel
                           header={
                             <span className="cdwclw-collapse-title">
@@ -401,7 +396,7 @@ class CourseDetails extends Component {
             <div className="cdw-content-right">
               <div className="cdwc-right-title">相关推荐</div>
               <ul className="cdwc-right-ul">
-                {recommendArr.slice(0, 4).map((item, index) => (
+                {recommendArr.slice(0, 4).map(item => (
                   <li className="cdwcr-ul-li" key={item.video_id}>
                     <Link
                       to={`/cloudClassroom/video/single/${item.video_id}`}

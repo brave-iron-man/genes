@@ -285,7 +285,6 @@ class FlowerComponent extends Component {
       labelColors: [...valueRgbArr.first_color],
       venn_data: [],
       flower_data: [],
-
       recordValue: "origin",
       newPlan: true,
       activeKey: "1",
@@ -471,19 +470,19 @@ class FlowerComponent extends Component {
     let { chartSet, selected, labelSelect, flower_data, venn_data, exportArr } =
       this.state;
     if (index !== 2 && !venn_data.length) return;
-    selected.forEach((item, i) => {
+    selected.forEach((_, i) => {
       selected[i] = false;
     });
     selected[index] = true;
     chartSet.plot_mode = index === 2 ? "flower" : index ? "edwards" : "classic";
     if (index === 2) {
-      labelSelect.forEach((item, i) => {
+      labelSelect.forEach((_, i) => {
         labelSelect[i].checked = true;
         labelSelect[i].disabled = false;
       });
       exportArr = [...JSON.parse(JSON.stringify(flowerExport))];
     } else {
-      labelSelect.forEach((item, i) => {
+      labelSelect.forEach((_, i) => {
         labelSelect[i].checked = false;
         labelSelect[i].disabled = true;
       });
@@ -547,8 +546,8 @@ class FlowerComponent extends Component {
     );
   };
 
-  selecteOtherChange = (value, type, obj_name, style) => {
-    const { chartSet, themeSet, classSet, labelSet, numberSet } = this.state;
+  selecteOtherChange = (value, type, obj_name) => {
+    const { chartSet, themeSet, classSet } = this.state;
     if (obj_name === "themeSet") {
       if (type === "font") {
         themeSet["main_title_font"] = value;
@@ -789,7 +788,6 @@ class FlowerComponent extends Component {
 
   // 花瓣图
   flowerUpdate = () => {
-    let _this = this;
     let {
       width,
       height,
@@ -820,12 +818,12 @@ class FlowerComponent extends Component {
       .select(".g-flower")
       .selectAll(".g-subflower")
       .data(flower_data)
-      .attr("transform", (d, i) => {
+      .attr("transform", (_, i) => {
         return `rotate(${(360 * i) / flower_data.length}) translate(${parseInt(
           width / 13.5
         )}, 0)`;
       })
-      .attr("index", (d, i) => i);
+      .attr("index", (_, i) => i);
 
     let enter = update.enter();
     let exit = update.exit();
@@ -837,14 +835,14 @@ class FlowerComponent extends Component {
       .ease(d3.easeLinear)
       .attr("rx", parseInt(width / 10))
       .attr("ry", chartSet.flowerWidth)
-      .attr("fill", function (d, i) {
+      .attr("fill", function () {
         let index = d3.select(this.parentNode).attr("index");
         return flowerColors[
           chartSet.color_name1
         ][index % flowerColors[chartSet.color_name1].length];
       })
       .attr("fill-opacity", 0.5)
-      .attr("stroke", function (d, i) {
+      .attr("stroke", function () {
         let index = d3.select(this.parentNode).attr("index");
         return flowerColors[
           chartSet.color_name1
@@ -854,20 +852,20 @@ class FlowerComponent extends Component {
 
     update
       .selectAll(".g-textsample-subflower")
-      .text(function (d, i) {
+      .text(function () {
         let index = d3.select(this.parentNode).attr("index");
         return flower_data[index].value;
       })
       .attr("font-size", labelSet.number_size)
       .attr("font-family", labelSet.number_family)
       .attr("fill", labelSet.number_color)
-      .attr("text-anchor", function (d, i) {
+      .attr("text-anchor", function () {
         let index = d3.select(this.parentNode).attr("index");
         let deg = (360 * index) / flower_data.length;
         return deg > 90 && deg <= 270 ? "start" : "end";
       })
       .attr("dominant-baseline", "middle")
-      .attr("transform", function (d, i) {
+      .attr("transform", function () {
         let index = d3.select(this.parentNode).attr("index");
         let deg = (360 * index) / flower_data.length;
         return `rotate(${deg > 90 && deg <= 270 ? 180 : 0})`;
@@ -875,7 +873,7 @@ class FlowerComponent extends Component {
       .transition()
       .duration(1000)
       .ease(d3.easeLinear)
-      .attr("dx", function (d, i) {
+      .attr("dx", function () {
         let index = d3.select(this.parentNode).attr("index");
         let deg = (360 * index) / flower_data.length;
         return deg > 90 && deg <= 270
@@ -887,7 +885,7 @@ class FlowerComponent extends Component {
 
     update
       .selectAll(".g-textgroup-subflower")
-      .text(function (d, i) {
+      .text(function () {
         let index = d3.select(this.parentNode).attr("index");
         return flower_data[index].sample;
       })
@@ -896,7 +894,7 @@ class FlowerComponent extends Component {
       .attr("fill", labelSet.class_color)
       .attr("text-anchor", "middle")
       .attr("dominant-baseline", "middle")
-      .attr("transform", function (d, i) {
+      .attr("transform", function () {
         let index = d3.select(this.parentNode).attr("index");
         let deg = (360 * index) / flower_data.length;
         return `rotate(${deg > 90 && deg <= 270 ? 180 : 0})`;
@@ -905,7 +903,7 @@ class FlowerComponent extends Component {
       .transition()
       .duration(1000)
       .ease(d3.easeLinear)
-      .attr("dx", function (d, i) {
+      .attr("dx", function () {
         let index = d3.select(this.parentNode).attr("index");
         let deg = (360 * index) / flower_data.length;
         return deg > 90 && deg <= 270
@@ -913,7 +911,7 @@ class FlowerComponent extends Component {
           : parseInt(width / 9);
       })
       .attr("visibility", labelSelect[0].checked ? "visible" : "hidden")
-      .attr("text-anchor", function (d, i) {
+      .attr("text-anchor", function () {
         let index = d3.select(this.parentNode).attr("index");
         let deg = (360 * index) / flower_data.length;
         return deg > 90 && deg <= 270 ? "end" : "start";
@@ -1144,7 +1142,7 @@ class FlowerComponent extends Component {
   };
 
   vennPlot = (params, type) => {
-    let { selected, iconSelectedArr, labelSelect, exportArr } = this.state;
+    let { selected, iconSelectedArr, labelSelect } = this.state;
     handleFetchPostJson(processApi.venn_plot, params)
       .then(res => {
         if (res.data && res.data.code === 2000) {

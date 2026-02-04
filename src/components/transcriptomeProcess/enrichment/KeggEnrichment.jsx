@@ -835,9 +835,7 @@ class KeggEnrichment extends Component {
 
     let numberText = [];
     let numberTextArr = [];
-
     let uniqueNumber = [...new Set(number)];
-
     let minVnumber = Math.min(...uniqueNumber);
 
     let sortedArr = uniqueNumber.slice().sort((a, b) => a - b);
@@ -1065,7 +1063,7 @@ class KeggEnrichment extends Component {
         return d;
       })
       .attr("x", 15)
-      .attr("y", (d, i) => {
+      .attr("y", (_, i) => {
         if (i === 0) {
           return 110;
         } else if (i === 1) {
@@ -1113,10 +1111,10 @@ class KeggEnrichment extends Component {
         .data(point_data2)
         .enter()
         .append("circle")
-        .attr("cx", d => {
+        .attr("cx", () => {
           return 5;
         })
-        .attr("cy", (d, i) => {
+        .attr("cy", (_, i) => {
           if (i == 0) {
             return 0;
           } else if (i == 1) {
@@ -1137,10 +1135,10 @@ class KeggEnrichment extends Component {
         .data(uniquePoint_data)
         .enter()
         .append("circle")
-        .attr("cx", d => {
+        .attr("cx", () => {
           return 5;
         })
-        .attr("cy", (d, i) => {
+        .attr("cy", (_, i) => {
           if (i == 0) {
             return 0;
           } else if (i == 1) {
@@ -1151,7 +1149,7 @@ class KeggEnrichment extends Component {
             );
           }
         })
-        .attr("r", (d, i) => {
+        .attr("r", d => {
           return (
             ((d.number - chartSetSecond.minRadius) /
               (maxValue * 5 - minValue * 5)) *
@@ -1166,10 +1164,10 @@ class KeggEnrichment extends Component {
         .data(uniquePoint_data)
         .enter()
         .append("circle")
-        .attr("cx", d => {
+        .attr("cx", () => {
           return 5;
         })
-        .attr("cy", (d, i) => {
+        .attr("cy", (_, i) => {
           if (i == 0) {
             return 0;
           } else if (i == 1) {
@@ -1180,7 +1178,7 @@ class KeggEnrichment extends Component {
             );
           }
         })
-        .attr("r", (d, i) => {
+        .attr("r", d => {
           return (
             ((d.number - chartSetSecond.minRadius) / (maxValue - minValue)) *
               (chartSetSecond.maxRadius - chartSetSecond.minRadius) +
@@ -1198,7 +1196,7 @@ class KeggEnrichment extends Component {
       .data(numberTextArr)
       .enter()
       .append("text")
-      .text((d, i) => {
+      .text((_, i) => {
         if (maxValue - minValue == 0) {
           if (i == 0) {
             return Number(numberTextArr[0]) - Number(0.5);
@@ -1217,10 +1215,10 @@ class KeggEnrichment extends Component {
           }
         }
       })
-      .attr("x", d => {
+      .attr("x", () => {
         return 0;
       })
-      .attr("y", (d, i) => {
+      .attr("y", (_, i) => {
         if (i == 0) {
           return 0;
         } else if (i == 1) {
@@ -1333,12 +1331,12 @@ class KeggEnrichment extends Component {
       .enter()
       .append("rect")
       .attr("x", 0)
-      .attr("y", (d, index) => {
+      .attr("y", (_, index) => {
         return 25 * index + 10;
       })
       .attr("width", 15)
       .attr("height", 15)
-      .attr("fill", (d, index) => {
+      .attr("fill", (_, index) => {
         return category_color[index].color;
       });
 
@@ -1351,7 +1349,7 @@ class KeggEnrichment extends Component {
         return d;
       })
       .attr("x", 20)
-      .attr("y", (d, index) => {
+      .attr("y", (_, index) => {
         return 25 * index + 22;
       });
 
@@ -1674,7 +1672,7 @@ class KeggEnrichment extends Component {
     }
   };
 
-  chartTypeChange = (e, value) => {
+  chartTypeChange = (_, value) => {
     this.setState(
       {
         selectValue: value

@@ -594,8 +594,6 @@ class BasePreference extends Component {
     );
   };
 
-  monitoringCallback = () => {};
-
   render() {
     const {
       width,
@@ -632,7 +630,7 @@ class BasePreference extends Component {
         <BsaHeaderComponent
           firstTitle="SNP检测"
           secondTitle="SNP突变碱基偏好性分析"
-          monitoringCallback={this.monitoringCallback}
+          monitoringCallback={() => {}}
         />
         <div className="analysis-process-content">
           <div className="left-process-content" id="left-process-content-trend">

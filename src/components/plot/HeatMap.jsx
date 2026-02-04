@@ -257,23 +257,16 @@ export default class Heatmap extends Component {
       onSubmit: (hsb, hex, rgb, el) => {
         // 更新颜色
         if (val === ".theme-color") {
-          this.setState(
-            {
-              hp_maintitle_color: "#" + hex,
-              hp_maintitle_colorrgb:
-                "RGB(" + rgb.r + ", " + rgb.g + ", " + rgb.b + ")"
-            },
-            () => {}
-          );
+          this.setState({
+            hp_maintitle_color: "#" + hex,
+            hp_maintitle_colorrgb:
+              "RGB(" + rgb.r + ", " + rgb.g + ", " + rgb.b + ")"
+          });
         } else if (val === ".xaxis-color") {
-          this.setState(
-            {
-              x_axis_color: "#" + hex,
-              x_axis_colorrgb:
-                "RGB(" + rgb.r + ", " + rgb.g + ", " + rgb.b + ")"
-            },
-            () => {}
-          );
+          this.setState({
+            x_axis_color: "#" + hex,
+            x_axis_colorrgb: "RGB(" + rgb.r + ", " + rgb.g + ", " + rgb.b + ")"
+          });
         } else {
           this.setState({
             y_axis_color: "#" + hex,
@@ -695,7 +688,7 @@ export default class Heatmap extends Component {
     history.push("/chart/InteHeatMap");
   };
 
-  selectChange = (value, name, type) => {
+  selectChange = (value, name) => {
     let obj = {};
     obj[name] = value;
 

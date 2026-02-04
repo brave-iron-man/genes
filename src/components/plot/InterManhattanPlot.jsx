@@ -24,7 +24,6 @@ import {
   SelectIconColumnStyle
 } from "../common/analysisCommon/FormComponent";
 import { AdjustmentContainer } from "../common/plotCommon/AdjustmentContainer";
-
 import {
   discreteColors_first,
   discreateColorIconSpecies,
@@ -47,7 +46,6 @@ import "../../style/manhattanPlot.less";
 const { Panel } = Collapse;
 
 const jspdf = require("./../../utils/jspdf.min.js");
-
 const databaseName = "cloudAtlas";
 const tableName = "states";
 const primaryKey = "InterManhattanPlot";
@@ -230,11 +228,9 @@ let assistSet = {
   threshold_line_color: "#000000",
   threshold_line_style: "solid",
   threshold_line_width: 1,
-
   is_signal: true,
   signal_scatter_size: 2,
   signal_scatter_color: "#03A9F4",
-
   highlightList: [],
   highlight_textarea: "",
   highlight_scatter_size: 2,
@@ -293,7 +289,6 @@ export default class InterManhattanPlot extends Component {
     plot_data: {},
     window_size: 100000,
     LOG10: true,
-
     chartSet: JSON.parse(JSON.stringify(chartSet)),
     assistSet: JSON.parse(JSON.stringify(assistSet)),
     themeSet: JSON.parse(JSON.stringify(themeSet)),
@@ -335,7 +330,7 @@ export default class InterManhattanPlot extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("获取数据失败！");
       });
   };
@@ -428,7 +423,7 @@ export default class InterManhattanPlot extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("更新失败！");
       });
   };
@@ -622,7 +617,7 @@ export default class InterManhattanPlot extends Component {
   };
 
   // 上传文件回调
-  callBackFile = (complex, type, data) => {
+  callBackFile = (complex, type) => {
     if (type === complex) {
       this.sampleFn();
     } else {
@@ -719,7 +714,7 @@ export default class InterManhattanPlot extends Component {
   };
 
   // 输入框失焦
-  blurChange = (value, key, name) => {
+  blurChange = (value, key) => {
     if (
       key === "window_size" &&
       value >= windowSizeMin &&
@@ -780,7 +775,7 @@ export default class InterManhattanPlot extends Component {
   // 使用indexDB
   useIndexDB = () => {
     const request = window.indexedDB.open(databaseName);
-    request.onerror = function (e) {};
+    request.onerror = function () {};
     request.onupgradeneeded = e => {
       this.db = e.target.result;
       this.db.createObjectStore(tableName, { keyPath: primaryKey });
@@ -865,7 +860,6 @@ export default class InterManhattanPlot extends Component {
       dataSource,
       columns,
       project_id,
-
       window_size,
       LOG10,
       chartSet,
@@ -945,27 +939,6 @@ export default class InterManhattanPlot extends Component {
                   onBlur={e => this.blurChange(e.target.value, "window_size")}
                 />
               </div>
-              {/* <InputAddonComponent
-                labelName="窗口大小"
-                inputValue={window_size}
-                inputAddonStyle={{
-                  marginTop: 30,
-                  marginBottom: 20
-                }}
-                inputStyle={{
-                  width: 210,
-                  marginLeft: 2
-                }}
-                labelNameStyle={{
-                  display: "block",
-                  width: 86,
-                  marginRight: 15,
-                  fontSize: 14
-                }}
-                placeholder={windowSizePlaceholder}
-                onChange={e => this.dataChange(e.target.value, "window_size")}
-                onBlur={e => this.blurChange(e.target.value, "window_size")}
-              /> */}
               <RadioWordwrap
                 labelName="数据处理"
                 title={logTitle}
@@ -1064,27 +1037,7 @@ export default class InterManhattanPlot extends Component {
                         marginRight: 30
                       }}
                     />
-                    {/* <MultiSelectComponent
-                    labelName="散点样式"
-                    selectLeftArr={markersArr}
-                    selectRightArr={scatterSizeList}
-                    selectLeftValue={chartSet.scatter_type}
-                    selectRightValue={chartSet.scatter_size}
-                    selectLeftChange={value =>
-                      this.selectChange(value, "", "scatter_type", "chartSet")
-                    }
-                    selectRightChange={value =>
-                      this.selectChange(value, "", "scatter_size", "chartSet")
-                    }
-                    selectContainer={{
-                      paddingLeft: 5,
-                      marginTop: 25,
-                      marginBottom: 25
-                    }}
-                    labelNameStyle={{
-                      marginRight: 10
-                    }}
-                  /> */}
+
                     <SelectComponent
                       labelName="散点大小"
                       value={chartSet.scatter_size}
@@ -1297,37 +1250,7 @@ export default class InterManhattanPlot extends Component {
                       )
                     }
                   />
-                  {/* <MultiSelectComponent
-                    labelName="散点样式"
-                    selectLeftArr={markersArr}
-                    selectRightArr={scatterSizeList}
-                    selectLeftValue={assistSet.signal_scatter_type}
-                    selectRightValue={assistSet.signal_scatter_size}
-                    selectLeftChange={value =>
-                      this.selectChange(
-                        value,
-                        "",
-                        "signal_scatter_type",
-                        "assistSet"
-                      )
-                    }
-                    selectRightChange={value =>
-                      this.selectChange(
-                        value,
-                        "",
-                        "signal_scatter_size",
-                        "assistSet"
-                      )
-                    }
-                    selectContainer={{
-                      paddingLeft: 5,
-                      marginTop: 24,
-                      marginBottom: 24
-                    }}
-                    labelNameStyle={{
-                      marginRight: 10
-                    }}
-                  /> */}
+
                   <SelectComponent
                     labelName="散点大小"
                     value={assistSet.signal_scatter_size}

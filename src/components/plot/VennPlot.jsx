@@ -667,16 +667,6 @@ export default class Venn extends Component {
     }).then(res => {
       window.location.href = res.data.file_url;
     });
-
-    // if (!this.state.series.length) {
-    //   message.warning("暂无数据！");
-    //   return;
-    // }
-    // if (type === "png") {
-    //   $("#example-format-png").click();
-    // } else {
-    //   $("#example-format-svg").click();
-    // }
   };
 
   callBackFile = (obj, type, originData) => {

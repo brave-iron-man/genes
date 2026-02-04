@@ -617,9 +617,7 @@ class ReconstructionMultipleUploadComponent extends Component {
             </div>
           );
         })}
-
         <div> {children}</div>
-
         {isModalTable && (
           <div
             className="file-upload-component-style"
@@ -631,7 +629,6 @@ class ReconstructionMultipleUploadComponent extends Component {
             </div>
           </div>
         )}
-
         <Modal
           title={
             uploadFileTile[index_tip]

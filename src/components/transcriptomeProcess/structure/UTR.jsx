@@ -121,7 +121,6 @@ class ExonSeq extends Component {
       dataSource,
       reSet,
       loading,
-      activeKey,
       isFold,
       downloadOptions
     } = this.state;

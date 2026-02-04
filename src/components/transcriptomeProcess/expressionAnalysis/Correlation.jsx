@@ -123,7 +123,6 @@ class Correlation extends Component {
         legend_text_size: 12,
         legend_text_color: "#000000"
       },
-
       width: 0,
       height: 0,
       margin: {
@@ -152,7 +151,6 @@ class Correlation extends Component {
       group_max_length: 0,
       is_group: false,
       isFold: false,
-
       searchValue: "",
       plainOptions: [],
       columns: [],
@@ -160,7 +158,6 @@ class Correlation extends Component {
       columns_backend: [],
       originalData: [],
       loading: false,
-
       recordValue: "origin",
       newPlan: true,
       renameVisible: false,
@@ -168,7 +165,6 @@ class Correlation extends Component {
       treat: "",
       resultArr: [],
       refresh: true,
-
       cor_method: "pearson",
       cor_method_option: ["pearson", "kendall", "spearman"],
       cluster_method: "complete",
@@ -176,10 +172,8 @@ class Correlation extends Component {
       cluster_distance: "euclidean",
       cluster_distance_option: ["euclidean", "manhattan"],
       scale: "none",
-
       renameArr2: [],
       lineType: "xline",
-
       category_color: [],
       category_color_group: [],
       modalVisible: false,
@@ -204,7 +198,7 @@ class Correlation extends Component {
     } else {
       this.sequence({ project_id: this.state.project_id });
     }
-    this.correlationPubSub = PubSub.subscribe("delRecordTask", (type, data) => {
+    this.correlationPubSub = PubSub.subscribe("delRecordTask", (_, data) => {
       let requestParams = {};
       let recordParams = "origin";
       let { state } = this.props.location;
@@ -348,7 +342,7 @@ class Correlation extends Component {
     }
   };
 
-  selectChartChange = (value, obj_name, name) => {
+  selectChartChange = (value, _, name) => {
     const chartSet = this.state.chartSet;
     chartSet[name] = value;
     this.setState(
@@ -771,7 +765,7 @@ class Correlation extends Component {
       .text(d => {
         return d.new;
       })
-      .attr("transform", (d, i) => {
+      .attr("transform", (_, i) => {
         return `translate(${xLines.length * gridSizeWidth + 5 + toRight},${
           i * gridSizeHeight + gridSizeHeight / 2 + toBottom + 5
         })`;
@@ -810,7 +804,7 @@ class Correlation extends Component {
       .text(d => {
         return d.new;
       })
-      .attr("transform", (d, i) => {
+      .attr("transform", (_, i) => {
         return `translate(${
           i * gridSizeWidth + 5 + gridSizeWidth / 2 + toRight
         },${yLines.length * gridSizeHeight + 6 + toBottom})rotate(-90)`;
@@ -1136,7 +1130,7 @@ class Correlation extends Component {
       .enter()
       .append("rect")
       .attr("x", 0)
-      .attr("y", (d, i) => {
+      .attr("y", (_, i) => {
         return i * 20 + 10;
       })
       .attr("height", 20)
@@ -1168,7 +1162,7 @@ class Correlation extends Component {
       .text(d => {
         return d;
       })
-      .attr("y", (d, i) => {
+      .attr("y", (_, i) => {
         return i * 20 + 20 / 2 + 15;
       })
       .attr("x", 20 + 5)
@@ -2067,7 +2061,7 @@ class Correlation extends Component {
           .text(d => {
             return d.new;
           })
-          .attr("transform", (d, i) => {
+          .attr("transform", (_, i) => {
             return `translate(${
               i * this.state.gridSizeWidth +
               5 +
@@ -2112,7 +2106,7 @@ class Correlation extends Component {
           .text(d => {
             return d.new;
           })
-          .attr("transform", (d, i) => {
+          .attr("transform", (_, i) => {
             return `translate(${
               this.state.xLines.length * this.state.gridSizeWidth +
               5 +

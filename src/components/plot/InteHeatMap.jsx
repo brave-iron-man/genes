@@ -1259,12 +1259,7 @@ class HeatMapPlot extends Component {
       d3.min(heatMapData, d => {
         return d.value;
       }),
-      // this.state.scale == "row" || this.state.scale == "column"
-      //   ?
       0,
-      // : d3.median(heatMapData, d => {
-      //     return d.value;
-      // })
       d3.max(heatMapData, d => {
         return d.value;
       })
@@ -1591,7 +1586,7 @@ class HeatMapPlot extends Component {
         return d;
       })
       .attr("x", 15)
-      .attr("y", (d, i) => {
+      .attr("y", (_, i) => {
         if (i === 0) {
           return 110;
         } else if (i === 1) {
@@ -1675,12 +1670,12 @@ class HeatMapPlot extends Component {
       .enter()
       .append("rect")
       .attr("x", 0)
-      .attr("y", (d, i) => {
+      .attr("y", (_, i) => {
         return i * 20 + 10;
       })
       .attr("height", 20)
       .attr("width", 20)
-      .style("fill", (d, i) => {
+      .style("fill", (_, i) => {
         return category_color_group[i].color;
       });
 
@@ -1707,7 +1702,7 @@ class HeatMapPlot extends Component {
       .text(d => {
         return d;
       })
-      .attr("y", (d, i) => {
+      .attr("y", (_, i) => {
         return i * 20 + 20 / 2 + 15;
       })
       .attr("x", 20 + 5)

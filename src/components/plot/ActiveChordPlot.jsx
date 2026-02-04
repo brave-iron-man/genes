@@ -158,11 +158,9 @@ export default class ToggleableChordDiagram extends Component {
     project_id: "",
     submitState: 0,
     plot_file_path: "",
-
     columns: [],
     plot_data: [],
     dataSource: [],
-
     width: 100,
     height: 100,
     chartColor: "material",
@@ -185,7 +183,6 @@ export default class ToggleableChordDiagram extends Component {
     ],
     speedValue: 30000,
     linkColor: "fromNode",
-
     l_text_size: "12",
     l_text_font: "Arial",
     l_text_color: "#000000",
@@ -408,11 +405,9 @@ export default class ToggleableChordDiagram extends Component {
     }
 
     chart.data = plot_data;
-
     chart.dataFields.fromName = "from";
     chart.dataFields.toName = "to";
     chart.dataFields.value = "value";
-
     chart.nodePadding = 0.5;
     chart.minNodeSize = 0.01;
     chart.startAngle = 80;

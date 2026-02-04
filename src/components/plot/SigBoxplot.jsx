@@ -49,10 +49,6 @@ const color_backup = {
   sixth_color: "DEF",
   seventh_color: "NPG"
 };
-const blurValueObj = {
-  box_width: 0.8
-};
-
 class SignificanceBoxPlot extends Component {
   constructor(...props) {
     super(...props);
@@ -70,7 +66,6 @@ class SignificanceBoxPlot extends Component {
       data2: [],
       plot_file_path2: "",
       activeKey: [],
-
       box_width: 0.8,
       chartParam: {
         color_tip: "seventh_color",

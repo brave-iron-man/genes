@@ -171,11 +171,11 @@ const rdaChart = (options = {}) => {
 
     return d3
       .drag()
-      .on("start", function (d, i) {
+      .on("start", function () {
         mouseX = d3.event.x;
         mouseY = d3.event.y;
       })
-      .on("drag", function (d, i) {
+      .on("drag", function () {
         let dx = d3.event.x - mouseX;
         let dy = d3.event.y - mouseY;
         let prevX = Number(d3.select(this).attr("x"));
@@ -208,13 +208,11 @@ const rdaChart = (options = {}) => {
 
   const {
     container = "#pca-container",
-
     top = 40,
     left = 40,
     right = 30,
     bottom = 30,
     data = {},
-
     colors = ["blue", "green", "red"],
     plot_type = "scatter", // 散点：scatter，按组连线：polygon，置信椭圆：ellipse
     dot_size = 10,
@@ -227,11 +225,9 @@ const rdaChart = (options = {}) => {
     groupcheckedSet = [],
     groupCountSet = {},
     groupSymbolSet = {},
-
     scatter_label_color = "#000",
     scatter_label_font = "Arial",
     scatter_label_size = 14,
-
     species_count = 0,
     species_text_font = "Arial",
     species_text_size = 12,
@@ -240,37 +236,30 @@ const rdaChart = (options = {}) => {
     factor_text_size = 12,
     factor_text_color = "#6969f1",
     factors = [],
-
     main_title = "",
     main_title_color = "#000",
     main_title_font = "Arial",
     main_title_size = 14,
-
     pvalue_title = "Permutation Test P-value: ",
     pvalue_title_color = "#000",
     pvalue_title_font = "Arial",
     pvalue_title_size = 14,
     pvalue_title_enabled = true,
-
     x_title = "",
     x_title_color = "#000",
     x_title_font = "Arial",
     x_title_size = 14,
-
     x_text_color = "#000",
     x_text_font = "Arial",
     x_text_size = 12,
     x_text_rotate = 0,
-
     y_title = "",
     y_title_color = "#000",
     y_title_font = "Arial",
     y_title_size = 14,
-
     y_text_color = "#000",
     y_text_font = "Arial",
     y_text_size = 12,
-
     legend_title = "",
     legend_title_color = "#000",
     legend_title_size = 14,
@@ -608,13 +597,13 @@ const rdaChart = (options = {}) => {
       .data(legendList)
       .enter()
       .append("path")
-      .attr("index", (d, i) => i)
-      .attr("visibility", (d, i) =>
+      .attr("index", (_, i) => i)
+      .attr("visibility", d =>
         groupcheckedSet.indexOf(d.label) !== -1 ? "visible" : "hidden"
       )
-      .attr("class", (d, i) => `svg-legend-path-item svg-legend-path-item${i}`)
-      .attr("fill", (d, i) => colors[i % colors.length])
-      .attr("d", (d, i) => {
+      .attr("class", (_, i) => `svg-legend-path-item svg-legend-path-item${i}`)
+      .attr("fill", (_, i) => colors[i % colors.length])
+      .attr("d", (_, i) => {
         let group = data.groups[i].group;
         let type = groupSymbolSet[group];
         let symbol = d3
@@ -623,22 +612,22 @@ const rdaChart = (options = {}) => {
           .size(legend_symbol_size * symbolZoomTimes);
         return symbol();
       })
-      .attr("transform", (d, i) => {
+      .attr("transform", (_, i) => {
         let times = Math.floor(i / legendStep);
         return `translate(${legend_symbol_size + legendEachW * times}, ${
           legendTitleSpace +
           (legendLabelH + legendBottomSpace) * (i % legendStep)
         })`;
       })
-      .on("mouseover", function (d, i) {
+      .on("mouseover", function () {
         let index = d3.select(this).attr("index");
         legendMouse("mouseover", index, data.groups);
       })
-      .on("mouseout", function (d, i) {
+      .on("mouseout", function () {
         let index = d3.select(this).attr("index");
         legendMouse("mouseout", index, data.groups);
       })
-      .on("click", function (d, i) {
+      .on("click", function () {
         let index = d3.select(this).attr("index");
         let inactive =
           d3.select(this).attr("inactive") === "true" ? false : true;
@@ -654,19 +643,19 @@ const rdaChart = (options = {}) => {
       .enter()
       .append("text")
       .text(d => d.label)
-      .attr("index", (d, i) => i)
+      .attr("index", (_, i) => i)
       .attr("fill", legend_text_color)
       .attr("font-size", legend_text_size)
       .attr("font-family", legend_text_font)
       .attr("dominant-baseline", "central")
-      .attr("visibility", (d, i) =>
+      .attr("visibility", d =>
         groupcheckedSet.indexOf(d.label) !== -1 ? "visible" : "hidden"
       )
       .attr(
         "class",
-        (d, i) => `svg-legend-label-item svg-legend-label-item${i}`
+        (_, i) => `svg-legend-label-item svg-legend-label-item${i}`
       )
-      .attr("transform", (d, i) => {
+      .attr("transform", (_, i) => {
         let times = Math.floor(i / legendStep);
         return `translate(${
           legend_symbol_size * 2 + legendLabelSpace + legendEachW * times
@@ -675,15 +664,15 @@ const rdaChart = (options = {}) => {
           (legendLabelH + legendBottomSpace) * (i % legendStep)
         })`;
       })
-      .on("mouseover", function (d, i) {
+      .on("mouseover", function () {
         let index = d3.select(this).attr("index");
         legendMouse("mouseover", index, data.groups);
       })
-      .on("mouseout", function (d, i) {
+      .on("mouseout", function () {
         let index = d3.select(this).attr("index");
         legendMouse("mouseout", index, data.groups);
       })
-      .on("click", function (d, i) {
+      .on("click", function () {
         let index = d3.select(this).attr("index");
         let inactive =
           d3.select(this).attr("inactive") === "true" ? false : true;
@@ -759,19 +748,19 @@ const rdaChart = (options = {}) => {
       .enter()
       .append("g")
       .attr("fill-opacity", opacity)
-      .attr("fill", (d, i) => colors[i % colors.length])
-      .attr("visibility", (d, i) =>
+      .attr("fill", (_, i) => colors[i % colors.length])
+      .attr("visibility", d =>
         groupcheckedSet.indexOf(d.group) !== -1 ? "visible" : "hidden"
       )
       .attr(
         "class",
-        (d, i) => `svg-groups-polygon-group svg-groups-polygon-group${i}`
+        (_, i) => `svg-groups-polygon-group svg-groups-polygon-group${i}`
       )
       .append("polygon")
       .attr("stroke-width", 1)
-      .attr("stroke", (d, i) => colors[i % colors.length])
+      .attr("stroke", (_, i) => colors[i % colors.length])
       .attr("stroke-dasharray", lineShapes[line_type])
-      .attr("points", (d, i) => {
+      .attr("points", d => {
         let points = "";
         d.polygon.forEach(item => {
           points += `${xScale(item.x)}, ${yScale(item.y)} `;
@@ -790,19 +779,19 @@ const rdaChart = (options = {}) => {
       .enter()
       .append("g")
       .attr("fill-opacity", opacity)
-      .attr("fill", (d, i) => colors[i % colors.length])
-      .attr("visibility", (d, i) =>
+      .attr("fill", (_, i) => colors[i % colors.length])
+      .attr("visibility", d =>
         groupcheckedSet.indexOf(d.group) !== -1 ? "visible" : "hidden"
       )
       .attr(
         "class",
-        (d, i) => `svg-groups-ellipse-group svg-groups-ellipse-group${i}`
+        (_, i) => `svg-groups-ellipse-group svg-groups-ellipse-group${i}`
       )
       .append("polygon")
       .attr("stroke-width", 1)
-      .attr("stroke", (d, i) => colors[i % colors.length])
+      .attr("stroke", (_, i) => colors[i % colors.length])
       .attr("stroke-dasharray", lineShapes[line_type])
-      .attr("points", (d, i) => {
+      .attr("points", d => {
         let points = "";
         d.ellipse.forEach(item => {
           points += `${xScale(item.x)}, ${yScale(item.y)} `;
@@ -820,26 +809,26 @@ const rdaChart = (options = {}) => {
       .data(data.groups)
       .enter()
       .append("g")
-      .attr("index", (d, i) => i)
+      .attr("index", (_, i) => i)
       .attr("stroke-opacity", 0.3)
-      .attr("stroke", (d, i) => colors[i % colors.length])
-      .attr("visibility", (d, i) =>
+      .attr("stroke", (_, i) => colors[i % colors.length])
+      .attr("visibility", d =>
         groupcheckedSet.indexOf(d.group) !== -1 ? "visible" : "hidden"
       )
       .attr(
         "class",
-        (d, i) => `svg-groups-line-group svg-groups-line-group${i}`
+        (_, i) => `svg-groups-line-group svg-groups-line-group${i}`
       )
       .selectAll("line")
-      .data((d, i) => d.data.scatter)
+      .data(d => d.data.scatter)
       .enter()
       .append("line")
-      .attr("x1", (d, i, elList) => {
+      .attr("x1", (_, i, elList) => {
         let index = d3.select(elList[i].parentElement).attr("index");
         let centroids = data.groups[index].centroids;
         return xScale(centroids.x);
       })
-      .attr("y1", (d, i, elList) => {
+      .attr("y1", (_, i, elList) => {
         let index = d3.select(elList[i].parentElement).attr("index");
         let centroids = data.groups[index].centroids;
         return yScale(centroids.y);
@@ -857,21 +846,21 @@ const rdaChart = (options = {}) => {
       .data(data.groups)
       .enter()
       .append("g")
-      .attr("index", (d, i) => i)
-      .attr("fill", (d, i) => colors[i % colors.length])
-      .attr("visibility", (d, i) =>
+      .attr("index", (_, i) => i)
+      .attr("fill", (_, i) => colors[i % colors.length])
+      .attr("visibility", d =>
         groupcheckedSet.indexOf(d.group) !== -1 ? "visible" : "hidden"
       )
       .attr(
         "class",
-        (d, i) =>
+        (_, i) =>
           `svg-groups-common svg-groups-scatter-group svg-groups-scatter-group${i}`
       )
       .selectAll("path")
       .data(d => d.data.scatter)
       .enter()
       .append("path")
-      .attr("d", (d, i, elList) => {
+      .attr("d", (_, i, elList) => {
         let index = d3.select(elList[i].parentElement).attr("index");
         let group = data.groups[index].group;
         let type = groupSymbolSet[group];
@@ -881,8 +870,8 @@ const rdaChart = (options = {}) => {
           .size(dot_size * symbolZoomTimes);
         return symbol();
       })
-      .attr("transform", (d, i) => `translate(${xScale(d.x)}, ${yScale(d.y)})`)
-      .on("mouseover", function (d, i) {
+      .attr("transform", d => `translate(${xScale(d.x)}, ${yScale(d.y)})`)
+      .on("mouseover", function (d) {
         let index = d3.select(this.parentElement).attr("index");
         let group = data.groups[index].group;
         let type = groupSymbolSet[group];

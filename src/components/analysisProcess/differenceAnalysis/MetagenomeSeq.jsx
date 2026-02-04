@@ -293,7 +293,7 @@ class MetagenomeSeq extends Component {
     }
   };
 
-  radioChartChange = (value, obj_name, name) => {
+  radioChartChange = (value, _, name) => {
     const { chartSet } = this.state;
     chartSet[name] = value;
     this.setState({

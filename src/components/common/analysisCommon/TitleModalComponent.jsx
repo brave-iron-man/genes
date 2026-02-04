@@ -7,6 +7,7 @@ import {
   SelectComponent,
   RadioComponent
 } from "./FormComponent";
+
 const fontSelectOptionsArr = ["sans", "serif", "mono"];
 const maintitleFont = [
   { name: "Arial", value: "Arial" },
@@ -18,7 +19,6 @@ const maintitleFont = [
   { name: "楷体", value: "KaiTi" },
   { name: "黑体", value: "SimHei" }
 ];
-
 const fontsizeSelectOptionsArr = [
   "5",
   "6",
@@ -37,7 +37,6 @@ const fontsizeSelectOptionsArr = [
   "19",
   "20"
 ];
-
 const imageFontsizeSelectOptionsArr = [
   {
     name: "5",

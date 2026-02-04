@@ -253,13 +253,11 @@ export default class InterRDA extends Component {
     plot_data: {
       plots: {}
     },
-
     // 分析参数
     confidence_ellipse: 0.95,
     stand_species: "none",
     scale_scores: "none",
     sort_species: "goodness",
-
     // 绘图参数
     chartSet: {
       plot_type: "scatter",
@@ -441,7 +439,7 @@ export default class InterRDA extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("更新失败！");
       });
   };
@@ -468,16 +466,12 @@ export default class InterRDA extends Component {
             {
               ...this.getState(data.param_data),
               ...this.speciesFactor(data.plot_data.plots),
-
               xAxisSet,
               yAxisSet,
-
               tab,
               submitState,
-
               project_id: id,
               plot_data: data.plot_data,
-
               data: dataTable.data,
               factorData: factorTable.data,
               groupData: groupTable.data,
@@ -831,14 +825,11 @@ export default class InterRDA extends Component {
       submitState,
       project_id,
       plot_data,
-
       modalVisible,
-
       confidence_ellipse,
       stand_species,
       scale_scores,
       sort_species,
-
       chartSet,
       groupSet,
       paramSet,

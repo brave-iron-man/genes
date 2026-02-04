@@ -209,26 +209,21 @@ export default class MatchstickPlot extends Component {
     submitState: 0,
     plot_file_path: "",
     updateTxt: "更新绘图",
-
     columns: [],
     dataSource: [],
     plotImg: "",
     downloadUrl: {},
-
     sort: false,
     ascending: null,
-
     markeralpha: 1,
     markersize: 200,
     markeredgewidth: 1,
     markercolor: "#E63F3B",
     markeredgecolor: "#423e3c",
-
     linealpha: 1,
     linewidth: 1,
     stems_linestyle: "solid",
     stems_linecolor: "#f09841",
-
     mark: true,
     marker: "o",
     mark_group: "",
@@ -239,23 +234,19 @@ export default class MatchstickPlot extends Component {
     mark_linecolor: "#f08269",
     mark_linestyle: "dashdot",
     mark_edgecolor: "#45413f",
-
     loc: "center",
     title: "Main Title",
     title_font: "Arial",
     title_fontsize: 12,
     title_color: "#000000",
-
     x_font: "Arial",
     x_fontsize: 12,
     x_title: "X Title",
     x_color: "#000000",
-
     y_font: "Arial",
     y_fontsize: 12,
     y_title: "Y Title",
     y_color: "#000000",
-
     markGroup: [],
     markGroupOrigin: [],
     markGroupState: false
@@ -675,7 +666,7 @@ export default class MatchstickPlot extends Component {
     }
   };
 
-  bindColpickMethods = (type, obj_name, name) => {
+  bindColpickMethods = (type, _, name) => {
     const obj = this.state;
     $(type).colpick({
       layout: "rgbhex",
@@ -724,7 +715,6 @@ export default class MatchstickPlot extends Component {
       markGroup,
       markGroupOrigin,
       markGroupState,
-
       ...other
     } = this.state;
     return {
@@ -792,7 +782,6 @@ export default class MatchstickPlot extends Component {
       y_font,
       y_fontsize,
       y_color,
-
       markGroup
     } = this.state;
     return (

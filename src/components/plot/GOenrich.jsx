@@ -327,7 +327,6 @@ class GoEnrichmentPlot extends Component {
     if (resize_node) {
       const { clientWidth, clientHeight } = resize_node;
       if (clientWidth != null && clientHeight != null) {
-        // margin.left = second_y_max_length * chartParam.width_coe;
         margin.left =
           second_y_max_length > 80
             ? second_y_max_length * 10
@@ -904,12 +903,12 @@ class GoEnrichmentPlot extends Component {
       .enter()
       .append("rect")
       .attr("x", 0)
-      .attr("y", (d, index) => {
+      .attr("y", (_, index) => {
         return 25 * index + 10;
       })
       .attr("width", 15)
       .attr("height", 15)
-      .attr("fill", (d, index) => {
+      .attr("fill", (_, index) => {
         return category_color[index].color;
       });
 
@@ -922,7 +921,7 @@ class GoEnrichmentPlot extends Component {
         return d;
       })
       .attr("x", 20)
-      .attr("y", (d, index) => {
+      .attr("y", (_, index) => {
         return 25 * index + 22;
       });
 
@@ -1260,8 +1259,7 @@ class GoEnrichmentPlot extends Component {
       widthSecond,
       heightSecond,
       margin,
-      plot_data,
-      middleRect
+      plot_data
     } = this.state;
 
     heightSecond = heightSecond * chartParam.height_coe;
@@ -1521,7 +1519,7 @@ class GoEnrichmentPlot extends Component {
         return d;
       })
       .attr("x", 15)
-      .attr("y", (d, i) => {
+      .attr("y", (_, i) => {
         if (i === 0) {
           return 110;
         } else if (i === 1) {

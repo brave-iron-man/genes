@@ -887,13 +887,13 @@ class ClassificationAnalysis extends Component {
         .attr("y", () => {
           return y(0);
         })
-        .attr("fill", (d, index) => {
+        .attr("fill", (_, index) => {
           if (i == 0) {
             colorArr.push(category_color[index].color);
           }
           return category_color[index].color;
         })
-        .attr("class", (d, i) => {
+        .attr("class", (_, i) => {
           return `rect_${stripscript1(samples[i])}`;
         })
         .on("mouseover", (d, i) => {
@@ -1106,7 +1106,7 @@ class ClassificationAnalysis extends Component {
 
         this.timeOut = setTimeout(() => {
           legend_items
-            .on("mouseover", function (e) {
+            .on("mouseover", function () {
               const arr = [...samples],
                 arr_backup = [...samples],
                 id = d3.select(this).attr("id");
@@ -1180,7 +1180,7 @@ class ClassificationAnalysis extends Component {
       });
 
       const backupArr_beforeflat = [];
-      newYSpotArrBackUp.forEach((item, index) => {
+      newYSpotArrBackUp.forEach(item => {
         backupArr_beforeflat.push(...item);
       });
       const newYSpotOtherArr = this.group(
@@ -1210,7 +1210,7 @@ class ClassificationAnalysis extends Component {
         group_obj[group_detail].y4 = y4_detail;
       });
 
-      leftXArr.forEach((item, index) => {
+      leftXArr.forEach((_, index) => {
         let group_detail = group_obj[`group${index + 1}`];
         group_detail.y3.shift();
         group_detail.y4.shift();
@@ -1218,7 +1218,7 @@ class ClassificationAnalysis extends Component {
         group_detail.y4.push(params.y(0));
       });
 
-      leftXArr.forEach((item, index) => {
+      leftXArr.forEach((_, index) => {
         let group_detail = group_obj[`group${index + 1}`];
         let y1_arr = group_detail.y1,
           y2_arr = group_detail.y2,
@@ -1336,7 +1336,7 @@ class ClassificationAnalysis extends Component {
         let index = store
           .getState()
           .paramData.param_record.findIndex(
-            (item, i) => item.record === res.data.rnumber
+            item => item.record === res.data.rnumber
           );
         if (
           res.data.is_async ||
@@ -1561,7 +1561,7 @@ class ClassificationAnalysis extends Component {
           message.error("下载失败！");
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("下载失败！");
       });
   };

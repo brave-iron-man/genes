@@ -104,29 +104,24 @@ export default class ParallelPlot extends Component {
     project_id: "",
     submitState: 0,
     plot_file_path: "",
-
     zoomIn: false,
     columns: [],
     plot_data: [],
     dataSource: [],
     modalVisible: false,
     parallelAxis: [],
-
     colorsArr: discreteColorsCollection["NPG"],
     color_name: "NPG",
     layout: "horizontal",
-
     line_width: 1,
     line_opacity: 1,
     line_style: "solid",
     line_group: "",
     lineGroup: [],
-
     main_title: "",
     main_title_font: "Arial",
     main_title_size: 14,
     main_title_color: "#000000",
-
     axis_label_font: "Arial",
     axis_label_size: 12,
     axis_label_color: "#000000",
@@ -136,7 +131,6 @@ export default class ParallelPlot extends Component {
     axis_title_font: "Arial",
     axis_title_size: 14,
     axis_title_color: "#000000",
-
     legend_label_font: "Arial",
     legend_label_size: 12,
     legend_label_color: "#000000"
@@ -376,7 +370,7 @@ export default class ParallelPlot extends Component {
   };
 
   // 选择类
-  selectChange = (value, name, type) => {
+  selectChange = (value, name) => {
     let obj = {};
     let { plot_data, lineGroup, line_group } = this.state;
     if (name === "color_name") {
@@ -446,7 +440,7 @@ export default class ParallelPlot extends Component {
     );
   };
 
-  inputBlur = (value, type) => {
+  inputBlur = (_, type) => {
     let { plot_data } = this.state;
     if (!this.state[type]) {
       if (type === "line_width") {
@@ -511,7 +505,7 @@ export default class ParallelPlot extends Component {
     }
   };
 
-  bindColpickMethods = (type, obj_name, name) => {
+  bindColpickMethods = (type, _, name) => {
     const obj = this.state;
     $(type).colpick({
       layout: "rgbhex",
@@ -671,24 +665,19 @@ export default class ParallelPlot extends Component {
       plot_data,
       lineGroup,
       layout,
-
       main_title,
       main_title_font,
       main_title_size,
       main_title_color,
-
       axis_label_font,
       axis_label_size,
       axis_label_color,
-
       axis_line_width,
       axis_line_style,
       axis_line_color,
-
       axis_title_font,
       axis_title_size,
       axis_title_color,
-
       legend_label_font,
       legend_label_size,
       legend_label_color
@@ -753,7 +742,6 @@ export default class ParallelPlot extends Component {
       series: plot_data
     };
     this.myEcharts.setOption(options);
-    // echarts自适应
     window.onresize = this.myEcharts.resize;
   };
 
@@ -782,16 +770,13 @@ export default class ParallelPlot extends Component {
       lineGroup,
       layout,
       color_name,
-
       line_width,
       line_opacity,
       line_style,
-
       main_title,
       main_title_font,
       main_title_size,
       main_title_color,
-
       axis_label_font,
       axis_label_size,
       axis_label_color,
@@ -801,11 +786,9 @@ export default class ParallelPlot extends Component {
       axis_title_font,
       axis_title_size,
       axis_title_color,
-
       legend_label_font,
       legend_label_size,
       legend_label_color,
-
       modalVisible
     } = this.state;
     return (

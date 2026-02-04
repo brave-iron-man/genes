@@ -548,7 +548,6 @@ export default class PosNegBarplot extends Component {
       ]
     };
     this.myEcharts.setOption(options);
-    // echarts自适应
     window.onresize = this.myEcharts.resize;
   };
 

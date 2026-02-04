@@ -1,6 +1,5 @@
 import React, { Component } from "react";
 import { Collapse, Icon, message, Spin } from "antd";
-import Zmage from "react-zmage";
 import UpdateComponent from "../common/plotCommon/UpdateComponent";
 import { cloudPlotMsgSuccess } from "../../utils/utils";
 import ProjectSelectComponent from "../common/plotCommon/ProjectSelectComponent";
@@ -32,8 +31,8 @@ import {
   discreteColors_first,
   discreateColorIconSpecies
 } from "./../../utils/colorsSet";
-
-import { history } from "../../App"; //忘记这个会导致提交失败
+import Zmage from "react-zmage";
+import { history } from "../../App";
 import $ from "jquery";
 
 const { Panel } = Collapse;
@@ -222,7 +221,6 @@ export default class SpeciesCircos extends Component {
 
   componentWillUnmount() {
     clearTimeout(timerInput);
-
     sessionStorage.removeItem("SpeciesCircos");
   }
 
@@ -277,7 +275,7 @@ export default class SpeciesCircos extends Component {
         this.bindColpickMethods(
           "#clabelSet-title-color",
           "scaleSet",
-          "colnames_fontcolor" //行列的class不可相同 会影响
+          "colnames_fontcolor"
         );
       });
     }
@@ -292,7 +290,7 @@ export default class SpeciesCircos extends Component {
     }
   };
 
-  bindColpickMethods = (type, obj_name, name) => {
+  bindColpickMethods = (type, _, name) => {
     const obj = this.state;
     $(type).colpick({
       layout: "rgbhex",
@@ -350,21 +348,19 @@ export default class SpeciesCircos extends Component {
   getTax = data_file => {
     handleFetchPostJson(cloudApi.GetTax, {
       data_file
-    })
-      .then(({ data }) => {
-        let obj = {
-          taxonomyArr: [],
-          taxonomy: ""
+    }).then(({ data }) => {
+      let obj = {
+        taxonomyArr: [],
+        taxonomy: ""
+      };
+      if (data.code === 2000) {
+        obj = {
+          taxonomyArr: data.tax_list,
+          taxonomy: data.tax_list.length ? data.tax_list[0] : ""
         };
-        if (data.code === 2000) {
-          obj = {
-            taxonomyArr: data.tax_list,
-            taxonomy: data.tax_list.length ? data.tax_list[0] : ""
-          };
-        }
-        this.setState(obj);
-      })
-      .catch(() => {});
+      }
+      this.setState(obj);
+    });
   };
 
   // 结果预览
@@ -383,7 +379,6 @@ export default class SpeciesCircos extends Component {
               downloadUrl: {
                 ...data.plot_data
               },
-
               ...data.param_data,
               columns: dataObj.columns,
               dataSource: dataObj.data,
@@ -466,7 +461,7 @@ export default class SpeciesCircos extends Component {
           }
         );
       })
-      .catch(err => {
+      .catch(() => {
         message.error("提交失败！");
         this.setState({
           submitState: 0,
@@ -695,7 +690,6 @@ export default class SpeciesCircos extends Component {
       updateState,
       plot_file_path,
       plot_file_path1,
-
       plotImg,
       updateTxt,
       submitState,
@@ -703,31 +697,25 @@ export default class SpeciesCircos extends Component {
       groupColumns,
       dataSource,
       groupDataSource,
-
       taxonomyArr,
       taxonomy,
       abund_top,
       caculation,
-
       tax_color,
       sample_color,
       gap,
-
       link_directional,
       direction_type,
       link_sort,
       link_opacity,
-
       show_axis,
       show_others,
       show_percent_axis,
       axis_fontsize,
-
       show_tax_label,
       label_fontcolor,
       label_fontsize,
       label_facing,
-
       caculationStatus,
       project_id,
       activeKey
@@ -899,7 +887,6 @@ export default class SpeciesCircos extends Component {
                     radioStyle={{
                       paddingLeft: 5,
                       marginTop: 25
-                      // marginBottom: 25
                     }}
                     labelNameStyle={{
                       display: "block",

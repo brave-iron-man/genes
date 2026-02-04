@@ -10,7 +10,6 @@ const first_data = [
   { orderId: 3, sort: "去除子代混池深度低于5x的位点" },
   { orderId: 4, sort: "筛选出任一混池SNP-index值大于0.3的位点" }
 ];
-const monitoringCallback = () => {};
 
 const MutMapAnalysisIntroduce = () => {
   return (
@@ -18,7 +17,7 @@ const MutMapAnalysisIntroduce = () => {
       <BsaHeaderComponent
         firstTitle="MutMap分析"
         secondTitle="分析介绍"
-        monitoringCallback={monitoringCallback}
+        monitoringCallback={() => {}}
       />
       <div className="analysis-content">
         <div className="modal-content">

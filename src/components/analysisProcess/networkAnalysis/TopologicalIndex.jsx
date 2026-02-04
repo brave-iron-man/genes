@@ -108,7 +108,7 @@ class TopologicalIndex extends Component {
         });
       }
     });
-    this.topologyPubSub = PubSub.subscribe("delRecordTask", (type, data) => {
+    this.topologyPubSub = PubSub.subscribe("delRecordTask", (_, data) => {
       requestParams = {};
       let recordParams = "origin";
       let { state } = this.props.location;

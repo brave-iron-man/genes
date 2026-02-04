@@ -111,7 +111,6 @@ const defaultState = {
     link_opacity: 0.5, //透明度
     show_percent_axis: true, //相对丰度
     axis_fontsize: 10, //刻度标签字号
-
     show_tax_label: true, //外圈标签
     label_fontcolor: "#000000", //标签颜色
     label_fontsize: 10 //字号
@@ -208,7 +207,7 @@ export default class InterSpeciesCircos extends Component {
         this.bindColpickMethods(
           "#clabelSet-title-color",
           "scaleSet",
-          "colnames_fontcolor" //行列的class不可相同 会影响
+          "colnames_fontcolor"
         );
       });
     }
@@ -223,7 +222,7 @@ export default class InterSpeciesCircos extends Component {
     }
   };
 
-  bindColpickMethods = (type, obj_name, name) => {
+  bindColpickMethods = (type, _, name) => {
     const obj = this.state;
     $(type).colpick({
       layout: "rgbhex",
@@ -427,7 +426,7 @@ export default class InterSpeciesCircos extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("提交失败！");
         this.setState({
           submitState: 0,
@@ -575,7 +574,7 @@ export default class InterSpeciesCircos extends Component {
   };
 
   // 项目编号切换
-  projectCallBack = (value, type) => {
+  projectCallBack = value => {
     this.setState(
       {
         project_id: typeof value === "boolean" ? "" : value
@@ -652,7 +651,6 @@ export default class InterSpeciesCircos extends Component {
   render() {
     const {
       tab,
-      loading,
       updateState,
       plot_file_path,
       plot_file_path1,
@@ -674,14 +672,8 @@ export default class InterSpeciesCircos extends Component {
       caculationStatus
     } = this.state.plot_param;
 
-    const {
-      link_opacity,
-      show_percent_axis,
-      axis_fontsize,
-      show_tax_label,
-      label_fontcolor,
-      label_fontsize
-    } = this.state.chart_param;
+    const { link_opacity, show_percent_axis, show_tax_label, label_fontcolor } =
+      this.state.chart_param;
 
     return (
       <div className="plot">

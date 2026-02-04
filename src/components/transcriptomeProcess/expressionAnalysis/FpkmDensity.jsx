@@ -232,7 +232,7 @@ class FpkmDensity extends Component {
     this.resizeChange();
   };
 
-  selectChartChange = (value, obj_name, name) => {
+  selectChartChange = (value, _, name) => {
     const chartSet = this.state.chartSet;
     chartSet[name] = value;
     this.setState({

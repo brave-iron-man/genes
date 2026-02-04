@@ -128,14 +128,12 @@ export default class InterAbundBubble extends Component {
     dataSource: [],
     columns2: [],
     dataSource2: [],
-
     loading: false,
     project_id: "",
     submitState: 0,
     plot_file_path: "",
     plot_file_path1: "",
     activeKey: [],
-
     YclassArr: ["class", "order", "family", "genus", "species", "otu"],
     taxonomy_clade: "phylum",
     taxonomy: "family",
@@ -152,7 +150,6 @@ export default class InterAbundBubble extends Component {
         checked: false
       }
     ],
-
     // 图表设置
     chartParam: {
       width: 100,
@@ -204,7 +201,6 @@ export default class InterAbundBubble extends Component {
       legend_text_font: "Arial",
       legend_text_color: "#000000",
       legend_text_style: "normal",
-
       legend_title2: "Relatlve abundance",
       legend_title_color2: "#000",
       legend_title_size2: 14,
@@ -345,7 +341,7 @@ export default class InterAbundBubble extends Component {
           }
         );
       })
-      .catch(err => {
+      .catch(() => {
         this.setState({
           submitState: 0,
           loading: false
@@ -409,13 +405,11 @@ export default class InterAbundBubble extends Component {
           this.setState(
             {
               ...params,
-
               abund_top,
               calculation,
               show_others,
               taxonomy,
               taxonomy_clade,
-
               tab: 1,
               project_id: id,
               updateState: 2,
@@ -555,7 +549,7 @@ export default class InterAbundBubble extends Component {
   };
 
   // 上传文件回调
-  callBackFile = (obj, type, index, originData) => {
+  callBackFile = (obj, type, index) => {
     let number = index >= 1 ? index : "";
     if (type == obj) {
       this.sampleFn("default");
@@ -875,7 +869,6 @@ export default class InterAbundBubble extends Component {
       show_others,
       calculation,
       update,
-
       ...other
     } = this.state;
 

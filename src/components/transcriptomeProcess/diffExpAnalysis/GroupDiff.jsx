@@ -332,7 +332,6 @@ class GroupDiff extends Component {
       reSet: false,
       plot_mode: "flower",
       center_txt: "",
-
       chartSet: {
         ...JSON.parse(JSON.stringify(chartSet))
       },
@@ -351,7 +350,6 @@ class GroupDiff extends Component {
       labelSet: {
         ...JSON.parse(JSON.stringify(labelSet))
       },
-
       record_list: [],
       record: "",
       alternativeValue: "",
@@ -361,7 +359,6 @@ class GroupDiff extends Component {
       sigMethod: "",
       sigLevel: "",
       FC: "",
-
       selectArr: [],
       colors: [...valueRgbArr.first_color],
       labelColors: [...valueRgbArr.first_color],
@@ -370,7 +367,6 @@ class GroupDiff extends Component {
       barSample: [],
       barCircle: [],
       exportArr: [...JSON.parse(JSON.stringify(flowerExport))],
-
       recordValue: "origin",
       newPlan: true,
       activeKey: "1",
@@ -504,7 +500,7 @@ class GroupDiff extends Component {
     }
     let arr = [];
     let unselected_compare = [];
-    compare_detail_arr.forEach((item, index) => {
+    compare_detail_arr.forEach(item => {
       if (!item.checked) unselected_compare.push(item.value);
       if (item.checked) arr.push(item.value);
     });
@@ -649,14 +645,14 @@ class GroupDiff extends Component {
           });
         });
         let selectArr = [];
-        data.res.json_data.venn_data.forEach((item, index) => {
+        data.res.json_data.venn_data.forEach(item => {
           selectArr.push(item.name);
         });
         stateObj.classSet.sample = selectArr[0];
         stateObj.classSet.sampleBg = selectArr[0];
 
         let compare_detail_arr = [];
-        data.compare_detail.forEach((item, index) => {
+        data.compare_detail.forEach(item => {
           compare_detail_arr.push({
             name: item,
             value: item,
@@ -926,14 +922,14 @@ class GroupDiff extends Component {
       .ease(d3.easeLinear)
       .attr("rx", parseInt(radius / 10))
       .attr("ry", chartSet.flowerWidth)
-      .attr("fill", function (d, i) {
+      .attr("fill", function () {
         let index = d3.select(this.parentNode).attr("index");
         return flowerColors[
           chartSet.color_name1
         ][index % flowerColors[chartSet.color_name1].length];
       })
       .attr("fill-opacity", 0.5)
-      .attr("stroke", function (d, i) {
+      .attr("stroke", function () {
         let index = d3.select(this.parentNode).attr("index");
         return flowerColors[
           chartSet.color_name1
@@ -943,20 +939,20 @@ class GroupDiff extends Component {
 
     update
       .selectAll(".g-textsample-subflower")
-      .text(function (d, i) {
+      .text(function () {
         let index = d3.select(this.parentNode).attr("index");
         return flower_data[index].value;
       })
       .attr("font-size", labelSet.number_size)
       .attr("font-family", labelSet.number_family)
       .attr("fill", labelSet.number_color)
-      .attr("text-anchor", function (d, i) {
+      .attr("text-anchor", function () {
         let index = d3.select(this.parentNode).attr("index");
         let deg = (360 * index) / flower_data.length;
         return deg > 90 && deg <= 270 ? "start" : "end";
       })
       .attr("dominant-baseline", "middle")
-      .attr("transform", function (d, i) {
+      .attr("transform", function () {
         let index = d3.select(this.parentNode).attr("index");
         let deg = (360 * index) / flower_data.length;
         return `rotate(${deg > 90 && deg <= 270 ? 180 : 0})`;
@@ -964,7 +960,7 @@ class GroupDiff extends Component {
       .transition()
       .duration(1000)
       .ease(d3.easeLinear)
-      .attr("dx", function (d, i) {
+      .attr("dx", function () {
         let index = d3.select(this.parentNode).attr("index");
         let deg = (360 * index) / flower_data.length;
         return deg > 90 && deg <= 270
@@ -979,7 +975,7 @@ class GroupDiff extends Component {
 
     update
       .selectAll(".g-textgroup-subflower")
-      .text(function (d, i) {
+      .text(function () {
         let index = d3.select(this.parentNode).attr("index");
         return flower_data[index].sample;
       })
@@ -988,7 +984,7 @@ class GroupDiff extends Component {
       .attr("fill", labelSet.class_color)
       .attr("text-anchor", "middle")
       .attr("dominant-baseline", "middle")
-      .attr("transform", function (d, i) {
+      .attr("transform", function () {
         let index = d3.select(this.parentNode).attr("index");
         let deg = (360 * index) / flower_data.length;
         return `rotate(${deg > 90 && deg <= 270 ? 180 : 0})`;
@@ -997,7 +993,7 @@ class GroupDiff extends Component {
       .transition()
       .duration(1000)
       .ease(d3.easeLinear)
-      .attr("dx", function (d, i) {
+      .attr("dx", function () {
         let index = d3.select(this.parentNode).attr("index");
         let deg = (360 * index) / flower_data.length;
         return deg > 90 && deg <= 270
@@ -1008,7 +1004,7 @@ class GroupDiff extends Component {
         "visibility",
         labelSet.labelSelect[0].checked ? "visible" : "hidden"
       )
-      .attr("text-anchor", function (d, i) {
+      .attr("text-anchor", function () {
         let index = d3.select(this.parentNode).attr("index");
         let deg = (360 * index) / flower_data.length;
         return deg > 90 && deg <= 270 ? "end" : "start";
@@ -1017,12 +1013,12 @@ class GroupDiff extends Component {
     let entered = enter
       .append("g")
       .attr("class", "g-subflower")
-      .attr("transform", (d, i) => {
+      .attr("transform", (_, i) => {
         return `rotate(${(360 * i) / flower_data.length}) translate(${parseInt(
           radius / 13.5
         )}, 0)`;
       })
-      .attr("index", (d, i) => i);
+      .attr("index", (_, i) => i);
 
     entered
       .append("ellipse")
@@ -1032,13 +1028,13 @@ class GroupDiff extends Component {
       .ease(d3.easeLinear)
       .attr("rx", parseInt(radius / 10))
       .attr("ry", chartSet.flowerWidth)
-      .attr("fill", (d, i) => {
+      .attr("fill", (_, i) => {
         return flowerColors[chartSet.color_name1][
           i % flowerColors[chartSet.color_name1].length
         ];
       })
       .attr("fill-opacity", 0.5)
-      .attr("stroke", (d, i) => {
+      .attr("stroke", (_, i) => {
         return flowerColors[chartSet.color_name1][
           i % flowerColors[chartSet.color_name1].length
         ];
@@ -1048,25 +1044,25 @@ class GroupDiff extends Component {
     entered
       .append("text")
       .attr("class", "g-textsample-subflower")
-      .text((d, i) => {
+      .text((_, i) => {
         return flower_data[i].value;
       })
       .attr("font-size", labelSet.number_size)
       .attr("font-family", labelSet.number_family)
       .attr("fill", labelSet.number_color)
-      .attr("text-anchor", (d, i) => {
+      .attr("text-anchor", (_, i) => {
         let deg = (360 * i) / flower_data.length;
         return deg > 90 && deg <= 270 ? "start" : "end";
       })
       .attr("dominant-baseline", "middle")
-      .attr("transform", (d, i) => {
+      .attr("transform", (_, i) => {
         let deg = (360 * i) / flower_data.length;
         return `rotate(${deg > 90 && deg <= 270 ? 180 : 0})`;
       })
       .transition()
       .duration(1000)
       .ease(d3.easeLinear)
-      .attr("dx", (d, i) => {
+      .attr("dx", (_, i) => {
         let deg = (360 * i) / flower_data.length;
         return deg > 90 && deg <= 270
           ? -parseInt(radius / 12)
@@ -1080,7 +1076,7 @@ class GroupDiff extends Component {
     entered
       .append("text")
       .attr("class", "g-textgroup-subflower")
-      .text((d, i) => {
+      .text((_, i) => {
         return flower_data[i].sample;
       })
       .attr("font-size", labelSet.class_size)
@@ -1088,7 +1084,7 @@ class GroupDiff extends Component {
       .attr("fill", labelSet.class_color)
       .attr("text-anchor", "middle")
       .attr("dominant-baseline", "middle")
-      .attr("transform", (d, i) => {
+      .attr("transform", (_, i) => {
         let deg = (360 * i) / flower_data.length;
         return `rotate(${deg > 90 && deg <= 270 ? 180 : 0})`;
       })
@@ -1096,7 +1092,7 @@ class GroupDiff extends Component {
       .transition()
       .duration(1000)
       .ease(d3.easeLinear)
-      .attr("dx", (d, i) => {
+      .attr("dx", (_, i) => {
         let deg = (360 * i) / flower_data.length;
         return deg > 90 && deg <= 270
           ? -parseInt(radius / 9)
@@ -1106,7 +1102,7 @@ class GroupDiff extends Component {
         "visibility",
         labelSet.labelSelect[0].checked ? "visible" : "hidden"
       )
-      .attr("text-anchor", (d, i) => {
+      .attr("text-anchor", (_, i) => {
         let deg = (360 * i) / flower_data.length;
         return deg > 90 && deg <= 270 ? "end" : "start";
       });
@@ -1149,19 +1145,19 @@ class GroupDiff extends Component {
 
   mouseFn = () => {
     d3.selectAll(".g-ellipse-subflower, .g-textsample-subflower")
-      .on("mouseover", function (d, i) {
+      .on("mouseover", function () {
         d3.selectAll(".g-subflower").attr("opacity", 0.5);
         d3.select(this.parentNode).attr("opacity", 1);
       })
-      .on("mouseout", function (d, i) {
+      .on("mouseout", function () {
         d3.selectAll(".g-subflower").attr("opacity", 1);
       });
 
     d3.select(".circle")
-      .on("mouseover", function (d, i) {
+      .on("mouseover", function () {
         d3.selectAll(".g-subflower").attr("opacity", 0.5);
       })
-      .on("mouseout", function (d, i) {
+      .on("mouseout", function () {
         d3.selectAll(".g-subflower").attr("opacity", 1);
       });
   };
@@ -1212,15 +1208,8 @@ class GroupDiff extends Component {
 
   // 更新绘图
   updateDraw = () => {
-    let {
-      width,
-      height,
-      barCircle,
-      barSample,
-
-      xAxisSet,
-      yAxisSet
-    } = this.state;
+    let { width, height, barCircle, barSample, xAxisSet, yAxisSet } =
+      this.state;
     this.themeFn();
     this.yAxisFn();
     this.xAxisFn();
@@ -1476,7 +1465,7 @@ class GroupDiff extends Component {
       .selectAll("text")
       .data(barSample)
       .text(d => d.name)
-      .attr("y", (d, i) => {
+      .attr("y", (_, i) => {
         return (
           -(2 * i + 1) *
           ((this.bottomHeight - bottomHeightDis) / barSample.length / 2)
@@ -1494,7 +1483,7 @@ class GroupDiff extends Component {
       .append("text")
       .attr("class", "text")
       .text(d => d.name)
-      .attr("y", (d, i) => {
+      .attr("y", (_, i) => {
         return (
           -(2 * i + 1) *
           ((this.bottomHeight - bottomHeightDis) / barSample.length / 2)
@@ -1517,7 +1506,7 @@ class GroupDiff extends Component {
       .select(".bar-rect-box")
       .selectAll(".bar-rect-g")
       .data(barCircle)
-      .attr("transform", (d, i) => {
+      .attr("transform", (_, i) => {
         return `translate(${
           this.xScale(2 * i + 1) +
           this.leftWidth +
@@ -1556,7 +1545,7 @@ class GroupDiff extends Component {
     let barRectEnterEnd = barRectEnter
       .append("g")
       .attr("class", "bar-rect-g")
-      .attr("transform", (d, i) => {
+      .attr("transform", (_, i) => {
         return `translate(${
           this.xScale(2 * i + 1) +
           this.leftWidth +
@@ -1567,7 +1556,7 @@ class GroupDiff extends Component {
       });
     barRectEnterEnd
       .append("rect")
-      .attr("class", (d, i) => {
+      .attr("class", (_, i) => {
         return `bar-rect bar-rect${i}`;
       })
       .attr("width", this.rightWidth / (barCircle.length * 2))
@@ -1580,7 +1569,7 @@ class GroupDiff extends Component {
       });
     barRectEnterEnd
       .append("text")
-      .attr("class", (d, i) => {
+      .attr("class", (_, i) => {
         return `bar-text bar-text${i}`;
       })
       .text(d => d.value)
@@ -1622,14 +1611,14 @@ class GroupDiff extends Component {
           this.leftWidth - topWidthDis - bottomWidthDis - this.vxScale(d.value)
         );
       })
-      .attr("height", d => {
+      .attr("height", () => {
         return (this.bottomHeight - bottomHeightDis) / barSample.length / 2;
       })
       .attr("fill", chartSet.chartBg)
       .attr("x", d => {
         return this.vxScale(d.value);
       })
-      .attr("y", (d, i) => {
+      .attr("y", (_, i) => {
         return (
           -(2 * i + 1) *
             ((this.bottomHeight - bottomHeightDis) / barSample.length / 2) +
@@ -1641,20 +1630,20 @@ class GroupDiff extends Component {
 
     vEnter
       .append("rect")
-      .attr("class", (d, i) => `v-rect v-rect${i}`)
+      .attr("class", (_, i) => `v-rect v-rect${i}`)
       .attr("width", d => {
         return (
           this.leftWidth - topWidthDis - bottomWidthDis - this.vxScale(d.value)
         );
       })
-      .attr("height", d => {
+      .attr("height", () => {
         return (this.bottomHeight - bottomHeightDis) / barSample.length / 2;
       })
       .attr("fill", chartSet.chartBg)
       .attr("x", d => {
         return this.vxScale(d.value);
       })
-      .attr("y", (d, i) => {
+      .attr("y", (_, i) => {
         return (
           -(2 * i + 1) *
             ((this.bottomHeight - bottomHeightDis) / barSample.length / 2) +
@@ -1684,13 +1673,13 @@ class GroupDiff extends Component {
       .selectAll("rect")
       .data(barSample)
       .attr("x", padding.left + this.leftWidth + this.sampleWidth)
-      .attr("y", (d, i) => {
+      .attr("y", (_, i) => {
         return (
           -i * ((this.bottomHeight - bottomHeightDis) / barSample.length) -
           (this.bottomHeight - bottomHeightDis) / barSample.length / 2
         );
       })
-      .attr("fill", (d, i) => {
+      .attr("fill", (_, i) => {
         return i % 2 ? "rgba(204, 204, 204, 0.3)" : "#fff";
       })
       .attr("width", this.rightWidth)
@@ -1702,13 +1691,13 @@ class GroupDiff extends Component {
       .append("rect")
       .attr("class", "rect")
       .attr("x", padding.left + this.leftWidth + this.sampleWidth)
-      .attr("y", (d, i) => {
+      .attr("y", (_, i) => {
         return (
           -i * ((this.bottomHeight - bottomHeightDis) / barSample.length) -
           (this.bottomHeight - bottomHeightDis) / barSample.length / 2
         );
       })
-      .attr("fill", (d, i) => {
+      .attr("fill", (_, i) => {
         return i % 2 ? "#fff" : "rgba(204, 204, 204, 0.3)";
       })
       .attr("width", this.rightWidth)
@@ -1741,7 +1730,7 @@ class GroupDiff extends Component {
     let circle = circleBoxUpdate
       .selectAll("circle")
       .data((d, i) => {
-        return d.circle.filter((item, index) => Number(item.subValue) === 0);
+        return d.circle.filter(item => Number(item.subValue) === 0);
       })
       .attr("fill", "rgba(204, 204, 204, 0.5)")
       .attr("r", this.r)
@@ -1753,7 +1742,7 @@ class GroupDiff extends Component {
           this.sampleWidth
         );
       })
-      .attr("cy", (d, i) => {
+      .attr("cy", d => {
         return (
           -d.childrenIndex *
           ((this.bottomHeight - bottomHeightDis) / barSample.length)
@@ -1774,7 +1763,7 @@ class GroupDiff extends Component {
           this.sampleWidth
         );
       })
-      .attr("cy", (d, i) => {
+      .attr("cy", d => {
         return (
           -d.childrenIndex *
           ((this.bottomHeight - bottomHeightDis) / barSample.length)
@@ -1789,7 +1778,7 @@ class GroupDiff extends Component {
       .append("g")
       .attr("class", "circle-column")
       .selectAll("circle")
-      .data(d => d.circle.filter((item, index) => Number(item.subValue) === 0))
+      .data(d => d.circle.filter(item => Number(item.subValue) === 0))
       .enter()
       .append("circle")
       .attr("class", "circle")
@@ -1803,7 +1792,7 @@ class GroupDiff extends Component {
           this.sampleWidth
         );
       })
-      .attr("cy", (d, i) => {
+      .attr("cy", d => {
         return (
           -d.childrenIndex *
           ((this.bottomHeight - bottomHeightDis) / barSample.length)
@@ -1931,7 +1920,7 @@ class GroupDiff extends Component {
       .attr("class", "line-column")
       .selectAll("line")
       .data(d => {
-        let arr = d.circle.filter((item, i) => Number(item.subValue) === 1);
+        let arr = d.circle.filter(item => Number(item.subValue) === 1);
         let arrAxis = [];
         if (arr.length === 1) {
           arrAxis = [
@@ -2036,7 +2025,7 @@ class GroupDiff extends Component {
     let circle = circleBoxUpdate
       .selectAll("circle")
       .data((d, i) => {
-        return d.circle.filter((item, index) => Number(item.subValue) === 1);
+        return d.circle.filter(item => Number(item.subValue) === 1);
       })
       .attr(
         "class",
@@ -2052,7 +2041,7 @@ class GroupDiff extends Component {
           this.sampleWidth
         );
       })
-      .attr("cy", (d, i) => {
+      .attr("cy", d => {
         return (
           -d.childrenIndex *
           ((this.bottomHeight - bottomHeightDis) / barSample.length)
@@ -2076,7 +2065,7 @@ class GroupDiff extends Component {
           this.sampleWidth
         );
       })
-      .attr("cy", (d, i) => {
+      .attr("cy", d => {
         return (
           -d.childrenIndex *
           ((this.bottomHeight - bottomHeightDis) / barSample.length)
@@ -2090,12 +2079,12 @@ class GroupDiff extends Component {
       .append("g")
       .attr("class", "circle-column")
       .selectAll("circle")
-      .data(d => d.circle.filter((item, index) => Number(item.subValue) === 1))
+      .data(d => d.circle.filter(item => Number(item.subValue) === 1))
       .enter()
       .append("circle")
       .attr(
         "class",
-        (d, i) => `circle circle-top${d.index} circle-left${d.childrenIndex}`
+        d => `circle circle-top${d.index} circle-left${d.childrenIndex}`
       )
       .attr("fill", chartSet.dotBg)
       .attr("r", this.r)
@@ -2107,7 +2096,7 @@ class GroupDiff extends Component {
           this.sampleWidth
         );
       })
-      .attr("cy", (d, i) => {
+      .attr("cy", d => {
         return (
           -d.childrenIndex *
           ((this.bottomHeight - bottomHeightDis) / barSample.length)
@@ -2121,13 +2110,13 @@ class GroupDiff extends Component {
   mouseDifferenceFn = () => {
     // 柱状图hover
     d3.selectAll(".bar-rect-g rect")
-      .on("mouseover", (d, i) => {
+      .on("mouseover", (_, i) => {
         d3.select(`.bar-rect${i}`).attr("fill-opacity", 0.7);
         d3.select(`.bar-text${i}`).attr("fill-opacity", 0.7);
         d3.selectAll(`.circle-top${i}`).attr("fill-opacity", 0.7);
         d3.selectAll(`.line-top${i}`).attr("stroke-opacity", 0.7);
       })
-      .on("mouseout", (d, i) => {
+      .on("mouseout", (_, i) => {
         d3.select(`.bar-rect${i}`).attr("fill-opacity", 1);
         d3.select(`.bar-text${i}`).attr("fill-opacity", 1);
         d3.selectAll(`.circle-top${i}`).attr("fill-opacity", 1);
@@ -2136,13 +2125,13 @@ class GroupDiff extends Component {
 
     // 柱状图文字hover
     d3.selectAll(".bar-rect-g text")
-      .on("mouseover", (d, i) => {
+      .on("mouseover", (_, i) => {
         d3.select(`.bar-rect${i}`).attr("fill-opacity", 0.7);
         d3.select(`.bar-text${i}`).attr("fill-opacity", 0.7);
         d3.selectAll(`.circle-top${i}`).attr("fill-opacity", 0.7);
         d3.selectAll(`.line-top${i}`).attr("stroke-opacity", 0.7);
       })
-      .on("mouseout", (d, i) => {
+      .on("mouseout", (_, i) => {
         d3.select(`.bar-rect${i}`).attr("fill-opacity", 1);
         d3.select(`.bar-text${i}`).attr("fill-opacity", 1);
         d3.selectAll(`.circle-top${i}`).attr("fill-opacity", 1);
@@ -2151,24 +2140,24 @@ class GroupDiff extends Component {
 
     // 左侧柱状图hover
     d3.selectAll(".v-g rect")
-      .on("mouseover", (d, i) => {
+      .on("mouseover", (_, i) => {
         d3.select(`.v-rect${i}`).attr("fill-opacity", 0.7);
         d3.selectAll(`.circle-left${i}`).attr("fill-opacity", 0.7);
       })
-      .on("mouseout", (d, i) => {
+      .on("mouseout", (_, i) => {
         d3.select(`.v-rect${i}`).attr("fill-opacity", 1);
         d3.selectAll(`.circle-left${i}`).attr("fill-opacity", 1);
       });
 
     // 高亮圆点hover
     d3.selectAll(".circle-highlight-box circle")
-      .on("mouseover", function (d, i) {
+      .on("mouseover", function (d) {
         d3.select(this).attr("fill-opacity", 0.7);
         d3.select(`.v-g .v-rect${d.childrenIndex}`).attr("fill-opacity", 0.7);
         d3.select(`.bar-rect .bar-rect${d.index}`).attr("fill-opacity", 0.7);
         d3.select(`.bar-rect .bar-text${d.index}`).attr("fill-opacity", 0.7);
       })
-      .on("mouseout", function (d, i) {
+      .on("mouseout", function (d) {
         d3.select(this).attr("fill-opacity", 1);
         d3.select(`.v-g .v-rect${d.childrenIndex}`).attr("fill-opacity", 1);
         d3.select(`.bar-rect .bar-rect${d.index}`).attr("fill-opacity", 1);
@@ -2177,8 +2166,7 @@ class GroupDiff extends Component {
   };
 
   resizeFn = () => {
-    const { venn_data, flower_data, barCircle, chartSet, plot_mode } =
-      this.state;
+    const { venn_data, flower_data, barCircle, plot_mode } = this.state;
     let winWidth = window.screen.width;
     let centerWidth = winWidth - 790;
     this.setState({
@@ -2260,7 +2248,7 @@ class GroupDiff extends Component {
 
   checkboxAllChange = e => {
     let { compare_detail_arr } = this.state;
-    compare_detail_arr.forEach((item, index) => {
+    compare_detail_arr.forEach((_, index) => {
       compare_detail_arr[index].checked = e.target.checked;
     });
     this.setState({
@@ -2453,7 +2441,7 @@ class GroupDiff extends Component {
     );
   };
 
-  inputChartBlur = (value, obj_name, name) => {
+  inputChartBlur = (value, _, name) => {
     if (value) return;
     let { flower_data, chartSet } = this.state;
     chartSet[name] = defaultValue[name];
@@ -2703,8 +2691,7 @@ class GroupDiff extends Component {
 
   // 绘图导出或打印文件
   exportFile = type => {
-    const { barCircle, venn_data, flower_data, chartSet, plot_mode } =
-      this.state;
+    const { barCircle, venn_data, flower_data, plot_mode } = this.state;
 
     let params = {};
     if (
@@ -2751,8 +2738,7 @@ class GroupDiff extends Component {
   };
 
   resizeChange = () => {
-    const { chartSet, flower_data, venn_data, barCircle, plot_mode } =
-      this.state;
+    const { flower_data, venn_data, barCircle, plot_mode } = this.state;
     let winWidth = window.screen.width;
     let centerWidth = winWidth - 790;
     this.setState(
@@ -2791,7 +2777,7 @@ class GroupDiff extends Component {
     const { barSample, venn_data, flower_data, plot_mode } = this.state;
     return (
       <Menu>
-        {chartList.map((item, index) => (
+        {chartList.map(item => (
           <Menu.Item
             key={item.value}
             disabled={item.name === "venn" && !venn_data.length ? true : false}
@@ -2801,7 +2787,7 @@ class GroupDiff extends Component {
                 textAlign: "center",
                 color: plot_mode === item.name ? "#1d6af2" : "inherit"
               }}
-              onClick={e => {
+              onClick={() => {
                 this.setState(
                   {
                     plot_mode: item.name,
@@ -2949,7 +2935,6 @@ class GroupDiff extends Component {
       record,
       compare_name,
       alternativeArr,
-      compare_detail,
       sigMethod,
       sigLevel,
       FC,

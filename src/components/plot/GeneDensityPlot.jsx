@@ -30,7 +30,6 @@ import { history } from "../../App";
 
 const { Panel } = Collapse;
 let timerInput = null;
-
 const allIntRe = /\d*/;
 const chrGapRe = /^(([1-2][0-9]?)?|[1-9]|0|30)$/;
 const chrSizeRe = /^(([1-3][0-9]?)?|[1-9]|40)$/;
@@ -96,7 +95,6 @@ export default class GeneDensityPlot extends Component {
     groupDataSource: [],
     plot_data: [],
     activeKey: [],
-
     window_size: 1000000,
     count_by: "percent",
     color_theme: "Bwr",
@@ -293,7 +291,6 @@ export default class GeneDensityPlot extends Component {
               downloadUrl: {
                 ...data.plot_data
               },
-
               ...data.param_data,
               columns: dataObj.columns,
               dataSource: dataObj.data,
@@ -365,7 +362,7 @@ export default class GeneDensityPlot extends Component {
   };
 
   // 上传文件回调
-  callBackFile = (obj, type, index, originData) => {
+  callBackFile = (obj, type, index) => {
     let number = index >= 1 ? index : "";
     if (type == obj) {
       this.sampleFn("default");
@@ -408,7 +405,7 @@ export default class GeneDensityPlot extends Component {
     });
   };
 
-  bindColpickMethods = (type, obj_name, name) => {
+  bindColpickMethods = (type, _, name) => {
     const obj = this.state;
     $(type).colpick({
       layout: "rgbhex",
@@ -496,7 +493,7 @@ export default class GeneDensityPlot extends Component {
   };
 
   // 选择类
-  selectChange = (value, name, type) => {
+  selectChange = (value, name) => {
     this.setState({
       [name]: value
     });
@@ -522,7 +519,6 @@ export default class GeneDensityPlot extends Component {
       groupDataSource,
       activeKey,
       plot_data,
-
       ...other
     } = this.state;
 
@@ -562,7 +558,6 @@ export default class GeneDensityPlot extends Component {
       dataSource,
       columns,
       groupColumns,
-
       window_size,
       count_by,
       color_theme,

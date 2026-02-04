@@ -54,31 +54,26 @@ export default class CircleStackPlot extends Component {
     project_id: "",
     submitState: 0,
     plot_file_path: "",
-
     zoomIn: false,
     columns: [],
     dataSource: [],
     plot_data: [],
     legendColor: [],
     modalVisible: false,
-
     colorArr: discreteColorsCollection["JAMA"],
     color_name: "JAMA",
     splitSeries: true,
     bubblePadding: 5,
     zoom: 10,
-
     main_title: "",
     main_title_font: "Arial",
     main_title_size: 14,
     main_title_color: "#000000",
-
     label_enable: true,
     label_font: "Arial",
     label_size: 14,
     label_color: "#000000",
     label_filter: 0,
-
     legend_label_color: "#000000",
     legend_label_font: "Arial",
     legend_label_size: 12
@@ -279,7 +274,7 @@ export default class CircleStackPlot extends Component {
   };
 
   // 选择类
-  selectChange = (value, name, type) => {
+  selectChange = (value, name) => {
     let obj = {};
     let { plot_data } = this.state;
     if (name === "color_name") {
@@ -303,7 +298,7 @@ export default class CircleStackPlot extends Component {
     );
   };
 
-  inputBlur = (value, type) => {
+  inputBlur = (_, type) => {
     if (!this.state[type]) {
       this.setState(
         {
@@ -373,7 +368,7 @@ export default class CircleStackPlot extends Component {
     }
   };
 
-  bindColpickMethods = (type, obj_name, name) => {
+  bindColpickMethods = (type, _, name) => {
     const obj = this.state;
     $(type).colpick({
       layout: "rgbhex",
@@ -495,18 +490,15 @@ export default class CircleStackPlot extends Component {
       splitSeries,
       bubblePadding,
       zoom,
-
       main_title,
       main_title_font,
       main_title_size,
       main_title_color,
-
       label_enable,
       label_font,
       label_size,
       label_color,
       label_filter,
-
       legend_label_font,
       legend_label_size,
       legend_label_color
@@ -635,17 +627,14 @@ export default class CircleStackPlot extends Component {
       main_title_font,
       main_title_size,
       main_title_color,
-
       label_enable,
       label_font,
       label_size,
       label_color,
       label_filter,
-
       legend_label_color,
       legend_label_font,
       legend_label_size,
-
       legendColor,
       modalVisible
     } = this.state;

@@ -222,7 +222,6 @@ class NewTranscript extends Component {
       legendSet: {
         ...legendSet
       },
-
       pieData: [],
       barData: [],
       activeTab: "firstTab",
@@ -236,7 +235,6 @@ class NewTranscript extends Component {
       loading: false,
       reSet: false,
       isFold: false,
-
       category_color: [],
       modalVisible: false,
       old_obj: {}
@@ -408,7 +406,7 @@ class NewTranscript extends Component {
   // 绘图方法柱状图
   highchartsBarFn = () => {
     const { chartSet, themeSet, xAxisSet, yAxisSet, barData } = this.state;
-    Highcharts.error = function (code) {
+    Highcharts.error = function () {
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
         .attr({

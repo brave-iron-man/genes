@@ -72,11 +72,9 @@ class CorHeatmap extends Component {
       submitState: 0,
       updateState: 0,
       project_path: "",
-
       columns: [],
       data: [],
       plot_file_path: "",
-
       columns2: [],
       data2: [],
       plot_file_path2: "",

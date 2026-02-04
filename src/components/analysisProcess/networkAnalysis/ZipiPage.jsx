@@ -172,7 +172,7 @@ class ZipiPage extends Component {
         message.error(res.data.message);
       }
     });
-    this.zipiPubSub = PubSub.subscribe("delRecordTask", (type, data) => {
+    this.zipiPubSub = PubSub.subscribe("delRecordTask", (_, data) => {
       requestParams = {};
       let recordParams = "origin";
       let { state } = this.props.location;
@@ -331,7 +331,7 @@ class ZipiPage extends Component {
     );
   };
 
-  selectChartChange = (value, obj_name, name) => {
+  selectChartChange = (value, _, name) => {
     const chartSet = this.state.chartSet;
     chartSet[name] = value;
     this.resizeChange("color_name");
@@ -767,7 +767,7 @@ class ZipiPage extends Component {
       .enter()
       .append("circle")
       .attr("cx", 30)
-      .attr("cy", (d, i) => {
+      .attr("cy", (_, i) => {
         return 40 + 20 * i;
       })
       .attr("r", "6")
@@ -865,7 +865,7 @@ class ZipiPage extends Component {
           runBool: false
         });
       })
-      .catch(err => {
+      .catch(() => {
         this.setState({
           runBool: false
         });

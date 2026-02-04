@@ -121,14 +121,11 @@ export default class WafflePlot extends Component {
     legendColor: [],
     modalVisible: false,
     colorArr: discreteColorsCollection["NPG"],
-
     color_name: "NPG",
     chart_type: "circle",
-
     label_size: 12,
     label_font: "Arial",
     label_color: "#000000",
-
     legend_label_size: 12,
     legend_label_font: "Arial",
     legend_label_color: "#000000"
@@ -508,11 +505,9 @@ export default class WafflePlot extends Component {
       plot_data,
       category,
       chart_type,
-
       label_color,
       label_font,
       label_size,
-
       legend_label_color,
       legend_label_font,
       legend_label_size
@@ -625,17 +620,14 @@ export default class WafflePlot extends Component {
       zoomIn,
       columns,
       dataSource,
-
       color_name,
       chart_type,
       label_color,
       label_font,
       label_size,
-
       legend_label_color,
       legend_label_font,
       legend_label_size,
-
       legendColor,
       modalVisible
     } = this.state;

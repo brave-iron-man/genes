@@ -153,12 +153,10 @@ export default class InterCirHeatmap extends Component {
     data: [],
     data_file: "",
     plot_data: {},
-
     // 分析参数
     scale: "log10",
     rowClusterMethod: "average",
     colClusterMethod: "average",
-
     // 绘图参数
     chartSet: {
       width: 100,
@@ -292,7 +290,7 @@ export default class InterCirHeatmap extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("更新失败！");
       });
   };
@@ -371,7 +369,7 @@ export default class InterCirHeatmap extends Component {
     const { chartSet } = this.state;
     chartSet.category_color = [];
     const colors = heatMapGradientColors[chartSet.color_name];
-    colors.forEach((item, index) => {
+    colors.forEach((_, index) => {
       chartSet.category_color.push({
         selected: !index,
         name: colorNameList[index],
@@ -584,13 +582,10 @@ export default class InterCirHeatmap extends Component {
       data_file,
       submitState,
       project_id,
-
       modalVisible,
-
       scale,
       rowClusterMethod,
       colClusterMethod,
-
       chartSet,
       themeSet,
       labelSet,

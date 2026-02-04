@@ -76,7 +76,6 @@ export default class TraceSankeyPlot extends Component {
     columns: [],
     plot_data: [],
     dataSource: [],
-
     chartColor: "AAAS",
     linkColor: "fromNode",
     linkOpacity: 75,
@@ -100,7 +99,6 @@ export default class TraceSankeyPlot extends Component {
         iconActive: "icon-x_vertical"
       }
     ],
-
     l_text_size: "12",
     l_text_font: "Arial",
     l_text_color: "#000000",

@@ -19,14 +19,14 @@ import TranscriptomeHeaderComponent from "../../common/analysisCommon/Transcript
 import { handleFetchPostJson } from "../../../request/request";
 import store from "@/redux/store";
 import SelectedIcon from "../../common/analysisCommon/SelectedIconComponent";
-import $ from "jquery";
-import "../../../utils/d3.v3.min.js";
-import "../../../style/distrochart";
 import {
   StorageReport,
   storageRequest
 } from "../../common/analysisCommon/StorageReport";
 import { makeDistroChart } from "../../../utils/distrochart.js";
+import $ from "jquery";
+import "../../../utils/d3.v3.min.js";
+import "../../../style/distrochart";
 
 const { TabPane } = Tabs;
 const { Panel } = Collapse;

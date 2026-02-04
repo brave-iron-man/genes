@@ -130,17 +130,14 @@ export default class HclustBarplot extends Component {
     groupDataSource: [],
     plot_data: [],
     activeKey: [],
-
     color_name2: "Red_green",
     method: "bray_curtis",
     method1: "average",
-
     bar: true,
     color_name1: "Summer",
     topn: 10,
     taxa_italic: "italic",
     delUnanno: false,
-
     main_title: "Clustering Barplot",
     main_title_font: "serif",
     main_title_color: "#000000",
@@ -151,15 +148,12 @@ export default class HclustBarplot extends Component {
     subtitle_size: 16,
     subtitle_color: "#000000",
     subtitle_bk: "#D3D3D3",
-
     x_text_font: "serif",
     x_text_size: 14,
     x_text_color: "#000000",
-
     y_text_font: "sans",
     y_text_size: 14,
     y_text_color: "#000000",
-
     legend_title: "Taxa",
     legend_title_font: "serif",
     legend_title_size: 14,
@@ -167,7 +161,6 @@ export default class HclustBarplot extends Component {
     legend_text_font: "serif",
     legend_text_size: 12,
     legend_text_color: "#000000",
-
     legend_title2: "Groups",
     legend_title_font2: "serif",
     legend_title_size2: 14,
@@ -235,7 +228,7 @@ export default class HclustBarplot extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("获取数据失败！");
       });
   };
@@ -281,7 +274,7 @@ export default class HclustBarplot extends Component {
           }
         );
       })
-      .catch(err => {
+      .catch(() => {
         message.error("提交失败！");
         this.setState({
           submitState: 0,
@@ -324,7 +317,7 @@ export default class HclustBarplot extends Component {
           }
         );
       })
-      .catch(err => {
+      .catch(() => {
         this.setState({
           updateState: 2,
           loading: false,
@@ -352,7 +345,6 @@ export default class HclustBarplot extends Component {
               downloadUrl: {
                 ...data.plot_data
               },
-
               ...data.param_data,
               columns: dataObj.columns,
               dataSource: dataObj.data,
@@ -371,7 +363,7 @@ export default class HclustBarplot extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("获取失败！");
       });
   };
@@ -424,7 +416,7 @@ export default class HclustBarplot extends Component {
   };
 
   // 上传文件回调
-  callBackFile = (obj, type, index, originData) => {
+  callBackFile = (obj, type, index) => {
     let number = index >= 1 ? index : "";
     if (type == obj) {
       this.sampleFn("default");
@@ -467,7 +459,7 @@ export default class HclustBarplot extends Component {
     });
   };
 
-  bindColpickMethods = (type, obj_name, name) => {
+  bindColpickMethods = (type, _, name) => {
     const obj = this.state;
     $(type).colpick({
       layout: "rgbhex",
@@ -520,7 +512,7 @@ export default class HclustBarplot extends Component {
   };
 
   // 选择类
-  selectChange = (value, name, type) => {
+  selectChange = (value, name) => {
     this.setState({
       [name]: value
     });
@@ -546,7 +538,6 @@ export default class HclustBarplot extends Component {
       groupDataSource,
       activeKey,
       plot_data,
-
       ...other
     } = this.state;
 
@@ -576,7 +567,6 @@ export default class HclustBarplot extends Component {
       dataSource,
       columns,
       groupColumns,
-
       color_name1,
       color_name2,
       method,
@@ -585,7 +575,6 @@ export default class HclustBarplot extends Component {
       topn,
       taxa_italic,
       delUnanno,
-
       main_title,
       main_title_font,
       main_title_color,
@@ -596,15 +585,12 @@ export default class HclustBarplot extends Component {
       subtitle_size,
       subtitle_color,
       subtitle_bk,
-
       x_text_font,
       x_text_size,
       x_text_color,
-
       y_text_font,
       y_text_size,
       y_text_color,
-
       legend_title,
       legend_title_font,
       legend_title_size,
@@ -612,7 +598,6 @@ export default class HclustBarplot extends Component {
       legend_text_font,
       legend_text_size,
       legend_text_color,
-
       legend_title2,
       legend_title_font2,
       legend_title_size2,
@@ -620,7 +605,6 @@ export default class HclustBarplot extends Component {
       legend_text_font2,
       legend_text_size2,
       legend_text_color2,
-
       project_id,
       activeKey
     } = this.state;

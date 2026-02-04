@@ -165,7 +165,6 @@ class ClassifiedStatistics extends Component {
       reSet: false,
       runBool: false,
       isFold: false,
-
       chartSet: {
         ...chartSet
       },
@@ -181,7 +180,6 @@ class ClassifiedStatistics extends Component {
       legendSet: {
         ...legendSet
       },
-
       recordValue: "origin",
       newPlan: true,
       activeKey: "1",
@@ -202,7 +200,6 @@ class ClassifiedStatistics extends Component {
       renameArr: [],
       renameVisible: false,
       delGroup: "",
-
       category_color: [],
       modalVisible: false,
       old_obj: {}
@@ -1005,47 +1002,45 @@ class ClassifiedStatistics extends Component {
           }
         }
       : {};
-    handleFetchPostJson(processApi.taxa_stats_plot, params)
-      .then(res => {
-        if (res.data && res.data.code === 2000) {
-          if (res.data.table && res.data.table.messages) {
-            message.error(res.data.table.messages);
-            return;
-          }
-          let table_data = res.data.table.table_data || [];
-          let originalResponse = dataReorganization(table_data);
-          this.setState(
-            {
-              ...obj,
-              columns: originalResponse.columns,
-              originalData: originalResponse.data,
-              columns_backend: originalResponse.columns,
-              plainOptions: originalResponse.plainOptions,
-              dataSource: originalResponse.data,
-              plotData: [
-                ...JSON.parse(JSON.stringify(res.data.table.plot_data.series))
-              ],
-              renameArr: res.data.table.plot_data.xAxis,
-              loading: false,
-              reSet: true
-            },
-            () => {
-              this.resizeChange("color_name");
-              this.setState({
-                reSet: false
-              });
-            }
-          );
-          if (!res.data.table.plot_data.series.length) {
-            message.error("分组或样品数据不满足要求！");
-          }
-        } else if (res.data.code === 4009) {
-          message.warning(`${res.data.message}！`);
-        } else {
-          message.error(res.data.message);
+    handleFetchPostJson(processApi.taxa_stats_plot, params).then(res => {
+      if (res.data && res.data.code === 2000) {
+        if (res.data.table && res.data.table.messages) {
+          message.error(res.data.table.messages);
+          return;
         }
-      })
-      .catch(err => {});
+        let table_data = res.data.table.table_data || [];
+        let originalResponse = dataReorganization(table_data);
+        this.setState(
+          {
+            ...obj,
+            columns: originalResponse.columns,
+            originalData: originalResponse.data,
+            columns_backend: originalResponse.columns,
+            plainOptions: originalResponse.plainOptions,
+            dataSource: originalResponse.data,
+            plotData: [
+              ...JSON.parse(JSON.stringify(res.data.table.plot_data.series))
+            ],
+            renameArr: res.data.table.plot_data.xAxis,
+            loading: false,
+            reSet: true
+          },
+          () => {
+            this.resizeChange("color_name");
+            this.setState({
+              reSet: false
+            });
+          }
+        );
+        if (!res.data.table.plot_data.series.length) {
+          message.error("分组或样品数据不满足要求！");
+        }
+      } else if (res.data.code === 4009) {
+        message.warning(`${res.data.message}！`);
+      } else {
+        message.error(res.data.message);
+      }
+    });
   };
 
   // 保留分析设置参数

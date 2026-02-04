@@ -77,7 +77,7 @@ class VisualizeNetwork extends Component {
       svg_url: "",
       gml_url: "",
       chartSet: {
-        node_col: "first_color", //NPG
+        node_col: "first_color",
         edge_col: "first_color",
         anno_col: "module",
         top_mod: "10",
@@ -159,7 +159,7 @@ class VisualizeNetwork extends Component {
         });
       }
     });
-    this.networkPlotPubSub = PubSub.subscribe("delRecordTask", (type, data) => {
+    this.networkPlotPubSub = PubSub.subscribe("delRecordTask", (_, data) => {
       requestParams = {};
       let recordParams = "origin";
       let { state } = this.props.location;

@@ -108,8 +108,8 @@ class DifferenceAnalysis extends Component {
         bottom: 80,
         left: 100
       },
-      linesWidth: 20, //箱线图的上边线与下边线定义的宽度值
-      rectWidth: 20, //中间矩形的宽度值
+      linesWidth: 20,
+      rectWidth: 20,
       yScale_max: 0,
       yScale_min: 0,
       allGroup: [],
@@ -137,7 +137,6 @@ class DifferenceAnalysis extends Component {
       isFold: false,
       isTree: true,
       delGroup: "",
-
       category_color: [],
       modalVisible: false,
       old_obj: {}
@@ -611,7 +610,7 @@ class DifferenceAnalysis extends Component {
           .attr("opacity", "0");
         const tick_arr = g.selectAll(".tick");
         allGroup.forEach((item, index) => {
-          const g_container = tick_arr.filter((d, i) => {
+          const g_container = tick_arr.filter((_, i) => {
             return i == index;
           });
           g_container
@@ -939,7 +938,7 @@ class DifferenceAnalysis extends Component {
         let index = store
           .getState()
           .paramData.param_record.findIndex(
-            (item, i) => item.record === res.data.rnumber
+            item => item.record === res.data.rnumber
           );
         if (
           res.data.is_async ||
@@ -1669,7 +1668,6 @@ class DifferenceAnalysis extends Component {
                             );
                           }}
                         />
-
                         <TitleModalComponent
                           modalTitle="标签样式"
                           bg_color={yAxisSet.y_text_color}

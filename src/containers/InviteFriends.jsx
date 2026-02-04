@@ -116,7 +116,6 @@ export default class InviteFriends extends Component {
     successDataSource: [],
     honorDataSource: []
   };
-
   userInfo = JSON.parse(localStorage.getItem("user_info"));
   inviteUrl = `https://wx.genescloud.cn/inviteShare/${
     this.userInfo ? this.userInfo.user_info : ""

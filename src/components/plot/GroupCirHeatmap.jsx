@@ -168,40 +168,32 @@ let states = {
   dataSource: [],
   plotImg: "",
   downloadUrl: {},
-
   heatmap_color: "RdBu", //图表颜色
   heatmap_border: "#FFFFFF", //边框颜色
   gap: 20, //圆环缺口
   heatmap_height: 45, //圆环半径 热图高度
-
   cluster: "row", //聚类方式
   cluster_method: "complete", //聚类方法
   distance_method: "euclidean", //距离计算
-
   scale: false, //是否标准化
   rowtree_color: "#000000", //聚类树颜色
   rowtree_side: "inside", //聚类树位置
   rowtree_height: 10, //聚类树高度
-
   show_group: "TRUE", //是否显示分组名
   group_facing: "clockwise", //分组方向
   group_fontsize: 25, //分组字号
   group_fontcolor: "#000000", //分组字颜色
-
   show_rownames: "TRUE", //是否显示行名
   rownames_fontcolor: "#000000", //行标签颜色
   rownames_fontsize: 8, //行名字号
-
   show_colnames: "TRUE", //是否显示列名
   colnames_fontcolor: "#000000", //列标签颜色
   colnames_fontsize: 8, //列名字号
-
   show_legend: "TRUE", //是否显示图例
   legend_title: "", //图例标题
   legend_direction: "vertical", //图例方向
   legend_height: 30, //图例高度
   legend_location: "center", //图例位置
-
   activeKey: [], //控制图表调整分组的开关
   shading_model: "1"
 };
@@ -291,7 +283,7 @@ export default class CirHeatmap extends Component {
         this.bindColpickMethods(
           "#clabelSet-title-color",
           "labelSet",
-          "colnames_fontcolor" //行列的class不可相同 会影响
+          "colnames_fontcolor"
         );
       });
     }
@@ -306,7 +298,7 @@ export default class CirHeatmap extends Component {
     }
   };
 
-  bindColpickMethods = (type, obj_name, name) => {
+  bindColpickMethods = (type, _, name) => {
     const obj = this.state;
     $(type).colpick({
       layout: "rgbhex",
@@ -350,7 +342,7 @@ export default class CirHeatmap extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("获取数据失败！");
       });
   };
@@ -395,7 +387,7 @@ export default class CirHeatmap extends Component {
 
   // 提交分析
   submitImg = () => {
-    const { loading, submitState, plot_file_path } = this.state;
+    const { loading, plot_file_path } = this.state;
     if (loading) {
       return;
     } else if (!plot_file_path) {
@@ -571,7 +563,7 @@ export default class CirHeatmap extends Component {
       [key]: value
     });
   };
-  inputBlur = (value, type) => {
+  inputBlur = (_, type) => {
     if (!this.state[type]) {
       this.setState({
         [type]: blurObj[type]
@@ -653,7 +645,6 @@ export default class CirHeatmap extends Component {
       submitState,
       columns,
       dataSource,
-
       heatmap_color,
       heatmap_border,
       heatmap_height,

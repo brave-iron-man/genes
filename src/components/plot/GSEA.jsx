@@ -40,11 +40,9 @@ const plotnumRe = /^(([1-4][0-9]?)?|[1-9]|50)$/;
 let states = {
   columns: [],
   dataSource: [],
-
   plotImg: "",
   downloadUrl: {},
   activeKey: [], //控制图表调整分组的开关
-
   id_type: "Symbol", //geneID类型
   nPerm: 1000, //置换次数
   pvalueCutoff: 1, //pvalue 阈值
@@ -243,7 +241,7 @@ export default class GSEA extends Component {
     }
   };
 
-  bindColpickMethods = (type, obj_name, name) => {
+  bindColpickMethods = (type, _, name) => {
     const obj = this.state;
     $(type).colpick({
       layout: "rgbhex",
@@ -291,7 +289,7 @@ export default class GSEA extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("获取数据失败！");
       });
   };
@@ -329,7 +327,7 @@ export default class GSEA extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("获取失败！");
       });
   };
@@ -387,7 +385,7 @@ export default class GSEA extends Component {
           }
         );
       })
-      .catch(err => {
+      .catch(() => {
         message.error("提交失败！");
         this.setState({
           submitState: 0,
@@ -646,14 +644,12 @@ export default class GSEA extends Component {
       plotImg,
       updateTxt,
       submitState,
-
       dataSource,
       columns,
       geneColumns,
       geneDataSource,
       activeKey,
       project_id,
-
       id_type,
       nPerm,
       pvalueCutoff,

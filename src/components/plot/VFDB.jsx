@@ -92,7 +92,6 @@ export default class VFDB extends Component {
     plot_file_path: "",
     updateTxt: "更新分析",
     updateTitle: "您还未提交绘图，不可点击！",
-
     columns: [],
     reSet: false,
     loading: false,
@@ -104,7 +103,6 @@ export default class VFDB extends Component {
     annotationTable: {},
     columns_backend: [],
     tableKey: "annotationTable",
-
     project_id: "",
     identity: "45",
     gap_ratio: "0.1",
@@ -471,7 +469,6 @@ export default class VFDB extends Component {
       submitState,
       updateState,
       plot_file_path,
-
       reSet,
       loading,
       columns,

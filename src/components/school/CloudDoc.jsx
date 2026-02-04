@@ -62,7 +62,7 @@ export default class CloudDoc extends PureComponent {
         ]
       }
     ];
-    arr.map((item, index) => {
+    arr.map(item => {
       if (item.sub_class === match.params.name) {
         params = item;
       }
@@ -105,13 +105,12 @@ export default class CloudDoc extends PureComponent {
 
   // 云文档
   showList = () => {
-    const { match, location } = this.props;
+    const { location } = this.props;
     handleFetchGet(api.show_doc)
       .then(res => {
         if (location.hash === "#cloudplot") {
           this.dataFn(res.data.plot_list);
         } else {
-          // 在没有找到hash的情况下
           this.dataFn(res.data.plot_list);
         }
       })
@@ -165,47 +164,45 @@ export default class CloudDoc extends PureComponent {
     });
   };
   getMd = url => {
-    handleFetchGet(url)
-      .then(res => {
-        const getHtmlTxt = /[^><]+(?=<\/h[12]>)/gi;
-        const h12 = /<h[12].*>.*<\/h[12]>/g;
-        let html = marked(res.data.replace(/↵/g, "\n"));
-        let count = 0;
-        let arr = [];
-        let result = html.replace(h12, function (params, index, str) {
-          let txt = params.match(getHtmlTxt);
-          if (txt && txt.length) {
-            count++;
-            if (params.indexOf("</h1>") !== -1) {
-              arr.push({
-                txt: txt[0],
-                class: "",
-                name: count
-              });
-              return `<h1><a class="cdmc-content-a" name=${count}>${txt[0]}</a></h1>`;
-            } else {
-              arr.push({
-                txt: txt[0],
-                class: " cdmru-li-link-1",
-                name: count
-              });
-              return `<h2><a class="cdmc-content-a" name=${count}>${txt[0]}</a></h2>`;
-            }
+    handleFetchGet(url).then(res => {
+      const getHtmlTxt = /[^><]+(?=<\/h[12]>)/gi;
+      const h12 = /<h[12].*>.*<\/h[12]>/g;
+      let html = marked(res.data.replace(/↵/g, "\n"));
+      let count = 0;
+      let arr = [];
+      let result = html.replace(h12, function (params) {
+        let txt = params.match(getHtmlTxt);
+        if (txt && txt.length) {
+          count++;
+          if (params.indexOf("</h1>") !== -1) {
+            arr.push({
+              txt: txt[0],
+              class: "",
+              name: count
+            });
+            return `<h1><a class="cdmc-content-a" name=${count}>${txt[0]}</a></h1>`;
           } else {
-            return params;
+            arr.push({
+              txt: txt[0],
+              class: " cdmru-li-link-1",
+              name: count
+            });
+            return `<h2><a class="cdmc-content-a" name=${count}>${txt[0]}</a></h2>`;
           }
-        });
-        this.setState(
-          {
-            md: result,
-            rightNav: arr
-          },
-          () => {
-            this.scrollFn();
-          }
-        );
-      })
-      .catch(err => {});
+        } else {
+          return params;
+        }
+      });
+      this.setState(
+        {
+          md: result,
+          rightNav: arr
+        },
+        () => {
+          this.scrollFn();
+        }
+      );
+    });
   };
   onSelect = (selectedKeys, { selectedNodes }) => {
     if (!selectedKeys.length) return;

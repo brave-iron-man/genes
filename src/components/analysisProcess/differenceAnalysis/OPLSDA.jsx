@@ -270,7 +270,6 @@ const themeSet = {
   main_title_size: "13",
   main_title_color: "#000000"
 };
-
 const xAxisSet = {
   x_title: "PC1",
   x_title_font: "Arial",
@@ -312,7 +311,6 @@ class PcoaAnalysis extends Component {
       tableTitle: "样品得分表",
       reSet: false,
       loading: false,
-
       symbolObj: {},
       runBool: false,
       chartSet: {
@@ -366,7 +364,6 @@ class PcoaAnalysis extends Component {
         }
       ],
       selected: [true, false, false],
-
       selectLeftArr: [],
       selectLeftValue: "A",
       selectRightValue: "circle",
@@ -381,7 +378,6 @@ class PcoaAnalysis extends Component {
       chartType: "one",
       xyAxis: false,
       taxaScore: [],
-
       recordValue: "origin",
       newPlan: true,
       activeKey: "1",
@@ -391,7 +387,6 @@ class PcoaAnalysis extends Component {
       c_level: "0.95",
       isFold: false,
       delGroup: "",
-
       category_color: [],
       modalVisible: false,
       old_obj: {}
@@ -418,7 +413,7 @@ class PcoaAnalysis extends Component {
       ...requestParams,
       project_id: this.project_id
     });
-    this.oplsdaPubSub = PubSub.subscribe("delRecordTask", (type, data) => {
+    this.oplsdaPubSub = PubSub.subscribe("delRecordTask", (_, data) => {
       requestParams = {};
       let recordParams = "origin";
       let { state } = this.props.location;
@@ -2449,7 +2444,7 @@ class PcoaAnalysis extends Component {
       .attr("y", d => {
         return this.syScale(Number(d[endIndex + 1])) + scatterPadding.top;
       })
-      .attr("visibility", function (d, i) {
+      .attr("visibility", function (_, i) {
         return Number(chartSet.scatterRange) && i <= chartSet.scatterRange - 1
           ? "visible"
           : "hidden";
@@ -2517,7 +2512,7 @@ class PcoaAnalysis extends Component {
   scatterMouse = () => {
     const { startIndex, endIndex } = this.state;
     d3.selectAll(".symbol-scatter path")
-      .on("mouseover", function (d, i) {
+      .on("mouseover", function (d) {
         d3.select(this).attr("d", d3.symbol().size(100));
         d3.select(".svgtooltip")
           .html(
@@ -2807,7 +2802,6 @@ class PcoaAnalysis extends Component {
               plainOptions: originalMatrix.plainOptions,
               taxaTable,
               matrixTable: originalMatrix,
-
               category_color: category_color1,
               resetColor: true,
               old_obj: old_obj

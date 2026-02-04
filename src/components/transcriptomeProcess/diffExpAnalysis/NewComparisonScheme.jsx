@@ -21,8 +21,6 @@ class NewComparisonScheme extends Component {
     };
   }
 
-  componentDidMount() {}
-
   componentDidUpdate() {
     if (this.props.isUpdateModal) {
       this.state.origin_data =

@@ -655,7 +655,7 @@ class IntelligentGuideMask extends Component {
       });
     }
   }
-  submitFn = (index, subType, type) => {
+  submitFn = (index, subType) => {
     let { submitArr } = this.state;
     if (index !== submitArr.length - 1 && subType !== "skip") {
       submitArr.forEach(item => {

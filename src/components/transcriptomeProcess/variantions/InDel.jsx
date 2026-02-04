@@ -1,4 +1,3 @@
-import $ from "jquery";
 import React, { Component } from "react";
 import { Tabs, Icon, Collapse, message } from "antd";
 import Highcharts from "highcharts";
@@ -40,6 +39,7 @@ import {
   StorageReport,
   storageRequest
 } from "../../common/analysisCommon/StorageReport";
+import $ from "jquery";
 Exporting(Highcharts);
 Highcharts3D(Highcharts);
 const { TabPane } = Tabs;
@@ -281,10 +281,8 @@ class InDel extends Component {
       labelSet: {
         ...labelSet
       },
-
       categories: [],
       plotData: [],
-
       activeKey: "1",
       columns_backend: [],
       plainOptions: [],
@@ -367,7 +365,7 @@ class InDel extends Component {
     category_color.forEach(item => {
       colors.push(item.color);
     });
-    Highcharts.error = function (code) {
+    Highcharts.error = function () {
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
         .attr({
@@ -746,7 +744,7 @@ class InDel extends Component {
   // 图表类型
   selectClick = index => {
     let { chartSet, plotData } = this.state;
-    chartSet.iconSelectedArr.forEach((item, i) => {
+    chartSet.iconSelectedArr.forEach((_, i) => {
       chartSet.iconSelectedArr[i].selected = false;
     });
     chartSet.iconSelectedArr[index].selected = true;
@@ -1222,10 +1220,7 @@ class InDel extends Component {
       reSet,
       loading,
       activeKey,
-      selectValue,
       isFold,
-      activeTab,
-      plotData,
       downloadOptions,
       renameVisible,
       categories,

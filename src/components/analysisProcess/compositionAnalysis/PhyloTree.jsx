@@ -237,7 +237,6 @@ class PhyloTree extends Component {
       legendSet: {
         ...legendSet
       },
-
       recordValue: "origin",
       newPlan: true,
       activeKey: "1",
@@ -437,7 +436,7 @@ class PhyloTree extends Component {
     });
   };
 
-  checkboxChartChange = (value, type, name) => {
+  checkboxChartChange = (value, _, name) => {
     const { chartSet } = this.state;
     chartSet[name] = value;
     this.setState({
@@ -447,7 +446,7 @@ class PhyloTree extends Component {
 
   selectClick = index => {
     let { chartSet, selected } = this.state;
-    selected.forEach((item, i) => {
+    selected.forEach((_, i) => {
       selected[i] = false;
     });
     selected[index] = true;
@@ -815,7 +814,7 @@ class PhyloTree extends Component {
                 taxGlom: tax_glom
               });
             })
-            .catch(err => {
+            .catch(() => {
               this.setState({
                 chartSet,
                 runBool: false,
@@ -844,7 +843,7 @@ class PhyloTree extends Component {
           });
         }
       })
-      .catch(err => {
+      .catch(() => {
         this.setState({
           runBool: false
         });
@@ -923,7 +922,7 @@ class PhyloTree extends Component {
           message.error(res.data.message);
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("获取数据失败！");
       });
   };
@@ -1071,7 +1070,7 @@ class PhyloTree extends Component {
           updateBool: false
         });
       })
-      .catch(err => {
+      .catch(() => {
         this.setState({
           updateBool: false
         });
@@ -1085,7 +1084,7 @@ class PhyloTree extends Component {
     let arr = [...JSON.parse(JSON.stringify(params))];
     arr = arr.filter(item => item.status === true);
     arr.forEach(item => {
-      item.list.forEach((val, i) => {
+      item.list.forEach(val => {
         if (val.status) {
           smap.push(val.value);
         }

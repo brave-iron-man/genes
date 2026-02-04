@@ -1,9 +1,9 @@
 import React, { Component } from "react";
 import { message } from "antd";
-import "../../style/referencePage";
 import { storageFn } from "../../utils/utils";
 import { history } from "../../App";
 import { referenceList } from "./printPreviewData";
+import "../../style/referencePage";
 
 if (!storageFn("token")) {
   message.error("请先登录!");

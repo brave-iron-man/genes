@@ -291,7 +291,6 @@ class PPI extends Component {
       labelSet: {
         ...labelSet
       },
-
       activeKey: "1",
       searchValue: "",
       plainOptions: [],
@@ -305,7 +304,6 @@ class PPI extends Component {
       nodesArr: [],
       linksArr: [],
       colorsArr: [],
-
       record_list: [],
       record: "",
       alternativeValue: "",
@@ -316,7 +314,6 @@ class PPI extends Component {
       sigLevel: "",
       FC: "",
       score: "",
-
       recordValue: "origin",
       newPlan: true,
       activeKey: "1",
@@ -857,7 +854,7 @@ class PPI extends Component {
       d.fy = d3.event.y;
     }
 
-    function dragended(d) {
+    function dragended() {
       if (!d3.event.active) simulation.alphaTarget(0);
     }
 

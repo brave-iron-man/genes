@@ -68,7 +68,7 @@ class ConstructionTrees extends Component {
           message.error(res.data.message);
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("获取数据失败！");
       });
   };
@@ -82,18 +82,6 @@ class ConstructionTrees extends Component {
       location.href = url;
     }
   };
-
-  selectChange = (name, value) => {
-    this.setState({ [name]: value });
-  };
-
-  inputChange = e => {
-    this.setState({
-      topData: e.target.value
-    });
-  };
-
-  submitClick = () => {};
 
   render() {
     const { dataSource } = this.state;

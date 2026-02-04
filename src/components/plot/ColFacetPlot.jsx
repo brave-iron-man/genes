@@ -127,29 +127,23 @@ export default class ColFacetPlot extends Component {
     columns: [],
     dataSource: [],
     plot_data: [],
-
     legendColor: [],
     modalVisible: false,
-
     color_name: "NPG",
     dot_type: "circle",
     dot_opacity: 0.8,
     dot_size: 5,
     colorArr: discreteColorsCollection["NPG"],
-
     x_label_color: "#000000",
     x_label_font: "Arial",
     x_label_size: 12,
     x_label_rotate: 0,
-
     y_label_color: "#000000",
     y_label_font: "Arial",
     y_label_size: 12,
-
     plane_label_color: "#000000",
     plane_label_font: "Arial",
     plane_label_size: 12,
-
     legend_label_color: "#000000",
     legend_label_font: "Arial",
     legend_label_size: 12
@@ -356,7 +350,7 @@ export default class ColFacetPlot extends Component {
   };
 
   // 选择类
-  selectChange = (value, name, type) => {
+  selectChange = (value, name) => {
     let obj = {};
     let { legendColor } = this.state;
     if (name === "color_name") {
@@ -385,7 +379,7 @@ export default class ColFacetPlot extends Component {
     );
   };
 
-  inputBlur = (value, type) => {
+  inputBlur = (_, type) => {
     if (!this.state[type]) {
       this.setState(
         {
@@ -462,7 +456,7 @@ export default class ColFacetPlot extends Component {
     }
   };
 
-  bindColpickMethods = (type, obj_name, name) => {
+  bindColpickMethods = (type, _, name) => {
     const obj = this.state;
     $(type).colpick({
       layout: "rgbhex",
@@ -582,24 +576,19 @@ export default class ColFacetPlot extends Component {
     const {
       colorArr,
       plot_data,
-
       dot_type,
       dot_opacity,
       dot_size,
-
       x_label_color,
       x_label_font,
       x_label_size,
       x_label_rotate,
-
       y_label_color,
       y_label_font,
       y_label_size,
-
       plane_label_color,
       plane_label_font,
       plane_label_size,
-
       legend_label_color,
       legend_label_font,
       legend_label_size
@@ -708,33 +697,26 @@ export default class ColFacetPlot extends Component {
       tab,
       submitState,
       plot_file_path,
-
       zoomIn,
       columns,
       dataSource,
-
       color_name,
       dot_type,
       dot_opacity,
       dot_size,
-
       x_label_color,
       x_label_font,
       x_label_size,
       x_label_rotate,
-
       y_label_color,
       y_label_font,
       y_label_size,
-
       plane_label_color,
       plane_label_font,
       plane_label_size,
-
       legend_label_color,
       legend_label_font,
       legend_label_size,
-
       legendColor,
       modalVisible
     } = this.state;

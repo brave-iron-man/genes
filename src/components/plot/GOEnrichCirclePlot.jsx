@@ -445,15 +445,6 @@ class GOEnrichCirclePlot extends Component {
     }
   };
 
-  // onCheckAllChange = e => {
-  //   const { plainOptions } = this.state;
-  //   this.setState({
-  //     checkedList: e.target.checked ? plainOptions : [],
-  //     indeterminate: false,
-  //     checkAll: e.target.checked
-  //   });
-  // };
-
   onChange = checkedList => {
     const { plainOptions } = this.state;
     this.setState({
@@ -492,8 +483,6 @@ class GOEnrichCirclePlot extends Component {
       chartOpen,
       updateState,
       updateTxt,
-      indeterminate,
-      checkAll,
       plainOptions,
       checkedList,
       activeKey
@@ -595,16 +584,7 @@ class GOEnrichCirclePlot extends Component {
                         <div
                           className="chart-color cancel-border-bottom"
                           style={{ marginTop: "20px" }}
-                        >
-                          {/* <div className="chart-style-item1 new-chart-title"></div>
-                          <Checkbox
-                            indeterminate={indeterminate}
-                            onChange={value => this.onCheckAllChange(value)}
-                            checked={checkAll}
-                          >
-                            全部
-                          </Checkbox> */}
-                        </div>
+                        ></div>
                         <div
                           className="chart-style-item2-container"
                           style={{ marginLeft: "93px", width: "227px" }}

@@ -788,7 +788,7 @@ class VerticalGroupBarPlot extends Component {
     const newDrawDataArr = [];
     newDataArr.forEach((item, index) => {
       newDrawDataArr[index] = [];
-      item.forEach((data, i) => {
+      item.forEach((_, i) => {
         let sumArr = item.slice(0, i + 1);
         let sum = sumArr.reduce((prev, cur) => {
           return prev + cur;

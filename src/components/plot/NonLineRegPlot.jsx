@@ -139,29 +139,23 @@ export default class NonLineRegPlot extends Component {
     project_id: "",
     submitState: 0,
     plot_file_path: "",
-
     zoomIn: false,
     columns: [],
     plot_data: [],
     dataSource: [],
-
     method: "polynomial",
     equation: true,
     order: 3,
-
     scatter_size: 10,
     scatter_symbol: "circle",
     scatter_color: "#7088ce",
-
     line_width: 2,
     line_style: "solid",
     line_color: "#91cc75",
-
     main_title: "",
     main_title_font: "Arial",
     main_title_size: 14,
     main_title_color: "#000000",
-
     x_title: "",
     x_title_gap: 30,
     x_title_font: "Arial",
@@ -171,7 +165,6 @@ export default class NonLineRegPlot extends Component {
     x_label_size: 12,
     x_label_color: "#000000",
     x_label_rotate: 0,
-
     y_title: "",
     y_title_gap: 70,
     y_title_font: "Arial",
@@ -554,7 +547,6 @@ export default class NonLineRegPlot extends Component {
   surfaceChart = () => {
     const {
       plot_data,
-
       method,
       equation,
       order,
@@ -564,12 +556,10 @@ export default class NonLineRegPlot extends Component {
       line_width,
       line_style,
       line_color,
-
       main_title,
       main_title_font,
       main_title_size,
       main_title_color,
-
       x_title,
       x_title_font,
       x_title_size,
@@ -579,7 +569,6 @@ export default class NonLineRegPlot extends Component {
       x_label_color,
       x_label_rotate,
       x_title_gap,
-
       y_title,
       y_title_font,
       y_title_size,
@@ -693,7 +682,6 @@ export default class NonLineRegPlot extends Component {
       ]
     };
     this.myEcharts.setOption(options);
-    // echarts自适应
     window.onresize = this.myEcharts.resize;
   };
 
@@ -715,28 +703,22 @@ export default class NonLineRegPlot extends Component {
       tab,
       submitState,
       plot_file_path,
-
       zoomIn,
       columns,
       dataSource,
-
       method,
       equation,
       order,
-
       scatter_size,
       scatter_symbol,
       scatter_color,
-
       line_width,
       line_style,
       line_color,
-
       main_title,
       main_title_font,
       main_title_size,
       main_title_color,
-
       x_title,
       x_title_gap,
       x_title_font,
@@ -746,7 +728,6 @@ export default class NonLineRegPlot extends Component {
       x_label_size,
       x_label_color,
       x_label_rotate,
-
       y_title,
       y_title_gap,
       y_title_font,

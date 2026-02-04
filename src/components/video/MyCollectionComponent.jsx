@@ -262,15 +262,13 @@ export default class MyCollection extends Component {
   delHis = arr => {
     handleFetchPostJson(api.del_his, {
       id_list: arr
-    })
-      .then(res => {
-        if (res.data.code === 2000) {
-          this.hisList();
-        } else {
-          message.error(res.data.message);
-        }
-      })
-      .catch(err => {});
+    }).then(res => {
+      if (res.data.code === 2000) {
+        this.hisList();
+      } else {
+        message.error(res.data.message);
+      }
+    });
   };
 
   // 收藏列表

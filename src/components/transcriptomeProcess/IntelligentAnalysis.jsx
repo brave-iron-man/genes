@@ -181,12 +181,10 @@ export default class IntelligentAnalysis extends Component {
     project_id:
       store.getState().transcriptome.transcriptome_data &&
       store.getState().transcriptome.transcriptome_data.project_id,
-
     method: "DESeq",
     FC: "2",
     sigMethod: "pvalue",
     sigLevel: "0.05",
-
     recordsArr: [],
     treat_params: [],
     jmap_params: {},
@@ -203,14 +201,13 @@ export default class IntelligentAnalysis extends Component {
     delVisible: false,
     intelligentRefresh:
       sessionStorage.getItem("intelligentRefresh") === "false" ? false : true,
-
     submitState: false,
     recordState: false
   };
 
   componentDidMount() {
     this.records("origin");
-    this.intelligentPubSub = PubSub.subscribe("delRecordTask", (type, data) => {
+    this.intelligentPubSub = PubSub.subscribe("delRecordTask", (_, data) => {
       let index = this.state.dataSource.findIndex(
         item => item.key === data.name
       );
@@ -372,8 +369,7 @@ export default class IntelligentAnalysis extends Component {
 
   // 删除一键分析记录
   recordInfoDel = type => {
-    let { chapters_params, dataSource, recordsArr, recordValue, delRecord } =
-      this.state;
+    let { recordsArr, recordValue, delRecord } = this.state;
 
     this.setState({
       delVisible: false
@@ -809,7 +805,7 @@ export default class IntelligentAnalysis extends Component {
   };
 
   // 表格排序
-  tableChange = (pagination, filters, sorter) => {
+  tableChange = sorter => {
     let { recordValue } = this.state;
     this.setState(
       {

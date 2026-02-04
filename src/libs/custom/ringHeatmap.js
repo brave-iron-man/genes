@@ -5,7 +5,6 @@ const ringHeatmap = (options = {}) => {
   const {
     selector = "#heatmap-container",
     data = {},
-
     heatmap_color = ["red", "white", "blue"],
     heatmap_border = "#fff",
     heatmap_radius = 150,
@@ -13,22 +12,18 @@ const ringHeatmap = (options = {}) => {
     heatmap_direction = true,
     tree_enabled = true,
     tree_color = "#000",
-
     main_title = "",
     main_title_font = "Arial",
     main_title_size = 14,
     main_title_color = "#000000",
-
     row_text_enabled = true,
     row_text_font = "Arial",
     row_text_size = 12,
     row_text_color = "#000000",
-
     column_text_enabled = true,
     column_text_font = "Arial",
     column_text_size = 12,
     column_text_color = "#000000",
-
     legend_enabled = true,
     legend_title = "",
     legend_title_font = "Arial",

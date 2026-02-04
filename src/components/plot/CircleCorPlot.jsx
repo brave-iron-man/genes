@@ -95,22 +95,18 @@ export default class ArcDiagram extends Component {
     dataSource2: [],
     plot_file_path: "",
     plot_file_path2: "",
-
     links: [],
     nodes: [],
     categories: [],
-
     lineColor: "#999",
     lineShape: "solid",
     multicolor: "AAAS",
     moncolor: "#3967F2",
     nodeSwitch: "multicolor",
-
     lineValue: 1,
     nodeValue: 10,
     nodeRadioValue: "default",
     sliderInputDisabled: true,
-
     nodeShapeArr: [
       {
         title: "圆形",
@@ -162,16 +158,13 @@ export default class ArcDiagram extends Component {
         iconActive: "icon-arrow"
       }
     ],
-
     main_title: "",
     main_title_size: "16",
     main_title_font: "Arial",
     main_title_color: "#000000",
-
     l_text_size: "10",
     l_text_font: "Arial",
     l_text_color: "#000000",
-
     legend_text_size: "12",
     legend_text_font: "Arial",
     legend_text_color: "#000000"
@@ -263,7 +256,7 @@ export default class ArcDiagram extends Component {
           }
         });
       })
-      .catch(err => {
+      .catch(() => {
         message.error("获取示例数据失败！");
       });
   };
@@ -303,7 +296,7 @@ export default class ArcDiagram extends Component {
           );
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("获取失败！");
       });
   };
@@ -385,7 +378,7 @@ export default class ArcDiagram extends Component {
   // 图表类型、样式
   multiChange = (value, index, type) => {
     let { nodeShapeArr } = this.state;
-    nodeShapeArr.forEach((item, i) => {
+    nodeShapeArr.forEach((_, i) => {
       nodeShapeArr[i].checked = false;
     });
     nodeShapeArr[index].checked = true;
@@ -436,7 +429,7 @@ export default class ArcDiagram extends Component {
     }
   };
 
-  bindColpickMethods = (type, obj_name, name) => {
+  bindColpickMethods = (type, _, name) => {
     const obj = this.state;
     $(type).colpick({
       layout: "rgbhex",
@@ -504,12 +497,12 @@ export default class ArcDiagram extends Component {
       };
     }
     if (!categories.length) {
-      nodes.forEach((item, i) => {
+      nodes.forEach(item => {
         delete item.category;
       });
     }
 
-    let index = nodeShapeArr.findIndex((item, i) => item.checked === true);
+    let index = nodeShapeArr.findIndex(item => item.checked === true);
     let symbol = index === -1 ? "circle" : nodeShapeArr[index].symbol;
     var container = document.getElementById("pc-img-box-diagram");
     this.myEcharts && this.myEcharts.clear();
@@ -579,7 +572,7 @@ export default class ArcDiagram extends Component {
   };
 
   // 下载
-  downloadButton = type => {
+  downloadButton = () => {
     let canvas = document.querySelector("#pc-img-box-diagram canvas");
     if (!canvas) {
       message.warning("暂无数据！");
@@ -636,7 +629,7 @@ export default class ArcDiagram extends Component {
         let nodes = [];
         if (data.code === 2000) {
           history.replace(location.pathname);
-          data.plot_data.nodes.forEach((item, index) => {
+          data.plot_data.nodes.forEach(item => {
             nodes.push({
               ...item,
               symbolSize: item.value
@@ -725,30 +718,24 @@ export default class ArcDiagram extends Component {
       submitState,
       plot_file_path,
       plot_file_path2,
-
       categories,
-
       moncolor,
       lineColor,
       multicolor,
       lineShape,
       nodeSwitch,
       nodeShapeArr,
-
       nodeValue,
       lineValue,
       nodeRadioValue,
       sliderInputDisabled,
-
       main_title,
       main_title_size,
       main_title_font,
       main_title_color,
-
       l_text_size,
       l_text_font,
       l_text_color,
-
       legend_text_size,
       legend_text_font,
       legend_text_color

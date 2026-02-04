@@ -900,7 +900,6 @@ export default class MutualBoxplot extends Component {
         dataSource: obj.data,
         columns: obj.columns,
         plot_file_path: obj.file_save_path,
-
         echartsData: box_data,
         echartsLabel: header_data
       });

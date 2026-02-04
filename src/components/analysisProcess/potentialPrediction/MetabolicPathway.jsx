@@ -116,8 +116,8 @@ class MetabolicPathway extends Component {
         right: 10
       },
       groupTextMaxLength: 0,
-      scale_num: 5, //竖直白色条纹的距离
-      translate_num: 10, //第一条竖线距左端的距离
+      scale_num: 5,
+      translate_num: 10,
       scale: 5,
       scale_max: 0,
       lineHeight: 2,
@@ -174,7 +174,7 @@ class MetabolicPathway extends Component {
       ...requestParams,
       project_id: this.state.project_id
     });
-    this.pathStatsPubSub = PubSub.subscribe("delRecordTask", (type, data) => {
+    this.pathStatsPubSub = PubSub.subscribe("delRecordTask", (_, data) => {
       requestParams = {};
       let recordParams = "origin";
       let { state } = this.props.location;
@@ -695,7 +695,7 @@ class MetabolicPathway extends Component {
       .text(d => {
         return d;
       })
-      .attr("x", (d, i) => {
+      .attr("x", (_, i) => {
         return translate_num + i * scale_num;
       })
       .attr("y", 0 + 15)
@@ -1000,7 +1000,7 @@ class MetabolicPathway extends Component {
         let index = store
           .getState()
           .paramData.param_record.findIndex(
-            (item, i) => item.record === res.data.rnumber
+            item => item.record === res.data.rnumber
           );
         if (
           res.data.is_async ||

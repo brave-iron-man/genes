@@ -624,7 +624,6 @@ class VideoCover extends Component {
 }
 
 class AddTags extends Component {
-  componentDidMount() {}
   render() {
     const {
       tagsArr,
@@ -789,7 +788,7 @@ class AddCatalog extends Component {
     let { catalogArr, originCatalogArr } = this.state;
     catalogArr.forEach((item, index) => {
       if (item.modify) {
-        let fIndex = arrAll.findIndex((val, i) => val === item.value);
+        let fIndex = arrAll.findIndex(val => val === item.value);
         if (
           !(
             catalogArr[index].value.length <= 16 &&

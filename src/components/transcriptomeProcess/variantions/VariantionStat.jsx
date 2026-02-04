@@ -147,7 +147,6 @@ class FpkmDistribution extends Component {
       },
       plotData: [],
       sampleObj: {},
-
       activeKey: "1",
       isFold: false,
       columns_backend: [],
@@ -213,7 +212,7 @@ class FpkmDistribution extends Component {
   highchartsFn = () => {
     const { chartSet, themeSet, xAxisSet, yAxisSet, plotData, sampleObj } =
       this.state;
-    Highcharts.error = function (code) {
+    Highcharts.error = function () {
       Highcharts.charts[0].renderer
         .text("绘图失败，请重新绘图！")
         .attr({
@@ -738,7 +737,6 @@ class FpkmDistribution extends Component {
     this.chartInstance.update(params);
   };
 
-  // 绘图导出或打印文件
   exportFile = type => {
     if (!this.state.plotData.length) {
       message.error("暂无数据！");

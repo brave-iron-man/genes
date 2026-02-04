@@ -243,43 +243,35 @@ export default class HighBoxplot extends Component {
     submitState: 0,
     plot_file_path: "",
     updateTxt: "更新绘图",
-
     columns: [],
     dataSource: [],
     plotImg: "",
     downloadUrl: {},
-
     color_name: "NPG",
     type: "A",
     direction: "v",
     gg_theme: "theme_grid",
-
     violinChecked: false,
     boxplotChecked: false,
     pointChecked: false,
-
     violin_fill: "color",
     violin_alpha: 0.5,
     violin_trim: true,
     violin_adjust: 0.8,
-
     boxplot_fill: "color",
     boxplot_alpha: 0.5,
     boxplot_colour: "#000000",
     boxplot_width: 15,
     outlier_shape: false,
-
     point_fill: "color",
     point_width: 10,
     point_shape: 1,
     point_size: 2,
     point_alpha: 0.5,
-
     main_title: "Main Title",
     main_title_font: "sans",
     main_title_size: 16,
     main_title_color: "#000000",
-
     x_title: "Variable",
     x_title_font: "sans",
     x_title_size: 14,
@@ -288,7 +280,6 @@ export default class HighBoxplot extends Component {
     x_label_size: 12,
     x_label_color: "#000000",
     x_label_rotation: 0,
-
     y_title: "Value",
     y_title_font: "sans",
     y_title_size: 14,
@@ -297,7 +288,6 @@ export default class HighBoxplot extends Component {
     y_label_size: 12,
     y_label_color: "#000000",
     y_label_rotation: 0,
-
     legend_title: "Variable",
     legend_title_font: "sans",
     legend_title_size: 14,
@@ -306,7 +296,6 @@ export default class HighBoxplot extends Component {
     legend_label_size: 12,
     legend_label_color: "#000000",
     legend_pos: "right",
-
     chartType: [
       {
         type: "A",
@@ -696,7 +685,7 @@ export default class HighBoxplot extends Component {
     });
   };
 
-  inputBlur = (value, type) => {
+  inputBlur = (_, type) => {
     if (!this.state[type]) {
       this.setState({
         [type]: blurObj[type]
@@ -704,7 +693,7 @@ export default class HighBoxplot extends Component {
     }
   };
 
-  selectChartChange = (name, check, index) => {
+  selectChartChange = (name, _, index) => {
     let obj = {};
     let { ggTheme, chartType } = this.state;
     if (name === "type") {
@@ -793,7 +782,7 @@ export default class HighBoxplot extends Component {
     }
   };
 
-  bindColpickMethods = (type, obj_name, name) => {
+  bindColpickMethods = (type, _, name) => {
     const obj = this.state;
     $(type).colpick({
       layout: "rgbhex",
@@ -838,13 +827,11 @@ export default class HighBoxplot extends Component {
       updateState,
       plot_file_path,
       downloadUrl,
-
       ggTheme,
       chartType,
       violinChecked,
       boxplotChecked,
       pointChecked,
-
       ...other
     } = this.state;
     return {
@@ -918,7 +905,6 @@ export default class HighBoxplot extends Component {
       main_title_font,
       main_title_size,
       main_title_color,
-
       x_title,
       x_title_font,
       x_title_size,
@@ -927,7 +913,6 @@ export default class HighBoxplot extends Component {
       x_label_size,
       x_label_color,
       x_label_rotation,
-
       y_title,
       y_title_font,
       y_title_size,
@@ -936,7 +921,6 @@ export default class HighBoxplot extends Component {
       y_label_size,
       y_label_color,
       y_label_rotation,
-
       legend_title,
       legend_title_font,
       legend_title_size,

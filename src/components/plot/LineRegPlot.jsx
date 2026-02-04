@@ -120,14 +120,12 @@ export default class LineRegPlot extends Component {
     plot_file_path: "",
     tableVisible: false,
     updateTxt: "更新绘图",
-
     columns: [],
     dataSource: [],
     plotImg: "",
     downloadUrl: {},
     submitStatus: true,
     groupShow: false,
-
     palette: "Set1",
     style: "ticks",
     scatter_color: "#eb7e10",
@@ -140,17 +138,14 @@ export default class LineRegPlot extends Component {
     ci: null,
     group_show: false,
     legend_show: false,
-
     title: "",
     title_font: "Arial",
     title_fontsize: 14,
     title_color: "#756d75",
-
     x_title: "",
     x_title_font: "Arial",
     x_title_size: 10,
     x_title_color: "#756d75",
-
     y_title: "",
     y_title_font: "Arial",
     y_title_size: 10,
@@ -404,7 +399,7 @@ export default class LineRegPlot extends Component {
     });
   };
 
-  inputBlur = (value, type) => {
+  inputBlur = (_, type) => {
     if (!this.state[type]) {
       this.setState({
         [type]: blurObj[type]
@@ -457,7 +452,7 @@ export default class LineRegPlot extends Component {
     }
   };
 
-  bindColpickMethods = (type, obj_name, name) => {
+  bindColpickMethods = (type, _, name) => {
     const obj = this.state;
     $(type).colpick({
       layout: "rgbhex",
@@ -537,12 +532,10 @@ export default class LineRegPlot extends Component {
       submitState,
       tableVisible,
       plot_file_path,
-
       plotImg,
       columns,
       dataSource,
       groupShow,
-
       palette,
       style,
       scatter_color,
@@ -555,22 +548,18 @@ export default class LineRegPlot extends Component {
       ci,
       group_show,
       legend_show,
-
       title,
       title_font,
       title_fontsize,
       title_color,
-
       x_title,
       x_title_font,
       x_title_size,
       x_title_color,
-
       y_title,
       y_title_font,
       y_title_size,
       y_title_color,
-
       submitStatus
     } = this.state;
     return (

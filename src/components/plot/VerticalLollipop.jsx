@@ -198,38 +198,31 @@ export default class VerticalLollipop extends Component {
     submitState: 0,
     plot_file_path: "",
     updateTxt: "更新绘图",
-
     columns: [],
     dataSource: [],
     plotImg: "",
     downloadUrl: {},
     bottomMax: 0,
     bottomStatus: false,
-
     sort: false,
     ascending: null,
-
     markercolor: "#3da9fc",
     marker: "o",
     markersize: 15,
     markeredgecolor: "#094067",
     markeredgewidth: 1.2,
-
     stems_color: "#969696",
     stems_linestyle: "solid",
     linewidth: 1,
-
     bottom: 0,
     base_color: "#fcb081",
     base_linestyle: "solid",
     base_linewidth: 1.5,
-
     loc: "center",
     title: "Main Title",
     title_font: "Arial",
     title_fontsize: 12,
     title_color: "#000000",
-
     x_title: "X Title",
     x_font: "Arial",
     x_fontsize: 12,
@@ -238,7 +231,6 @@ export default class VerticalLollipop extends Component {
     xlabel_fontsize: 10,
     xlabel_color: "#000000",
     xlabel_font: "Arial",
-
     y_title: "Y Title",
     y_font: "Arial",
     y_fontsize: 12,
@@ -516,7 +508,7 @@ export default class VerticalLollipop extends Component {
   };
 
   // 选择类
-  selectChange = (value, name, type) => {
+  selectChange = (value, name) => {
     if (name === "ascending") {
       this.setState({
         sort: !!value,
@@ -602,7 +594,7 @@ export default class VerticalLollipop extends Component {
     }
   };
 
-  bindColpickMethods = (type, obj_name, name) => {
+  bindColpickMethods = (type, _, name) => {
     const obj = this.state;
     $(type).colpick({
       layout: "rgbhex",
@@ -688,28 +680,23 @@ export default class VerticalLollipop extends Component {
       dataSource,
       bottomMax,
       ascending,
-
       markercolor,
       marker,
       markersize,
       markeredgecolor,
       markeredgewidth,
-
       stems_color,
       stems_linestyle,
       linewidth,
-
       bottom,
       base_color,
       base_linestyle,
       base_linewidth,
-
       title,
       loc,
       title_font,
       title_fontsize,
       title_color,
-
       x_title,
       x_font,
       x_fontsize,
@@ -718,7 +705,6 @@ export default class VerticalLollipop extends Component {
       xlabel_fontsize,
       xlabel_color,
       xlabel_font,
-
       y_title,
       y_font,
       y_fontsize,

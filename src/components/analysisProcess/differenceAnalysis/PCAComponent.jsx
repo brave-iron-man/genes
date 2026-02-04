@@ -312,7 +312,6 @@ class PcoaAnalysis extends Component {
       reSet: false,
       loading: false,
       runBool: false,
-
       symbolObj: {},
       chartSet: {
         ...chartSetObj
@@ -1629,7 +1628,7 @@ class PcoaAnalysis extends Component {
       .duration(300)
       .ease(d3.easeLinear)
       .attr("visibility", "visible")
-      .attr("points", (d, i) => {
+      .attr("points", d => {
         return this.ellipseTrans(d.line[axisType].hull).join(" ");
       })
       .style("stroke-dasharray", chartSet.lineShape);
@@ -2773,7 +2772,7 @@ class PcoaAnalysis extends Component {
           let index = store
             .getState()
             .paramData.param_record.findIndex(
-              (item, i) => item.record === res.data.rnumber
+              item => item.record === res.data.rnumber
             );
           if (
             res.data.is_async ||
@@ -2934,7 +2933,6 @@ class PcoaAnalysis extends Component {
               plainOptions: originalMatrix.plainOptions,
               matrixTable: originalMatrix,
               taxaTable: originTaxa,
-
               category_color: category_color1,
               resetColor: true,
               old_obj: old_obj
@@ -2983,7 +2981,7 @@ class PcoaAnalysis extends Component {
           loading: false
         });
       })
-      .catch(err => {
+      .catch(() => {
         message.error("获取数据失败！");
       });
   };

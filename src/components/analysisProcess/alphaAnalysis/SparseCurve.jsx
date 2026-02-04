@@ -126,8 +126,8 @@ class SparseCurve extends Component {
       x_max_value: 0,
       y_max_value: 0,
       y_min_value: 0,
-      linesWidth: 2, //箱线图的上边线与下边线定义的宽度值
-      rectWidth: 6, //中间矩形的宽度值
+      linesWidth: 2,
+      rectWidth: 6,
       index: "Chao1",
       type: "group",
       project_id:
@@ -233,7 +233,6 @@ class SparseCurve extends Component {
             }
           );
         }
-
         this.setState(
           {
             width: clientWidth * 0.7,
@@ -274,7 +273,7 @@ class SparseCurve extends Component {
     });
   };
 
-  selectChartChange = (value, obj_name, name) => {
+  selectChartChange = (value, _, name) => {
     const chartSet = this.state.chartSet;
     chartSet[name] = value;
     if (name == "color_name") {
@@ -515,9 +514,9 @@ class SparseCurve extends Component {
         45;
       const groupDetail = getGroupMethod(
         chartData.length,
-        20, //每组个数
-        legend_max_length, //marginRight 向右移动的margin.right
-        legend_max_length //addRight 每组加上一个right
+        20,
+        legend_max_length,
+        legend_max_length
       );
       const columnLength = chartData.length;
       groupDetail.arr.forEach((item, index) => {
@@ -681,7 +680,7 @@ class SparseCurve extends Component {
       .x(function (d) {
         return xScale(d.x);
       })
-      .y(function (d) {
+      .y(function () {
         return yScale(0);
       });
 
@@ -774,7 +773,7 @@ class SparseCurve extends Component {
         .attr("index", i)
         .attr("fill", category_color[i].color)
         .attr("stroke", category_color[i].color)
-        .on("click", function (e) {
+        .on("click", function () {
           const index = parseInt(d3.select(this).attr("index"));
           if (d3.select(this).attr("isClick") === "true") {
             d3.select(this).attr("isClick", "false").attr("fill", "#ffffff");
@@ -799,7 +798,7 @@ class SparseCurve extends Component {
           .attr("isClick", "true")
           .attr("fill", category_color[i].color)
           .attr("stroke", category_color[i].color)
-          .on("click", function (e) {
+          .on("click", function () {
             const index = parseInt(d3.select(this).attr("index"));
             if (d3.select(this).attr("isClick") === "true") {
               d3.select(this).attr("isClick", "false").attr("fill", "#ffffff");
@@ -1097,7 +1096,7 @@ class SparseCurve extends Component {
         let index = store
           .getState()
           .paramData.param_record.findIndex(
-            (item, i) => item.record === res.data.rnumber
+            item => item.record === res.data.rnumber
           );
         if (
           res.data.is_async ||
@@ -1198,9 +1197,9 @@ class SparseCurve extends Component {
             45;
           const groupDetail = getGroupMethod(
             chartData.length,
-            20, //每组个数
-            legend_max_length, //marginRight 向右移动的margin.right
-            legend_max_length //addRight 每组加上一个right
+            20,
+            legend_max_length,
+            legend_max_length
           );
           const columnLength = chartData.length;
           groupDetail.arr.forEach((item, index) => {

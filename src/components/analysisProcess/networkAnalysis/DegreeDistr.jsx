@@ -226,7 +226,7 @@ class DegreeDistr extends Component {
         });
       }
     });
-    this.degreePubSub = PubSub.subscribe("delRecordTask", (type, data) => {
+    this.degreePubSub = PubSub.subscribe("delRecordTask", (_, data) => {
       requestParams = {};
       let recordParams = "origin";
       let { state } = this.props.location;
@@ -718,7 +718,7 @@ class DegreeDistr extends Component {
           })
           .size(30)
       )
-      .attr("transform", (d, i) => {
+      .attr("transform", d => {
         return `translate(${xScale(d.count)},${yScale(d.value)})`;
       })
       .attr("fill", d => {
@@ -793,7 +793,7 @@ class DegreeDistr extends Component {
           })
           .size(50)
       )
-      .attr("transform", (d, i) => {
+      .attr("transform", (_, i) => {
         return `translate(30,${30 + i * 30})`;
       })
       .attr("fill", d => {
@@ -811,7 +811,7 @@ class DegreeDistr extends Component {
         return d.name;
       })
       .attr("x", 40)
-      .attr("y", (d, i) => {
+      .attr("y", (_, i) => {
         return 34 + i * 30;
       })
       .attr("font-size", "13px")
@@ -832,7 +832,7 @@ class DegreeDistr extends Component {
           }
         });
       })
-      .on("mouseout", e => {
+      .on("mouseout", () => {
         d3.select(".circle-container").selectAll("path").attr("opacity", "1");
       });
   };
@@ -854,7 +854,7 @@ class DegreeDistr extends Component {
         let index = store
           .getState()
           .paramData.param_record.findIndex(
-            (item, i) => item.record === res.data.rnumber
+            item => item.record === res.data.rnumber
           );
         if (
           res.data.is_async ||
@@ -1030,7 +1030,7 @@ class DegreeDistr extends Component {
           message.error("下载失败！");
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("下载失败！");
       });
   };

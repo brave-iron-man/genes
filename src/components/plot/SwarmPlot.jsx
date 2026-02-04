@@ -216,13 +216,11 @@ class SwarmPlot extends Component {
       checkAll: true,
       index: [],
       groupCheckAll: false,
-
       checkedList2: [],
       plainOptions2: [],
       indeterminate2: false,
       checkAll2: true,
       index2: [],
-
       columnLength: 0
     };
   }
@@ -526,14 +524,12 @@ class SwarmPlot extends Component {
       download_obj: stateValue.download_obj,
       tab: stateValue.tab,
       chartOpen: stateValue.chartOpen,
-
       group: stateValue.group,
       checkedList: stateValue.checkedList,
       plainOptions: stateValue.plainOptions,
       groupCheckAll: stateValue.groupCheckAll,
       indeterminate: stateValue.indeterminate,
       checkAll: stateValue.checkAll,
-
       checkedList2: stateValue.checkedList2,
       plainOptions2: stateValue.plainOptions2,
       indeterminate2: stateValue.indeterminate2,

@@ -104,8 +104,6 @@ class DataFiltering extends Component {
     );
   };
 
-  monitoringCallback = () => {};
-
   render() {
     const {
       plainOptions,
@@ -121,7 +119,7 @@ class DataFiltering extends Component {
         <BsaHeaderComponent
           firstTitle="数据整理与质控"
           secondTitle="数据过滤"
-          monitoringCallback={this.monitoringCallback}
+          monitoringCallback={() => {}}
         />
         <div className="analysis-process-content">
           <div className="left-process-content">

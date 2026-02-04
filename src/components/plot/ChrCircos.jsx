@@ -47,7 +47,6 @@ import { storageFn, columnsData } from "../../utils/utils";
 import cloudApi from "../../fetch/newCloudPlot";
 
 const { Panel } = Collapse;
-
 const scatterSizeRe = /^([1-9]|10)?$/;
 const barplotWidthRe = /^((0(\.[0-9]?)?)|1)?$/;
 
@@ -229,18 +228,15 @@ let states = {
   dataSource: [],
   plotImg: "",
   downloadUrl: {},
-
   show_axis: "TRUE", //刻度线
   show_text: "TRUE", //标签
   chr_color: "#000000", //标签颜色
   chr_facing: "clockwise", //标签朝向
-
   track: 4,
   track_margin: "10", //轨道间距
   chr_margin: "5", //染色体间距
   track_margin: "10", //轨道间距
   track_color: "#91abff", //轨道背景色 环形
-
   shading_model: "1",
   space_model: "track_margin",
   barplot_width_type: "width",
@@ -310,7 +306,7 @@ export default class ChrCircos extends Component {
     }
     if (key.includes("2")) {
       this.setState({}, () => {
-        plotData.forEach((item, index) => {
+        plotData.forEach((_, index) => {
           this.bindColpickMethods(
             `#chartSet-heatmap-border-color${index}`,
             "2",
@@ -342,7 +338,7 @@ export default class ChrCircos extends Component {
     }
   };
 
-  bindColpickMethods = (type, obj_name, name, index, chartType) => {
+  bindColpickMethods = (type, _, name, index, chartType) => {
     let obj = this.state;
     let color = chartType ? obj.plotData[index][name] : obj[name];
     $(type).colpick({
@@ -430,14 +426,14 @@ export default class ChrCircos extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("获取失败！");
       });
   };
 
   // 提交分析
   submitImg = () => {
-    const { loading, submitState, plot_file_path } = this.state;
+    const { loading, plot_file_path } = this.state;
     if (loading) {
       return;
     } else if (!plot_file_path) {
@@ -523,7 +519,7 @@ export default class ChrCircos extends Component {
           }
         );
       })
-      .catch(err => {
+      .catch(() => {
         this.setState({
           loading: false
         });
@@ -695,7 +691,6 @@ export default class ChrCircos extends Component {
       plot_file_path,
       downloadUrl,
       dataValue,
-
       ...other
     } = this.state;
 
@@ -747,14 +742,12 @@ export default class ChrCircos extends Component {
       plot_file_path,
       plotImg,
       updateTxt,
-
       plotData,
       switchStatusList,
       barplot_width_type,
       space_model,
       shading_model,
       dataValue,
-
       show_axis,
       show_text,
       chr_facing,
@@ -762,7 +755,6 @@ export default class ChrCircos extends Component {
       chr_margin,
       track_color,
       track_margin,
-
       submitState,
       columns,
       dataSource,

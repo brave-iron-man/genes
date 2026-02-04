@@ -174,15 +174,13 @@ export default class VideoPlay extends Component {
 
   // 视频列表当推荐用
   videoList = () => {
-    handleFetchPostJson(api.video_list)
-      .then(({ data }) => {
-        if (data.code === 2000) {
-          this.setState({
-            recommend: data.video_list.slice(0, 10)
-          });
-        }
-      })
-      .catch(err => {});
+    handleFetchPostJson(api.video_list).then(({ data }) => {
+      if (data.code === 2000) {
+        this.setState({
+          recommend: data.video_list.slice(0, 10)
+        });
+      }
+    });
   };
 
   // 专题详情

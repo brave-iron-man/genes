@@ -592,7 +592,6 @@ export default class TrendAnalysis extends Component {
       plot_file_path,
       plot_file_path2,
       plot_file_path3,
-
       plotImg,
       submitState,
       updateState,
@@ -608,7 +607,6 @@ export default class TrendAnalysis extends Component {
       dataSource3,
       uploadState1,
       activeKey,
-
       ...other
     } = this.state;
 
@@ -641,19 +639,15 @@ export default class TrendAnalysis extends Component {
       plot_file_path3,
       plotImg,
       updateTxt,
-
       submitState,
-
       dataSource3,
       dataSource2,
       dataSource,
       columns,
       columns2,
       columns3,
-
       project_id,
       activeKey,
-
       clustering_method,
       clustering_distance,
       subcluster,

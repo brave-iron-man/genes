@@ -112,7 +112,6 @@ export default class InterDensityPlot extends Component {
     // 事例文件路径
     plot_file_path: "",
     tableVisible: false,
-
     columns: [],
     dataSource: [],
     plot_data: [],
@@ -223,7 +222,7 @@ export default class InterDensityPlot extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("获取数据失败！");
       });
   };
@@ -261,7 +260,7 @@ export default class InterDensityPlot extends Component {
           message.error(data.message);
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("获取失败！");
       });
   };
@@ -442,7 +441,7 @@ export default class InterDensityPlot extends Component {
           );
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("更新失败！");
       });
   };
@@ -499,7 +498,7 @@ export default class InterDensityPlot extends Component {
   };
 
   // 颜色切换
-  bindColpickMethods = (type, obj_name, name) => {
+  bindColpickMethods = (type, _, name) => {
     const obj = this.state;
     $(type).colpick({
       layout: "rgbhex",
@@ -1030,10 +1029,8 @@ export default class InterDensityPlot extends Component {
       submitState,
       tableVisible,
       plot_file_path,
-
       columns,
       dataSource,
-
       multiple,
       log_scale,
       cumulative,
@@ -1044,22 +1041,18 @@ export default class InterDensityPlot extends Component {
       alpha,
       shade,
       linestyle,
-
       title,
       title_font,
       title_fontsize,
       title_color,
-
       x_title,
       x_title_font,
       x_title_size,
       x_title_color,
-
       y_title,
       y_title_font,
       y_title_size,
       y_title_color,
-
       submitStatus
     } = this.state;
     return (

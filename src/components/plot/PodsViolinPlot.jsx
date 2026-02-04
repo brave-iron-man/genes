@@ -110,12 +110,10 @@ export default class PodViolin extends Component {
     submitState: 0,
     plot_file_path: "",
     updateTxt: "更新绘图",
-
     columns: [],
     dataSource: [],
     plotImg: "",
     downloadUrl: {},
-
     bw: 0.9,
     scale: "area",
     gridsize: 20,
@@ -124,12 +122,10 @@ export default class PodViolin extends Component {
     inner: "quartile",
     style: "ticks",
     inner_color: "#ffffff",
-
     title: "",
     title_font: "Arial",
     title_fontsize: 14,
     title_color: "#000000",
-
     x_title: "",
     x_title_font: "Arial",
     x_title_size: 12,
@@ -138,7 +134,6 @@ export default class PodViolin extends Component {
     x_label_size: 12,
     x_label_color: "#000000",
     x_label_rotation: 0,
-
     y_title: "",
     y_title_font: "Arial",
     y_title_size: 12,

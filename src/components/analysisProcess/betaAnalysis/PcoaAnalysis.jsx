@@ -290,7 +290,6 @@ class PcoaAnalysis extends Component {
       loading: false,
       qzv_url: "",
       xls_url: "",
-
       symbolObj: {},
       runBool: false,
       chartSet: {
@@ -344,7 +343,6 @@ class PcoaAnalysis extends Component {
         }
       ],
       selected: [true, false, false],
-
       selectLeftArr: [],
       selectLeftValue: "A",
       selectRightValue: "circle",
@@ -359,7 +357,6 @@ class PcoaAnalysis extends Component {
       lineAdd: false,
       chartType: "one",
       xyAxis: false,
-
       recordValue: "origin",
       newPlan: true,
       activeKey: "1",
@@ -370,7 +367,6 @@ class PcoaAnalysis extends Component {
       isFold: false,
       isTree: true,
       delGroup: "",
-
       category_color: [],
       modalVisible: false,
       old_obj: {}
@@ -399,7 +395,7 @@ class PcoaAnalysis extends Component {
     });
     this.methodsFn();
     $(window).bind("resize", this.resizeFn);
-    this.pcoaPubSub = PubSub.subscribe("delRecordTask", (type, data) => {
+    this.pcoaPubSub = PubSub.subscribe("delRecordTask", (_, data) => {
       requestParams = {};
       let recordParams = "origin";
       let { state } = this.props.location;
@@ -655,7 +651,7 @@ class PcoaAnalysis extends Component {
           },
           () => {
             this.setState({ resetColor: false });
-            initialData.forEach((item, index) => {
+            initialData.forEach((_, index) => {
               d3.selectAll(`.polygon-pca${index}`)
                 .attr(
                   "fill",
@@ -1000,7 +996,7 @@ class PcoaAnalysis extends Component {
     const { chartSet, selectLeftArr } = this.state;
     chartSet.groupClass = value;
     chartSet.symbolClass = legendClass[value];
-    let index = selectLeftArr.findIndex((item, index) => item.value === value);
+    let index = selectLeftArr.findIndex(item => item.value === value);
     this.setState({
       chartSet,
       selectLeftValue: selectLeftArr[index].name,
@@ -1089,8 +1085,8 @@ class PcoaAnalysis extends Component {
       selected
     } = this.state;
     let arr = [];
-    let selectIndex = selected.findIndex((item, index) => item === true);
-    initialData.forEach((item, index) => {
+    let selectIndex = selected.findIndex(item => item === true);
+    initialData.forEach(item => {
       if (chartType === "two" && selectIndex === 1) {
         arr.push(...item.line[axisType].hull);
       } else if (chartType === "three" && selectIndex === 2) {
@@ -1158,7 +1154,7 @@ class PcoaAnalysis extends Component {
       .attr("click", "false")
       .attr("fill", "#666");
 
-    initialData.forEach((item, index) => {
+    initialData.forEach((_, index) => {
       d3.select(`.icon-pca${index}`)
         .attr("click", "false")
         .attr(
@@ -1197,7 +1193,7 @@ class PcoaAnalysis extends Component {
       .duration(300)
       .ease(d3.easeLinear)
       .attr("visibility", "visible")
-      .attr("points", (d, i) => {
+      .attr("points", d => {
         return this.ellipseTrans(d.line[axisType].ellipse).join(" ");
       })
       .style("stroke-dasharray", chartSet.lineShape);
@@ -1206,17 +1202,17 @@ class PcoaAnalysis extends Component {
       .transition()
       .duration(1000)
       .ease(d3.easeLinear)
-      .attr("points", (d, i) => {
+      .attr("points", d => {
         return this.ellipseTrans(d.line[axisType].ellipse).join(" ");
       })
-      .attr("class", (d, i) => {
+      .attr("class", (_, i) => {
         return `polygon-pca${i} polygon-pca`;
       })
-      .attr("fill", (d, i) => {
+      .attr("fill", (_, i) => {
         return category_color[i % valueArr[chartSet.color_name].length].color;
       })
       .attr("fill-opacity", chartSet.opacity)
-      .attr("stroke", (d, i) => {
+      .attr("stroke", (_, i) => {
         return category_color[i % valueArr[chartSet.color_name].length].color;
       })
       .attr("stroke-opacity", 0.6)
@@ -1309,9 +1305,9 @@ class PcoaAnalysis extends Component {
       .attr("stroke-opacity", 0.3);
     lEnter
       .append("g")
-      .attr("class", (d, i) => `line-g-pca${i} line-g-pca`)
+      .attr("class", (_, i) => `line-g-pca${i} line-g-pca`)
       .selectAll("line")
-      .data((d, i) => this.lineData(d.data, d.center, d.group))
+      .data(d => this.lineData(d.data, d.center, d.group))
       .enter()
       .append("line")
       .transition()
@@ -1374,7 +1370,7 @@ class PcoaAnalysis extends Component {
       .duration(300)
       .ease(d3.easeLinear)
       .attr("visibility", "visible")
-      .attr("points", (d, i) => {
+      .attr("points", d => {
         return this.ellipseTrans(d.line[axisType].hull).join(" ");
       })
       .style("stroke-dasharray", chartSet.lineShape);
@@ -1386,14 +1382,14 @@ class PcoaAnalysis extends Component {
       .attr("points", d => {
         return this.ellipseTrans(d.line[axisType].hull).join(" ");
       })
-      .attr("class", (d, i) => {
+      .attr("class", (_, i) => {
         return `subhull-pca${i} subhull-pca`;
       })
-      .attr("fill", (d, i) => {
+      .attr("fill", (_, i) => {
         return category_color[i % valueArr[chartSet.color_name].length].color;
       })
       .attr("fill-opacity", chartSet.opacity)
-      .attr("stroke", (d, i) => {
+      .attr("stroke", (_, i) => {
         return category_color[i % valueArr[chartSet.color_name].length].color;
       })
       .attr("stroke-opacity", 0.6)
@@ -1431,12 +1427,12 @@ class PcoaAnalysis extends Component {
     let enter = update.enter();
     let exit = update.exit();
 
-    update.attr("class", (d, i) => `legend-pca-g legend-pca-g${i}`);
+    update.attr("class", (_, i) => `legend-pca-g legend-pca-g${i}`);
     update
       .select("text")
       .attr("x", 6)
       .attr("y", 4)
-      .text((d, i) => d.group)
+      .text(d => d.group)
       .attr("font-size", "12px");
     update.select("path").attr(
       "d",
@@ -1449,7 +1445,7 @@ class PcoaAnalysis extends Component {
     );
     let enterBox = enter
       .append("g")
-      .attr("class", (d, i) => `legend-pca-g legend-pca-g${i}`);
+      .attr("class", (_, i) => `legend-pca-g legend-pca-g${i}`);
     enterBox
       .append("path")
       .attr(
@@ -1495,7 +1491,7 @@ class PcoaAnalysis extends Component {
     var lArr = [];
     var sArr = [];
     var lHeight = 0;
-    d3.selectAll(".legend-pca-g")._groups[0].forEach((item, index) => {
+    d3.selectAll(".legend-pca-g")._groups[0].forEach(item => {
       lArr.push({
         width: item.getBBox().width,
         height: item.getBBox().height
@@ -1516,7 +1512,7 @@ class PcoaAnalysis extends Component {
     });
     d3.selectAll(".legend-pca-g").attr(
       "transform",
-      (d, i) =>
+      (_, i) =>
         `translate(${widthSum(sArr, Math.floor(i / sNumber))}, ${
           (i % sNumber) * (lHeight + 2)
         })`
@@ -1568,7 +1564,7 @@ class PcoaAnalysis extends Component {
         "d",
         d3
           .symbol()
-          .type((d, i) => {
+          .type(d => {
             return symbolObj[d.group];
           })
           .size(realR[chartSet.dotSize])
@@ -1576,10 +1572,10 @@ class PcoaAnalysis extends Component {
       .transition()
       .duration(1000)
       .ease(d3.easeLinear)
-      .attr("class", (d, i) => {
+      .attr("class", d => {
         return `subsymbol-pca${groupIndex[d.group]} subsymbol-pca ${d.group}`;
       })
-      .attr("transform", (d, i) => {
+      .attr("transform", d => {
         return (
           "translate(" +
           (this.xScale(Number(d.data[startIndex + 1])) + padding.left) +
@@ -1600,12 +1596,12 @@ class PcoaAnalysis extends Component {
           })
           .size(realR[chartSet.dotSize])
       )
-      .attr("color", (d, i) => {
+      .attr("color", d => {
         return category_color[
           groupIndex[d.group] % valueArr[chartSet.color_name].length
         ].color;
       })
-      .attr("fill", (d, i) => {
+      .attr("fill", d => {
         return category_color[
           groupIndex[d.group] % valueArr[chartSet.color_name].length
         ].color;
@@ -1613,10 +1609,10 @@ class PcoaAnalysis extends Component {
       .transition()
       .duration(1000)
       .ease(d3.easeLinear)
-      .attr("class", (d, i) => {
+      .attr("class", d => {
         return `subsymbol-pca${groupIndex[d.group]} subsymbol-pca ${d.group}`;
       })
-      .attr("transform", (d, i) => {
+      .attr("transform", d => {
         return (
           "translate(" +
           (this.xScale(Number(d.data[startIndex + 1])) + padding.left) +
@@ -1628,7 +1624,7 @@ class PcoaAnalysis extends Component {
 
     sEnter
       .append("g")
-      .attr("class", (d, i) => {
+      .attr("class", (_, i) => {
         return `subsymbol-g-pca${i} subsymbol-g-pca`;
       })
       .selectAll("path")
@@ -1639,7 +1635,7 @@ class PcoaAnalysis extends Component {
         "d",
         d3
           .symbol()
-          .type((d, i) => {
+          .type(d => {
             return symbolObj[d.group];
           })
           .size(realR[chartSet.dotSize])
@@ -1657,10 +1653,10 @@ class PcoaAnalysis extends Component {
       .transition()
       .duration(1000)
       .ease(d3.easeLinear)
-      .attr("class", (d, i) => {
+      .attr("class", d => {
         return `subsymbol-pca${groupIndex[d.group]} subsymbol-pca ${d.group}`;
       })
-      .attr("transform", (d, i) => {
+      .attr("transform", d => {
         return (
           "translate(" +
           (this.xScale(Number(d.data[startIndex + 1])) + padding.left) +
@@ -1918,7 +1914,7 @@ class PcoaAnalysis extends Component {
     const { startIndex, endIndex, chartSet } = this.state;
     let _this = this;
     d3.selectAll(".symbol-pca path")
-      .on("mouseover", function (d, i) {
+      .on("mouseover", function (d) {
         d3.select(this).attr("d", d3.symbol().size(hoverR[chartSet.dotSize]));
         d3.select(".svgtooltip")
           .html(
@@ -1933,40 +1929,40 @@ class PcoaAnalysis extends Component {
           .style("visibility", "visible")
           .style("border-color", d3.select(this).attr("color"));
       })
-      .on("mouseout", function (d, i) {
+      .on("mouseout", function () {
         d3.select(this).attr("d", d3.symbol().size(realR[chartSet.dotSize]));
         d3.select(".svgtooltip").style("visibility", "hidden");
       });
 
     d3.selectAll(".legend-pca .icon-pca")
-      .on("mouseover", function (d, i) {
+      .on("mouseover", function (_, i) {
         d3.select(`.text-pca${i}`)
           .attr("fill", "#000")
           .style("font-weight", "bold");
         _this.opacityChagne(i);
       })
-      .on("mouseout", function (d, i) {
+      .on("mouseout", function (_, i) {
         d3.select(`.text-pca${i}`)
           .attr("fill", "#666")
           .style("font-weight", "normal");
         _this.opacityFn();
       });
     d3.selectAll(".legend-pca .text-pca")
-      .on("mouseover", function (d, i) {
+      .on("mouseover", function (_, i) {
         d3.select(this).attr("fill", "#000").style("font-weight", "bold");
         _this.opacityChagne(i);
       })
-      .on("mouseout", function (d, i) {
+      .on("mouseout", function () {
         d3.select(this).attr("fill", "#666").style("font-weight", "normal");
         _this.opacityFn();
       });
 
-    d3.selectAll(".legend-pca text").on("click", function (d, i) {
+    d3.selectAll(".legend-pca text").on("click", function (_, i) {
       var bool =
         d3.selectAll(`.text-pca${i}`).attr("click") === "false" ? true : false;
       _this.visibilityFn(i, bool);
     });
-    d3.selectAll(".legend-pca .icon-pca").on("click", function (d, i) {
+    d3.selectAll(".legend-pca .icon-pca").on("click", function (_, i) {
       var bool =
         d3.selectAll(`.text-pca${i}`).attr("click") === "false" ? true : false;
       _this.visibilityFn(i, bool);
@@ -2049,22 +2045,22 @@ class PcoaAnalysis extends Component {
   // 数据格式转换
   dataTransform = data => {
     let arr = JSON.parse(JSON.stringify(data));
-    data.forEach((item, index) => {
-      Object.keys(data[index].line).forEach((key, i) => {
+    data.forEach((_, index) => {
+      Object.keys(data[index].line).forEach(key => {
         arr[index].line[addLine[key]] = {
           hull: [],
           ellipse: []
         };
       });
     });
-    data.forEach((item, index) => {
-      Object.keys(data[index].line).forEach((key, i) => {
-        data[index].line[key].hull.forEach((val, j) => {
+    data.forEach((_, index) => {
+      Object.keys(data[index].line).forEach(key => {
+        data[index].line[key].hull.forEach(val => {
           arr[index].line[addLine[key]].hull.push(
             JSON.parse(JSON.stringify(val)).reverse()
           );
         });
-        data[index].line[key].ellipse.forEach((val, j) => {
+        data[index].line[key].ellipse.forEach(val => {
           arr[index].line[addLine[key]].ellipse.push(
             JSON.parse(JSON.stringify(val)).reverse()
           );
@@ -2190,7 +2186,7 @@ class PcoaAnalysis extends Component {
 
             groupIndex[item.group] = index;
           });
-          checkedArr.forEach((item, index) => {
+          checkedArr.forEach((_, index) => {
             checkedArr[index].checked = index === 3 ? true : false;
             selected[index] = index ? false : true;
           });
@@ -2278,7 +2274,6 @@ class PcoaAnalysis extends Component {
               plainOptions: originalMatrix.plainOptions,
               matrixTable: originalMatrix,
               sampleTable: originalSample,
-
               category_color: category_color1,
               old_obj: old_obj,
               resetColor: true
@@ -2481,7 +2476,7 @@ class PcoaAnalysis extends Component {
       },
       () => {
         const { initialData, chartSet, category_color } = this.state;
-        initialData.forEach((item, index) => {
+        initialData.forEach((_, index) => {
           d3.selectAll(`.polygon-pca${index}`)
             .attr(
               "fill",

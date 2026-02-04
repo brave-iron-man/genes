@@ -214,7 +214,6 @@ export default class CirHeatmap extends Component {
     cloudFile: false,
     plot_file_path: "",
     updateTxt: "更新绘图",
-
     ...JSON.parse(JSON.stringify(states))
   };
 
@@ -629,7 +628,6 @@ export default class CirHeatmap extends Component {
       submitState,
       columns,
       dataSource,
-
       heatmap_color,
       heatmap_border,
       heatmap_height,
@@ -999,8 +997,7 @@ export default class CirHeatmap extends Component {
 
                   <ChartColorsOtherComponent
                     selectValue={rowtree_color}
-                    // selectValue={colorIcon[rowtree_color]}
-                    labelName=" "
+                    labelName=""
                     selectChange={value =>
                       this.selectChange(value, "rowtree_color")
                     }
