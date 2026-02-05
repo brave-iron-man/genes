@@ -333,7 +333,7 @@ class InDel extends Component {
         "origin"
       );
     }
-    this.diffExpTfPubSub = PubSub.subscribe("delRecordTask", (type, data) => {
+    this.diffExpTfPubSub = PubSub.subscribe("delRecordTask", (_, data) => {
       let requestParams = {};
       let recordParams = "origin";
       let { state } = this.props.location;

@@ -255,7 +255,7 @@ class AlphaIndex extends Component {
         message.error(res.data.message);
       }
     });
-    this.indexPubSub = PubSub.subscribe("delRecordTask", (type, data) => {
+    this.indexPubSub = PubSub.subscribe("delRecordTask", (_, data) => {
       requestParams = {};
       let recordParams = "origin";
       let { state } = this.props.location;
@@ -382,11 +382,15 @@ class AlphaIndex extends Component {
   };
 
   onOk = () => {
-    this.setState({ modalVisible: false });
+    this.setState({
+      modalVisible: false
+    });
   };
 
   canCelModalButton = () => {
-    this.setState({ modalVisible: false });
+    this.setState({
+      modalVisible: false
+    });
   };
 
   onSortEnd = ({ oldIndex, newIndex }) => {
@@ -647,7 +651,7 @@ class AlphaIndex extends Component {
         let index = store
           .getState()
           .paramData.param_record.findIndex(
-            (item, i) => item.record === res.data.rnumber
+            item => item.record === res.data.rnumber
           );
         if (
           res.data.is_async ||

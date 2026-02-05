@@ -173,7 +173,7 @@ class ExpressionComponent extends Component {
       });
     }
     $(window).bind("resize", this.resizeFn);
-    this.expressPubSub = PubSub.subscribe("delRecordTask", (type, data) => {
+    this.expressPubSub = PubSub.subscribe("delRecordTask", (_, data) => {
       let requestParams = {};
       let recordParams = "origin";
       let { state } = this.props.location;

@@ -226,7 +226,7 @@ class ClassifiedStatistics extends Component {
       project_id: this.project_id
     });
 
-    this.taxaStatsPubSub = PubSub.subscribe("delRecordTask", (type, data) => {
+    this.taxaStatsPubSub = PubSub.subscribe("delRecordTask", (_, data) => {
       requestParams = {};
       let recordParams = "origin";
       let { state } = this.props.location;

@@ -2184,7 +2184,7 @@ class FunctionalUnit extends Component {
           runBool: false
         });
       })
-      .catch(err => {
+      .catch(() => {
         this.setState({
           runBool: false
         });

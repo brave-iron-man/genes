@@ -1232,8 +1232,7 @@ class PCA extends Component {
   };
 
   selectRightSizeChange = value => {
-    const { symbolRadius, selectLeftSizeValue, selectRightSizeValue } =
-      this.state;
+    const { symbolRadius, selectLeftSizeValue } = this.state;
     if (selectLeftSizeValue === "所有") {
       for (let key in symbolRadius) {
         symbolRadius[key] = value;
@@ -1740,7 +1739,7 @@ class PCA extends Component {
       }
       sArr[Math.floor(index / sNumber)].push(item.width);
     });
-    sArr.forEach((item, index) => {
+    sArr.forEach(item => {
       item.sort((a, b) => b - a);
     });
     d3.selectAll(".legend-pca-g").attr(

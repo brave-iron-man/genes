@@ -1220,7 +1220,7 @@ class DifferenceAnalysis extends Component {
           message.error("下载失败！");
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("下载失败！");
       });
   };

@@ -99,7 +99,7 @@ class PICRUSt2 extends Component {
       ...requestParams,
       project_id: this.state.project_id
     });
-    this.picrust2PubSub = PubSub.subscribe("delRecordTask", (type, data) => {
+    this.picrust2PubSub = PubSub.subscribe("delRecordTask", (_, data) => {
       requestParams = {};
       let recordParams = "origin";
       let { state } = this.props.location;

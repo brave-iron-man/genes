@@ -218,7 +218,7 @@ export default class IntelligentAnalysis extends Component {
 
     this.intelligentAnalysisPubSub = PubSub.subscribe(
       "analysisTaskState",
-      (type, data) => {
+      (_, data) => {
         if (data.type === "intelligent") {
           let arr = this.state.dataSource.filter(
             item => !(item.status === "successful" || item.status === "failed")
@@ -829,7 +829,7 @@ export default class IntelligentAnalysis extends Component {
   intelligentCheckbox = checked => {
     let { dataSource } = this.state;
     this.setState(
-      state => ({
+      () => ({
         intelligentRefresh: checked
       }),
       () => {

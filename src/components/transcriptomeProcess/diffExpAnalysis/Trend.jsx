@@ -193,7 +193,7 @@ class Trend extends Component {
       this.sequence({ project_id: this.state.project_id });
     }
     this.getDetailList();
-    this.trendPubSub = PubSub.subscribe("delRecordTask", (type, data) => {
+    this.trendPubSub = PubSub.subscribe("delRecordTask", (_, data) => {
       let requestParams = {};
       let recordParams = "origin";
       let { state } = this.props.location;

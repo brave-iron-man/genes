@@ -265,43 +265,40 @@ class KeggEnrichment extends Component {
         project_id: this.state.project_id
       });
     }
-    this.keggEnrichmentPubSub = PubSub.subscribe(
-      "delRecordTask",
-      (type, data) => {
-        let requestParams = {};
-        let recordParams = "origin";
-        let { state } = this.props.location;
-        if (data.route !== location.pathname) return;
-        if (
-          data.operateType === "recordDelete" ||
-          data.operateType === "setDelete"
-        ) {
-          if (state) {
-            history.push(location.pathname);
-          }
-          return;
-        } else if (data.operateType === "taskRoute") {
-          requestParams =
-            data.state === "successful"
-              ? {
-                  record: data.name
-                }
-              : { record: null };
-          recordParams = data.state === "successful" ? data.name : "origin";
+    this.keggEnrichmentPubSub = PubSub.subscribe("delRecordTask", (_, data) => {
+      let requestParams = {};
+      let recordParams = "origin";
+      let { state } = this.props.location;
+      if (data.route !== location.pathname) return;
+      if (
+        data.operateType === "recordDelete" ||
+        data.operateType === "setDelete"
+      ) {
+        if (state) {
+          history.push(location.pathname);
         }
-        this.setState(preState => ({
-          recordValue: recordParams,
-          activeKey:
-            data.operateType === "taskRoute" && data.state === "successful"
-              ? "2"
-              : preState.activeKey
-        }));
-        this.getDetailList({
-          ...requestParams,
-          project_id: this.state.project_id
-        });
+        return;
+      } else if (data.operateType === "taskRoute") {
+        requestParams =
+          data.state === "successful"
+            ? {
+                record: data.name
+              }
+            : { record: null };
+        recordParams = data.state === "successful" ? data.name : "origin";
       }
-    );
+      this.setState(preState => ({
+        recordValue: recordParams,
+        activeKey:
+          data.operateType === "taskRoute" && data.state === "successful"
+            ? "2"
+            : preState.activeKey
+      }));
+      this.getDetailList({
+        ...requestParams,
+        project_id: this.state.project_id
+      });
+    });
   }
 
   foldCallBack = value => {
@@ -1401,7 +1398,7 @@ class KeggEnrichment extends Component {
 
       svg
         .append("g")
-        .attr("transform", `translate(${bar_margin.left},${0})`)
+        .attr("transform", `translate(${bar_margin.left},0)`)
         .attr("class", "bar-text-container")
         .selectAll(".bar-text-details")
         .data(data.series)
@@ -1422,7 +1419,7 @@ class KeggEnrichment extends Component {
 
       svg
         .append("g")
-        .attr("transform", `translate(${bar_margin.left},${0})`)
+        .attr("transform", `translate(${bar_margin.left},0)`)
         .attr("class", "bar-container")
         .selectAll(".bar-detail")
         .data(data.series)
@@ -1477,7 +1474,7 @@ class KeggEnrichment extends Component {
         .attr("class", "bar-xAxis-title-container")
         .attr(
           "transform",
-          `translate(${20},${
+          `translate(20,${
             bar_margin.top +
             (bar_height - bar_margin.top - bar_margin.bottom) / 2
           }) rotate(-90)`
@@ -1556,7 +1553,7 @@ class KeggEnrichment extends Component {
 
       svg
         .append("g")
-        .attr("transform", `translate(0,0)`)
+        .attr("transform", "translate(0,0)")
         .attr("class", "bar-text-container")
         .selectAll(".bar-text-details")
         .data(data.series)
@@ -1579,7 +1576,7 @@ class KeggEnrichment extends Component {
 
       svg
         .append("g")
-        .attr("transform", `translate(0,0)`)
+        .attr("transform", "translate(0,0)")
         .attr("class", "bar-container")
         .selectAll(".bar-detail")
         .data(data.series)

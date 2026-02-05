@@ -175,7 +175,7 @@ class DiffStats extends Component {
   componentDidMount() {
     window.addEventListener("resize", this.resizeChange);
     this.getDetailList();
-    this.diffStatsPubSub = PubSub.subscribe("delRecordTask", (type, data) => {
+    this.diffStatsPubSub = PubSub.subscribe("delRecordTask", (_, data) => {
       let requestParams = {};
       let recordParams = "origin";
       let { state } = this.props.location;

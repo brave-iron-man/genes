@@ -194,7 +194,7 @@ class ClassificationAnalysis extends Component {
     });
     this.taxaCompositionPubSub = PubSub.subscribe(
       "delRecordTask",
-      (type, data) => {
+      (_, data) => {
         requestParams = {};
         let recordParams = "origin";
         let { state } = this.props.location;

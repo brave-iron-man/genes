@@ -77,7 +77,7 @@ class DiffExp extends Component {
     }
     this.sequence(sequenceObj);
 
-    this.diffExpPubSub = PubSub.subscribe("delRecordTask", (type, data) => {
+    this.diffExpPubSub = PubSub.subscribe("delRecordTask", (_, data) => {
       let requestParams = {};
       let recordParams = "origin";
       let { state } = this.props.location;

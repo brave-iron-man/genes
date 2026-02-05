@@ -413,7 +413,7 @@ class GroupDiff extends Component {
 
     this.statsRlist();
 
-    this.groupDiffPubSub = PubSub.subscribe("delRecordTask", (type, data) => {
+    this.groupDiffPubSub = PubSub.subscribe("delRecordTask", (_, data) => {
       let requestParams = {};
       let recordParams = "origin";
       let { state } = this.props.location;

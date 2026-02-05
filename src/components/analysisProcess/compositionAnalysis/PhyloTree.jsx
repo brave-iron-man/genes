@@ -269,7 +269,7 @@ class PhyloTree extends Component {
 
     this.phylogeneticTreePubSub = PubSub.subscribe(
       "delRecordTask",
-      (type, data) => {
+      (_, data) => {
         requestParams = {};
         let recordParams = "origin";
         let { state } = this.props.location;

@@ -2851,7 +2851,7 @@ class PcoaAnalysis extends Component {
           loading: false
         });
       })
-      .catch(err => {
+      .catch(() => {
         message.error("获取数据失败！");
       });
   };

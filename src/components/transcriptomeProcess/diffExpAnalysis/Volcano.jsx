@@ -173,7 +173,7 @@ class Volcano extends Component {
     } else {
       this.getCompareDetail({ record: null });
     }
-    this.volcanoPubSub = PubSub.subscribe("delRecordTask", (type, data) => {
+    this.volcanoPubSub = PubSub.subscribe("delRecordTask", (_, data) => {
       let requestParams = {};
       let recordParams = "origin";
       let { state } = this.props.location;

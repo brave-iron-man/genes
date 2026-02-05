@@ -883,7 +883,7 @@ class SpeciesClassification extends Component {
     };
     arr = arr.filter(item => item.status === true);
     arr.forEach(item => {
-      item.list.forEach((val, i) => {
+      item.list.forEach(val => {
         if (val.status) {
           smap.push(val.value);
         }
@@ -950,7 +950,7 @@ class SpeciesClassification extends Component {
           runBool: false
         });
       })
-      .catch(err => {
+      .catch(() => {
         this.setState({
           runBool: false
         });
@@ -1022,7 +1022,7 @@ class SpeciesClassification extends Component {
           message.error(res.data.message);
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("获取数据失败！");
       });
   };

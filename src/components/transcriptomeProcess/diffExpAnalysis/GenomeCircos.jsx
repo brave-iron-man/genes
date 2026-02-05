@@ -86,47 +86,44 @@ class GenomeCircos extends Component {
         "origin"
       );
     }
-    this.genomeCircosPubSub = PubSub.subscribe(
-      "delRecordTask",
-      (type, data) => {
-        let requestParams = {};
-        let recordParams = "origin";
-        let { state } = this.props.location;
-        if (data.route !== location.pathname) return;
-        if (
-          data.operateType === "recordDelete" ||
-          data.operateType === "setDelete"
-        ) {
-          if (state) {
-            history.push(location.pathname);
-          }
-          return;
-        } else if (data.operateType === "taskRoute") {
-          requestParams =
-            data.state === "successful"
-              ? {
-                  record: data.name
-                }
-              : {};
-          recordParams = data.state === "successful" ? data.name : "origin";
+    this.genomeCircosPubSub = PubSub.subscribe("delRecordTask", (_, data) => {
+      let requestParams = {};
+      let recordParams = "origin";
+      let { state } = this.props.location;
+      if (data.route !== location.pathname) return;
+      if (
+        data.operateType === "recordDelete" ||
+        data.operateType === "setDelete"
+      ) {
+        if (state) {
+          history.push(location.pathname);
         }
-        history.push(location.pathname);
-        this.setState(preState => ({
-          recordValue: recordParams,
-          activeKey:
-            data.operateType === "taskRoute" && data.state === "successful"
-              ? "2"
-              : preState.activeKey
-        }));
-        this.genomeRecord(
-          {
-            ...requestParams,
-            project_id: this.project_id
-          },
-          data.state === "successful" ? "record" : "origin"
-        );
+        return;
+      } else if (data.operateType === "taskRoute") {
+        requestParams =
+          data.state === "successful"
+            ? {
+                record: data.name
+              }
+            : {};
+        recordParams = data.state === "successful" ? data.name : "origin";
       }
-    );
+      history.push(location.pathname);
+      this.setState(preState => ({
+        recordValue: recordParams,
+        activeKey:
+          data.operateType === "taskRoute" && data.state === "successful"
+            ? "2"
+            : preState.activeKey
+      }));
+      this.genomeRecord(
+        {
+          ...requestParams,
+          project_id: this.project_id
+        },
+        data.state === "successful" ? "record" : "origin"
+      );
+    });
   }
 
   componentWillUnmount() {

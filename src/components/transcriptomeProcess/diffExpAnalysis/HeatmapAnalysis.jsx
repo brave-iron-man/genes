@@ -166,7 +166,7 @@ class HeatmapAnalysis extends Component {
       this.sequence({ project_id: this.state.project_id });
     }
     this.getDetailList();
-    this.heatmapPubSub = PubSub.subscribe("delRecordTask", (type, data) => {
+    this.heatmapPubSub = PubSub.subscribe("delRecordTask", (_, data) => {
       let requestParams = {};
       let recordParams = "origin";
       let { state } = this.props.location;

@@ -317,7 +317,7 @@ class FlowerComponent extends Component {
       ...requestParams,
       project_id: this.project_id
     });
-    this.vennPubSub = PubSub.subscribe("delRecordTask", (type, data) => {
+    this.vennPubSub = PubSub.subscribe("delRecordTask", (_, data) => {
       requestParams = {};
       let recordParams = "origin";
       let { state } = this.props.location;

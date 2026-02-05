@@ -396,7 +396,7 @@ class PcoaAnalysis extends Component {
     });
     this.methodsFn();
     $(window).bind("resize", this.resizeFn);
-    this.nmdsPubSub = PubSub.subscribe("delRecordTask", (type, data) => {
+    this.nmdsPubSub = PubSub.subscribe("delRecordTask", (_, data) => {
       requestParams = {};
       let recordParams = "origin";
       let { state } = this.props.location;

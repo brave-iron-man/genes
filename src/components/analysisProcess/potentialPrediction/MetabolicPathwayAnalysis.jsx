@@ -167,44 +167,41 @@ class MetabolicPathwayAnalysis extends Component {
       project_id: this.state.project_id
     });
 
-    this.pathComparisonPubSub = PubSub.subscribe(
-      "delRecordTask",
-      (type, data) => {
-        requestParams = {};
-        let recordParams = "origin";
-        let { state } = this.props.location;
-        if (data.route !== location.pathname) return;
-        if (
-          data.operateType === "recordDelete" ||
-          data.operateType === "setDelete"
-        ) {
-          if (state) {
-            history.push(location.pathname);
-          }
-          return;
-        } else if (data.operateType === "taskDelete") {
-          if (state && state.state === "successful") {
-            history.push(state.route);
-          }
-        } else if (data.operateType === "taskRoute") {
-          requestParams =
-            data.state === "successful"
-              ? {
-                  record: data.name
-                }
-              : {};
-          recordParams = data.state === "successful" ? data.name : "origin";
+    this.pathComparisonPubSub = PubSub.subscribe("delRecordTask", (_, data) => {
+      requestParams = {};
+      let recordParams = "origin";
+      let { state } = this.props.location;
+      if (data.route !== location.pathname) return;
+      if (
+        data.operateType === "recordDelete" ||
+        data.operateType === "setDelete"
+      ) {
+        if (state) {
+          history.push(location.pathname);
         }
-        this.setState(preState => ({
-          recordValue: recordParams,
-          activeKey: data.state === "successful" ? "2" : preState.activeKey
-        }));
-        this.sequence({
-          ...requestParams,
-          project_id: this.state.project_id
-        });
+        return;
+      } else if (data.operateType === "taskDelete") {
+        if (state && state.state === "successful") {
+          history.push(state.route);
+        }
+      } else if (data.operateType === "taskRoute") {
+        requestParams =
+          data.state === "successful"
+            ? {
+                record: data.name
+              }
+            : {};
+        recordParams = data.state === "successful" ? data.name : "origin";
       }
-    );
+      this.setState(preState => ({
+        recordValue: recordParams,
+        activeKey: data.state === "successful" ? "2" : preState.activeKey
+      }));
+      this.sequence({
+        ...requestParams,
+        project_id: this.state.project_id
+      });
+    });
     handleFetchPostJson("imdiv/pic2_rlist/", {
       project_id: this.state.project_id
     }).then(res => {
@@ -1202,7 +1199,7 @@ class MetabolicPathwayAnalysis extends Component {
           message.error("下载失败！");
         }
       })
-      .catch(err => {
+      .catch(() => {
         message.error("下载失败！");
       });
   };

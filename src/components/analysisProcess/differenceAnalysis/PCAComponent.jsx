@@ -413,7 +413,7 @@ class PcoaAnalysis extends Component {
       ...requestParams,
       project_id: this.project_id
     });
-    this.pcaPubSub = PubSub.subscribe("delRecordTask", (type, data) => {
+    this.pcaPubSub = PubSub.subscribe("delRecordTask", (_, data) => {
       requestParams = {};
       let recordParams = "origin";
       let { state } = this.props.location;
