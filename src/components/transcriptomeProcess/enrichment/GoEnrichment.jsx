@@ -1065,7 +1065,7 @@ class GoEnrichment extends Component {
     const number_container = legend_container
       .append("g")
       .attr("class", "number-container")
-      .attr("transform", `translate(0,200)`);
+      .attr("transform", "translate(0,200)");
 
     number_container
       .append("g")
@@ -1176,7 +1176,7 @@ class GoEnrichment extends Component {
     legend_container
       .append("g")
       .attr("class", "number-container")
-      .attr("transform", `translate(18,205)`)
+      .attr("transform", "translate(18,205)")
       .selectAll(".circle-legend-details")
       .data(numberTextArr)
       .enter()
@@ -1511,7 +1511,7 @@ class GoEnrichment extends Component {
 
       svg
         .append("g")
-        .attr("transform", `translate(${0},${bar_margin.top + rectHeight})`)
+        .attr("transform", `translate(0,${bar_margin.top + rectHeight})`)
         .attr("class", "bar-xAxis-container")
         .call(xAxis)
         .call(g => {
@@ -1526,7 +1526,7 @@ class GoEnrichment extends Component {
 
       svg
         .append("g")
-        .attr("transform", `translate(${bar_margin.left},${0})`)
+        .attr("transform", `translate(${bar_margin.left},0)`)
         .attr("class", "bar-yAxis-container")
         .call(yAxis)
         .call(g => {
@@ -1539,7 +1539,7 @@ class GoEnrichment extends Component {
 
       svg
         .append("g")
-        .attr("transform", `translate(0,0)`)
+        .attr("transform", "translate(0,0)")
         .attr("class", "bar-text-container")
         .selectAll(".bar-text-details")
         .data(data.series)
@@ -1562,7 +1562,7 @@ class GoEnrichment extends Component {
 
       svg
         .append("g")
-        .attr("transform", `translate(0,0)`)
+        .attr("transform", "translate(0,0)")
         .attr("class", "bar-container")
         .selectAll(".bar-detail")
         .data(data.series)

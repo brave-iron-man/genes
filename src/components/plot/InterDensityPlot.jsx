@@ -875,10 +875,10 @@ export default class InterDensityPlot extends Component {
       .selectAll(".tick")
       .selectAll("text")
       .attr("font-weight", 600);
-    xAxisGroup.attr("transform", `translate(${0},${innerHeight})`);
+    xAxisGroup.attr("transform", `translate(0,${innerHeight})`);
 
     // x轴指示线
-    const x_tipGroup = group.append("g").attr("transform", `translate(-70,0)`);
+    const x_tipGroup = group.append("g").attr("transform", "translate(-70,0)");
 
     x_tipGroup
       .append("path")
@@ -949,7 +949,7 @@ export default class InterDensityPlot extends Component {
 
           mytips.html(tipText);
         } else {
-          x_tipGroup.attr("transform", `translate(-100,0)`);
+          x_tipGroup.attr("transform", "translate(-100,0)");
           y_tipGroup.attr("transform", `translate(0,-${margin.top + 10})`);
           mytips.style("left", "-200px").style("top", "-200px");
         }

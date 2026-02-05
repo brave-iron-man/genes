@@ -1174,7 +1174,7 @@ class DifferentialPathway extends Component {
     legend_container
       .append("g")
       .attr("class", "legend-title-container")
-      .attr("transform", `translate(0,-5)`)
+      .attr("transform", "translate(0,-5)")
       .append("text")
       .attr("class", "legend-title-text")
       .text(legendSet.legend_title)

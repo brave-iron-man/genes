@@ -365,7 +365,7 @@ class Ridgeline extends Component {
       .attr("class", "yAxis-title-container")
       .attr(
         "transform",
-        `translate(${15},${
+        `translate(15,${
           (height - margin.top - margin.bottom) / 2 + margin.top
         }) rotate(-90)`
       )

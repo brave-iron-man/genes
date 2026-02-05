@@ -1080,7 +1080,7 @@ class KeggEnrichment extends Component {
     const number_container = legend_container
       .append("g")
       .attr("class", "number-container")
-      .attr("transform", `translate(0,200)`);
+      .attr("transform", "translate(0,200)");
 
     number_container
       .append("g")
@@ -1191,7 +1191,7 @@ class KeggEnrichment extends Component {
     legend_container
       .append("g")
       .attr("class", "number-container")
-      .attr("transform", `translate(18,205)`)
+      .attr("transform", "translate(18,205)")
       .selectAll(".circle-legend-details")
       .data(numberTextArr)
       .enter()

@@ -1135,20 +1135,20 @@ class Correlation extends Component {
       })
       .attr("height", 20)
       .attr("width", 20)
-      .style("fill", (d, i) => {
+      .style("fill", (_, i) => {
         return category_color_group[i].color;
       });
 
     group_legend_container
       .append("text")
       .attr("class", "legend-group-detail")
-      .text(legendSet.legend_title2)
+      .text(legendSet.legend_title)
       .attr("x", 12)
       .attr("y", 4)
       .attr("text-anchor", "middle")
-      .attr("fill", legendSet.legend_title_color2)
-      .attr("font-size", legendSet.legend_title_size2)
-      .attr("font-family", legendSet.legend_title_font2);
+      .attr("fill", legendSet.legend_title_color)
+      .attr("font-size", legendSet.legend_title_size)
+      .attr("font-family", legendSet.legend_title_font);
 
     const group_text_container = group_legend_container
       .append("g")
@@ -1212,7 +1212,7 @@ class Correlation extends Component {
       .attr("class", "yaxis-title")
       .attr(
         "transform",
-        `translate(${10} ${
+        `translate(10 ${
           (height - margin.top - margin.bottom) / 2 + margin.top + toBottom
         }) rotate(-90)`
       )

@@ -1347,7 +1347,7 @@ class HeatMapComponent extends Component {
         .attr("height", 20)
         .attr("width", 20)
         .style("fill", category_color_group[i].color)
-        .attr("transform", `translate(0,10)`);
+        .attr("transform", "translate(0,10)");
 
       let text_details = group_legend_container
         .append("text")
@@ -1356,7 +1356,7 @@ class HeatMapComponent extends Component {
         .attr("fill", legendSet.legend_text_color2)
         .attr("font-size", legendSet.legend_text_size2)
         .attr("font-family", legendSet.legend_title_font2)
-        .attr("transform", `translate(0,10)`);
+        .attr("transform", "translate(0,10)");
 
       if (groupDetail.group == 1) {
         rect_details

@@ -1191,7 +1191,7 @@ class HeatMapPlot extends Component {
       .text(d => {
         return d;
       })
-      .attr("transform", (d, i) => {
+      .attr("transform", (_, i) => {
         return `translate(${xLines.length * gridSizeWidth + 5 + toRight},${
           i * gridSizeHeight + gridSizeHeight / 2 + toBottom + 5
         })`;
@@ -1234,7 +1234,7 @@ class HeatMapPlot extends Component {
       .text(d => {
         return d.new;
       })
-      .attr("transform", (d, i) => {
+      .attr("transform", (_, i) => {
         return `translate(${
           i * gridSizeWidth + 5 + gridSizeWidth / 2 + toRight
         },${
@@ -1752,7 +1752,7 @@ class HeatMapPlot extends Component {
       .attr("class", "yaxis-title")
       .attr(
         "transform",
-        `translate(${20} ${
+        `translate(20 ${
           (height - margin.top - margin.bottom) / 2 + margin.top + toBottom
         }) rotate(-90)`
       )

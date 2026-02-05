@@ -892,7 +892,7 @@ class InteStripBarplot extends Component {
     legend
       .append("g")
       .append("text")
-      .attr("transform", `translate(0,-10)`)
+      .attr("transform", "translate(0,-10)")
       .text(legendParam.legend_title)
       .attr("class", "legend-title")
       .attr("fill", legendParam.legend_title_color)

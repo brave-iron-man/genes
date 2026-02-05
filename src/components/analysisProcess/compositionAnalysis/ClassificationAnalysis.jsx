@@ -830,7 +830,7 @@ class ClassificationAnalysis extends Component {
     const xLines_path = svg
       .append("g")
       .attr("class", "xaxis-container")
-      .attr("transform", `translate(0, ${y(0)}  )`)
+      .attr("transform", `translate(0, ${y(0)})`)
       .call(d3.axisBottom(x).tickSize(3));
 
     d3.select(".xaxis-container").select("path").attr("stroke", "#999999");
@@ -1013,7 +1013,7 @@ class ClassificationAnalysis extends Component {
       legend
         .append("g")
         .append("text")
-        .attr("transform", `translate(0,-10)`)
+        .attr("transform", "translate(0,-10)")
         .text(legendSet.legend_title)
         .attr("class", "legend-title")
         .attr("fill", legendSet.legend_title_color)

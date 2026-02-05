@@ -497,7 +497,7 @@ class MutationSpectrum extends Component {
     legend_container
       .append("g")
       .append("text")
-      .attr("transform", `translate(0,-10)`)
+      .attr("transform", "translate(0,-10)")
       .text(legendSet.legend_title)
       .attr("class", "legend-title")
       .attr("fill", legendSet.legend_title_color)

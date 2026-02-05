@@ -1093,7 +1093,7 @@ class KeggEnrichmentPlot extends Component {
 
       svg
         .append("g")
-        .attr("transform", `translate(${bar_margin.left},${0})`)
+        .attr("transform", `translate(${bar_margin.left},0)`)
         .attr("class", "bar-text-container")
         .selectAll(".bar-text-details")
         .data(data.series)
@@ -1114,7 +1114,7 @@ class KeggEnrichmentPlot extends Component {
 
       svg
         .append("g")
-        .attr("transform", `translate(${bar_margin.left},${0})`)
+        .attr("transform", `translate(${bar_margin.left},0)`)
         .attr("class", "bar-container")
         .selectAll(".bar-detail")
         .data(data.series)
@@ -1169,7 +1169,7 @@ class KeggEnrichmentPlot extends Component {
         .attr("class", "bar-xAxis-title-container")
         .attr(
           "transform",
-          `translate(${20},${
+          `translate(20,${
             bar_margin.top +
             (bar_height - bar_margin.top - bar_margin.bottom) / 2
           }) rotate(-90)`
@@ -1220,7 +1220,7 @@ class KeggEnrichmentPlot extends Component {
 
       svg
         .append("g")
-        .attr("transform", `translate(${0},${bar_margin.top + rectHeight})`)
+        .attr("transform", `translate(0,${bar_margin.top + rectHeight})`)
         .attr("class", "bar-xAxis-container")
         .call(xAxis)
         .call(g => {
@@ -1235,7 +1235,7 @@ class KeggEnrichmentPlot extends Component {
 
       svg
         .append("g")
-        .attr("transform", `translate(${bar_margin.left},${0})`)
+        .attr("transform", `translate(${bar_margin.left},0)`)
         .attr("class", "bar-yAxis-container")
         .call(yAxis)
         .call(g => {
@@ -1248,7 +1248,7 @@ class KeggEnrichmentPlot extends Component {
 
       svg
         .append("g")
-        .attr("transform", `translate(${0},${0})`)
+        .attr("transform", "translate(0,0)")
         .attr("class", "bar-text-container")
         .selectAll(".bar-text-details")
         .data(data.series)
@@ -1271,7 +1271,7 @@ class KeggEnrichmentPlot extends Component {
 
       svg
         .append("g")
-        .attr("transform", `translate(${0},${0})`)
+        .attr("transform", "translate(0,0)")
         .attr("class", "bar-container")
         .selectAll(".bar-detail")
         .data(data.series)
@@ -1641,7 +1641,7 @@ class KeggEnrichmentPlot extends Component {
         return d;
       })
       .attr("x", 15)
-      .attr("y", (d, i) => {
+      .attr("y", (_, i) => {
         if (i === 0) {
           return 110;
         } else if (i === 1) {
@@ -1658,7 +1658,7 @@ class KeggEnrichmentPlot extends Component {
     const number_container = legend_container
       .append("g")
       .attr("class", "number-container")
-      .attr("transform", `translate(0,200)`);
+      .attr("transform", "translate(0,200)");
 
     number_container
       .append("g")
@@ -1677,10 +1677,10 @@ class KeggEnrichmentPlot extends Component {
       .data(number_tip)
       .enter()
       .append("circle")
-      .attr("cx", d => {
+      .attr("cx", () => {
         return 5;
       })
-      .attr("cy", (d, i) => {
+      .attr("cy", (_, i) => {
         if (i == 0) {
           return 0;
         } else if (i == 1) {
@@ -1691,7 +1691,7 @@ class KeggEnrichmentPlot extends Component {
           );
         }
       })
-      .attr("r", (d, i) => {
+      .attr("r", (_, i) => {
         if (i == 0) {
           return point_size / 2;
         } else if (i == 1) {
@@ -1705,12 +1705,12 @@ class KeggEnrichmentPlot extends Component {
     legend_container
       .append("g")
       .attr("class", "number-container")
-      .attr("transform", `translate(18,205)`)
+      .attr("transform", "translate(18,205)")
       .selectAll(".circle-legend-details")
       .data(number_tip)
       .enter()
       .append("text")
-      .text((d, i) => {
+      .text((_, i) => {
         if (i == 0) {
           return number_tip[0];
         } else if (i == 1) {
@@ -1719,10 +1719,10 @@ class KeggEnrichmentPlot extends Component {
           return number_tip[2];
         }
       })
-      .attr("x", d => {
+      .attr("x", () => {
         return 0;
       })
-      .attr("y", (d, i) => {
+      .attr("y", (_, i) => {
         if (i == 0) {
           return 0;
         } else if (i == 1) {
@@ -1881,7 +1881,7 @@ class KeggEnrichmentPlot extends Component {
         dataIndex: "name",
         key: "name",
         align: "center",
-        render: (text, record) => {
+        render: (_, record) => {
           return (
             <span
               value={`select-button${stripscript(record.short_name)}`}
@@ -1899,7 +1899,7 @@ class KeggEnrichmentPlot extends Component {
         dataIndex: "short_name",
         key: "short_name",
         align: "center",
-        render: (text, record) => {
+        render: (_, record) => {
           return (
             <span
               value={`select-button${stripscript(record.short_name)}`}
@@ -1917,7 +1917,7 @@ class KeggEnrichmentPlot extends Component {
         dataIndex: "Operation",
         key: "Operation",
         align: "center",
-        render: (text, record) => {
+        render: (_, record) => {
           return (
             <span
               value={`select-button${stripscript(record.short_name)}`}

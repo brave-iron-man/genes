@@ -628,7 +628,7 @@ class Heatmap extends Component {
       .text(d => {
         return d.new;
       })
-      .attr("transform", (d, i) => {
+      .attr("transform", (_, i) => {
         return `translate(${i * gridSize + 5 + gridSize / 2 + toRight},${
           yLines.length * gridSizeHeight + 6 + toBottom
         })rotate(-90)`;
@@ -818,7 +818,7 @@ class Heatmap extends Component {
         return d;
       })
       .attr("x", 15)
-      .attr("y", (d, i) => {
+      .attr("y", (_, i) => {
         if (i === 0) {
           return 110;
         } else if (i === 1) {
@@ -901,25 +901,25 @@ class Heatmap extends Component {
       .enter()
       .append("rect")
       .attr("x", 0)
-      .attr("y", (d, i) => {
+      .attr("y", (_, i) => {
         return i * 20 + 10;
       })
       .attr("height", 20)
       .attr("width", 20)
-      .style("fill", (d, i) => {
+      .style("fill", (_, i) => {
         return valueArr[chartSet.group_color][i];
       });
 
     group_legend_container
       .append("text")
       .attr("class", "legend-group-detail")
-      .text(legendSet.legend_title2)
+      .text(legendSet.legend_title)
       .attr("x", 12)
       .attr("y", 4)
       .attr("text-anchor", "middle")
-      .attr("fill", legendSet.legend_title_color2)
-      .attr("font-size", legendSet.legend_title_size2)
-      .attr("font-family", legendSet.legend_title_font2);
+      .attr("fill", legendSet.legend_title_color)
+      .attr("font-size", legendSet.legend_title_size)
+      .attr("font-family", legendSet.legend_title_font);
 
     const group_text_container = group_legend_container
       .append("g")
@@ -933,14 +933,14 @@ class Heatmap extends Component {
       .text(d => {
         return d;
       })
-      .attr("y", (d, i) => {
+      .attr("y", (_, i) => {
         return i * 20 + 20 / 2 + 15;
       })
       .attr("x", 20 + 5)
       .attr("text-anchor", "start")
-      .attr("fill", legendSet.legend_text_color2)
-      .attr("font-size", legendSet.legend_text_size2)
-      .attr("font-family", legendSet.legend_title_font2);
+      .attr("fill", legendSet.legend_text_color)
+      .attr("font-size", legendSet.legend_text_size)
+      .attr("font-family", legendSet.legend_title_font);
 
     svg
       .append("g")

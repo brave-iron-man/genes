@@ -904,7 +904,7 @@ class MetabolicPathwayAnalysis extends Component {
     legend_container
       .append("g")
       .attr("class", "legend-title-container")
-      .attr("transform", `translate(0,-10)`)
+      .attr("transform", "translate(0,-10)")
       .append("text")
       .attr("class", "legend-title-text")
       .text(legendSet.legend_title)

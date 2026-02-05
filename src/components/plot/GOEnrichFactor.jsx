@@ -797,7 +797,7 @@ class GOEnrichFactor extends Component {
     const number_container = legend_container
       .append("g")
       .attr("class", "number-container")
-      .attr("transform", `translate(0,200)`);
+      .attr("transform", "translate(0,200)");
 
     number_container
       .append("g")
@@ -843,7 +843,7 @@ class GOEnrichFactor extends Component {
     legend_container
       .append("g")
       .attr("class", "number-container")
-      .attr("transform", `translate(18,205)`)
+      .attr("transform", "translate(18,205)")
       .selectAll(".circle-legend-details")
       .data(number_tip)
       .enter()

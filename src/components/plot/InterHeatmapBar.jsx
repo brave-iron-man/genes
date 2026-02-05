@@ -752,7 +752,7 @@ class InterHeatmapBar extends Component {
       .text(d => {
         return d;
       })
-      .attr("transform", (d, i) => {
+      .attr("transform", (_, i) => {
         return `translate(-6,${i * gridSize_H + gridSize_H / 2 + 5})`;
       })
       .attr("text-anchor", "end")
@@ -774,7 +774,7 @@ class InterHeatmapBar extends Component {
       .text(d => {
         return d;
       })
-      .attr("transform", (d, i) => {
+      .attr("transform", (_, i) => {
         return `translate(${i * gridSize_W + gridSize_W / 2 - 5},${
           yLines.length * gridSize_H + 5
         })rotate(90)`;
@@ -842,7 +842,7 @@ class InterHeatmapBar extends Component {
       .data(spot_arr)
       .enter()
       .append("text")
-      .text((d, i) => {
+      .text(d => {
         return d;
       })
       .attr("transform", (d, i) => {
@@ -1036,7 +1036,7 @@ class InterHeatmapBar extends Component {
 
     legend_container
       .append("text")
-      .attr("transform", `translate(0,-10)`)
+      .attr("transform", "translate(0,-10)")
       .text(legendParam.legend_title)
       .attr("class", "legend-title")
       .attr("text-anchor", "start")
