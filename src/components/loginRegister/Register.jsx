@@ -521,6 +521,7 @@ class Register extends Component {
       });
       return;
     }
+
     if (this.state.rStart || this.state.vCount !== 60) return;
 
     this.setState({
@@ -547,7 +548,55 @@ class Register extends Component {
 
   // 发送验证码接口
   messCodeFn = () => {
-    GETSERIALIZE(api.messCode, this.state.tel);
+    //这是加密
+    const RAW_KEY = new TextEncoder().encode(
+      "#n8!zA2@vQABCTUOYRVHHJHGGFGGGHHJ"
+    );
+    function arrayBufferToBase64(buffer) {
+      const bytes = new Uint8Array(buffer);
+      let binary = "";
+      for (let i = 0; i < bytes.byteLength; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      return btoa(binary);
+    }
+
+    // ---------- 导入密钥 ----------
+    async function importKey(rawKey) {
+      return await crypto.subtle.importKey(
+        "raw",
+        rawKey,
+        { name: "AES-GCM", length: 256 },
+        false, // 不可导出
+        ["encrypt", "decrypt"]
+      );
+    }
+    //这是加密
+
+    async function encrypt(plaintext, key = RAW_KEY) {
+      const cryptoKey = await importKey(key);
+      const iv = crypto.getRandomValues(new Uint8Array(12)); // 12字节 IV
+      const encodedPlaintext = new TextEncoder().encode(plaintext);
+
+      // 加密：返回的 ciphertext 已包含密文 + 16字节认证标签
+      const ciphertextWithTag = await crypto.subtle.encrypt(
+        { name: "AES-GCM", iv: iv },
+        cryptoKey,
+        encodedPlaintext
+      );
+
+      // 拼接：IV + 密文+tag
+      const combined = new Uint8Array(iv.length + ciphertextWithTag.byteLength);
+      combined.set(iv, 0);
+      combined.set(new Uint8Array(ciphertextWithTag), iv.length);
+      //console.log(arrayBufferToBase64(combined.buffer));
+      // return arrayBufferToBase64(combined.buffer);
+      GETSERIALIZE(
+        api.messCode,
+        `${this.state.tel}?sign=${arrayBufferToBase64(combined.buffer)}`
+      );
+    }
+    encrypt(this.state.tel);
   };
 
   // 判断用户名的唯一性
@@ -1032,7 +1081,6 @@ class Register extends Component {
 
   submitPersonalMessage = () => {
     console.log(this.state.personal_params);
-
     return false;
     storageFn("token", this.state.token);
     this.props.data(this.state.username, reReplace(this.state.tel));
