@@ -589,7 +589,6 @@ class Register extends Component {
       const combined = new Uint8Array(iv.length + ciphertextWithTag.byteLength);
       combined.set(iv, 0);
       combined.set(new Uint8Array(ciphertextWithTag), iv.length);
-      // console.log(arrayBufferToBase64(combined.buffer));
       // return arrayBufferToBase64(combined.buffer);
       // console.log(encodeURIComponent(arrayBufferToBase64(combined.buffer)));
       GETSERIALIZE(
