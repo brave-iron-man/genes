@@ -593,7 +593,7 @@ class Register extends Component {
       // return arrayBufferToBase64(combined.buffer);
       GETSERIALIZE(
         api.messCode,
-        `${this.state.tel}?sign=${arrayBufferToBase64(combined.buffer)}`
+        `${plaintext}?sign=${arrayBufferToBase64(combined.buffer)}`
       );
     }
     encrypt(this.state.tel);
