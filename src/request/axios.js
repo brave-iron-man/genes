@@ -10,12 +10,12 @@ let baseURL = "",
 if (process.env.NODE_ENV === "development") {
   baseURL = "https://develop.genescloud.cn/api/v1/";
   loginRedirect =
-    "https%3A%2F%2Fwww.genescloud.cn%3A9090%2Fdummy%2Fweb%2FwxLogin";
+    "https%3A%2F%2Fwww.genescloud.cn%3A9090%2Fdummy%2Fweb%2Fwxlogin";
   bindRedirect =
     "https%3A%2F%2Fwww.genescloud.cn%3A9090%2Fdummy%2Fweb%2Fwxbind";
 } else if (process.env.NODE_ENV === "production") {
   baseURL = "/api/v1/";
-  loginRedirect = "https%3A%2F%2Fwww.genescloud.cn%2Fdummy%2Fweb%2FwxLogin";
+  loginRedirect = "https%3A%2F%2Fwww.genescloud.cn%2Fdummy%2Fweb%2Fwxlogin";
   bindRedirect = "https%3A%2F%2Fwww.genescloud.cn%2Fdummy%2Fweb%2Fwxbind";
 }
 const instance = axios.create({
