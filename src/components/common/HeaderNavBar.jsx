@@ -129,17 +129,60 @@ const HeaderNavBar = memo(props => {
               menuVisible ? " " : " block-left-module--hidden"
             }`}
           >
-            {headerRouteList.map(item => (
-              <Link
-                key={item.route}
-                className="left-module-link"
-                onClick={() => {
-                  window.open(item.route, "_blank");
-                }}
-              >
-                {item.title}
-              </Link>
-            ))}
+            {headerRouteList.map(item =>
+              item.title == "云图汇" ? (
+                <Dropdown
+                  overlay={
+                    <Menu>
+                      <Menu.Item>
+                        <a
+                          onClick={() => {
+                            window.open("/cloudToolProcess/overview", "_self");
+                          }}
+                        >
+                          新版云工具
+                          <span
+                            style={{
+                              background: "#E8F4FF",
+                              color: "#1890FF",
+                              marginLeft: "5px",
+                              display: "inline-block",
+                              padding: "0px 4px"
+                            }}
+                          >
+                            beta
+                          </span>
+                        </a>
+                      </Menu.Item>
+                      <Menu.Item>
+                        <a
+                          onClick={() => {
+                            window.open("/chart/chartOverview", "_self");
+                          }}
+                        >
+                          旧版云工具
+                        </a>
+                      </Menu.Item>
+                    </Menu>
+                  }
+                >
+                  <span className="left-module-link">
+                    <span>{item.title}</span>
+                    <Icon type="down" />
+                  </span>
+                </Dropdown>
+              ) : (
+                <Link
+                  key={item.route}
+                  className="left-module-link"
+                  onClick={() => {
+                    window.open(item.route, "_blank");
+                  }}
+                >
+                  {item.title}
+                </Link>
+              )
+            )}
           </div>
         </div>
         <div className="bar-block-right">
