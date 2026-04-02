@@ -166,7 +166,10 @@ const HeaderNavBar = memo(props => {
                     </Menu>
                   }
                 >
-                  <span className="left-module-link">
+                  <span
+                    className="left-module-link"
+                    style={{ cursor: "pointer" }}
+                  >
                     <span>{item.title}</span>
                     <Icon type="down" />
                   </span>
