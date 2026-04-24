@@ -272,7 +272,8 @@ const HeaderNavBar = memo(props => {
                     ? `/work/workCenter/SubmitWork?project_id=${
                         getUrlParam("project_id") != undefined
                           ? getUrlParam("project_id")
-                          : store.getState().param_data.project_id
+                          : store.getState().param_data &&
+                            store.getState().param_data.project_id
                       }`
                     : window.location.pathname.indexOf(
                         "transcriptomeProcess"
@@ -280,14 +281,16 @@ const HeaderNavBar = memo(props => {
                     ? `/work/workCenter/SubmitWork?project_id=${
                         getUrlParam("project_id") != undefined
                           ? getUrlParam("project_id")
-                          : store.getState().transcriptome_data.project_id
+                          : store.getState().transcriptome_data &&
+                            store.getState().transcriptome_data.project_id
                       }`
                     : window.location.pathname.indexOf("bsaAnalysisProcess") !=
                       -1
                     ? `/work/workCenter/SubmitWork?project_id=${
                         getUrlParam("project_id") != undefined
                           ? getUrlParam("project_id")
-                          : store.getState().bsaAnalysis_data.project_id
+                          : store.getState().transcriptome_data &&
+                            store.getState().bsaAnalysis_data.project_id
                       }`
                     : "/work/workCenter/WorkList"
                 }
